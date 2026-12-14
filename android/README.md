@@ -2,6 +2,8 @@
 
 Natywna aplikacja dla Baofenga UV-5R Mini z otwartym firmware. Wymaga Androida 12 lub nowszego. Domyślny język to polski. W menu **Język aplikacji** można wybrać **Polski**, **English** lub **Język systemu**. Od Androida 13 wybór można też zmienić w systemowych ustawieniach aplikacji. Motyw jasny lub ciemny wynika z ustawień systemu.
 
+W widoku klawiatury **# / F**, a następnie **MENU** otwiera listę skanu z ekranu głównego radia. Długie naciśnięcie **# / F** przełącza skanowanie. Ustawienia są pobierane z podłączonego firmware. W ustawieniach częstotliwości można użyć przecinka lub kropki dziesiętnej.
+
 ## Kompilacja
 
 Potrzebne są JDK 17 lub 21, Android SDK 36 i standardowe Android SDK Build Tools. Otwórz katalog `android` wewnątrz klonu repozytorium lub zbuduj APK z tego katalogu. Kompilacja kopiuje wspólny polski słownik ustawień z `web/lib/radio-labels-pl.js`:

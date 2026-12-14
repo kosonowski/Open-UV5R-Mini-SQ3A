@@ -301,15 +301,17 @@ public final class MainActivity extends Activity {
                 String label = switch (key) {
                     case "UP" -> "↑"; case "DOWN" -> "↓"; case "AB" -> "A/B"; case "VM" -> "V/M";
                     case "EQ" -> "="; case "EXIT" -> getString(R.string.radio_exit);
-                    case "LAMP" -> getString(R.string.radio_lamp); default -> key;
+                    case "LAMP" -> getString(R.string.radio_lamp); case "#" -> "# / F"; default -> key;
                 };
                 var button = button(controls, label, () -> sendKey(key, 120));
                 if (key.equals("UP")) button.setContentDescription(getString(R.string.increase));
                 if (key.equals("DOWN")) button.setContentDescription(getString(R.string.decrease));
+                if (key.equals("#")) button.setContentDescription(getString(R.string.scan_key_description));
                 button.setOnLongClickListener(v -> { sendKey(key, 1000); return true; });
                 radioButtons.add(button);
             }
         }
+        text(root, getString(R.string.scan_key_help), 14).setTextColor(getColor(R.color.text_muted));
     }
 
     private void gpsPanel(LinearLayout root) {
@@ -634,7 +636,7 @@ public final class MainActivity extends Activity {
             case "the radio is transmitting" -> R.string.radio_tx;
             default -> 0;
         };
-        if (known == 0) Toast.makeText(this, getString(R.string.radio_refused, reason), Toast.LENGTH_LONG).show();
+        if (known == 0) Toast.makeText(this, getString(R.string.radio_refused, radioLabels.get(reason)), Toast.LENGTH_LONG).show();
         else notice(known);
     }
 
@@ -696,16 +698,21 @@ public final class MainActivity extends Activity {
         var dialog = new AlertDialog.Builder(this).setTitle(radioLabels.get(row.name())).setNegativeButton(android.R.string.cancel, null);
         switch (row.kind()) {
             case "list" -> request(link -> RadioSettings.options(link, row), values -> dialog.setSingleChoiceItems(
-                    values.stream().map(radioLabels::get).toArray(String[]::new), row.max(),
+                    values.stream().map(radioLabels::value).toArray(String[]::new), row.max(),
                     (d, choice) -> { d.dismiss(); write(row, Integer.toString(choice)); }).show());
             case "step" -> dialog.setItems(new String[] { getString(R.string.previous_value), getString(R.string.next_value) },
                     (d, choice) -> write(row, choice == 0 ? "-" : "+")).show();
             default -> {
                 var input = new EditText(this);
                 input.setSingleLine(true);
-                input.setText(row.kind().equals("text") ? row.value() : row.value().split(" ", 2)[0]);
+                boolean decimal = row.kind().equals("dec");
+                String initial = row.kind().equals("text") ? row.value() : row.value().split(" ", 2)[0];
+                input.setText(decimal ? radioLabels.value(initial) : initial);
                 input.setContentDescription(radioLabels.get(row.name()));
-                dialog.setView(input).setPositiveButton(R.string.save, (d, which) -> write(row, input.getText().toString())).show();
+                dialog.setView(input).setPositiveButton(R.string.save, (d, which) -> {
+                    String value = input.getText().toString();
+                    write(row, decimal ? value.replace(',', '.') : value);
+                }).show();
             }
         }
     }

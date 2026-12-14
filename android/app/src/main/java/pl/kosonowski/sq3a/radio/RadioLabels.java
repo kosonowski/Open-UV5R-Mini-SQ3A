@@ -7,15 +7,21 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Scanner;
+import java.util.regex.Pattern;
 
 final class RadioLabels {
+    private static final Pattern MEASUREMENT = Pattern.compile("([+-]?[0-9]+(?:\\.[0-9]+)?) ?(MHZ|KHZ|HZ|MIN|MS|S)?");
     private final JSONObject dictionary;
+    private final Locale locale;
 
     RadioLabels(Context context) {
+        locale = context.getResources().getConfiguration().getLocales().get(0);
         JSONObject translated = new JSONObject();
-        if ("pl".equals(context.getResources().getConfiguration().getLocales().get(0).getLanguage())) {
+        if ("pl".equals(locale.getLanguage())) {
             try (var source = new Scanner(context.getAssets().open("radio-labels-pl.js"), StandardCharsets.UTF_8.name())) {
                 source.useDelimiter("\\A");
                 String content = source.hasNext() ? source.next() : "";
@@ -28,7 +34,16 @@ final class RadioLabels {
 
     String get(String original) { return dictionary.optString(Objects.requireNonNull(original), original); }
 
+    String value(String original) {
+        String translated = get(original);
+        if (!translated.equals(original)) return translated;
+        var m = MEASUREMENT.matcher(original);
+        if (!m.matches()) return original;
+        String number = m.group(1).replace('.', DecimalFormatSymbols.getInstance(locale).getDecimalSeparator());
+        return m.group(2) == null ? number : number + " " + get(m.group(2));
+    }
+
     String display(RadioSettings.Row row) {
-        return get(row.name()) + " · " + (row.kind().equals("text") ? row.value() : get(row.value()));
+        return get(row.name()) + " · " + (row.kind().equals("text") ? row.value() : value(row.value()));
     }
 }

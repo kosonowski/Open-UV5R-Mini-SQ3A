@@ -6,8 +6,8 @@ Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini 
 
 ### Skanowanie i nasłuch
 
-- **Odczyt siły sygnału.** Pod słupkami odbioru widać wartość S i szacowany poziom w dBm, np. **S9+10 −83 dBm**. Odczyt można wyłączyć w **SYSTEM → S-METR**.
-- **Multiwatch VFO-B**, wcześniej Active Scan. A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie. Panel B ma własną ikonę i zapamiętuje nazwę ostatniego odebranego kanału. Opcjonalna **ODPOWIEDŹ PTT-B** używa częstotliwości TX zaprogramowanej dla tego kanału, z zachowaniem blokad radia.
+- **Odczyt siły sygnału.** W **SYSTEM → S-METR** można wybrać wartość S po prawej, dBm po lewej, oba odczyty albo same słupki. Przekreślone **TX** jest po prawej stronie nazwy kanału.
+- **Multiwatch VFO-B**, wcześniej Active Scan. A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** w swojej strefie. Ekran pokazuje stan Multiwatch i nazwę ostatniego kanału B. PTT-B może domyślnie odpowiedzieć na ostatnim odebranym kanale, a przy ręcznym wyborze B nadaje z jego ustawieniami. **POWRÓT MW** ustala czas przed wznowieniem skanowania, domyślnie 5 sekund.
 - **Lista kanałów pod skrótem.** Na ekranie głównym naciśnij krótko **# (F)**, a potem **MENU**, aby otworzyć **LISTĘ SKANU**. Z listy uruchomisz skan klawiszem **MENU**. Na ekranie głównym przytrzymanie **#** uruchamia lub zatrzymuje zwykły skan albo wstrzymuje i wznawia Active Scan. Listę i skan można też przypisać do klawisza w **MAPIE KLAWISZY**.
 - **Odliczanie Dual Watch po zmianie A/B.** Pasek u góry pokazuje sekundy do wznowienia nasłuchu. W **SKANOWANIE → POWRÓT DUAL WATCH** ustawisz od 1 do 15 sekund, domyślnie **5 sekund bezczynności**. Klawisz, nadawanie i sygnał na wybranej stronie zaczynają odliczanie od nowa.
 - **Widoczne kanały zwykłego skanu.** Po przytrzymaniu **#** w trybie pamięci radio wyświetla kolejno numery i nazwy sprawdzanych kanałów. Opcja **POKAŻ KAN. SKANU** przełącza między czytelnym widokiem a szybkim skanem.
@@ -16,13 +16,14 @@ Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini 
 ### Polski interfejs
 
 - **Strona SQ3A Edition.** Polski interfejs strony projektu, katalogu aplikacji, zdalnego sterowania, programatora kanałów i kreatora aplikacji. Wyszukiwarka przyjmuje polskie i oryginalne nazwy aplikacji. Ustawienie języka jest wspólne z instalatorem w przeglądarce.
-- **Radiotelefon.** Polskie menu systemowe, pomoc klawiszy, lista skanu i główne komunikaty z polskimi znakami. Język wybiera się w **MENU → SYSTEM → LANGUAGE → POLSKI**.
+- **Radiotelefon.** Polskie menu, w tym **KANAŁY**, pomoc klawiszy, lista skanu i komunikaty z polskimi znakami. Język wybiera się w **MENU → SYSTEM → LANGUAGE → POLSKI**. **ODSTĘP DIODY** pozwala ustawić odstęp błysków zielonej diody czuwania od 1 do 60 sekund.
 - **Instalatory.** Instalator w przeglądarce ma wybór **Language / Język**, a instalator na komputerze można uruchomić przez `python tools/uv5r_flasher.py --lang pl`. Wybrany język radia, ustawienie DTMF i czas pauzy Dual Watch są zapamiętywane w kompilacjach z włączonym zapisem.
 - **Kalibracja baterii.** W **SYSTEM → KALIBR. BATERII** można przypisać bieżącemu wskazaniu wartość 100% albo przywrócić skalę fabryczną. Kalibracja dotyczy wyłącznie wskaźnika procentowego.
 - **Ekran startowy.** Na czarnym tle widać zieloną, edytowalną nazwę urządzenia, a pod nią mniejszy odczyt naładowania i napięcia baterii. Zapisany wcześniej lub wgrany własny obraz można wybrać w **SYSTEM → EKRAN STARTOWY → OBRAZ**.
 
 ### APRS i eksperymentalny odbiór YSF
 
+- **SQ3A Radio 0.2.2 na Androida.** Uzupełniono polskie tłumaczenia ustawień i odpowiedzi radia. Klawisz **# / F** ma opis skrótu do listy skanowania. Polskie pola częstotliwości przyjmują przecinek dziesiętny.
 - **SQ3A Radio 0.2.1 na Androida.** Dodano prowadzenie przez parowanie PIN, szczegółowe komunikaty Bluetooth, polski jako język domyślny i przełącznik języka oraz czytelniejszy panel połączenia i sterowania radiem.
 - **Przygotowanie TNC KISS.** Firmware udostępnia Androidowi ostatnią poprawną ramkę AX.25, a aplikacja pokazuje odebrane pakiety APRS. Dodano kodek KISS i testy obu kierunków transportu z symulowanym TNC oraz testy reguł przekazywania pakietów APRS-IS.
 - **Android i diagnostyka APRS.** Dodano natywny projekt SQ3A Radio z obsługą BLE i USB, podglądem ekranu, klawiaturą i ustawieniami. Zgodny firmware udostępnia zapis pary współrzędnych GPS oraz odczyt liczników synchronizacji, danych, poprawnych ramek AX.25 i błędów FCS.

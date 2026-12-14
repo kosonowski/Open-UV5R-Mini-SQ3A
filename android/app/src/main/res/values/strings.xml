@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pl">
+    <string name="scan_key_description">Krzyżyk, funkcja F. Przytrzymaj, aby przełączyć skanowanie.</string>
+    <string name="scan_key_help">Lista skanu: na ekranie głównym naciśnij krótko # / F, a potem MENU. Przytrzymaj # / F, aby przełączyć skanowanie.</string>
     <string name="app_name">SQ3A Radio</string>
     <string name="connect_ble">Połącz przez Bluetooth</string>
     <string name="connect_usb">Połącz przez USB</string>
