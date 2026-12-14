@@ -1,0 +1,82 @@
+[
+  {
+    "pl": "Fioletowa noc",
+    "en": "Violet Night",
+    "colors": {
+      "bg": "#120D1D",
+      "bar": "#21152F",
+      "text": "#FAECFF",
+      "dim": "#D2B9E4",
+      "faint": "#4C3564",
+      "accent": "#A34E9C",
+      "info": "#FFA3DC",
+      "rx": "#83E7B8",
+      "tx": "#FFA39E",
+      "warn": "#FFD58A"
+    }
+  },
+  {
+    "pl": "Neonowy port",
+    "en": "Neon Docks",
+    "colors": {
+      "bg": "#07191D",
+      "bar": "#10272B",
+      "text": "#E6FFFB",
+      "dim": "#A9D4D0",
+      "faint": "#2F4D51",
+      "accent": "#157F82",
+      "info": "#58EDD7",
+      "rx": "#A2ED91",
+      "tx": "#FFA49E",
+      "warn": "#FFCE82"
+    }
+  },
+  {
+    "pl": "Pustynne złoto",
+    "en": "Desert Gold",
+    "colors": {
+      "bg": "#19120D",
+      "bar": "#2B1E15",
+      "text": "#FFF1DB",
+      "dim": "#E1C5A5",
+      "faint": "#50402F",
+      "accent": "#A1662D",
+      "info": "#FFBA67",
+      "rx": "#B9E490",
+      "tx": "#FFAAA0",
+      "warn": "#FCE478"
+    }
+  },
+  {
+    "pl": "Palmowe wybrzeże",
+    "en": "Palm Coast",
+    "colors": {
+      "bg": "#FFF4EC",
+      "bar": "#FFFCF8",
+      "text": "#32202C",
+      "dim": "#624753",
+      "faint": "#E5CED7",
+      "accent": "#CD85A6",
+      "info": "#882A60",
+      "rx": "#13633E",
+      "tx": "#A02337",
+      "warn": "#7B4B06"
+    }
+  },
+  {
+    "pl": "Słoneczna zatoka",
+    "en": "Sunny Harbor",
+    "colors": {
+      "bg": "#EFF9FF",
+      "bar": "#FCFEFF",
+      "text": "#102D40",
+      "dim": "#405D70",
+      "faint": "#CBDFEB",
+      "accent": "#75AAC9",
+      "info": "#125D86",
+      "rx": "#21623B",
+      "tx": "#A12731",
+      "warn": "#834905"
+    }
+  }
+]

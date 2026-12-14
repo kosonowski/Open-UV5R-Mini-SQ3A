@@ -36,9 +36,15 @@ W **MENU → SYSTEM → WERSJA MENU** wybierz domyślne **V2 Z OPISEM** albo **V
 
 ## Skórki SQ3A
 
-Na stronie wybierz skórkę z listy **Motyw**. Na telefonie lista jest w menu bocznym. W **SQ3A Radio 0.2.3** przycisk **Motyw** znajduje się pod ustawieniami języka i układu. Dostępne są trzy ciemne palety, **Fioletowa noc**, **Neonowy port** i **Pustynne złoto**, oraz dwie jasne, **Palmowe wybrzeże** i **Słoneczna zatoka**.
+Na stronie wybierz **Jasny**, **Ciemny OLED** lub **Według systemu**, aby przeglądarka używała jednej z tych dwóch palet zgodnie z ustawieniem urządzenia. Na telefonie lista **Motyw** jest w menu bocznym. Android stosuje jasny lub ciemny tryb systemu.
 
-Na radiu zainstaluj **Skórki SQ3A** z katalogu aplikacji. Otwórz **MENU → APLIKACJE → SKINS**. Zmieniaj podgląd strzałkami. **MENU** zapisuje kolor ekranu, **EXIT** wraca bez zapisu, a **3** zmienia język ekranu aplikacji. Pozycja **FABRYCZNE** przywraca kolory domyślne. Dotychczasową aplikację THEME nadal można wykorzystać do ręcznej edycji kolorów i wyboru czcionek.
+Na radiu otwórz **MENU → APLIKACJE → SKINS** po zainstalowaniu aplikacji **Skórki SQ3A** z katalogu. Strzałki zmieniają podgląd. Do wyboru są **Fioletowa noc**, **Neonowy port**, **Pustynne złoto**, **Palmowe wybrzeże**, **Słoneczna zatoka** i **Fabryczne**. **MENU** stosuje wybraną skórkę, a **3** na liście przełącza język polski i angielski.
+
+1. Naciśnij **\***, aby edytować wybraną skórkę, albo **0**, aby zacząć od bieżących kolorów radia. Strzałkami wybierz element ekranu i otwórz jego kolor przez **MENU**.
+2. Wybierz składnik RGB klawiszami **4** i **6**. Strzałki zmieniają wartość o jeden, a **2** i **8** o osiem. **MENU** zatwierdza zmianę, a **EXIT** ją anuluje. Podgląd pokazuje stare i nowe kolory oraz fragment ekranu radia.
+3. Na ekranie edycji naciśnij **0**, wybierz jedno z sześciu miejsc, wpisz nazwę i potwierdź **MENU**. Przy zbyt małym kontraście aplikacja zostawi Cię w edytorze. Zapisana skórka pojawia się na liście. Wybierz **MENU**, aby ją zastosować.
+
+Biblioteka i używana skórka są dostępne po restarcie radia. Usunięcie aplikacji z radia usuwa jej bibliotekę. Czcionki wybierzesz w aplikacji **THEME**.
 
 ## Ekran startowy
 

@@ -15,11 +15,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.hardware.usb.UsbDevice;
@@ -34,11 +32,9 @@ import android.os.Looper;
 import android.os.Messenger;
 import android.os.ParcelUuid;
 import android.provider.Settings;
-import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -72,9 +68,6 @@ public final class MainActivity extends Activity {
     private RadioPicture picture = new RadioPicture();
     private RadioSession session, opening;
     private RadioLabels radioLabels;
-    private List<AppSkin.Preset> skins;
-    private AppSkin.Preset skin;
-    private Context appearanceContext;
     private UsbSerialPort waitingPort;
     private ScanCallback scanning;
     private CancellationSignal gpsRequest;
@@ -132,7 +125,6 @@ public final class MainActivity extends Activity {
         super.onCreate(saved);
         AppLanguage.initialize(this);
         radioLabels = new RadioLabels(this);
-        skins = AppSkin.load(this);
         layout = getPreferences(MODE_PRIVATE).getInt("layout", 0);
         connectionStatus = getString(R.string.disconnected);
         screen.eraseColor(Color.BLACK);
@@ -140,54 +132,6 @@ public final class MainActivity extends Activity {
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
-
-    private void updateAppearance() {
-        String selection = getPreferences(MODE_PRIVATE).getString("appearance", "system");
-        skin = skins.stream().filter(preset -> preset.id().equals(selection)).findFirst().orElse(null);
-        var config = new Configuration(getResources().getConfiguration());
-        boolean dark = skin != null ? skin.dark() : selection.equals("dark") ||
-                (!selection.equals("light") && (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
-        config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) |
-                (dark ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
-        appearanceContext = new ContextThemeWrapper(createConfigurationContext(config), R.style.AppTheme);
-        getWindow().setBackgroundDrawable(new ColorDrawable(color(R.color.page_bg)));
-        int systemBars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-        var controller = getWindow().getInsetsController();
-        if (controller != null) controller.setSystemBarsAppearance(dark ? 0 : systemBars, systemBars);
-    }
-
-    private int color(int role) {
-        if (skin == null) return appearanceContext.getColor(role);
-        if (role == R.color.page_bg) return skin.paper();
-        if (role == R.color.panel_bg) return skin.surface();
-        if (role == R.color.text_main) return skin.ink();
-        if (role == R.color.text_muted) return skin.muted();
-        if (role == R.color.panel_border) return skin.border();
-        if (role == R.color.action_bg) return skin.accent();
-        if (role == R.color.action_fg) return skin.accentInk();
-        if (role == R.color.error_text) return skin.error();
-        return appearanceContext.getColor(role);
-    }
-
-    private AlertDialog.Builder dialog() { return new AlertDialog.Builder(appearanceContext); }
-
-    private void chooseAppearance() {
-        var ids = new ArrayList<>(List.of("system", "light", "dark"));
-        var names = new ArrayList<CharSequence>(List.of(getString(R.string.appearance_system),
-                getString(R.string.appearance_light), getString(R.string.appearance_dark)));
-        boolean polish = getResources().getConfiguration().getLocales().get(0).getLanguage().equals("pl");
-        for (var preset : skins) {
-            ids.add(preset.id());
-            names.add(polish ? preset.polish() : preset.english());
-        }
-        int current = Math.max(0, ids.indexOf(getPreferences(MODE_PRIVATE).getString("appearance", "system")));
-        dialog().setTitle(R.string.appearance).setSingleChoiceItems(names.toArray(new CharSequence[0]), current, (popup, i) -> {
-            getPreferences(MODE_PRIVATE).edit().putString("appearance", ids.get(i)).apply();
-            popup.dismiss();
-            render();
-        }).setNegativeButton(android.R.string.cancel, null).show();
-    }
 
     private LinearLayout column() {
         var result = new LinearLayout(this);
@@ -199,7 +143,7 @@ public final class MainActivity extends Activity {
         var child = new TextView(this);
         child.setText(content);
         child.setTextSize(size);
-        child.setTextColor(color(R.color.text_main));
+        child.setTextColor(getColor(R.color.text_main));
         child.setPadding(0, dp(5), 0, dp(5));
         parent.addView(child);
         return child;
@@ -216,11 +160,10 @@ public final class MainActivity extends Activity {
     }
 
     private Button button(LinearLayout parent, String label, Runnable action) {
-        var child = new Button(appearanceContext);
+        var child = new Button(this);
         child.setText(label);
         child.setMinHeight(dp(48));
         child.setOnClickListener(v -> action.run());
-        if (skin != null) skinButton(child, false);
         parent.addView(child, parent.getOrientation() == LinearLayout.HORIZONTAL
                 ? new LinearLayout.LayoutParams(0, -2, 1) : new LinearLayout.LayoutParams(-1, -2));
         return child;
@@ -229,9 +172,9 @@ public final class MainActivity extends Activity {
     private LinearLayout panel(LinearLayout parent) {
         var card = column();
         var shape = new GradientDrawable();
-        shape.setColor(color(R.color.panel_bg));
+        shape.setColor(getColor(R.color.panel_bg));
         shape.setCornerRadius(dp(18));
-        shape.setStroke(dp(1), color(R.color.panel_border));
+        shape.setStroke(dp(1), getColor(R.color.panel_border));
         card.setBackground(shape);
         card.setPadding(dp(14), dp(12), dp(14), dp(12));
         var placement = new LinearLayout.LayoutParams(-1, -2);
@@ -241,20 +184,13 @@ public final class MainActivity extends Activity {
     }
 
     private void primary(Button button) {
-        skinButton(button, true);
-    }
-
-    private void skinButton(Button button, boolean primary) {
-        int background = color(primary ? R.color.action_bg : R.color.panel_bg);
-        int foreground = color(primary ? R.color.action_fg : R.color.text_main);
         var shape = new GradientDrawable();
         shape.setColor(new ColorStateList(new int[][] {{-android.R.attr.state_enabled}, {}},
-                new int[] {color(R.color.panel_bg), background}));
-        if (!primary) shape.setStroke(dp(1), color(R.color.panel_border));
+                new int[] {getColor(R.color.panel_border), getColor(R.color.action_bg)}));
         shape.setCornerRadius(dp(12));
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf((foreground & 0x00ffffff) | 0x22000000), shape, null));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33000000), shape, null));
         button.setTextColor(new ColorStateList(new int[][] {{-android.R.attr.state_enabled}, {}},
-                new int[] {color(R.color.text_muted), foreground}));
+                new int[] {getColor(R.color.text_muted), getColor(R.color.action_fg)}));
         button.setAllCaps(false);
     }
 
@@ -265,10 +201,9 @@ public final class MainActivity extends Activity {
     }
 
     private void render() {
-        updateAppearance();
         var scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(color(R.color.page_bg));
+        scroll.setBackgroundColor(getColor(R.color.page_bg));
         var root = column();
         root.setPadding(dp(16), dp(10), dp(16), dp(14));
         scroll.addView(root);
@@ -285,13 +220,11 @@ public final class MainActivity extends Activity {
         var preferences = row(root);
         button(preferences, R.string.language, this::chooseLanguage);
         button(preferences, R.string.layout, this::chooseLayout);
-        button(root, R.string.appearance, this::chooseAppearance);
         var connection = panel(root);
         heading(connection, R.string.radio_connection, 19);
         var progressRow = row(connection);
         progressRow.setGravity(Gravity.CENTER_VERTICAL);
-        connectingProgress = new ProgressBar(appearanceContext);
-        connectingProgress.setIndeterminateTintList(ColorStateList.valueOf(color(R.color.action_bg)));
+        connectingProgress = new ProgressBar(this);
         var progressSize = new LinearLayout.LayoutParams(dp(22), dp(22));
         progressSize.setMarginEnd(dp(10));
         progressRow.addView(connectingProgress, progressSize);
@@ -330,14 +263,14 @@ public final class MainActivity extends Activity {
         String[] codes = {AppLanguage.POLISH, AppLanguage.ENGLISH, AppLanguage.SYSTEM};
         String[] titles = {"Polski", "English", getString(R.string.language_system)};
         int selected = List.of(codes).indexOf(AppLanguage.selected(this));
-        dialog().setTitle(R.string.language).setSingleChoiceItems(titles, selected, (dialog, choice) -> {
+        new AlertDialog.Builder(this).setTitle(R.string.language).setSingleChoiceItems(titles, selected, (dialog, choice) -> {
             dialog.dismiss();
             AppLanguage.select(this, codes[choice]);
         }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
     private void chooseLayout() {
-        dialog().setTitle(R.string.layout)
+        new AlertDialog.Builder(this).setTitle(R.string.layout)
                 .setSingleChoiceItems(new String[] { getString(R.string.dashboard), getString(R.string.field), getString(R.string.service) },
                         layout, (dialog, choice) -> {
                             layout = choice;
@@ -351,7 +284,7 @@ public final class MainActivity extends Activity {
         root = panel(root);
         heading(root, R.string.radio_screen, 20);
         screenHint = text(root, getString(R.string.radio_screen_waiting), 15);
-        screenHint.setTextColor(color(R.color.text_muted));
+        screenHint.setTextColor(getColor(R.color.text_muted));
         image = new ImageView(this);
         image.setImageBitmap(screen);
         image.setContentDescription(getString(R.string.radio_screen));
@@ -378,7 +311,7 @@ public final class MainActivity extends Activity {
                 radioButtons.add(button);
             }
         }
-        text(root, getString(R.string.scan_key_help), 14).setTextColor(color(R.color.text_muted));
+        text(root, getString(R.string.scan_key_help), 14).setTextColor(getColor(R.color.text_muted));
     }
 
     private void gpsPanel(LinearLayout root) {
@@ -416,7 +349,7 @@ public final class MainActivity extends Activity {
             screenHint.setVisibility(session == null || !mirrorAvailable ? View.VISIBLE : View.GONE);
             screenHint.setText(session == null ? R.string.radio_screen_waiting : R.string.radio_screen_unavailable);
         }
-        statusView.setTextColor(color(connectionError ? R.color.error_text : R.color.text_main));
+        statusView.setTextColor(getColor(connectionError ? R.color.error_text : R.color.text_main));
     }
 
     private void status(String message) {
@@ -490,13 +423,13 @@ public final class MainActivity extends Activity {
             return (name == null || name.isEmpty() ? getString(R.string.unnamed_radio) : name) + " · "
                     + getString(device.getBondState() == BluetoothDevice.BOND_BONDED ? R.string.ble_paired : R.string.ble_pair_needed);
         }).toArray(String[]::new);
-        dialog().setTitle(R.string.select_ble).setItems(labels, (dialog, i) -> selectBle(devices.get(i)))
+        new AlertDialog.Builder(this).setTitle(R.string.select_ble).setItems(labels, (dialog, i) -> selectBle(devices.get(i)))
                 .setNegativeButton(android.R.string.cancel, (dialog, i) -> status(getString(R.string.disconnected)))
                 .setOnCancelListener(dialog -> status(getString(R.string.disconnected))).show();
     }
 
     private void showBleHelp() {
-        dialog().setTitle(R.string.ble_help).setMessage(R.string.ble_help_text)
+        new AlertDialog.Builder(this).setTitle(R.string.ble_help).setMessage(R.string.ble_help_text)
                 .setNeutralButton(R.string.ble_phone_settings, (dialog, i) -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)))
                 .setPositiveButton(android.R.string.ok, null).show();
     }
@@ -506,7 +439,7 @@ public final class MainActivity extends Activity {
             openBle(device, false);
             return;
         }
-        dialog().setTitle(R.string.ble_pair_new).setMessage(R.string.ble_pair_prompt)
+        new AlertDialog.Builder(this).setTitle(R.string.ble_pair_new).setMessage(R.string.ble_pair_prompt)
                 .setNegativeButton(android.R.string.cancel, (dialog, i) -> status(getString(R.string.disconnected)))
                 .setOnCancelListener(dialog -> status(getString(R.string.disconnected)))
                 .setPositiveButton(R.string.ble_pair_action, (dialog, i) -> openBle(device, true)).show();
@@ -532,7 +465,7 @@ public final class MainActivity extends Activity {
             UsbDevice device = port.getDriver().getDevice();
             return (device.getProductName() == null ? "USB" : device.getProductName()) + " · " + (port.getPortNumber() + 1);
         }).toArray(String[]::new);
-        dialog().setTitle(R.string.select_usb).setItems(devices, (dialog, choice) -> {
+        new AlertDialog.Builder(this).setTitle(R.string.select_usb).setItems(devices, (dialog, choice) -> {
             var port = ports.get(choice);
             var device = port.getDriver().getDevice();
             if (manager.hasPermission(device)) openUsb(port);
@@ -731,7 +664,7 @@ public final class MainActivity extends Activity {
                 throw new RadioSession.Refusal("fsk-unsupported");
             }
             throw new RadioSession.Refusal("fsk-unsupported");
-        }, stats -> dialog().setTitle(R.string.read_fsk).setMessage(getString(R.string.fsk_values,
+        }, stats -> new AlertDialog.Builder(this).setTitle(R.string.read_fsk).setMessage(getString(R.string.fsk_values,
                         stats.chip(), getString(stats.active() ? R.string.fsk_active : R.string.fsk_inactive),
                         stats.mode() + 1, stats.syncs(), stats.words(), stats.frames(), stats.bad()))
                 .setPositiveButton(android.R.string.ok, null).show());
@@ -739,7 +672,7 @@ public final class MainActivity extends Activity {
 
     private void showAprs() {
         aprsSequence = 0;
-        aprsDialog = dialog().setTitle(R.string.aprs_packets).setMessage(R.string.aprs_waiting)
+        aprsDialog = new AlertDialog.Builder(this).setTitle(R.string.aprs_packets).setMessage(R.string.aprs_waiting)
                 .setPositiveButton(android.R.string.ok, null).create();
         aprsDialog.setOnDismissListener(dialog -> {
             ui.removeCallbacks(aprsTick);
@@ -756,13 +689,13 @@ public final class MainActivity extends Activity {
         request(RadioSettings::read, rows -> {
             if (rows.isEmpty()) { notice(R.string.no_settings); return; }
             var labels = rows.stream().map(radioLabels::display).toArray(String[]::new);
-            dialog().setTitle(R.string.settings).setItems(labels, (dialog, i) -> edit(rows.get(i)))
+            new AlertDialog.Builder(this).setTitle(R.string.settings).setItems(labels, (dialog, i) -> edit(rows.get(i)))
                     .setNegativeButton(android.R.string.cancel, null).show();
         });
     }
 
     private void edit(RadioSettings.Row row) {
-        var dialog = dialog().setTitle(radioLabels.get(row.name())).setNegativeButton(android.R.string.cancel, null);
+        var dialog = new AlertDialog.Builder(this).setTitle(radioLabels.get(row.name())).setNegativeButton(android.R.string.cancel, null);
         switch (row.kind()) {
             case "list" -> request(link -> RadioSettings.options(link, row), values -> dialog.setSingleChoiceItems(
                     values.stream().map(radioLabels::value).toArray(String[]::new), row.max(),
@@ -770,7 +703,7 @@ public final class MainActivity extends Activity {
             case "step" -> dialog.setItems(new String[] { getString(R.string.previous_value), getString(R.string.next_value) },
                     (d, choice) -> write(row, choice == 0 ? "-" : "+")).show();
             default -> {
-                var input = new EditText(appearanceContext);
+                var input = new EditText(this);
                 input.setSingleLine(true);
                 boolean decimal = row.kind().equals("dec");
                 String initial = row.kind().equals("text") ? row.value() : row.value().split(" ", 2)[0];
@@ -832,7 +765,7 @@ public final class MainActivity extends Activity {
         if (!fresh(position)) { notice(R.string.gps_expired); return; }
         int token = generation;
         double latitude = position.getLatitude(), longitude = position.getLongitude();
-        dialog().setTitle(R.string.gps).setMessage(getString(R.string.confirm_gps,
+        new AlertDialog.Builder(this).setTitle(R.string.gps).setMessage(getString(R.string.confirm_gps,
                         getString(R.string.fix_value, latitude, longitude, position.getAccuracy())))
                 .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.save, (dialog, choice) -> {
                     if (token != generation || !fresh(position)) { notice(R.string.gps_expired); return; }
@@ -857,7 +790,7 @@ public final class MainActivity extends Activity {
             text.useDelimiter("\\A");
             licence = text.next();
         }
-        dialog().setTitle(R.string.about).setMessage(getString(R.string.privacy) + "\n\n" + getString(R.string.credit)
+        new AlertDialog.Builder(this).setTitle(R.string.about).setMessage(getString(R.string.privacy) + "\n\n" + getString(R.string.credit)
                         + "\n\nUSB Serial for Android\n\n" + licence)
                 .setNeutralButton(R.string.upstream, (d, c) -> openUrl("https://github.com/MegaTheLEGEND/Open-UV5R-Mini"))
                 .setPositiveButton(R.string.support, (d, c) -> openUrl("https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues"))

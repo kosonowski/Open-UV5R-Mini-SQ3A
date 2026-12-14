@@ -19,11 +19,6 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 .site-nav a:hover { background: var(--rail-hover, #1d3858); }
 .site-nav a[aria-current] { color: white; background: var(--rail-current, #295991); font-weight: 650; }
 .site-nav :focus-visible { outline-color: var(--rail-accent, #9bd3ff); }
-:root[data-skin]:not([data-skin="auto"], [data-skin="light"], [data-skin="dark"]) {
-  --rail-accent: color-mix(in srgb, white 55%, var(--accent));
-  --rail-hover: color-mix(in srgb, white 9%, var(--rail-bg));
-  --rail-current: color-mix(in srgb, white 17%, var(--rail-bg));
-}
 #menu-trigger, .mini-brand, #tool-picker { display: none; }
 .site-options, .theme-pick { display: flex; align-items: center; gap: .4rem; }
 .site-options { margin-left: auto; gap: .75rem; }

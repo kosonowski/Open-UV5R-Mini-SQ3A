@@ -3,10 +3,6 @@
     <string name="scan_key_description">Krzyżyk, funkcja F. Przytrzymaj, aby przełączyć skanowanie.</string>
     <string name="scan_key_help">Lista skanu: na ekranie głównym naciśnij krótko # / F, a potem MENU. Przytrzymaj # / F, aby przełączyć skanowanie.</string>
     <string name="app_name">SQ3A Radio</string>
-    <string name="appearance">Motyw</string>
-    <string name="appearance_system">Systemowy</string>
-    <string name="appearance_light">Jasny</string>
-    <string name="appearance_dark">Ciemny</string>
     <string name="connect_ble">Połącz przez Bluetooth</string>
     <string name="connect_usb">Połącz przez USB</string>
     <string name="radio_connection">Połączenie z radiem</string>

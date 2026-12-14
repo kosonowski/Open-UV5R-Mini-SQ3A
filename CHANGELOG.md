@@ -13,10 +13,10 @@
 - W Systemie można wybrać puls zielonej diody, podświetlenia, obu naraz lub go wyłączyć. Ustawienie **Odstęp błysków** określa ich częstotliwość od 1 do 60 sekund.
 - Osobny **Alarm baterii** daje dwa czerwone błyski przy niskim poziomie w czuwaniu. Dioda zachowuje ciągły tryb podczas nadawania. Wykryte ładowanie wstrzymuje alert.
 
-### Skórki na trzech platformach
+### Skórki radiotelefonu
 
-- Na stronie SQ3A Edition oraz w aplikacji SQ3A Radio na Androida można wybrać jeden z pięciu nowych motywów. Każda platforma zapamiętuje własny wybór.
-- Aplikacja **Skórki SQ3A** pozwala przejrzeć i zapisać palety na ekranie radia albo przywrócić fabryczne kolory. Na Androidzie nowe motywy są dostępne w kompilacji 0.2.3.
+- **Skórki SQ3A 1.1** zawierają pięć gotowych palet radia, podgląd i edytor dziesięciu kolorów. Można zachować sześć własnych skórek z nazwami i wracać do nich po restarcie radia.
+- Strona SQ3A Edition udostępnia jasny motyw i Ciemny OLED z opcjonalnym wyborem według systemu. Android używa systemowego trybu jasnego lub ciemnego.
 
 ### Menu radiotelefonu
 

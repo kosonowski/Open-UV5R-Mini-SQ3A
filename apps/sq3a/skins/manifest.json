@@ -1,10 +1,11 @@
 {
   "name": "SKINS",
   "title": "SQ3A Skins",
-  "version": "1.0",
+  "version": "1.1",
   "category": "Tools",
-  "description": "Preview and apply five SQ3A color palettes to the radio. Choose the factory palette to restore the default colors.",
+  "description": "Preview and apply five SQ3A palettes on the radio. Edit all ten screen colors and save up to six named skins.",
+  "news": "Edit colors on the radio and save up to six named skins.",
   "system": "1.0.25",
   "needs": "SYS_FEATURE_THEME",
-  "sources": ["skins.c", "palette.h"]
+  "sources": ["skins.c", "palette.h", "theme_rules.h"]
 }

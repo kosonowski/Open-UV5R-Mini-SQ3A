@@ -3,10 +3,6 @@
     <string name="scan_key_description">Hash, function F. Hold to toggle scanning.</string>
     <string name="scan_key_help">Scan list: from the home screen, tap # / F, then MENU. Hold # / F to toggle scanning.</string>
     <string name="app_name">SQ3A Radio</string>
-    <string name="appearance">Theme</string>
-    <string name="appearance_system">System</string>
-    <string name="appearance_light">Light</string>
-    <string name="appearance_dark">Dark</string>
     <string name="connect_ble">Connect via Bluetooth</string>
     <string name="connect_usb">Connect via USB</string>
     <string name="radio_connection">Radio connection</string>
