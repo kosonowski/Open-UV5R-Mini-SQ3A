@@ -82,9 +82,14 @@ let bootSetting;
 
 await boot(initial, 752, async radio => {
   assert.equal(radio.frame.readUInt16BE(0), 0x0000);
-  assert.ok(radio.frame.includes(Buffer.from([0xFF, 0xFF])), 'the name is drawn in white');
+  const nameRows = radio.frame.subarray(45 * 256, 61 * 256);
+  const batteryRows = radio.frame.subarray(82 * 256, 90 * 256);
+  const gray = Buffer.from([0xC6, 0x18]);
+  assert.ok(nameRows.includes(Buffer.from([0x07, 0xE0])), 'the name is drawn in green');
+  assert.ok(batteryRows.includes(gray), 'the battery status is drawn in gray');
+  assert.ok(!radio.frame.subarray(90 * 256).includes(gray), 'the battery status fits in an eight-pixel line');
   assert.ok(radio.text.includes('SQ3A R5'));
-  assert.ok(radio.text.includes('8,17 V'));
+  assert.ok(radio.text.includes('93% / 8,17 V'));
   writeFileSync(`${dir}/identity.rgb565be`, radio.frame);
   const conf = await readConf(radio);
   const system = conf.sections.find(s => s.name === 'SYSTEM');
@@ -97,13 +102,13 @@ await boot(initial, 752, async radio => {
   assert.equal((await putSetting(radio, bootSetting.id, 1)).value, 'PICTURE');
   await radio.dump(pictureSelected);
 });
-console.log('Text is the default with an existing image. The name and Polish battery voltage are displayed.');
+console.log('Text is the default. The name is green and the smaller battery line shows percent and Polish voltage.');
 
 await boot(pictureSelected, 752, async radio => {
   assert.equal(radio.frame.readUInt16BE(0), 0xFFFF);
   assert.equal(radio.frame.readUInt16BE(2048), 0x001F);
   assert.equal(radio.frame.readUInt16BE(PIC_BYTES - 2), 0x001F);
-  assert.ok(!radio.text.includes('8,17 V'));
+  assert.ok(!radio.text.includes('93% / 8,17 V'));
   assert.equal((await putSetting(radio, bootSetting.id, 0)).value, 'TEXT');
   await radio.dump(textSelected);
 });
@@ -113,7 +118,7 @@ await boot(textSelected, 0, radio => {
   assert.equal(radio.frame.readUInt16BE(0), 0);
   assert.ok(radio.text.includes('ALT'));
   assert.ok(radio.text.includes('UNIT 007'));
-  assert.ok(radio.text.includes('-- V'));
+  assert.ok(radio.text.includes('--% / -- V'));
   assert.deepEqual(readFileSync(textSelected).subarray(pictureAddr, pictureEnd),
     stock.subarray(pictureAddr, pictureEnd));
 });
@@ -121,8 +126,11 @@ console.log('Returning to text keeps the picture and displays the saved name wit
 
 const cleared = readFileSync(pictureSelected);
 cleared.fill(0xFF, pictureAddr, pictureEnd);
+cleared[prefsAddr + 4] = 0; // English
+cleared[prefsAddr + 7] = 93; // calibrated display scale
 await boot(writeFixture(`${dir}/no-picture.bin`, cleared), 752, radio => {
   assert.equal(radio.frame.readUInt16BE(0), 0);
   assert.ok(radio.text.includes('UNIT 007'));
+  assert.ok(radio.text.includes('100% / 8.17 V'));
 });
-console.log('An empty picture slot falls back to the text screen.');
+console.log('An empty picture slot falls back to text and shows the calibrated percent and English voltage.');

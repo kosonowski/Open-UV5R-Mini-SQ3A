@@ -429,6 +429,7 @@ between them. Ours has apps at `0x100000`–`0x200000` ([PATCH-UPDATE](PATCH-UPD
 
 SQ3A uses byte 10 of its `SQL1` record at `0xA920` to select the startup picture. Only value 1 enables the picture.
 The default startup screen reads the existing radio name at `0xA800` and uses the initial battery ADC reading.
+The displayed percent uses the same SQ3A calibration scale as the main screen.
 
 ### The instruction cache
 

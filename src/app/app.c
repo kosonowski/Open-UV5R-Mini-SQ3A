@@ -4381,22 +4381,24 @@ static bool splash_picture(void)
 	return true;
 }
 
-static void splash_line(const char *text, uint8_t y, uint16_t color)
+static void splash_line(const char *text, uint8_t y, uint16_t color, uint8_t scale)
 {
 	unsigned n = 0;
 	while (text[n])
 		n++;
-	UI_PrintString(text, (uint8_t)((LCD_WIDTH - n * 12u) / 2u), y, color, 0x0000u, 2);
+	unsigned width = n * 6u * scale;
+	UI_PrintString(text, (uint8_t)((LCD_WIDTH - width) / 2u), y, color, 0x0000u, scale);
 }
 
 static void splash_identity(void)
 {
+	const uint16_t name_color = 0x07E0u;
 	unsigned len = 0;
 	while (gRadioName[len])
 		len++;
 	ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, 0x0000u);
 	if (len <= LCD_WIDTH / 12u) {
-		splash_line(gRadioName, 45, 0xFFFFu);
+		splash_line(gRadioName, 45, name_color, 2);
 	} else {
 		char first[NAME_LEN + 1u];
 		unsigned mid = (len + 1u) / 2u, split = mid;
@@ -4410,20 +4412,25 @@ static void splash_identity(void)
 		const char *second = gRadioName + split;
 		while (*second == ' ')
 			second++;
-		splash_line(first, 33, 0xFFFFu);
-		splash_line(second, 53, 0xFFFFu);
+		splash_line(first, 33, name_color, 2);
+		splash_line(second, 53, name_color, 2);
 	}
 	uint16_t mv = BATTERY_Millivolts();
-	char voltage[10];
+	char battery[16];
 	if (mv) {
-		char *p = put_num(voltage, mv / 1000u);
+		char *p = put_num(battery, BATTERY_DisplayPercent(gSq3a.battery_full));
+		*p++ = '%';
+		*p++ = ' ';
+		*p++ = '/';
+		*p++ = ' ';
+		p = put_num(p, mv / 1000u);
 		*p++ = gSq3a.language ? ',' : '.';
 		*p++ = (char)('0' + mv / 100u % 10u);
 		*p++ = (char)('0' + mv / 10u % 10u);
 		copy_text(p, " V", 3);
 	} else
-		copy_text(voltage, "-- V", sizeof voltage);
-	splash_line(voltage, 82, 0xC618u);
+		copy_text(battery, "--% / -- V", sizeof battery);
+	splash_line(battery, 82, 0xC618u, 1);
 }
 
 static void start_from_stock(void)

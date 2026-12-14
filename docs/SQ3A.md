@@ -12,9 +12,9 @@ Autorzy projektu bazowego i jego aplikacji. [Open UV-5R Mini](https://github.com
 
 ## Ekran startowy
 
-Domyślnie po włączeniu radia na czarnym tle pojawia się nazwa urządzenia, a pod nią odczyt napięcia baterii, np. **8,17 V**. Nazwę można ustawić w **MENU → SYSTEM → NAZWA RADIA** lub w **Remote → Tools → RADIO NAME**. Mieści do 12 znaków i jest też używana w Bluetooth. Dłuższy napis dzieli się na dwie linie.
+Domyślnie po włączeniu radia na czarnym tle pojawia się zielona nazwa urządzenia. Pod nią mniejszą czcionką widać procent naładowania i napięcie baterii, np. **93% / 8,17 V**. Procent uwzględnia kalibrację wskaźnika baterii. Nazwę można ustawić w **MENU → SYSTEM → NAZWA RADIA** lub w **Remote → Tools → RADIO NAME**. Mieści do 12 znaków i jest też używana w Bluetooth. Dłuższy napis dzieli się na dwie linie.
 
-Dotychczasowy obraz można wyświetlić po wybraniu **MENU → SYSTEM → EKRAN STARTOWY → OBRAZ**. Instalator w przeglądarce przyjmuje plik graficzny, np. PNG, lub kopię obrazu w formacie `.bin` (128 × 128, RGB565, 32 768 bajtów). Zmiana trybu na **TEKST** zachowuje obraz w pamięci. Przy pustej pamięci obrazu radio pokazuje nazwę i napięcie.
+Dotychczasowy obraz można wyświetlić po wybraniu **MENU → SYSTEM → EKRAN STARTOWY → OBRAZ**. Instalator w przeglądarce przyjmuje plik graficzny, np. PNG, lub kopię obrazu w formacie `.bin` (128 × 128, RGB565, 32 768 bajtów). Zmiana trybu na **TEKST** zachowuje obraz w pamięci. Przy pustej pamięci obrazu radio pokazuje nazwę i stan baterii.
 
 ## Multiwatch VFO-B
 
