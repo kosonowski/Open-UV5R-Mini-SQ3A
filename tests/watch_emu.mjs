@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { LineLink } from '../web/lib/remote.js';
-import { readConf, readSection, putSetting } from '../web/lib/settings.js';
+import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
 import { encodeChannel, encodeZones, newChannel } from '../web/lib/cps.js';
 
 let bad = 0;
@@ -61,6 +61,13 @@ class Emu extends LineLink {
 
 const r = new Emu();
 await r.cmd('ping');
+await r.key('#');
+await r.key('MENU');
+check((await r.state()).includes('screen SCAN LIST'), 'the scan list is also reachable in ordinary VFO mode');
+await r.key('MENU');
+const sweep = await r.samples(600);
+check(new Set(sweep.map(x => /freq (\S+)/.exec(x)[1])).size > 1, 'MENU on the list starts ordinary VFO scanning');
+await r.key('EXIT');
 check(await r.mode(1) === 'SINGLE WATCH', 'SINGLE WATCH');
 const both = await r.shot('both');
 check(await r.mode(0) === 'SINGLE VFO', 'SINGLE VFO');
@@ -106,8 +113,26 @@ await a.setting('OFFSET', '0.6');
 check(await a.setting('SHIFT', 2) === '-', 'A has a negative 600 kHz repeater shift');
 await a.setting('A/B', 1);
 await a.setting('FREQUENCY', '146.1');
-check(await a.mode(3) === 'ACTIVE SCAN', 'Active Scan started while B was selected');
 const freqs = rows => rows.map(x => /freq (\S+)/.exec(x)[1]).filter((f, i, all) => i === 0 || f !== all[i - 1]);
+await a.setting('A/B', 0);
+await a.control('RX 14610000');
+for (const [mode, label] of [[0, 'SINGLE VFO'], [1, 'SINGLE WATCH']]) {
+  await a.mode(mode);
+  check(freqs(await a.samples(900)).join(',') === '145.200', `${label}: a signal on unselected B does not retune A`);
+}
+await a.control('RX 0');
+await a.setting('A/B', 1);
+check(await a.mode(3) === 'ACTIVE SCAN', 'Active Scan started while B was selected');
+await a.key('#', 850);
+check(freqs(await a.samples(700)).join(',') === '145.200', 'hold # pauses Active Scan on A without changing WATCH MODE');
+await a.key('#');
+await a.key('MENU');
+check((await a.state()).includes('screen SCAN LIST'), 'F then MENU opens the scan list');
+let screen = (await a.cmd('screen')).join('\n');
+check(screen.includes('SCAN FIRST') && screen.includes('SCAN SECOND') &&
+  !/NO SCAN ADD|OUTSIDE ZONE|DIGITAL APP/.test(screen), 'list shows only the eligible channels in B zone');
+await a.key('MENU');
+check((await a.state()).includes('screen MAIN'), 'MENU closes the list and resumes Active Scan');
 const quiet = freqs(await a.samples(1800));
 check(quiet.join(',').includes('145.200,145.350,145.200,145.550,145.200') &&
   quiet.every(f => ['145.200', '145.350', '145.550'].includes(f)), 'A alternates with B1 and B2, respecting both SCAN ADD and B zone');
@@ -135,11 +160,23 @@ check(a.pttTx.join(',') === '14460000', `PTT-A keys once on the A repeater input
 await a.control('RX 0');
 await a.key('AB');
 check((await a.row('FREQUENCY')).value === '146.1 MHZ', 'the saved B VFO survives all scan retunes');
+const button = await a.row('= DOUBLE');
+check((await putSetting(a, button.id, (await readOptions(a, button)).indexOf('SCAN LIST'))).value === 'SCAN LIST', 'scan list is assignable in BUTTON MAP');
+check(await a.setting('LANGUAGE', 1) === 'POLSKI', 'radio language changed while settings protocol stays English');
+await a.cmd('key EQ 70');
+await a.wait(120);
+await a.key('EQ');
+check((await a.state()).includes('screen SCAN LIST'), 'the assigned double press opens the scan list');
+await a.shot('list_pl');
+screen = (await a.cmd('screen')).join('\n');
+check(screen.includes('LISTA SKANU'), 'list title fits the LCD and is rendered in Polish');
+await a.key('EXIT');
 const activeRestart = 'build/tmp/watch_scan_restart.bin';
 await a.save(activeRestart);
 a.end();
 const reboot = new Emu(activeRestart);
 check((await reboot.row()).value === 'ACTIVE SCAN' && (await reboot.row('A/B')).value === 'A', 'Active Scan is retained and starts on A');
+check((await reboot.row('LANGUAGE')).value === 'POLSKI', 'Polish kept over power-off');
 reboot.end();
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);

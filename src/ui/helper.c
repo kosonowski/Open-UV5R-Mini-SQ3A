@@ -11,15 +11,35 @@
 
 static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale)
 {
+#if !CORE_BUILD
+	/* One LCD cell per letter, including when a custom ASCII system font is installed. */
+	static const uint8_t polish[][5] = {
+		{0x3E,0x09,0x09,0x49,0xBE}, /* Ą */
+		{0x78,0x84,0x86,0x85,0x48}, /* Ć */
+		{0x3F,0x25,0x25,0x65,0xA1}, /* Ę */
+		{0x7F,0x48,0x44,0x40,0x40}, /* Ł */
+		{0xFC,0x08,0x12,0x21,0xFC}, /* Ń */
+		{0x78,0x84,0x86,0x85,0x78}, /* Ó */
+		{0x48,0x94,0x96,0x95,0x68}, /* Ś */
+		{0xC4,0xA4,0x96,0x8D,0x84}, /* Ź */
+		{0xC4,0xA4,0x95,0x8C,0x84}, /* Ż */
+	};
+	unsigned letter = (uint8_t)c - 0x80u;
+	const uint8_t *local = letter < sizeof polish / sizeof polish[0] ? polish[letter] : 0;
+	if (local)
+		c = "ACELNOSZZ"[letter];        /* cable text stays ASCII; the pixel capture preserves accents */
+#endif
 	if (c >= 'a' && c <= 'z')
 		c -= 'a' - 'A';
 	if (c < FONT_FIRST || c > FONT_LAST)
 		c = '?';
 #if !CORE_BUILD
 	uint8_t  sw, sh;
-	const uint8_t *sg = UFONT_SysGlyph(c, &sw, &sh);   /* a slot used as the system font, if any */
-#endif
+	const uint8_t *sg = local ? 0 : UFONT_SysGlyph(c, &sw, &sh);
+	const uint8_t *glyph = local ? local : gFont5x7[c - FONT_FIRST];
+#else
 	const uint8_t *glyph = gFont5x7[c - FONT_FIRST];
+#endif
 #if MON_ENABLE
 	MON_Char(c, x, y, scale);            /* what the screen says, for the PC (!screen) */
 #endif

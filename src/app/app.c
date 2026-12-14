@@ -78,6 +78,7 @@
 #include "driver/wire.h"
 #include "driver/uart.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/textentry.h"
 #include "ui/screen_main.h"
 #include "ui/screen_help.h"
@@ -97,7 +98,7 @@
 #endif
 
 
-typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP } Screen_t;
+typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, SCREEN_SCAN_LIST } Screen_t;
 
 static Screen_t s_screen;
 static bool     s_redraw = true;         /* whole screen */
@@ -254,6 +255,7 @@ static int ch_next(int n, int dir)       /* CHANNEL_Next, within the active side
 static uint32_t s_aprs_freq;             /* SQ3A preset or 10 Hz units (MODE_REC 27–31) */
 static bool     s_one;                   /* WATCH MODE SINGLE VFO: the main screen shows the active side only (MODE_REC 25) */
 static bool     s_active_scan;           /* WATCH MODE ACTIVE SCAN (MODE_REC 25 has value 2) */
+static bool     s_scan_paused;           /* the current session's Active Scan switch */
 static struct {
 	ActiveScanClock_t clock;
 	Side_t candidate;                /* transient B; never copied to either saved side */
@@ -899,7 +901,7 @@ static void main_view(UiMain_t *v)
 	v->bottom_color = COLOR_DIM;
 	if (TOT_BottomLine(v->bottom, sizeof v->bottom, &v->bottom_color)) {
 	} else if (s_note_ms && s_note) {
-		copy_text(v->bottom, s_note, sizeof v->bottom);
+		copy_text(v->bottom, UI_Local(s_note), sizeof v->bottom);
 		v->bottom_color = s_note_color;
 	} else if (RADIO_State() == RADIO_TX && RADIO_TxToneOn() && s_key_held == KEY_EQUALS) {
 		copy_text(v->bottom, "1750 HZ", sizeof v->bottom);
@@ -956,10 +958,10 @@ static void main_view(UiMain_t *v)
 	} else if (s_active_scan && !SCAN_Active()) {
 		const char *status = !s_asc.running ? "ACTIVE SCAN PAUSED" : s_asc.empty ? "SCAN: NO CHANNELS"
 		                   : s_peek_held ? "SCAN: B RECEIVING" : "ACTIVE SCAN";
-		copy_text(v->bottom, status, sizeof v->bottom);
+		copy_text(v->bottom, UI_Local(status), sizeof v->bottom);
 	} else if (gStock.raw[0x3A] == 1u) {
 		/* VOX keys the radio on any sound (a key beep, a breath): always in sight while on (Sean, 2026-11-27) */
-		copy_text(v->bottom, "VOX ON", sizeof v->bottom);
+		copy_text(v->bottom, UI_Local("VOX ON"), sizeof v->bottom);
 		v->bottom_color = COLOR_WARN;
 	} else
 		v->bottom[0] = 0;               /* only DTMF and notifications here (Sean, 2026-11-24): no hints */
@@ -1011,6 +1013,7 @@ typedef struct {
 static bool mode_save(void);
 static unsigned watch_mode(void);
 static const char *const L_ONOFF[] = { "OFF", "ON" };
+static const char *const L_LANGUAGE[] = { "ENGLISH", "POLSKI" };
 /* WATCH MODE: the stock setting says whether both sides are watched, s_one whether only one is shown. A system or a
  * programmer that turns dual watch on shows both again: nothing is ever heard from a side that is not on the screen. */
 static const char *const L_WATCH[] = { "SINGLE VFO", "SINGLE WATCH", "DUAL WATCH", "ACTIVE SCAN" };
@@ -1026,12 +1029,12 @@ static const char *const L_MENU_EXIT[] = { "5S", "10S", "15S", "20S", "25S", "30
  * are SPECTRUM, SIG METER, FREQ COPY and WEATHER from before any app could be picked (start_from_stock). MONITOR on a key
  * that is held: open while it is; else on until pressed again. While transmitting, = held always sends 1750 Hz. */
 enum { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK, KA_SQL_UP = 12, KA_SQL_DOWN,
-       KA_REVERSE = 15, KA_TOVFO, KA_APP0 = 23, KA_MAX = 63 };
+       KA_REVERSE = 15, KA_TOVFO, KA_SCAN_LIST = 18, KA_APP0 = 23, KA_MAX = 63 };
 static const char *const L_KEYACT[] = { "NONE", "MONITOR", "SCAN", "A/B", "VFO/MR", "W/N", "POWER",
                                         "LAMP", "WATCH MODE", "KEY LOCK",
-                                        "SQUELCH +", "SQUELCH -", "REVERSE", "CH TO VFO" };
+                                        "SQUELCH +", "SQUELCH -", "REVERSE", "CH TO VFO", "SCAN LIST" };
 static const uint8_t KA_IDS[] = { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK,
-                                  KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO };   /* as L_KEYACT */
+                                  KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO, KA_SCAN_LIST };   /* as L_KEYACT */
 #define KA_N ((int)sizeof KA_IDS)
 enum { K_EQ, K_EQ2, K_EQHOLD, K_LAMP, K_AB, K_VM, K_MENU, K_COUNT };
 static uint8_t s_key_act[K_COUNT] = { [K_EQHOLD] = KA_MONITOR, [K_LAMP] = KA_LAMP };
@@ -1097,6 +1100,7 @@ static const SetItem_t SET_ITEMS[] = {
 	NUMBER("MIC GAIN",    &gRadioMicTrim,    31,   1,  15, "",   SET_SIGNED),   /* row 31: what is sent: -15..+15 chip steps (0.5 dB each) off the calibrated gain */
 	CHOICES("MIC METER",  &s_mic_on,          2, L_ONOFF),           /* row 32: the bar on the bottom line while transmitting */
 	CHOICES("AWAKE LED",  &s_awake_led,       2, L_ONOFF),           /* row 33: the green LED blinks every 5 s while the radio is awake */
+	CHOICES("LANGUAGE",   &gUiLanguage,       2, L_LANGUAGE),        /* row 34 */
 };
 #undef NUMBER
 #undef BUTTON
@@ -1145,7 +1149,7 @@ static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(15), SI(16), 
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
 #endif
-                                   M_REGION, M_TXLOCK, M_PCINST };
+                                   SI(34), M_REGION, M_TXLOCK, M_PCINST };
 #define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 
@@ -1456,6 +1460,13 @@ static void bt_switch(void);
 
 static void set_changed(const SetItem_t *it)
 {
+	if (it->var == &gUiLanguage) {
+		if (gAppsFlashOk && !UI_LanguageSave()) {
+			gUiLanguage ^= 1u;
+			s_menu_say = "SAVE FAILED";
+		}
+		s_redraw = true;
+	}
 	if (it->var == &gStock.raw[0x3A])
 		VOX_Reset();
 	if (it->var == &s_bt_on)
@@ -1840,6 +1851,7 @@ static void menu_change(int i, int dir)
 		gStock.raw[SET_DUAL_WATCH] = m == 2u;
 		s_one = m == 0u;
 		s_active_scan = m == 3u;
+		s_scan_paused = false;
 		s_asc.map_ready = s_asc.running = false;
 		s_asc.clock = (ActiveScanClock_t){ 0 };
 		if (s_active_scan && s_active)
@@ -1968,28 +1980,36 @@ static void draw_menu(void)
 		m.top = UI_MenuTop(m.sel);
 		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
 			int i = m.top + r;
-			m.name[r] = i < SEC_TOP ? SECTIONS[i].name : "ABOUT";
+			m.name[r] = UI_Local(i < SEC_TOP ? SECTIONS[i].name : "ABOUT");
 			m.right[r] = i < SEC_TOP ? rng[i] : 0;
 		}
 		if (m.sel < SEC_TOP) {             /* "14 ITEMS" */
-			copy_text(put_num(b, (unsigned)sec_len(m.sel)), " ITEMS", 7);
+			/* The range already gives the count and avoids inflecting a separate label. */
+			copy_text(put_num(b, (unsigned)sec_len(m.sel)), gUiLanguage ? "" : " ITEMS", 7);
 			m.value = b;
 		} else
 			m.value = VERSION_Show();
 	} else {
 		const Section_t *sec = &SECTIONS[s_menu_sec];
 		int first = sec_first_num(s_menu_sec);
-		m.title = sec->name;
+		m.title = UI_Local(sec->name);
 		m.count = (uint8_t)sec_len(s_menu_sec);
 		m.sel = (uint8_t)sec_row(s_menu_sec, s_menu_sel);
 		m.top = UI_MenuTop(m.sel);
 		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
 			int id = sec_item(s_menu_sec, m.top + r);
-			m.name[r] = menu_name(id);
+			m.name[r] = id >= M_APP0 ? menu_name(id) : UI_Local(menu_name(id));
 			m.num[r] = (uint8_t)(first + m.top + r);
 			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST;
 		}
 		m.value = menu_value(s_menu_sel, b);
+		if (s_menu_sel == M_SCAN && s_active_scan && !s_scan_paused)
+			m.value = "STOP";
+		if (s_menu_sel != M_NAME && (s_menu_sel != M_CHNAME || !s_mr || !s_ch_name[0]) &&
+		    (s_menu_sel != M_ZONE || !s_mr || !zone_of(s_active)) &&
+		    (s_menu_sel != M_MOD || !s_mode[s_active]) &&
+		    (s_menu_sec != SEC_MAP || set_index(&SET_ITEMS[s_menu_sel - M_SET0]) < KA_N))
+			m.value = UI_Local(m.value);
 		if (s_menu_sel >= M_APP0 && menu_app(s_menu_sel)) {   /* the version, small */
 			ModRow_t r;
 			bool mod = MODULES_RowOf(menu_app(s_menu_sel), &r);
@@ -2003,11 +2023,11 @@ static void draw_menu(void)
 				m.note = VERSION_Show();
 		}
 		if (s_menu_del) {
-			m.value = "DELETE?";
-			m.note = "MENU YES   EXIT NO";
+			m.value = UI_Local("DELETE?");
+			m.note = UI_Local("MENU YES   EXIT NO");
 			m.warn = true;
 		} else if (s_menu_say) {
-			m.value = s_menu_say;
+			m.value = UI_Local(s_menu_say);
 			m.note = 0;
 		}
 		if (naming())
@@ -2374,6 +2394,21 @@ static void scan_map(void)
 	}
 }
 
+static bool scan_member(unsigned n, unsigned zone)
+{
+	return !(s_skip.map[n >> 3] & (1u << (n & 7u))) && (!zone || ZONES_Has(zone - 1u, n));
+}
+
+/* The list and the receiver use the same eligibility check. */
+static bool active_scan_channel(unsigned n, Channel_t *ch, Vfo_t *vfo)
+{
+	if (!CHANNEL_Load((uint16_t)n, ch) || !ch->scan || ch->mode || !FREQ_OK(ch->rx) || skipped(ch->rx))
+		return false;
+	*vfo = s_side[1].vfo;
+	channel_vfo(vfo, ch);
+	return !bc_mode(vfo);
+}
+
 static bool active_scan_next(void)
 {
 	unsigned z = zone_of(1), n = (unsigned)(s_asc.candidate.ch + 1);
@@ -2382,15 +2417,10 @@ static bool active_scan_next(void)
 		if (n == CHANNEL_COUNT)
 			n = 0;
 		uint8_t bit = (uint8_t)(1u << (n & 7u));
-		if (!(s_scan_map[n >> 3] & ~s_skip.map[n >> 3] & bit)
-		    || (z && !ZONES_Has(z - 1u, n)))
+		if (!(s_scan_map[n >> 3] & bit) || !scan_member(n, z))
 			continue;
 		Channel_t ch;
-		if (!CHANNEL_Load((uint16_t)n, &ch) || !ch.scan || ch.mode || !FREQ_OK(ch.rx) || skipped(ch.rx))
-			continue;
-		b->vfo = s_side[1].vfo;
-		channel_vfo(&b->vfo, &ch);
-		if (bc_mode(&b->vfo))
+		if (!active_scan_channel(n, &ch, &b->vfo))
 			continue;
 		b->vfo.rx_only = true;
 		b->vfo.tx_freq = b->vfo.tx_tone = b->vfo.ptt_id = 0;
@@ -2416,7 +2446,7 @@ static bool scan_next(void)
 			for (unsigned i = 0; i < CHANNEL_COUNT; i++) {
 				n = (n + (int)CHANNEL_COUNT + SCAN_Dir()) % (int)CHANNEL_COUNT;
 				uint8_t want = pass ? 0xFFu : s_scan_map[n >> 3];
-				if (!((want & ~s_skip.map[n >> 3]) >> (n & 7) & 1u) || (z && !ZONES_Has(z - 1u, (unsigned)n)))
+				if (!(want >> (n & 7) & 1u) || !scan_member((unsigned)n, z))
 					continue;
 				if ((!pass || CHANNEL_Filled((uint16_t)n)) && channel_set(n))
 					return true;
@@ -2485,6 +2515,77 @@ static void key_do(int k);
 static void save_soon(void);
 #endif
 static void app_open(const AppDef_t *a);
+
+static uint16_t s_scan_list_count, s_scan_list_sel;
+
+static void scan_list_open(void)
+{
+	SCAN_Stop();
+	go(SCREEN_SCAN_LIST);
+	s_fkey = false;
+	s_scan_list_sel = 0;
+	unsigned z = zone_of(s_active_scan ? 1u : s_active);
+	bool fallback = z && !s_active_scan && s_mr;
+	for (unsigned pass = 0; pass <= (unsigned)fallback; pass++) {
+		s_scan_list_count = 0;
+		for (unsigned n = 0; n < CHANNEL_COUNT; n++) {
+			Channel_t ch;
+			Vfo_t vfo;
+			bool use = s_xf_ok && scan_member(n, z) &&
+			           (s_active_scan ? active_scan_channel(n, &ch, &vfo)
+			                          : CHANNEL_Load((uint16_t)n, &ch) && (ch.scan || pass));
+			uint8_t bit = (uint8_t)(1u << (n & 7u));
+			if (use) {
+				s_scan_map[n >> 3] |= bit;
+				s_scan_list_count++;
+			} else
+				s_scan_map[n >> 3] &= (uint8_t)~bit;
+		}
+		if (s_scan_list_count)
+			break;
+	}
+}
+
+static void draw_scan_list(void)
+{
+	UiMenu_t m = { .title = UI_Local("SCAN LIST"), .cursor = -1 };
+	Channel_t ch[UI_MENU_ROWS];
+	char numbers[UI_MENU_ROWS][4], zone[13];
+	unsigned z = zone_of(s_active_scan ? 1u : s_active);
+	unsigned first = s_scan_list_sel - s_scan_list_sel % UI_MENU_ROWS;
+
+	m.sel = (uint8_t)(s_scan_list_sel - first);
+	for (unsigned n = 0, at = 0; n < CHANNEL_COUNT && m.count < UI_MENU_ROWS; n++) {
+		if (!(s_scan_map[n >> 3] & (1u << (n & 7u))) || at++ < first)
+			continue;
+		unsigned r = m.count++;
+		bool loaded = CHANNEL_Load((uint16_t)n, &ch[r]);
+		m.name[r] = loaded && ch[r].name[0] ? ch[r].name : UI_Local("NO NAME");
+		m.right[r] = UI_FormatDec(numbers[r], n + 1u, 3);
+	}
+	if (z)
+		ZONES_Name(z - 1u, zone);
+	m.value = !m.count ? UI_Local("SCAN: NO CHANNELS") : z ? zone : UI_Local("ALL CHANNELS");
+	m.note = UI_Local(s_active_scan || s_mr ? "MENU: START" : "MENU: VFO SCAN");
+	UI_MenuDraw(&m, true);
+}
+
+static void key_scan_list(KEY_Code_t k)
+{
+	if (k == KEY_ACT_EXIT) {
+		go(SCREEN_MAIN);
+	} else if (k == KEY_HASH || k == KEY_ACT_MENU) {
+		go(SCREEN_MAIN);
+		if (!s_active_scan || k == KEY_HASH || s_scan_paused)
+			key_action(KA_SCAN);
+		else if (s_active)
+			side_switch();
+	} else if (s_scan_list_count && (k == KEY_ACT_UP || k == KEY_ACT_DOWN)) {
+		int dir = k == KEY_ACT_UP ? -1 : 1;
+		s_scan_list_sel = (uint16_t)((s_scan_list_sel + s_scan_list_count + dir) % s_scan_list_count);
+		s_redraw = true;
+	}
+}
 
 /* The flashlight key, on every screen: off, on, strobe (stock 0x01E537C8: RAM 0x198C0+2831, mod 3) */
 static void lamp_step(void)
@@ -2565,8 +2666,10 @@ static bool key_fn(KEY_Code_t k, bool held)
 				key_do(b);
 			return true;
 		}
-		if (k == KEY_ACT_MENU)
-			return false;
+		if (k == KEY_ACT_MENU) {
+			key_action(KA_SCAN_LIST);   /* F, then MENU */
+			return true;
+		}
 		key_action(k == KEY_ACT_AB ? KA_REVERSE : KA_TOVFO);
 		return true;
 	case KEY_ACT_UP: key_action(KA_SQL_UP); return true;
@@ -2676,32 +2779,32 @@ bool gDebug = true;                      /* app/apps.h DEBUG_ON: only used in DE
 static void draw_about(void)
 {
 	ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
-	UI_TitleBar("ABOUT", 0);
+	UI_TitleBar(UI_Local("ABOUT"), 0);
 	UI_PrintString(FW_NAME, 22, 20, COLOR_ACCENT, COLOR_BG, 1);
-	UI_PrintString("VERSION", 4, 38, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(UI_Local("VERSION"), 4, 38, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(VERSION_Show(), 58, 38, COLOR_TEXT, COLOR_BG, 1);
-	UI_PrintString("BUILD", 4, 52, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(UI_Local("BUILD"), 4, 52, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(VERSION_Build(), 58, 52, COLOR_TEXT, COLOR_BG, 1);
 	UI_PrintString("RADIO", 4, 66, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(FW_TARGET, 4, 78, COLOR_TEXT, COLOR_BG, 1);
 #if DEBUGGING
 	UI_PrintString("DEBUG", 4, 94, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString(gDebug ? "ON " : "OFF", 58, 94, gDebug ? COLOR_WARN : COLOR_TEXT, COLOR_BG, 1);
-	UI_PrintString("RESCUE", 4, 105, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(UI_Local(gDebug ? "ON" : "OFF"), 58, 94, gDebug ? COLOR_WARN : COLOR_TEXT, COLOR_BG, 1);
+	UI_PrintString(UI_Local("RESCUE"), 4, 105, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString("*", 58, 105, COLOR_TEXT, COLOR_BG, 1);
 	if (MODULES_Find(MOD_SYSINFO)) {
 		UI_PrintString("INFO", 76, 105, COLOR_DIM, COLOR_BG, 1);
 		UI_PrintString("1", 106, 105, COLOR_TEXT, COLOR_BG, 1);
 	}
-	UI_PrintString("MENU:DEBUG  ELSE:BACK", 0, 118, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(UI_Local("MENU:DEBUG  ELSE:BACK"), 0, 118, COLOR_DIM, COLOR_BG, 1);
 #else
-	UI_PrintString("RESCUE", 4, 94, COLOR_DIM, COLOR_BG, 1);   /* every build since 1.0.0 (Sean) */
+	UI_PrintString(UI_Local("RESCUE"), 4, 94, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString("*", 76, 94, COLOR_TEXT, COLOR_BG, 1);
 	if (MODULES_Find(MOD_SYSINFO)) {
-		UI_PrintString("SYSTEM INFO", 4, 105, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(UI_Local("SYSTEM INFO"), 4, 105, COLOR_DIM, COLOR_BG, 1);
 		UI_PrintString("1", 76, 105, COLOR_TEXT, COLOR_BG, 1);
 	}
-	UI_PrintString("ANY KEY: BACK", 0, 118, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(UI_Local("ANY KEY: BACK"), 0, 118, COLOR_DIM, COLOR_BG, 1);
 #endif
 }
 
@@ -3441,8 +3544,8 @@ static void menu_enter(void)
 		s_menu_edit = !s_menu_edit;
 		return;
 	case M_SCAN:
-		scan_start(+1);
 		go(SCREEN_MAIN);
+		key_action(KA_SCAN);
 		return;
 	case M_TSCAN:
 		tscan_start();
@@ -3845,11 +3948,12 @@ static const char HELP_MAIN[] =
 	"4  FCOPY\n"
 	"5  SPECTRUM\n"
 	"6  POWER\n"
-	"7  VOX (HOLD)\n"
+	"F 7  VOX\n"
 	"8  WATCH MODE\n"
 	"9  MONITOR\n"
 	"0  FM RADIO\n"
 	"#  SCAN\n"
+	"F MENU  SCAN LIST\n"
 	"F *  TONE SCAN\n"
 	"F UP/DN  SQUELCH\n"
 	"SHORT PRESS:\n"
@@ -3879,6 +3983,56 @@ static const char HELP_APP[] =
 	"#  F ON/OFF\n"
 	"LAMP  LIGHT";
 
+static const char HELP_MAIN_PL[] =
+	"PRZYTRZ. LUB F + KLAW\n"
+	"1  KROK\n"
+	"2  A/B\n"
+	"3  VFO/MR\n"
+	"4  KOPIUJ CZ" PL_E "ST.\n"
+	"5  WIDMO\n"
+	"6  MOC\n"
+	"F 7  VOX\n"
+	"8  ODS" PL_L "UCH\n"
+	"9  MONITOR\n"
+	"0  RADIO FM\n"
+	"#  SKAN\n"
+	"F MENU  LISTA SKANU\n"
+	"F *  SKAN TON" PL_O "W\n"
+	"F UP/DN  BLOK. SZUM" PL_O "W\n"
+	"KR" PL_O "TKIE NACI" PL_S "NI" PL_E "CIE:\n"
+	"#  F\n"
+	"*  W" PL_A "SKIE/SZER.\n"
+	"PODCZAS SKANU:\n"
+	"0  POMI" PL_N "\n"
+	"1  COFNIJ POM.\n"
+	"PO F:\n"
+	"A/B  ZAMIE" PL_N " RX/TX\n"
+	"V/M  KANA" PL_L " DO VFO\n"
+	"HOLD *  BLOK. KLAW.";
+
+static const char HELP_MENU_PL[] =
+	"UP/DN  PRZEWIJAJ\n"
+	"0-9  NUMER OPCJI\n"
+	"MENU  OTW" PL_O "RZ\n"
+	"EXIT  WR" PL_O PL_C "\n"
+	"HOLD EXIT  USU" PL_N " APLIK.\n"
+	"#  W" PL_L "./WY" PL_L ". F\n"
+	"HOLD *  BLOK. KLAW.\n"
+	"LAMP  LATARKA\n"
+	"HOLD LAMP  POMOC";
+
+static const char HELP_APP_PL[] =
+	"#  W" PL_L "./WY" PL_L ". F\n"
+	"LAMP  LATARKA";
+
+static const char HELP_SCAN_LIST_PL[] =
+	"UP/DN  PRZEWIJAJ\n"
+	"MENU  START\n"
+	"#  W" PL_L "./WY" PL_L ". SKAN\n"
+	"EXIT  WR" PL_O PL_C;
+
+static const char HELP_SCAN_LIST[] = "UP/DN  MOVE\nMENU  START\n#  TOGGLE SCAN\nEXIT  BACK";
+
 /* BUTTON MAP's buttons as rows of the help. app 0: every one that does something, as on the main screen; else only
  * those that open this app, which work from the main screen. */
 static void help_buttons(const AppDef_t *app)
@@ -3899,7 +4053,7 @@ static void help_buttons(const AppDef_t *app)
 		if (i < 0)                       /* an app that is not in the radio now */
 			continue;
 		if (!head)
-			UI_HelpAdd(app ? "FROM MAIN SCREEN:" : "YOUR BUTTONS:");
+			UI_HelpAdd(UI_Local(app ? "FROM MAIN SCREEN:" : "YOUR BUTTONS:"));
 		head = true;
 		copy_text(line, KEY[k], 16);
 		unsigned n = 0;
@@ -3912,18 +4066,22 @@ static void help_buttons(const AppDef_t *app)
 
 static void draw_help(void)
 {
-	const char *lines = HELP_MAIN, *more = 0, *title = "MAIN";
+	const char *lines = gUiLanguage ? HELP_MAIN_PL : HELP_MAIN;
+	const char *more = 0, *title = UI_Local("MAIN");
 
 	if (s_help_from == SCREEN_MENU || s_help_from == SCREEN_ABOUT) {
-		lines = HELP_MENU;
+		lines = gUiLanguage ? HELP_MENU_PL : HELP_MENU;
 		title = "MENU";
+	} else if (s_help_from == SCREEN_SCAN_LIST) {
+		lines = gUiLanguage ? HELP_SCAN_LIST_PL : HELP_SCAN_LIST;
+		title = UI_Local("SCAN LIST");
 	} else if (s_help_from == SCREEN_APP && s_app) {
 		title = s_app->name;
 		lines = s_app->help;
-		more = HELP_APP;
+		more = gUiLanguage ? HELP_APP_PL : HELP_APP;
 	}
 	UI_HelpBegin(title, s_help_top);
-	if (lines == HELP_MAIN)
+	if (s_help_from == SCREEN_MAIN)
 		help_buttons(0);
 	UI_HelpAdd(lines);
 	UI_HelpAdd(more);
@@ -4447,8 +4605,10 @@ void APP_Init(void)
 	SHELF_Init();
 	MODULES_Reshelve();
 	gAppsFlashOk = s_xf_ok;
-	if (gAppsFlashOk)
+	if (gAppsFlashOk) {
 		mode_load();
+		UI_LanguageLoad();
+	}
 	if (s_xf_ok) {
 		uint8_t *cal = gScratch;         /* copied by CALIB_Set; nothing has the scratch RAM yet at power-on */
 		EXTFLASH_Read(CALIB_ADDR, cal, CALIB_LEN);
@@ -4557,11 +4717,18 @@ static void key_action(uint8_t a)
 	switch (a) {
 	case KA_MONITOR: RADIO_Monitor(!RADIO_MonitorOn()); break;
 	case KA_SCAN:
-		if (SCAN_Active())
+		if (s_active_scan) {
+			s_scan_paused = !s_scan_paused;
+			dw_end();
+			s_asc.running = s_asc.map_ready = false;
+			if (!s_scan_paused && s_active)
+				side_switch();
+		} else if (SCAN_Active())
 			SCAN_Stop();
 		else
 			scan_start(+1);
 		break;
+	case KA_SCAN_LIST: scan_list_open(); break;
 	case KA_AB:    key_main(KEY_ACT_AB); break;
 	case KA_VM:    key_main(KEY_ACT_VM); break;
 	case KA_BW:    key_main(KEY_ACT_BW); break;
@@ -5555,7 +5722,7 @@ void APP_Tick(void)
 	ptt_a = ptt_a && !INPUT_Taken(INPUT_BIT(INPUT_PTT_A));
 	ptt_b = ptt_b && !INPUT_Taken(INPUT_BIT(INPUT_PTT_B));
 #endif
-	if (s_active_scan && s_screen == SCREEN_MAIN) {
+	if (s_active_scan && (s_screen == SCREEN_MAIN || s_screen == SCREEN_SCAN_LIST)) {
 		if (ptt_b && !ptt_a && !s_asc.ptt_b_blocked)
 			note("SCAN: NO TX ON B", COLOR_WARN);
 		s_asc.ptt_b_blocked = ptt_b;
@@ -5737,7 +5904,7 @@ void APP_Tick(void)
 	            || RADIO_State() == RADIO_TX || s_tail_ms || s_peek_held || DW_Waiting() || (!s_peek && RADIO_Carrier())
 	            || cw_shown() || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
 	if (s_active_scan)
-		active_scan_tick(s_active || s_screen != SCREEN_MAIN || s_app || s_duty_on || RADIO_OverlayOn()
+		active_scan_tick(s_scan_paused || s_active || s_screen != SCREEN_MAIN || s_app || s_duty_on || RADIO_OverlayOn()
 		                 || ptt || s_asc.ptt_b_blocked || s_tail_ms || s_eot || UPD_Busy() || RADIO_MonitorOn()
 		                 || RADIO_State() == RADIO_TX || SCAN_Active() || s_tscan || s_entry_len || s_mode[0]
 		                 || cw_shown() || bc_mode(&gVfo));
@@ -5930,7 +6097,9 @@ void APP_Tick(void)
 				s_help_top++;
 				s_redraw = true;
 			}
-		} else if (k == KEY_HASH && !gTextActive)
+		} else if (s_screen == SCREEN_SCAN_LIST)
+			key_scan_list(KEY_BASE(k));
+		else if (k == KEY_HASH && !gTextActive)
 			s_fkey = !s_fkey;                    /* F; while typing (ui/textentry.h) # is the field's letters/numbers */
 		else if (s_screen == SCREEN_MAIN)
 			key_main(k);
@@ -6032,6 +6201,8 @@ void APP_Tick(void)
 		}
 	} else if (s_redraw && s_screen == SCREEN_ABOUT)
 		draw_about();
+	else if (s_redraw && s_screen == SCREEN_SCAN_LIST)
+		draw_scan_list();
 	else if (s_redraw && s_screen == SCREEN_HELP)
 		draw_help();
 	else if (s_redraw && s_screen != SCREEN_HELP)
@@ -6525,7 +6696,7 @@ void APP_MonRedraw(void) { s_redraw = true; }
 /* !state on the cable (app/monitor.h) */
 void APP_MonState(char *out, unsigned max)
 {
-	static const char *const SCR[] = { "MAIN", "MENU", "ABOUT", "APP", "HELP" };
+	static const char *const SCR[] = { "MAIN", "MENU", "ABOUT", "APP", "HELP", "SCAN LIST" };
 	char b[160], *o = b;
 	const char *q;
 	uint16_t r = RADIO_Rssi();
