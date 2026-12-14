@@ -1,0 +1,542 @@
+{
+ "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
+ "head": "89065a3807892782adb5410f710b10bdef5b61ad",
+ "built": "v1.0.25-15-g89065a3",
+ "toolchain": "9269a36c",
+ "toolchains": [
+  "9269a36c"
+ ],
+ "releases": [
+  {
+   "tag": "v1.0.25",
+   "sha": "b0f95b543434d31e04a11fdf6066faa61e55f77b",
+   "date": "2026-12-12",
+   "time": 1797063249,
+   "subject": "Merge pull request #69 from MegaTheLEGEND/release-1.0.25"
+  },
+  {
+   "tag": "v1.0.24",
+   "sha": "7c817a9fefd95ebf7bb3061f4b35c845b76f99f7",
+   "date": "2026-12-09",
+   "time": 1796860896,
+   "subject": "version 1.0.24: release notes, news, and the wiki for zones, the CPS, the mic and the LEDs"
+  },
+  {
+   "tag": "v1.0.23",
+   "sha": "aac9c6547ec8c3c7929604359c37d0117ce5d047",
+   "date": "2026-12-08",
+   "time": 1796722372,
+   "subject": "Merge pull request #17 from MegaTheLEGEND/app-api"
+  },
+  {
+   "tag": "v1.0.22",
+   "sha": "89a21f5b7816cf4d92f0042a5b7b6fd12ee13353",
+   "date": "2026-12-07",
+   "time": 1796677913,
+   "subject": "Merge pull request #9 from MegaTheLEGEND/release/1.0.22"
+  },
+  {
+   "tag": "v1.0.21",
+   "sha": "ca62dccc2a34f9cc6b4a9ef5d67abec861456152",
+   "date": "2026-12-03",
+   "time": 1796338052,
+   "subject": "version 1.0.21: DTMF from the keypad, smoother audio, channel mode keeps the channel, WEATHER 1.1, version from the tag"
+  },
+  {
+   "tag": "v1.0.20",
+   "sha": "d41e6ade7a43193e936e9c0ddcfe7a7d73946063",
+   "date": "2026-12-03",
+   "time": 1796294888,
+   "subject": "version: FW_VERSION 1.0.20 (1.0.19 and 1.0.20 were tagged without raising it)"
+  },
+  {
+   "tag": "v1.0.19",
+   "sha": "0628ae24efa46b0ddaadd9ed5cac08ddfaf983c7",
+   "date": "2026-12-03",
+   "time": 1796291803,
+   "subject": "version 1.0.19: AUDIO LINK, installed apps run from a cache of the main flash"
+  },
+  {
+   "tag": "v1.0.18",
+   "sha": "0617353d3d9df61d40cfcc3c1b666305a5bcde4f",
+   "date": "2026-12-03",
+   "time": 1796288028,
+   "subject": "version 1.0.18: apps installed, not built in; 64 of them; any app on BUTTON MAP"
+  },
+  {
+   "tag": "v1.0.17",
+   "sha": "481b9e25871e76cf347fe333e15266c7251b1b2b",
+   "date": "2026-12-03",
+   "time": 1796259873,
+   "subject": "version 1.0.17: squelch, step and modulation follow the channel"
+  },
+  {
+   "tag": "v1.0.16",
+   "sha": "8aa38d7378993af3643f76374eb4331b3aa2eca3",
+   "date": "2026-12-03",
+   "time": 1796259359,
+   "subject": "version 1.0.16: one app, several modes; NXDN and P25"
+  },
+  {
+   "tag": "v1.0.15",
+   "sha": "885e6fde90e80666637fc0ad8a3f1ac9cd58efa9",
+   "date": "2026-12-02",
+   "time": 1796253944,
+   "subject": "version 1.0.15: each radio its own Bluetooth address; modes with Bluetooth on"
+  },
+  {
+   "tag": "v1.0.14",
+   "sha": "36a3d2ad7ebef36335bc13042485694308d1c08b",
+   "date": "2026-12-02",
+   "time": 1796252400,
+   "subject": "version 1.0.14: each channel keeps its own modulation, mode, step, squelch"
+  },
+  {
+   "tag": "v1.0.13",
+   "sha": "6acdb2270fedfb65d3710ce68b73f24ae55edfa4",
+   "date": "2026-12-02",
+   "time": 1796247373,
+   "subject": "version 1.0.13: POWER OFF, 10 Hz typing, VFO/MR fix, modes over dual watch"
+  },
+  {
+   "tag": "v1.0.12",
+   "sha": "ac4cf0831b3aeb857a687fb050747d8c8a8deeb1",
+   "date": "2026-12-02",
+   "time": 1796236532,
+   "subject": "version 1.0.12: APRS as a mode, modes say who talks"
+  },
+  {
+   "tag": "v1.0.11",
+   "sha": "93175e019d1bc4278de0af49fb0d2e8376a475b4",
+   "date": "2026-12-02",
+   "time": 1796208518,
+   "subject": "version 1.0.11: modes from apps (RX-P25, NXDN48), whole app cards"
+  },
+  {
+   "tag": "v1.0.10",
+   "sha": "6366eca51f26d3b20afd580918de8e3f1c1a4962",
+   "date": "2026-12-02",
+   "time": 1796199586,
+   "subject": "version 1.0.10: apps play sound, apps up to 48 KB, P25 and NXDN voice"
+  },
+  {
+   "tag": "v1.0.9",
+   "sha": "8722ffa4901062189b3c2e20068e29b97f5d116e",
+   "date": "2026-12-01",
+   "time": 1796084156,
+   "subject": "version 1.0.9: faster Bluetooth, the update page gets over a lost link"
+  },
+  {
+   "tag": "v1.0.8",
+   "sha": "d76c2283de61fdce3487e0fe78c4a7de138c686c",
+   "date": "2026-11-30",
+   "time": 1796078613,
+   "subject": "version 1.0.8: apps in the external flash, one list on the Apps page; the docs gone through"
+  },
+  {
+   "tag": "v1.0.7",
+   "sha": "d44463e9e12072d3a98a8743b57d1db6313ea136",
+   "date": "2026-11-30",
+   "time": 1796070909,
+   "subject": "version 1.0.7: the charger seen: a bolt, waking from sleep, CHG SLEEP; BITCHAT 3.0 with private chats"
+  },
+  {
+   "tag": "v1.0.6",
+   "sha": "2b474de0e3d0145fd43dab43c0a3854fdfa323cf",
+   "date": "2026-11-30",
+   "time": 1796035038,
+   "subject": "version 1.0.6: Bluetooth that stays: pair once, private addresses, BITCHAT in the background, the page as a phone app"
+  },
+  {
+   "tag": "v1.0.5",
+   "sha": "e085a1b0bb47642462ecd55db656ba35babf534b",
+   "date": "2026-11-30",
+   "time": 1796013924,
+   "subject": "version 1.0.5: SSB receive, AM FIX, BITCHAT 2.0; the key test out of the default build"
+  },
+  {
+   "tag": "v1.0.4",
+   "sha": "34db386d4a2b959fef84879d841504dac9d2edec",
+   "date": "2026-11-30",
+   "time": 1796011280,
+   "subject": "version 1.0.4: a name for the radio, the extra apps, BITCHAT, AES TEXT 2.0"
+  },
+  {
+   "tag": "v1.0.3",
+   "sha": "808864af0cee74b392880e434f5f4e86161ff544",
+   "date": "2026-11-29",
+   "time": 1795993148,
+   "subject": "release notes: one line a paragraph, as GitHub shows line ends"
+  },
+  {
+   "tag": "v1.0.2",
+   "sha": "bcc8bbc2363ebafb8a8212c37bdd3791733af333",
+   "date": "2026-11-29",
+   "time": 1795944455,
+   "subject": "version 1.0.2: apps and system updates write the right flash, updates in parts, remote control, APRS messages, the menu fix; FM transmit works on a radio (off by default)"
+  },
+  {
+   "tag": "v1.0.1",
+   "sha": "72aa2f762d3096decbe604dfb137ff9c1922d130",
+   "date": "2026-11-27",
+   "time": 1795848587,
+   "subject": "version 1.0.1: 1.0.0 plus the Bluetooth connect fixes, rescue mode in every build, Wireless CPS (SDK edition)"
+  }
+ ],
+ "branches": [
+  "main",
+  "sq3a"
+ ],
+ "commits": [
+  {
+   "sha": "89065a3807892782adb5410f710b10bdef5b61ad",
+   "date": "2026-12-14",
+   "time": 1797252318,
+   "subject": "web: localize apps and radio tools in Polish",
+   "branches": [
+    "sq3a"
+   ],
+   "tips": [
+    "sq3a"
+   ],
+   "switches": 23,
+   "fw": "80f9755d86feeda3"
+  },
+  {
+   "sha": "f5990ccc8b01c4b109db7f8f52d74e16e5d6d056",
+   "date": "2026-12-14",
+   "time": 1797247033,
+   "subject": "settings: make the numeric S-meter optional",
+   "branches": [
+    "sq3a"
+   ],
+   "switches": 23,
+   "fw": "80f9755d86feeda3"
+  },
+  {
+   "sha": "b79980c526801f20bde396a8bd151e7584ff9f7d",
+   "date": "2026-12-14",
+   "time": 1797246268,
+   "subject": "main screen: show S-units and dBm below the receive bars",
+   "branches": [
+    "sq3a"
+   ],
+   "switches": 23,
+   "fw": "3fa410107c6eb7b1"
+  },
+  {
+   "sha": "91d9bc20f5cee1061204170b1ad5c13525f8a45f",
+   "date": "2026-12-13",
+   "time": 1797153597,
+   "subject": "Merge pull request #77 from MegaTheLEGEND/am-audio",
+   "branches": [
+    "main"
+   ],
+   "tips": [
+    "main"
+   ],
+   "switches": 23,
+   "fw": "3d39eebf063f3388"
+  },
+  {
+   "sha": "b0f95b543434d31e04a11fdf6066faa61e55f77b",
+   "date": "2026-12-12",
+   "time": 1797063249,
+   "subject": "Merge pull request #69 from MegaTheLEGEND/release-1.0.25",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 23,
+   "fw": "638d96c6b76c3d0a"
+  },
+  {
+   "sha": "7c817a9fefd95ebf7bb3061f4b35c845b76f99f7",
+   "date": "2026-12-09",
+   "time": 1796860896,
+   "subject": "version 1.0.24: release notes, news, and the wiki for zones, the CPS, the mic and the LEDs",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 22,
+   "fw": "cd76536c132b2468"
+  },
+  {
+   "sha": "aac9c6547ec8c3c7929604359c37d0117ce5d047",
+   "date": "2026-12-08",
+   "time": 1796722372,
+   "subject": "Merge pull request #17 from MegaTheLEGEND/app-api",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 22,
+   "fw": "0b58e21c4fd18532"
+  },
+  {
+   "sha": "89a21f5b7816cf4d92f0042a5b7b6fd12ee13353",
+   "date": "2026-12-07",
+   "time": 1796677913,
+   "subject": "Merge pull request #9 from MegaTheLEGEND/release/1.0.22",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 22,
+   "fw": "b97182517294afef"
+  },
+  {
+   "sha": "ca62dccc2a34f9cc6b4a9ef5d67abec861456152",
+   "date": "2026-12-03",
+   "time": 1796338052,
+   "subject": "version 1.0.21: DTMF from the keypad, smoother audio, channel mode keeps the channel, WEATHER 1.1, version from the tag",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 21,
+   "fw": "1dbbe19a94ee343a"
+  },
+  {
+   "sha": "d41e6ade7a43193e936e9c0ddcfe7a7d73946063",
+   "date": "2026-12-03",
+   "time": 1796294888,
+   "subject": "version: FW_VERSION 1.0.20 (1.0.19 and 1.0.20 were tagged without raising it)",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 21,
+   "fw": "f5e688e80e49d5e9"
+  },
+  {
+   "sha": "0628ae24efa46b0ddaadd9ed5cac08ddfaf983c7",
+   "date": "2026-12-03",
+   "time": 1796291803,
+   "subject": "version 1.0.19: AUDIO LINK, installed apps run from a cache of the main flash",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 21,
+   "fw": "161651b80ba5813b"
+  },
+  {
+   "sha": "0617353d3d9df61d40cfcc3c1b666305a5bcde4f",
+   "date": "2026-12-03",
+   "time": 1796288028,
+   "subject": "version 1.0.18: apps installed, not built in; 64 of them; any app on BUTTON MAP",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 21,
+   "fw": "5626e8a915c35c31"
+  },
+  {
+   "sha": "481b9e25871e76cf347fe333e15266c7251b1b2b",
+   "date": "2026-12-03",
+   "time": 1796259873,
+   "subject": "version 1.0.17: squelch, step and modulation follow the channel",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 41,
+   "fw": "2676458662babf5d"
+  },
+  {
+   "sha": "8aa38d7378993af3643f76374eb4331b3aa2eca3",
+   "date": "2026-12-03",
+   "time": 1796259359,
+   "subject": "version 1.0.16: one app, several modes; NXDN and P25",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 41,
+   "fw": "bfbf15f3c18916e1"
+  },
+  {
+   "sha": "885e6fde90e80666637fc0ad8a3f1ac9cd58efa9",
+   "date": "2026-12-02",
+   "time": 1796253944,
+   "subject": "version 1.0.15: each radio its own Bluetooth address; modes with Bluetooth on",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 41,
+   "fw": "1345f5686ed82560"
+  },
+  {
+   "sha": "36a3d2ad7ebef36335bc13042485694308d1c08b",
+   "date": "2026-12-02",
+   "time": 1796252400,
+   "subject": "version 1.0.14: each channel keeps its own modulation, mode, step, squelch",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 41,
+   "fw": "deccc7584dd728ea"
+  },
+  {
+   "sha": "6acdb2270fedfb65d3710ce68b73f24ae55edfa4",
+   "date": "2026-12-02",
+   "time": 1796247373,
+   "subject": "version 1.0.13: POWER OFF, 10 Hz typing, VFO/MR fix, modes over dual watch",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 41,
+   "fw": "f570fb83dd8de177"
+  },
+  {
+   "sha": "ac4cf0831b3aeb857a687fb050747d8c8a8deeb1",
+   "date": "2026-12-02",
+   "time": 1796236532,
+   "subject": "version 1.0.12: APRS as a mode, modes say who talks",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 41,
+   "fw": "e37f38bf4b694cef"
+  },
+  {
+   "sha": "93175e019d1bc4278de0af49fb0d2e8376a475b4",
+   "date": "2026-12-02",
+   "time": 1796208518,
+   "subject": "version 1.0.11: modes from apps (RX-P25, NXDN48), whole app cards",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 41,
+   "fw": "2c4bb1de0b2d29ad"
+  },
+  {
+   "sha": "6366eca51f26d3b20afd580918de8e3f1c1a4962",
+   "date": "2026-12-02",
+   "time": 1796199586,
+   "subject": "version 1.0.10: apps play sound, apps up to 48 KB, P25 and NXDN voice",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 41,
+   "fw": "edfcdf0696704ae9"
+  },
+  {
+   "sha": "8722ffa4901062189b3c2e20068e29b97f5d116e",
+   "date": "2026-12-01",
+   "time": 1796084156,
+   "subject": "version 1.0.9: faster Bluetooth, the update page gets over a lost link",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 41,
+   "fw": "28d64dd614b1ea80"
+  },
+  {
+   "sha": "d76c2283de61fdce3487e0fe78c4a7de138c686c",
+   "date": "2026-11-30",
+   "time": 1796078613,
+   "subject": "version 1.0.8: apps in the external flash, one list on the Apps page; the docs gone through",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 41,
+   "fw": "5f27e152598efda3"
+  },
+  {
+   "sha": "d44463e9e12072d3a98a8743b57d1db6313ea136",
+   "date": "2026-11-30",
+   "time": 1796070909,
+   "subject": "version 1.0.7: the charger seen: a bolt, waking from sleep, CHG SLEEP; BITCHAT 3.0 with private chats",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 46,
+   "fw": "0ba72b605d4e055d"
+  },
+  {
+   "sha": "2b474de0e3d0145fd43dab43c0a3854fdfa323cf",
+   "date": "2026-11-30",
+   "time": 1796035038,
+   "subject": "version 1.0.6: Bluetooth that stays: pair once, private addresses, BITCHAT in the background, the page as a phone app",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 46,
+   "fw": "c5fc87c649c2168c"
+  },
+  {
+   "sha": "e085a1b0bb47642462ecd55db656ba35babf534b",
+   "date": "2026-11-30",
+   "time": 1796013924,
+   "subject": "version 1.0.5: SSB receive, AM FIX, BITCHAT 2.0; the key test out of the default build",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 46,
+   "fw": "a68d4fc43d08b30d"
+  },
+  {
+   "sha": "34db386d4a2b959fef84879d841504dac9d2edec",
+   "date": "2026-11-30",
+   "time": 1796011280,
+   "subject": "version 1.0.4: a name for the radio, the extra apps, BITCHAT, AES TEXT 2.0",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 46,
+   "fw": "632b2c15c49248bb"
+  },
+  {
+   "sha": "808864af0cee74b392880e434f5f4e86161ff544",
+   "date": "2026-11-29",
+   "time": 1795993148,
+   "subject": "release notes: one line a paragraph, as GitHub shows line ends",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 47,
+   "fw": "08c32e4dcb33ea86"
+  },
+  {
+   "sha": "bcc8bbc2363ebafb8a8212c37bdd3791733af333",
+   "date": "2026-11-29",
+   "time": 1795944455,
+   "subject": "version 1.0.2: apps and system updates write the right flash, updates in parts, remote control, APRS messages, the menu fix; FM transmit works on a radio (off by default)",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 44,
+   "fw": "bc8019250d5c743b"
+  },
+  {
+   "sha": "72aa2f762d3096decbe604dfb137ff9c1922d130",
+   "date": "2026-11-27",
+   "time": 1795848587,
+   "subject": "version 1.0.1: 1.0.0 plus the Bluetooth connect fixes, rescue mode in every build, Wireless CPS (SDK edition)",
+   "branches": [
+    "main",
+    "sq3a"
+   ],
+   "switches": 25,
+   "fw": "2ce0ffac9b43110c"
+  }
+ ]
+}

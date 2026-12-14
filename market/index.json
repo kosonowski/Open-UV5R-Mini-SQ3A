@@ -1,0 +1,9899 @@
+{
+ "versions": [
+  {
+   "sha": "89065a3807892782adb5410f710b10bdef5b61ad",
+   "name": "89065a3",
+   "date": "2026-12-14",
+   "layout": 4,
+   "api": 65750,
+   "apps": [
+    {
+     "at": 31793152,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 960,
+     "crc": 3727688398,
+     "api": 65750,
+     "ver": 257,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31795200,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 3490677785,
+     "api": 65750,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31797248,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1068,
+     "crc": 1325388302,
+     "api": 65750,
+     "ver": 258,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31875072,
+     "id": 40,
+     "flags": 6,
+     "room": 4096,
+     "size": 2260,
+     "crc": 341780318,
+     "api": 65750,
+     "ver": 256,
+     "name": "TASK MANAGER"
+    },
+    {
+     "at": 31879168,
+     "id": 0,
+     "flags": 0,
+     "room": 8192,
+     "size": 3168,
+     "crc": 3111646999,
+     "api": 65750,
+     "ver": 512,
+     "name": "FM RADIO"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 15352,
+     "crc": 1078900306,
+     "api": 65750,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1192,
+     "crc": 3709171578,
+     "api": 65750,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "APRS",
+     "sum": 2654518167,
+     "size": 12524,
+     "crc": 1442026255,
+     "api": 65750,
+     "file": "x-aprs.bin"
+    },
+    {
+     "name": "AUDIO LINK",
+     "sum": 429880661,
+     "size": 700,
+     "crc": 1838451748,
+     "api": 65750,
+     "file": "x-audiolink.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16936,
+     "crc": 3654215246,
+     "api": 65750,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BLE SPAM",
+     "sum": 952286424,
+     "size": 6700,
+     "crc": 2300274505,
+     "api": 65750,
+     "file": "x-blespam.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1492,
+     "crc": 3929683189,
+     "api": 65750,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "BT BEACON",
+     "sum": 1317509896,
+     "size": 1972,
+     "crc": 3814108174,
+     "api": 65750,
+     "file": "x-btbeacon.bin"
+    },
+    {
+     "name": "BT CPS",
+     "sum": 2564392584,
+     "size": 1132,
+     "crc": 3814435077,
+     "api": 65750,
+     "file": "x-btchirp.bin"
+    },
+    {
+     "name": "BT INFO",
+     "sum": 3224207673,
+     "size": 1184,
+     "crc": 1180609948,
+     "api": 65750,
+     "file": "x-btinfo.bin"
+    },
+    {
+     "name": "BLE SCAN",
+     "sum": 3454635536,
+     "size": 4188,
+     "crc": 3944236331,
+     "api": 65750,
+     "file": "x-btscan.bin"
+    },
+    {
+     "name": "BT SERIAL",
+     "sum": 23686595,
+     "size": 1816,
+     "crc": 1996290989,
+     "api": 65750,
+     "file": "x-btserial.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4172,
+     "crc": 3131802622,
+     "api": 65750,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CHANNELS",
+     "sum": 1943225463,
+     "size": 1164,
+     "crc": 171493407,
+     "api": 65750,
+     "file": "x-chbook.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1580,
+     "crc": 1317107676,
+     "api": 65750,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 46676,
+     "crc": 1429418776,
+     "api": 65750,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1096,
+     "crc": 2980573258,
+     "api": 65750,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2980,
+     "crc": 3259860126,
+     "api": 65750,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "FREQ COPY",
+     "sum": 3042030489,
+     "size": 2792,
+     "crc": 2884952407,
+     "api": 65750,
+     "file": "x-fcopy.bin"
+    },
+    {
+     "name": "FIND HUB",
+     "sum": 3330644124,
+     "size": 2680,
+     "crc": 2097304693,
+     "api": 65750,
+     "file": "x-findhub.bin"
+    },
+    {
+     "name": "FLASHMAP",
+     "sum": 3226037689,
+     "size": 2928,
+     "crc": 1163055806,
+     "api": 65750,
+     "file": "x-flashmap.bin"
+    },
+    {
+     "name": "FREQ LIST",
+     "sum": 2802702548,
+     "size": 1164,
+     "crc": 747112850,
+     "api": 65750,
+     "file": "x-freqlist.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1492,
+     "crc": 1446686923,
+     "api": 65750,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "HAM REF",
+     "sum": 3138621967,
+     "size": 1980,
+     "crc": 4072652958,
+     "api": 65750,
+     "file": "x-hamref.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1200,
+     "crc": 2557773255,
+     "api": 65750,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MARINE",
+     "sum": 68597718,
+     "size": 1620,
+     "crc": 997681341,
+     "api": 65750,
+     "file": "x-marine.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1760,
+     "crc": 2587568151,
+     "api": 65750,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "SIGNAL METER",
+     "sum": 3027675412,
+     "size": 1644,
+     "crc": 3329005381,
+     "api": 65750,
+     "file": "x-meter.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 1004,
+     "crc": 3727453358,
+     "api": 65750,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1592,
+     "crc": 3637967814,
+     "api": 65750,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "MORSE",
+     "sum": 3621470556,
+     "size": 5200,
+     "crc": 3694610350,
+     "api": 65750,
+     "file": "x-morseapp.bin"
+    },
+    {
+     "name": "MPT 1327",
+     "sum": 771123373,
+     "size": 3316,
+     "crc": 1629849118,
+     "api": 65750,
+     "file": "x-mpt1327.bin"
+    },
+    {
+     "name": "NXDN",
+     "sum": 2233190888,
+     "size": 40336,
+     "crc": 2449940176,
+     "api": 65750,
+     "file": "x-nxdn.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 40816,
+     "crc": 2418518201,
+     "api": 65750,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "PAGER",
+     "sum": 19729871,
+     "size": 11368,
+     "crc": 3144239310,
+     "api": 65750,
+     "file": "x-pager-decoder.cpp.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 648,
+     "crc": 679123711,
+     "api": 65750,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 1020,
+     "crc": 974459905,
+     "api": 65750,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "RICKROLL",
+     "sum": 302121868,
+     "size": 2980,
+     "crc": 3024485926,
+     "api": 65750,
+     "file": "x-rickroll.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4220,
+     "crc": 1353278767,
+     "api": 65750,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4784,
+     "crc": 4041945172,
+     "api": 65750,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "SNAKE",
+     "sum": 2604356906,
+     "size": 1304,
+     "crc": 4098946163,
+     "api": 65750,
+     "file": "x-snake.bin"
+    },
+    {
+     "name": "SPECTRUM",
+     "sum": 3201607106,
+     "size": 2148,
+     "crc": 59789586,
+     "api": 65750,
+     "file": "x-spectrum.bin"
+    },
+    {
+     "name": "ENH SPECTRUM",
+     "sum": 4224808836,
+     "size": 7868,
+     "crc": 1512233677,
+     "api": 65750,
+     "file": "x-spectrum2.bin"
+    },
+    {
+     "name": "SUB-GHZ",
+     "sum": 2821351899,
+     "size": 2908,
+     "crc": 2065731578,
+     "api": 65750,
+     "file": "x-subghz.bin"
+    },
+    {
+     "name": "TEXT",
+     "sum": 1466927947,
+     "size": 7312,
+     "crc": 110785724,
+     "api": 65750,
+     "file": "x-text.bin"
+    },
+    {
+     "name": "THEME",
+     "sum": 4098735408,
+     "size": 5484,
+     "crc": 492782867,
+     "api": 65750,
+     "file": "x-theme.bin"
+    },
+    {
+     "name": "TIMER",
+     "sum": 590382158,
+     "size": 1796,
+     "crc": 2048120068,
+     "api": 65750,
+     "file": "x-timer.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 1128,
+     "crc": 3657445943,
+     "api": 65750,
+     "file": "x-tonecall.bin"
+    },
+    {
+     "name": "WATERFALL",
+     "sum": 3926744252,
+     "size": 1300,
+     "crc": 1001703674,
+     "api": 65750,
+     "file": "x-waterfall.bin"
+    },
+    {
+     "name": "ZONES",
+     "sum": 2512565496,
+     "size": 4552,
+     "crc": 982507173,
+     "api": 65750,
+     "file": "x-zones.bin"
+    }
+   ],
+   "release": false
+  },
+  {
+   "sha": "b0f95b543434d31e04a11fdf6066faa61e55f77b",
+   "name": "v1.0.25",
+   "date": "2026-12-12",
+   "layout": 4,
+   "api": 65748,
+   "apps": [
+    {
+     "at": 31793152,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 960,
+     "crc": 1560688793,
+     "api": 65748,
+     "ver": 257,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31795200,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 3992530441,
+     "api": 65748,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31797248,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1068,
+     "crc": 2614465771,
+     "api": 65748,
+     "ver": 258,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31875072,
+     "id": 40,
+     "flags": 6,
+     "room": 4096,
+     "size": 2260,
+     "crc": 2999563806,
+     "api": 65748,
+     "ver": 256,
+     "name": "TASK MANAGER"
+    },
+    {
+     "at": 31879168,
+     "id": 0,
+     "flags": 0,
+     "room": 8192,
+     "size": 3168,
+     "crc": 1292297677,
+     "api": 65748,
+     "ver": 512,
+     "name": "FM RADIO"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 15352,
+     "crc": 3373009242,
+     "api": 65748,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1192,
+     "crc": 2726103172,
+     "api": 65748,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "AUDIO LINK",
+     "sum": 429880661,
+     "size": 700,
+     "crc": 2849979240,
+     "api": 65748,
+     "file": "x-audiolink.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16936,
+     "crc": 1644640519,
+     "api": 65748,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BLE SPAM",
+     "sum": 952286424,
+     "size": 6700,
+     "crc": 3627086765,
+     "api": 65748,
+     "file": "x-blespam.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1492,
+     "crc": 1168875464,
+     "api": 65748,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "BT BEACON",
+     "sum": 1317509896,
+     "size": 1972,
+     "crc": 652965496,
+     "api": 65748,
+     "file": "x-btbeacon.bin"
+    },
+    {
+     "name": "BT CPS",
+     "sum": 2564392584,
+     "size": 1132,
+     "crc": 2588636171,
+     "api": 65748,
+     "file": "x-btchirp.bin"
+    },
+    {
+     "name": "BT INFO",
+     "sum": 3224207673,
+     "size": 1184,
+     "crc": 850337271,
+     "api": 65748,
+     "file": "x-btinfo.bin"
+    },
+    {
+     "name": "BLE SCAN",
+     "sum": 3454635536,
+     "size": 4188,
+     "crc": 4062440060,
+     "api": 65748,
+     "file": "x-btscan.bin"
+    },
+    {
+     "name": "BT SERIAL",
+     "sum": 23686595,
+     "size": 1816,
+     "crc": 1927365068,
+     "api": 65748,
+     "file": "x-btserial.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4172,
+     "crc": 3692641396,
+     "api": 65748,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CHANNELS",
+     "sum": 1943225463,
+     "size": 1164,
+     "crc": 2262609186,
+     "api": 65748,
+     "file": "x-chbook.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1580,
+     "crc": 3393121615,
+     "api": 65748,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 46676,
+     "crc": 1183766493,
+     "api": 65748,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1096,
+     "crc": 4136756258,
+     "api": 65748,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2980,
+     "crc": 4069638633,
+     "api": 65748,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "FREQ COPY",
+     "sum": 3042030489,
+     "size": 2792,
+     "crc": 461559833,
+     "api": 65748,
+     "file": "x-fcopy.bin"
+    },
+    {
+     "name": "FIND HUB",
+     "sum": 3330644124,
+     "size": 2680,
+     "crc": 569577069,
+     "api": 65748,
+     "file": "x-findhub.bin"
+    },
+    {
+     "name": "FLASHMAP",
+     "sum": 3226037689,
+     "size": 2928,
+     "crc": 1564587794,
+     "api": 65748,
+     "file": "x-flashmap.bin"
+    },
+    {
+     "name": "FREQ LIST",
+     "sum": 2802702548,
+     "size": 1164,
+     "crc": 2691460271,
+     "api": 65748,
+     "file": "x-freqlist.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1492,
+     "crc": 4188740598,
+     "api": 65748,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "HAM REF",
+     "sum": 3138621967,
+     "size": 1980,
+     "crc": 278029186,
+     "api": 65748,
+     "file": "x-hamref.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1200,
+     "crc": 4153465172,
+     "api": 65748,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MARINE",
+     "sum": 68597718,
+     "size": 1620,
+     "crc": 510095159,
+     "api": 65748,
+     "file": "x-marine.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1760,
+     "crc": 3715007144,
+     "api": 65748,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "SIGNAL METER",
+     "sum": 3027675412,
+     "size": 1644,
+     "crc": 1162273420,
+     "api": 65748,
+     "file": "x-meter.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 1004,
+     "crc": 2940960366,
+     "api": 65748,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1592,
+     "crc": 3161162509,
+     "api": 65748,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "MORSE",
+     "sum": 3621470556,
+     "size": 5200,
+     "crc": 698699173,
+     "api": 65748,
+     "file": "x-morseapp.bin"
+    },
+    {
+     "name": "MPT 1327",
+     "sum": 771123373,
+     "size": 3316,
+     "crc": 708712126,
+     "api": 65748,
+     "file": "x-mpt1327.bin"
+    },
+    {
+     "name": "NXDN",
+     "sum": 2233190888,
+     "size": 40336,
+     "crc": 2592578608,
+     "api": 65748,
+     "file": "x-nxdn.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 40816,
+     "crc": 1883402448,
+     "api": 65748,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "PAGER",
+     "sum": 19729871,
+     "size": 11368,
+     "crc": 2197853327,
+     "api": 65748,
+     "file": "x-pager-decoder.cpp.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 648,
+     "crc": 3053351537,
+     "api": 65748,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 1020,
+     "crc": 704684345,
+     "api": 65748,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "RICKROLL",
+     "sum": 302121868,
+     "size": 2980,
+     "crc": 2224667473,
+     "api": 65748,
+     "file": "x-rickroll.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4220,
+     "crc": 1623522609,
+     "api": 65748,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4784,
+     "crc": 3808990437,
+     "api": 65748,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "SNAKE",
+     "sum": 2604356906,
+     "size": 1304,
+     "crc": 1696143059,
+     "api": 65748,
+     "file": "x-snake.bin"
+    },
+    {
+     "name": "SPECTRUM",
+     "sum": 3201607106,
+     "size": 2148,
+     "crc": 533587939,
+     "api": 65748,
+     "file": "x-spectrum.bin"
+    },
+    {
+     "name": "ENH SPECTRUM",
+     "sum": 4224808836,
+     "size": 7868,
+     "crc": 1924946635,
+     "api": 65748,
+     "file": "x-spectrum2.bin"
+    },
+    {
+     "name": "SUB-GHZ",
+     "sum": 2821351899,
+     "size": 2908,
+     "crc": 3814418379,
+     "api": 65748,
+     "file": "x-subghz.bin"
+    },
+    {
+     "name": "TEXT",
+     "sum": 1466927947,
+     "size": 7312,
+     "crc": 3905242224,
+     "api": 65748,
+     "file": "x-text.bin"
+    },
+    {
+     "name": "THEME",
+     "sum": 4098735408,
+     "size": 5484,
+     "crc": 2954118625,
+     "api": 65748,
+     "file": "x-theme.bin"
+    },
+    {
+     "name": "TIMER",
+     "sum": 590382158,
+     "size": 1796,
+     "crc": 2654297737,
+     "api": 65748,
+     "file": "x-timer.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 1128,
+     "crc": 1065580317,
+     "api": 65748,
+     "file": "x-tonecall.bin"
+    },
+    {
+     "name": "WATERFALL",
+     "sum": 3926744252,
+     "size": 1300,
+     "crc": 1600632629,
+     "api": 65748,
+     "file": "x-waterfall.bin"
+    },
+    {
+     "name": "ZONES",
+     "sum": 2512565496,
+     "size": 4552,
+     "crc": 1354828448,
+     "api": 65748,
+     "file": "x-zones.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "7c817a9fefd95ebf7bb3061f4b35c845b76f99f7",
+   "name": "v1.0.24",
+   "date": "2026-12-09",
+   "layout": 4,
+   "api": 65747,
+   "apps": [
+    {
+     "at": 31793152,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 960,
+     "crc": 2936991274,
+     "api": 65747,
+     "ver": 257,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31795200,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 3038348593,
+     "api": 65747,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31797248,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1068,
+     "crc": 3103259095,
+     "api": 65747,
+     "ver": 258,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31875072,
+     "id": 40,
+     "flags": 6,
+     "room": 4096,
+     "size": 2260,
+     "crc": 3511175999,
+     "api": 65747,
+     "ver": 256,
+     "name": "TASK MANAGER"
+    },
+    {
+     "at": 31879168,
+     "id": 0,
+     "flags": 0,
+     "room": 8192,
+     "size": 3168,
+     "crc": 4040973711,
+     "api": 65747,
+     "ver": 512,
+     "name": "FM RADIO"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 15352,
+     "crc": 3441136007,
+     "api": 65747,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1192,
+     "crc": 477214585,
+     "api": 65747,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "AUDIO LINK",
+     "sum": 429880661,
+     "size": 700,
+     "crc": 1549221723,
+     "api": 65747,
+     "file": "x-audiolink.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16936,
+     "crc": 3312464409,
+     "api": 65747,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BLE SPAM",
+     "sum": 952286424,
+     "size": 6700,
+     "crc": 64586995,
+     "api": 65747,
+     "file": "x-blespam.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1492,
+     "crc": 3558355568,
+     "api": 65747,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "BT BEACON",
+     "sum": 1317509896,
+     "size": 1972,
+     "crc": 3515020184,
+     "api": 65747,
+     "file": "x-btbeacon.bin"
+    },
+    {
+     "name": "BT CPS",
+     "sum": 2564392584,
+     "size": 1132,
+     "crc": 770866590,
+     "api": 65747,
+     "file": "x-btchirp.bin"
+    },
+    {
+     "name": "BT INFO",
+     "sum": 3224207673,
+     "size": 1184,
+     "crc": 2021496415,
+     "api": 65747,
+     "file": "x-btinfo.bin"
+    },
+    {
+     "name": "BLE SCAN",
+     "sum": 3454635536,
+     "size": 4188,
+     "crc": 944393998,
+     "api": 65747,
+     "file": "x-btscan.bin"
+    },
+    {
+     "name": "BT SERIAL",
+     "sum": 23686595,
+     "size": 1816,
+     "crc": 2440155519,
+     "api": 65747,
+     "file": "x-btserial.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4172,
+     "crc": 1150788399,
+     "api": 65747,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CHANNELS",
+     "sum": 1943225463,
+     "size": 1164,
+     "crc": 1665906074,
+     "api": 65747,
+     "file": "x-chbook.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1580,
+     "crc": 862456530,
+     "api": 65747,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 46676,
+     "crc": 2519632848,
+     "api": 65747,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1096,
+     "crc": 475058862,
+     "api": 65747,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2980,
+     "crc": 1445179371,
+     "api": 65747,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "FREQ COPY",
+     "sum": 3042030489,
+     "size": 2792,
+     "crc": 1213368621,
+     "api": 65747,
+     "file": "x-fcopy.bin"
+    },
+    {
+     "name": "FIND HUB",
+     "sum": 3330644124,
+     "size": 2680,
+     "crc": 3935849801,
+     "api": 65747,
+     "file": "x-findhub.bin"
+    },
+    {
+     "name": "FLASHMAP",
+     "sum": 3226037689,
+     "size": 2928,
+     "crc": 2038278960,
+     "api": 65747,
+     "file": "x-flashmap.bin"
+    },
+    {
+     "name": "FREQ LIST",
+     "sum": 2802702548,
+     "size": 1164,
+     "crc": 1174107159,
+     "api": 65747,
+     "file": "x-freqlist.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1492,
+     "crc": 1746449998,
+     "api": 65747,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "HAM REF",
+     "sum": 3138621967,
+     "size": 1980,
+     "crc": 2625851753,
+     "api": 65747,
+     "file": "x-hamref.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1200,
+     "crc": 2650182024,
+     "api": 65747,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MARINE",
+     "sum": 68597718,
+     "size": 1620,
+     "crc": 1675584620,
+     "api": 65747,
+     "file": "x-marine.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1760,
+     "crc": 3665963798,
+     "api": 65747,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "SIGNAL METER",
+     "sum": 3027675412,
+     "size": 1644,
+     "crc": 3076834130,
+     "api": 65747,
+     "file": "x-meter.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 1004,
+     "crc": 72466510,
+     "api": 65747,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1592,
+     "crc": 3460969749,
+     "api": 65747,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "MORSE",
+     "sum": 3621470556,
+     "size": 5200,
+     "crc": 2064896988,
+     "api": 65747,
+     "file": "x-morseapp.bin"
+    },
+    {
+     "name": "MPT 1327",
+     "sum": 771123373,
+     "size": 3316,
+     "crc": 3533664014,
+     "api": 65747,
+     "file": "x-mpt1327.bin"
+    },
+    {
+     "name": "NXDN",
+     "sum": 2233190888,
+     "size": 40336,
+     "crc": 2269534816,
+     "api": 65747,
+     "file": "x-nxdn.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 40816,
+     "crc": 370635070,
+     "api": 65747,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "PAGER",
+     "sum": 19729871,
+     "size": 11368,
+     "crc": 976657740,
+     "api": 65747,
+     "file": "x-pager-decoder.cpp.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 648,
+     "crc": 2260744677,
+     "api": 65747,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 1020,
+     "crc": 305439981,
+     "api": 65747,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4220,
+     "crc": 675584284,
+     "api": 65747,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4784,
+     "crc": 862267470,
+     "api": 65747,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "SNAKE",
+     "sum": 2604356906,
+     "size": 1304,
+     "crc": 1159120418,
+     "api": 65747,
+     "file": "x-snake.bin"
+    },
+    {
+     "name": "SPECTRUM",
+     "sum": 3201607106,
+     "size": 2148,
+     "crc": 3636290728,
+     "api": 65747,
+     "file": "x-spectrum.bin"
+    },
+    {
+     "name": "ENH SPECTRUM",
+     "sum": 4224808836,
+     "size": 7868,
+     "crc": 525376194,
+     "api": 65747,
+     "file": "x-spectrum2.bin"
+    },
+    {
+     "name": "SUB-GHZ",
+     "sum": 2821351899,
+     "size": 2908,
+     "crc": 824389345,
+     "api": 65747,
+     "file": "x-subghz.bin"
+    },
+    {
+     "name": "TEXT",
+     "sum": 1466927947,
+     "size": 7312,
+     "crc": 1987742467,
+     "api": 65747,
+     "file": "x-text.bin"
+    },
+    {
+     "name": "TIMER",
+     "sum": 590382158,
+     "size": 1796,
+     "crc": 4135846585,
+     "api": 65747,
+     "file": "x-timer.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 1128,
+     "crc": 3098942647,
+     "api": 65747,
+     "file": "x-tonecall.bin"
+    },
+    {
+     "name": "WATERFALL",
+     "sum": 3926744252,
+     "size": 1300,
+     "crc": 767757219,
+     "api": 65747,
+     "file": "x-waterfall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "aac9c6547ec8c3c7929604359c37d0117ce5d047",
+   "name": "v1.0.23",
+   "date": "2026-12-08",
+   "layout": 4,
+   "api": 65746,
+   "apps": [
+    {
+     "at": 31793152,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 960,
+     "crc": 53309473,
+     "api": 65746,
+     "ver": 257,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31795200,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 2883768377,
+     "api": 65746,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31797248,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1068,
+     "crc": 1071274373,
+     "api": 65746,
+     "ver": 258,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31875072,
+     "id": 40,
+     "flags": 6,
+     "room": 4096,
+     "size": 2260,
+     "crc": 2181235615,
+     "api": 65746,
+     "ver": 256,
+     "name": "TASK MANAGER"
+    },
+    {
+     "at": 31879168,
+     "id": 0,
+     "flags": 0,
+     "room": 8192,
+     "size": 3168,
+     "crc": 2330252514,
+     "api": 65746,
+     "ver": 512,
+     "name": "FM RADIO"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 15352,
+     "crc": 2310721027,
+     "api": 65746,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1192,
+     "crc": 600148102,
+     "api": 65746,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "AUDIO LINK",
+     "sum": 429880661,
+     "size": 700,
+     "crc": 1047717117,
+     "api": 65746,
+     "file": "x-audiolink.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16936,
+     "crc": 1965842077,
+     "api": 65746,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BLE SPAM",
+     "sum": 952286424,
+     "size": 6700,
+     "crc": 726421121,
+     "api": 65746,
+     "file": "x-blespam.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1492,
+     "crc": 1852335310,
+     "api": 65746,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "BT BEACON",
+     "sum": 1317509896,
+     "size": 1972,
+     "crc": 3009158819,
+     "api": 65746,
+     "file": "x-btbeacon.bin"
+    },
+    {
+     "name": "BT CPS",
+     "sum": 2564392584,
+     "size": 1132,
+     "crc": 293212953,
+     "api": 65746,
+     "file": "x-btchirp.bin"
+    },
+    {
+     "name": "BT INFO",
+     "sum": 3224207673,
+     "size": 1184,
+     "crc": 2948451658,
+     "api": 65746,
+     "file": "x-btinfo.bin"
+    },
+    {
+     "name": "BLE SCAN",
+     "sum": 3454635536,
+     "size": 4188,
+     "crc": 3647937413,
+     "api": 65746,
+     "file": "x-btscan.bin"
+    },
+    {
+     "name": "BT SERIAL",
+     "sum": 23686595,
+     "size": 1816,
+     "crc": 2127007599,
+     "api": 65746,
+     "file": "x-btserial.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4172,
+     "crc": 2010053866,
+     "api": 65746,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CHANNELS",
+     "sum": 1943225463,
+     "size": 1164,
+     "crc": 3363898404,
+     "api": 65746,
+     "file": "x-chbook.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1580,
+     "crc": 2626634939,
+     "api": 65746,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 46676,
+     "crc": 1917385362,
+     "api": 65746,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1096,
+     "crc": 1070323866,
+     "api": 65746,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2980,
+     "crc": 2750746224,
+     "api": 65746,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "FREQ COPY",
+     "sum": 3042030489,
+     "size": 2792,
+     "crc": 275355018,
+     "api": 65746,
+     "file": "x-fcopy.bin"
+    },
+    {
+     "name": "FIND HUB",
+     "sum": 3330644124,
+     "size": 2680,
+     "crc": 3303071813,
+     "api": 65746,
+     "file": "x-findhub.bin"
+    },
+    {
+     "name": "FLASHMAP",
+     "sum": 3226037689,
+     "size": 2928,
+     "crc": 1970543078,
+     "api": 65746,
+     "file": "x-flashmap.bin"
+    },
+    {
+     "name": "FREQ LIST",
+     "sum": 2802702548,
+     "size": 1164,
+     "crc": 3996239273,
+     "api": 65746,
+     "file": "x-freqlist.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1492,
+     "crc": 3530088688,
+     "api": 65746,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "HAM REF",
+     "sum": 3138621967,
+     "size": 1980,
+     "crc": 3985998055,
+     "api": 65746,
+     "file": "x-hamref.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1200,
+     "crc": 1203518689,
+     "api": 65746,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MARINE",
+     "sum": 68597718,
+     "size": 1620,
+     "crc": 1901553577,
+     "api": 65746,
+     "file": "x-marine.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1760,
+     "crc": 345013609,
+     "api": 65746,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "SIGNAL METER",
+     "sum": 3027675412,
+     "size": 1644,
+     "crc": 457800342,
+     "api": 65746,
+     "file": "x-meter.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 1004,
+     "crc": 1021462830,
+     "api": 65746,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1592,
+     "crc": 296487504,
+     "api": 65746,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "MORSE",
+     "sum": 3621470556,
+     "size": 5200,
+     "crc": 3965867513,
+     "api": 65746,
+     "file": "x-morseapp.bin"
+    },
+    {
+     "name": "MPT 1327",
+     "sum": 771123373,
+     "size": 3316,
+     "crc": 4145194846,
+     "api": 65746,
+     "file": "x-mpt1327.bin"
+    },
+    {
+     "name": "NXDN",
+     "sum": 2233190888,
+     "size": 40336,
+     "crc": 2198215440,
+     "api": 65746,
+     "file": "x-nxdn.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 40816,
+     "crc": 2342329898,
+     "api": 65746,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "PAGER",
+     "sum": 19729871,
+     "size": 11368,
+     "crc": 3418026060,
+     "api": 65746,
+     "file": "x-pager-decoder.cpp.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 648,
+     "crc": 3355594146,
+     "api": 65746,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 1020,
+     "crc": 440303217,
+     "api": 65746,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4220,
+     "crc": 812799251,
+     "api": 65746,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4784,
+     "crc": 3610016054,
+     "api": 65746,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "SNAKE",
+     "sum": 2604356906,
+     "size": 1304,
+     "crc": 229783410,
+     "api": 65746,
+     "file": "x-snake.bin"
+    },
+    {
+     "name": "SPECTRUM",
+     "sum": 3201607106,
+     "size": 2148,
+     "crc": 992689392,
+     "api": 65746,
+     "file": "x-spectrum.bin"
+    },
+    {
+     "name": "ENH SPECTRUM",
+     "sum": 4224808836,
+     "size": 7868,
+     "crc": 186636993,
+     "api": 65746,
+     "file": "x-spectrum2.bin"
+    },
+    {
+     "name": "SUB-GHZ",
+     "sum": 2821351899,
+     "size": 2908,
+     "crc": 2426821081,
+     "api": 65746,
+     "file": "x-subghz.bin"
+    },
+    {
+     "name": "TEXT",
+     "sum": 1466927947,
+     "size": 7312,
+     "crc": 22352741,
+     "api": 65746,
+     "file": "x-text.bin"
+    },
+    {
+     "name": "TIMER",
+     "sum": 590382158,
+     "size": 1796,
+     "crc": 1764738143,
+     "api": 65746,
+     "file": "x-timer.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 1128,
+     "crc": 3396845090,
+     "api": 65746,
+     "file": "x-tonecall.bin"
+    },
+    {
+     "name": "WATERFALL",
+     "sum": 3926744252,
+     "size": 1300,
+     "crc": 4061280100,
+     "api": 65746,
+     "file": "x-waterfall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "89a21f5b7816cf4d92f0042a5b7b6fd12ee13353",
+   "name": "v1.0.22",
+   "date": "2026-12-07",
+   "layout": 3,
+   "api": 65746,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 960,
+     "crc": 3139277383,
+     "api": 65746,
+     "ver": 257,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1850221712,
+     "api": 65746,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1068,
+     "crc": 376736311,
+     "api": 65746,
+     "ver": 258,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31744000,
+     "id": 40,
+     "flags": 6,
+     "room": 4096,
+     "size": 2260,
+     "crc": 311058175,
+     "api": 65746,
+     "ver": 256,
+     "name": "TASK MANAGER"
+    },
+    {
+     "at": 31784960,
+     "id": 0,
+     "flags": 0,
+     "room": 8192,
+     "size": 3168,
+     "crc": 1166628524,
+     "api": 65746,
+     "ver": 512,
+     "name": "FM RADIO"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 15352,
+     "crc": 1351929137,
+     "api": 65746,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1192,
+     "crc": 2098567950,
+     "api": 65746,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "AUDIO LINK",
+     "sum": 429880661,
+     "size": 700,
+     "crc": 3934017048,
+     "api": 65746,
+     "file": "x-audiolink.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16936,
+     "crc": 1391595066,
+     "api": 65746,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BLE SPAM",
+     "sum": 952286424,
+     "size": 6700,
+     "crc": 3819101143,
+     "api": 65746,
+     "file": "x-blespam.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1492,
+     "crc": 3512467331,
+     "api": 65746,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "BT BEACON",
+     "sum": 1317509896,
+     "size": 1972,
+     "crc": 279311067,
+     "api": 65746,
+     "file": "x-btbeacon.bin"
+    },
+    {
+     "name": "BT CPS",
+     "sum": 2564392584,
+     "size": 1132,
+     "crc": 3503031996,
+     "api": 65746,
+     "file": "x-btchirp.bin"
+    },
+    {
+     "name": "BT INFO",
+     "sum": 3224207673,
+     "size": 1184,
+     "crc": 460104167,
+     "api": 65746,
+     "file": "x-btinfo.bin"
+    },
+    {
+     "name": "BLE SCAN",
+     "sum": 3454635536,
+     "size": 4188,
+     "crc": 27659396,
+     "api": 65746,
+     "file": "x-btscan.bin"
+    },
+    {
+     "name": "BT SERIAL",
+     "sum": 23686595,
+     "size": 1816,
+     "crc": 3123780464,
+     "api": 65746,
+     "file": "x-btserial.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4172,
+     "crc": 3765344910,
+     "api": 65746,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CHANNELS",
+     "sum": 1943225463,
+     "size": 1164,
+     "crc": 2999384965,
+     "api": 65746,
+     "file": "x-chbook.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1580,
+     "crc": 2002449244,
+     "api": 65746,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 46676,
+     "crc": 3003146379,
+     "api": 65746,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1096,
+     "crc": 1640517746,
+     "api": 65746,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2980,
+     "crc": 1153331208,
+     "api": 65746,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "FREQ COPY",
+     "sum": 3042030489,
+     "size": 2792,
+     "crc": 3868101033,
+     "api": 65746,
+     "file": "x-fcopy.bin"
+    },
+    {
+     "name": "FIND HUB",
+     "sum": 3330644124,
+     "size": 2680,
+     "crc": 1368844298,
+     "api": 65746,
+     "file": "x-findhub.bin"
+    },
+    {
+     "name": "FLASHMAP",
+     "sum": 3226037689,
+     "size": 2928,
+     "crc": 2410506170,
+     "api": 65746,
+     "file": "x-flashmap.bin"
+    },
+    {
+     "name": "FREQ LIST",
+     "sum": 2802702548,
+     "size": 1164,
+     "crc": 2092658078,
+     "api": 65746,
+     "file": "x-freqlist.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1492,
+     "crc": 3871283063,
+     "api": 65746,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "HAM REF",
+     "sum": 3138621967,
+     "size": 1980,
+     "crc": 3996412437,
+     "api": 65746,
+     "file": "x-hamref.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1200,
+     "crc": 3752009055,
+     "api": 65746,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MARINE",
+     "sum": 68597718,
+     "size": 1620,
+     "crc": 2008666540,
+     "api": 65746,
+     "file": "x-marine.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1760,
+     "crc": 2716345029,
+     "api": 65746,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "SIGNAL METER",
+     "sum": 3027675412,
+     "size": 1644,
+     "crc": 3551968672,
+     "api": 65746,
+     "file": "x-meter.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 1004,
+     "crc": 2432812882,
+     "api": 65746,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1592,
+     "crc": 166222715,
+     "api": 65746,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "MORSE",
+     "sum": 3621470556,
+     "size": 5200,
+     "crc": 2917032402,
+     "api": 65746,
+     "file": "x-morseapp.bin"
+    },
+    {
+     "name": "MPT 1327",
+     "sum": 771123373,
+     "size": 3316,
+     "crc": 512763994,
+     "api": 65746,
+     "file": "x-mpt1327.bin"
+    },
+    {
+     "name": "NXDN",
+     "sum": 2233190888,
+     "size": 40336,
+     "crc": 70197103,
+     "api": 65746,
+     "file": "x-nxdn.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 40816,
+     "crc": 43873994,
+     "api": 65746,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "PAGER",
+     "sum": 19729871,
+     "size": 11368,
+     "crc": 3388758264,
+     "api": 65746,
+     "file": "x-pager-decoder.cpp.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 648,
+     "crc": 2708609707,
+     "api": 65746,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 1020,
+     "crc": 4151634147,
+     "api": 65746,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4220,
+     "crc": 4276375381,
+     "api": 65746,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4784,
+     "crc": 103354088,
+     "api": 65746,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "SNAKE",
+     "sum": 2604356906,
+     "size": 1304,
+     "crc": 3786522076,
+     "api": 65746,
+     "file": "x-snake.bin"
+    },
+    {
+     "name": "SPECTRUM",
+     "sum": 3201607106,
+     "size": 2148,
+     "crc": 1118880955,
+     "api": 65746,
+     "file": "x-spectrum.bin"
+    },
+    {
+     "name": "ENH SPECTRUM",
+     "sum": 4224808836,
+     "size": 7868,
+     "crc": 2758441651,
+     "api": 65746,
+     "file": "x-spectrum2.bin"
+    },
+    {
+     "name": "SUB-GHZ",
+     "sum": 2821351899,
+     "size": 2908,
+     "crc": 1073322477,
+     "api": 65746,
+     "file": "x-subghz.bin"
+    },
+    {
+     "name": "TEXT",
+     "sum": 1466927947,
+     "size": 7312,
+     "crc": 2865033736,
+     "api": 65746,
+     "file": "x-text.bin"
+    },
+    {
+     "name": "TIMER",
+     "sum": 590382158,
+     "size": 1796,
+     "crc": 749934714,
+     "api": 65746,
+     "file": "x-timer.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 1128,
+     "crc": 3156592703,
+     "api": 65746,
+     "file": "x-tonecall.bin"
+    },
+    {
+     "name": "WATERFALL",
+     "sum": 3926744252,
+     "size": 1300,
+     "crc": 2397350576,
+     "api": 65746,
+     "file": "x-waterfall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "ca62dccc2a34f9cc6b4a9ef5d67abec861456152",
+   "name": "v1.0.21",
+   "date": "2026-12-03",
+   "layout": 3,
+   "api": 65719,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 960,
+     "crc": 683730660,
+     "api": 65719,
+     "ver": 257,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 2982662974,
+     "api": 65719,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1068,
+     "crc": 2687389824,
+     "api": 65719,
+     "ver": 258,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31744000,
+     "id": 40,
+     "flags": 6,
+     "room": 4096,
+     "size": 2260,
+     "crc": 1842636300,
+     "api": 65719,
+     "ver": 256,
+     "name": "TASK MANAGER"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 15352,
+     "crc": 227248882,
+     "api": 65719,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1192,
+     "crc": 3401872992,
+     "api": 65719,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "AUDIO LINK",
+     "sum": 429880661,
+     "size": 700,
+     "crc": 388904763,
+     "api": 65719,
+     "file": "x-audiolink.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16936,
+     "crc": 3884688780,
+     "api": 65719,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BLE SPAM",
+     "sum": 952286424,
+     "size": 6700,
+     "crc": 1582489316,
+     "api": 65719,
+     "file": "x-blespam.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1492,
+     "crc": 1054163877,
+     "api": 65719,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "BT BEACON",
+     "sum": 1317509896,
+     "size": 1972,
+     "crc": 3477801969,
+     "api": 65719,
+     "file": "x-btbeacon.bin"
+    },
+    {
+     "name": "BT CPS",
+     "sum": 2564392584,
+     "size": 1132,
+     "crc": 3226373706,
+     "api": 65719,
+     "file": "x-btchirp.bin"
+    },
+    {
+     "name": "BT INFO",
+     "sum": 3224207673,
+     "size": 1184,
+     "crc": 1110358776,
+     "api": 65719,
+     "file": "x-btinfo.bin"
+    },
+    {
+     "name": "BLE SCAN",
+     "sum": 3454635536,
+     "size": 4188,
+     "crc": 195564530,
+     "api": 65719,
+     "file": "x-btscan.bin"
+    },
+    {
+     "name": "BT SERIAL",
+     "sum": 23686595,
+     "size": 1816,
+     "crc": 2681265042,
+     "api": 65719,
+     "file": "x-btserial.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4172,
+     "crc": 2743112753,
+     "api": 65719,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CHANNELS",
+     "sum": 1943225463,
+     "size": 1164,
+     "crc": 3846767590,
+     "api": 65719,
+     "file": "x-chbook.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1580,
+     "crc": 1644036821,
+     "api": 65719,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 46676,
+     "crc": 2325545009,
+     "api": 65719,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1096,
+     "crc": 4018635229,
+     "api": 65719,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2980,
+     "crc": 3335237930,
+     "api": 65719,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "FREQ COPY",
+     "sum": 3042030489,
+     "size": 2792,
+     "crc": 3147577571,
+     "api": 65719,
+     "file": "x-fcopy.bin"
+    },
+    {
+     "name": "FIND HUB",
+     "sum": 3330644124,
+     "size": 2680,
+     "crc": 1287266750,
+     "api": 65719,
+     "file": "x-findhub.bin"
+    },
+    {
+     "name": "FLASHMAP",
+     "sum": 3226037689,
+     "size": 2928,
+     "crc": 1565260727,
+     "api": 65719,
+     "file": "x-flashmap.bin"
+    },
+    {
+     "name": "FREQ LIST",
+     "sum": 2802702548,
+     "size": 1164,
+     "crc": 724866557,
+     "api": 65719,
+     "file": "x-freqlist.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1492,
+     "crc": 154250065,
+     "api": 65719,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "HAM REF",
+     "sum": 3138621967,
+     "size": 1980,
+     "crc": 1351612923,
+     "api": 65719,
+     "file": "x-hamref.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1200,
+     "crc": 53506959,
+     "api": 65719,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MARINE",
+     "sum": 68597718,
+     "size": 1620,
+     "crc": 1789152216,
+     "api": 65719,
+     "file": "x-marine.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1760,
+     "crc": 3366315295,
+     "api": 65719,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "SIGNAL METER",
+     "sum": 3027675412,
+     "size": 1644,
+     "crc": 1108376528,
+     "api": 65719,
+     "file": "x-meter.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 1004,
+     "crc": 3349361854,
+     "api": 65719,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1592,
+     "crc": 3282184182,
+     "api": 65719,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "MPT 1327",
+     "sum": 771123373,
+     "size": 3316,
+     "crc": 311157184,
+     "api": 65719,
+     "file": "x-mpt1327.bin"
+    },
+    {
+     "name": "NXDN",
+     "sum": 2233190888,
+     "size": 40336,
+     "crc": 1376202654,
+     "api": 65719,
+     "file": "x-nxdn.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 40816,
+     "crc": 966948004,
+     "api": 65719,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "PAGER",
+     "sum": 19729871,
+     "size": 11368,
+     "crc": 405001420,
+     "api": 65719,
+     "file": "x-pager-decoder.cpp.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 648,
+     "crc": 3184483717,
+     "api": 65719,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 1020,
+     "crc": 1784324109,
+     "api": 65719,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4220,
+     "crc": 2369004161,
+     "api": 65719,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4784,
+     "crc": 822855488,
+     "api": 65719,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "SNAKE",
+     "sum": 2604356906,
+     "size": 1304,
+     "crc": 1827703512,
+     "api": 65719,
+     "file": "x-snake.bin"
+    },
+    {
+     "name": "SPECTRUM",
+     "sum": 3201607106,
+     "size": 2148,
+     "crc": 3127069426,
+     "api": 65719,
+     "file": "x-spectrum.bin"
+    },
+    {
+     "name": "ENH SPECTRUM",
+     "sum": 4224808836,
+     "size": 7868,
+     "crc": 384049944,
+     "api": 65719,
+     "file": "x-spectrum2.bin"
+    },
+    {
+     "name": "SUB-GHZ",
+     "sum": 2821351899,
+     "size": 2908,
+     "crc": 669892818,
+     "api": 65719,
+     "file": "x-subghz.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 1128,
+     "crc": 2166767878,
+     "api": 65719,
+     "file": "x-tonecall.bin"
+    },
+    {
+     "name": "WATERFALL",
+     "sum": 3926744252,
+     "size": 1300,
+     "crc": 1332038519,
+     "api": 65719,
+     "file": "x-waterfall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "d41e6ade7a43193e936e9c0ddcfe7a7d73946063",
+   "name": "v1.0.20",
+   "date": "2026-12-03",
+   "layout": 3,
+   "api": 65719,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1861453287,
+     "api": 65719,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 2982662974,
+     "api": 65719,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1024,
+     "crc": 2931736520,
+     "api": 65719,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31744000,
+     "id": 40,
+     "flags": 6,
+     "room": 4096,
+     "size": 2260,
+     "crc": 1842636300,
+     "api": 65719,
+     "ver": 256,
+     "name": "TASK MANAGER"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 15352,
+     "crc": 227248882,
+     "api": 65719,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1192,
+     "crc": 3401872992,
+     "api": 65719,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "AUDIO LINK",
+     "sum": 429880661,
+     "size": 700,
+     "crc": 388904763,
+     "api": 65719,
+     "file": "x-audiolink.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16936,
+     "crc": 3884688780,
+     "api": 65719,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BLE SPAM",
+     "sum": 952286424,
+     "size": 6700,
+     "crc": 1582489316,
+     "api": 65719,
+     "file": "x-blespam.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1492,
+     "crc": 1054163877,
+     "api": 65719,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "BT BEACON",
+     "sum": 1317509896,
+     "size": 1972,
+     "crc": 3477801969,
+     "api": 65719,
+     "file": "x-btbeacon.bin"
+    },
+    {
+     "name": "BT CPS",
+     "sum": 2564392584,
+     "size": 1132,
+     "crc": 3226373706,
+     "api": 65719,
+     "file": "x-btchirp.bin"
+    },
+    {
+     "name": "BT INFO",
+     "sum": 3224207673,
+     "size": 1184,
+     "crc": 1110358776,
+     "api": 65719,
+     "file": "x-btinfo.bin"
+    },
+    {
+     "name": "BLE SCAN",
+     "sum": 3454635536,
+     "size": 4188,
+     "crc": 195564530,
+     "api": 65719,
+     "file": "x-btscan.bin"
+    },
+    {
+     "name": "BT SERIAL",
+     "sum": 23686595,
+     "size": 1816,
+     "crc": 2681265042,
+     "api": 65719,
+     "file": "x-btserial.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4172,
+     "crc": 2743112753,
+     "api": 65719,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CHANNELS",
+     "sum": 1943225463,
+     "size": 1164,
+     "crc": 3846767590,
+     "api": 65719,
+     "file": "x-chbook.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1580,
+     "crc": 1644036821,
+     "api": 65719,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 46676,
+     "crc": 2325545009,
+     "api": 65719,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1096,
+     "crc": 4018635229,
+     "api": 65719,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2980,
+     "crc": 3335237930,
+     "api": 65719,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "FREQ COPY",
+     "sum": 3042030489,
+     "size": 2792,
+     "crc": 3147577571,
+     "api": 65719,
+     "file": "x-fcopy.bin"
+    },
+    {
+     "name": "FIND HUB",
+     "sum": 3330644124,
+     "size": 2680,
+     "crc": 1287266750,
+     "api": 65719,
+     "file": "x-findhub.bin"
+    },
+    {
+     "name": "FLASHMAP",
+     "sum": 3226037689,
+     "size": 2928,
+     "crc": 1565260727,
+     "api": 65719,
+     "file": "x-flashmap.bin"
+    },
+    {
+     "name": "FREQ LIST",
+     "sum": 2802702548,
+     "size": 1164,
+     "crc": 724866557,
+     "api": 65719,
+     "file": "x-freqlist.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1492,
+     "crc": 154250065,
+     "api": 65719,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "HAM REF",
+     "sum": 3138621967,
+     "size": 1980,
+     "crc": 1351612923,
+     "api": 65719,
+     "file": "x-hamref.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1200,
+     "crc": 53506959,
+     "api": 65719,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MARINE",
+     "sum": 68597718,
+     "size": 1620,
+     "crc": 1789152216,
+     "api": 65719,
+     "file": "x-marine.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1760,
+     "crc": 3366315295,
+     "api": 65719,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "SIGNAL METER",
+     "sum": 3027675412,
+     "size": 1644,
+     "crc": 1108376528,
+     "api": 65719,
+     "file": "x-meter.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 1004,
+     "crc": 3349361854,
+     "api": 65719,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1592,
+     "crc": 3282184182,
+     "api": 65719,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "MPT 1327",
+     "sum": 771123373,
+     "size": 3316,
+     "crc": 311157184,
+     "api": 65719,
+     "file": "x-mpt1327.bin"
+    },
+    {
+     "name": "NXDN",
+     "sum": 2233190888,
+     "size": 40336,
+     "crc": 1376202654,
+     "api": 65719,
+     "file": "x-nxdn.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 40816,
+     "crc": 966948004,
+     "api": 65719,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "PAGER",
+     "sum": 19729871,
+     "size": 11368,
+     "crc": 405001420,
+     "api": 65719,
+     "file": "x-pager-decoder.cpp.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 648,
+     "crc": 3184483717,
+     "api": 65719,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 1020,
+     "crc": 1784324109,
+     "api": 65719,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4220,
+     "crc": 2369004161,
+     "api": 65719,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4784,
+     "crc": 822855488,
+     "api": 65719,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "SNAKE",
+     "sum": 2604356906,
+     "size": 1304,
+     "crc": 1827703512,
+     "api": 65719,
+     "file": "x-snake.bin"
+    },
+    {
+     "name": "SPECTRUM",
+     "sum": 3201607106,
+     "size": 2148,
+     "crc": 3127069426,
+     "api": 65719,
+     "file": "x-spectrum.bin"
+    },
+    {
+     "name": "ENH SPECTRUM",
+     "sum": 4224808836,
+     "size": 7868,
+     "crc": 384049944,
+     "api": 65719,
+     "file": "x-spectrum2.bin"
+    },
+    {
+     "name": "SUB-GHZ",
+     "sum": 2821351899,
+     "size": 2908,
+     "crc": 669892818,
+     "api": 65719,
+     "file": "x-subghz.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 1128,
+     "crc": 2166767878,
+     "api": 65719,
+     "file": "x-tonecall.bin"
+    },
+    {
+     "name": "WATERFALL",
+     "sum": 3926744252,
+     "size": 1300,
+     "crc": 1332038519,
+     "api": 65719,
+     "file": "x-waterfall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "0628ae24efa46b0ddaadd9ed5cac08ddfaf983c7",
+   "name": "v1.0.19",
+   "date": "2026-12-03",
+   "layout": 3,
+   "api": 65719,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1861453287,
+     "api": 65719,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 2982662974,
+     "api": 65719,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1024,
+     "crc": 3604020590,
+     "api": 65719,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31744000,
+     "id": 40,
+     "flags": 6,
+     "room": 4096,
+     "size": 2260,
+     "crc": 1842636300,
+     "api": 65719,
+     "ver": 256,
+     "name": "TASK MANAGER"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 15352,
+     "crc": 227248882,
+     "api": 65719,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1192,
+     "crc": 3401872992,
+     "api": 65719,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "AUDIO LINK",
+     "sum": 429880661,
+     "size": 700,
+     "crc": 388904763,
+     "api": 65719,
+     "file": "x-audiolink.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16936,
+     "crc": 3884688780,
+     "api": 65719,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BLE SPAM",
+     "sum": 952286424,
+     "size": 6700,
+     "crc": 1582489316,
+     "api": 65719,
+     "file": "x-blespam.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1492,
+     "crc": 1054163877,
+     "api": 65719,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "BT BEACON",
+     "sum": 1317509896,
+     "size": 1972,
+     "crc": 3477801969,
+     "api": 65719,
+     "file": "x-btbeacon.bin"
+    },
+    {
+     "name": "BT CPS",
+     "sum": 2564392584,
+     "size": 1132,
+     "crc": 3226373706,
+     "api": 65719,
+     "file": "x-btchirp.bin"
+    },
+    {
+     "name": "BT INFO",
+     "sum": 3224207673,
+     "size": 1184,
+     "crc": 1110358776,
+     "api": 65719,
+     "file": "x-btinfo.bin"
+    },
+    {
+     "name": "BLE SCAN",
+     "sum": 3454635536,
+     "size": 4188,
+     "crc": 195564530,
+     "api": 65719,
+     "file": "x-btscan.bin"
+    },
+    {
+     "name": "BT SERIAL",
+     "sum": 23686595,
+     "size": 1816,
+     "crc": 2681265042,
+     "api": 65719,
+     "file": "x-btserial.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4172,
+     "crc": 2743112753,
+     "api": 65719,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CHANNELS",
+     "sum": 1943225463,
+     "size": 1164,
+     "crc": 3846767590,
+     "api": 65719,
+     "file": "x-chbook.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1580,
+     "crc": 1644036821,
+     "api": 65719,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 46676,
+     "crc": 2325545009,
+     "api": 65719,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1096,
+     "crc": 4018635229,
+     "api": 65719,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2980,
+     "crc": 3335237930,
+     "api": 65719,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "FREQ COPY",
+     "sum": 3042030489,
+     "size": 2792,
+     "crc": 3147577571,
+     "api": 65719,
+     "file": "x-fcopy.bin"
+    },
+    {
+     "name": "FIND HUB",
+     "sum": 3330644124,
+     "size": 2680,
+     "crc": 1287266750,
+     "api": 65719,
+     "file": "x-findhub.bin"
+    },
+    {
+     "name": "FLASHMAP",
+     "sum": 3226037689,
+     "size": 2928,
+     "crc": 1565260727,
+     "api": 65719,
+     "file": "x-flashmap.bin"
+    },
+    {
+     "name": "FREQ LIST",
+     "sum": 2802702548,
+     "size": 1164,
+     "crc": 724866557,
+     "api": 65719,
+     "file": "x-freqlist.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1492,
+     "crc": 154250065,
+     "api": 65719,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "HAM REF",
+     "sum": 3138621967,
+     "size": 1980,
+     "crc": 1351612923,
+     "api": 65719,
+     "file": "x-hamref.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1200,
+     "crc": 53506959,
+     "api": 65719,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MARINE",
+     "sum": 68597718,
+     "size": 1620,
+     "crc": 1789152216,
+     "api": 65719,
+     "file": "x-marine.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1760,
+     "crc": 3366315295,
+     "api": 65719,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "SIGNAL METER",
+     "sum": 3027675412,
+     "size": 1644,
+     "crc": 1108376528,
+     "api": 65719,
+     "file": "x-meter.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 1004,
+     "crc": 3349361854,
+     "api": 65719,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1592,
+     "crc": 3282184182,
+     "api": 65719,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "NXDN",
+     "sum": 2233190888,
+     "size": 40336,
+     "crc": 1376202654,
+     "api": 65719,
+     "file": "x-nxdn.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 40816,
+     "crc": 966948004,
+     "api": 65719,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "PAGER",
+     "sum": 19729871,
+     "size": 11368,
+     "crc": 405001420,
+     "api": 65719,
+     "file": "x-pager-decoder.cpp.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 648,
+     "crc": 3184483717,
+     "api": 65719,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 1020,
+     "crc": 1784324109,
+     "api": 65719,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4220,
+     "crc": 2369004161,
+     "api": 65719,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4784,
+     "crc": 822855488,
+     "api": 65719,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "SNAKE",
+     "sum": 2604356906,
+     "size": 1304,
+     "crc": 1827703512,
+     "api": 65719,
+     "file": "x-snake.bin"
+    },
+    {
+     "name": "SPECTRUM",
+     "sum": 3201607106,
+     "size": 2148,
+     "crc": 3127069426,
+     "api": 65719,
+     "file": "x-spectrum.bin"
+    },
+    {
+     "name": "ENH SPECTRUM",
+     "sum": 4224808836,
+     "size": 7868,
+     "crc": 384049944,
+     "api": 65719,
+     "file": "x-spectrum2.bin"
+    },
+    {
+     "name": "SUB-GHZ",
+     "sum": 2821351899,
+     "size": 2908,
+     "crc": 669892818,
+     "api": 65719,
+     "file": "x-subghz.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 1128,
+     "crc": 2166767878,
+     "api": 65719,
+     "file": "x-tonecall.bin"
+    },
+    {
+     "name": "WATERFALL",
+     "sum": 3926744252,
+     "size": 1300,
+     "crc": 1332038519,
+     "api": 65719,
+     "file": "x-waterfall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "0617353d3d9df61d40cfcc3c1b666305a5bcde4f",
+   "name": "v1.0.18",
+   "date": "2026-12-03",
+   "layout": 3,
+   "api": 65710,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1967295937,
+     "api": 65710,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1814198455,
+     "api": 65710,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1024,
+     "crc": 3311132119,
+     "api": 65710,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 14108,
+     "crc": 1186734475,
+     "api": 65710,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1068,
+     "crc": 4052340548,
+     "api": 65710,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16076,
+     "crc": 2875728349,
+     "api": 65710,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BLE SPAM",
+     "sum": 952286424,
+     "size": 5876,
+     "crc": 1319180443,
+     "api": 65710,
+     "file": "x-blespam.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1368,
+     "crc": 757718901,
+     "api": 65710,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "BT BEACON",
+     "sum": 1317509896,
+     "size": 1700,
+     "crc": 3304678262,
+     "api": 65710,
+     "file": "x-btbeacon.bin"
+    },
+    {
+     "name": "BT CPS",
+     "sum": 2564392584,
+     "size": 952,
+     "crc": 1250557790,
+     "api": 65710,
+     "file": "x-btchirp.bin"
+    },
+    {
+     "name": "BT INFO",
+     "sum": 3224207673,
+     "size": 1016,
+     "crc": 179133180,
+     "api": 65710,
+     "file": "x-btinfo.bin"
+    },
+    {
+     "name": "BLE SCAN",
+     "sum": 3454635536,
+     "size": 3832,
+     "crc": 1924760433,
+     "api": 65710,
+     "file": "x-btscan.bin"
+    },
+    {
+     "name": "BT SERIAL",
+     "sum": 23686595,
+     "size": 1596,
+     "crc": 2031314450,
+     "api": 65710,
+     "file": "x-btserial.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4064,
+     "crc": 932940105,
+     "api": 65710,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CHANNELS",
+     "sum": 1943225463,
+     "size": 1064,
+     "crc": 2811927116,
+     "api": 65710,
+     "file": "x-chbook.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1392,
+     "crc": 3738674562,
+     "api": 65710,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 45604,
+     "crc": 2521680930,
+     "api": 65710,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1020,
+     "crc": 1596509738,
+     "api": 65710,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2732,
+     "crc": 3210773173,
+     "api": 65710,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "FREQ COPY",
+     "sum": 3042030489,
+     "size": 2500,
+     "crc": 3255346932,
+     "api": 65710,
+     "file": "x-fcopy.bin"
+    },
+    {
+     "name": "FIND HUB",
+     "sum": 3330644124,
+     "size": 2488,
+     "crc": 3564797232,
+     "api": 65710,
+     "file": "x-findhub.bin"
+    },
+    {
+     "name": "FLASHMAP",
+     "sum": 3226037689,
+     "size": 2716,
+     "crc": 2493285970,
+     "api": 65710,
+     "file": "x-flashmap.bin"
+    },
+    {
+     "name": "FREQ LIST",
+     "sum": 2802702548,
+     "size": 1104,
+     "crc": 2258540237,
+     "api": 65710,
+     "file": "x-freqlist.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1372,
+     "crc": 3992178765,
+     "api": 65710,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "HAM REF",
+     "sum": 3138621967,
+     "size": 1880,
+     "crc": 2411220372,
+     "api": 65710,
+     "file": "x-hamref.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1076,
+     "crc": 3334337511,
+     "api": 65710,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MARINE",
+     "sum": 68597718,
+     "size": 1440,
+     "crc": 2129312084,
+     "api": 65710,
+     "file": "x-marine.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1560,
+     "crc": 2235085709,
+     "api": 65710,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "SIGNAL METER",
+     "sum": 3027675412,
+     "size": 1508,
+     "crc": 4243140786,
+     "api": 65710,
+     "file": "x-meter.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 920,
+     "crc": 2684264002,
+     "api": 65710,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1488,
+     "crc": 1628739288,
+     "api": 65710,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "NXDN",
+     "sum": 2233190888,
+     "size": 39088,
+     "crc": 3446395809,
+     "api": 65710,
+     "file": "x-nxdn.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 39804,
+     "crc": 317758112,
+     "api": 65710,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "PAGER",
+     "sum": 19729871,
+     "size": 10788,
+     "crc": 2133709075,
+     "api": 65710,
+     "file": "x-pager-decoder.cpp.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 556,
+     "crc": 348765706,
+     "api": 65710,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 912,
+     "crc": 3617457139,
+     "api": 65710,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4024,
+     "crc": 2007252810,
+     "api": 65710,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4460,
+     "crc": 1788643671,
+     "api": 65710,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "SNAKE",
+     "sum": 2604356906,
+     "size": 1208,
+     "crc": 1160429217,
+     "api": 65710,
+     "file": "x-snake.bin"
+    },
+    {
+     "name": "SPECTRUM",
+     "sum": 3201607106,
+     "size": 1980,
+     "crc": 3158490993,
+     "api": 65710,
+     "file": "x-spectrum.bin"
+    },
+    {
+     "name": "ENH SPECTRUM",
+     "sum": 4224808836,
+     "size": 7152,
+     "crc": 4277180853,
+     "api": 65710,
+     "file": "x-spectrum2.bin"
+    },
+    {
+     "name": "SUB-GHZ",
+     "sum": 2821351899,
+     "size": 2588,
+     "crc": 1959023285,
+     "api": 65710,
+     "file": "x-subghz.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 964,
+     "crc": 2487047969,
+     "api": 65710,
+     "file": "x-tonecall.bin"
+    },
+    {
+     "name": "WATERFALL",
+     "sum": 3926744252,
+     "size": 1160,
+     "crc": 1099880174,
+     "api": 65710,
+     "file": "x-waterfall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "481b9e25871e76cf347fe333e15266c7251b1b2b",
+   "name": "v1.0.17",
+   "date": "2026-12-03",
+   "layout": 3,
+   "api": 65710,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1967295937,
+     "api": 65710,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1814198455,
+     "api": 65710,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 2973518429,
+     "api": 65710,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 3952936155,
+     "api": 65710,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 2629885522,
+     "api": 65710,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 297972963,
+     "api": 65710,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 1041750296,
+     "api": 65710,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 854785025,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 983688541,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 2655929933,
+     "api": 65710,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2237011627,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1024,
+     "crc": 1135623010,
+     "api": 65710,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 808957796,
+     "api": 65710,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 3648436249,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 1200009394,
+     "api": 65710,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 162807065,
+     "api": 65710,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 4248460990,
+     "api": 65710,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 1835930759,
+     "api": 65710,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 781128000,
+     "api": 65710,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 2955510334,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 2319297610,
+     "api": 65710,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 288388333,
+     "api": 65710,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 64,
+     "room": 12288,
+     "size": 10868,
+     "crc": 1487874948,
+     "api": 65710,
+     "ver": 258,
+     "name": "APRS"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 14108,
+     "crc": 1186734475,
+     "api": 65710,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1068,
+     "crc": 4052340548,
+     "api": 65710,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16076,
+     "crc": 2513914225,
+     "api": 65710,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1368,
+     "crc": 757718901,
+     "api": 65710,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4064,
+     "crc": 932940105,
+     "api": 65710,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1392,
+     "crc": 3738674562,
+     "api": 65710,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 45604,
+     "crc": 2521680930,
+     "api": 65710,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1020,
+     "crc": 1596509738,
+     "api": 65710,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2732,
+     "crc": 3210773173,
+     "api": 65710,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1372,
+     "crc": 3992178765,
+     "api": 65710,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1076,
+     "crc": 3334337511,
+     "api": 65710,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1560,
+     "crc": 2235085709,
+     "api": 65710,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 920,
+     "crc": 2684264002,
+     "api": 65710,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1488,
+     "crc": 1628739288,
+     "api": 65710,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "NXDN",
+     "sum": 2233190888,
+     "size": 39088,
+     "crc": 3446395809,
+     "api": 65710,
+     "file": "x-nxdn.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 39804,
+     "crc": 317758112,
+     "api": 65710,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 556,
+     "crc": 348765706,
+     "api": 65710,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 912,
+     "crc": 3617457139,
+     "api": 65710,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4024,
+     "crc": 2007252810,
+     "api": 65710,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4460,
+     "crc": 1788643671,
+     "api": 65710,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 964,
+     "crc": 2487047969,
+     "api": 65710,
+     "file": "x-tonecall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "8aa38d7378993af3643f76374eb4331b3aa2eca3",
+   "name": "v1.0.16",
+   "date": "2026-12-03",
+   "layout": 3,
+   "api": 65710,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1967295937,
+     "api": 65710,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1814198455,
+     "api": 65710,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 2973518429,
+     "api": 65710,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 3952936155,
+     "api": 65710,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 2629885522,
+     "api": 65710,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 297972963,
+     "api": 65710,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 1041750296,
+     "api": 65710,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 854785025,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 983688541,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 2655929933,
+     "api": 65710,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2237011627,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1024,
+     "crc": 884729113,
+     "api": 65710,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 808957796,
+     "api": 65710,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 3648436249,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 1200009394,
+     "api": 65710,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 162807065,
+     "api": 65710,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 4248460990,
+     "api": 65710,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 1835930759,
+     "api": 65710,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 781128000,
+     "api": 65710,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 2955510334,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 2319297610,
+     "api": 65710,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 288388333,
+     "api": 65710,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 64,
+     "room": 12288,
+     "size": 10868,
+     "crc": 1487874948,
+     "api": 65710,
+     "ver": 258,
+     "name": "APRS"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 14108,
+     "crc": 1186734475,
+     "api": 65710,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1068,
+     "crc": 4052340548,
+     "api": 65710,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16076,
+     "crc": 2513914225,
+     "api": 65710,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1368,
+     "crc": 757718901,
+     "api": 65710,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4064,
+     "crc": 932940105,
+     "api": 65710,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1392,
+     "crc": 3738674562,
+     "api": 65710,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 45604,
+     "crc": 2521680930,
+     "api": 65710,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1020,
+     "crc": 1596509738,
+     "api": 65710,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2732,
+     "crc": 3210773173,
+     "api": 65710,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1372,
+     "crc": 3992178765,
+     "api": 65710,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1076,
+     "crc": 3334337511,
+     "api": 65710,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1560,
+     "crc": 2235085709,
+     "api": 65710,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 920,
+     "crc": 2684264002,
+     "api": 65710,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1488,
+     "crc": 1628739288,
+     "api": 65710,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "NXDN",
+     "sum": 2233190888,
+     "size": 39088,
+     "crc": 3446395809,
+     "api": 65710,
+     "file": "x-nxdn.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 39804,
+     "crc": 317758112,
+     "api": 65710,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 556,
+     "crc": 348765706,
+     "api": 65710,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 912,
+     "crc": 3617457139,
+     "api": 65710,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4024,
+     "crc": 2007252810,
+     "api": 65710,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4460,
+     "crc": 1788643671,
+     "api": 65710,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 964,
+     "crc": 2487047969,
+     "api": 65710,
+     "file": "x-tonecall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "885e6fde90e80666637fc0ad8a3f1ac9cd58efa9",
+   "name": "v1.0.15",
+   "date": "2026-12-02",
+   "layout": 3,
+   "api": 65710,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1967295937,
+     "api": 65710,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1814198455,
+     "api": 65710,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 2973518429,
+     "api": 65710,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 3952936155,
+     "api": 65710,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 2629885522,
+     "api": 65710,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 297972963,
+     "api": 65710,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 1041750296,
+     "api": 65710,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 854785025,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 983688541,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 2655929933,
+     "api": 65710,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2237011627,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1024,
+     "crc": 2756943522,
+     "api": 65710,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 808957796,
+     "api": 65710,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 3648436249,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 1200009394,
+     "api": 65710,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 162807065,
+     "api": 65710,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 4248460990,
+     "api": 65710,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 1835930759,
+     "api": 65710,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 781128000,
+     "api": 65710,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 2955510334,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 2319297610,
+     "api": 65710,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 288388333,
+     "api": 65710,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 64,
+     "room": 12288,
+     "size": 10868,
+     "crc": 1487874948,
+     "api": 65710,
+     "ver": 258,
+     "name": "APRS"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 14108,
+     "crc": 1186734475,
+     "api": 65710,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1068,
+     "crc": 4052340548,
+     "api": 65710,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16076,
+     "crc": 2513914225,
+     "api": 65710,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1368,
+     "crc": 757718901,
+     "api": 65710,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4064,
+     "crc": 932940105,
+     "api": 65710,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1392,
+     "crc": 3738674562,
+     "api": 65710,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 45604,
+     "crc": 2521680930,
+     "api": 65710,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1020,
+     "crc": 1596509738,
+     "api": 65710,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2732,
+     "crc": 3210773173,
+     "api": 65710,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1372,
+     "crc": 3992178765,
+     "api": 65710,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1076,
+     "crc": 3334337511,
+     "api": 65710,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1560,
+     "crc": 2235085709,
+     "api": 65710,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 920,
+     "crc": 2684264002,
+     "api": 65710,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1488,
+     "crc": 1628739288,
+     "api": 65710,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 39804,
+     "crc": 317758112,
+     "api": 65710,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 556,
+     "crc": 348765706,
+     "api": 65710,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 912,
+     "crc": 3617457139,
+     "api": 65710,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4024,
+     "crc": 2007252810,
+     "api": 65710,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4460,
+     "crc": 1788643671,
+     "api": 65710,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 964,
+     "crc": 2487047969,
+     "api": 65710,
+     "file": "x-tonecall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "36a3d2ad7ebef36335bc13042485694308d1c08b",
+   "name": "v1.0.14",
+   "date": "2026-12-02",
+   "layout": 3,
+   "api": 65710,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1967295937,
+     "api": 65710,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1814198455,
+     "api": 65710,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 2973518429,
+     "api": 65710,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 3952936155,
+     "api": 65710,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 2629885522,
+     "api": 65710,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 297972963,
+     "api": 65710,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 1041750296,
+     "api": 65710,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 854785025,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 983688541,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 2655929933,
+     "api": 65710,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2237011627,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1024,
+     "crc": 1772089049,
+     "api": 65710,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 808957796,
+     "api": 65710,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 3648436249,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 1200009394,
+     "api": 65710,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 162807065,
+     "api": 65710,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 4248460990,
+     "api": 65710,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 1835930759,
+     "api": 65710,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 781128000,
+     "api": 65710,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 2955510334,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 2319297610,
+     "api": 65710,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 288388333,
+     "api": 65710,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 64,
+     "room": 12288,
+     "size": 10868,
+     "crc": 1487874948,
+     "api": 65710,
+     "ver": 258,
+     "name": "APRS"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 14108,
+     "crc": 1186734475,
+     "api": 65710,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1068,
+     "crc": 4052340548,
+     "api": 65710,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16076,
+     "crc": 2513914225,
+     "api": 65710,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1368,
+     "crc": 757718901,
+     "api": 65710,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4064,
+     "crc": 932940105,
+     "api": 65710,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1392,
+     "crc": 3738674562,
+     "api": 65710,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 45604,
+     "crc": 2521680930,
+     "api": 65710,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1020,
+     "crc": 1596509738,
+     "api": 65710,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2732,
+     "crc": 3210773173,
+     "api": 65710,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1372,
+     "crc": 3992178765,
+     "api": 65710,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1076,
+     "crc": 3334337511,
+     "api": 65710,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1560,
+     "crc": 2235085709,
+     "api": 65710,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 920,
+     "crc": 2684264002,
+     "api": 65710,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1488,
+     "crc": 1628739288,
+     "api": 65710,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 39804,
+     "crc": 317758112,
+     "api": 65710,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 556,
+     "crc": 348765706,
+     "api": 65710,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 912,
+     "crc": 3617457139,
+     "api": 65710,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4024,
+     "crc": 2007252810,
+     "api": 65710,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4460,
+     "crc": 1788643671,
+     "api": 65710,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 964,
+     "crc": 2487047969,
+     "api": 65710,
+     "file": "x-tonecall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "6acdb2270fedfb65d3710ce68b73f24ae55edfa4",
+   "name": "v1.0.13",
+   "date": "2026-12-02",
+   "layout": 3,
+   "api": 65710,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1967295937,
+     "api": 65710,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1814198455,
+     "api": 65710,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 2973518429,
+     "api": 65710,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 3952936155,
+     "api": 65710,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 4158154707,
+     "api": 65710,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 297972963,
+     "api": 65710,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 1041750296,
+     "api": 65710,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 854785025,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 983688541,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 2655929933,
+     "api": 65710,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2237011627,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1024,
+     "crc": 1315929803,
+     "api": 65710,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 808957796,
+     "api": 65710,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 3648436249,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 1200009394,
+     "api": 65710,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 162807065,
+     "api": 65710,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 4248460990,
+     "api": 65710,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 1835930759,
+     "api": 65710,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 781128000,
+     "api": 65710,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 194099699,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 2319297610,
+     "api": 65710,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 288388333,
+     "api": 65710,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 64,
+     "room": 12288,
+     "size": 10868,
+     "crc": 1487874948,
+     "api": 65710,
+     "ver": 258,
+     "name": "APRS"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 14108,
+     "crc": 247036702,
+     "api": 65710,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1068,
+     "crc": 4052340548,
+     "api": 65710,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16076,
+     "crc": 2513914225,
+     "api": 65710,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1368,
+     "crc": 757718901,
+     "api": 65710,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4064,
+     "crc": 932940105,
+     "api": 65710,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1392,
+     "crc": 3738674562,
+     "api": 65710,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 45604,
+     "crc": 1732215506,
+     "api": 65710,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1020,
+     "crc": 1596509738,
+     "api": 65710,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2732,
+     "crc": 3210773173,
+     "api": 65710,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1372,
+     "crc": 3992178765,
+     "api": 65710,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1076,
+     "crc": 3334337511,
+     "api": 65710,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1560,
+     "crc": 2235085709,
+     "api": 65710,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 920,
+     "crc": 2684264002,
+     "api": 65710,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1488,
+     "crc": 1628739288,
+     "api": 65710,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 39804,
+     "crc": 317758112,
+     "api": 65710,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 556,
+     "crc": 348765706,
+     "api": 65710,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 912,
+     "crc": 3617457139,
+     "api": 65710,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4024,
+     "crc": 2007252810,
+     "api": 65710,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4460,
+     "crc": 1788643671,
+     "api": 65710,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 964,
+     "crc": 2487047969,
+     "api": 65710,
+     "file": "x-tonecall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "ac4cf0831b3aeb857a687fb050747d8c8a8deeb1",
+   "name": "v1.0.12",
+   "date": "2026-12-02",
+   "layout": 3,
+   "api": 65710,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1967295937,
+     "api": 65710,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1814198455,
+     "api": 65710,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 2973518429,
+     "api": 65710,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 3952936155,
+     "api": 65710,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 4158154707,
+     "api": 65710,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 297972963,
+     "api": 65710,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 1041750296,
+     "api": 65710,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 854785025,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 983688541,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 2655929933,
+     "api": 65710,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2237011627,
+     "api": 65710,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1024,
+     "crc": 3241886681,
+     "api": 65710,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 808957796,
+     "api": 65710,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 3648436249,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 1200009394,
+     "api": 65710,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 162807065,
+     "api": 65710,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 4248460990,
+     "api": 65710,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 1835930759,
+     "api": 65710,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 781128000,
+     "api": 65710,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 194099699,
+     "api": 65710,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 2319297610,
+     "api": 65710,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 288388333,
+     "api": 65710,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 64,
+     "room": 12288,
+     "size": 11000,
+     "crc": 2821655710,
+     "api": 65710,
+     "ver": 258,
+     "name": "APRS"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 14108,
+     "crc": 247036702,
+     "api": 65710,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1068,
+     "crc": 4052340548,
+     "api": 65710,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16076,
+     "crc": 2513914225,
+     "api": 65710,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1368,
+     "crc": 757718901,
+     "api": 65710,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4064,
+     "crc": 932940105,
+     "api": 65710,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1392,
+     "crc": 3738674562,
+     "api": 65710,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DMR",
+     "sum": 2944532773,
+     "size": 45604,
+     "crc": 1732215506,
+     "api": 65710,
+     "file": "x-dmr.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1020,
+     "crc": 1596509738,
+     "api": 65710,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2732,
+     "crc": 3210773173,
+     "api": 65710,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1372,
+     "crc": 3992178765,
+     "api": 65710,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1076,
+     "crc": 3334337511,
+     "api": 65710,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1560,
+     "crc": 2235085709,
+     "api": 65710,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 920,
+     "crc": 2684264002,
+     "api": 65710,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1488,
+     "crc": 1628739288,
+     "api": 65710,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "P25",
+     "sum": 3401383701,
+     "size": 39804,
+     "crc": 317758112,
+     "api": 65710,
+     "file": "x-p25.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 556,
+     "crc": 348765706,
+     "api": 65710,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 912,
+     "crc": 3617457139,
+     "api": 65710,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4024,
+     "crc": 2007252810,
+     "api": 65710,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4460,
+     "crc": 1788643671,
+     "api": 65710,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 964,
+     "crc": 2487047969,
+     "api": 65710,
+     "file": "x-tonecall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "93175e019d1bc4278de0af49fb0d2e8376a475b4",
+   "name": "v1.0.11",
+   "date": "2026-12-02",
+   "layout": 3,
+   "api": 65708,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 2829343146,
+     "api": 65708,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1372902055,
+     "api": 65708,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 3300588473,
+     "api": 65708,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 2359495311,
+     "api": 65708,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 2455938629,
+     "api": 65708,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 3874844630,
+     "api": 65708,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 1508381677,
+     "api": 65708,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 3342150312,
+     "api": 65708,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 2319034368,
+     "api": 65708,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 3236230218,
+     "api": 65708,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2504237971,
+     "api": 65708,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1024,
+     "crc": 303844207,
+     "api": 65708,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 2725668656,
+     "api": 65708,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 1897519907,
+     "api": 65708,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 590226693,
+     "api": 65708,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 1067783681,
+     "api": 65708,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 2031799547,
+     "api": 65708,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 1999878994,
+     "api": 65708,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 2196229813,
+     "api": 65708,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 2093381702,
+     "api": 65708,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 62033904,
+     "api": 65708,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 56550807,
+     "api": 65708,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 0,
+     "room": 12288,
+     "size": 10348,
+     "crc": 1410589261,
+     "api": 65708,
+     "ver": 257,
+     "name": "APRS"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 14108,
+     "crc": 559988194,
+     "api": 65708,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1068,
+     "crc": 614697377,
+     "api": 65708,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16076,
+     "crc": 2466296034,
+     "api": 65708,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1368,
+     "crc": 3849881494,
+     "api": 65708,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4064,
+     "crc": 3090545777,
+     "api": 65708,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1392,
+     "crc": 2152396087,
+     "api": 65708,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1020,
+     "crc": 1329429266,
+     "api": 65708,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2732,
+     "crc": 97532791,
+     "api": 65708,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1372,
+     "crc": 2106156804,
+     "api": 65708,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1076,
+     "crc": 3446951640,
+     "api": 65708,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1560,
+     "crc": 2426068909,
+     "api": 65708,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 920,
+     "crc": 2438861418,
+     "api": 65708,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1488,
+     "crc": 621533333,
+     "api": 65708,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 556,
+     "crc": 3500847110,
+     "api": 65708,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 912,
+     "crc": 2595632624,
+     "api": 65708,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4024,
+     "crc": 4232328500,
+     "api": 65708,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4460,
+     "crc": 2246783411,
+     "api": 65708,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 964,
+     "crc": 381043603,
+     "api": 65708,
+     "file": "x-tonecall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "6366eca51f26d3b20afd580918de8e3f1c1a4962",
+   "name": "v1.0.10",
+   "date": "2026-12-02",
+   "layout": 3,
+   "api": 65708,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 2829343146,
+     "api": 65708,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1372902055,
+     "api": 65708,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 3300588473,
+     "api": 65708,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 2359495311,
+     "api": 65708,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 2455938629,
+     "api": 65708,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 3874844630,
+     "api": 65708,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 1508381677,
+     "api": 65708,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 3342150312,
+     "api": 65708,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 2319034368,
+     "api": 65708,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 3236230218,
+     "api": 65708,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2504237971,
+     "api": 65708,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1024,
+     "crc": 2360738849,
+     "api": 65708,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 2725668656,
+     "api": 65708,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 1897519907,
+     "api": 65708,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 590226693,
+     "api": 65708,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 1067783681,
+     "api": 65708,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 2031799547,
+     "api": 65708,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 1999878994,
+     "api": 65708,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 2196229813,
+     "api": 65708,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 2093381702,
+     "api": 65708,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 62033904,
+     "api": 65708,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 56550807,
+     "api": 65708,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 0,
+     "room": 12288,
+     "size": 10348,
+     "crc": 1410589261,
+     "api": 65708,
+     "ver": 257,
+     "name": "APRS"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 14108,
+     "crc": 559988194,
+     "api": 65708,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1068,
+     "crc": 614697377,
+     "api": 65708,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16076,
+     "crc": 2466296034,
+     "api": 65708,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1368,
+     "crc": 3849881494,
+     "api": 65708,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4064,
+     "crc": 3090545777,
+     "api": 65708,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1392,
+     "crc": 2152396087,
+     "api": 65708,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1020,
+     "crc": 1329429266,
+     "api": 65708,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2732,
+     "crc": 97532791,
+     "api": 65708,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1372,
+     "crc": 2106156804,
+     "api": 65708,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1076,
+     "crc": 3446951640,
+     "api": 65708,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1560,
+     "crc": 2426068909,
+     "api": 65708,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 920,
+     "crc": 2438861418,
+     "api": 65708,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1488,
+     "crc": 621533333,
+     "api": 65708,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 556,
+     "crc": 3500847110,
+     "api": 65708,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 912,
+     "crc": 2595632624,
+     "api": 65708,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4024,
+     "crc": 4232328500,
+     "api": 65708,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4460,
+     "crc": 2246783411,
+     "api": 65708,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 964,
+     "crc": 381043603,
+     "api": 65708,
+     "file": "x-tonecall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "8722ffa4901062189b3c2e20068e29b97f5d116e",
+   "name": "v1.0.9",
+   "date": "2026-12-01",
+   "layout": 3,
+   "api": 65692,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1109433741,
+     "api": 65692,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 211298788,
+     "api": 65692,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 3955392351,
+     "api": 65692,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 3336867496,
+     "api": 65692,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 3830423634,
+     "api": 65692,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 1091250275,
+     "api": 65692,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 431880402,
+     "api": 65692,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 1481365565,
+     "api": 65692,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 3707184432,
+     "api": 65692,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 3000917254,
+     "api": 65692,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 3485753234,
+     "api": 65692,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1020,
+     "crc": 1558985729,
+     "api": 65692,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 2031083098,
+     "api": 65692,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 3027092762,
+     "api": 65692,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 1286914058,
+     "api": 65692,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 2209215874,
+     "api": 65692,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 2886484552,
+     "api": 65692,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 3681894123,
+     "api": 65692,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 668334596,
+     "api": 65692,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 1747090232,
+     "api": 65692,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 1629655371,
+     "api": 65692,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 1840414630,
+     "api": 65692,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 0,
+     "room": 12288,
+     "size": 10348,
+     "crc": 2139195873,
+     "api": 65692,
+     "ver": 257,
+     "name": "APRS"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 14108,
+     "crc": 349235520,
+     "api": 65692,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1068,
+     "crc": 76214550,
+     "api": 65692,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16076,
+     "crc": 3368084810,
+     "api": 65692,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1368,
+     "crc": 575269168,
+     "api": 65692,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4064,
+     "crc": 2310684410,
+     "api": 65692,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1392,
+     "crc": 4038157003,
+     "api": 65692,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1020,
+     "crc": 364545811,
+     "api": 65692,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2732,
+     "crc": 2698402639,
+     "api": 65692,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1372,
+     "crc": 2493355862,
+     "api": 65692,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1076,
+     "crc": 799175888,
+     "api": 65692,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1560,
+     "crc": 3168697068,
+     "api": 65692,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 920,
+     "crc": 240300458,
+     "api": 65692,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1488,
+     "crc": 4071641448,
+     "api": 65692,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 556,
+     "crc": 3039561512,
+     "api": 65692,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 912,
+     "crc": 2546072221,
+     "api": 65692,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4024,
+     "crc": 2875193839,
+     "api": 65692,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4460,
+     "crc": 3210826719,
+     "api": 65692,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 964,
+     "crc": 2621740520,
+     "api": 65692,
+     "file": "x-tonecall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "d76c2283de61fdce3487e0fe78c4a7de138c686c",
+   "name": "v1.0.8",
+   "date": "2026-11-30",
+   "layout": 3,
+   "api": 65692,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1109433741,
+     "api": 65692,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 211298788,
+     "api": 65692,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 3955392351,
+     "api": 65692,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 3336867496,
+     "api": 65692,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 3830423634,
+     "api": 65692,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 1091250275,
+     "api": 65692,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 431880402,
+     "api": 65692,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 1481365565,
+     "api": 65692,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 3707184432,
+     "api": 65692,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 3000917254,
+     "api": 65692,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 3485753234,
+     "api": 65692,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1020,
+     "crc": 846836915,
+     "api": 65692,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 2031083098,
+     "api": 65692,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 3027092762,
+     "api": 65692,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 1286914058,
+     "api": 65692,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 2209215874,
+     "api": 65692,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 2886484552,
+     "api": 65692,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 3681894123,
+     "api": 65692,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 668334596,
+     "api": 65692,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 1747090232,
+     "api": 65692,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 1629655371,
+     "api": 65692,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 1840414630,
+     "api": 65692,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 0,
+     "room": 12288,
+     "size": 10348,
+     "crc": 2139195873,
+     "api": 65692,
+     "ver": 257,
+     "name": "APRS"
+    }
+   ],
+   "extra": [
+    {
+     "name": "AES TEXT",
+     "sum": 2125101431,
+     "size": 14108,
+     "crc": 349235520,
+     "api": 65692,
+     "file": "x-aestext.bin"
+    },
+    {
+     "name": "ANTENNA",
+     "sum": 1531249467,
+     "size": 1068,
+     "crc": 76214550,
+     "api": 65692,
+     "file": "x-antenna.bin"
+    },
+    {
+     "name": "BITCHAT",
+     "sum": 148730673,
+     "size": 16076,
+     "crc": 3368084810,
+     "api": 65692,
+     "file": "x-bitchat.cpp.bin"
+    },
+    {
+     "name": "BREAKOUT",
+     "sum": 492630742,
+     "size": 1368,
+     "crc": 575269168,
+     "api": 65692,
+     "file": "x-breakout.bin"
+    },
+    {
+     "name": "CALC",
+     "sum": 2966082614,
+     "size": 4064,
+     "crc": 2310684410,
+     "api": 65692,
+     "file": "x-calc.bin"
+    },
+    {
+     "name": "CW BEACON",
+     "sum": 2782220949,
+     "size": 1392,
+     "crc": 4038157003,
+     "api": 65692,
+     "file": "x-cwbeacon.bin"
+    },
+    {
+     "name": "DODGE",
+     "sum": 1078586365,
+     "size": 1020,
+     "crc": 364545811,
+     "api": 65692,
+     "file": "x-dodge.bin"
+    },
+    {
+     "name": "DROP FOUR",
+     "sum": 1751370619,
+     "size": 2732,
+     "crc": 2698402639,
+     "api": 65692,
+     "file": "x-dropfour.bin"
+    },
+    {
+     "name": "GLASS",
+     "sum": 2000183289,
+     "size": 1372,
+     "crc": 2493355862,
+     "api": 65692,
+     "file": "x-glass.bin"
+    },
+    {
+     "name": "LEVEL",
+     "sum": 775149507,
+     "size": 1076,
+     "crc": 799175888,
+     "api": 65692,
+     "file": "x-level.bin"
+    },
+    {
+     "name": "MDC ID",
+     "sum": 2023463297,
+     "size": 1560,
+     "crc": 3168697068,
+     "api": 65692,
+     "file": "x-mdcid.bin"
+    },
+    {
+     "name": "METRONOME",
+     "sum": 3919821078,
+     "size": 920,
+     "crc": 240300458,
+     "api": 65692,
+     "file": "x-metronome.bin"
+    },
+    {
+     "name": "MINES",
+     "sum": 3798492635,
+     "size": 1488,
+     "crc": 4071641448,
+     "api": 65692,
+     "file": "x-mines.bin"
+    },
+    {
+     "name": "RADIO ID",
+     "sum": 1076448776,
+     "size": 556,
+     "crc": 3039561512,
+     "api": 65692,
+     "file": "x-radioid.bin"
+    },
+    {
+     "name": "REFLEX",
+     "sum": 4067787417,
+     "size": 912,
+     "crc": 2546072221,
+     "api": 65692,
+     "file": "x-reflex.bin"
+    },
+    {
+     "name": "SAT",
+     "sum": 4019606517,
+     "size": 4024,
+     "crc": 2875193839,
+     "api": 65692,
+     "file": "x-sat.bin"
+    },
+    {
+     "name": "SEA BATTLE",
+     "sum": 74254461,
+     "size": 4460,
+     "crc": 3210826719,
+     "api": 65692,
+     "file": "x-seabattle.bin"
+    },
+    {
+     "name": "TONECALL",
+     "sum": 3760634101,
+     "size": 964,
+     "crc": 2621740520,
+     "api": 65692,
+     "file": "x-tonecall.bin"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "d44463e9e12072d3a98a8743b57d1db6313ea136",
+   "name": "v1.0.7",
+   "date": "2026-11-30",
+   "layout": 3,
+   "api": 65692,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 1109433741,
+     "api": 65692,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 211298788,
+     "api": 65692,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 3955392351,
+     "api": 65692,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 3336867496,
+     "api": 65692,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 3830423634,
+     "api": 65692,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 9,
+     "flags": 0,
+     "room": 2048,
+     "size": 1380,
+     "crc": 2035875850,
+     "api": 65692,
+     "ver": 256,
+     "name": "BREAKOUT"
+    },
+    {
+     "at": 31703040,
+     "id": 10,
+     "flags": 0,
+     "room": 2048,
+     "size": 1412,
+     "crc": 2422342985,
+     "api": 65692,
+     "ver": 257,
+     "name": "CW BEACON"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 431880402,
+     "api": 65692,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 1481365565,
+     "api": 65692,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 3707184432,
+     "api": 65692,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 3000917254,
+     "api": 65692,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 3485753234,
+     "api": 65692,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2285216622,
+     "api": 65692,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 2031083098,
+     "api": 65692,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 3027092762,
+     "api": 65692,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 1286914058,
+     "api": 65692,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31723520,
+     "id": 22,
+     "flags": 4,
+     "room": 2048,
+     "size": 1088,
+     "crc": 2702162196,
+     "api": 65692,
+     "ver": 256,
+     "name": "ANTENNA"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 2209215874,
+     "api": 65692,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31727616,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 2783388790,
+     "api": 65692,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31729664,
+     "id": 25,
+     "flags": 4,
+     "room": 2048,
+     "size": 1032,
+     "crc": 2000580958,
+     "api": 65692,
+     "ver": 256,
+     "name": "DODGE"
+    },
+    {
+     "at": 31731712,
+     "id": 26,
+     "flags": 4,
+     "room": 2048,
+     "size": 904,
+     "crc": 930787893,
+     "api": 65692,
+     "ver": 256,
+     "name": "REFLEX"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 2886484552,
+     "api": 65692,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 3681894123,
+     "api": 65692,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 668334596,
+     "api": 65692,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 1747090232,
+     "api": 65692,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 1629655371,
+     "api": 65692,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 1840414630,
+     "api": 65692,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 0,
+     "room": 12288,
+     "size": 10348,
+     "crc": 2139195873,
+     "api": 65692,
+     "ver": 257,
+     "name": "APRS"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "2b474de0e3d0145fd43dab43c0a3854fdfa323cf",
+   "name": "v1.0.6",
+   "date": "2026-11-30",
+   "layout": 3,
+   "api": 65684,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 2203697315,
+     "api": 65684,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 4215439780,
+     "api": 65684,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 3869884046,
+     "api": 65684,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 2171449785,
+     "api": 65684,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 2849349707,
+     "api": 65684,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 9,
+     "flags": 0,
+     "room": 2048,
+     "size": 1380,
+     "crc": 3056897973,
+     "api": 65684,
+     "ver": 256,
+     "name": "BREAKOUT"
+    },
+    {
+     "at": 31703040,
+     "id": 10,
+     "flags": 0,
+     "room": 2048,
+     "size": 1412,
+     "crc": 2359179970,
+     "api": 65684,
+     "ver": 257,
+     "name": "CW BEACON"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 1563678023,
+     "api": 65684,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 968265243,
+     "api": 65684,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1608,
+     "crc": 1929714311,
+     "api": 65684,
+     "ver": 257,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 956,
+     "crc": 319132507,
+     "api": 65684,
+     "ver": 258,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2408745842,
+     "api": 65684,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1020,
+     "crc": 205688067,
+     "api": 65684,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 1570477513,
+     "api": 65684,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 2017674033,
+     "api": 65684,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 90673303,
+     "api": 65684,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31723520,
+     "id": 22,
+     "flags": 4,
+     "room": 2048,
+     "size": 1088,
+     "crc": 3331928202,
+     "api": 65684,
+     "ver": 256,
+     "name": "ANTENNA"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 1542019554,
+     "api": 65684,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31727616,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 3487188000,
+     "api": 65684,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31729664,
+     "id": 25,
+     "flags": 4,
+     "room": 2048,
+     "size": 1032,
+     "crc": 3937737863,
+     "api": 65684,
+     "ver": 256,
+     "name": "DODGE"
+    },
+    {
+     "at": 31731712,
+     "id": 26,
+     "flags": 4,
+     "room": 2048,
+     "size": 904,
+     "crc": 202901438,
+     "api": 65684,
+     "ver": 256,
+     "name": "REFLEX"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 3508339103,
+     "api": 65684,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5644,
+     "crc": 2986574271,
+     "api": 65684,
+     "ver": 258,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 4226125587,
+     "api": 65684,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 1846311853,
+     "api": 65684,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 713889120,
+     "api": 65684,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 604518990,
+     "api": 65684,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 0,
+     "room": 12288,
+     "size": 10348,
+     "crc": 1933141331,
+     "api": 65684,
+     "ver": 257,
+     "name": "APRS"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "e085a1b0bb47642462ecd55db656ba35babf534b",
+   "name": "v1.0.5",
+   "date": "2026-11-30",
+   "layout": 3,
+   "api": 65680,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 3823463988,
+     "api": 65680,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 2159007108,
+     "api": 65680,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 228908358,
+     "api": 65680,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 1326558481,
+     "api": 65680,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 1654661991,
+     "api": 65680,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 9,
+     "flags": 0,
+     "room": 2048,
+     "size": 1380,
+     "crc": 1010486090,
+     "api": 65680,
+     "ver": 256,
+     "name": "BREAKOUT"
+    },
+    {
+     "at": 31703040,
+     "id": 10,
+     "flags": 0,
+     "room": 2048,
+     "size": 1412,
+     "crc": 1868080679,
+     "api": 65680,
+     "ver": 257,
+     "name": "CW BEACON"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 2462859437,
+     "api": 65680,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 155723016,
+     "api": 65680,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1588,
+     "crc": 3249593832,
+     "api": 65680,
+     "ver": 256,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 944,
+     "crc": 123788562,
+     "api": 65680,
+     "ver": 257,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2948194562,
+     "api": 65680,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1020,
+     "crc": 1830529289,
+     "api": 65680,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 2724803360,
+     "api": 65680,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 4092363524,
+     "api": 65680,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 3426139129,
+     "api": 65680,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31723520,
+     "id": 22,
+     "flags": 4,
+     "room": 2048,
+     "size": 1088,
+     "crc": 4115821637,
+     "api": 65680,
+     "ver": 256,
+     "name": "ANTENNA"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 936054738,
+     "api": 65680,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31727616,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 4207211531,
+     "api": 65680,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31729664,
+     "id": 25,
+     "flags": 4,
+     "room": 2048,
+     "size": 1032,
+     "crc": 1237854539,
+     "api": 65680,
+     "ver": 256,
+     "name": "DODGE"
+    },
+    {
+     "at": 31731712,
+     "id": 26,
+     "flags": 4,
+     "room": 2048,
+     "size": 904,
+     "crc": 4229029467,
+     "api": 65680,
+     "ver": 256,
+     "name": "REFLEX"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 36512596,
+     "api": 65680,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5340,
+     "crc": 1822933898,
+     "api": 65680,
+     "ver": 257,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 2017801912,
+     "api": 65680,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 2158229703,
+     "api": 65680,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 3806483541,
+     "api": 65680,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 13965498,
+     "api": 65680,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 0,
+     "room": 12288,
+     "size": 10348,
+     "crc": 1969558282,
+     "api": 65680,
+     "ver": 257,
+     "name": "APRS"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "34db386d4a2b959fef84879d841504dac9d2edec",
+   "name": "v1.0.4",
+   "date": "2026-11-30",
+   "layout": 3,
+   "api": 65675,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 632468089,
+     "api": 65675,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1622987805,
+     "api": 65675,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 1432188451,
+     "api": 65675,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 3542869340,
+     "api": 65675,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 3815342609,
+     "api": 65675,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 9,
+     "flags": 0,
+     "room": 2048,
+     "size": 1380,
+     "crc": 2812653338,
+     "api": 65675,
+     "ver": 256,
+     "name": "BREAKOUT"
+    },
+    {
+     "at": 31703040,
+     "id": 10,
+     "flags": 0,
+     "room": 2048,
+     "size": 1412,
+     "crc": 2552941889,
+     "api": 65675,
+     "ver": 257,
+     "name": "CW BEACON"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 3873872573,
+     "api": 65675,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1840,
+     "crc": 3386073535,
+     "api": 65675,
+     "ver": 257,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1588,
+     "crc": 803516649,
+     "api": 65675,
+     "ver": 256,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 944,
+     "crc": 1339304148,
+     "api": 65675,
+     "ver": 257,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 2002645894,
+     "api": 65675,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1020,
+     "crc": 492605478,
+     "api": 65675,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 347396075,
+     "api": 65675,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 2159467935,
+     "api": 65675,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 2902922770,
+     "api": 65675,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31723520,
+     "id": 22,
+     "flags": 4,
+     "room": 2048,
+     "size": 1088,
+     "crc": 1042471971,
+     "api": 65675,
+     "ver": 256,
+     "name": "ANTENNA"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 2842575783,
+     "api": 65675,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31727616,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 630710654,
+     "api": 65675,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31729664,
+     "id": 25,
+     "flags": 4,
+     "room": 2048,
+     "size": 1032,
+     "crc": 1296387828,
+     "api": 65675,
+     "ver": 256,
+     "name": "DODGE"
+    },
+    {
+     "at": 31731712,
+     "id": 26,
+     "flags": 4,
+     "room": 2048,
+     "size": 904,
+     "crc": 1859410173,
+     "api": 65675,
+     "ver": 256,
+     "name": "REFLEX"
+    },
+    {
+     "at": 31744000,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 2929114986,
+     "api": 65675,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31748096,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5340,
+     "crc": 1072880313,
+     "api": 65675,
+     "ver": 257,
+     "name": "TEXT"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 3498089711,
+     "api": 65675,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 731208503,
+     "api": 65675,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 4082788943,
+     "api": 65675,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 3242331973,
+     "api": 65675,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 0,
+     "room": 12288,
+     "size": 10348,
+     "crc": 4184982230,
+     "api": 65675,
+     "ver": 257,
+     "name": "APRS"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "808864af0cee74b392880e434f5f4e86161ff544",
+   "name": "v1.0.3",
+   "date": "2026-11-29",
+   "layout": 3,
+   "api": 65672,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 2065665799,
+     "api": 65672,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 1135684357,
+     "api": 65672,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1864,
+     "crc": 437821237,
+     "api": 65672,
+     "ver": 258,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 2274028578,
+     "api": 65672,
+     "ver": 257,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 3020825420,
+     "api": 65672,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 9,
+     "flags": 0,
+     "room": 2048,
+     "size": 1380,
+     "crc": 3070057930,
+     "api": 65672,
+     "ver": 256,
+     "name": "BREAKOUT"
+    },
+    {
+     "at": 31703040,
+     "id": 10,
+     "flags": 0,
+     "room": 2048,
+     "size": 1412,
+     "crc": 1247602362,
+     "api": 65672,
+     "ver": 257,
+     "name": "CW BEACON"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1216,
+     "crc": 1600009746,
+     "api": 65672,
+     "ver": 257,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1852,
+     "crc": 2213619462,
+     "api": 65672,
+     "ver": 256,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1588,
+     "crc": 1208945586,
+     "api": 65672,
+     "ver": 256,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 932,
+     "crc": 242896138,
+     "api": 65672,
+     "ver": 256,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 1866636322,
+     "api": 65672,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1020,
+     "crc": 3621989586,
+     "api": 65672,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 3486904213,
+     "api": 65672,
+     "ver": 258,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 2095976248,
+     "api": 65672,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 373508702,
+     "api": 65672,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31723520,
+     "id": 22,
+     "flags": 4,
+     "room": 2048,
+     "size": 1088,
+     "crc": 1575612135,
+     "api": 65672,
+     "ver": 256,
+     "name": "ANTENNA"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1532,
+     "crc": 2222456115,
+     "api": 65672,
+     "ver": 257,
+     "name": "TIMER"
+    },
+    {
+     "at": 31727616,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 1149457649,
+     "api": 65672,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31729664,
+     "id": 25,
+     "flags": 4,
+     "room": 2048,
+     "size": 1032,
+     "crc": 874813793,
+     "api": 65672,
+     "ver": 256,
+     "name": "DODGE"
+    },
+    {
+     "at": 31731712,
+     "id": 26,
+     "flags": 4,
+     "room": 2048,
+     "size": 904,
+     "crc": 2981494982,
+     "api": 65672,
+     "ver": 256,
+     "name": "REFLEX"
+    },
+    {
+     "at": 31735808,
+     "id": 29,
+     "flags": 4,
+     "room": 8192,
+     "size": 6852,
+     "crc": 919798437,
+     "api": 65672,
+     "ver": 256,
+     "name": "AES TEXT"
+    },
+    {
+     "at": 31744000,
+     "id": 28,
+     "flags": 4,
+     "room": 8192,
+     "size": 5180,
+     "crc": 1358430405,
+     "api": 65672,
+     "ver": 256,
+     "name": "TEXT"
+    },
+    {
+     "at": 31752192,
+     "id": 27,
+     "flags": 5,
+     "room": 4096,
+     "size": 2492,
+     "crc": 860941282,
+     "api": 65672,
+     "ver": 256,
+     "name": "FIND HUB"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 3345264576,
+     "api": 65672,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 2329016696,
+     "api": 65672,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 1041422376,
+     "api": 65672,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 3659257474,
+     "api": 65672,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 0,
+     "room": 12288,
+     "size": 10348,
+     "crc": 1621894876,
+     "api": 65672,
+     "ver": 257,
+     "name": "APRS"
+    }
+   ],
+   "release": true
+  },
+  {
+   "sha": "bcc8bbc2363ebafb8a8212c37bdd3791733af333",
+   "name": "v1.0.2",
+   "date": "2026-11-29",
+   "layout": 3,
+   "api": 65668,
+   "apps": [
+    {
+     "at": 31690752,
+     "id": 1,
+     "flags": 4,
+     "room": 2048,
+     "size": 884,
+     "crc": 3671751870,
+     "api": 65668,
+     "ver": 256,
+     "name": "WEATHER"
+    },
+    {
+     "at": 31692800,
+     "id": 2,
+     "flags": 4,
+     "room": 2048,
+     "size": 872,
+     "crc": 3481720677,
+     "api": 65668,
+     "ver": 256,
+     "name": "HEARD"
+    },
+    {
+     "at": 31694848,
+     "id": 3,
+     "flags": 0,
+     "room": 2048,
+     "size": 1848,
+     "crc": 1016810302,
+     "api": 65668,
+     "ver": 257,
+     "name": "SPECTRUM"
+    },
+    {
+     "at": 31696896,
+     "id": 4,
+     "flags": 0,
+     "room": 2048,
+     "size": 1512,
+     "crc": 731498758,
+     "api": 65668,
+     "ver": 256,
+     "name": "SIGNAL METER"
+    },
+    {
+     "at": 31698944,
+     "id": 5,
+     "flags": 4,
+     "room": 2048,
+     "size": 1036,
+     "crc": 853647481,
+     "api": 65668,
+     "ver": 256,
+     "name": "CHANNELS"
+    },
+    {
+     "at": 31700992,
+     "id": 9,
+     "flags": 0,
+     "room": 2048,
+     "size": 1380,
+     "crc": 4087256714,
+     "api": 65668,
+     "ver": 256,
+     "name": "BREAKOUT"
+    },
+    {
+     "at": 31703040,
+     "id": 10,
+     "flags": 0,
+     "room": 2048,
+     "size": 1412,
+     "crc": 3043378644,
+     "api": 65668,
+     "ver": 257,
+     "name": "CW BEACON"
+    },
+    {
+     "at": 31705088,
+     "id": 12,
+     "flags": 4,
+     "room": 2048,
+     "size": 1152,
+     "crc": 3998119255,
+     "api": 65668,
+     "ver": 256,
+     "name": "SNAKE"
+    },
+    {
+     "at": 31707136,
+     "id": 14,
+     "flags": 1,
+     "room": 2048,
+     "size": 1852,
+     "crc": 3274875471,
+     "api": 65668,
+     "ver": 256,
+     "name": "BT BEACON"
+    },
+    {
+     "at": 31709184,
+     "id": 15,
+     "flags": 1,
+     "room": 2048,
+     "size": 1588,
+     "crc": 215015583,
+     "api": 65668,
+     "ver": 256,
+     "name": "BT SERIAL"
+    },
+    {
+     "at": 31711232,
+     "id": 16,
+     "flags": 1,
+     "room": 2048,
+     "size": 932,
+     "crc": 61904708,
+     "api": 65668,
+     "ver": 256,
+     "name": "BT CHIRP"
+    },
+    {
+     "at": 31713280,
+     "id": 17,
+     "flags": 5,
+     "room": 2048,
+     "size": 1020,
+     "crc": 255795890,
+     "api": 65668,
+     "ver": 257,
+     "name": "BT INFO"
+    },
+    {
+     "at": 31715328,
+     "id": 18,
+     "flags": 6,
+     "room": 2048,
+     "size": 1020,
+     "crc": 23845535,
+     "api": 65668,
+     "ver": 257,
+     "name": "SYSTEM INFO"
+    },
+    {
+     "at": 31717376,
+     "id": 19,
+     "flags": 4,
+     "room": 2048,
+     "size": 1168,
+     "crc": 995861750,
+     "api": 65668,
+     "ver": 257,
+     "name": "WATERFALL"
+    },
+    {
+     "at": 31719424,
+     "id": 20,
+     "flags": 4,
+     "room": 2048,
+     "size": 1104,
+     "crc": 997148966,
+     "api": 65668,
+     "ver": 256,
+     "name": "FREQ LIST"
+    },
+    {
+     "at": 31721472,
+     "id": 21,
+     "flags": 4,
+     "room": 2048,
+     "size": 1460,
+     "crc": 2529243565,
+     "api": 65668,
+     "ver": 256,
+     "name": "MARINE"
+    },
+    {
+     "at": 31723520,
+     "id": 22,
+     "flags": 4,
+     "room": 2048,
+     "size": 1088,
+     "crc": 162800566,
+     "api": 65668,
+     "ver": 256,
+     "name": "ANTENNA"
+    },
+    {
+     "at": 31725568,
+     "id": 23,
+     "flags": 0,
+     "room": 2048,
+     "size": 1504,
+     "crc": 3859405543,
+     "api": 65668,
+     "ver": 256,
+     "name": "TIMER"
+    },
+    {
+     "at": 31727616,
+     "id": 24,
+     "flags": 4,
+     "room": 2048,
+     "size": 1888,
+     "crc": 463504524,
+     "api": 65668,
+     "ver": 256,
+     "name": "HAM REF"
+    },
+    {
+     "at": 31729664,
+     "id": 25,
+     "flags": 4,
+     "room": 2048,
+     "size": 1032,
+     "crc": 181584244,
+     "api": 65668,
+     "ver": 256,
+     "name": "DODGE"
+    },
+    {
+     "at": 31731712,
+     "id": 26,
+     "flags": 4,
+     "room": 2048,
+     "size": 904,
+     "crc": 2061331624,
+     "api": 65668,
+     "ver": 256,
+     "name": "REFLEX"
+    },
+    {
+     "at": 31756288,
+     "id": 13,
+     "flags": 5,
+     "room": 8192,
+     "size": 3912,
+     "crc": 2566153084,
+     "api": 65668,
+     "ver": 256,
+     "name": "BLE SCAN"
+    },
+    {
+     "at": 31764480,
+     "id": 11,
+     "flags": 0,
+     "room": 4096,
+     "size": 2512,
+     "crc": 1649441415,
+     "api": 65668,
+     "ver": 256,
+     "name": "FREQ COPY"
+    },
+    {
+     "at": 31768576,
+     "id": 8,
+     "flags": 0,
+     "room": 4096,
+     "size": 2752,
+     "crc": 3184663862,
+     "api": 65668,
+     "ver": 257,
+     "name": "MORSE"
+    },
+    {
+     "at": 31772672,
+     "id": 7,
+     "flags": 0,
+     "room": 8192,
+     "size": 2672,
+     "crc": 3078402462,
+     "api": 65668,
+     "ver": 256,
+     "name": "SUB-GHZ"
+    },
+    {
+     "at": 31780864,
+     "id": 6,
+     "flags": 0,
+     "room": 12288,
+     "size": 10348,
+     "crc": 1783151671,
+     "api": 65668,
+     "ver": 257,
+     "name": "APRS"
+    }
+   ],
+   "release": true
+  }
+ ]
+}
