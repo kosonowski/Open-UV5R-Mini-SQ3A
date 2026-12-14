@@ -13,7 +13,7 @@
 <a class="skip" href="#main">Przejdź do treści</a>
 <header class="bar">
   <a class="brand" href="index.html"><span class="mark">SQ3A</span> Wiki</a>
-  <select id="ver" aria-label="Wersja wiki"><option value="screen.html" selected>Bieżąca instrukcja</option><option value="v/v1.0.26/screen.html">v1.0.26 (archiwum EN)</option><option value="v/v1.0.25/screen.html">v1.0.25 (archiwum EN)</option><option value="v/v1.0.24/screen.html">v1.0.24 (archiwum EN)</option><option value="v/v1.0.23/screen.html">v1.0.23 (archiwum EN)</option><option value="v/v1.0.22/screen.html">v1.0.22 (archiwum EN)</option></select>
+  <select id="ver" aria-label="Wersja wiki"><option value="screen.html" selected>Bieżąca instrukcja</option><option value="v/v1.0.27/screen.html">v1.0.27 (archiwum EN)</option><option value="v/v1.0.26/screen.html">v1.0.26 (archiwum EN)</option><option value="v/v1.0.25/screen.html">v1.0.25 (archiwum EN)</option><option value="v/v1.0.24/screen.html">v1.0.24 (archiwum EN)</option><option value="v/v1.0.23/screen.html">v1.0.23 (archiwum EN)</option><option value="v/v1.0.22/screen.html">v1.0.22 (archiwum EN)</option></select>
   <nav class="site" aria-label="Strony projektu">
     <a href="../index.html?lang=pl">Start</a>
     <a href="../flash.html?lang=pl">Instalator</a>
@@ -66,13 +66,16 @@
   <main id="main">
     <p class="crumb">Pierwsze kroki</p>
     <h1>Ekran główny</h1>
-<nav class="page-toc" aria-label="Na tej stronie"><p>Na tej stronie</p><ul><li><a href="#one-side">Blok strony A lub B</a></li><li><a href="#the-leds">Diody</a></li><li><a href="#the-status-bar">Pasek stanu</a></li><li><a href="#the-bottom-line">Dolny wiersz</a></li><li><a href="#broadcast-fm-in-the-vfo">Radiofonia FM w VFO</a></li><li><a href="#the-menu-screens">Menu</a></li></ul></nav>
+<nav class="page-toc" aria-label="Na tej stronie"><p>Na tej stronie</p><ul><li><a href="#one-side">Blok strony A lub B</a></li><li><a href="#signal-meter">Miernik sygnału</a></li><li><a href="#the-leds">Diody</a></li><li><a href="#the-status-bar">Pasek stanu</a></li><li><a href="#the-bottom-line">Dolny wiersz</a></li><li><a href="#broadcast-fm-in-the-vfo">Radiofonia FM w VFO</a></li><li><a href="#the-menu-screens">Menu</a></li></ul></nav>
 <p>Ekran pokazuje stronę A, stronę B lub obie, zależnie od trybu odsłuchu. Każda strona ma własne VFO albo zapisany kanał. W Multiwatch strona A ma priorytet, a B przegląda wybrane kanały i pamięta ostatni odbiór.</p>
 <figure><img src="img/main_idle.png" alt="Ekran VFO z częstotliwością 146,520 MHz na A"><figcaption>Ekran VFO z częstotliwością 146,520 MHz na A</figcaption></figure>
 <h2 id="one-side">Blok strony A lub B</h2>
 <div class="tw"><table><thead><tr><th>Element</th><th>Znaczenie</th></tr></thead><tbody><tr><td><code>A</code> lub <code>B</code></td><td>Strona i oznaczenie bieżącego wyboru.</td></tr><tr><td>Główny wiersz</td><td>Nazwa, częstotliwość lub numer kanału zgodnie z ustawieniem widoku. Dłuższa nazwa może zająć dwa wiersze.</td></tr><tr><td>Mały wiersz</td><td>Częstotliwość odbioru albo aktualnie sprawdzany wpis skanu.</td></tr><tr><td><code>RX</code> i <code>TX</code></td><td>Odbiór i nadawanie. Przekreślone <code>TX</code> po prawej od nazwy oznacza blokadę nadawania.</td></tr><tr><td>Słupki sygnału</td><td>Siła odbioru. <strong>SYSTEM → S-METR</strong> steruje odczytem <code>S</code> po prawej i <code>dBm</code> po lewej.</td></tr><tr><td>Znaczniki</td><td>Modulacja, szerokość (<code>W</code>, <code>N</code>, <code>WFM</code>), moc, przesunięcie przemiennikowe i ton <code>CTC</code> lub <code>DCS</code>.</td></tr><tr><td>Znacznik Multiwatch</td><td>Tryb B i <strong>OST. RX</strong> dla ostatniego odebranego kanału.</td></tr></tbody></table></div>
 <p>Od wersji <strong>1.0.26</strong> zmieniają się tylko te cyfry i słupki, które pokazują nową wartość. W Multiwatch podczas krótkiego sprawdzania A na B widać ostatni odczyt. Gdy A przejmie odbiór, odczyt przenosi się na A.</p>
 <figure><img src="img/main_names_rx.png" alt="Dłuższa nazwa kanału na stronie B"><figcaption>Dłuższa nazwa kanału na stronie B</figcaption></figure>
+<h2 id="signal-meter">Miernik sygnału</h2>
+<p>W <strong>APLIKACJE → MIERNIK S</strong> po lewej widać poziom sygnału, a po prawej jednostkę dBm i wartość S. Jasna kreska na pasku pokazuje maksimum od ostatniego zerowania. Naciśnij krótko <strong># (F)</strong>, a potem <strong>↑</strong>, żeby przyjąć bieżący poziom jako nowe maksimum. Klawisz <code>*</code> przełącza dźwięk. Na dole są wykres ostatnich pomiarów, maksimum i stan dźwięku.</p>
+<p>Poprawiony widok działa od wersji systemu <strong>1.0.27</strong> z modułem <strong>SIGNAL METER 1.3</strong>.</p>
 <h2 id="the-leds">Diody</h2>
 <p>Zielona dioda świeci podczas odbioru przy otwartej blokadzie, czerwona podczas nadawania. Uśpione radio daje czerwony błysk co 5 sekund. <strong>DIODA CZUWANIA</strong> pozwala włączyć zielony błysk w czasie czuwania. <strong>ODSTĘP DIODY</strong> określa czas między błyskami.</p>
 <h2 id="the-status-bar">Pasek stanu</h2>

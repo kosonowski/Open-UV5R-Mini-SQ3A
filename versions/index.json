@@ -1,12 +1,19 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "78215b77d153ea87e8618e13c7933ccfbaebde1b",
- "built": "v1.0.26",
+ "head": "14cd8643856b61f15aa94338b1615e57778d3ba9",
+ "built": "v1.0.27",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.27",
+   "sha": "14cd8643856b61f15aa94338b1615e57778d3ba9",
+   "date": "2026-12-14",
+   "time": 1797270936,
+   "subject": "release: SQ3A Edition 1.0.27"
+  },
   {
    "tag": "v1.0.26",
    "sha": "78215b77d153ea87e8618e13c7933ccfbaebde1b",
@@ -198,14 +205,50 @@
  ],
  "commits": [
   {
+   "sha": "14cd8643856b61f15aa94338b1615e57778d3ba9",
+   "date": "2026-12-14",
+   "time": 1797270936,
+   "subject": "release: SQ3A Edition 1.0.27",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "tips": [
+    "codex/android-sq3a"
+   ],
+   "switches": 23,
+   "fw": "d002486a9134d8db"
+  },
+  {
+   "sha": "bddc149835b8b592769daecbbfcf9ad947b05263",
+   "date": "2026-12-14",
+   "time": 1797270907,
+   "subject": "ui: separate signal meter fields and update the peak and history in place",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "switches": 23,
+   "fw": "ef9bcba6eec3b766"
+  },
+  {
+   "sha": "35ac2f179ac93192b637cab681d1de08cf294258",
+   "date": "2026-12-14",
+   "time": 1797270306,
+   "subject": "Publish SQ3A Edition website for 78215b7",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
    "sha": "78215b77d153ea87e8618e13c7933ccfbaebde1b",
    "date": "2026-12-14",
    "time": 1797269970,
    "subject": "release: SQ3A Edition 1.0.26",
    "branches": [
-    "codex/android-sq3a"
-   ],
-   "tips": [
     "codex/android-sq3a"
    ],
    "switches": 23,
@@ -221,20 +264,6 @@
    ],
    "switches": 23,
    "fw": "b9d279fac81877c3"
-  },
-  {
-   "sha": "65040e3611f033e9c5cc4cee43814eed7c6d0758",
-   "date": "2026-12-14",
-   "time": 1797269384,
-   "subject": "Publish SQ3A Edition website for 9d2ac3f",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
   },
   {
    "sha": "9d2ac3fd5614f41b3550d51bfc396951a2c5f0a9",
@@ -633,5 +662,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "78215b77d153ea87e8618e13c7933ccfbaebde1b"
+ "installer": "14cd8643856b61f15aa94338b1615e57778d3ba9"
 }
