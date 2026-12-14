@@ -1,5 +1,13 @@
 // Polish display text for the radio workspace.
 export default {
+  "Zone compatibility": "Zgodność stref z radiem",
+  "Back to zones": "Wróć do stref",
+  "Channels: {0}": "Kanały: {0}",
+  "Channels added: {0}.": "Dodano kanały: {0}.",
+  "Channels removed: {0}.": "Usunięto kanały: {0}.",
+  "give the zone a name": "wpisz nazwę strefy",
+  "the name holds 12 characters": "nazwa może mieć najwyżej 12 znaków",
+  "the name is plain ASCII only": "nazwa może zawierać tylko znaki ASCII, np. litery bez polskich znaków i cyfry",
   "Cancel": "Anuluj",
   "Damaged on the way ({0}), sending it again": "Błąd przesyłania ({0}). Ponawiam próbę.",
   "Flash details: {0}": "Diagnostyka pamięci flash: {0}",

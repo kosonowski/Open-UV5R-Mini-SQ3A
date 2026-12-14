@@ -2,6 +2,9 @@
 
 ## Niewydane
 
+- Edytor stref zajmuje całą szerokość zakładki. Listę kanałów strefy można filtrować i zaznaczać w jednym widoku.
+- Poprawiono układ kanałów, ustawień radia, DTMF i VFO na węższych ekranach.
+
 ## SQ3A Edition 1.0.31 · 14 grudnia 2026
 
 ### Polski w aktualizacjach

@@ -1,5 +1,10 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Unreleased
+
+- The zone editor uses the full width of the tab. Find and select zone channels in one view.
+- Improved the layout of Channels, Radio settings, DTMF and VFO on narrower screens.
+
 ## SQ3A Edition 1.0.31 · 14 December 2026
 
 ### Polish update messages
