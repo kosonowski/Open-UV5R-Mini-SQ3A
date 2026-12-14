@@ -659,3 +659,15 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] Key help (hold the flashlight key) on the main screen, the menu and some apps: a table of keys and actions; UP/DOWN scroll it, EXIT goes back. Buttons set in BUTTON MAP are listed at the top on the main screen, and at the end in the app they open.
 - [ ] RADIO_TxPitch (RICKROLL, on a second radio): the melody and the second voice are heard, notes change cleanly, EXIT ends the transmission, voice PTT works normally afterwards. A DTMF key during it does not leave it silent.
 - [ ] MENU, SYSTEM, AWAKE LED (under CHG SLEEP), off by default. Off: only the sleeping radio shows a LED, a red flash every 5 s. On: the green LED also flashes briefly every 5 s while the radio is awake and listening; it does not flash during a transmission or while a signal is open. The setting is still there after a restart. (Sean on one NRF radio, 2026-12-09: "that works"; which parts of this box were tried was not said.)
+## SQ3A Edition
+
+Procedury komputerowe i ograniczenia opisuje [instrukcja SQ3A](docs/SQ3A.md).
+
+Do wykonania na stanowisku po ustaleniu wariantu fabrycznego i zakresu prób:
+
+- [ ] Na 10 i 30 kanałach zmierzyć obieg pustej listy oraz przerwę w audio B podczas kontroli A.
+- [ ] Sprawdzić krótkie sygnały, poprawny i niepoprawny CTCSS/DCS, powrót na A oraz zgodność nazwy, RSSI i wpisu Heard dla B.
+- [ ] Sprawdzić reakcję przy pustej strefie, pominięciu wszystkich kanałów, menu, zmianie A/B, starcie aplikacji i oszczędzaniu energii.
+- [ ] Potwierdzić na stanowisku, że PTT-B pozostaje zablokowane, a PTT-A zachowuje ustawione przesunięcie.
+- [ ] Zweryfikować faktyczną częstotliwość odbioru APRS, przywracanie VFO oraz współpracę APRS i Active Scan.
+- [ ] Zebrać referencyjny sygnał YSF z dyskryminatora, sprawdzić tor i obciążenie CPU przed uruchomieniem modułu w radiu.

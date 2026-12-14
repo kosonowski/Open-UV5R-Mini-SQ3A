@@ -733,6 +733,17 @@ The same shape in every mode app: `vm_start()` from `enter()`, `vm_tick(run)` gi
 for `tick(false)`, `vm_regs()` every 250 ms for the chip registers the mode needs (the system may set them back), `vm_who()` for
 the line. APRS (in this repository, `src/radio/aprs.c`), P25 and NXDN do this.
 
+## SQ3A APRS frequency
+
+The standalone APRS app and Remote Tools share a frequency preference stored outside the original ten APRS configuration bytes.
+A main-screen APRS mode keeps the channel or VFO frequency. Include `radio/aprsfreq.h` for the preference constants and the
+regional resolver.
+
+| Call | Purpose |
+| ---- | ------- |
+| `APP_AprsFrequency()` | Get the stored preset or manual frequency in 10 Hz units. Zero means the app can import its legacy manual preference. |
+| `APP_SetAprsFrequency(value)` | Store the PL/EU preset, regional automatic selection or an accepted manual frequency. Returns false if the write was refused or failed. |
+
 ## Adding an API entry
 
 The jump table is append-only. To add one:
@@ -746,7 +757,7 @@ The jump table is append-only. To add one:
 ## Frozen calls
 
 These can be used by any app. What they do not have is a promise: their arguments or behaviour may change in a
-later major version of the interface. The 179 names below are frozen; the other 33 exports, named above, are kept
+later major version of the interface. The 179 names below are frozen; the other 35 exports, named above, are kept
 as they are. No function is removed, and API_MAJOR is still 1.
 
 - `APPS_PutInt`, `APP_AprsConf`, `APP_Channel`, `APP_ChannelMode`, `APP_ChannelName`, `APP_CopySave`
