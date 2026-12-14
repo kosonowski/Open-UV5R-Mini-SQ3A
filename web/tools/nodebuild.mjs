@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { cpus } from 'node:os';
 import { Worker } from 'node:worker_threads';
 import { makePlan, SDK_LIBS, BUILTINS } from '../lib/plan.js';
+import { buildStamp } from '../lib/versions.js';
 import { buildUser, hasNeeds, HEADER } from '../lib/userapp.js';
 import { sourcesOf } from '../lib/appfiles.js';
 import { baseFS, compile, link } from '../lib/buildcore.js';
@@ -19,7 +20,8 @@ export async function build(site, sha, switches, fwBuild, goal = 'all', log = co
   const inc = JSON.parse(readFileSync(`${site}/toolchain/clang-include.json`, 'utf8'));
   const files = { ...ver.files, [SDK_LIBS[0]]: rd('sdk/cpu.a'), [SDK_LIBS[1]]: rd('sdk/media.a'),
     [SDK_LIBS[2]]: rd('sdk/btctrler.a'), [BUILTINS]: rd('toolchain/libclang_rt.builtins.a') };
-  const plan = makePlan(ver.files, switches, fwBuild, goal);
+  const epoch = process.env.SOURCE_DATE_EPOCH;
+  const plan = makePlan(ver.files, switches, fwBuild, goal, epoch ? buildStamp(new Date(Number(epoch) * 1000)) : undefined);
 
   // the page's worker pool, with Node's workers running the same buildcore.compile
   const code = `

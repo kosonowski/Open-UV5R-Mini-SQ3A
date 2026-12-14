@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#eef0ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131715" media="(prefers-color-scheme: dark)">
 </head>
-<body>
+<body class="flash-page">
 <header class="top">
   <div class="wrap top-row">
     <div>
@@ -172,6 +172,7 @@
         <button data-i18n="downloadBin" id="b-dl-bin" type="button" disabled>Download firmware.bin</button>
         <button data-i18n="downloadUfw" id="b-dl-ufw" type="button" disabled>Download .ufw</button>
       </div>
+      <p class="small" id="build-stamp" role="status" hidden></p>
       <div id="slot" class="slot" hidden>
         <div class="slot-bar"><span id="slot-fill"></span></div>
         <p class="small" id="slot-text"></p>

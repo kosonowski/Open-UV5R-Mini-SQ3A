@@ -2,6 +2,7 @@
 // Web Workers, link, and hand back firmware.bin. The steps are the chosen version's own Makefile's (plan.js, make.js;
 // tests/web_make_host.py checks them against GNU make).
 import { makePlan, SDK_LIBS, BUILTINS } from './plan.js';
+import { buildStamp } from './versions.js';
 
 const cache = {};
 async function fetchBytes(url, progress) {
@@ -68,8 +69,8 @@ export function startWorker(tc, files) {
 
 // version: from versions.js; switches: {ENABLE_x: 0|1, REGION: n}; build: the FW_BUILD name.
 // goal: 'all' (NRF) or 'nrfb': a target of the Makefile (KINDS in ufw.js). Returns {bin, plan, seconds, build}
-export async function buildFirmware(base, version, switches, build, log, goal = 'all', toolchain = '') {
-  const plan = makePlan(version.files, switches, build, goal);   // first: a Makefile this page can't read stops here
+export async function buildFirmware(base, version, switches, build, log, goal = 'all', toolchain = '', stamp = buildStamp()) {
+  const plan = makePlan(version.files, switches, build, goal, stamp);
   for (const n of plan.notes) log('Note: ' + n);
   const tc = await loadToolchain(base, log, toolchain);
   const t0 = performance.now();
@@ -97,7 +98,8 @@ export async function buildFirmware(base, version, switches, build, log, goal = 
     if (r.code || !r.bin) throw new Error(`the linker stopped (exit ${r.code})`);
     const seconds = (performance.now() - t0) / 1000;
     log(`Built firmware.bin: ${r.bin.length} bytes in ${seconds.toFixed(1)} s (build ${build}).`);
-    return { bin: r.bin, plan, seconds, build };
+    const stamped = plan.compile.some(job => job.args.some(arg => arg.startsWith('-DFW_STAMP=')));
+    return { bin: r.bin, plan, seconds, build, stamp: stamped ? stamp : null };
   } finally {
     workers.forEach(w => w.stop());
   }

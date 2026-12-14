@@ -56,7 +56,7 @@ def make_var(d, name, sw):
 
 def make_cmds(d, sw):
     make = shutil.which('make') or 'C:/msys64/usr/bin/make.exe'
-    r = subprocess.run([make, '-n', '-B', 'TOOLCHAIN=' + TC, 'FW_BUILD=web', 'all'] + ['%s=%s' % kv for kv in sw.items()],
+    r = subprocess.run([make, '-n', '-B', 'TOOLCHAIN=' + TC, 'FW_BUILD=web', 'FW_STAMP=2026-12-14 08:09:07', 'all'] + ['%s=%s' % kv for kv in sw.items()],
                        cwd=d, capture_output=True, text=True)
     if r.returncode:
         return None, r.stderr.strip().splitlines()[-1:]

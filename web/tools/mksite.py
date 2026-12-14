@@ -165,6 +165,11 @@ def make_versions(out, recent, toolchain='', toolchains=(), installer_head=False
     total = 0
     for sha, c in commits.items():
         files = commit_files(sha)
+        if 'src/store/sq3a.c' in files:
+            c['edition'] = 'SQ3A'
+            for release in releases:
+                if release['sha'] == sha:
+                    release['edition'] = 'SQ3A'
         feats = features_of(files)
         c['switches'] = len(feats)
         c['fw'] = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:16]   # the same: nothing to update
@@ -181,6 +186,8 @@ def make_versions(out, recent, toolchain='', toolchains=(), installer_head=False
         src = git('log', '-1', '--format=%H', row['sha'], '--', 'Makefile', '*.mk', 'src', text=True).strip()
         if src in commits:
             commits[row['sha']] = {**row, 'same': src, 'fw': commits[src]['fw'], 'switches': commits[src]['switches']}
+            if 'edition' in commits[src]:
+                commits[row['sha']]['edition'] = commits[src]['edition']
     index = {'repo': repo_name(), 'head': head, 'built': fw_build(), 'toolchain': toolchain, 'toolchains': list(toolchains),
              'releases': releases,
              'branches': sorted(branches), 'commits': sorted(commits.values(), key=lambda c: c['time'], reverse=True)}

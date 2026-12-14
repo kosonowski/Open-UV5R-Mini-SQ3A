@@ -64,11 +64,13 @@ def main():
 def one(a, make, sha, d, sw, goal='all'):
     fw = sha[:7] + '-web'
     web = os.path.join(d, 'web-test.bin')
-    r = subprocess.run(['node', os.path.join(ROOT, 'tests', 'web_build.mjs'), a.site, sha, json.dumps(sw), fw, web, goal])
+    epoch = '1797274770'  # same build instant for both compilers
+    r = subprocess.run(['node', os.path.join(ROOT, 'tests', 'web_build.mjs'), a.site, sha, json.dumps(sw), fw, web, goal],
+                       env={**os.environ, 'SOURCE_DATE_EPOCH': epoch})
     if r.returncode:
         print('BAD  %s %s: the web build failed' % (sha[:7], sw))
         return False
-    args = [goal, '-j8', 'FW_BUILD=' + fw] + ['%s=%s' % kv for kv in sw.items()]
+    args = [goal, '-j8', 'FW_BUILD=' + fw, 'SOURCE_DATE_EPOCH=' + epoch] + ['%s=%s' % kv for kv in sw.items()]
     if a.wsl:
         def wslpath(p):
             return subprocess.run(['wsl', 'wslpath', '-a', os.path.abspath(p).replace(os.sep, '/')],

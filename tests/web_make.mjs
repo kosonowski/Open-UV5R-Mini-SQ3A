@@ -11,7 +11,7 @@ process.stdin.on('end', () => {
   const features = files['features.mk'] ? parseFeatures(files['features.mk']) : [];
   const out = sets.map(sw => {
     try {
-      const r = runMake({ files, cmdVars: { ...sw, TOOLCHAIN: tc, FW_BUILD: 'web' }, ...(goal ? { goal } : {}) });
+      const r = runMake({ files, cmdVars: { ...sw, TOOLCHAIN: tc, FW_BUILD: 'web', FW_STAMP: '2026-12-14 08:09:07' }, ...(goal ? { goal } : {}) });
       return { commands: r.commands, notes: r.notes };
     } catch (e) {
       return { error: e.message };

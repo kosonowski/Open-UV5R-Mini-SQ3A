@@ -363,6 +363,11 @@ label.add input { margin: 0; }
   .site-nav a { display: grid; place-items: center; font-size: .8rem; letter-spacing: .03em; border-top: 3px solid transparent; }
   .site-nav a[aria-current="page"], .site-nav a:hover { text-decoration: none; }
   .site-nav a[aria-current="page"] { color: var(--accent); border-top-color: var(--accent); }
+  @media (max-width: 36rem) {
+    .flash-page { --bar: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+    .flash-page .site-nav { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; }
+    .flash-page .site-nav a { text-align: center; }
+  }
   .top-row { padding-block: .8rem .6rem; gap: .2rem; }
   .step, .label { scroll-margin-top: 3.6rem; }
   h1 { font-size: 1.5rem; }

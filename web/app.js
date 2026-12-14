@@ -3,7 +3,7 @@ import { KINDS, sha256, prepareImage, needsRescueWarning, RESCUE_WARNING, ufwche
 import { PROG_BAUD, PIC_BYTES, writePicture, readPicture, pictureFrom, drawRgb565, BLANK_PICTURE } from './lib/radio.js';
 import { buildFirmware } from './lib/build.js';
 import { fetchStock, fetchPatch, SOURCES } from './lib/fetchstock.js';
-import { loadIndex, loadVersion, defaultSha, buildName } from './lib/versions.js';
+import { loadIndex, loadVersion, defaultSha, buildName, versionLabel } from './lib/versions.js';
 import { cfgCode } from './lib/cfg.js';
 import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
@@ -38,7 +38,7 @@ const hwOk = () => !!document.querySelector('input[name=hw]:checked');
 document.querySelectorAll('input[name=hw]').forEach(r => r.addEventListener('change', async () => {
   // a version from before the switch cannot swap the buttons: take the newest one, as for NRFB below
   if (r.value === 'other' && version && !feats.some(f => f.name === SWAP) && index.head !== version.sha) {
-    movedFrom = index.releases.find(x => x.sha === version.sha)?.tag || version.sha.slice(0, 7);
+    movedFrom = versionLabel(index.releases.find(x => x.sha === version.sha) || version);
     await pickVersion(index.head);
   }
   applyHw();
@@ -147,7 +147,7 @@ function setPatch(p) {
 }
 
 // --- 2. version and features
-function short(c) { return c.sha.slice(0, 7); }
+function short(c) { return versionLabel(c); }
 function trim(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
 function renderVersions(selected) {
   const sel = $('ver'); sel.textContent = '';
@@ -158,7 +158,7 @@ function renderVersions(selected) {
     sel.append(g);
   };
   const bySha = Object.fromEntries(index.commits.map(c => [c.sha, c]));
-  group(tr('releases', 'Releases'), index.releases.map(r => [r.sha, `${r.tag} · ${r.date}`]));
+  group(tr('releases', 'Releases'), index.releases.map(r => [r.sha, `${versionLabel(r)} · ${r.date}`]));
   group(tr('branches', 'Branches'), index.branches.map(b => index.commits.find(c => (c.tips || []).includes(b)))
     .filter(Boolean).map(c => [c.sha, `${c.tips.join(', ')} · ${short(c)} · ${c.date}`]));
   group(tr('commits', 'Recent commits'), index.commits.map(c => [c.sha, `${short(c)} · ${c.date} · ${trim(c.subject, 60)}`]));
@@ -175,7 +175,7 @@ async function pickVersion(ref) {
     renderVersions(v.sha);
     const rel = index.releases.find(r => r.sha === v.sha);
     const tips = (index.commits.find(c => c.sha === v.sha)?.tips || []);
-    msg($('ver-msg'), [rel ? tr('release', 'Release ') + rel.tag : tips.length ? tr('branchLatest', 'Newest on ') + tips.join(', ') : tr('commit', 'Commit'),
+    msg($('ver-msg'), [rel ? tr('release', 'Release ') + versionLabel(rel) : tips.length ? tr('branchLatest', 'Newest on ') + tips.join(', ') : tr('commit', 'Commit'),
       v.sha.slice(0, 10), v.date, v.subject].filter(Boolean).join(' · ') +
       (v.from === 'github' ? tr('gitHubFetched', ' (fetched from GitHub)') : '') + ('src/module/map.h' in v.files ? tr('appsReplace', '. Apps can be changed later without flashing.') : '') +
       (feats.length ? '' : tr('noFeatures', '. This version has no features.mk: it builds with its Makefile as it is.')), feats.length ? '' : 'warn');
@@ -368,7 +368,7 @@ $('b-build').addEventListener('click', async () => {
     const r = await buildFirmware(BASE, v, changed(), buildName(index, v, cfgCode(feats, features())), log, k.goal);
     if (k !== kind()) throw new Error(tr('kindChanged', 'the radio kind changed during the build; build again'));
     if (v !== version) throw new Error(tr('versionChanged', 'the version changed during the build; build again'));
-    state.bin = r.bin; state.build = r.build;
+    state.bin = r.bin; state.build = r.build; state.stamp = r.stamp;
     remember(r.bin, changed(), v.sha);               // a later update then sends only what changed (remote.html)
     await combine(log);
   } catch (e) {
@@ -445,8 +445,8 @@ function showChecks() {
     const slot = state.slot, n = state.bin.length;
     $('slot-fill').style.width = slot ? (100 * n / slot).toFixed(1) + '%' : '0';
     $('slot-text').textContent = slot
-      ? `firmware.bin ${number.format(n)} B of the ${number.format(slot)} B app slot (${(100 * n / slot).toFixed(0)} %)`
-      : `firmware.bin ${number.format(n)} B. Load your stock file to see how much of the app slot it fills.`;
+      ? tr('binUsage', 'firmware.bin uses {0} B of {1} B ({2} %).', number.format(n), number.format(slot), number.format(Math.round(100 * n / slot)))
+      : tr('binNoStock', 'firmware.bin is {0} B. Load your stock file to check the available space.', number.format(n));
   }
   if (!state.checks) { $('rescue').hidden = true; return; }
   const rows = [...state.crcs.res.map(([w, ok]) => [w, ok, '']), ...state.checks];
@@ -597,7 +597,10 @@ function status() {
   set('st-stock', state.stock ? kind().stockName + tr('checked', ', checked') : tr('notLoaded', 'not loaded'), state.stock ? 'ok' : '');
   set('st-patch', state.patch ? kind().loaderText : tr('notLoaded', 'not loaded'), state.patch ? 'ok' : '');
   const rel = version && index.releases.find(r => r.sha === version.sha);
-  set('st-ver', version ? (rel ? rel.tag : version.sha.slice(0, 7)) : tr('noneVersion', 'none'), version ? 'ok' : 'bad');
+  const display = version ? versionLabel(rel || version) : tr('noneVersion', 'none');
+  set('st-ver', display, version ? 'ok' : 'bad');
+  $('build-stamp').textContent = state.bin && state.stamp ? tr('buildStamp', '{0} · Built {1} UTC', display, state.stamp) : '';
+  $('build-stamp').hidden = !state.bin || !state.stamp;
   set('st-fw', state.building ? tr('building', 'building...') : state.bin ? number.format(state.bin.length) + ' B' : tr('notBuilt', 'not built'),
     state.bin ? 'ok' : '');
   if (!state.checks) set('st-checks', '–');
@@ -611,6 +614,8 @@ function status() {
   meta = await fetch(BASE + 'meta.json').then(r => r.json());
   $('build-id').textContent = meta.build;
   index = await loadIndex(BASE);
+  const siteRelease = index.releases.find(r => r.tag === meta.build);
+  if (siteRelease) $('build-id').textContent = versionLabel(siteRelease);
   const newest = primaryVersion(index);
   let start = newest;
   // the version chosen last time, unless a newer release came out since: then the newest
