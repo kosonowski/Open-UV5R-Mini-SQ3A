@@ -1,8 +1,13 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## W przygotowaniu · 14 grudnia 2026
+## SQ3A Edition 1.0.26 · 14 grudnia 2026
 
 Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini `v1.0.25`.
+
+### Wyświetlanie siły sygnału
+
+- **Płynne odświeżanie dBm i S-metru.** Radio podmienia tylko zmienione znaki i słupki. Wiersz pozostaje widoczny, a jednostka dBm jest w stałym miejscu także przy przejściu między −100 i −99 dBm.
+- **Multiwatch VFO-B.** Podczas krótkiej kontroli priorytetowego A pozostaje widoczny ostatni pomiar z B. Po powrocie na B radio wznawia pomiar. Gdy A przejmie odbiór, poziom sygnału widać na A.
 
 ### Strona projektu i programator kanałów
 
