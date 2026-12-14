@@ -1,7 +1,7 @@
 # The menu
 
 `MENU` opens the menu. The first page lists the sections, with ABOUT at the bottom. Each section holds
-its items, the current value is shown on the right, and the item's number sits in the corner as `NN/MM`.
+its items. The selected value is shown below the list and the item's number appears in the corner as `NN/MM`.
 Items are numbered on from one section to the next, so a number typed on any page goes straight to that
 item: two digits, or one digit then `MENU`.
 
@@ -10,6 +10,8 @@ item: two digits, or one digit then `MENU`.
 
 A menu left alone closes after the time set in MENU EXIT. Hold the flashlight key on any page to see what
 the menu's keys do; `EXIT` goes back. [Keys and shortcuts](keys.md) has that page for every screen.
+
+In the default **Menu v2**, press `MENU` on a setting to open a screen with its name, value and help in the radio's language. Use the arrows to change the value, `MENU` to confirm or finish editing and `EXIT` to return to the list. Settings such as volume still take effect as you change them. Choose **SYSTEM → MENU VERSION → V1 CLASSIC** to edit values on the list.
 
 ## CHANNEL
 

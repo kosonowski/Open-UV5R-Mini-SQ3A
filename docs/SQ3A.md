@@ -26,6 +26,14 @@ Pierwsze osobne wydanie SQ3A z własnym tagiem to 1.0.26. Instalator odróżnia 
 - **Instalator na komputerze**. Polecenie `python tools/uv5r_flasher.py --lang pl` otwiera polskie okno. Bez parametru wybiera język z ustawień systemowych. Dzienniki protokołu, interfejs CLI i szczegóły błędów bibliotek pozostają po angielsku.
 - **Radiotelefon**. W angielskim menu wybierz **MENU → SYSTEM → LANGUAGE → POLSKI**. Powrót przez **MENU → SYSTEM → JĘZYK → ENGLISH**. Tryby menu, lista skanowania i aplikacje korzystają z polskich znaków. System tłumaczy nazwy i pomoc klawiszy 50 dodatkowych modułów oraz ich rozpoznane stałe etykiety. Zakres weryfikacji i pozostałe teksty opisuje [audyt lokalizacji](SQ3A-LOCALIZATION.md).
 
+## Menu v2 na radiu
+
+Wejdź do sekcji menu, zaznacz ustawienie i naciśnij **MENU**. Na osobnym ekranie zobaczysz nazwę parametru, jego wartość i opis działania. Opis używa języka radia. Na przykład w **Trybie odsłuchu** zmienia się wraz z wyborem Single VFO, Single Watch, Dual Watch lub Multiwatch VFO-B.
+
+Strzałki zmieniają wartość, **MENU** zatwierdza lub kończy edycję, a **EXIT** wraca do listy. Ustawienia stosowane na bieżąco, takie jak głośność, nadal reagują od razu. Przy **Skanuj kanał** w Menu v2 zatwierdź zmianę drugim naciśnięciem **MENU**. Skróty i pozycje uruchamiające aplikacje lub skanowanie otwierają je bezpośrednio.
+
+W **MENU → SYSTEM → WERSJA MENU** wybierz domyślne **V2 Z OPISEM** albo **V1 KLASYCZNE**, gdzie edycja odbywa się na liście. Zatwierdź wybór klawiszem **MENU**. Radio zapamięta go po wyłączeniu.
+
 ## Ekran startowy
 
 Domyślnie po włączeniu radia na czarnym tle pojawia się zielona nazwa urządzenia. Pod nią mniejszą czcionką widać procent naładowania i napięcie baterii, np. **93% / 8,17 V**. Procent uwzględnia kalibrację wskaźnika baterii. Nazwę można ustawić w **MENU → SYSTEM → NAZWA RADIA** lub w **Remote → Tools → RADIO NAME**. Mieści do 12 znaków i jest też używana w Bluetooth. Dłuższy napis dzieli się na dwie linie.

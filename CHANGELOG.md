@@ -2,6 +2,11 @@
 
 ## Niewydane
 
+### Menu radiotelefonu
+
+- Menu v2 otwiera osobny ekran edycji z nazwą parametru, wartością i opisem po polsku lub angielsku. W **SYSTEM → WERSJA MENU** można przywrócić klasyczną edycję na liście. Radio zapamiętuje wybór.
+- W Menu v2 pozycja **SKANUJ KANAŁ** pozwala przejrzeć stan zwykłego skanowania tego kanału i zmienić go strzałkami. Zmianę zapisuje **MENU**.
+
 ### Strona SQ3A Edition
 
 - Jedno menu boczne łączy instalator, sterowanie, aplikacje, narzędzia i historię zmian. Na telefonie menu otworzysz w lewym górnym rogu. Po lewej widać nazwę UV-5R Mini i oznaczenie SQ3A Edition, a po prawej stan połączenia. Motyw Ciemny OLED ma czarne tło i granatowe panele.

@@ -672,6 +672,7 @@ Procedury komputerowe i ograniczenia opisuje [instrukcja SQ3A](docs/SQ3A.md).
 
 Do wykonania na stanowisku po ustaleniu wariantu fabrycznego i zakresu prób:
 
+- [ ] Na NRF i NRFB otworzyć **Menu v2** w języku polskim i angielskim. Sprawdzić czytelność nazwy, wartości i opisu, zmiany strzałkami oraz zachowanie **MENU** i **EXIT** dla częstotliwości, nazwy kanału, trybu odsłuchu i odstępu MR. Sprawdzić **SKANUJ KANAŁ** przed i po zapisie oraz przełączenie na **V1 KLASYCZNE** i ponowne włączenie radia.
 - [ ] Na 10 i 30 kanałach zmierzyć obieg pustej listy oraz przerwę w audio B podczas kontroli A.
 - [ ] Sprawdzić krótkie sygnały, poprawny i niepoprawny CTCSS/DCS, powrót na A oraz zgodność nazwy, RSSI i wpisu Heard dla B.
 - [ ] Sprawdzić reakcję przy pustej strefie, pominięciu wszystkich kanałów, menu, zmianie A/B, starcie aplikacji i oszczędzaniu energii.

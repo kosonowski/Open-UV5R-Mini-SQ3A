@@ -1,6 +1,8 @@
 # Menu radia
 
-{{MENU}} otwiera sekcje. Po prawej widać wartość, a w rogu pozycję `NN/MM`. Wpisz dwie cyfry albo jedną cyfrę i {{MENU}}, aby przejść do numeru. Po zainstalowaniu aplikacji kolejność może się zmienić. Dłuższe naciśnięcie latarki otwiera [pomoc klawiszy](keys.md#the-key-help-page).
+{{MENU}} otwiera sekcje. Pod listą widać wartość zaznaczonego ustawienia, a w rogu jego numer `NN/MM`. Wpisz dwie cyfry albo jedną cyfrę i {{MENU}}, aby przejść do numeru. Po zainstalowaniu aplikacji kolejność może się zmienić. Dłuższe naciśnięcie latarki otwiera [pomoc klawiszy](keys.md#the-key-help-page).
+
+W domyślnym **Menu v2** naciśnij {{MENU}} na ustawieniu, aby wyświetlić osobny ekran z nazwą, wartością i opisem w języku radia. Zmieniaj wartość strzałkami. {{MENU}} zatwierdza lub kończy edycję, a {{EXIT}} wraca do listy. Ustawienia stosowane na bieżąco, np. głośność, zmieniają się od razu. **SYSTEM → WERSJA MENU → V1 KLASYCZNE** przywraca edycję na liście.
 
 ## Kanały {#channel}
 

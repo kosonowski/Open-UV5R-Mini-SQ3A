@@ -1291,13 +1291,13 @@ static const SetItem_t SET_ITEMS[] = {
 #define M_BTNMAP   (M_BATCAL + 1)        /* the BUTTON MAP page */
 #define M_ABOUT    (M_BTNMAP + 1)
 #define M_SCANLIST (M_ABOUT + 1)
-#define M_NORMAL   (M_SCANLIST + 1)      /* the normal menu: items 1..M_NORMAL */
 /* Hidden items, after the normal ones: shown only when the radio was switched on with = held (the update mode's key
  * without PTT-A), which opens the menu at the first of them. They go again when the menu is left. */
-#define M_REGION   M_NORMAL
-#define M_TXLOCK   (M_NORMAL + 1)
-#define M_PCINST   (M_NORMAL + 2)        /* PC INSTALL (app/updater.h): set by the radio's own keys only */
-#define M_COUNT    (M_NORMAL + 3)
+#define M_REGION   (M_SCANLIST + 1)
+#define M_TXLOCK   (M_REGION + 1)
+#define M_PCINST   (M_TXLOCK + 1)        /* PC INSTALL (app/updater.h): set by the radio's own keys only */
+#define M_MENU_VERSION (M_PCINST + 1)   /* display preference on the radio */
+#define M_COUNT    (M_MENU_VERSION + 1)
 
 static bool s_menu_hidden;               /* the hidden items are in the list */
 
@@ -1316,7 +1316,7 @@ static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(43), SI(0), SI(15), 
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
 #endif
-                                   SI(34), SI(35), M_BATCAL, SI(40), M_REGION, M_TXLOCK, M_PCINST };
+                                   M_MENU_VERSION, SI(34), SI(35), M_BATCAL, SI(40), M_REGION, M_TXLOCK, M_PCINST };
 #define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 
@@ -1422,6 +1422,7 @@ static const char *menu_name(int i)
 	case M_REGION:  return "REGION";
 	case M_TXLOCK:  return "TX LOCK";
 	case M_PCINST:  return "PC INSTALL";
+	case M_MENU_VERSION: return "MENU VERSION";
 	default:        return "";
 	}
 }
@@ -1648,7 +1649,9 @@ static bool set_setting(const SetItem_t *it, int at)
 			s_dtmf_ms = 0;
 		} else if (it->var == &gSq3a.dw_resume_s && DW_ManualActive())
 			DW_ManualDelay((uint16_t)(gSq3a.dw_resume_s * 1000u));
-		s_redraw = true;
+		/* The editor compares its own texts, including labels changed by LANGUAGE. */
+		if (s_screen != SCREEN_MENU || !s_menu_edit || !gSq3a.menu_details)
+			s_redraw = true;
 	}
 	if (it->var == &gStock.raw[0x3A])
 		VOX_Reset();
@@ -1764,6 +1767,10 @@ static TextEntry_t s_name_te;            /* the channel name being typed (ui/tex
 static uint32_t s_freq_khz;
 static uint8_t  s_freq_n;
 static uint8_t  s_dw_resume_edit;        /* adjust with the arrows, write flash once on MENU */
+static bool     s_menu_details_edit;
+#if SETTINGS_ENABLE_SAVE
+static bool     s_scan_add_edit;
+#endif
 static bool     s_bat_reset;             /* choice in BATTERY CAL, committed by a second MENU */
 
 static void scan_range(uint32_t *lo, uint32_t *hi);
@@ -1797,6 +1804,8 @@ static const char *menu_value(int i, char *b)
 	if (i >= M_APP0)
 		return menu_app(i) ? "OPEN" : "";
 	switch (i) {
+	case M_MENU_VERSION:
+		return (s_menu_edit ? s_menu_details_edit : gSq3a.menu_details) ? "V2 DETAILS" : "V1 CLASSIC";
 	case M_BATCAL: {
 		if (s_menu_edit)
 			return s_bat_reset ? "RESET SCALE" : "SET CURRENT 100%";
@@ -1869,6 +1878,8 @@ static const char *menu_value(int i, char *b)
 	}
 	case M_SCANADD: {
 		Channel_t c;
+		if (s_menu_edit && s_menu_sel == i)
+			return s_scan_add_edit ? "ON" : "OFF";
 		if (!s_mr || s_ch < 0 || !CHANNEL_Load((uint16_t)s_ch, &c))
 			return "-";
 		return c.scan ? "ON" : "OFF";
@@ -2046,6 +2057,16 @@ static void zone_apply(unsigned z)
 
 static void menu_change(int i, int dir)
 {
+	if (i == M_MENU_VERSION) {
+		s_menu_details_edit = !s_menu_details_edit;
+		return;
+	}
+#if SETTINGS_ENABLE_SAVE
+	if (i == M_SCANADD) {
+		s_scan_add_edit = !s_scan_add_edit;
+		return;
+	}
+#endif
 	if (i == M_BATCAL) {
 		s_bat_reset = !s_bat_reset;
 		return;
@@ -2242,9 +2263,24 @@ static void menu_change(int i, int dir)
 	RADIO_Apply();
 }
 
+typedef struct { const char *en, *pl; } MenuHelp_t;
+#include "ui/menu_help.inc"
+
+static const char *menu_description(unsigned id)
+{
+	const MenuHelp_t *help;
+	if (id == M_DW)
+		help = &WATCH_HELP[watch_mode()];
+	else if (id == M_SCANMODE)
+		help = &SCAN_MODE_HELP[scanmode_index()];
+	else
+		help = &MENU_HELP[id];
+	return gSq3a.language ? help->pl : help->en;
+}
+
 static void draw_menu(void)
 {
-	UiMenu_t m;
+	UiMenu_t m = { 0 };
 	char b[14];
 	char ver[12];
 	char rng[SEC_TOP][8];                /* 48 bytes on the stack, once per draw: .data and .bss fill the RAM region to its end (__bss_end = 0x22000) */
@@ -2255,11 +2291,6 @@ static void draw_menu(void)
 	m.warn = false;
 	m.cursor = -1;
 	m.corner_warn = s_menu_num_len != 0;
-	for (int r = 0; r < UI_MENU_ROWS; r++) {
-		m.name[r] = m.right[r] = 0;
-		m.num[r] = 0;
-		m.hidden[r] = false;
-	}
 	if (s_menu_sec < 0) {                /* the first page: the sections with their number ranges, then ABOUT */
 		m.title = "MENU";
 		m.count = (uint8_t)(SEC_TOP + 1);
@@ -2328,6 +2359,12 @@ static void draw_menu(void)
 		} else if (s_menu_say) {
 			m.value = UI_Local(s_menu_say);
 			m.note = 0;
+		}
+		if (gSq3a.menu_details && s_menu_edit && s_menu_sel < M_APP0) {
+			m.detail_title = UI_Local(menu_name(s_menu_sel));
+			m.description = menu_description(s_menu_sel);
+			m.detail_keys = UI_Local("MENU OK  EXIT BACK");
+			m.warn |= s_menu_sel == M_CHDEL;
 		}
 		if (naming())
 			m.cursor = s_name_cur;
@@ -4392,8 +4429,16 @@ static void menu_enter(void)
 			RADIO_Beep(400, 120);
 			return;
 		}
-		if (!scan_add_set((unsigned)s_ch, &c, !c.scan))
-			note("SAVE FAILED", COLOR_TX);
+		if (!gSq3a.menu_details) {
+			if (!scan_add_set((unsigned)s_ch, &c, !c.scan))
+				note("SAVE FAILED", COLOR_TX);
+		} else if (!s_menu_edit) {
+			s_scan_add_edit = c.scan;
+			s_menu_edit = 1;
+		} else if (c.scan == s_scan_add_edit || scan_add_set((unsigned)s_ch, &c, s_scan_add_edit))
+			s_menu_edit = 0;
+		else
+			s_menu_say = "SAVE FAILED";
 		return;
 	}
 #else
@@ -4401,6 +4446,20 @@ static void menu_enter(void)
 		RADIO_Beep(400, 120);
 		return;
 #endif
+	case M_MENU_VERSION:
+		if (!s_menu_edit) {
+			s_menu_details_edit = gSq3a.menu_details;
+			s_menu_edit = 1;
+		} else {
+			uint8_t was = gSq3a.menu_details;
+			gSq3a.menu_details = s_menu_details_edit;
+			if (was != gSq3a.menu_details && (!gAppsFlashOk || !SQ3A_Save())) {
+				gSq3a.menu_details = was;
+				s_menu_say = "SAVE FAILED";
+			} else
+				s_menu_edit = 0;
+		}
+		return;
 	case M_DW_RESUME:
 		if (!s_menu_edit) {
 			s_dw_resume_edit = gSq3a.dw_resume_s;
@@ -7246,7 +7305,7 @@ static bool is_setting(int id)           /* a menu row that is a value to change
 #if KEYTEST_ENABLE
 	case M_KEYTEST:
 #endif
-	case M_PCINST: case M_ZONE: case M_BATCAL: /* not over the link */
+	case M_PCINST: case M_ZONE: case M_BATCAL: case M_MENU_VERSION: /* not over the link */
 		return false;
 	case M_NAME:
 		return SETTINGS_ENABLE_SAVE && s_xf_ok;

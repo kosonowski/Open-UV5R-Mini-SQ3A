@@ -1,0 +1,111 @@
+// Radio keypad, localized Menu v2 and SQ3A preference persistence in the built system.
+// SQ3A_FW_DIR=build/fw node tests/menu_v2_emu.mjs
+import { spawn } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+import assert from 'node:assert/strict';
+import { LineLink } from '../web/lib/remote.js';
+import { decodeChannel, encodeChannel, newChannel } from '../web/lib/cps.js';
+
+const dir = 'build/tmp/menu-v2';
+const legacy = dir + '/legacy.bin', cancelled = dir + '/cancelled.bin', classic = dir + '/classic.bin';
+const sq3aOffset = 0xA800 + 9 * 32;
+mkdirSync(dir, { recursive: true });
+
+class Radio extends LineLink {
+  constructor(ext) {
+    super();
+    this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa',
+      '--dir', process.env.SQ3A_FW_DIR || 'build/fw', '--ext', ext, '--serve', '--lcd'],
+    { stdio: ['pipe', 'pipe', 'inherit'] });
+    createInterface({ input: this.proc.stdout }).on('line', l => {
+      assert(!l.startsWith('EXT WRITE OUTSIDE'), l);
+      if (l !== '.' && !l.startsWith('#')) this.gotText(l + '\n');
+    });
+  }
+  async write(bytes) { this.proc.stdin.write(new TextDecoder().decode(bytes).replace(/\r\n/, '\n') + '\n\n'); }
+  cmd(text) { return super.cmd(text, 300000); }
+  async time() { return Number(/up_ms (\d+)/.exec((await this.cmd('state'))[0])[1]); }
+  async keys(...keys) {
+    for (const key of keys) {
+      await this.cmd(`key ${key} 70`);
+      const start = await this.time();
+      while (await this.time() - start < 230) await this.cmd('ping');
+    }
+  }
+  async screen(...wanted) {
+    const text = (await this.cmd('screen')).map(line => line.split('|')[1]).join('\n');
+    const compact = text.replace(/\s/g, '');
+    for (const term of wanted) assert(compact.includes(term.replace(/\s/g, '')), `missing "${term}" on\n${text}`);
+    return compact;
+  }
+  async save(path) {
+    this.proc.stdin.write(`EXT ${path}\n`);
+    for (let i = 0; i < 5; i++) await this.cmd('ping');
+  }
+  stop() { this.proc.kill(); }
+}
+
+const image = Buffer.alloc(0x200000, 255);
+image.set(encodeChannel(newChannel({ name: 'TEST', rx: 43920000, tx: 43160000, scan: false, hasExt: true })));
+image.fill(0, sq3aOffset, sq3aOffset + 32);
+image.write('SQL1', sq3aOffset);
+image[sq3aOffset + 4] = 1;   // Polish from an older version, with no menu preference
+writeFileSync(legacy, image);
+
+let radio = new Radio(legacy);
+try {
+  await radio.keys('MENU', '0', '1', 'MENU');
+  await radio.screen('MENU V2', 'STOTLIWO', 'ODBIORU W MHZ', 'MENU OK');
+  await radio.keys('EXIT');
+  assert(!(await radio.screen('STOTLIWO')).includes('MENU V2'.replace(/\s/g, '')));
+  console.log('ok: legacy flash starts in Polish Menu v2, EXIT returns to the list');
+
+  await radio.keys('1', '7', 'MENU');
+  const first = await radio.screen('MENU V2', 'TRYB ODS', 'MENU OK');
+  await radio.keys('UP');
+  const second = await radio.screen('MENU V2', 'TRYB ODS', 'MENU OK');
+  const help = text => text.match(/DAJEPIERWSZE|SPRAWDZANAPRZEMIENNIE|POKAZUJEOBA|POKAZUJEINAS/)?.[0];
+  assert(help(first) && help(second) && help(first) !== help(second), 'the description follows the watch mode');
+  await radio.keys('EXIT', 'EXIT', 'EXIT', 'VM', 'MENU', '1', '2', 'MENU');
+  await radio.screen('MENU V2', 'DO ZWYK', 'SKANOWANIA');
+  const before = await radio.screen();
+  await radio.keys('UP');
+  assert.notEqual(await radio.screen(), before, 'Scan Add displays the pending change');
+  await radio.keys('EXIT');
+  assert(!(await radio.screen()).includes('MENUV2'));
+  await radio.save(cancelled);
+  assert.equal(decodeChannel(readFileSync(cancelled).subarray(0, 32)).scan, false);
+  await radio.keys('MENU', 'UP', 'MENU');
+  console.log('ok: Watch Mode changes the help and Scan Add can be cancelled or saved');
+
+  await radio.keys('EXIT', 'UP', 'UP', 'MENU', 'UP', 'UP', 'UP', 'UP', 'UP', 'MENU');
+  await radio.screen('MENU V2', 'WERSJA MENU', 'V2 Z OPISEM');
+  await radio.keys('DOWN');
+  await radio.screen('MENU V2', 'WERSJA MENU', 'V1 KLASYCZNE');
+  await radio.keys('EXIT', 'MENU');
+  await radio.screen('MENU V2', 'WERSJA MENU', 'V2 Z OPISEM');
+  await radio.keys('DOWN', 'MENU');
+  await radio.screen('WERSJA MENU', 'V1 KLASYCZNE');
+  await radio.save(classic);
+  const saved = readFileSync(classic);
+  assert.equal(saved[sq3aOffset + 18], 1, 'classic choice stored in flash');
+  assert.equal(decodeChannel(saved.subarray(0, 32)).scan, true, 'Scan Add stored in the channel');
+  console.log('ok: EXIT cancels the draft and MENU saves the classic preference');
+} finally {
+  radio.stop();
+}
+
+radio = new Radio(classic);
+try {
+  await radio.keys('MENU', '0', '1', 'MENU');
+  const editor = await radio.screen('STOTLIWO');
+  assert(!editor.includes('MENUV2') && !editor.includes('ODBIORUWMHZ'));
+  console.log('ok: after power-on, Classic is restored');
+  await radio.keys('EXIT', 'EXIT', 'UP', 'UP', 'MENU', 'UP', 'UP', 'UP', 'UP', 'UP', 'MENU', 'UP', 'MENU');
+  await radio.keys('DOWN', 'MENU', 'UP');
+  await radio.screen('MENU V2', 'LANGUAGE', 'ENGLISH', 'SELECTS THE LANGUAGE');
+  console.log('ok: V2 is selectable in Classic and the help changes to English with the radio language');
+} finally {
+  radio.stop();
+}

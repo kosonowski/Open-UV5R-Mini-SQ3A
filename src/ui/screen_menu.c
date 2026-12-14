@@ -44,8 +44,75 @@ static struct {
 	uint8_t  top, sel, flags;
 	int8_t   cursor;
 } s_menu_drawn;
-enum { F_WARN = 1, F_EDIT = 2, F_CORNER_WARN = 4 };   /* m->warn, m->edit, m->corner_warn */
+enum { F_WARN = 1, F_EDIT = 2, F_CORNER_WARN = 4, F_DETAIL = 8 };
 #define F_VALUE (F_WARN | F_EDIT)         /* the flags that decide the colour of the value line */
+
+/* 20 six-pixel cells leave a four-pixel gutter on each side. */
+static void detail_text(const char *text, uint8_t y, unsigned rows, uint16_t color, bool center)
+{
+	while (rows-- && text && *text) {
+		char line[21];
+		unsigned n = 0, space = 0;
+		while (n < 20u && text[n]) {
+			if (text[n] == ' ')
+				space = n;
+			n++;
+		}
+		if (text[n] && text[n] != ' ' && space)
+			n = space;
+		for (unsigned i = 0; i < n; i++)
+			line[i] = text[i];
+		line[n] = 0;
+		UI_PrintString(line, center ? (uint8_t)((128u - 6u * n) / 2u) : 4, y, color, COLOR_BG, 1);
+		text += n;
+		while (*text == ' ')
+			text++;
+		y += 9u;
+	}
+}
+
+static void detail_draw(const UiMenu_t *m, bool full, uint8_t flags)
+{
+	uint32_t vhash = hash(m->value);
+	uint32_t layout = hash_add(hash(m->detail_title), m->description);
+	layout = hash_add(hash_add(hash_add(layout, m->detail_keys), m->corner), m->note);
+	flags |= F_DETAIL;
+	bool all = full || !(s_menu_drawn.flags & F_DETAIL) || layout != s_menu_drawn.corner
+	           || ((flags ^ s_menu_drawn.flags) & F_CORNER_WARN);
+	if (all) {
+		UI_TitleBar("MENU V2", 0);
+		UI_TitleRight(m->corner, m->corner_warn ? COLOR_WARN : COLOR_DIM);
+		ST7735S_FillRect(0, UI_BAR_H, 128, 33 - UI_BAR_H, COLOR_BG);
+		detail_text(m->detail_title, 15, 2, COLOR_TEXT, true);
+		ST7735S_FillRect(0, 53, 128, 75, COLOR_BG);
+		detail_text(m->note, 53, 1, COLOR_DIM, true);
+		ST7735S_FillRect(4, 63, 120, 1, COLOR_DIM);
+		detail_text(m->description, 67, 5, COLOR_TEXT, false);
+		ST7735S_FillRect(4, 115, 120, 1, COLOR_DIM);
+		detail_text(m->detail_keys, 119, 1, COLOR_DIM, true);
+	}
+	if (all || vhash != s_menu_drawn.value || ((flags ^ s_menu_drawn.flags) & F_VALUE)
+	    || m->cursor != s_menu_drawn.cursor) {
+		const char *value = m->value ? m->value : "";
+		unsigned n = text_len(value);
+		uint16_t fg = m->warn ? COLOR_TX : COLOR_RX;
+		ST7735S_FillRect(0, 33, 128, 20, COLOR_BG);
+		if (n <= 20u) {
+			uint8_t size = n <= 10u && m->cursor < 0 ? 2 : 1;
+			uint8_t cell = (uint8_t)(6u * size), x = (uint8_t)((128u - cell * n) / 2u);
+			uint8_t y = size == 2 ? 33 : 37;
+			UI_PrintString(value, x, y, fg, COLOR_BG, size);
+			if (m->cursor >= 0 && x + cell * m->cursor <= 122)
+				ST7735S_FillRect((uint8_t)(x + cell * m->cursor), (uint8_t)(y + 8u * size), (uint8_t)(cell - 1u), 1, COLOR_TEXT);
+		} else
+			detail_text(value, 34, 2, fg, true);
+	}
+	s_menu_drawn.ok = true;
+	s_menu_drawn.value = vhash;
+	s_menu_drawn.corner = layout;
+	s_menu_drawn.flags = flags;
+	s_menu_drawn.cursor = m->cursor;
+}
 
 uint8_t UI_MenuTop(uint8_t sel)
 {
@@ -63,7 +130,11 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 	bool all, value_again, corner_again;
 	char n[4];
 
-	all = full || !s_menu_drawn.ok;        /* nothing has been drawn yet: draw everything */
+	if (m->detail_title) {
+		detail_draw(m, full, flags);
+		return;
+	}
+	all = full || !s_menu_drawn.ok || (s_menu_drawn.flags & F_DETAIL);
 	value_again = all || vhash != s_menu_drawn.value || (flags & F_VALUE) != (s_menu_drawn.flags & F_VALUE)
 	              || m->cursor != s_menu_drawn.cursor;
 	corner_again = all || chash != s_menu_drawn.corner

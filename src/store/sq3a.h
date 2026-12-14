@@ -27,6 +27,7 @@ typedef struct {
 	uint8_t key_tone;
 	uint8_t mw_a_interval;            /* channels between A checks, minus one */
 	uint8_t mw_smart;
+	uint8_t menu_details;
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

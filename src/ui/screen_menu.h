@@ -32,6 +32,9 @@ typedef struct {
 	const char *right[UI_MENU_ROWS];   /* small text at the right, or 0 */
 	const char *value;                 /* the selected row's value */
 	const char *note;                  /* small text under it, or 0 */
+	const char *detail_title;          /* open editor's parameter name, or 0 for the list */
+	const char *description;           /* localized help, below the value */
+	const char *detail_keys;           /* localized footer */
 	bool        warn;                  /* the value in red */
 	int8_t      cursor;                /* the value's character with a cursor under it; -1 = none */
 } UiMenu_t;

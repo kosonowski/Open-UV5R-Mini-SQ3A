@@ -10,6 +10,7 @@
 #include "ui/theme.h"
 #include "ui/status.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "app/apps.h"
 #include "app/app.h"
 #include "app/keys.h"
@@ -633,6 +634,49 @@ int main(int argc, char **argv)
 				return 1;
 			}
 			UI_MenuDraw(&m, true);
+		}
+		{
+			static uint16_t classic[LCD_HEIGHT][LCD_WIDTH], detail[LCD_HEIGHT][LCD_WIDTH];
+			UiMenu_t v = m;
+			memcpy(classic, fb, sizeof fb);
+			v.corner_warn = false;
+			strcpy(v.corner, "06/75");
+			v.detail_title = "ODST" PL_E "P TX/RX";
+			v.description = "ODST" PL_E "P TX/RX W MHZ. WPISZ W KHZ, NP. 7600.";
+			v.detail_keys = "MENU OK  EXIT WR" PL_O PL_C;
+			v.value = "7.600";
+			v.note = "MENU: ZAPISZ";
+			UI_MenuDraw(&v, false);               /* open the detail editor over the list */
+			snprintf(path, sizeof path, "%s/menu_v2_pl.ppm", dir);
+			dump(path);
+			memcpy(detail, fb, sizeof fb);
+			drawn = 0;
+			UI_MenuDraw(&v, false);
+			if (drawn) {
+				printf("FAIL: unchanged Menu v2 wrote %u pixels\n", drawn);
+				return 1;
+			}
+			v.value = "0.600";
+			drawn = 0;
+			UI_MenuDraw(&v, false);
+			if (!drawn || drawn >= 4000u || memcmp(detail, fb, sizeof fb[0] * 33u) ||
+			    memcmp(detail + 53, fb + 53, sizeof fb[0] * (LCD_HEIGHT - 53u))) {
+				puts("FAIL: changing the value repainted the Menu v2 layout");
+				return 1;
+			}
+			UI_MenuDraw(&m, false);
+			if (memcmp(classic, fb, sizeof fb)) {
+				puts("FAIL: leaving Menu v2 did not restore the list");
+				return 1;
+			}
+			v.detail_title = "WATCH MODE";
+			v.description = "PRIORITY TO VFO A. SCANS THE MULTIWATCH LIST ON VFO B.";
+			v.detail_keys = "MENU OK  EXIT BACK";
+			v.value = "MULTIWATCH VFO-B";
+			v.note = 0;
+			UI_MenuDraw(&v, false);
+			snprintf(path, sizeof path, "%s/menu_v2_en.ppm", dir);
+			dump(path);
 		}
 	}
 

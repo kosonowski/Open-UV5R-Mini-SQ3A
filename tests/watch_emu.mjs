@@ -421,6 +421,8 @@ await seed.key('AB');
 await seed.key('MENU');
 await seed.key('MENU');   // CHANNEL
 for (let i = 0; i < 3; i++) await seed.key('UP');   // wrap from FREQUENCY to SCAN ADD
+await seed.key('MENU');   // open the Menu v2 editor
+await seed.key('UP');
 await seed.key('MENU');
 await seed.key('EXIT');
 await seed.key('EXIT');
