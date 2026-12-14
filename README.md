@@ -3,7 +3,7 @@
 Open-source firmware for the **Baofeng UV-5R Mini** (NRF kind, stock V0.27), written in C and built only with open
 tools. The idea is the same as the UV-K5's open firmware: a radio you can change yourself.
 
-**SQ3A Edition 1.0.28** rozwija Open UV-5R Mini na gałęzi `codex/android-sq3a`. [Zmiany w wydaniu](CHANGELOG.md) · [Instrukcja SQ3A po polsku](docs/SQ3A.md) · [Oryginalny projekt](https://github.com/MegaTheLEGEND/Open-UV5R-Mini).
+**SQ3A Edition 1.0.29** rozwija Open UV-5R Mini na gałęzi `codex/android-sq3a`. [Zmiany w wydaniu](CHANGELOG.md) · [Instrukcja SQ3A po polsku](docs/SQ3A.md) · [Oryginalny projekt](https://github.com/MegaTheLEGEND/Open-UV5R-Mini).
 
 ## Flash it from your browser
 
@@ -14,7 +14,7 @@ Bluetooth, and you can [make your own](docs/MAKE-APPS.md) there too.
 
 **If you like the project, please star this repo.** It helps other people with this radio find it.
 
-**SQ3A Edition 1.0.28 still needs testing on physical radios.** See [the test plan](testing.md) and
+**SQ3A Edition 1.0.29 still needs testing on physical radios.** See [the test plan](testing.md) and
 [project status](docs/ROADMAP.md). No build is known to be safe to flash. Before you try it, read [docs/TESTING.md](docs/TESTING.md) and be
 ready to open the case and use the ROM rescue route.
 

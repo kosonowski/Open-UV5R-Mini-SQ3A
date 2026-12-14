@@ -1,5 +1,15 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## SQ3A Edition 1.0.29 · 14 grudnia 2026
+
+### Przesunięcie przemiennika w trybie MR
+
+- **Trwały zapis.** Po zatwierdzeniu odstępu lub kierunku klawiszem **MENU** radio zapisuje częstotliwość TX w pamięci wybranego kanału. Wcześniej po zmianie kanału lub restarcie, także po aktualizacji, wracała poprzednia wartość. **EXIT** anuluje edycję. Zmiany ze zdalnych ustawień zapisują się od razu.
+- **Pozostałe ustawienia.** Zapis zachowuje nazwę, tony, ustawienia skanowania i pozostałe pola kanału. Kanały tylko do odbioru pozostają bez TX.
+- **SR3PO.** Jeśli w pamięci pozostał błędny odstęp, po aktualizacji ustaw raz **ODSTĘP TX/RX** na `7600` kHz i **KIERUNEK SHIFTU** na **−**. Zatwierdź każdą pozycję klawiszem **MENU**. Dla RX 439,200 MHz daje to TX 431,600 MHz.
+
+Sprawdzono w emulatorze zmianę kanału, ponowne uruchomienie i odczyt tej samej pamięci w dwóch wersjach firmware. Test aktualizacji na fizycznym radiu pozostaje do wykonania.
+
 ## SQ3A Edition 1.0.28 · 14 grudnia 2026
 
 ### Multiwatch VFO-B
