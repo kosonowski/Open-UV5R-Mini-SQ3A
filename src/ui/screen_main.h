@@ -36,6 +36,7 @@ typedef struct {
 	bool     rx_only;       /* a channel (or VFO) with no transmit: a crossed-out "TX" icon left of the big line */
 	uint8_t  squelch;       /* this side's own, 0..9: the "SQ3" tag */
 	bool     wfm;           /* broadcast FM on the MCU's FM receiver: one "WFM" tag instead of FM/AM and W/N */
+	bool     multiwatch;    /* side B is displaying the Multiwatch scanner */
 	char     mode[9];       /* an app's mode (MODULATION): its name instead of FM/AM; "" = none */
 	uint8_t  state;         /* UI_STATE_IDLE, UI_STATE_RX, UI_STATE_TX */
 	char     since[5];      /* how long ago something was heard there: "42S", "5M", "2H"; "" = not since power-on */
@@ -49,6 +50,7 @@ typedef struct {
 	bool     single;        /* WATCH MODE SINGLE VFO: only the active side is drawn, with more room */
 	char     entry[10];     /* typed digits, shown large on the active side; "" when not typing */
 	uint8_t  fkey;          /* UI_F_ (ui/status.h) */
+	uint8_t  dual_wait_s;   /* visible countdown while Dual Watch waits after A/B */
 	bool     dual_watch, scan, scan_hold, lamp, strobe, warning, locked;
 	int8_t   battery;       /* 0..4 bars, -1 unknown */
 	bool     battery_low, battery_hide;

@@ -80,6 +80,16 @@ uint8_t BATTERY_Percent(void)
 	return 0;
 }
 
+uint8_t BATTERY_DisplayPercent(uint8_t full)
+{
+	unsigned percent = BATTERY_Percent();
+	if (full <= 75u || full >= 100u || percent <= 75u)
+		return (uint8_t)percent;
+	if (percent >= full)
+		return 100;
+	return (uint8_t)(75u + (percent - 75u) * 25u / (full - 75u));
+}
+
 /* ---- charging. On Sean's radio (2026-11-30, 7.55 V, main screen's load): the charger in, +65 mV within a second, then
  * +30 mV in 45 s; out, -65 mV, then -20 mV in a minute. The backlight, the lamp or another screen: 10 to 25 mV, which is why the
  * load must stay the same. Seen otherwise, it would be a transmission's recovery: hence the waits. */

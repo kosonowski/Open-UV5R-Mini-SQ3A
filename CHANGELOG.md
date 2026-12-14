@@ -6,15 +6,17 @@ Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini 
 
 ### Skanowanie i nasłuch
 
-- **Active Scan z priorytetem A.** Strona A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie. Bez wybranej strefy lista obejmuje oznaczone kanały z całej pamięci. Podczas odbioru na B radio okresowo sprawdza A. W tym trybie PTT-A korzysta z konfiguracji A, a PTT-B jest zablokowany na ekranie głównym i liście skanu.
+- **Multiwatch VFO-B**, wcześniej Active Scan. A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie. Panel B ma własną ikonę i zapamiętuje nazwę ostatniego odebranego kanału. Opcjonalna **ODPOWIEDŹ PTT-B** używa częstotliwości TX zaprogramowanej dla tego kanału, z zachowaniem blokad radia.
 - **Lista kanałów pod skrótem.** Na ekranie głównym naciśnij krótko **# (F)**, a potem **MENU**, aby otworzyć **LISTĘ SKANU**. Z listy uruchomisz skan klawiszem **MENU**. Na ekranie głównym przytrzymanie **#** uruchamia lub zatrzymuje zwykły skan albo wstrzymuje i wznawia Active Scan. Listę i skan można też przypisać do klawisza w **MAPIE KLAWISZY**.
-- **Regulowana pauza Dual Watch po zmianie A/B.** W **SKANOWANIE → POWRÓT DUAL WATCH** ustawisz od 1 do 15 sekund. Domyślna pauza wynosi **5 sekund bezczynności**. Klawisz, nadawanie i sygnał na wybranej stronie zaczynają odliczanie od nowa. Gdy po przejściu na B rozmowa na A wciąż trwa, radio wróci do jej odbioru po upływie pauzy. B pozostanie wybraną stroną. Ustawienie **WYŁ.** przywraca zwykłe czasy Dual Watch.
+- **Odliczanie Dual Watch po zmianie A/B.** Pasek u góry pokazuje sekundy do wznowienia nasłuchu. W **SKANOWANIE → POWRÓT DUAL WATCH** ustawisz od 1 do 15 sekund, domyślnie **5 sekund bezczynności**. Klawisz, nadawanie i sygnał na wybranej stronie zaczynają odliczanie od nowa.
+- **Widoczne kanały zwykłego skanu.** Po przytrzymaniu **#** w trybie pamięci radio wyświetla kolejno numery i nazwy sprawdzanych kanałów. Opcja **POKAŻ KAN. SKANU** przełącza między czytelnym widokiem a szybkim skanem.
 - **Opcjonalne dekodowanie DTMF w odbiorze.** W **SYSTEM → DEKODOWANIE DTMF → WYŁ.** można zatrzymać rozpoznawanie cyfr i wywoływanie aplikacji odebranymi kodami. Odebrane tony nadal mogą być słyszalne w rozmowie. Funkcje DTMF podczas nadawania zachowują dotychczasowe działanie.
 
 ### Polski interfejs
 
 - **Radiotelefon.** Polskie menu systemowe, pomoc klawiszy, lista skanu i główne komunikaty z polskimi znakami. Język wybiera się w **MENU → SYSTEM → LANGUAGE → POLSKI**.
 - **Instalatory.** Instalator w przeglądarce ma wybór **Language / Język**, a instalator na komputerze można uruchomić przez `python tools/uv5r_flasher.py --lang pl`. Wybrany język radia, ustawienie DTMF i czas pauzy Dual Watch są zapamiętywane w kompilacjach z włączonym zapisem.
+- **Kalibracja baterii.** W **SYSTEM → KALIBR. BATERII** można przypisać bieżącemu wskazaniu wartość 100% albo przywrócić skalę fabryczną. Kalibracja dotyczy wyłącznie wskaźnika procentowego.
 
 ### APRS i eksperymentalny odbiór YSF
 

@@ -100,11 +100,17 @@ static void draw_status(const UiMain_t *v, bool full)
 	if (full || v->fkey != o->fkey)
 		UI_DrawFKey(v->fkey);
 	/* no volume: the radio has a knob; squelch is each side's, in its tags. Dual watch as a tag */
-	if (full || v->dual_watch != o->dual_watch) {
-		if (v->dual_watch)
+	if (full || v->dual_watch != o->dual_watch || v->dual_wait_s != o->dual_wait_s) {
+		ST7735S_FillRect(12, 1, 39, 9, COLOR_BAR);
+		if (v->dual_wait_s) {
+			char text[7] = "DW ";
+			uint8_t digits = v->dual_wait_s < 10u ? 1u : 2u;
+			UI_FormatDec(text + 3, v->dual_wait_s, digits);
+			text[3u + digits] = 'S';
+			text[4u + digits] = 0;
+			pill_on(12, 1, text, COLOR_WARN, COLOR_BAR);
+		} else if (v->dual_watch)
 			pill_on(12, 1, "DW", COLOR_INFO, COLOR_BAR);
-		else
-			ST7735S_FillRect(12, 1, 15, 9, COLOR_BAR);
 	}
 	/* the icons sit left of x 102 so a battery percentage ("100%", from x 103) has room */
 	if (full || v->scan != o->scan || v->scan_hold != o->scan_hold)
@@ -251,8 +257,9 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	uint8_t big = v->single ? SINGLE_BIG : 14u, tags = v->single ? SINGLE_TAGS : 35u;
 	char b[12];
 
-	if (full || active != was) {
-		UI_DrawIcon(n ? &ICON_SIDE_B : &ICON_SIDE_A, 2, (uint8_t)(y + 1), active ? COLOR_ACCENT : COLOR_DIM, COLOR_BG);
+	if (full || active != was || s->multiwatch != o->multiwatch) {
+		const Icon_t *badge = s->multiwatch ? &ICON_SIDE_MULTI : n ? &ICON_SIDE_B : &ICON_SIDE_A;
+		UI_DrawIcon(badge, 2, (uint8_t)(y + 1), s->multiwatch ? COLOR_WARN : active ? COLOR_ACCENT : COLOR_DIM, COLOR_BG);
 		if (!v->single)
 			ST7735S_FillRect(0, (uint8_t)(y + PANEL_H - 1), LCD_WIDTH, 1, active ? COLOR_ACCENT : COLOR_BAR);
 	}
@@ -277,7 +284,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, 14, COLOR_BG);
 		if (full || !typed || differ(v->entry, s_shown.entry))
 			UI_PrintString(v->entry, 10, (uint8_t)(y + big), COLOR_WARN, COLOR_BG, 2);
-	} else if (full || typed || active != was || s->freq != o->freq || differ(s->big, o->big) || s->state != o->state
+	} else if (full || typed || active != was || (!s->big[0] && s->freq != o->freq) || differ(s->big, o->big) || s->state != o->state
 	           || s->rx_only != o->rx_only) {
 		uint8_t bx = s->rx_only ? NOTX_X : 10u;
 		const char *t = s->big[0] ? s->big : UI_FormatFreq(b, s->freq);

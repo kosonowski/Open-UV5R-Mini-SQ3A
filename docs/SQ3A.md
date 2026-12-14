@@ -10,12 +10,12 @@ Autorzy projektu bazowego i jego aplikacji. [Open UV-5R Mini](https://github.com
 - **Instalator na komputerze**. Polecenie `python tools/uv5r_flasher.py --lang pl` otwiera polskie okno. Bez parametru wybiera język z ustawień systemowych. Dzienniki protokołu, interfejs CLI i szczegóły błędów bibliotek pozostają po angielsku.
 - **Radiotelefon**. W angielskim menu wybierz **MENU → SYSTEM → LANGUAGE → POLSKI**. Powrót przez **MENU → SYSTEM → JĘZYK → ENGLISH**. W kompilacjach z zapisem i sprawną pamięcią flash język jest zapamiętywany w osobnym rekordzie SQ3A. Obsługę polskich znaków mają menu systemowe, pomoc, lista skanowania i polskie komunikaty na ekranie głównym. Komunikaty trybu odzyskiwania, niezależnych aplikacji i angielskie identyfikatory Remote Tools nie zmieniają języka razem z menu radia.
 
-## Active Scan
+## Multiwatch VFO-B
 
-Na ekranie głównym wybierz **MENU → SCAN → WATCH MODE → ACTIVE SCAN**. Opcja jest też dostępna w Remote → Tools i w dotychczasowym skrócie WATCH MODE. Ustaw strefę po stronie B, jeśli chcesz ograniczyć listę. A otrzymuje priorytet, B przegląda kanały oznaczone **SCAN ADD** z tej strefy. Skan pomija puste wpisy, częstotliwości spoza odbiornika, kanały z modulacją aplikacji, FM radio i pozycje pomijane przez zwykły skan. Squelch 0 na skanowanym kanale B staje się na czas podglądu squelchem 1.
+Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIWATCH VFO-B**. To nowa nazwa Active Scan. Opcja jest też dostępna w Remote → Tools i w dotychczasowym skrócie WATCH MODE. A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie lub całej pamięci. Skan pomija puste wpisy, częstotliwości spoza odbiornika, kanały z modulacją aplikacji, FM radio i pozycje pomijane przez zwykły skan. Squelch 0 na skanowanym kanale B staje się na czas podglądu squelchem 1.
 
-1. Na ekranie głównym krótko naciśnij **# (F)**, a potem **MENU**, aby otworzyć **LISTĘ SKANU**. Listę przewijają strzałki. **MENU** uruchamia skan, **#** przełącza go, a **EXIT** wraca do ekranu głównego bez zmiany ręcznej pauzy. W trybie Active Scan lista pokazuje kwalifikujące się kanały strefy B. W pozostałych trybach pokazuje kanały wybranej strony. Zwykły skan VFO nadal przebiega po częstotliwościach.
-2. Na ekranie głównym przytrzymaj **#**, aby uruchomić lub zatrzymać zwykły skan bądź wstrzymać lub wznowić Active Scan. Ręczna pauza Active Scan trwa do wznowienia, zmiany trybu odsłuchu lub restartu.
+1. Na ekranie głównym krótko naciśnij **# (F)**, a potem **MENU**, aby otworzyć **LISTĘ SKANU**. Listę przewijają strzałki. **MENU** uruchamia skan, **#** przełącza go, a **EXIT** wraca do ekranu głównego. W Multiwatch lista pokazuje kanały B, a w pozostałych trybach kanały wybranej strony.
+2. Na ekranie głównym przytrzymaj **#**, aby uruchomić lub zatrzymać zwykły skan bądź wstrzymać lub wznowić Multiwatch. W trybie pamięci domyślne **SKANOWANIE → POKAŻ KAN. SKANU** pokazuje nazwę i numer każdego kanału w kolejności strojenia. Wyłączenie tej opcji pozwala korzystać z szybkiego skanu. Skan VFO przebiega po częstotliwościach.
 3. W **SYSTEM → MAPA KLAWISZY** wybierz akcję **LISTA SKANU** albo **SKANOWANIE** dla wybranego skrótu, np. podwójnego naciśnięcia **=**. Zaznaczenie kanału do skanu zmienia się z zaprogramowanego kanału przez **KANAŁ → SKANUJ KANAŁ**.
 
 | Tryb | Widok i odbiór |
@@ -23,21 +23,27 @@ Na ekranie głównym wybierz **MENU → SCAN → WATCH MODE → ACTIVE SCAN**. O
 | SINGLE VFO / JEDNO VFO | Widać wybraną stronę A lub B i tylko ona jest odbierana. |
 | SINGLE WATCH / POJEDYNCZY ODSŁUCH | Widać obie strony. Odbierana jest wyłącznie strona wybrana przyciskiem A/B. |
 | DUAL WATCH / PODWÓJNY ODSŁUCH | Widać obie strony. Odbiornik sprawdza je na przemian. |
-| ACTIVE SCAN / AKTYWNY SKAN | A ma pierwszeństwo, a B przegląda listę kanałów, kiedy odbiornik może jej użyć. |
+| MULTIWATCH VFO-B | A ma pierwszeństwo. B przegląda listę kanałów, kiedy odbiornik może jej użyć, i pamięta ostatni odebrany kanał. |
 
 ### Pauza po ręcznym A/B
 
 W **SKANOWANIE → POWRÓT DUAL WATCH** (`DW RESUME`) ustaw od 1 do 15 sekund i zatwierdź przez **MENU**. Domyślne ustawienie to 5 sekund. **WYŁ.** przywraca zwykłe czasy Dual Watch. Po ręcznej zmianie strony w trybie **PODWÓJNY ODSŁUCH** radio zostaje na wybranej stronie do upływu tego czasu. Naciśnięcie klawisza, nadawanie i sygnał na wybranej stronie zaczynają odliczanie od nowa. Po upływie ciszy radio sprawdza drugą stronę i odtwarza trwającą tam rozmowę. Na przykład po przejściu z A na B nadal wybrana będzie strona B, także wtedy, gdy odbierasz rozmowę na A podczas podwójnego nasłuchu. Ustawienie dotyczy `DUAL WATCH`.
 
+Pozostałe sekundy widać w górnym pasku. Po wznowieniu nasłuchu ten sam obszar ponownie pokazuje oznaczenie **DW**.
+
+### Kalibracja wskazania baterii
+
+Po zakończeniu ładowania wybierz **SYSTEM → KALIBR. BATERII → USTAW OBECNE 100%** i potwierdź przez **MENU**. Radio użyje aktualnego pomiaru jako punktu 100% na górnym odcinku skali procentowej. **PRZYWRÓĆ SKALĘ** usuwa własny punkt odniesienia. Opcja działa na wskazanie w **SYSTEM → AKUMULATOR → PROCENTY**. Pomiar napięcia, fabryczna kalibracja pamięci, ładowanie i progi ochronne radia zachowują swoje działanie.
+
 ### Dekoder DTMF
 
 W **SYSTEM → DEKODOWANIE DTMF** (`DTMF RX`) wybierz **WYŁ.**, aby zatrzymać dekodowanie, wyczyścić odebrane cyfry z ekranu i wyłączyć wywołania aplikacji przez odebrane kody DTMF. Ustawienie dotyczy odbioru. Tony przesłane w rozmowie mogą nadal być słyszalne, a klawisze DTMF i identyfikacja PTT podczas własnego nadawania zachowują dotychczasowe działanie. Oba ustawienia są dostępne też w **Remote → Tools** i są zapamiętywane w kompilacjach z zapisem ustawień.
 
-### Zachowanie Active Scan
+### Ostatni kanał i odpowiedź PTT-B
 
-Puste B zostawia odbiornik na A i pokazuje **SCAN: NO CHANNELS**. Przełączenie A/B na stronę B pozwala ją konfigurować i wstrzymuje skan. Powrót na A przywraca skanowanie. Menu, aplikacja, oszczędzanie energii, zwykły skan, monitor i dekoder modulacji A wstrzymują Active Scan na czas przejęcia odbiornika.
+Ikona obok strony B oznacza Multiwatch. Mała linia pokazuje kanał aktualnie sprawdzany przez skaner. Po pierwszym odebranym sygnale główna linia B zachowuje nazwę ostatniego odebranego kanału, oznaczoną tagiem **OST. RX**. Pusta lista zostawia odbiornik na A. Ręczny wybór B pozwala ustawić tę stronę i wstrzymuje skanowanie do powrotu na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
 
-PTT-A korzysta z konfiguracji A wraz z przesunięciem przemiennika. W trybie Active Scan PTT-B jest zablokowane na ekranie głównym i na liście skanu, a VOX jest wstrzymany na ekranie głównym. Ustawienia zapisanych stron są oddzielone od chwilowego strojenia skanera.
+PTT-A korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. PTT-B jest domyślnie zablokowany na ekranie głównym i na liście skanu. Aby odpowiadać na ekranie głównym przy wybranej stronie A, włącz **SKANOWANIE → ODPOWIEDŹ PTT-B**. Radio odpowie na częstotliwości TX ostatnio odebranego kanału B. Kanały tylko do odbioru i zmienione od ostatniego odbioru nie są akceptowane jako cel odpowiedzi. Nadal obowiązują blokady nadawania radia. Po zwolnieniu przycisku radio wraca na stronę A, a zapisane ustawienia A i B pozostają w pamięci. VOX jest wstrzymany na ekranie głównym podczas Multiwatch.
 
 Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a B 200 ms. Test zegara stanów dał 5 s dla 10 kanałów i 15 s dla 30. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Po sygnale na A skan czeka 2 s, po PTT-A 500 ms. Podczas odbioru B powrót na A następuje co 1 s. Przy ciszy na A powrót do tego samego B jest zaplanowany po 80 ms. Dochodzi ponowne strojenie i otwarcie squelcha lub tonu, więc faktyczna przerwa w audio B może być dłuższa. Sygnał w całości pomiędzy oknami odbioru może zostać przeoczony.
 

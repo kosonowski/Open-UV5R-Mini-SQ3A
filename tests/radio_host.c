@@ -577,7 +577,9 @@ int main(void)
 
 		DW_ManualDelay(5000);
 		DW_Tick(true, false, false, 4900);
+		CHECK(DW_ManualRemaining() == 100, "manual countdown follows elapsed quiet time");
 		DW_ManualActivity();                      /* a key on the selected side */
+		CHECK(DW_ManualRemaining() == 5000, "a key restarts the visible countdown");
 		DW_Tick(true, false, false, 4900);
 		DW_Tick(true, false, true, 10);            /* a new carrier */
 		DW_Tick(true, false, false, 4900);
@@ -644,8 +646,13 @@ int main(void)
 		CHECK(BATTERY_Raw() == 183 && BATTERY_Tenths() == 79, "183 reads 7.9 V: %u", BATTERY_Tenths());
 		CHECK(BATTERY_Level() == 4 && !BATTERY_Low(), "level 4: %u", BATTERY_Level());
 		for (int i = 0; i < 30; i++)
+			BATTERY_Set(189u << 2);
+		CHECK(BATTERY_Percent() == 93 && BATTERY_DisplayPercent(93) == 100 && BATTERY_DisplayPercent(100) == 93,
+		      "only the display maps the captured 93 to 100");
+		for (int i = 0; i < 30; i++)
 			BATTERY_Set(153u << 2);
 		CHECK(BATTERY_Raw() == 153 && BATTERY_Level() == 1 && BATTERY_Low(), "at the 2nd threshold: low (stock >)");
+		CHECK(BATTERY_DisplayPercent(93) == BATTERY_Percent(), "the lower part of the display scale is unchanged");
 		for (int i = 0; i < 30; i++)
 			BATTERY_Set(140u << 2);
 		CHECK(BATTERY_Level() == 1, "at the 1st threshold: passed (stock >=)");

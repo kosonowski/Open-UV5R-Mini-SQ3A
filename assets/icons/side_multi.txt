@@ -1,0 +1,10 @@
+// Multiwatch badge: three scanned channels and a moving cursor
+#########
+#.......#
+#..####.#
+##......#
+###.###.#
+##......#
+#..####.#
+#.......#
+#########

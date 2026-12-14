@@ -13,6 +13,7 @@ bool DW_Waiting(void) { return s_after || DW_ManualActive(); }
 bool DW_Peeking(void) { return s_peek; }
 bool DW_Held(void) { return s_peek && s_held; }
 bool DW_ManualActive(void) { return s_manual_wait != 0; }
+uint16_t DW_ManualRemaining(void) { return s_manual_wait > s_ms ? (uint16_t)(s_manual_wait - s_ms) : 0; }
 
 void DW_ManualDelay(uint16_t ms)
 {

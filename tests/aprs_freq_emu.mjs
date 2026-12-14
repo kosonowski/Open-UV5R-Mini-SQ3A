@@ -84,7 +84,7 @@ try {
   assert.equal(await r.synthesizer(), 14582524);
   await r.key('EXIT');
   await r.rx('145.525');
-  assert.equal(await r.select('WATCH MODE', 'ACTIVE SCAN'), 'ACTIVE SCAN');
+  assert.equal(await r.select('WATCH MODE', 'MULTIWATCH VFO-B'), 'MULTIWATCH VFO-B');
   assert.equal(await r.select('MODULATION', 'APRS'), 'APRS');
   for (let i = 0; i < 50; i++) await r.cmd('ping');
   await r.rx('145.525');

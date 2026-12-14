@@ -81,6 +81,21 @@ check(await r.shot('one_a2') === oneA, 'A/B back: the first side again');
 check(await r.mode(2) === 'DUAL WATCH', 'DUAL WATCH');
 check(await r.shot('dual') === both, 'dual watch shows both sides');
 check(await r.mode(0) === 'SINGLE VFO', 'SINGLE VFO again');
+await r.setting('BATTERY', 1);
+await r.setting('BAT SAVE', 0);
+await r.control('BATT 752');
+await r.wait(9000);
+check(/\b9\d%/.test((await r.cmd('screen')).join('\n')), 'the uncalibrated battery reads below 100%');
+await r.key('MENU');
+await r.key('UP');
+await r.key('UP');
+await r.key('MENU'); // SYSTEM
+await r.key('UP');   // last row, BATTERY CAL
+await r.key('MENU');
+await r.key('MENU');
+await r.key('EXIT');
+await r.key('EXIT');
+check((await r.cmd('screen')).join('\n').includes('100%'), 'BATTERY CAL saves the current charge as a display reference');
 await r.save(FILE);
 r.end();
 
@@ -88,7 +103,10 @@ const t = new Emu(FILE);
 await t.cmd('ping');
 check((await t.row()).value === 'SINGLE VFO', 'kept over power-off');
 check(await t.shot('restart') === oneA, 'and the screen shows one side');
-check(await t.mode(3) === 'ACTIVE SCAN', 'Remote Tools lists and sets the fourth WATCH MODE');
+await t.control('BATT 752');
+await t.wait(9000);
+check((await t.cmd('screen')).join('\n').includes('100%'), 'battery display calibration survives power-off');
+check(await t.mode(3) === 'MULTIWATCH VFO-B', 'Remote Tools lists and sets Multiwatch VFO-B');
 const empty = await t.samples(850);
 check(new Set(empty.map(x => /freq (\S+)/.exec(x)[1])).size === 1, 'with an empty scan list the receiver stays on A');
 await t.shot('active_empty');
@@ -96,9 +114,9 @@ t.end();
 
 const fixture = Buffer.alloc(0x200000, 0xFF);
 const insert = (slot, fields) => fixture.set(encodeChannel(newChannel(fields)), slot * 32);
-insert(0, { name: 'SCAN FIRST', rx: 14535000, tx: 14535000 });
+insert(0, { name: 'SCAN FIRST', rx: 14535000, tx: 14475000 });
 insert(1, { name: 'NO SCAN ADD', rx: 14545000, scan: false });
-insert(2, { name: 'SCAN SECOND', rx: 14555000 });
+insert(2, { name: 'SCAN SECOND', rx: 14555000, tx: 0 });
 insert(3, { name: 'OUTSIDE ZONE', rx: 14565000 });
 insert(4, { name: 'DIGITAL APP', rx: 14575000, mode: 6, hasExt: true });
 fixture.set(encodeZones([{ name: 'TEST B', members: [0, 1, 2, 4, 5] }]), 0xC000);
@@ -136,6 +154,8 @@ check(!(await a.cmd('screen')).join('\n').includes('DTMF'), 'DTMF off clears the
 await a.control('RX 14520000');
 await a.mode(2);
 await a.key('AB');
+const startTimer = (await a.cmd('screen')).find(line => line.startsWith('04|')) || '';
+check(startTimer.includes('5S'), 'the initial 5-second countdown is drawn in the top bar');
 await a.wait(850);  // the existing save confirmation temporarily takes the bottom line
 check((await a.cmd('screen')).join('\n').includes('DW: MANUAL PAUSE'), 'manual A/B shows the Dual Watch pause');
 check(freqs(await a.samples(3250)).join(',') === '146.100', 'listens only on B before the 5 s manual delay expires');
@@ -144,7 +164,7 @@ check((await a.row('A/B')).value === 'B', 'listening on A leaves B selected');
 check(await a.setting('DW RESUME', 7) === '7S', 'Dual Watch delay is configurable');
 await a.control('RX 0');
 await a.setting('A/B', 1);
-check(await a.mode(3) === 'ACTIVE SCAN', 'Active Scan started while B was selected');
+check(await a.mode(3) === 'MULTIWATCH VFO-B', 'Multiwatch started while B was selected');
 await a.key('#', 850);
 check(freqs(await a.samples(700)).join(',') === '145.200', 'hold # pauses Active Scan on A without changing WATCH MODE');
 await a.key('#');
@@ -158,6 +178,9 @@ check((await a.state()).includes('screen MAIN'), 'MENU closes the list and resum
 const quiet = freqs(await a.samples(1800));
 check(quiet.join(',').includes('145.200,145.350,145.200,145.550,145.200') &&
   quiet.every(f => ['145.200', '145.350', '145.550'].includes(f)), 'A alternates with B1 and B2, respecting both SCAN ADD and B zone');
+await a.setting('BAT SAVE', 3);
+await a.wait(11000);
+check(freqs(await a.samples(1300)).includes('145.350'), 'Multiwatch keeps scanning with battery save enabled while awake');
 await a.control('RX 14535000');
 await a.wait(650);
 await a.shot('active_receive');
@@ -166,11 +189,13 @@ check(held.join(',').includes('145.350,145.200,145.350'), 'a held B reception ch
 await a.control('RX 14520000');
 await a.wait(1100);
 check(freqs(await a.samples(550)).join(',') === '145.200', 'a signal found on A preempts B');
+const last = (await a.cmd('screen')).join('\n');
+check(last.includes('FIRST') && last.includes('LAST RX'), 'the last B station stays shown while A is received');
 await a.control('RX 14535000');
 await a.wait(2450);
 await a.control('PTT b 90');
 await a.wait(600);
-check(a.pttTx.length === 0, 'PTT-B never keys the PA in Active Scan');
+check(a.pttTx.length === 0, 'PTT-B is disabled by default in Multiwatch');
 let beforePtt = await a.state();
 const t0 = await a.up();
 while (!beforePtt.includes('freq 145.350') && await a.up() - t0 < 1400)
@@ -179,6 +204,16 @@ check(beforePtt.includes('freq 145.350'), 'PTT-A will interrupt an active B rece
 await a.control('PTT a 90');
 await a.wait(600);
 check(a.pttTx.join(',') === '14460000', `PTT-A keys once on the A repeater input (${a.pttTx.join(',') || 'no TX'})`);
+await a.control('RX 0');
+check(await a.setting('PTT-B REPLY', 1) === 'ON', 'PTT-B reply can be explicitly enabled');
+await a.control('PTT b 90');
+await a.wait(600);
+check(a.pttTx.join(',') === '14460000,14475000', `PTT-B uses the last station’s programmed TX (${a.pttTx.join(',')})`);
+await a.control('RX 14555000');
+await a.wait(2800);
+await a.control('PTT b 90');
+await a.wait(600);
+check(a.pttTx.length === 2, 'PTT-B refuses an RX-only last station and does not fall back to the older target');
 await a.control('RX 0');
 await a.key('AB');
 check((await a.row('FREQUENCY')).value === '146.1 MHZ', 'the saved B VFO survives all scan retunes');
@@ -197,14 +232,16 @@ const activeRestart = 'build/tmp/watch_scan_restart.bin';
 await a.save(activeRestart);
 a.end();
 const reboot = new Emu(activeRestart);
-check((await reboot.row()).value === 'ACTIVE SCAN' && (await reboot.row('A/B')).value === 'A', 'Active Scan is retained and starts on A');
+check((await reboot.row()).value === 'MULTIWATCH VFO-B' && (await reboot.row('A/B')).value === 'A', 'Multiwatch is retained and starts on A');
 check((await reboot.row('LANGUAGE')).value === 'POLSKI', 'Polish kept over power-off');
 check((await reboot.row('DTMF RX')).value === 'OFF' && (await reboot.row('DW RESUME')).value === '7S',
   'DTMF off and the configured delay are kept over power-off');
 await reboot.key('MENU');
 await reboot.key('DOWN');
 await reboot.key('MENU');  // SCAN
-await reboot.key('UP');    // wrap to the last row, DW RESUME
+await reboot.key('UP');    // wrap to SHOW SCAN CH
+await reboot.key('UP');    // PTT-B REPLY
+await reboot.key('UP');    // DW RESUME
 check((await reboot.cmd('screen')).join('\n').includes('POWROT DUAL WATCH'), 'the Polish scan menu exposes the delay');
 await reboot.key('MENU');
 await reboot.key('UP');
@@ -215,5 +252,24 @@ await reboot.key('UP');
 await reboot.key('MENU');
 check((await reboot.row('DW RESUME')).value === '8S', 'MENU confirms the new A/B delay');
 reboot.end();
+
+const visible = new Emu(activeFile);
+await visible.cmd('ping');
+await visible.mode(1);
+await visible.key('VM');
+await visible.key('#', 850);
+const shown = [];
+const start = await visible.up();
+while (await visible.up() - start < 1500) {
+  const display = (await visible.cmd('screen')).join('\n');
+  const number = /SCAN (\d{3})/.exec(display)?.[1];
+  if (number && number !== shown.at(-1)) shown.push(number);
+  await visible.idle(5);
+}
+check(shown.join(',').includes('001,003,004,005') && !shown.includes('002'),
+  `visible memory scanning shows channels in order and skips unmarked slots: ${shown}`);
+await visible.key('EXIT');
+visible.end();
+
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);
