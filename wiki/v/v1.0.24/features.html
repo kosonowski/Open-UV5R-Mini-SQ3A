@@ -3,21 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Feature status | Open UV-5R Mini wiki</title>
+<title>Feature status | SQ3A Edition</title>
 <meta name="description" content="What the firmware can do and what has been tried on a radio so far.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="wiki.css">
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
-  <select id="ver" aria-label="Version of the wiki"><option value="../../features.html">main</option><option value="../v1.0.25/features.html">v1.0.25</option><option value="features.html" selected>v1.0.24</option><option value="../v1.0.23/features.html">v1.0.23</option><option value="../v1.0.22/features.html">v1.0.22</option></select>
+  <a class="brand" href="index.html"><span class="mark">SQ3A</span> Wiki</a>
+  <select id="ver" aria-label="Wiki version"><option value="../../en/features.html">Current wiki</option><option value="../v1.0.25/features.html">v1.0.25 (archive, English)</option><option value="features.html" selected>v1.0.24 (archive, English)</option><option value="../v1.0.23/features.html">v1.0.23 (archive, English)</option><option value="../v1.0.22/features.html">v1.0.22 (archive, English)</option></select>
   <nav class="site" aria-label="The project">
-    <a href="../../../index.html">About</a>
-    <a href="../../../flash.html">Build and flash</a>
-    <a href="../../../remote.html#apps">Apps</a>
-    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+    <a href="../../../index.html?lang=en">About</a>
+    <a href="../../../flash.html?lang=en">Installer</a>
+    <a href="../../../remote.html?lang=en#apps">Apps</a>
+    <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A">GitHub</a>
+    <a class="language" href="../../features.html" hreflang="pl" lang="pl">Polski</a>
   </nav>
 </header>
 <div class="layout">
@@ -59,7 +61,7 @@
 <li><a href="contribute.html">Contributing</a></li>
 </ul>
     </nav>
-    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+    <p class="side-foot"><a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/wiki/README.md">How to edit the wiki</a></p>
   </aside>
   <main id="main">
     <p class="crumb">Radio reference</p>
@@ -78,14 +80,13 @@
 <div class="tw"><table><thead><tr><th>Feature</th><th>State</th><th>Notes</th></tr></thead><tbody><tr><td>Cable update mode</td><td><span class="b have">on a radio</span></td><td>PTT-A + <code>=</code> at power-on, 9600 baud, ours in and stock back</td></tr><tr><td>Web builder and flasher</td><td><span class="b have">on a radio</span></td><td>Builds in the browser, flashes over Web Serial</td></tr><tr><td>Apps and system updates into a running radio</td><td><span class="b have">on a radio</span></td><td>Single apps and system patches, by cable or Bluetooth</td></tr><tr><td>CPS on the web page</td><td><span class="b have">on a radio</span></td><td>Channels, zones and settings, by cable or Bluetooth</td></tr><tr><td>CHIRP over the cable</td><td><span class="b pc">PC only</span></td><td>CHIRP's own UV-5R Mini driver works against ours</td></tr><tr><td>Remote control and screen mirror</td><td><span class="b have">on a radio</span></td><td>Over the cable and, from a PC, over Bluetooth</td></tr><tr><td>Settings and the power-on picture from the web page</td><td><span class="b pc">PC only</span></td><td>The Tools tab</td></tr><tr><td>Your own app, built on the web page</td><td><span class="b pc">PC only</span></td><td>Write C, build it in the browser, put it in the radio</td></tr></tbody></table></div>
 <h2 id="not-there-yet">Not there yet</h2>
 <div class="tw"><table><thead><tr><th>Feature</th><th>State</th><th>Notes</th></tr></thead><tbody><tr><td>Clock on the screen</td><td><span class="b todo">to do</span></td><td>Needs RDS or another time source running in the background</td></tr><tr><td>Digital voice, M17 first</td><td><span class="b todo">to do</span></td><td>Research only</td></tr><tr><td>Priority channels and scan lists</td><td><span class="b todo">to do</span></td><td>Dual watch A and B works</td></tr><tr><td>Per-channel TX lock</td><td><span class="b todo">to do</span></td><td>Receive-only channels work</td></tr><tr><td>POCSAG, SSTV, ACARS and the other audio decoders</td><td><span class="b todo">to do</span></td><td>Received audio does not reach the processor on this board</td></tr><tr><td>Calibration backup and restore over the cable</td><td><span class="b todo">to do</span></td><td>Reading it works</td></tr></tbody></table></div>
-<p>The full list, including what each of the UV-K5's firmwares does and where we stand on it, is in <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/K5-FEATURES.html" rel="noopener">K5-FEATURES.md</a>. The order of work and the dates are in <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/ROADMAP.html" rel="noopener">ROADMAP.md</a>.</p>
+<p>The full list, including what each of the UV-K5's firmwares does and where we stand on it, is in <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/K5-FEATURES.md" rel="noopener">K5-FEATURES.md</a>. The order of work and the dates are in <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/ROADMAP.md" rel="noopener">ROADMAP.md</a>.</p>
 <nav class="pager"><a class="prev" href="hidden.html"><span>Previous</span>Hidden menu</a><a class="next" href="apps.html"><span>Next</span>Apps</a></nav>
   </main>
 </div>
 <footer class="foot">
-  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
-     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
-  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+  <p>SQ3A Edition is an independent fork maintained by Artur Kosonowski. <a href="https://sq3a.pl/">SQ3A.pl</a> · <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">Open UV-5R Mini</a></p>
+  <p>Back up the radio before updating. <a href="../../../flash.html?lang=en">Installer</a></p>
 </footer>
 <script src="wiki.js"></script>
 </body>

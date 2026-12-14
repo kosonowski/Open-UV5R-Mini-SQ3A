@@ -1,96 +1,94 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contributing | Open UV-5R Mini wiki</title>
-<meta name="description" content="Working on the firmware and on this wiki.">
+<title>Rozwój firmware i wiki | SQ3A Edition</title>
+<meta name="description" content="Kompilacja projektu, praca nad kodem i utrzymanie wiki SQ3A Edition.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="wiki.css">
+<link rel="alternate" hreflang="en" href="en/contribute.html">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">Przejdź do treści</a>
 <header class="bar">
-  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
-  <select id="ver" aria-label="Version of the wiki"><option value="contribute.html" selected>main</option><option value="v/v1.0.25/contribute.html">v1.0.25</option><option value="v/v1.0.24/contribute.html">v1.0.24</option><option value="v/v1.0.23/contribute.html">v1.0.23</option><option value="v/v1.0.22/contribute.html">v1.0.22</option></select>
-  <nav class="site" aria-label="The project">
-    <a href="../index.html">About</a>
-    <a href="../flash.html">Build and flash</a>
-    <a href="../remote.html#apps">Apps</a>
-    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  <a class="brand" href="index.html"><span class="mark">SQ3A</span> Wiki</a>
+  <select id="ver" aria-label="Wersja wiki"><option value="contribute.html" selected>Bieżąca instrukcja</option><option value="v/v1.0.25/contribute.html">v1.0.25 (archiwum EN)</option><option value="v/v1.0.24/contribute.html">v1.0.24 (archiwum EN)</option><option value="v/v1.0.23/contribute.html">v1.0.23 (archiwum EN)</option><option value="v/v1.0.22/contribute.html">v1.0.22 (archiwum EN)</option></select>
+  <nav class="site" aria-label="Strony projektu">
+    <a href="../index.html?lang=pl">Start</a>
+    <a href="../flash.html?lang=pl">Instalator</a>
+    <a href="../remote.html?lang=pl#apps">Aplikacje</a>
+    <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A">GitHub</a>
+    <a class="language" href="en/contribute.html" hreflang="en" lang="en">English</a>
   </nav>
 </header>
 <div class="layout">
   <aside class="side">
-    <div class="find"><label for="q">Find a page</label>
-      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
-    <nav class="nav" aria-label="Wiki pages">
-<p class="group">Getting started</p><ul>
-<li><a href="index.html">Open UV-5R Mini wiki</a></li>
-<li><a href="install.html">Installation</a></li>
-<li><a href="screen.html">Main screen</a></li>
-<li><a href="keys.html">Key bindings</a></li>
-<li><a href="memory-map.html">Flash memory map</a></li>
+    <div class="find"><label for="q">Szukaj strony</label>
+      <input id="q" type="search" placeholder="klawisze, menu, aplikacje" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Strony wiki">
+<p class="group">Pierwsze kroki</p><ul>
+<li><a href="index.html">Wiki SQ3A Edition</a></li>
+<li><a href="install.html">Instalacja firmware</a></li>
+<li><a href="screen.html">Ekran główny</a></li>
+<li><a href="keys.html">Klawisze i skróty</a></li>
+<li><a href="memory-map.html">Mapa pamięci flash</a></li>
 </ul>
-<p class="group">Radio reference</p><ul>
-<li><a href="menu.html">Menu reference</a></li>
-<li><a href="hidden.html">Hidden menu</a></li>
-<li><a href="features.html">Feature status</a></li>
+<p class="group">Obsługa radia</p><ul>
+<li><a href="menu.html">Menu radia</a></li>
+<li><a href="hidden.html">Menu ukryte</a></li>
+<li><a href="features.html">Funkcje i stan testów</a></li>
 </ul>
-<p class="group">Apps</p><ul>
-<li><a href="apps.html">Apps</a></li>
-<li><a href="apps-listen.html">Receiver apps</a></li>
-<li><a href="apps-tools.html">Utility apps</a></li>
-<li><a href="apps-digital.html">Digital mode apps</a></li>
-<li><a href="apps-games.html">Games</a></li>
-<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
-<li><a href="bluetooth.html">Bluetooth</a></li>
+<p class="group">Aplikacje</p><ul>
+<li><a href="apps.html">Aplikacje radia</a></li>
+<li><a href="apps-listen.html">Aplikacje odbiorcze</a></li>
+<li><a href="apps-tools.html">Narzędzia</a></li>
+<li><a href="apps-digital.html">Aplikacje cyfrowe</a></li>
+<li><a href="apps-games.html">Gry</a></li>
+<li><a href="apps-bluetooth.html">Aplikacje Bluetooth</a></li>
+<li><a href="bluetooth.html">Bluetooth i parowanie</a></li>
 </ul>
-<p class="group">Computer and cable</p><ul>
-<li><a href="computer.html">Web tools and cable</a></li>
-<li><a href="updates.html">Firmware and app updates</a></li>
+<p class="group">Komputer i programowanie</p><ul>
+<li><a href="computer.html">Programator i sterowanie</a></li>
+<li><a href="updates.html">Aktualizacja systemu i aplikacji</a></li>
 </ul>
-<p class="group">Development</p><ul>
-<li><a href="make-apps.html">App development</a></li>
-<li><a href="app-api.html">App API reference</a></li>
+<p class="group">Tworzenie aplikacji</p><ul>
+<li><a href="make-apps.html">Tworzenie aplikacji</a></li>
+<li><a href="app-api.html">Dokumentacja API aplikacji</a></li>
 </ul>
-<p class="group">Support</p><ul>
-<li><a href="help.html">Troubleshooting</a></li>
-<li><a href="contribute.html" class="on">Contributing</a></li>
+<p class="group">Pomoc i rozwój</p><ul>
+<li><a href="help.html">Rozwiązywanie problemów</a></li>
+<li><a href="contribute.html" class="on">Rozwój firmware i wiki</a></li>
 </ul>
     </nav>
-    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+    <p class="side-foot"><a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/wiki/README.md">Jak edytować wiki</a></p>
   </aside>
   <main id="main">
-    <p class="crumb">Support</p>
-    <h1>Contributing</h1>
-<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#building-it">Building it</a></li><li><a href="#writing-an-app">Writing an app</a></li><li><a href="#the-documentation">The documentation</a></li><li><a href="#this-wiki">This wiki</a></li><li><a href="#sending-a-change">Sending a change</a></li></ul></nav>
-<p>Everything is in one repository: <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini" rel="noopener">github.com/MegaTheLEGEND/Open-UV5R-Mini</a>. Read <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/AGENTS.html" rel="noopener">AGENTS.md</a> before changing anything: it has the rules, the addresses and the checks each kind of change needs.</p>
-<h2 id="building-it">Building it</h2>
-<p>You need Python 3.10 or newer, git, MSYS2 <code>make</code> and a host <code>gcc</code> for the tests, and for target builds the <a href="https://github.com/jvitkauskas/pi32v2-llvm" rel="noopener">pi32v2-llvm</a> toolchain plus <a href="https://github.com/jvitkauskas/pi32v2-isa" rel="noopener">pi32v2-isa</a> cloned next to the repository.</p>
-<pre><code>make check                     # host tests
-make TOOLCHAIN=&lt;path&gt;/pi32v2-llvm/bin
-make ufw TOOLCHAIN=...         # a .ufw, with your own stock file</code></pre>
-<p>The stock file is not in the repository and is never committed: it is Baofeng's code. <code>python tools/setup.py</code> checks and unpacks your own copy. Features are switched in <code>features.mk</code>. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/BUILDING.html" rel="noopener">BUILDING.md</a> has every step.</p>
-<h2 id="writing-an-app">Writing an app</h2>
-<p>Apps are C files with a small interface; the loader finds them, the menu lists them, and the page can build and install one without a toolchain on your machine. Start with <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/MAKE-APPS.html" rel="noopener">MAKE-APPS.md</a>, then read an app of <a href="https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps" rel="noopener">UV-5R-Mini-Apps</a>.</p>
-<p>An app that uses a system function for the first time adds it to the end of its list in <code>src/module/modules.def</code>, and <code>python tools/mkapi.py</code> regenerates the interface. Its version goes up in the same file, and the new version says what changed on the Apps page.</p>
-<h2 id="the-documentation">The documentation</h2>
-<div class="tw"><table><thead><tr><th>Document</th><th>What it answers</th></tr></thead><tbody><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/ROADMAP.html" rel="noopener">ROADMAP</a></td><td>What works, what was tried on a radio, what is next</td></tr><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/RADIO.html" rel="noopener">RADIO</a></td><td>The firmware's behaviour, part by part</td></tr><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/RE-NOTES.html" rel="noopener">RE-NOTES</a></td><td>Pins, chips and what the hardware needs</td></tr><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/TESTING.html" rel="noopener">TESTING</a></td><td>Flashing safely, crashes, recovery</td></tr><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/BUILDING.html" rel="noopener">BUILDING</a></td><td>The toolchain to a file on the radio</td></tr><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/K5-FEATURES.html" rel="noopener">K5-FEATURES</a></td><td>The UV-K5 firmwares' features and ours</td></tr></tbody></table></div>
-<h2 id="this-wiki">This wiki</h2>
-<p>The wiki is plain Markdown in <code>wiki/</code>, one file per page, built into the site by <code>web/tools/mkwiki.py</code>. It is not the repository's built-in wiki: the pages live in the repository and are published with the rest of the site.</p>
-<p>To add a page:</p>
-<ol><li>Write <code>wiki/&lt;name&gt;.md</code>, starting with a <code># Title</code> line.</li><li>Add <code>&lt;name&gt;</code> to the right group in <code>wiki/nav.json</code>.</li><li>Put pictures in <code>wiki/img/</code>. An image line on its own becomes a figure, with its alt text as the caption.</li><li>Build it and look: <code>python web/tools/mkwiki.py -o build/wiki</code>, then open <code>build/wiki/index.html</code>.</li></ol>
-<p><code>wiki/README.md</code> has the Markdown the builder understands: headings, lists, tables, code, links, <code>{{KEY}}</code> for a key cap, and the status badges.</p>
-<h2 id="sending-a-change">Sending a change</h2>
-<p>Small commits, one subject each, on a branch, with a pull request. The message looks like <code>area: what changed</code>. Say what was tested and how: on the PC, in the emulator, or on a radio. Never say a build works on a radio unless a person tried it on one.</p>
-<nav class="pager"><a class="prev" href="help.html"><span>Previous</span>Troubleshooting</a></nav>
+    <p class="crumb">Pomoc i rozwój</p>
+    <h1>Rozwój firmware i wiki</h1>
+<nav class="page-toc" aria-label="Na tej stronie"><p>Na tej stronie</p><ul><li><a href="#building-it">Kompilacja</a></li><li><a href="#writing-an-app">Pisanie aplikacji</a></li><li><a href="#the-documentation">Dokumentacja źródłowa</a></li><li><a href="#this-wiki">Edycja wiki</a></li><li><a href="#sending-a-change">Przesłanie zmiany</a></li></ul></nav>
+<p>Kod SQ3A Edition znajduje się w <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A" rel="noopener">repozytorium forka</a>. <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/AGENTS.md" rel="noopener">AGENTS.md</a> opisuje układ projektu, granice zapisu pamięci i wymagane testy.</p>
+<h2 id="building-it">Kompilacja</h2>
+<p>Potrzebujesz Pythona 3.10 lub nowszego, Git, <code>make</code> i GCC do testów na komputerze. Do kompilacji radia użyj <a href="https://github.com/jvitkauskas/pi32v2-llvm" rel="noopener">pi32v2-llvm</a>. <a href="https://github.com/jvitkauskas/pi32v2-isa" rel="noopener">pi32v2-isa</a> służy m.in. narzędziom emulacji.</p>
+<pre><code>make check
+make TOOLCHAIN=&lt;ścieżka&gt;/pi32v2-llvm/bin
+make ufw TOOLCHAIN=&lt;ścieżka&gt;/pi32v2-llvm/bin</code></pre>
+<p>Przy tworzeniu UFW użyj zgodnej fabrycznej kopii własnego radia. <code>python tools/setup.py</code> sprawdza i rozpakowuje lokalny plik. Kod fabryczny pozostaje poza historią repozytorium. Przełączniki kompilacji są w <code>features.mk</code>. <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/BUILDING.md" rel="noopener">BUILDING.md</a> podaje szczegóły budowania obu wariantów.</p>
+<h2 id="writing-an-app">Pisanie aplikacji</h2>
+<p>Zacznij od <a href="make-apps.html">poradnika aplikacji</a> i przykładów z <a href="https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps" rel="noopener">UV-5R-Mini-Apps</a>. Rozszerzenia interfejsu systemowego dodaje się w module i sprawdza przez <code>python tools/mkapi.py</code>. Wersja modułu oraz opis zmiany powinny odpowiadać zawartości wydania.</p>
+<h2 id="the-documentation">Dokumentacja źródłowa</h2>
+<div class="tw"><table><thead><tr><th>Plik</th><th>Zakres</th></tr></thead><tbody><tr><td><code>docs/SQ3A.md</code></td><td>Funkcje forka i instrukcja użytkownika.</td></tr><tr><td><code>docs/ROADMAP.md</code>, <code>docs/RADIO.md</code></td><td>Stan projektu bazowego i zachowanie interfejsu radia.</td></tr><tr><td><code>docs/RE-NOTES.md</code>, <code>docs/LAYOUT.md</code></td><td>Układy, piny i mapa firmware.</td></tr><tr><td><code>docs/TESTING.md</code>, <code>docs/BUILDING.md</code></td><td>Testy, odzyskiwanie i kompilacja.</td></tr><tr><td><code>CHANGELOG.md</code></td><td>Historia zmian SQ3A.</td></tr></tbody></table></div>
+<h2 id="this-wiki">Edycja wiki</h2>
+<p>Polskie strony są w <code>wiki/pl/</code>, angielskie w <code>wiki/</code>, a wspólna kolejność w <code>wiki/nav.json</code>. Przy nowej stronie dodaj oba pliki i metadane w <code>wiki/pl/locale.json</code>. Zrzuty są wspólne w <code>wiki/img/</code>. Zapis <code>## Tytuł {#id}</code> zachowuje działanie istniejących linków do sekcji.</p>
+<p>Uruchom <code>python web/tools/mkwiki.py -o build/wiki</code>. Generator potrzebuje Node.js do odczytu polskich opisów aplikacji ze wspólnego słownika strony. Bieżące wersje trafiają do <code>wiki/</code> i <code>wiki/en/</code>. Archiwalne tagi są osobnymi, oznaczonymi wydaniami pod <code>wiki/v/</code>.</p>
+<h2 id="sending-a-change">Przesłanie zmiany</h2>
+<p>Rozdziel zmiany na małe commity i kieruj je na właściwą gałąź forka. Podaj zakres sprawdzenia na komputerze, w emulatorze i na sprzęcie. Kod i dokumentacja przechodzą wspólną weryfikację, a statyczne HTML powstaje razem ze stroną.</p>
+<nav class="pager"><a class="prev" href="help.html"><span>Poprzednia</span>Rozwiązywanie problemów</a></nav>
   </main>
 </div>
 <footer class="foot">
-  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
-     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
-  <p>No build is known to be safe to flash. Read <a href="../flash.html">the flasher page</a> and back up your radio first.</p>
+  <p>SQ3A Edition rozwija Artur Kosonowski (SQ3A). <a href="https://sq3a.pl/">SQ3A.pl</a> · <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">Open UV-5R Mini</a></p>
+  <p>Przed aktualizacją radia zrób kopię zapasową. <a href="../flash.html?lang=pl">Instalator</a></p>
 </footer>
 <script src="wiki.js"></script>
 </body>

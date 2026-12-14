@@ -1,116 +1,119 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Receiver apps | Open UV-5R Mini wiki</title>
-<meta name="description" content="Every receive-only app: marine, GLASS, satellites, P25, NXDN, DMR, pager and MPT 1327.">
+<title>Aplikacje odbiorcze | SQ3A Edition</title>
+<meta name="description" content="Kanały morskie, satelity FM, pager i cyfrowe aplikacje do nasłuchu.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="wiki.css">
+<link rel="alternate" hreflang="en" href="en/apps-listen.html">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">Przejdź do treści</a>
 <header class="bar">
-  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
-  <select id="ver" aria-label="Version of the wiki"><option value="apps-listen.html" selected>main</option><option value="v/v1.0.25/apps-listen.html">v1.0.25</option><option value="v/v1.0.24/apps-listen.html">v1.0.24</option><option value="v/v1.0.23/apps-listen.html">v1.0.23</option><option value="v/v1.0.22/apps-listen.html">v1.0.22</option></select>
-  <nav class="site" aria-label="The project">
-    <a href="../index.html">About</a>
-    <a href="../flash.html">Build and flash</a>
-    <a href="../remote.html#apps">Apps</a>
-    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  <a class="brand" href="index.html"><span class="mark">SQ3A</span> Wiki</a>
+  <select id="ver" aria-label="Wersja wiki"><option value="apps-listen.html" selected>Bieżąca instrukcja</option><option value="v/v1.0.25/apps-listen.html">v1.0.25 (archiwum EN)</option><option value="v/v1.0.24/apps-listen.html">v1.0.24 (archiwum EN)</option><option value="v/v1.0.23/apps-listen.html">v1.0.23 (archiwum EN)</option><option value="v/v1.0.22/apps-listen.html">v1.0.22 (archiwum EN)</option></select>
+  <nav class="site" aria-label="Strony projektu">
+    <a href="../index.html?lang=pl">Start</a>
+    <a href="../flash.html?lang=pl">Instalator</a>
+    <a href="../remote.html?lang=pl#apps">Aplikacje</a>
+    <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A">GitHub</a>
+    <a class="language" href="en/apps-listen.html" hreflang="en" lang="en">English</a>
   </nav>
 </header>
 <div class="layout">
   <aside class="side">
-    <div class="find"><label for="q">Find a page</label>
-      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
-    <nav class="nav" aria-label="Wiki pages">
-<p class="group">Getting started</p><ul>
-<li><a href="index.html">Open UV-5R Mini wiki</a></li>
-<li><a href="install.html">Installation</a></li>
-<li><a href="screen.html">Main screen</a></li>
-<li><a href="keys.html">Key bindings</a></li>
-<li><a href="memory-map.html">Flash memory map</a></li>
+    <div class="find"><label for="q">Szukaj strony</label>
+      <input id="q" type="search" placeholder="klawisze, menu, aplikacje" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Strony wiki">
+<p class="group">Pierwsze kroki</p><ul>
+<li><a href="index.html">Wiki SQ3A Edition</a></li>
+<li><a href="install.html">Instalacja firmware</a></li>
+<li><a href="screen.html">Ekran główny</a></li>
+<li><a href="keys.html">Klawisze i skróty</a></li>
+<li><a href="memory-map.html">Mapa pamięci flash</a></li>
 </ul>
-<p class="group">Radio reference</p><ul>
-<li><a href="menu.html">Menu reference</a></li>
-<li><a href="hidden.html">Hidden menu</a></li>
-<li><a href="features.html">Feature status</a></li>
+<p class="group">Obsługa radia</p><ul>
+<li><a href="menu.html">Menu radia</a></li>
+<li><a href="hidden.html">Menu ukryte</a></li>
+<li><a href="features.html">Funkcje i stan testów</a></li>
 </ul>
-<p class="group">Apps</p><ul>
-<li><a href="apps.html">Apps</a></li>
-<li><a href="apps-listen.html" class="on">Receiver apps</a></li>
-<li><a href="apps-tools.html">Utility apps</a></li>
-<li><a href="apps-digital.html">Digital mode apps</a></li>
-<li><a href="apps-games.html">Games</a></li>
-<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
-<li><a href="bluetooth.html">Bluetooth</a></li>
+<p class="group">Aplikacje</p><ul>
+<li><a href="apps.html">Aplikacje radia</a></li>
+<li><a href="apps-listen.html" class="on">Aplikacje odbiorcze</a></li>
+<li><a href="apps-tools.html">Narzędzia</a></li>
+<li><a href="apps-digital.html">Aplikacje cyfrowe</a></li>
+<li><a href="apps-games.html">Gry</a></li>
+<li><a href="apps-bluetooth.html">Aplikacje Bluetooth</a></li>
+<li><a href="bluetooth.html">Bluetooth i parowanie</a></li>
 </ul>
-<p class="group">Computer and cable</p><ul>
-<li><a href="computer.html">Web tools and cable</a></li>
-<li><a href="updates.html">Firmware and app updates</a></li>
+<p class="group">Komputer i programowanie</p><ul>
+<li><a href="computer.html">Programator i sterowanie</a></li>
+<li><a href="updates.html">Aktualizacja systemu i aplikacji</a></li>
 </ul>
-<p class="group">Development</p><ul>
-<li><a href="make-apps.html">App development</a></li>
-<li><a href="app-api.html">App API reference</a></li>
+<p class="group">Tworzenie aplikacji</p><ul>
+<li><a href="make-apps.html">Tworzenie aplikacji</a></li>
+<li><a href="app-api.html">Dokumentacja API aplikacji</a></li>
 </ul>
-<p class="group">Support</p><ul>
-<li><a href="help.html">Troubleshooting</a></li>
-<li><a href="contribute.html">Contributing</a></li>
+<p class="group">Pomoc i rozwój</p><ul>
+<li><a href="help.html">Rozwiązywanie problemów</a></li>
+<li><a href="contribute.html">Rozwój firmware i wiki</a></li>
 </ul>
     </nav>
-    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+    <p class="side-foot"><a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/wiki/README.md">Jak edytować wiki</a></p>
   </aside>
   <main id="main">
-    <p class="crumb">Apps</p>
-    <h1>Receiver apps</h1>
-<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#dmr">DMR</a></li><li><a href="#glass">GLASS</a></li><li><a href="#marine">MARINE</a></li><li><a href="#mpt-1327">MPT 1327</a></li><li><a href="#nxdn">NXDN</a></li><li><a href="#p25">P25</a></li><li><a href="#pager">PAGER</a></li><li><a href="#sat">SAT</a></li></ul></nav>
-<p>From <a href="https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps" rel="noopener">UV-5R-Mini-Apps</a>. An app's keys are on the radio: hold the flashlight key with the app open.</p>
+    <p class="crumb">Aplikacje</p>
+    <h1>Aplikacje odbiorcze</h1>
+<nav class="page-toc" aria-label="Na tej stronie"><p>Na tej stronie</p><ul><li><a href="#dmr">DMR</a></li><li><a href="#glass">Przegląd pasma (GLASS)</a></li><li><a href="#marine">Kanały morskie (MARINE)</a></li><li><a href="#mpt-1327">MPT 1327</a></li><li><a href="#nxdn">NXDN</a></li><li><a href="#p25">P25</a></li><li><a href="#pager">Pager (PAGER)</a></li><li><a href="#sat">Satelity FM (SAT)</a></li></ul></nav>
+<p>Większość modułów pochodzi z <a href="https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps" rel="noopener">UV-5R-Mini-Apps</a>. Aby zobaczyć pomoc klawiszy, przytrzymaj przycisk latarki podczas pracy aplikacji.</p>
 <h2 id="dmr">DMR</h2>
-<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.12</td></tr></tbody></table></div>
-<figure><img src="img/apps/dmr.png" alt="DMR screen"><figcaption>DMR screen</figcaption></figure>
-<p>Experimental: not yet tried on a real DMR signal. DMR from the receive-audio wire: the colour code, and in each of the two time slots who talks to which talkgroup and the name they send, with the voice on the speaker; text messages; follows the calls of Tier III, Capacity Plus and Connect Plus trunked systems (tried on a PC only). Scans the memory channels and stays where someone talks. Encrypted calls and data are marked and stay unread. Receive only. Or set MODULATION to DMR and the main screen plays DMR voice on its frequency.</p>
-<p><strong>Needs a hardware change:</strong> a wire from the receiver chip's audio output to the processor's pin 34 (see the wire's page in the firmware's docs, RX-WIRE.md)</p>
-<p><strong>Warning:</strong> Experimental: on a radio it has only had a test signal, and played about half of it. Never tried on a real DMR signal.</p>
-<h2 id="glass">GLASS</h2>
-<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.8</td></tr></tbody></table></div>
-<figure><img src="img/apps/glass.png" alt="GLASS screen"><figcaption>GLASS screen</figcaption></figure>
-<p>Hundreds of MHz on one screen, with the strongest signal of each part kept. After Looking Glass on the PortaPack. Receive only.</p>
-<h2 id="marine">MARINE</h2>
-<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
-<figure><img src="img/apps/marine.png" alt="MARINE screen"><figcaption>MARINE screen</figcaption></figure>
-<p>The marine channels, ship and coast side. Receive only.</p>
+<div class="tw"><table><thead><tr><th>Wersja</th><th>Wymagany system</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.12</td></tr></tbody></table></div>
+<figure><img src="img/apps/dmr.png" alt="Ekran aplikacji DMR"><figcaption>Ekran aplikacji DMR</figcaption></figure>
+<p>Eksperymentalny odbiór DMR przez przewód audio. Pokazuje kod koloru, szczeliny, grupy, identyfikatory rozmówców i wiadomości. Obsługuje nasłuch wywołań Tier III, Capacity Plus i Connect Plus. Nie odtwarza zaszyfrowanych rozmów.</p>
+<p><strong>Wymaga modyfikacji sprzętu.</strong></p>
+<p>Wymaga przewodu od wyjścia audio odbiornika do pinu 34 procesora. Szczegóły opisuje RX-WIRE.md. Na radiu sprawdzono dotąd sygnał testowy.</p>
+<h2 id="glass">Przegląd pasma (GLASS)</h2>
+<div class="tw"><table><thead><tr><th>Wersja</th><th>Wymagany system</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.8</td></tr></tbody></table></div>
+<figure><img src="img/apps/glass.png" alt="Ekran aplikacji GLASS"><figcaption>Ekran aplikacji GLASS</figcaption></figure>
+<p>Szeroki podgląd pasma z zapamiętywaniem najsilniejszych sygnałów. Tylko odbiór.</p>
+<h2 id="marine">Kanały morskie (MARINE)</h2>
+<div class="tw"><table><thead><tr><th>Wersja</th><th>Wymagany system</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/marine.png" alt="Ekran aplikacji MARINE"><figcaption>Ekran aplikacji MARINE</figcaption></figure>
+<p>Kanały morskie dla statków i stacji brzegowych. Tylko odbiór.</p>
 <h2 id="mpt-1327">MPT 1327</h2>
-<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>0.2</td><td>1.0.20</td></tr></tbody></table></div>
-<figure><img src="img/apps/mpt1327.png" alt="MPT 1327 screen"><figcaption>MPT 1327 screen</figcaption></figure>
-<p>Test: an MPT 1327 trunked system's control channel through the radio chip's own modem, no wire needed. Tune to the control channel, open the app and press MENU. It shows whether codewords come through, the system's number and the last messages. Receive only.</p>
+<div class="tw"><table><thead><tr><th>Wersja</th><th>Wymagany system</th></tr></thead><tbody><tr><td>0.2</td><td>1.0.20</td></tr></tbody></table></div>
+<figure><img src="img/apps/mpt1327.png" alt="Ekran aplikacji MPT 1327"><figcaption>Ekran aplikacji MPT 1327</figcaption></figure>
+<p>Eksperymentalny odbiór kanału kontrolnego MPT 1327 przez modem radiowy. Pokazuje numer systemu, słowa kodowe i ostatnie komunikaty.</p>
 <h2 id="nxdn">NXDN</h2>
-<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.5</td><td>1.0.16</td></tr></tbody></table></div>
-<figure><img src="img/apps/nxdn.png" alt="NXDN screen"><figcaption>NXDN screen</figcaption></figure>
-<p>NXDN48 and NXDN96 from the receive-audio wire: finds control channels (scans the memory channels or sweeps 450-470 MHz), shows the site and its calls, follows each call to its traffic channel and plays the voice on the speaker, with who talks to which group on the screen. Encrypted calls stay silent. Receive only. Or set MODULATION to NXDN48 or NXDN96 and the main screen plays NXDN voice on its frequency.</p>
-<p><strong>Needs a hardware change:</strong> a wire from the receiver chip's audio output to the processor's pin 34 (see the wire's page in the firmware's docs, RX-WIRE.md)</p>
+<div class="tw"><table><thead><tr><th>Wersja</th><th>Wymagany system</th></tr></thead><tbody><tr><td>1.5</td><td>1.0.16</td></tr></tbody></table></div>
+<figure><img src="img/apps/nxdn.png" alt="Ekran aplikacji NXDN"><figcaption>Ekran aplikacji NXDN</figcaption></figure>
+<p>Odbiera NXDN48 i NXDN96 przez przewód audio. Wyszukuje kanały kontrolne, śledzi wywołania i odtwarza niezaszyfrowaną mowę. Tylko odbiór.</p>
+<p><strong>Wymaga modyfikacji sprzętu.</strong></p>
+<p>Wymaga przewodu od wyjścia audio odbiornika do pinu 34 procesora. Szczegóły opisuje RX-WIRE.md.</p>
 <h2 id="p25">P25</h2>
-<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.5</td><td>1.0.12</td></tr></tbody></table></div>
-<figure><img src="img/apps/p25.png" alt="P25 screen"><figcaption>P25 screen</figcaption></figure>
-<p>P25 Phase 1 from the receive-audio wire: finds control channels, shows the site and its calls, follows each call to its voice channel and plays the voice on the speaker, with the talkgroup and who talks on the screen. Encrypted calls are marked and stay silent. Receive only. Or set MODULATION to P25 and the main screen plays P25 voice on its frequency.</p>
-<p><strong>Needs a hardware change:</strong> a wire from the receiver chip's audio output to the processor's pin 34 (see the wire's page in the firmware's docs, RX-WIRE.md)</p>
-<h2 id="pager">PAGER</h2>
-<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>0.5</td><td>1.0.18</td></tr></tbody></table></div>
-<figure><img src="img/apps/pager-decoder.png" alt="PAGER screen"><figcaption>PAGER screen</figcaption></figure>
-<p>POCSAG (512, 1200, 2400 bits/s) and FLEX (1600, 3200, 6400) pages: capcode, function, and the text, with the last eight kept. Receive only. Without the receive-audio wire, POCSAG 512/1200/2400 can come through the radio chip's own FSK modem (experimental: run on a radio, no page heard yet; 512 is the least certain). FLEX needs the wire and is disabled in 0.4 (see the warning). Or set MODULATION to POCSAG or FLEX and the main screen says each page on its frequency.</p>
-<p><strong>Needs a hardware change:</strong> a wire from the receiver chip's audio output to the processor's pin 34 (see the wire's page in the firmware's docs, RX-WIRE.md) for FLEX; POCSAG 512/1200/2400 can also use the chip's own FSK modem without it</p>
-<p><strong>Warning:</strong> Experimental: tested on synthetic signals on a PC, and run on a radio, but no real paging signal has been heard yet. 0.4 fixes the 10-second restart (the receive loop now keeps each pass short) and the speaker static (the AF DAC at zero). The speaker fix mutes the wire's audio too, so FLEX is disabled in 0.4 until the firmware offers an amplifier mute; POCSAG through the chip's modem still works. The no-wire path uses the chip's FSK modem with the register values of the firmware's TEXT app; it tries the data polarity both ways, so a full batch with no idle word can be ambiguous.</p>
-<h2 id="sat">SAT</h2>
-<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.8</td></tr></tbody></table></div>
-<figure><img src="img/apps/sat.png" alt="SAT screen"><figcaption>SAT screen</figcaption></figure>
-<p>Hear FM satellites with the Doppler shift followed through the pass. After the Doppler firmware for the UV-K5. Receive only.</p>
-<nav class="pager"><a class="prev" href="apps.html"><span>Previous</span>Apps</a><a class="next" href="apps-tools.html"><span>Next</span>Utility apps</a></nav>
+<div class="tw"><table><thead><tr><th>Wersja</th><th>Wymagany system</th></tr></thead><tbody><tr><td>1.5</td><td>1.0.12</td></tr></tbody></table></div>
+<figure><img src="img/apps/p25.png" alt="Ekran aplikacji P25"><figcaption>Ekran aplikacji P25</figcaption></figure>
+<p>Odbiera P25 Phase 1 przez przewód audio. Wyszukuje kanały kontrolne, śledzi wywołania i wyświetla rozmówców oraz grupy. Tylko odbiór.</p>
+<p><strong>Wymaga modyfikacji sprzętu.</strong></p>
+<p>Wymaga przewodu od wyjścia audio odbiornika do pinu 34 procesora. Szczegóły opisuje RX-WIRE.md.</p>
+<h2 id="pager">Pager (PAGER)</h2>
+<div class="tw"><table><thead><tr><th>Wersja</th><th>Wymagany system</th></tr></thead><tbody><tr><td>0.5</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/pager-decoder.png" alt="Ekran aplikacji PAGER"><figcaption>Ekran aplikacji PAGER</figcaption></figure>
+<p>Odbiera POCSAG (512, 1200, 2400 b/s) i zachowuje ostatnie osiem wiadomości. Wbudowany modem FSK obsługuje eksperymentalny odbiór bez przewodu. Obsługa FLEX zależy od wersji i przewodu audio.</p>
+<p><strong>Wymaga modyfikacji sprzętu.</strong></p>
+<p>Funkcja eksperymentalna. Sprawdzono sygnały syntetyczne. FLEX wymaga przewodu audio i pozostaje wyłączony w opisanych wersjach.</p>
+<h2 id="sat">Satelity FM (SAT)</h2>
+<div class="tw"><table><thead><tr><th>Wersja</th><th>Wymagany system</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.8</td></tr></tbody></table></div>
+<figure><img src="img/apps/sat.png" alt="Ekran aplikacji SAT"><figcaption>Ekran aplikacji SAT</figcaption></figure>
+<p>Nasłuch satelitów FM z korektą przesunięcia Dopplera podczas przelotu. Tylko odbiór.</p>
+<nav class="pager"><a class="prev" href="apps.html"><span>Poprzednia</span>Aplikacje radia</a><a class="next" href="apps-tools.html"><span>Następna</span>Narzędzia</a></nav>
   </main>
 </div>
 <footer class="foot">
-  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
-     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
-  <p>No build is known to be safe to flash. Read <a href="../flash.html">the flasher page</a> and back up your radio first.</p>
+  <p>SQ3A Edition rozwija Artur Kosonowski (SQ3A). <a href="https://sq3a.pl/">SQ3A.pl</a> · <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">Open UV-5R Mini</a></p>
+  <p>Przed aktualizacją radia zrób kopię zapasową. <a href="../flash.html?lang=pl">Instalator</a></p>
 </footer>
 <script src="wiki.js"></script>
 </body>

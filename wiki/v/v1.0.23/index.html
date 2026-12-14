@@ -7,17 +7,19 @@
 <meta name="description" content="The Open UV-5R Mini wiki: what the firmware is, how to use the radio, what it can do and where its apps come from.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="wiki.css">
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
-  <select id="ver" aria-label="Version of the wiki"><option value="../../index.html">main</option><option value="../v1.0.25/index.html">v1.0.25</option><option value="../v1.0.24/index.html">v1.0.24</option><option value="index.html" selected>v1.0.23</option><option value="../v1.0.22/index.html">v1.0.22</option></select>
+  <a class="brand" href="index.html"><span class="mark">SQ3A</span> Wiki</a>
+  <select id="ver" aria-label="Wiki version"><option value="../../en/index.html">Current wiki</option><option value="../v1.0.25/index.html">v1.0.25 (archive, English)</option><option value="../v1.0.24/index.html">v1.0.24 (archive, English)</option><option value="index.html" selected>v1.0.23 (archive, English)</option><option value="../v1.0.22/index.html">v1.0.22 (archive, English)</option></select>
   <nav class="site" aria-label="The project">
-    <a href="../../../index.html">About</a>
-    <a href="../../../flash.html">Build and flash</a>
-    <a href="../../../remote.html#apps">Apps</a>
-    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+    <a href="../../../index.html?lang=en">About</a>
+    <a href="../../../flash.html?lang=en">Installer</a>
+    <a href="../../../remote.html?lang=en#apps">Apps</a>
+    <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A">GitHub</a>
+    <a class="language" href="../../index.html" hreflang="pl" lang="pl">Polski</a>
   </nav>
 </header>
 <div class="layout">
@@ -59,7 +61,7 @@
 <li><a href="contribute.html">Contributing</a></li>
 </ul>
     </nav>
-    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+    <p class="side-foot"><a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/wiki/README.md">How to edit the wiki</a></p>
   </aside>
   <main id="main">
     <p class="crumb">Getting started</p>
@@ -73,17 +75,16 @@
 <h2 id="where-to-go-next">Where to go next</h2>
 <div class="tw"><table><thead><tr><th>Page</th><th>What it covers</th></tr></thead><tbody><tr><td><a href="install.html">Installing the firmware</a></td><td>The two kinds of radio, the backup, the web flasher, the first start</td></tr><tr><td><a href="screen.html">The main screen</a></td><td>Every part of the display and what it means</td></tr><tr><td><a href="keys.html">Keys and shortcuts</a></td><td>Every key, the F key, held keys, typing text</td></tr><tr><td><a href="menu.html">The menu</a></td><td>All sections and all items, with their values</td></tr><tr><td><a href="hidden.html">The hidden menu</a></td><td>REGION, TX LOCK and PC INSTALL, the three items behind a power-on key</td></tr><tr><td><a href="features.html">Features</a></td><td>What the firmware can do, and what has been tried on a radio</td></tr><tr><td><a href="apps.html">Apps</a></td><td>The built-in apps, how apps behave, and an index of every one</td></tr><tr><td><a href="apps-listen.html">Listening</a>, <a href="apps-tools.html">Tools</a>, <a href="apps-digital.html">Digital</a>, <a href="apps-games.html">Games</a>, <a href="apps-bluetooth.html">Bluetooth</a></td><td>Every app and what it does; its keys are on the radio's own help page</td></tr><tr><td><a href="bluetooth.html">Bluetooth</a></td><td>Scanning, beacons, the serial link, pairing, CHIRP without a cable</td></tr><tr><td><a href="computer.html">Computer and cable</a></td><td>The web page, CHIRP, and controlling the radio from a PC</td></tr><tr><td><a href="updates.html">Updates</a></td><td>Apps and system updates into a running radio</td></tr><tr><td><a href="help.html">If something goes wrong</a></td><td>Crashes, a radio that will not start, recovery</td></tr><tr><td><a href="contribute.html">Working on the firmware</a></td><td>Building it, writing an app, adding a wiki page</td></tr></tbody></table></div>
 <h2 id="what-it-is-not-yet">What it is not yet</h2>
-<p>The project is young. Release 1.0.22 runs on one radio every day: receive, transmit, the menu, the channels, dual watch, the apps, FM broadcast and the Bluetooth scanner were each checked on it. Other parts are tested on a PC or in the emulator only, and the <a href="features.html">features</a> page says which. The <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/ROADMAP.html" rel="noopener">roadmap</a> has the detail and the dates.</p>
+<p>The project is young. Release 1.0.22 runs on one radio every day: receive, transmit, the menu, the channels, dual watch, the apps, FM broadcast and the Bluetooth scanner were each checked on it. Other parts are tested on a PC or in the emulator only, and the <a href="features.html">features</a> page says which. The <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/ROADMAP.md" rel="noopener">roadmap</a> has the detail and the dates.</p>
 <blockquote class="note"><p>Warning: no build is known to be safe to flash. The cable update mode is part of the app itself, so a build that crashes early can lock you out of the cable, and getting back means opening the case. Make a full flash backup first and know the rescue route before you flash anything. <a href="help.html">If something goes wrong</a> has the short version.</p></blockquote>
 <h2 id="where-the-firmware-comes-from">Where the firmware comes from</h2>
-<p>Our own C, plus third-party code whose licence allows it: JieLi's Apache-2.0 libraries for the FM receiver, audio and Bluetooth. Baofeng's stock firmware is used only as a reference for how the hardware works. None of it is in the repository or in a build. The rules for contributors are in <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/AGENTS.html" rel="noopener">AGENTS.md</a>, and the third-party code is listed in <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/THIRD-PARTY.html" rel="noopener">THIRD-PARTY.md</a>.</p>
+<p>Our own C, plus third-party code whose licence allows it: JieLi's Apache-2.0 libraries for the FM receiver, audio and Bluetooth. Baofeng's stock firmware is used only as a reference for how the hardware works. None of it is in the repository or in a build. The rules for contributors are in <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/AGENTS.md" rel="noopener">AGENTS.md</a>, and the third-party code is listed in <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/THIRD-PARTY.md" rel="noopener">THIRD-PARTY.md</a>.</p>
 <nav class="pager"><a class="next" href="install.html"><span>Next</span>Installation</a></nav>
   </main>
 </div>
 <footer class="foot">
-  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
-     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
-  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+  <p>SQ3A Edition is an independent fork maintained by Artur Kosonowski. <a href="https://sq3a.pl/">SQ3A.pl</a> · <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">Open UV-5R Mini</a></p>
+  <p>Back up the radio before updating. <a href="../../../flash.html?lang=en">Installer</a></p>
 </footer>
 <script src="wiki.js"></script>
 </body>

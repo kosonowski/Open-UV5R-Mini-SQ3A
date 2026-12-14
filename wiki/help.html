@@ -1,102 +1,100 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Troubleshooting | Open UV-5R Mini wiki</title>
-<meta name="description" content="If something goes wrong: crashes, a radio that will not start, recovery and the messages the radio shows.">
+<title>Rozwiązywanie problemów | SQ3A Edition</title>
+<meta name="description" content="Diagnostyka połączenia, rozruchu, kanałów, aplikacji i odbioru APRS.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="wiki.css">
+<link rel="alternate" hreflang="en" href="en/help.html">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">Przejdź do treści</a>
 <header class="bar">
-  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
-  <select id="ver" aria-label="Version of the wiki"><option value="help.html" selected>main</option><option value="v/v1.0.25/help.html">v1.0.25</option><option value="v/v1.0.24/help.html">v1.0.24</option><option value="v/v1.0.23/help.html">v1.0.23</option><option value="v/v1.0.22/help.html">v1.0.22</option></select>
-  <nav class="site" aria-label="The project">
-    <a href="../index.html">About</a>
-    <a href="../flash.html">Build and flash</a>
-    <a href="../remote.html#apps">Apps</a>
-    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  <a class="brand" href="index.html"><span class="mark">SQ3A</span> Wiki</a>
+  <select id="ver" aria-label="Wersja wiki"><option value="help.html" selected>Bieżąca instrukcja</option><option value="v/v1.0.25/help.html">v1.0.25 (archiwum EN)</option><option value="v/v1.0.24/help.html">v1.0.24 (archiwum EN)</option><option value="v/v1.0.23/help.html">v1.0.23 (archiwum EN)</option><option value="v/v1.0.22/help.html">v1.0.22 (archiwum EN)</option></select>
+  <nav class="site" aria-label="Strony projektu">
+    <a href="../index.html?lang=pl">Start</a>
+    <a href="../flash.html?lang=pl">Instalator</a>
+    <a href="../remote.html?lang=pl#apps">Aplikacje</a>
+    <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A">GitHub</a>
+    <a class="language" href="en/help.html" hreflang="en" lang="en">English</a>
   </nav>
 </header>
 <div class="layout">
   <aside class="side">
-    <div class="find"><label for="q">Find a page</label>
-      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
-    <nav class="nav" aria-label="Wiki pages">
-<p class="group">Getting started</p><ul>
-<li><a href="index.html">Open UV-5R Mini wiki</a></li>
-<li><a href="install.html">Installation</a></li>
-<li><a href="screen.html">Main screen</a></li>
-<li><a href="keys.html">Key bindings</a></li>
-<li><a href="memory-map.html">Flash memory map</a></li>
+    <div class="find"><label for="q">Szukaj strony</label>
+      <input id="q" type="search" placeholder="klawisze, menu, aplikacje" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Strony wiki">
+<p class="group">Pierwsze kroki</p><ul>
+<li><a href="index.html">Wiki SQ3A Edition</a></li>
+<li><a href="install.html">Instalacja firmware</a></li>
+<li><a href="screen.html">Ekran główny</a></li>
+<li><a href="keys.html">Klawisze i skróty</a></li>
+<li><a href="memory-map.html">Mapa pamięci flash</a></li>
 </ul>
-<p class="group">Radio reference</p><ul>
-<li><a href="menu.html">Menu reference</a></li>
-<li><a href="hidden.html">Hidden menu</a></li>
-<li><a href="features.html">Feature status</a></li>
+<p class="group">Obsługa radia</p><ul>
+<li><a href="menu.html">Menu radia</a></li>
+<li><a href="hidden.html">Menu ukryte</a></li>
+<li><a href="features.html">Funkcje i stan testów</a></li>
 </ul>
-<p class="group">Apps</p><ul>
-<li><a href="apps.html">Apps</a></li>
-<li><a href="apps-listen.html">Receiver apps</a></li>
-<li><a href="apps-tools.html">Utility apps</a></li>
-<li><a href="apps-digital.html">Digital mode apps</a></li>
-<li><a href="apps-games.html">Games</a></li>
-<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
-<li><a href="bluetooth.html">Bluetooth</a></li>
+<p class="group">Aplikacje</p><ul>
+<li><a href="apps.html">Aplikacje radia</a></li>
+<li><a href="apps-listen.html">Aplikacje odbiorcze</a></li>
+<li><a href="apps-tools.html">Narzędzia</a></li>
+<li><a href="apps-digital.html">Aplikacje cyfrowe</a></li>
+<li><a href="apps-games.html">Gry</a></li>
+<li><a href="apps-bluetooth.html">Aplikacje Bluetooth</a></li>
+<li><a href="bluetooth.html">Bluetooth i parowanie</a></li>
 </ul>
-<p class="group">Computer and cable</p><ul>
-<li><a href="computer.html">Web tools and cable</a></li>
-<li><a href="updates.html">Firmware and app updates</a></li>
+<p class="group">Komputer i programowanie</p><ul>
+<li><a href="computer.html">Programator i sterowanie</a></li>
+<li><a href="updates.html">Aktualizacja systemu i aplikacji</a></li>
 </ul>
-<p class="group">Development</p><ul>
-<li><a href="make-apps.html">App development</a></li>
-<li><a href="app-api.html">App API reference</a></li>
+<p class="group">Tworzenie aplikacji</p><ul>
+<li><a href="make-apps.html">Tworzenie aplikacji</a></li>
+<li><a href="app-api.html">Dokumentacja API aplikacji</a></li>
 </ul>
-<p class="group">Support</p><ul>
-<li><a href="help.html" class="on">Troubleshooting</a></li>
-<li><a href="contribute.html">Contributing</a></li>
+<p class="group">Pomoc i rozwój</p><ul>
+<li><a href="help.html" class="on">Rozwiązywanie problemów</a></li>
+<li><a href="contribute.html">Rozwój firmware i wiki</a></li>
 </ul>
     </nav>
-    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+    <p class="side-foot"><a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/wiki/README.md">Jak edytować wiki</a></p>
   </aside>
   <main id="main">
-    <p class="crumb">Support</p>
-    <h1>Troubleshooting</h1>
-<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-radio-restarted-by-itself">The radio restarted by itself</a></li><li><a href="#the-radio-does-not-start-and-the-cable-cannot-reach-it">The radio does not start, and the cable cannot reach it</a></li><li><a href="#the-flash-stopped-part-way">The flash stopped part-way</a></li><li><a href="#the-page-refuses-the-radio-or-the-file">The page refuses the radio or the file</a></li><li><a href="#the-radio-says-it-will-not-transmit">The radio says it will not transmit</a></li><li><a href="#a-station-is-quiet-or-the-squelch-will-not-open">A station is quiet or the squelch will not open</a></li><li><a href="#a-warning-triangle-on-the-status-bar">A warning triangle on the status bar</a></li><li><a href="#the-battery-is-empty">The battery is empty</a></li><li><a href="#an-app-will-not-open">An app will not open</a></li><li><a href="#getting-back-to-stock">Getting back to stock</a></li></ul></nav>
-<p>The firmware is young, and the worst failures cost a case opening. Read this page before you flash, not after. The long version, with the recovery steps in order, is <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/TESTING.html" rel="noopener">TESTING.md</a>.</p>
-<h2 id="the-radio-restarted-by-itself">The radio restarted by itself</h2>
-<p>The watchdog restarts the radio when the app stops answering, and the screen says what crashed before it does. If the radio restarts twice early in a row, it makes a safe start: the next start leaves the apps alone so you can reach the menu and delete the one that caused it.</p>
-<p>If an app is the cause, hold <code>EXIT</code> on it in the APPS menu until <code>DELETE?</code> shows, then press <code>MENU</code>. A built-in app can be deleted the same way and comes back with a full cable update.</p>
-<h2 id="the-radio-does-not-start-and-the-cable-cannot-reach-it">The radio does not start, and the cable cannot reach it</h2>
-<p>The cable update mode is part of the app, so an app that crashes before its update check cannot be replaced over the cable. Two routes are left, both in TESTING.md:</p>
-<ul><li><strong>The processor's ROM USB mode from the keys.</strong> MENU then ABOUT, <code>*</code> restarts into it. It needs the three pads inside the radio: the K1 plug carries only one of the two data lines.</li><li><strong>Opening the case.</strong> The <code>G M P</code> pads reach the same ROM mode. In the repository, <code>tools/jl_usbkey</code> builds a small ESP32 key that sends what the ROM asks for. A full read, an erase, a test sector write and a full restore have all been done this way on one radio.</li></ul>
-<h2 id="the-flash-stopped-part-way">The flash stopped part-way</h2>
-<p>Switch the radio off, switch it on again with no keys held, and start the flash again. The loader carries on. Nothing is lost: the file is checked before it is written.</p>
-<h2 id="the-page-refuses-the-radio-or-the-file">The page refuses the radio or the file</h2>
-<p>The web builder refuses a stock file, a loader patch or a whole file made for the other kind of radio. That is the point: the two kinds keep their calibration and settings in different places. Check the kind with <code>8</code> at power-on, and pick that one.</p>
-<h2 id="the-radio-says-it-will-not-transmit">The radio says it will not transmit</h2>
-<p>The bottom line gives the reason. These are the ones that come from the band lock and the calibration:</p>
-<div class="tw"><table><thead><tr><th>Message</th><th>What it means</th></tr></thead><tbody><tr><td><code>NO TX: NOT HAM BAND</code></td><td>The frequency is outside the bands TX LOCK allows. A 145 MHz station on 145.900 is fine in the US; 155 MHz is not</td></tr><tr><td><code>RX ONLY CHANNEL</code></td><td>The channel is marked receive only</td></tr><tr><td><code>NO TX IN AM</code></td><td>Transmit is not allowed in AM</td></tr><tr><td><code>NO TX: NOT GMRS CH</code>, <code>NO TX: NOT PMR446</code>, <code>NO TX: NOT UHF CB</code></td><td>The region's service is on, and this is not one of its channels</td></tr><tr><td><code>NO TX PATH HERE</code></td><td>Airband and 200 to 300 MHz have no transmit path</td></tr><tr><td><code>NO TX: NO CALIB</code>, <code>NO TX: CALIB 0</code></td><td>The radio has no power calibration for this frequency</td></tr><tr><td><code>NO TX: BUSY</code></td><td>BUSY LOCK is on and the frequency is in use</td></tr><tr><td><code>TX TIME OUT</code></td><td>The transmit timeout cut in. Let go of PTT</td></tr><tr><td><code>TX OFF IN BUILD</code>, <code>TX LOCKED</code></td><td>Transmit is off in this build, or the keys are locked</td></tr></tbody></table></div>
-<p>Only transmit where you are licensed to. Transmit stays inside the amateur bands by default.</p>
-<h2 id="a-station-is-quiet-or-the-squelch-will-not-open">A station is quiet or the squelch will not open</h2>
-<p>Each side has its own squelch: MENU then SQUELCH changes the selected side's. The squelch thresholds come from your radio's own calibration, and the firmware falls back to a fixed curve when that table is unusable. Hold <code>=</code> to open the squelch and check the signal is there. On broadcast FM in the VFO the receiver is the processor's own, not the radio chip's.</p>
-<h2 id="a-warning-triangle-on-the-status-bar">A warning triangle on the status bar</h2>
-<p>The external flash did not answer, so the radio is in VFO mode and your channels are not there. The radio's channels, settings, power-on picture and installed apps all sit in that flash. A restart usually clears it; if it does not, do not flash over it, read <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/RE-NOTES.html" rel="noopener">RE-NOTES</a> and ask in an issue first.</p>
-<h2 id="the-battery-is-empty">The battery is empty</h2>
-<p>The radio says <code>EMPTY: KEY = 5 MIN</code> and beeps every five seconds. A key or PTT gives five minutes more, as often as you like. After 30 seconds without one it goes off. Back at 6.4 V for ten seconds on the charger, it starts again.</p>
-<h2 id="an-app-will-not-open">An app will not open</h2>
-<p>An app that was deleted, or that does not fit this system version, shows as NO SUCH APP in BUTTON MAP, or is missing from the menu. Install it again from the Apps page; the page knows which apps your radio's system can run.</p>
-<h2 id="getting-back-to-stock">Getting back to stock</h2>
-<p>Flash the stock file for your radio with the loader patch, from the page or with <code>tools/uv5r_flasher.py</code>. It has been done on one radio, both ways. Read TESTING.md first: a radio of the other kind, or an NRFB V0.05 radio given the V0.04 file, will not start.</p>
-<nav class="pager"><a class="prev" href="app-api.html"><span>Previous</span>App API reference</a><a class="next" href="contribute.html"><span>Next</span>Contributing</a></nav>
+    <p class="crumb">Pomoc i rozwój</p>
+    <h1>Rozwiązywanie problemów</h1>
+<nav class="page-toc" aria-label="Na tej stronie"><p>Na tej stronie</p><ul><li><a href="#the-radio-restarted-by-itself">Samoczynny restart</a></li><li><a href="#the-radio-does-not-start-and-the-cable-cannot-reach-it">Radio nie startuje i przewód go nie wykrywa</a></li><li><a href="#the-flash-stopped-part-way">Zapis przerwał się w połowie</a></li><li><a href="#the-page-refuses-the-radio-or-the-file">Instalator odrzuca radio lub plik</a></li><li><a href="#the-radio-says-it-will-not-transmit">Odmowa nadawania</a></li><li><a href="#a-station-is-quiet-or-the-squelch-will-not-open">Blokada szumów lub pusty odbiór APRS</a></li><li><a href="#a-warning-triangle-on-the-status-bar">Trójkąt ostrzegawczy</a></li><li><a href="#the-battery-is-empty">Rozładowana bateria</a></li><li><a href="#an-app-will-not-open">Aplikacja nie otwiera się</a></li><li><a href="#getting-back-to-stock">Powrót do fabrycznego firmware</a></li></ul></nav>
+<p>Oddziel problem związany z pracą modułu od awarii rozruchu. Procedury sprzętowe są opisane w <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/TESTING.md" rel="noopener">TESTING.md</a>.</p>
+<h2 id="the-radio-restarted-by-itself">Samoczynny restart</h2>
+<p>Układ nadzorczy restartuje radio, gdy aplikacja przestaje odpowiadać. Przy powtarzających się wczesnych restartach system może uruchomić się bez ładowania modułów. Aby usunąć wadliwy moduł, przytrzymaj <kbd>EXIT</kbd> na nim w <strong>APLIKACJE</strong> i zatwierdź przez <kbd>MENU</kbd>. Moduł wbudowany można przywrócić razem z obrazem systemu.</p>
+<h2 id="the-radio-does-not-start-and-the-cable-cannot-reach-it">Radio nie startuje i przewód go nie wykrywa</h2>
+<p>Przewodowy tryb aktualizacji zależy od działającego <strong>Core</strong>. Gdy problem blokuje wczesny rozruch, odzyskanie systemu może wymagać użycia trybu ROM USB procesora. Dokumentacja projektu opisuje dostęp przez pola na płytce oraz narzędzie <code>tools/jl_usbkey</code>. Pełny odczyt i odtworzenie sprawdzono w projekcie bazowym na jednym urządzeniu. Zachowaj kopię kalibracji swojego egzemplarza.</p>
+<h2 id="the-flash-stopped-part-way">Zapis przerwał się w połowie</h2>
+<p>Jeśli instalator zgłasza przerwany zapis, pozostaw przewód podłączony. Wyłącz radio, uruchom je ponownie bez naciskania klawiszy i postępuj zgodnie z komunikatem o wznowieniu. W tym stanie ekran może pozostać ciemny. Przy kolejnych błędach sprawdź właściwy wariant i procedurę w <a href="install.html">instrukcji instalacji</a>.</p>
+<h2 id="the-page-refuses-the-radio-or-the-file">Instalator odrzuca radio lub plik</h2>
+<p>Porównaj fabryczną wersję firmware, oznaczenie po uruchomieniu z <kbd>8</kbd> i wariant wybrany w instalatorze. Dla NRFB sprawdź oddzielnie V0.04 i V0.05. W razie problemu z portem zamknij CHIRP lub terminal korzystający z tego samego przewodu.</p>
+<h2 id="the-radio-says-it-will-not-transmit">Odmowa nadawania</h2>
+<div class="tw"><table><thead><tr><th>Komunikat</th><th>Znaczenie</th></tr></thead><tbody><tr><td><code>NO TX: NOT HAM BAND</code></td><td>Częstotliwość nie należy do pasm dopuszczonych przez bieżący profil blokady.</td></tr><tr><td><code>RX ONLY CHANNEL</code></td><td>Kanał ustawiono tylko do odbioru.</td></tr><tr><td><code>NO TX IN AM</code></td><td>Bieżąca modulacja AM nie ma obsługi nadawania.</td></tr><tr><td><code>NO TX: NOT GMRS CH</code>, <code>NO TX: NOT PMR446</code>, <code>NO TX: NOT UHF CB</code></td><td>Częstotliwość nie odpowiada siatce kanałów wybranego profilu.</td></tr><tr><td><code>NO TX PATH HERE</code></td><td>Brak toru nadawczego w tej części zakresu.</td></tr><tr><td><code>NO TX: NO CALIB</code>, <code>NO TX: CALIB 0</code></td><td>Brak prawidłowej kalibracji mocy dla częstotliwości.</td></tr><tr><td><code>NO TX: BUSY</code></td><td>Aktywna blokada zajętego kanału.</td></tr><tr><td><code>TX TIME OUT</code></td><td>Osiągnięto limit czasu. Zwolnij PTT.</td></tr><tr><td><code>TX OFF IN BUILD</code>, <code>TX LOCKED</code></td><td>Nadawanie jest wyłączone w kompilacji lub zablokowane ustawieniem.</td></tr></tbody></table></div>
+<h2 id="a-station-is-quiet-or-the-squelch-will-not-open">Blokada szumów lub pusty odbiór APRS</h2>
+<p>Każda strona A/B ma własną blokadę szumów. Domyślne przytrzymanie <code>=</code> otwiera monitor. Progi opierają się na kalibracji radia, a przy błędnej tabeli na wartościach zastępczych. Radiofonia FM korzysta z osobnego toru.</p>
+<p>Dla APRS otwórz moduł, wybierz <strong>M1</strong> i potwierdź częstotliwość. W profilu PL/EU ustawienie początkowe to <strong>144,800 MHz</strong>. Porównaj liczniki <code>!fsk</code> przed pakietem i po nim. Wzrost <code>syncs</code> oznacza synchronizację modemu, <code>words</code> odebrane dane, a <code>frames</code> poprawne ramki AX.25. Więcej opisuje <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/SQ3A.md#aprs-dla-polski" rel="noopener">APRS SQ3A</a>.</p>
+<h2 id="a-warning-triangle-on-the-status-bar">Trójkąt ostrzegawczy</h2>
+<p>Zewnętrzna pamięć flash nie odpowiedziała. Mogą zniknąć kanały, ustawienia, obraz startowy i dodatkowe moduły. Jeśli po ponownym uruchomieniu ostrzeżenie wraca, zgłoś błąd z wersją firmware i identyfikatorem sprzętu. <a href="memory-map.html">Mapa pamięci</a> wyjaśnia podział obszarów.</p>
+<h2 id="the-battery-is-empty">Rozładowana bateria</h2>
+<p>Przy komunikacie <code>EMPTY: KEY = 5 MIN</code> radio sygnalizuje rozładowanie. Klawisz lub PTT może przedłużyć działanie o pięć minut. Firmware może wyłączyć urządzenie, jeśli brak reakcji. Naładuj akumulator przed próbą aktualizacji.</p>
+<h2 id="an-app-will-not-open">Aplikacja nie otwiera się</h2>
+<p>Sprawdź, czy moduł jest zainstalowany i katalog pokazuje zgodny system. Brakująca aplikacja może widnieć w mapie klawiszy jako <code>NO SUCH APP</code>. Otwórz <a href="../remote.html?lang=pl#apps">Aplikacje</a> i wybierz właściwą pozycję.</p>
+<h2 id="getting-back-to-stock">Powrót do fabrycznego firmware</h2>
+<p>Przygotuj plik przewidziany dla konkretnego radia i postępuj według <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/TESTING.md" rel="noopener">TESTING.md</a>. Zgodność NRF/NRFB oraz fabrycznych wariantów NRFB V0.04 i V0.05 jest istotna dla rozruchu.</p>
+<nav class="pager"><a class="prev" href="app-api.html"><span>Poprzednia</span>Dokumentacja API aplikacji</a><a class="next" href="contribute.html"><span>Następna</span>Rozwój firmware i wiki</a></nav>
   </main>
 </div>
 <footer class="foot">
-  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
-     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
-  <p>No build is known to be safe to flash. Read <a href="../flash.html">the flasher page</a> and back up your radio first.</p>
+  <p>SQ3A Edition rozwija Artur Kosonowski (SQ3A). <a href="https://sq3a.pl/">SQ3A.pl</a> · <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">Open UV-5R Mini</a></p>
+  <p>Przed aktualizacją radia zrób kopię zapasową. <a href="../flash.html?lang=pl">Instalator</a></p>
 </footer>
 <script src="wiki.js"></script>
 </body>
