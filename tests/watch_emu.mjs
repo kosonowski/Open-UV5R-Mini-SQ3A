@@ -171,6 +171,7 @@ async function checkMultiwatchSwitch() {
   const image = Buffer.alloc(0x200000, 0xFF);
   image.set(encodeChannel(newChannel({ name: 'SCAN RX', rx: 14535000, tx: 14475000 })));
   image.set(encodeChannel({ ...b, scan: false }), 32);
+  image.set(encodeChannel(newChannel({ name: 'MANUAL', rx: 14555000, tx: 14495000 })), 64);
   const path = 'build/tmp/watch_mw_switch.bin';
   writeFileSync(path, image);
   const r = new Emu(path, true);
@@ -184,6 +185,7 @@ async function checkMultiwatchSwitch() {
     await r.cmd('ping');
     await r.setting('FREQUENCY', '145.200');
     await r.setting('DW RESUME', 0);
+    await r.setting('MW RESUME', 0);
     await r.key('AB');
     await r.key('VM');
     for (const digit of '002') await r.key(digit);
@@ -216,6 +218,39 @@ async function checkMultiwatchSwitch() {
     await r.key('EXIT');
     await r.wait(1500);
     check(freqs(await r.samples(1300)).includes('145.350'), 'another EXIT resumes scanning on A');
+
+    await openScanList(r);
+    await r.key('*');
+    await r.key('MENU'); // only SCAN RX belongs to the custom list
+    await r.key('#');
+    await r.key('MENU');
+    const custom = freqs(await r.samples(1250));
+    check(custom.includes('145.350') && !custom.includes('145.550'), 'the custom list excludes the third memory');
+    await r.control('RX 14535000');
+    await r.wait(1900);
+    check((await r.cmd('screen')).join('\n').includes('LAST RX'), 'the scan has a previous reply target');
+    await r.control('RX 0');
+    await r.key('AB');
+    for (const digit of '003') await r.key(digit);
+    check(!(await crossedTx(r, 'mw_manual_b')), 'B permits TX on a manually selected memory outside the custom list');
+    await r.key('AB');
+    check(!(await crossedTx(r, 'mw_manual_a')), 'returning to A keeps TX available for the new B memory');
+    await pressB(r);
+    check(r.pttTx.at(-1) === 14495000, 'PTT-B uses the manually selected memory in place of the previous reception');
+
+    await r.control('RX 14535000');
+    await r.wait(2600);
+    check((await r.cmd('screen')).join('\n').includes('LAST RX'), 'the scanner receives the listed memory again');
+    await r.key('DOWN');
+    check((await r.cmd('screen')).join('\n').includes('MW: FREQ SKIPPED'), 'DOWN temporarily removes it from the scan');
+    await r.control('RX 0');
+    await r.key('AB');
+    for (const digit of '001') await r.key(digit);
+    await r.key('AB');
+    check(!(await crossedTx(r, 'mw_manual_skipped')), 'an explicitly selected B memory still has TX after a temporary scan exclusion');
+    check(freqs(await r.samples(1250)).join() === '145.200', 'selecting an excluded memory for TX does not add it back to the scan');
+    await pressB(r);
+    check(r.pttTx.at(-1) === 14475000, 'PTT-B uses the selected memory even though its frequency remains skipped');
   } finally { r.end(); }
 }
 if (process.argv.includes('--mw-switch')) {

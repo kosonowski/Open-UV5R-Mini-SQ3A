@@ -6,6 +6,7 @@
 
 - Po wybraniu A działa Multiwatch. Na B znika jego ikona i działa zwykły Dual Watch. Klawisz **EXIT** na A wstrzymuje i wznawia listę. Ręczna pauza zostaje zachowana po przejściu na B i z powrotem.
 - Przed pierwszym odbiorem PTT-B może nadać na przypisanym kanale B wykluczonym z listy skanu. Ustawienie mocy na B nie powoduje już przekreślenia TX na poprawnie przypisanym przemienniku.
+- Tymczasowe pominięcie klawiszem **DÓŁ** dotyczy skanowania. Po ręcznym wybraniu pominiętego kanału na B i powrocie na A można na nim nadać bez przywracania go do listy.
 
 ### Puls czuwania i alarm baterii
 

@@ -2836,15 +2836,19 @@ static void mw_heard(unsigned n, uint32_t freq)
 	s_mw_hot[slot].at = gAppsUptimeMs;
 }
 
-/* Radio restrictions and Multiwatch's own temporary exclusions apply even to
- * individual picks. Ordinary scan skips belong to the ordinary scanner. */
-static bool active_scan_channel(unsigned n, Channel_t *ch, Vfo_t *vfo)
+/* A saved memory can be tuned manually regardless of either scanner's exclusions. */
+static bool mw_memory(unsigned n, Channel_t *ch, Vfo_t *vfo)
 {
-	if (!CHANNEL_Load((uint16_t)n, ch) || ch->mode || !FREQ_OK(ch->rx) || mw_ignored(ch->rx))
+	if (!CHANNEL_Load((uint16_t)n, ch) || ch->mode || !FREQ_OK(ch->rx))
 		return false;
 	*vfo = s_side[1].vfo;
 	channel_vfo(vfo, ch);
 	return !bc_mode(vfo);
+}
+
+static bool active_scan_channel(unsigned n, Channel_t *ch, Vfo_t *vfo)
+{
+	return mw_memory(n, ch, vfo) && !mw_ignored(ch->rx);
 }
 
 static uint32_t mw_zones(const Sq3aMw_t *selection)
@@ -2925,8 +2929,7 @@ static bool mw_assigned_matches(const Side_t *b, const Channel_t *ch)
 	return ch->rx == b->vfo.freq && mw_same_name(b->name, ch->name) && (b->vfo.rx_only || ch->tx == tx);
 }
 
-/* Before LAST RX, the saved memory displayed on B is the deliberate PTT-B destination. Its eligibility for
- * the scan is decided separately; temporary Multiwatch exclusions still block it. */
+/* Before LAST RX, the saved memory displayed on B is the deliberate PTT-B destination. */
 static void mw_saved_target(void)
 {
 	const Side_t *b = &s_side[1];
@@ -2934,7 +2937,7 @@ static void mw_saved_target(void)
 	Vfo_t v;
 	s_asc.target_number = 0;
 	if (s_xf_ok && b->mr && n < CHANNEL_COUNT && !s_mode[1] && !bc_mode(&b->vfo) &&
-	    active_scan_channel(n, &s_asc.target, &v) && mw_assigned_matches(b, &s_asc.target))
+	    mw_memory(n, &s_asc.target, &v) && mw_assigned_matches(b, &s_asc.target))
 		s_asc.target_number = (uint16_t)(n + 1u);
 }
 
@@ -3069,7 +3072,8 @@ static const char *multiwatch_reply_vfo(Vfo_t *vfo)
 		return "MW: NO REPLY CH";
 	if (!target->tx || (s_asc.initial_b && b->vfo.rx_only))
 		return "MW: B RX ONLY";
-	if (!active_scan_channel(n, &ch, vfo) || (!s_asc.initial_b && !mw_channel_selected(n, ch.scan)))
+	if (!mw_memory(n, &ch, vfo) ||
+	    (!s_asc.initial_b && (mw_ignored(ch.rx) || !mw_channel_selected(n, ch.scan))))
 		return "MW: CHECK B LIST";
 	/* A channel changed by CHIRP or an app is no longer the target the operator saw. */
 	if (ch.rx != target->rx || ch.tx != target->tx || ch.rx_tone != target->rx_tone || ch.tx_tone != target->tx_tone ||

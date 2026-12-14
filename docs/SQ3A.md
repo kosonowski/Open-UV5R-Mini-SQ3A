@@ -148,7 +148,7 @@ PTT-A przerywa skan B i korzysta z konfiguracji A, łącznie z przesunięciem pr
 
 Przy włączonej opcji **SKANOWANIE → ODPOWIEDŹ PTT-B** na ekranie głównym obowiązują następujące zasady.
 
-- **Przed pierwszym odbiorem** PTT-B używa widocznego kanału pamięci przypisanego do B, np. SR3XX, jeśli ma dopuszczoną częstotliwość nadawania. Wykluczenie z listy skanowania nie blokuje nadawania z tego przypisania. Jeśli na B jest częstotliwość VFO bez kanału pamięci, wybierz B ręcznie, aby z niej nadawać.
+- **Przed pierwszym odbiorem lub po zmianie kanału na B** PTT-B używa widocznego kanału pamięci przypisanego do B, np. SR3XX, jeśli ma dopuszczoną częstotliwość nadawania. Możesz nadać także z ręcznie wybranego kanału spoza listy lub tymczasowo pominiętego klawiszem **DÓŁ**. Kanał pozostaje poza skanem. Jeśli na B jest częstotliwość VFO bez kanału pamięci, wybierz B ręcznie, aby z niej nadawać.
 - **Po odbiorze** PTT-B korzysta z kanału oznaczonego **OST. RX**. Ta sama zasada działa po wstrzymaniu listy. Gdy ostatni kanał jest tylko do odbioru albo został odrzucony, radio nie nadaje na poprzednim kanale.
 - **Duża nazwa na B** wskazuje kanał do odpowiedzi, o ile nie ma przekreślonego TX. Mały wiersz podglądu nie wybiera kanału do nadawania. Po ręcznym przełączeniu na B klawiszem **A/B** przycisk PTT-B używa wybranego kanału lub VFO B.
 - **B: TYLKO ODBIÓR** oznacza brak TX w pamięci. Przy **MW: SPRAWDŹ LISTĘ B** sprawdź skład listy, indywidualne zaznaczenie kanału i tymczasowe pominięcia. **MW: ZMIANA KANAŁU B** oznacza, że ustawienia kanału zmieniły się od wyboru. Nadal obowiązują blokady nadawania radia.
