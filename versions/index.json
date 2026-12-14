@@ -1,12 +1,19 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "14cd8643856b61f15aa94338b1615e57778d3ba9",
- "built": "v1.0.27",
+ "head": "649b1aa6f7a146616181e3f653396eab30fcb9ba",
+ "built": "v1.0.28",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.28",
+   "sha": "649b1aa6f7a146616181e3f653396eab30fcb9ba",
+   "date": "2026-12-14",
+   "time": 1797271802,
+   "subject": "release: SQ3A Edition 1.0.28"
+  },
   {
    "tag": "v1.0.27",
    "sha": "14cd8643856b61f15aa94338b1615e57778d3ba9",
@@ -205,14 +212,50 @@
  ],
  "commits": [
   {
+   "sha": "649b1aa6f7a146616181e3f653396eab30fcb9ba",
+   "date": "2026-12-14",
+   "time": 1797271802,
+   "subject": "release: SQ3A Edition 1.0.28",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "tips": [
+    "codex/android-sq3a"
+   ],
+   "switches": 23,
+   "fw": "a29af0addaac17b2"
+  },
+  {
+   "sha": "3aa1984d094811f53ab0f6f1af1d867ec4635ceb",
+   "date": "2026-12-14",
+   "time": 1797271760,
+   "subject": "firmware: use the assigned Multiwatch B memory before the first reception",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "switches": 23,
+   "fw": "8f12cb166d54519a"
+  },
+  {
+   "sha": "90201a3ad1134c9aa049803080719fdde2e0dcd9",
+   "date": "2026-12-14",
+   "time": 1797271243,
+   "subject": "Publish SQ3A Edition website for 14cd864",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
    "sha": "14cd8643856b61f15aa94338b1615e57778d3ba9",
    "date": "2026-12-14",
    "time": 1797270936,
    "subject": "release: SQ3A Edition 1.0.27",
    "branches": [
-    "codex/android-sq3a"
-   ],
-   "tips": [
     "codex/android-sq3a"
    ],
    "switches": 23,
@@ -228,20 +271,6 @@
    ],
    "switches": 23,
    "fw": "ef9bcba6eec3b766"
-  },
-  {
-   "sha": "35ac2f179ac93192b637cab681d1de08cf294258",
-   "date": "2026-12-14",
-   "time": 1797270306,
-   "subject": "Publish SQ3A Edition website for 78215b7",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
   },
   {
    "sha": "78215b77d153ea87e8618e13c7933ccfbaebde1b",
@@ -266,15 +295,6 @@
    "fw": "b9d279fac81877c3"
   },
   {
-   "sha": "9d2ac3fd5614f41b3550d51bfc396951a2c5f0a9",
-   "date": "2026-12-14",
-   "time": 1797269101,
-   "subject": "Publish Polish SQ3A wiki with localized app and API references",
-   "same": "b4dbf4fa659405217261a8b896d9862b7f083e04",
-   "fw": "b53151785eec8903",
-   "switches": 23
-  },
-  {
    "sha": "b4dbf4fa659405217261a8b896d9862b7f083e04",
    "date": "2026-12-14",
    "time": 1797266549,
@@ -284,28 +304,6 @@
    ],
    "switches": 23,
    "fw": "b53151785eec8903"
-  },
-  {
-   "sha": "8bc9c49e23505101aaf66c277d797ce27d624247",
-   "date": "2026-12-14",
-   "time": 1797265672,
-   "subject": "firmware: protect VFO A during Multiwatch and PTT handoff",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "switches": 23,
-   "fw": "1544a47ef88ce085"
-  },
-  {
-   "sha": "689140ca3110b263ee0c9ff34bed5d21c0f9a990",
-   "date": "2026-12-14",
-   "time": 1797265108,
-   "subject": "firmware: hold VFO A after PTT and add Multiwatch shortcuts",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "switches": 23,
-   "fw": "e3ae7481f53c0fa4"
   },
   {
    "sha": "89065a3807892782adb5410f710b10bdef5b61ad",
@@ -662,5 +660,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "14cd8643856b61f15aa94338b1615e57778d3ba9"
+ "installer": "649b1aa6f7a146616181e3f653396eab30fcb9ba"
 }
