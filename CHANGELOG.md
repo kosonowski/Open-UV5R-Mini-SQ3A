@@ -9,6 +9,10 @@
 - Po rozpoznaniu starszego wydania SQ3A strona proponuje obejrzenie aktualizacji. Decyzję można odłożyć. Lista wydań i opisy zmian są dostępne bez podłączania radia.
 - SQ3A potwierdził działanie wariantu **5RMINI NRFB z fabrycznym V0.05 na sprzęcie V1.7** na jednym egzemplarzu. Nadal wybieraj plik zgodny z wersją fabryczną.
 
+### Miernik sygnału
+
+- Odczyt dBm i wartość S na ekranie głównym oraz w aplikacji **Miernik S** nie przeskakują przy szybkich wahaniach o 1 dB. Zmiana o 1 dB pojawia się po 250 ms stabilnego odczytu. Zmiany od 2 dB widać od razu przy następnym pomiarze.
+
 ### Rozpoznawanie wersji
 
 - **O RADIU** pokazuje przedrostek **SQ3A-**, datę i godzinę kompilacji w UTC z dokładnością do sekundy oraz wariant sprzętu. Wydanie ma numer, a kompilacja robocza krótki identyfikator Git.

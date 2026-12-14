@@ -12,7 +12,7 @@ class Radio extends LineLink {
     super();
     this.green = false;
     this.pulses = 0;
-    this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--lcd', '--pins', '--ext', flash],
+    this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir', process.env.SQ3A_FW_DIR || 'build/fw', '--serve', '--lcd', '--pins', '--ext', flash],
       { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.proc.stdout }).on('line', line => {
       if (line.startsWith('@')) this.gotText(line + '\n');
@@ -99,6 +99,19 @@ try {
   await set('A/B', 0);
   await radio.signal(14552000, 154);   // -83 dBm = S9+10
   await radio.readouts(['18| -83 DBM S9+10|']);
+  await radio.signal(14552000, 150);   // -85 dBm, a 2 dB step
+  await radio.readouts(['18| -85 DBM S9|']);
+  for (const raw of [148, 150, 148, 150, 148, 150]) {
+    await radio.signal(14552000, raw);
+    const [state] = await radio.cmd('state');
+    assert.match(state, raw === 148 ? /rssi -86 carrier/ : /rssi -85 carrier/);
+    const screen = await radio.cmd('screen');
+    assert.ok(screen.some(row => /^18\|\s*-85 DBM\s+S9\|/.test(row)),
+      'The short 1 dB change should be invisible: ' + state);
+  }
+  await radio.signal(14552000, 148);
+  await radio.readouts(['18| -86 DBM S9|']);
+  console.log('The main screen holds -85 for alternating RSSI and shows -86 once steady.');
   await radio.signal(14552000, 134);   // -93 dBm = S9
   await radio.readouts(['18| -93 DBM S9|']);
   await radio.signal(0);

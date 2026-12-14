@@ -82,6 +82,7 @@
 #include "ui/lang.h"
 #include "ui/textentry.h"
 #include "ui/screen_main.h"
+#include "ui/signal_level.h"
 #include "ui/screen_help.h"
 #include "ui/screen_menu.h"
 #include "ui/theme.h"
@@ -575,6 +576,9 @@ static bool cw_shown(void) { return false; }
 static UiMain_t s_view;
 static int8_t   s_meter_kept = -1;       /* the active side's meter while dual watch looks at the other side */
 static int16_t  s_signal_kept = UI_SIGNAL_NONE;
+static UiSignalLevel_t s_signal_level;
+static uint32_t s_signal_freq;           /* 0 after carrier loss or TX */
+static uint8_t s_signal_side;
 
 static int rssi_dbm(uint16_t raw)
 {
@@ -920,10 +924,17 @@ static void main_view(UiMain_t *v)
 		} else if (st != RADIO_TX && RADIO_Carrier()) {
 			uint16_t raw = RADIO_Rssi();
 			int dbm = rssi_dbm(raw);
+			if (raw && !RADIO_OverlayOn()) {
+				bool reset = s_signal_freq != gVfo.freq || s_signal_side != tuned;
+				u->signal_dbm = UI_StableDbm(&s_signal_level, (int16_t)dbm, gAppsUptimeMs, reset);
+				dbm = u->signal_dbm;
+				s_signal_freq = gVfo.freq;
+				s_signal_side = tuned;
+			}
 			u->meter = meter_bars(dbm);
-			if (raw && !RADIO_OverlayOn())
-				u->signal_dbm = (int16_t)dbm;
 		}
+		if (u->signal_dbm == UI_SIGNAL_NONE)
+			s_signal_freq = 0;
 		if (!s_peek && !s_asc.replying) {
 			s_meter_kept = u->meter;
 			s_signal_kept = u->signal_dbm;

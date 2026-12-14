@@ -175,6 +175,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] SQ3A main screen: check S-units and dBm with known RF input levels on VHF/UHF. Confirm that the reading follows the receiving side in Dual Watch and Multiwatch and clears when the signal goes away or during TX.
 - [ ] SQ3A 1.0.26 on NRF and NRFB. Vary a steady carrier through −100/−99 and −84/−83 dBm. Check that the digits and bars update without a blank row or leftover digits. On a continuous B signal, watch several priority checks of A. Confirm B stays readable until A takes over or the B signal ends.
 - [ ] SQ3A 1.0.27 on NRF and NRFB. Open SIGNAL METER 1.3. Check −66 to −65 dBm with S9+20 and −100 to −99 dBm. Hold a signal for more than 13 seconds. Look for clipped letters, flashing or a stalled history. Reset the peak with F then UP and check that one bright marker remains inside the track. Toggle the tone with *.
+- [ ] Alternate −85/−86 dBm faster than 250 ms on the main screen and in SIGNAL METER. Hold −86 dBm and verify the display follows. Try a 2 dB step, retune, and check that carrier loss clears the main readout immediately.
 - [ ] SQ3A SYSTEM → S-METER: turn it off, check the receive bars without the numeric readout and power-cycle. Turn it back on and check S-units and dBm during reception.
 - [ ] MODULATION, USB: an SSB station on 2 m or 70 cm (or another radio's carrier, which gives a tone that changes as you tune) with squelch 0; is speech understood
 - [ ] USB: UP and DOWN tune by 0.1 to 4 kHz (a 25th of STEP); PTT says NO TX IN AM/USB

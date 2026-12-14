@@ -23,7 +23,7 @@ class Emu extends LineLink {
   constructor(ext, lcd) {
     super();
     this.texts = [];                 // what the radio draws, as --texts prints it
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--texts', '--ble-link',
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir', process.env.SQ3A_FW_DIR || 'build/fw', '--serve', '--texts', '--ble-link',
       ...(lcd ? ['--lcd'] : []), ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
@@ -100,7 +100,7 @@ for (let b = 0; b < built.length; b += BATCH) {
     if (x.dir === 'meter') {
       for (const [raw, dbm, units] of [[188, -66, 'S9+20'], [190, -65, 'S9+20'], [120, -100, 'S7'], [122, -99, 'S8']]) {
         r.p.stdin.write(`RX 1 ${raw}\n`);
-        await r.wait(250);
+        await r.wait(450);              // settle, sample and confirm a persistent 1 dB change
         const rows = (await r.cmd('screen')).map(row => row.replace(/\s/g, ''));
         check(rows.some(row => row.includes(`${dbm}DBM`)) && rows.some(row => row.includes(units)),
           `meter retains dBm and S-units at ${dbm}: ${rows.join(' ')}`);

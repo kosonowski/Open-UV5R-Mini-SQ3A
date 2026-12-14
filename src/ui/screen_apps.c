@@ -1,5 +1,7 @@
 /* Open-UV5R-Mini: the apps' screens. See ui/screen_apps.h. */
 #include "ui/screen_apps.h"
+#include "app/apps.h"
+#include "ui/signal_level.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
 #include "ui/lang.h"
@@ -56,6 +58,7 @@ void UI_SpectrumBar(uint8_t i, uint8_t h, bool peak)
 
 /* ------------------------------------------------------------------------------------------- signal meter */
 static UiMeter_t s_meter_shown;
+static UiSignalLevel_t s_meter_level;
 
 static int differ(const char *a, const char *b)
 {
@@ -108,9 +111,9 @@ static uint16_t meter_color(int x, int end, int peak)
 	return x < meter_x(-93) ? COLOR_RX : COLOR_WARN;
 }
 
-static void meter_bar(const UiMeter_t *m, const UiMeter_t *o, bool full)
+static void meter_bar(int16_t dbm, int16_t peak_dbm, const UiMeter_t *o, bool full)
 {
-	int end = meter_x(m->dbm), peak = meter_x(m->peak_dbm);
+	int end = meter_x(dbm), peak = meter_x(peak_dbm);
 	int old_end = meter_x(o->dbm), old_peak = meter_x(o->peak_dbm);
 	/* Coalesce adjacent changes into a single LCD window. A steady peak is never erased. */
 	for (int x = 4; x < 124; ) {
@@ -133,6 +136,12 @@ static uint8_t meter_height(const UiMeter_t *m, int i)
 void UI_MeterDraw(const UiMeter_t *m, bool full)
 {
 	const UiMeter_t *o = &s_meter_shown;
+	bool title_changed = differ(m->left, o->left) || differ(m->right, o->right);
+	int16_t dbm = UI_StableDbm(&s_meter_level, m->dbm, gAppsUptimeMs, full || title_changed || m->tx != o->tx);
+	char sunits[sizeof m->sunits];
+	const char *units_at_level = dbm == m->dbm ? m->sunits : o->sunits;
+	for (unsigned i = 0; i < sizeof sunits; i++)
+		sunits[i] = units_at_level[i];
 
 	if (full) {
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
@@ -141,24 +150,24 @@ void UI_MeterDraw(const UiMeter_t *m, bool full)
 		ST7735S_FillRect(0, 59, LCD_WIDTH, 1, COLOR_BAR);
 		ST7735S_FillRect(0, 112, LCD_WIDTH, 1, COLOR_BAR);
 	}
-	if (full || differ(m->left, o->left) || differ(m->right, o->right))
+	if (full || title_changed)
 		title_bar(m->left, m->right);
-	if (full || m->dbm != o->dbm || m->open != o->open || m->tx != o->tx) {
+	if (full || dbm != o->dbm || m->open != o->open || m->tx != o->tx) {
 		if (m->tx)
 			UI_PrintString(" TX ", 4, 16, COLOR_TX, COLOR_BG, 3);
 		else
-			meter_digits(m->dbm, o->dbm, 4, 16, 3, m->open ? COLOR_RX : COLOR_TEXT,
+			meter_digits(dbm, o->dbm, 4, 16, 3, m->open ? COLOR_RX : COLOR_TEXT,
 			             full || o->tx || m->open != o->open);
 	}
-	if (full || differ(m->sunits, o->sunits)) {
+	if (full || differ(sunits, o->sunits)) {
 		char units[7] = "      ";
-		unsigned start = text_len(m->sunits) <= 2 ? 2 : 0;
-		for (unsigned i = 0; i < 6 - start && m->sunits[i]; i++)
-			units[start + i] = m->sunits[i];
+		unsigned start = text_len(sunits) <= 2 ? 2 : 0;
+		for (unsigned i = 0; i < 6 - start && sunits[i]; i++)
+			units[start + i] = sunits[i];
 		UI_PrintString(units, 87, 31, COLOR_INFO, COLOR_BG, 1);
 	}
-	if (full || m->dbm != o->dbm || m->peak_dbm != o->peak_dbm)
-		meter_bar(m, o, full);
+	if (full || dbm != o->dbm || m->peak_dbm != o->peak_dbm)
+		meter_bar(dbm, m->peak_dbm, o, full);
 
 	/* The middle of a scrolling graph can change even when both endpoints stay the same. */
 	for (int i = 0; i < UI_METER_HIST; i++) {
@@ -184,6 +193,9 @@ void UI_MeterDraw(const UiMeter_t *m, bool full)
 			UI_PrintPadded(UI_Local(m->tick_sound ? "TICK ON" : "TICK OFF"), 68, 116, COLOR_DIM, COLOR_BG, 10);
 	}
 	s_meter_shown = *m;
+	s_meter_shown.dbm = dbm;
+	for (unsigned i = 0; i < sizeof sunits; i++)
+		s_meter_shown.sunits[i] = sunits[i];
 }
 
 /* ------------------------------------------------------------------------------------------- info page */

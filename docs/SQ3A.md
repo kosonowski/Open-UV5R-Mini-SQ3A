@@ -40,6 +40,8 @@ W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S**, 
 
 Od wersji **1.0.26** radio odświeża tylko zmienione znaki i słupki. Podczas krótkiej kontroli A w Multiwatch na B pozostaje ostatni pomiar z tego kanału. Po powrocie odbiornika na B wskazanie pochodzi znów z bieżącego pomiaru. Jeśli A przejmie odbiór, wskazanie B znika.
 
+Na ekranie głównym i w aplikacji **Miernik S** zmiana poziomu o 1 dB pojawia się po 250 ms stabilnego odczytu. Większa zmiana jest widoczna przy następnym pomiarze. Wygładzanie dotyczy cyfr i bieżącego paska. Wykres i maksimum w aplikacji zachowują odpowiedź na krótkie skoki sygnału.
+
 ### Aplikacja Miernik sygnału
 
 W **MENU → APLIKACJE → MIERNIK S** duży odczyt zajmuje cztery pozycje, łącznie ze znakiem minus. Osobna kolumna mieści jednostkę dBm i wartość S. Jasna kreska w pasku pokazuje najwyższy zmierzony poziom. Naciśnij krótko **# (F)**, a potem **↑**, aby ustawić maksimum na bieżącą wartość. Klawisz `*` przełącza sygnał dźwiękowy. Pod wykresem widać maksimum i stan dźwięku.

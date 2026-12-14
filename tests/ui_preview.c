@@ -681,25 +681,72 @@ int main(int argc, char **argv)
 		memset(m.hist, 35, sizeof m.hist);
 		gSq3a.language = 1;
 		UI_MeterDraw(&m, true);
-		m.dbm = -65;
+		m.dbm = -64;
 		drawn = 0;
 		UI_MeterDraw(&m, false);
 		unsigned digit_writes = drawn;
 		memcpy(expected, fb, sizeof fb);
 		UI_MeterDraw(&m, true);
-		if (memcmp(expected, fb, sizeof fb) || digit_writes > 18u * 24u + 2u * 8u) {
+		if (memcmp(expected, fb, sizeof fb) || digit_writes > 18u * 24u + 3u * 8u) {
 			printf("FAIL: SIGNAL METER digit update clipped text or redrew too much (%u pixels)\n", digit_writes);
 			return 1;
 		}
 		snprintf(path, sizeof path, "%s/app_meter_sq3a.ppm", dir);
 		dump(path);
-		printf("SIGNAL METER: -66 to -65 dBm wrote %u pixels\n", digit_writes);
+		printf("SIGNAL METER: -66 to -64 dBm wrote %u pixels\n", digit_writes);
 		drawn = 0;
 		UI_MeterDraw(&m, false);
 		if (drawn) {
 			printf("FAIL: steady reading redrew %u pixels\n", drawn);
 			return 1;
 		}
+		/* A constant peak and history isolate the digits, S-units, and the level bar. */
+		m.dbm = -85;
+		strcpy(m.sunits, "S9");
+		UI_MeterDraw(&m, true);
+		for (int i = 0; i < 10; i++) {
+			gAppsUptimeMs += 100u;
+			m.dbm = (i % 2 == 0) ? -86 : -85;
+			drawn = 0;
+			UI_MeterDraw(&m, false);
+			if (drawn) {
+				puts("FAIL: SIGNAL METER toggled between adjacent dBm readings");
+				return 1;
+			}
+		}
+
+		m.dbm = -83;                     /* changes >= 2 dB are immediate */
+		strcpy(m.sunits, "S9+10");
+		UI_MeterDraw(&m, false);
+		memcpy(expected, fb, sizeof fb);
+		UI_MeterDraw(&m, true);
+		if (memcmp(expected, fb, sizeof fb)) {
+			puts("FAIL: SIGNAL METER delayed a 2 dB change");
+			return 1;
+		}
+		m.dbm = -84;
+		strcpy(m.sunits, "S9");
+		UI_MeterDraw(&m, false);
+		gAppsUptimeMs += 249u;
+		UI_MeterDraw(&m, false);
+		if (memcmp(expected, fb, sizeof fb)) {
+			puts("FAIL: SIGNAL METER changed before 250 ms, or changed S-units separately");
+			return 1;
+		}
+		gAppsUptimeMs += 1u;
+		UI_MeterDraw(&m, false);
+		if (!memcmp(expected, fb, sizeof fb)) {
+			puts("FAIL: SIGNAL METER held a steady 1 dB change for too long");
+			return 1;
+		}
+		memcpy(expected, fb, sizeof fb);
+		UI_MeterDraw(&m, true);
+		if (memcmp(expected, fb, sizeof fb)) {
+			puts("FAIL: SIGNAL METER did not update dBm, S-units and the bar together");
+			return 1;
+		}
+		puts("SIGNAL METER: no flicker on 1 dB alternation, 250 ms to accept a steady change");
+
 		/* Once full, the history can scroll with identical first and last samples. */
 		m.hist[62]++;
 		drawn = 0;
@@ -709,7 +756,7 @@ int main(int argc, char **argv)
 			return 1;
 		}
 		for (int i = 0; i < 10; i++) {
-			static const int level[] = { -100, -99, -93, -83, -40, -30, -160, -9, 0, -65 };
+			static const int level[] = { -100, -98, -93, -83, -40, -30, -160, -9, 0, -65 };
 			m.dbm = m.peak_dbm = (int16_t)level[i];
 			strcpy(m.sunits, m.dbm >= -83 ? "S9+60" : "S7");
 			m.hist[i] = (uint8_t)(i * 6);
