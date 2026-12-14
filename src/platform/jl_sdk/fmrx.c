@@ -1238,8 +1238,16 @@ static const int16_t BEEP_SIN[32] = {
 	0, 2341, 4592, 6667, 8485, 9978, 11087, 11769, 12000, 11769, 11087, 9978, 8485, 6667, 4592, 2341,
 	0, -2341, -4592, -6667, -8485, -9978, -11087, -11769, -12000, -11769, -11087, -9978, -8485, -6667, -4592, -2341
 };
+/* A damped click below a tenth of the beep's peak, at the same 48 kHz sample rate. */
+static const int16_t KEY_CLICK[] = {
+	0, 61, 220, 457, 708, 921, 1062, 1098, 1024, 857, 618, 332,
+	31, -244, -469, -610, -676, -664, -583, -448, -277, -98, 56, 184,
+	268, 304, 288, 238, 171, 96, 27, -33, -72, -92, -90, -76,
+	-53, -31, -12, 0, 5, 6, 5, 4, 2, 1, 0, 0,
+};
 static uint32_t s_bph, s_bstep, s_bleft;    /* phase, phase step a sample (2^32 = one cycle), samples of tone left */
 static uint16_t s_bms;                      /* ms the amp stays on */
+static bool     s_bclick;
 
 static void beep_fill(void)
 {
@@ -1248,7 +1256,7 @@ static void beep_fill(void)
 	while ((DAC_SWN & 0xFFFFu) >= 32u) {
 		for (unsigned i = 0; i < 32u; i++) {
 			if (s_bleft) {
-				b[i] = BEEP_SIN[s_bph >> 27];
+				b[i] = s_bclick ? KEY_CLICK[sizeof KEY_CLICK / sizeof KEY_CLICK[0] - s_bleft] : BEEP_SIN[s_bph >> 27];
 				s_bph += s_bstep;
 				s_bleft--;
 			} else
@@ -1295,6 +1303,7 @@ bool FMRX_Beep(uint16_t hz, uint16_t ms)
 		return false;                    /* the FM radio has the DAC */
 	if (!FMRX_BeepPrepare())
 		return false;
+	s_bclick = false;
 	s_bph = 0;
 	s_bstep = (uint32_t)hz * 89478u + (uint32_t)hz * 485u / 1000u;   /* hz * 2^32 / 48000 */
 	s_bleft = (uint32_t)ms * (DAC_RATE / 1000u);
@@ -1302,6 +1311,18 @@ bool FMRX_Beep(uint16_t hz, uint16_t ms)
 	IO_Amp(AUDIO_BEEP, true);
 	beep_fill();
 	return true;
+}
+
+void FMRX_KeyClick(void)
+{
+	if (s_pcm_on || !FMRX_BeepPrepare() || s_bms)
+		return;
+	s_bclick = true;
+	s_bstep = 0;
+	s_bleft = sizeof KEY_CLICK / sizeof KEY_CLICK[0];
+	s_bms = BEEP_TAIL_MS + 2u;
+	IO_Amp(AUDIO_BEEP, true);
+	beep_fill();
 }
 
 void FMRX_BeepTick(uint16_t dt_ms)

@@ -35,6 +35,10 @@ Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIW
 
 Aby wykluczyć kanał, wybierz stronę B przez **A/B**, przejdź do pamięci kanałów przez **V/M** i wybierz numer kanału. W **MENU → KANAŁY → SKANUJ KANAŁ** ustaw **WYŁ.** Ta flaga dotyczy także zwykłej listy skanowania. W zwykłym skanie pustej listy w strefie radio może przeglądać wszystkie kanały tej strefy. Aby ograniczyć tylko skład listy Multiwatch, przygotuj strefę z kanałami przeznaczonymi do Multiwatch i wybierz ją na B przez **MENU → SKANOWANIE → STREFA**.
 
+- **PRIORYTET A** w menu **SKANOWANIE** określa, ile kanałów B odbiornik sprawdza między wizytami na A. Zakres to 1–5, a domyślna wartość 1 zachowuje dotychczasową kolejność. Przy 3 kolejność to **A → B1 → B2 → B3 → A** i następna trójka.
+- **INTELIGENTNY MW** przeplata normalny obieg dodatkowymi odsłuchami do ośmiu kanałów, na których w ciągu ostatnich dwóch minut wykryto nośną. Dodatkowy odsłuch zajmuje miejsce w tej samej grupie B. Kanały bez ostatniej aktywności nadal przechodzą przez normalny obieg.
+- Gdy B zatrzyma się na sygnale, **GÓRA** wznawia skan od kolejnej pozycji, a **DÓŁ** wyklucza tę samą częstotliwość we wszystkich kanałach Multiwatch do wyłączenia radia. Lista pominięć mieści 192 częstotliwości. Oba klawisze usuwają odrzucony sygnał jako cel odpowiedzi PTT‑B, jeśli był oznaczony jako **OST. RX**.
+
 | Tryb | Widok i odbiór |
 | --- | --- |
 | SINGLE VFO / JEDNO VFO | Widać wybraną stronę A lub B i tylko ona jest odbierana. |
@@ -62,9 +66,13 @@ Ikona obok strony B oznacza Multiwatch. Po włączeniu trybu główna linia B po
 
 PTT-A korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. Domyślna **SKANOWANIE → ODPOWIEDŹ PTT-B** pozwala na ekranie głównym odpowiedzieć na zaprogramowanej częstotliwości TX kanału widocznego jako **OST. RX**, także przy wstrzymanej liście. Samo przeglądanie kanału przez skaner nie wybiera go do nadawania. Po ręcznym przełączeniu na B klawiszem **A/B** przycisk PTT-B używa wybranego kanału lub VFO B. Nadal obowiązują blokady radia, również dla kanałów tylko do odbioru. Przekreślone **TX** jest po prawej stronie nazwy. Wyłączenie **ODPOWIEDZI PTT-B** dotyczy odpowiedzi na **OST. RX**. W ustawieniach starszej wersji zapis dawnego domyślnego **WYŁ.** jest taki sam jak brak wyboru, więc po aktualizacji oba przypadki przyjmują nową wartość domyślną.
 
-Na dole ekranu widać między innymi **MULTIWATCH AKTYWNE**, **MW WSTRZYMANE**, **MW: ODBIÓR NA B** i **MW: POWRÓT ZA 5S**. **SKANOWANIE → POWRÓT MW** ustala dodatkową pauzę po odbiorze na B i po nadawaniu. Domyślnie trwa 5 sekund. Dostępny zakres to 1–30 sekund i **WYŁ.** Po nadawaniu na **OST. RX** radio wraca na stronę A. VOX jest wstrzymany na ekranie głównym podczas Multiwatch.
+Na dole ekranu widać między innymi **MULTIWATCH AKTYWNE**, **MW WSTRZYMANE**, **MW: NOŚNA NA B**, **MW: ODBIÓR NA B** i **MW: POWRÓT ZA 5S**. **SKANOWANIE → POWRÓT MW** ustala dodatkową pauzę po odbiorze na B i po nadawaniu. Domyślnie trwa 5 sekund. Dostępny zakres to 1–30 sekund i **WYŁ.** Po nadawaniu na **OST. RX** radio wraca na stronę A. VOX jest wstrzymany na ekranie głównym podczas Multiwatch.
 
-Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a B 200 ms. Test zegara stanów dał 5 s dla 10 kanałów i 15 s dla 30. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Po sygnale na A skan czeka 2 s. Podczas odbioru B powrót na A następuje co 1 s. Przy ciszy na A powrót do tego samego B jest zaplanowany po 80 ms. Dochodzi ponowne strojenie i otwarcie squelcha lub tonu, więc faktyczna przerwa w audio B może być dłuższa. Sygnał w całości pomiędzy oknami odbioru może zostać przeoczony.
+Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a każde B 200 ms. Dla grupy trzech kanałów daje to 600 ms pomiędzy odsłuchami A, zanim uwzględni się sprawdzanie tonów. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Po sygnale na A skan czeka 2 s. Podczas odbioru B powrót na A następuje co 1 s. Przy ciszy na A powrót do tego samego B jest zaplanowany po 80 ms. Dochodzi ponowne strojenie i otwarcie squelcha lub tonu, więc faktyczna przerwa w audio B może być dłuższa. Sygnał w całości pomiędzy oknami odbioru może zostać przeoczony.
+
+## Dźwięk klawiszy
+
+Przy włączonym **SYSTEM → DŹWIĘK KLAWISZY** opcja **TYP DŹWIĘKU KLAW.** pozwala wybrać domyślny **KLIK** albo dotychczasowy **TON**. Klik to krótki impuls z lokalnego przetwornika audio. Głośność na fizycznym radiu pozostaje do sprawdzenia.
 
 ## APRS dla Polski
 

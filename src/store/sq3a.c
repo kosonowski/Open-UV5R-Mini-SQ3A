@@ -12,7 +12,7 @@ Sq3aPrefs_t gSq3a = {
 
 void SQ3A_Load(void)
 {
-	uint8_t r[15];
+	uint8_t r[18];
 	EXTFLASH_Read(SQ3A_REC, r, sizeof r);
 	if (r[0] != 'S' || r[1] != 'Q' || r[2] != 'L' || r[3] != '1')
 		return;
@@ -33,6 +33,9 @@ void SQ3A_Load(void)
 		gSq3a.awake_led_period = (uint8_t)(r[13] - 1u);
 	if (r[14] && r[14] <= SQ3A_MW_RESUME_MAX + 1u)
 		gSq3a.mw_resume_s = (uint8_t)(r[14] - 1u);
+	gSq3a.key_tone = r[15] == 1;
+	gSq3a.mw_a_interval = r[16] < SQ3A_MW_A_INTERVAL_MAX ? r[16] : 0;
+	gSq3a.mw_smart = r[17] == 1;
 }
 
 bool SQ3A_Save(void)
@@ -42,7 +45,8 @@ bool SQ3A_Save(void)
 	                                 (uint8_t)(gSq3a.dw_resume_s + 1u), gSq3a.battery_full,
 	                                 gSq3a.multiwatch_reply ? 1u : 2u, !gSq3a.scan_preview, gSq3a.boot_picture,
 	                                 !gSq3a.signal_readout, gSq3a.signal_readout, (uint8_t)(gSq3a.awake_led_period + 1u),
-	                                 (uint8_t)(gSq3a.mw_resume_s + 1u) };
+	                                 (uint8_t)(gSq3a.mw_resume_s + 1u), gSq3a.key_tone,
+	                                 gSq3a.mw_a_interval, gSq3a.mw_smart };
 	return STORE_Put(SQ3A_REC, r) == 0;
 #else
 	return true;

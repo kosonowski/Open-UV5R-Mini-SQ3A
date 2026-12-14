@@ -673,6 +673,7 @@ Do wykonania na stanowisku po ustaleniu wariantu fabrycznego i zakresu prób:
 - [ ] Sprawdzić reakcję przy pustej strefie, pominięciu wszystkich kanałów, menu, zmianie A/B, starcie aplikacji i oszczędzaniu energii.
 - [ ] Na stanowisku potwierdzić TX ostatnio odebranego kanału B w Multiwatch i podczas pauzy. Sprawdzić ręcznie wybrane VFO B, odmowę dla kanału tylko do odbioru oraz częstotliwość PTT-A z przesunięciem.
 - [ ] Uruchomić Multiwatch z kanałem przypisanym do B. Sprawdzić pierwszy sprawdzany kanał, widok przed pierwszym odbiorem i efekt wyłączenia **SKANUJ KANAŁ** dla przypisanego kanału.
+- [ ] Sprawdzić klik i dotychczasowy ton na głośniku radia. W Multiwatch sprawdzić grupy po trzy kanały, częstszy powrót do aktywnego kanału i wykluczenie kilku wpisów o tej samej częstotliwości do restartu.
 - [ ] Sprawdzić komunikaty Multiwatch i czas wznowienia po odbiorze oraz po PTT, cztery tryby S-metru, przekreślone TX po prawej i częstotliwość błysku zielonej diody czuwania.
 - [ ] Na Androidzie sprawdzić polskie nazwy i błędy ustawień, edycję częstotliwości z przecinkiem i **# / F → MENU** na podłączonym radiu.
 - [ ] W radiu przełączyć język w obie strony i sprawdzić nazwy aplikacji, pomoc skrótów oraz czytelność etykiet na kilku ekranach, m.in. APRS, ZONES, CALC i TIMER. Sprawdzić również wiadomość użytkownika z treścią równą jednej z etykiet, np. „MENU START”.

@@ -47,9 +47,11 @@ typedef enum { AS_STAY, AS_NEXT_B, AS_RESUME_B, AS_RETURN_A } ActiveScanAction_t
 typedef struct {
 	uint16_t elapsed, silence, wait_a;
 	ActiveScanPhase_t phase;
+	uint8_t b_count;                         /* B windows since the last A visit */
 	bool held;
 } ActiveScanClock_t;
 
-ActiveScanAction_t AS_Tick(ActiveScanClock_t *s, bool carrier, bool open, bool tone, uint16_t tick_ms, uint16_t hang_ms);
+ActiveScanAction_t AS_Tick(ActiveScanClock_t *s, bool carrier, bool open, bool tone, uint16_t tick_ms,
+                           uint16_t hang_ms, uint8_t a_interval);
 
 #endif

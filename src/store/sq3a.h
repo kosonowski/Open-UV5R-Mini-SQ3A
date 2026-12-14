@@ -6,6 +6,7 @@
 
 #define SQ3A_DW_RESUME_MAX 15u
 #define SQ3A_MW_RESUME_MAX 30u
+#define SQ3A_MW_A_INTERVAL_MAX 5u
 #define SQ3A_AWAKE_LED_MAX 60u
 #define SQ3A_BAT_FULL_MIN 80u
 
@@ -22,6 +23,9 @@ typedef struct {
 	uint8_t signal_readout;           /* SQ3A_SIGNAL_* */
 	uint8_t awake_led_period;         /* seconds minus one, the menu index */
 	uint8_t mw_resume_s;
+	uint8_t key_tone;
+	uint8_t mw_a_interval;            /* channels between A checks, minus one */
+	uint8_t mw_smart;
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

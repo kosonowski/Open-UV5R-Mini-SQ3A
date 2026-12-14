@@ -264,9 +264,13 @@ static struct {
 	Channel_t source, last;          /* codeplug records for the probe and the last qualified reception */
 	uint16_t last_number;             /* 1..999, 0 until a channel is heard */
 	uint16_t resume_ms;               /* time before hopping again after PTT */
+	uint16_t next_regular;
+	uint32_t skip_once;
+	uint8_t hot_cursor;
 	bool running, map_ready, empty, ptt_b_blocked;
 	bool replying, ptt_interlock;
 	bool saved_b_first;               /* first scan window after choosing Multiwatch or starting the radio */
+	bool carrier_b, hot_turn;
 } s_asc;
 static uint16_t s_mode[2];               /* each side's mode now: the VFO's, or its channel's */
 static uint16_t s_vfo_mode[2];           /* each side's VFO mode, kept in MODE_REC */
@@ -1002,6 +1006,9 @@ static void main_view(UiMain_t *v)
 			wait = s_asc.clock.silence && s_asc.clock.silence < hang ? hang - s_asc.clock.silence : 0;
 			status = wait ? "MW: RESUME IN" : "MW: B RECEIVING";
 			v->bottom_color = wait ? COLOR_WARN : COLOR_RX;
+		} else if (s_peek && s_asc.carrier_b) {
+			status = "MW: B CARRIER";
+			v->bottom_color = COLOR_RX;
 		} else {
 			status = "MULTIWATCH ACTIVE";
 			v->bottom_color = COLOR_ACCENT;
@@ -1097,6 +1104,7 @@ typedef struct {
 static bool mode_save(void);
 static unsigned watch_mode(void);
 static const char *const L_ONOFF[] = { "OFF", "ON" };
+static const char *const L_KEY_SOUND[] = { "CLICK", "TONE" };
 static const char *const L_LANGUAGE[] = { "ENGLISH", "POLSKI" };
 static const char *const L_BOOT_SCREEN[] = { "TEXT", "PICTURE" };
 static const char *const L_SIGNAL[] = { "OFF", "S + DBM", "S ONLY", "DBM ONLY" };
@@ -1195,6 +1203,9 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("S-METER", &gSq3a.signal_readout, 4, L_SIGNAL),           /* row 40 */
 	NUMBER("LED INTERVAL", &gSq3a.awake_led_period, SQ3A_AWAKE_LED_MAX, 1, 1, "S", SET_NUMBER),
 	NUMBER("MW RESUME", &gSq3a.mw_resume_s, SQ3A_MW_RESUME_MAX + 1u, 1, 0, "S", SET_NUMBER_OFF),
+	CHOICES("KEY SOUND", &gSq3a.key_tone, 2, L_KEY_SOUND),
+	NUMBER("MW A PRIORITY", &gSq3a.mw_a_interval, SQ3A_MW_A_INTERVAL_MAX, 1, 1, "", SET_NUMBER),
+	CHOICES("MW SMART", &gSq3a.mw_smart, 2, L_ONOFF),
 };
 #undef NUMBER
 #undef BUTTON
@@ -1240,9 +1251,9 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
-                                  M_DW_RESUME, SI(37), SI(38), SI(42), M_SCANLIST };
+                                  SI(44), SI(45), M_DW_RESUME, SI(37), SI(38), SI(42), M_SCANLIST };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
-static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
+static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(43), SI(0), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
                                    SI(14), M_NAME, SI(39), M_BTNMAP, M_TASKS,
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
@@ -1564,7 +1575,8 @@ static bool set_setting(const SetItem_t *it, int at)
 	set_to(it, at);
 	if (it->var == &gSq3a.language || it->var == &gSq3a.dtmf_rx || it->var == &gSq3a.dw_resume_s ||
 	    it->var == &gSq3a.multiwatch_reply || it->var == &gSq3a.scan_preview || it->var == &gSq3a.boot_picture ||
-	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s) {
+	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s ||
+	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {
@@ -1995,6 +2007,7 @@ static void menu_change(int i, int dir)
 		s_scan_paused = false;
 		s_asc.last_number = 0;
 		s_asc.resume_ms = 0;
+		s_asc.skip_once = 0;
 		s_asc.map_ready = s_asc.running = false;
 		s_asc.clock = (ActiveScanClock_t){ 0 };
 		s_asc.saved_b_first = s_active_scan;
@@ -2552,21 +2565,60 @@ static bool scan_member(unsigned n, unsigned zone)
 	return !(s_skip.map[n >> 3] & (1u << (n & 7u))) && (!zone || ZONES_Has(zone - 1u, n));
 }
 
+#define MW_IGNORE_MAX 192u
+#define MW_HOT_MAX 8u
+#define MW_HOT_MS 120000u
+static uint32_t s_mw_ignore[MW_IGNORE_MAX];    /* exact frequencies, until power-off */
+static uint8_t s_mw_ignore_count;
+static struct {
+	uint32_t freq, at;
+	uint16_t number;                             /* channel + 1, 0 for an unused slot */
+} s_mw_hot[MW_HOT_MAX];
+
+static bool mw_ignored(uint32_t freq)
+{
+	for (unsigned i = 0; i < s_mw_ignore_count; i++)
+		if (s_mw_ignore[i] == freq)
+			return true;
+	return false;
+}
+
+static void mw_heard(unsigned n, uint32_t freq)
+{
+	unsigned slot = 0;
+	for (unsigned i = 0; i < MW_HOT_MAX; i++) {
+		if (s_mw_hot[i].number == n + 1u) {
+			slot = i;
+			break;
+		}
+		if (s_mw_hot[slot].number && (!s_mw_hot[i].number ||
+		    gAppsUptimeMs - s_mw_hot[i].at > gAppsUptimeMs - s_mw_hot[slot].at))
+			slot = i;
+	}
+	s_mw_hot[slot].number = (uint16_t)(n + 1u);
+	s_mw_hot[slot].freq = freq;
+	s_mw_hot[slot].at = gAppsUptimeMs;
+}
+
 /* The list and the receiver use the same eligibility check. */
 static bool active_scan_channel(unsigned n, Channel_t *ch, Vfo_t *vfo)
 {
-	if (!CHANNEL_Load((uint16_t)n, ch) || !ch->scan || ch->mode || !FREQ_OK(ch->rx) || skipped(ch->rx))
+	if (!CHANNEL_Load((uint16_t)n, ch) || !ch->scan || ch->mode || !FREQ_OK(ch->rx) || skipped(ch->rx) || mw_ignored(ch->rx))
 		return false;
 	*vfo = s_side[1].vfo;
 	channel_vfo(vfo, ch);
 	return !bc_mode(vfo);
 }
 
-static bool active_scan_pick(unsigned n, unsigned zone)
+static bool active_scan_pick(unsigned n, unsigned zone, uint32_t learned_freq)
 {
 	Side_t *b = &s_asc.candidate;
 	Channel_t ch;
 	if (!(s_scan_map[n >> 3] & (1u << (n & 7u))) || !scan_member(n, zone) || !active_scan_channel(n, &ch, &b->vfo))
+		return false;
+	if (learned_freq && ch.rx != learned_freq)
+		return false;                       /* the memory slot was reprogrammed */
+	if (s_asc.skip_once == ch.rx)
 		return false;
 	b->vfo.rx_only = true;
 	b->vfo.tx_freq = b->vfo.tx_tone = b->vfo.ptt_id = 0;
@@ -2578,24 +2630,81 @@ static bool active_scan_pick(unsigned n, unsigned zone)
 	return true;
 }
 
+static bool active_scan_hot(unsigned zone)
+{
+	for (unsigned i = 0; i < MW_HOT_MAX; i++) {
+		unsigned slot = (s_asc.hot_cursor + i) % MW_HOT_MAX, n = s_mw_hot[slot].number - 1u;
+		if (n < CHANNEL_COUNT && (int)n != s_asc.candidate.ch && n != s_asc.next_regular &&
+		    gAppsUptimeMs - s_mw_hot[slot].at < MW_HOT_MS &&
+		    active_scan_pick(n, zone, s_mw_hot[slot].freq)) {
+			s_asc.hot_cursor = (uint8_t)((slot + 1u) % MW_HOT_MAX);
+			return true;
+		}
+	}
+	return false;
+}
+
 static bool active_scan_next(void)
 {
-	unsigned z = zone_of(1), n = (unsigned)(s_asc.candidate.ch + 1);
+	unsigned z = zone_of(1), n = s_asc.next_regular;
 	if (s_asc.saved_b_first) {
 		const Side_t *saved = &s_side[1];
 		s_asc.saved_b_first = false;
-		if (saved->mr && (unsigned)saved->ch < CHANNEL_COUNT && active_scan_pick((unsigned)saved->ch, z))
+		if (saved->mr && (unsigned)saved->ch < CHANNEL_COUNT && active_scan_pick((unsigned)saved->ch, z, 0)) {
+			s_asc.next_regular = (uint16_t)(saved->ch + 1);
+			s_asc.hot_turn = true;
 			return true;
+		}
+	}
+	if (gSq3a.mw_smart && s_asc.hot_turn && active_scan_hot(z)) {
+		s_asc.hot_turn = false;
+		return true;
 	}
 	for (unsigned i = 0; i < CHANNEL_COUNT; i++, n++) {
 		if (n == CHANNEL_COUNT)
 			n = 0;
-		if (active_scan_pick(n, z))
+		if (active_scan_pick(n, z, 0)) {
+			s_asc.next_regular = (uint16_t)(n + 1u);
+			s_asc.skip_once = 0;
+			s_asc.hot_turn = true;
 			return true;
+		}
+	}
+	if (s_asc.skip_once) {            /* even a one-channel list can be paused for one visit to A */
+		s_asc.skip_once = 0;
+		return false;
 	}
 	s_asc.empty = true;                /* retry only after channels, zone or skip list could have changed */
 	s_asc.candidate.ch = -1;
 	return false;
+}
+
+static bool active_scan_arrow(KEY_Code_t key)
+{
+	return (key == KEY_ACT_UP || key == KEY_ACT_DOWN) && s_screen == SCREEN_MAIN && !s_fkey &&
+	       !s_entry_len && s_active_scan && !s_active && s_asc.running && s_asc.candidate.ch >= 0 &&
+	       (s_asc.clock.held || (s_peek && s_asc.carrier_b));
+}
+
+static void active_scan_reject(KEY_Code_t key)
+{
+	uint32_t freq = s_asc.source.rx;
+	if (key == KEY_ACT_DOWN) {
+		if (s_mw_ignore_count >= MW_IGNORE_MAX) {
+			note("MW: SKIP LIST FULL", COLOR_WARN);
+			return;
+		}
+		s_mw_ignore[s_mw_ignore_count++] = freq;
+	} else
+		s_asc.skip_once = freq;
+	if (s_asc.last_number && s_asc.last.rx == freq)
+		s_asc.last_number = 0;
+	for (unsigned i = 0; i < MW_HOT_MAX; i++)
+		if (s_mw_hot[i].freq == freq)
+			s_mw_hot[i].number = 0;
+	s_asc.hot_turn = false;
+	dw_end();
+	note(key == KEY_ACT_DOWN ? "MW: FREQ SKIPPED" : "MW: NEXT CHANNEL", COLOR_INFO);
 }
 
 #if SETTINGS_ENABLE_SAVE
@@ -4211,6 +4320,9 @@ static const char HELP_MAIN[] =
 	"WHILE SCANNING:\n"
 	"0  SKIP\n"
 	"1  UNSKIP\n"
+	"MW ON B SIGNAL:\n"
+	"UP  NEXT CHANNEL\n"
+	"DOWN  SKIP UNTIL OFF\n"
 	"AFTER F:\n"
 	"A/B  REVERSE\n"
 	"V/M  CH TO VFO\n"
@@ -4254,6 +4366,9 @@ static const char HELP_MAIN_PL[] =
 	"PODCZAS SKANU:\n"
 	"0  POMI" PL_N "\n"
 	"1  COFNIJ POM.\n"
+	"MW, SYGNA" PL_L " NA B:\n"
+	"G" PL_O "RA  NAST. KANA" PL_L "\n"
+	"D" PL_O PL_L "  POMI" PL_N " DO WY" PL_L ".\n"
 	"PO F:\n"
 	"A/B  ZAMIE" PL_N " RX/TX\n"
 	"V/M  KANA" PL_L " DO VFO\n"
@@ -4531,6 +4646,7 @@ static void start_from_stock(void)
 {
 	s_asc.running = s_asc.map_ready = false;
 	s_asc.last_number = 0;
+	s_asc.skip_once = 0;
 	s_asc.saved_b_first = true;
 	SETTINGS_Defaults();
 	s_active = 0;
@@ -4706,6 +4822,7 @@ static void dw_end(void)
 		DW_Reset();
 	if (s_asc.clock.phase != AS_A)
 		s_asc.clock = (ActiveScanClock_t){ 0 };
+	s_asc.carrier_b = false;
 	peek_end();
 }
 
@@ -4736,9 +4853,15 @@ static void active_scan_tick(bool busy)
 
 	bool carrier = RADIO_Carrier();
 	bool open = carrier && RADIO_State() == RADIO_RX_OPEN;
+	if (s_peek && !s_asc.carrier_b && carrier && s_asc.clock.elapsed >= DW_SETTLE_MS) {
+		s_asc.carrier_b = true;
+		if (gSq3a.mw_smart)
+			mw_heard((unsigned)s_asc.candidate.ch, s_asc.source.rx);
+	}
 	ActiveScanAction_t action = AS_Tick(&s_asc.clock, carrier, open, gVfo.rx_tone != 0, APP_TICK_MS,
-	                                    (uint16_t)(gSq3a.mw_resume_s * 1000u));
+	                                    (uint16_t)(gSq3a.mw_resume_s * 1000u), (uint8_t)(gSq3a.mw_a_interval + 1u));
 	if (action == AS_RETURN_A) {
+		s_asc.carrier_b = false;
 		peek_end();
 		return;
 	}
@@ -4748,18 +4871,23 @@ static void active_scan_tick(bool busy)
 			s_asc.map_ready = true;
 			s_asc.empty = false;
 			s_asc.candidate.ch = -1;
+			s_asc.next_regular = 0;
+			s_asc.hot_turn = false;
 		}
 		if (!active_scan_next()) {
 			s_asc.clock = (ActiveScanClock_t){ 0 };
+			peek_end();
 			return;
 		}
 	}
 	if (action == AS_NEXT_B || action == AS_RESUME_B) {
-		side_save();
+		if (!s_peek)
+			side_save();                  /* consecutive B windows must keep the original A */
 		gVfo = s_asc.candidate.vfo;
 		gVfo.volume = s_side[0].vfo.volume;
 		RADIO_Apply();
 		s_peek = true;
+		s_asc.carrier_b = false;
 	}
 	if (s_peek && s_asc.clock.held && !s_peek_held) {
 		s_asc.last = s_asc.source;
@@ -5041,6 +5169,18 @@ static bool tx_busy_locked(void)
 #define EQ_HOLD_MS   500u
 #define EQ_DOUBLE_MS 300u
 
+static void key_feedback(void)
+{
+	if (!gStock.raw[SET_BEEP])
+		return;
+	if (gSq3a.key_tone)
+		RADIO_Beep(1000, 40);
+#if APP_FM_ENABLE
+	else if (RADIO_State() != RADIO_TX && !RADIO_OverlayOn())
+		FMRX_KeyClick();
+#endif
+}
+
 static void key_action(uint8_t a)
 {
 	switch (a) {
@@ -5113,8 +5253,7 @@ static void key_action(uint8_t a)
 			app_open(MODULES_Find((uint8_t)(a - KA_APP0)));
 		return;
 	}
-	if (gStock.raw[SET_BEEP])
-		RADIO_Beep(1000, 40);
+	key_feedback();
 	light_wake();
 	changed();
 #if SETTINGS_ENABLE_SAVE
@@ -6402,9 +6541,10 @@ void APP_Tick(void)
 		s_menu_ms = 0;
 		go(SCREEN_MAIN);
 	}
+	bool mw_arrow = active_scan_arrow(k);
 	if (k != KEY_INVALID) {
 		DW_ManualActivity();
-		if (!key_keeps_call(k))
+		if (!mw_arrow && !key_keeps_call(k))
 			dw_end();                      /* keys act on the active side */
 		sweep_end();                       /* and find the receiver tuned, scanning or not */
 	}
@@ -6423,7 +6563,7 @@ void APP_Tick(void)
 		light_wake();
 	}
 #if SETTINGS_ENABLE_SAVE
-	if (k != KEY_INVALID)
+	if (k != KEY_INVALID && !mw_arrow)
 		save_soon();
 	if (s_fm_wait && (s_fm_wait = s_fm_wait > APP_TICK_MS ? (uint16_t)(s_fm_wait - APP_TICK_MS) : 0) == 0)
 		save_soon();                     /* the FM station has settled */
@@ -6437,8 +6577,7 @@ void APP_Tick(void)
 	}
 	if (k != KEY_INVALID && (k != KEY_EQUALS || s_screen == SCREEN_APP) && !ptt && !s_tx_swapped && !s_asc.replying) {
 		/* = is eq_tick's on the main screen; an app gets it as a key */
-		if (gStock.raw[SET_BEEP])
-			RADIO_Beep(1000, 40);
+		key_feedback();
 		if (k == KEY_ACT_LAMP) {                 /* tap: the light, on the main screen what BUTTON MAP says */
 			if (s_screen != SCREEN_MAIN)
 				lamp_step();
@@ -6460,6 +6599,8 @@ void APP_Tick(void)
 			key_scan_list(KEY_BASE(k));
 		else if (k == KEY_HASH && !gTextActive)
 			s_fkey = !s_fkey;                    /* F; while typing (ui/textentry.h) # is the field's letters/numbers */
+		else if (mw_arrow)
+			active_scan_reject(k);
 		else if (s_screen == SCREEN_MAIN)
 			key_main(k);
 		else if (s_screen == SCREEN_APP) {

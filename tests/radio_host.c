@@ -166,28 +166,28 @@ static void active_scan_timing(void)
 	for (unsigned i = 1; i <= 30; i++) {
 		unsigned hop = 0;
 		for (unsigned ms = 0; ms < DW_ACTIVE_MS + DW_PEEK_MS; ms += 10) {
-			ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10, 5000);
+			ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10, 5000, 1);
 			hop += action == AS_NEXT_B;
 			CHECK((action == AS_RETURN_A) == (ms + 10 == DW_ACTIVE_MS + DW_PEEK_MS),
 			      "a quiet B window returns to A at 500 ms (channel %u)", i);
 		}
 		CHECK(hop == 1, "one B window per cycle (channel %u)", i);
 	}
-	s = (ActiveScanClock_t){ .phase = AS_B };
+	s = (ActiveScanClock_t){ .phase = AS_B, .b_count = 1 };
 	for (unsigned ms = 10; ms <= AS_TONE_MS; ms += 10) {
-		ActiveScanAction_t action = AS_Tick(&s, true, false, true, 10, 5000);
+		ActiveScanAction_t action = AS_Tick(&s, true, false, true, 10, 5000, 1);
 		CHECK(!s.held && action == (ms == AS_TONE_MS ? AS_RETURN_A : AS_STAY),
 		      "carrier with the wrong tone does not hold B (%u ms)", ms);
 	}
 	for (bool hit_a = false; ; hit_a = true) {
 		s = (ActiveScanClock_t){ .phase = AS_B };
 		for (unsigned ms = 10; ms <= AS_RECHECK_MS; ms += 10) {
-			ActiveScanAction_t action = AS_Tick(&s, true, true, true, 10, 5000);
+			ActiveScanAction_t action = AS_Tick(&s, true, true, true, 10, 5000, 3);
 			CHECK(action == (ms == AS_RECHECK_MS ? AS_RETURN_A : AS_STAY),
 			      "a qualified signal holds B until A recheck (%u ms)", ms);
 		}
 		for (unsigned ms = 10; ms <= AS_CHECK_MS; ms += 10) {
-			ActiveScanAction_t action = AS_Tick(&s, hit_a, hit_a, false, 10, 5000);
+			ActiveScanAction_t action = AS_Tick(&s, hit_a, hit_a, false, 10, 5000, 3);
 			CHECK(action == (!hit_a && ms == AS_CHECK_MS ? AS_RESUME_B : AS_STAY),
 			      "resume the same B only if A is clear (%u ms)", ms);
 		}
@@ -195,7 +195,7 @@ static void active_scan_timing(void)
 			break;
 	}
 	for (unsigned ms = 10; ms <= DW_AFTER_MS; ms += 10) {
-		ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10, 5000);
+		ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10, 5000, 3);
 		CHECK(action == (ms == DW_AFTER_MS ? AS_NEXT_B : AS_STAY),
 		      "an A reception gets the full hang time (%u ms)", ms);
 	}
@@ -204,7 +204,7 @@ static void active_scan_timing(void)
 	for (unsigned ms = 0; ms < 3000 && s.held; ms += 10) {
 		bool on_b = s.phase == AS_B;
 		uint16_t before = s.silence;
-		ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10, 2000);
+		ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10, 2000, 3);
 		if (on_b && (s.silence > before || !s.held))
 			quiet_b += 10;
 		if (action == AS_RESUME_B)
@@ -213,9 +213,19 @@ static void active_scan_timing(void)
 	CHECK(!s.held && quiet_b == 2000, "B advances after the configured hold (%u ms B silence)", quiet_b);
 	s = (ActiveScanClock_t){ .wait_a = DW_AFTER_TX_MS };
 	for (unsigned ms = 10; ms <= DW_AFTER_TX_MS; ms += 10) {
-		ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10, 5000);
+		ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10, 5000, 1);
 		CHECK(action == (ms == DW_AFTER_TX_MS ? AS_NEXT_B : AS_STAY),
 		      "reply window after PTT-A (%u ms)", ms);
+	}
+	s = (ActiveScanClock_t){ 0 };
+	for (unsigned ms = 10; ms <= DW_ACTIVE_MS + 3u * DW_PEEK_MS; ms += 10) {
+		ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10, 5000, 3);
+		ActiveScanAction_t want = AS_STAY;
+		if (ms == DW_ACTIVE_MS || ms == DW_ACTIVE_MS + DW_PEEK_MS || ms == DW_ACTIVE_MS + 2u * DW_PEEK_MS)
+			want = AS_NEXT_B;
+		if (ms == DW_ACTIVE_MS + 3u * DW_PEEK_MS)
+			want = AS_RETURN_A;
+		CHECK(action == want, "A then exactly three B windows (%u ms)", ms);
 	}
 	printf("Active Scan: 5.00/15.00 s per 10/30 quiet channels; 1 s to recheck A, 80 ms probe\n");
 }

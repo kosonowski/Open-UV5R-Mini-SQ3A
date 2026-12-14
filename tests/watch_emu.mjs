@@ -348,5 +348,73 @@ check(shown.join(',').includes('001,003,004,005') && !shown.includes('002'),
 await visible.key('EXIT');
 visible.end();
 
+const groupFlash = Buffer.alloc(0x200000, 0xFF);
+const groupFrequencies = [14530000, 14540000, 14550000, 14560000, 14570000, 14580000, 14550000];
+groupFrequencies.forEach((rx, slot) => groupFlash.set(encodeChannel(newChannel({ name: `GROUP ${slot + 1}`, rx })), slot * 32));
+const groupFile = 'build/tmp/watch_groups.bin';
+writeFileSync(groupFile, groupFlash);
+const group = new Emu(groupFile);
+await group.cmd('ping');
+await group.setting('FREQUENCY', '145.2');
+check((await group.row('KEY SOUND')).value === 'CLICK', 'the key sound defaults to the quiet click');
+check(await group.setting('KEY SOUND', 1) === 'TONE', 'the old tone is selectable');
+check(await group.setting('MW A PRIORITY', 2) === '3', 'A can be checked after three B channels');
+await group.setting('MW RESUME', 1);
+await group.mode(3);
+const triplets = freqs(await group.samples(2200)).join(',');
+check(triplets.includes('145.200,145.300,145.400,145.500,145.200,145.600,145.700,145.800,145.200'),
+  `A stays on its own frequency between B triplets (${triplets})`);
+
+await group.setting('MW SMART', 1);
+await group.control('RX 14540000');
+await group.wait(1900);
+check((await group.cmd('screen')).join('\n').includes('LAST RX'), 'the active channel has been detected');
+await group.control('RX 0');
+await group.wait(1550);
+const intelligent = freqs(await group.samples(4600));
+check(intelligent.filter(f => f === '145.400').length > intelligent.filter(f => f === '145.700').length &&
+  ['145.300', '145.500', '145.600', '145.700', '145.800'].every(f => intelligent.includes(f)),
+  `the learned channel is revisited while the whole list is still checked (${intelligent.join(',')})`);
+
+await group.control('RX 14550000');
+async function waitForGroupReception() {
+  const started = await group.up();
+  while (await group.up() - started < 3500) {
+    const state = await group.state();
+    const screen = (await group.cmd('screen')).join('\n');
+    if (/freq 145\.500[0-9]*\b/.test(state) && /GROUP (3|7)\b/.test(screen) && screen.includes('LAST RX')) return true;
+  }
+  return false;
+}
+check(await waitForGroupReception(), 'the interference is received on B');
+await group.cmd('key UP 70');
+const afterUp = freqs(await group.samples(900));
+const nextScreen = (await group.cmd('screen')).join('\n');
+check(nextScreen.includes('MW: NEXT CHANNEL'), `UP shows the next-channel notice (${nextScreen.replace(/.*\n/g, '')})`);
+check(afterUp.includes('145.200') && afterUp.some(f => f !== '145.200' && f !== '145.500'),
+  `UP resumes the scan with A still on its original frequency (${afterUp})`);
+check(await waitForGroupReception(), 'a channel remains eligible after UP');
+await group.key('DOWN');
+const ignoredScreen = (await group.cmd('screen')).join('\n');
+check(ignoredScreen.includes('MW: FREQ SKIPPED'), `DOWN shows the frequency exclusion notice (${ignoredScreen.replace(/.*\n/g, '')})`);
+await group.control('RX 0');
+const excluded = freqs(await group.samples(3600));
+check(!excluded.includes('145.500') && excluded.includes('145.700'), 'both memories using the ignored frequency are skipped');
+await group.key('#');
+await group.key('MENU');
+const groupList = (await group.cmd('screen')).join('\n');
+check(!groupList.includes('GROUP 3') && !groupList.includes('GROUP 7') && groupList.includes('GROUP 1'),
+  'both excluded memories are filtered out of the scan list');
+await group.key('EXIT');
+const groupSaved = 'build/tmp/watch_groups_restart.bin';
+await group.save(groupSaved);
+group.end();
+const groupRestart = new Emu(groupSaved);
+await groupRestart.cmd('ping');
+check((await groupRestart.row('MW A PRIORITY')).value === '3' && (await groupRestart.row('MW SMART')).value === 'ON' &&
+  (await groupRestart.row('KEY SOUND')).value === 'TONE', 'the new preferences survive restart');
+check(freqs(await groupRestart.samples(2400)).includes('145.500'), 'a temporary frequency exclusion clears on restart');
+groupRestart.end();
+
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);
