@@ -140,10 +140,13 @@ actions and every app in the radio. [Keys and shortcuts](keys.md) lists them.
 ## ABOUT
 
 The first page has ABOUT at the bottom. Look for **SQ3A-** followed by the release number or short
-commit ID. The full build ID, UTC build date and time, and radio variant appear below it.
+commit ID. The same page shows the full build ID, UTC build date and time, and radio variant. The
+SOFTWARE page shows the SQ3A contact and the Open-UV5R-Mini release the fork started from.
 
 | Key | What it does |
 | --- | --- |
+| DOWN / UP | Go to SOFTWARE or return to ABOUT |
+| EXIT | Return to the menu |
 | `1` | SYSTEM INFO: battery, calibration, flash, channels, TX lock, uptime, build |
 | `*` | Restarts into the processor's ROM USB mode, for a flash backup or recovery |
 

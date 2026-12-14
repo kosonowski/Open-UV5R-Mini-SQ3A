@@ -116,6 +116,9 @@ A radio running an app without these cannot be flashed again without opening the
 | 4.8a | SQ3A startup screen with the radio name and battery status | **emulator-tested** | Text is the default, with the green name above the battery percent and voltage. SYSTEM → BOOT SCREEN → PICTURE uses the image from 4.8, with text as the fallback for an empty slot. `tests/boot_screen_emu.mjs` checks the startup frame and settings after restart. |
 | 4.4a | SQ3A Multiwatch and receive display | **PC and emulator checks** | A gets a 160 ms check during a B reception and a check after at most one second of unqualified B probes. PTT-B uses the assigned B memory before the first reception and LAST RX afterwards. PTT-A can take over after PTT-B is released, even through the transmit tail. Overlapping PTT presses still block a change of frequency. EXIT pauses or resumes the scan. Zones and individual channels can share a scan list. See [SQ3A](SQ3A.md) for the controls and [testing](../testing.md#sq3a-edition) for the radio checks. |
 
+The SQ3A **ABOUT** screen has two pages. The radio page shows the variant and build metadata. The
+software page shows SQ3A contact details and the upstream base release. Both pages are checked in the emulator.
+
 ## 5. Data and compatibility
 
 | # | Item | Status | Notes |

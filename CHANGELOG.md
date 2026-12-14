@@ -2,6 +2,10 @@
 
 ## Niewydane
 
+### O radiu i oprogramowanie
+
+- Strzałki przełączają dwa widoki w **O radiu**. Pierwszy pokazuje wariant urządzenia, wersję i kompilację. W **Oprogramowanie** znajdziesz kontakt do SQ3A oraz projekt bazowy Open-UV5R-Mini i jego wydanie v1.0.25, od którego powstał fork.
+
 ### Przełączanie Multiwatch i nadawanie na B
 
 - Po wybraniu A działa Multiwatch. Na B znika jego ikona i działa zwykły Dual Watch. Klawisz **EXIT** na A wstrzymuje i wznawia listę. Ręczna pauza zostaje zachowana po przejściu na B i z powrotem.

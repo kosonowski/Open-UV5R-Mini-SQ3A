@@ -104,6 +104,7 @@ typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, 
 static const AppDef_t *s_app;            /* the app open (SCREEN_APP) */
 
 static Screen_t s_screen;
+static bool     s_about_software;       /* page 2 of MENU -> ABOUT */
 static bool     s_redraw = true;         /* whole screen */
 
 /* Something shown changed. The main screen draws only what differs from what it shows (UI_MainDraw), so it needs no
@@ -2479,6 +2480,8 @@ static void go(Screen_t s)
 	}
 	s_menu_del = false;
 	s_menu_say = 0;
+	if (s == SCREEN_ABOUT && s_screen == SCREEN_MENU)
+		s_about_software = false;
 	s_screen = s;
 	app_text_scope(s == SCREEN_APP ? s_app : 0);
 	s_redraw = true;
@@ -3600,15 +3603,12 @@ static void about_line(const char *text, uint8_t y, uint16_t color)
 	UI_PrintString(text, 64u - n * 3u, y, color, COLOR_BG, 1);
 }
 
-/* MENU -> ABOUT: name, version and build; 1 opens SYSTEM INFO (ENABLE_APP_SYSINFO), any other key goes back to the
- * menu. In DEBUGGING builds MENU switches the
- * debugging aids on and off (Sean, 2026-11-27); kept with the settings (our byte 19). */
-static void draw_about(void)
+static void draw_about_radio(void)
 {
-	ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
-	UI_TitleBar(UI_Local("ABOUT"), 0);
-	about_line("BAOFENG " FW_NAME, 15, COLOR_DIM);
-	about_line(VERSION_Show(), 26, COLOR_ACCENT);
+	about_line("BAOFENG " FW_NAME, 17, COLOR_TEXT);
+	about_line(FW_TARGET, 29, COLOR_DIM);
+	ST7735S_FillRect(7, 40, 114, 1, COLOR_BAR);
+	about_line(VERSION_Show(), 46, COLOR_ACCENT);
 	const char *build = VERSION_Build();
 	char first[22];
 	unsigned len = 0;
@@ -3625,33 +3625,47 @@ static void draw_about(void)
 			}
 		first[cut] = 0;
 	}
-	about_line(first, 37, COLOR_TEXT);
+	about_line(first, 57, COLOR_TEXT);
 	if (len > cut)
-		about_line(build + cut, 47, COLOR_TEXT);
+		about_line(build + cut, 67, COLOR_TEXT);
 	if (*VERSION_Stamp()) {
-		about_line(UI_Local("BUILT UTC"), 58, COLOR_DIM);
-		about_line(VERSION_Stamp(), 69, COLOR_TEXT);
+		about_line(UI_Local("BUILT UTC"), 79, COLOR_DIM);
+		about_line(VERSION_Stamp(), 90, COLOR_TEXT);
 	}
-	about_line(FW_TARGET, 81, COLOR_DIM);
+	if (MODULES_Find(MOD_SYSINFO))
+		UI_PrintString("1:INFO", 3, 104, COLOR_DIM, COLOR_BG, 1);
 #if DEBUGGING
-	UI_PrintString("DEBUG", 4, 94, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString(UI_Local(gDebug ? "ON" : "OFF"), 58, 94, gDebug ? COLOR_WARN : COLOR_TEXT, COLOR_BG, 1);
-	UI_PrintString(UI_Local("RESCUE"), 4, 105, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString("*", 58, 105, COLOR_TEXT, COLOR_BG, 1);
-	if (MODULES_Find(MOD_SYSINFO)) {
-		UI_PrintString("INFO", 76, 105, COLOR_DIM, COLOR_BG, 1);
-		UI_PrintString("1", 106, 105, COLOR_TEXT, COLOR_BG, 1);
-	}
-	UI_PrintString(UI_Local("MENU:DEBUG  ELSE:BACK"), 0, 118, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(UI_Local(gDebug ? "DEBUG ON" : "DEBUG OFF"), 42, 104, gDebug ? COLOR_WARN : COLOR_TEXT, COLOR_BG, 1);
+	UI_PrintString("*:USB", 98, 104, COLOR_DIM, COLOR_BG, 1);
 #else
-	UI_PrintString(UI_Local("RESCUE"), 4, 94, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString("*", 88, 94, COLOR_TEXT, COLOR_BG, 1);
-	if (MODULES_Find(MOD_SYSINFO)) {
-		UI_PrintString(UI_Local("SYSTEM INFO"), 4, 105, COLOR_DIM, COLOR_BG, 1);
-		UI_PrintString("1", 88, 105, COLOR_TEXT, COLOR_BG, 1);
-	}
-	UI_PrintString(UI_Local("ANY KEY: BACK"), 0, 118, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(UI_Local("*: RESCUE"), 65, 104, COLOR_DIM, COLOR_BG, 1);
 #endif
+}
+
+static void draw_about_software(void)
+{
+	about_line("SQ3A Edition", 17, COLOR_ACCENT);
+	about_line("Artur Kosonowski", 29, COLOR_TEXT);
+	about_line("sq3a.pl", 41, COLOR_INFO);
+	about_line("artur@kosonowski.pl", 52, COLOR_TEXT);
+	ST7735S_FillRect(7, 63, 114, 1, COLOR_BAR);
+	about_line(UI_Local("UPSTREAM BASE"), 70, COLOR_DIM);
+	about_line("Open-UV5R-Mini", 81, COLOR_TEXT);
+	about_line("MegaTheLEGEND", 92, COLOR_TEXT);
+	about_line(FW_UPSTREAM_BASE, 103, COLOR_INFO);
+}
+
+static void draw_about(void)
+{
+	ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
+	UI_TitleBar(UI_Local(s_about_software ? "SOFTWARE" : "ABOUT"), 0);
+	if (s_about_software)
+		draw_about_software();
+	else
+		draw_about_radio();
+	ST7735S_FillRect(7, 112, 114, 1, COLOR_BAR);
+	UI_PrintString(UI_Local("UP/DOWN  EXIT"), 3, 117, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(s_about_software ? "2/2" : "1/2", 108, 117, COLOR_INFO, COLOR_BG, 1);
 }
 
 /* Restart into the boot ROM's USB download mode (the rescue mode), without the USB key. In every build, not only
@@ -4959,6 +4973,16 @@ static const char HELP_APP_PL[] =
 	"#  W" PL_L "./WY" PL_L ". F\n"
 	"LAMP  LATARKA";
 
+static const char HELP_ABOUT[] =
+	"UP/DN  CHANGE PAGE\n"
+	"EXIT  BACK\n"
+	"*  USB RESCUE";
+
+static const char HELP_ABOUT_PL[] =
+	"G/D  ZMIE" PL_N " STRON" PL_E "\n"
+	"EXIT  WR" PL_O PL_C "\n"
+	"*  RATUNEK USB";
+
 static const char HELP_SCAN_LIST_PL[] =
 	"UP/DN  PRZEWIJAJ\n"
 	"MENU  START\n"
@@ -5012,9 +5036,12 @@ static void draw_help(void)
 	const char *lines = gSq3a.language ? HELP_MAIN_PL : HELP_MAIN;
 	const char *more = 0, *title = UI_Local("MAIN");
 
-	if (s_help_from == SCREEN_MENU || s_help_from == SCREEN_ABOUT) {
+	if (s_help_from == SCREEN_MENU) {
 		lines = gSq3a.language ? HELP_MENU_PL : HELP_MENU;
 		title = "MENU";
+	} else if (s_help_from == SCREEN_ABOUT) {
+		lines = gSq3a.language ? HELP_ABOUT_PL : HELP_ABOUT;
+		title = UI_Local("ABOUT");
 	} else if (s_help_from == SCREEN_SCAN_LIST) {
 		lines = gSq3a.language ? HELP_SCAN_LIST_PL : HELP_SCAN_LIST;
 		if (mw_on_a() && SETTINGS_ENABLE_SAVE && s_xf_ok)
@@ -5030,6 +5057,12 @@ static void draw_help(void)
 	if (s_help_from == SCREEN_MAIN)
 		help_buttons(0);
 	UI_HelpAdd(lines);
+	if (s_help_from == SCREEN_ABOUT) {
+		if (MODULES_Find(MOD_SYSINFO))
+			UI_HelpAdd(gSq3a.language ? "1  DANE SYSTEMU" : "1  SYSTEM INFO");
+		if (DEBUGGING && !s_about_software)
+			UI_HelpAdd(gSq3a.language ? "MENU  PRZE" PL_L PL_A "CZ DEBUG" : "MENU  TOGGLE DEBUG");
+	}
 	UI_HelpAdd(more);
 	if (more)
 		help_buttons(s_app);
@@ -7269,13 +7302,21 @@ void APP_Tick(void)
 			app_result(r);
 		} else if (s_screen == SCREEN_ABOUT) {
 			s_fkey = false;
+			KEY_Code_t base = KEY_BASE(k);
 			if (k == KEY_STAR) {             /* rescue mode, every build: the serial (USB) lines let go, then the restart */
-				UI_PrintPadded("RESCUE...", DEBUGGING ? 58 : 76, DEBUGGING ? 105 : 94, COLOR_WARN, COLOR_BG, DEBUGGING ? 11 : 9);
+				ST7735S_FillRect(0, 115, 128, 13, COLOR_BG);
+				about_line(UI_Local("USB RESCUE..."), 117, COLOR_WARN);
 				reboot_to_rescue();
 			}
-			if (MODULES_Find(MOD_SYSINFO) && k == KEY_1) {   /* SYSTEM INFO lives here since 1.0.0 (Sean); EXIT comes back */
+			if (base == KEY_ACT_UP || base == KEY_ACT_DOWN) {
+				bool software = base == KEY_ACT_DOWN;
+				if (s_about_software != software) {
+					s_about_software = software;
+					s_redraw = true;
+				}
+			} else if (k == KEY_1 && MODULES_Find(MOD_SYSINFO)) {   /* EXIT comes back to the same page */
 				app_open(MODULES_Find(MOD_SYSINFO));
-			} else if (DEBUGGING && k == KEY_ACT_MENU) {   /* the debug switch, kept with the settings */
+			} else if (DEBUGGING && !s_about_software && k == KEY_ACT_MENU) {
 				gDebug = !gDebug;
 				s_redraw = true;
 #if SETTINGS_ENABLE_SAVE

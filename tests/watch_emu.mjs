@@ -3,6 +3,7 @@
 //   node tests/watch_emu.mjs            all watch tests
 //   node tests/watch_emu.mjs --scan-display   scan and display timing only
 //   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
+//   node tests/watch_emu.mjs --about          About pages and build information
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -255,6 +256,67 @@ async function checkMultiwatchSwitch() {
 }
 if (process.argv.includes('--mw-switch')) {
   await checkMultiwatchSwitch();
+  process.exit(bad ? 1 : 0);
+}
+
+async function checkAbout() {
+  for (const [language, radioTitle, softwareTitle, stampLabel, baseLabel] of [
+    [0, 'ABOUT', 'SOFTWARE', 'BUILT UTC', 'UPSTREAM BASE'],
+    [1, 'O RADIU', 'OPROGRAMOWANIE', 'KOMPILACJA UTC', 'BAZA PROJEKTU'],
+  ]) {
+    const r = new Emu(null, true);
+    const screen = async () => (await r.cmd('screen')).join('\n');
+    const locale = language ? 'pl' : 'en';
+    const expect = (ok, message) => check(ok, message + ' (' + locale + ')');
+    try {
+      await r.cmd('ping');
+      const info = await radioInfo(r);
+      await r.setting('LANGUAGE', language);
+      await r.key('MENU');
+      await r.key('UP');
+      await r.key('MENU');
+      await r.key('UP', 700);   // even a held UP at the first page stays in ABOUT
+      const lines = await r.cmd('screen');
+      const text = lines.join('\n');
+      expect(text.includes(radioTitle) && text.includes('1/2') && /\bNRFB?\b/.test(text),
+        'ABOUT starts at the radio page');
+      expect(info.version?.startsWith('SQ3A-') && text.includes(info.version.toUpperCase()) &&
+        text.includes(stampLabel) && text.includes(info.stamp), 'ABOUT shows SQ3A and the exact UTC stamp');
+      expect(lines.map(s => s.split('|')[1]?.trim()).join('').includes(info.build.toUpperCase()),
+        'ABOUT shows the entire build key');
+      await r.shot('about_' + locale);
+
+      await r.key('DOWN', language ? 70 : 700);
+      await r.key('DOWN');   // DOWN at the last page must stay here
+      const software = await screen();
+      expect(software.includes(softwareTitle) && software.includes('2/2') && software.includes('SQ3A EDITION'),
+        'DOWN shows the software page');
+      expect(software.includes('ARTUR KOSONOWSKI') && software.includes('SQ3A.PL') &&
+        software.includes('ARTUR@KOSONOWSKI.PL'), 'software shows the full SQ3A contact');
+      expect(software.includes(baseLabel) && software.includes('OPEN-UV5R-MINI') &&
+        software.includes('MEGATHELEGEND') && software.includes('V1.0.25'), 'software credits the upstream base release');
+      await r.shot('about_software_' + locale);
+
+      await r.key('LAMP', 700);
+      expect((await r.state()).includes('screen HELP'), 'the second page opens contextual help');
+      await r.key('EXIT');
+      expect((await screen()).includes('2/2'), 'closing help restores SOFTWARE');
+      await r.key('1');
+      expect((await r.state()).includes('app SYSTEM_INFO'), '1 still opens SYSTEM INFO from SOFTWARE');
+      await r.key('EXIT');
+      expect((await screen()).includes('2/2'), 'SYSTEM INFO returns to the previous page');
+      await r.key('UP');
+      expect((await screen()).includes('1/2'), 'UP returns to the radio page');
+      await r.key('DOWN');
+      await r.key('EXIT');
+      expect((await r.state()).includes('screen MENU'), 'EXIT returns to the menu');
+      await r.key('MENU');
+      expect((await screen()).includes('1/2'), 'reopening ABOUT starts at the radio page');
+    } finally { r.end(); }
+  }
+}
+if (process.argv.includes('--about')) {
+  await checkAbout();
   process.exit(bad ? 1 : 0);
 }
 
@@ -937,26 +999,7 @@ await again.key('MENU');
 check(freqs(await again.samples(1200)).join() === '145.350', 'ordinary scan skips the starting carrier and only visits the enabled channel');
 again.end();
 
-// Both languages on a fresh boot. Compare the LCD with the metadata used to
-// rebuild an older system, including the complete build key across both lines.
-for (const [language, label] of [[0, 'BUILT UTC'], [1, 'KOMPILACJA UTC']]) {
-  const about = new Emu(null, true);
-  try {
-    await about.cmd('ping');
-    const info = await radioInfo(about);
-    await about.setting('LANGUAGE', language);
-    await about.key('MENU');
-    await about.key('UP');
-    await about.key('MENU');
-    const lines = await about.cmd('screen');
-    const text = lines.join('\n');
-    check(info.version?.startsWith('SQ3A-') && text.includes(info.version.toUpperCase()) &&
-      text.includes(label) && text.includes(info.stamp), 'ABOUT shows SQ3A and the exact UTC stamp, ' + label);
-    check(lines.map(s => s.split('|')[1]?.trim()).join('').includes(info.build.toUpperCase()), 'ABOUT shows the entire build key');
-    await about.shot('about_' + (language ? 'pl' : 'en'));
-  } finally { about.end(); }
-}
-
+await checkAbout();
 await checkScanDisplay();
 await checkMultiwatchSwitch();
 

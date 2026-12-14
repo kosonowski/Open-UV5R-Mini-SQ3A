@@ -203,6 +203,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] FM RADIO's transmitter (`ENABLE_APP_FMTX`, dummy load): a broadcast is not cut after a minute
 - [ ] VFO to channel mode goes back to the channel you were on, not channel 1
 - [ ] ABOUT and SYSTEM INFO show the release number when installed from a release, the commit otherwise
+- [ ] ABOUT shows the build ID and UTC time. Use DOWN to check the full SQ3A contact and upstream base on SOFTWARE, then UP to return. Open SYSTEM INFO with 1 on page 2 and confirm it returns there. Repeat in Polish and English.
 - [ ] FM RADIO (an app since 1.0.22): opens with 0 on the main screen and from APPS; plays, seeks, RDS, volume, a call over it, plays on asleep, as before
 - [ ] FM RADIO: read the name and text on two RDS stations in succession. Check that audio and keys stay responsive while RDS is decoding.
 - [ ] KEYS 1.2 (an example, on the page): the KEPT count goes up by one each time it opens — wait at least 5 s after
