@@ -1,8 +1,8 @@
 {
  "versions": [
   {
-   "sha": "9d2ac3fd5614f41b3550d51bfc396951a2c5f0a9",
-   "name": "9d2ac3f",
+   "sha": "78215b77d153ea87e8618e13c7933ccfbaebde1b",
+   "name": "v1.0.26",
    "date": "2026-12-14",
    "layout": 4,
    "api": 65750,
@@ -465,7 +465,7 @@
      "file": "x-zones.bin"
     }
    ],
-   "release": false
+   "release": true
   },
   {
    "sha": "b0f95b543434d31e04a11fdf6066faa61e55f77b",

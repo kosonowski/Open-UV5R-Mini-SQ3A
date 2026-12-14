@@ -1,12 +1,19 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "9d2ac3fd5614f41b3550d51bfc396951a2c5f0a9",
- "built": "v1.0.25-32-g9d2ac3f",
+ "head": "78215b77d153ea87e8618e13c7933ccfbaebde1b",
+ "built": "v1.0.26",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.26",
+   "sha": "78215b77d153ea87e8618e13c7933ccfbaebde1b",
+   "date": "2026-12-14",
+   "time": 1797269970,
+   "subject": "release: SQ3A Edition 1.0.26"
+  },
   {
    "tag": "v1.0.25",
    "sha": "b0f95b543434d31e04a11fdf6066faa61e55f77b",
@@ -191,10 +198,10 @@
  ],
  "commits": [
   {
-   "sha": "9d2ac3fd5614f41b3550d51bfc396951a2c5f0a9",
+   "sha": "78215b77d153ea87e8618e13c7933ccfbaebde1b",
    "date": "2026-12-14",
-   "time": 1797269101,
-   "subject": "Publish Polish SQ3A wiki with localized app and API references",
+   "time": 1797269970,
+   "subject": "release: SQ3A Edition 1.0.26",
    "branches": [
     "codex/android-sq3a"
    ],
@@ -202,13 +209,24 @@
     "codex/android-sq3a"
    ],
    "switches": 23,
-   "fw": "b53151785eec8903"
+   "fw": "d94bc87144ad6abc"
   },
   {
-   "sha": "ffaf762f01f3e813c53f39172458e7c0998f3206",
+   "sha": "21210b3d0680b3ea2d01741e9b9463b2d5a49b5f",
    "date": "2026-12-14",
-   "time": 1797267970,
-   "subject": "Publish SQ3A Edition website for fc2cac8",
+   "time": 1797269970,
+   "subject": "ui: update changed signal cells and keep B visible through priority checks",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "switches": 23,
+   "fw": "b9d279fac81877c3"
+  },
+  {
+   "sha": "65040e3611f033e9c5cc4cee43814eed7c6d0758",
+   "date": "2026-12-14",
+   "time": 1797269384,
+   "subject": "Publish SQ3A Edition website for 9d2ac3f",
    "branches": [
     "gh-pages"
    ],
@@ -217,6 +235,15 @@
    ],
    "switches": 0,
    "fw": "44136fa355b3678a"
+  },
+  {
+   "sha": "9d2ac3fd5614f41b3550d51bfc396951a2c5f0a9",
+   "date": "2026-12-14",
+   "time": 1797269101,
+   "subject": "Publish Polish SQ3A wiki with localized app and API references",
+   "same": "b4dbf4fa659405217261a8b896d9862b7f083e04",
+   "fw": "b53151785eec8903",
+   "switches": 23
   },
   {
    "sha": "b4dbf4fa659405217261a8b896d9862b7f083e04",
@@ -239,6 +266,17 @@
    ],
    "switches": 23,
    "fw": "1544a47ef88ce085"
+  },
+  {
+   "sha": "689140ca3110b263ee0c9ff34bed5d21c0f9a990",
+   "date": "2026-12-14",
+   "time": 1797265108,
+   "subject": "firmware: hold VFO A after PTT and add Multiwatch shortcuts",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "switches": 23,
+   "fw": "e3ae7481f53c0fa4"
   },
   {
    "sha": "89065a3807892782adb5410f710b10bdef5b61ad",
@@ -595,5 +633,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "9d2ac3fd5614f41b3550d51bfc396951a2c5f0a9"
+ "installer": "78215b77d153ea87e8618e13c7933ccfbaebde1b"
 }
