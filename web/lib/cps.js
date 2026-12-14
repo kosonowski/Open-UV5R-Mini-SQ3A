@@ -228,6 +228,12 @@ export function newChannel(over = {}) {
   };
 }
 
+// A channel stores absolute RX and TX. Editing RX keeps the signed offset in
+// 10 Hz units, while TX = 0 always means receive only.
+export function retuneChannel(ch, rx) {
+  return { ...ch, rx, tx: ch.tx ? rx + (ch.tx - ch.rx) : 0 };
+}
+
 export function channelAt(cp, slot) {
   if (slot < 0 || slot >= CHANNEL_COUNT) return null;
   return cp.channels.subarray(slot * CHANNEL_SIZE, (slot + 1) * CHANNEL_SIZE);

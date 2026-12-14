@@ -380,6 +380,7 @@ export default {
   "Receive frequency": "Częstotliwość odbioru",
   "Transmit frequency": "Częstotliwość nadawania",
   "Give a frequency, as MHz with a dot: 145.500.": "Wpisz częstotliwość w MHz, np. 145.500.",
+  "Check the offset and transmit frequency.": "Sprawdź odstęp i częstotliwość nadawania.",
   "Saved.": "Zapisano.",
   "up code": "kod początkowy",
   "down code": "kod końcowy",

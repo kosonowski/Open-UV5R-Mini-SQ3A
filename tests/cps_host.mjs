@@ -194,6 +194,19 @@ test('a channel record survives decode, encode and decode', () => {
   const again = Cps.encodeChannel(ch, rec);
   assert.deepEqual([...again], [...rec]);
 });
+test('editing RX keeps the signed shift, simplex and receive-only after a channel round trip', () => {
+  for (const [tx, expected] of [[43160000, 13720000], [43920000, 14480000], [43980000, 14540000], [0, 0]]) {
+    const old = Cps.newChannel({ rx: 43920000, tx, name: 'TEST', scan: false, txTone: 885 });
+    const next = Cps.retuneChannel(old, 14480000);
+    assert.equal(next.tx, expected);
+    const stored = Cps.decodeChannel(Cps.encodeChannel(next, null));
+    assert.equal(stored.rx, 14480000);
+    assert.equal(stored.tx, expected);
+    assert.equal(stored.scan, false);
+    assert.equal(stored.txTone, old.txTone);
+    assert.equal(Cps.retuneChannel(stored, old.rx).tx, tx);
+  }
+});
 test('a receive-only channel is TX FF FF FF FF', () => {
   const rec = Cps.encodeChannel(Cps.newChannel({ rx: 16240000, tx: 0, name: 'WX1' }), null);
   assert.deepEqual([...rec.subarray(4, 8)], [0xFF, 0xFF, 0xFF, 0xFF]);

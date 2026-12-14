@@ -672,7 +672,8 @@ function startCellEdit(tr, key) {
   input.autocomplete = 'off';
   input.setAttribute('aria-label', key === 'nm' ? t("Name") : key === 'rx' ? t("Receive frequency") : t("Transmit frequency"));
   if (key === 'nm') input.maxLength = 12;
-  input.value = key === 'nm' ? ch.name : Cps.freqText(key === 'rx' ? ch.rx : (ch.tx || ch.rx));
+  const initial = key === 'nm' ? ch.name : Cps.freqText(key === 'rx' ? ch.rx : ch.tx);
+  input.value = initial;
   td.textContent = '';
   td.append(input);
   editing = { input };
@@ -684,7 +685,7 @@ function startCellEdit(tr, key) {
     done = true;
     editing = null;
     const text = input.value;
-    if (save) commitCell(slot, key, text); else paintRows();
+    if (save && text !== initial) commitCell(slot, key, text); else paintRows();
   };
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); finish(true); }
@@ -696,7 +697,7 @@ function startCellEdit(tr, key) {
 function commitCell(slot, key, text) {
   const old = Cps.getChannel(state.cp, slot);
   if (!old) return;
-  const ch = { ...old };
+  let ch = { ...old };
   let problem = '';
   if (key === 'nm') ch.name = text.trim().slice(0, 12);
   else {
@@ -705,10 +706,12 @@ function commitCell(slot, key, text) {
     else {
       problem = Cps.freqProblem(f) || '';
       if (!problem) {
-        if (key === 'rx') { if (old.tx === old.rx) ch.tx = f; ch.rx = f; }
-        else ch.tx = f;
+        if (key === 'rx') {
+          ch = Cps.retuneChannel(old, f);
+          if (old.tx && ch.tx <= 0) problem = t("Check the offset and transmit frequency.");
+        } else ch.tx = f;
         const v = Cps.validateChannel(ch, txLock);
-        if (v.errors.length) problem = v.errors.join(' ');
+        if (!problem && v.errors.length) problem = v.errors.join(' ');
       }
     }
   }
@@ -1105,7 +1108,13 @@ function renderEditor() {
       $('ce-off').value = Cps.freqText(Math.abs(tx - rx));
     });
     for (const id of ['ce-name', 'ce-rx', 'ce-tx', 'ce-off']) {
-      $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveEditor(); } });
+      $(id).addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        // Enter can save before the input's change event has run.
+        if (id === 'ce-rx' || id === 'ce-off') applyOffset();
+        saveEditor();
+      });
     }
   }
   // the values, from the working copy
@@ -1187,6 +1196,8 @@ function readEditor() {
 function saveEditor() {
   const ch = readEditor();
   if (ch.rx <= 0) return paneMsg(t("Give a receive frequency, as MHz with a dot: 145.500."), 'bad', 'ce-msg');
+  if ($('ce-shift').value !== 'off' && ch.tx <= 0)
+    return paneMsg(t("Check the offset and transmit frequency."), 'bad', 'ce-msg');
   const v = Cps.validateChannel(ch, txLock);
   if (v.errors.length) return paneMsg(v.errors.join(' '), 'bad', 'ce-msg');
   const zoneOn = [...document.querySelectorAll('#ce-zones input[data-zone]')]
