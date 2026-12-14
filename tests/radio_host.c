@@ -159,8 +159,57 @@ static void make_cal(void)
 	}
 }
 
+static void active_scan_timing(void)
+{
+	ActiveScanClock_t s = { 0 };
+	for (unsigned i = 1; i <= 30; i++) {
+		unsigned hop = 0;
+		for (unsigned ms = 0; ms < DW_ACTIVE_MS + DW_PEEK_MS; ms += 10) {
+			ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10);
+			hop += action == AS_NEXT_B;
+			CHECK((action == AS_RETURN_A) == (ms + 10 == DW_ACTIVE_MS + DW_PEEK_MS),
+			      "a quiet B window returns to A at 500 ms (channel %u)", i);
+		}
+		CHECK(hop == 1, "one B window per cycle (channel %u)", i);
+	}
+	s = (ActiveScanClock_t){ .phase = AS_B };
+	for (unsigned ms = 10; ms <= AS_TONE_MS; ms += 10) {
+		ActiveScanAction_t action = AS_Tick(&s, true, false, true, 10);
+		CHECK(!s.held && action == (ms == AS_TONE_MS ? AS_RETURN_A : AS_STAY),
+		      "carrier with the wrong tone does not hold B (%u ms)", ms);
+	}
+	for (bool hit_a = false; ; hit_a = true) {
+		s = (ActiveScanClock_t){ .phase = AS_B };
+		for (unsigned ms = 10; ms <= AS_RECHECK_MS; ms += 10) {
+			ActiveScanAction_t action = AS_Tick(&s, true, true, true, 10);
+			CHECK(action == (ms == AS_RECHECK_MS ? AS_RETURN_A : AS_STAY),
+			      "a qualified signal holds B until A recheck (%u ms)", ms);
+		}
+		for (unsigned ms = 10; ms <= AS_CHECK_MS; ms += 10) {
+			ActiveScanAction_t action = AS_Tick(&s, hit_a, hit_a, false, 10);
+			CHECK(action == (!hit_a && ms == AS_CHECK_MS ? AS_RESUME_B : AS_STAY),
+			      "resume the same B only if A is clear (%u ms)", ms);
+		}
+		if (hit_a)
+			break;
+	}
+	for (unsigned ms = 10; ms <= DW_AFTER_MS; ms += 10) {
+		ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10);
+		CHECK(action == (ms == DW_AFTER_MS ? AS_NEXT_B : AS_STAY),
+		      "an A reception gets the full hang time (%u ms)", ms);
+	}
+	s = (ActiveScanClock_t){ .wait_a = DW_AFTER_TX_MS };
+	for (unsigned ms = 10; ms <= DW_AFTER_TX_MS; ms += 10) {
+		ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10);
+		CHECK(action == (ms == DW_AFTER_TX_MS ? AS_NEXT_B : AS_STAY),
+		      "reply window after PTT-A (%u ms)", ms);
+	}
+	printf("Active Scan: 5.00/15.00 s per 10/30 quiet channels; 1 s to recheck A, 80 ms probe\n");
+}
+
 int main(void)
 {
+	active_scan_timing();
 	RADIO_Init();
 
 	/* band switch outputs on receive */

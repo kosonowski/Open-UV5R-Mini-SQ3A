@@ -189,17 +189,24 @@ static const char *claim(void)
 	return EXTFLASH_Program(EXTFLASH_APPS_LO, (const uint8_t *)MARK, sizeof MARK) ? "memory write" : 0;
 }
 
-static const char *take_out(uint8_t id)
+static const char *take_out(uint8_t id, bool replaced_with_data)
 {
 	for (unsigned i = 0; i < s_n; i++)
 		if ((*app(i)).id == id) {
 			uint32_t img = ((*app(i)).size + PAGE + MAP_SECTOR - 1u) / MAP_SECTOR;
 
-			if ((*app(i)).sectors >= img + SHELF_DATA) {   /* its own bytes go with it */
+			if (replaced_with_data) {
+				/* Publish the new copy first (the caller did that), then retire this header. A restart
+				 * must never see the old version by itself after its private data has been erased. */
+				if (EXTFLASH_Erase4K(at((*app(i)).sector)))
+					return "memory erase";
+				(void)EXTFLASH_Erase4K(at((*app(i)).sector + img));
+				(void)EXTFLASH_Erase4K(at((*app(i)).sector + img + 1u));
+			} else if ((*app(i)).sectors >= img + SHELF_DATA) {   /* its own bytes go with it */
 				if (EXTFLASH_Erase4K(at((*app(i)).sector + img)) || EXTFLASH_Erase4K(at((*app(i)).sector + img + 1u)))
 					return "memory erase";
 			}
-			if (EXTFLASH_Erase4K(at((*app(i)).sector)))
+			if (!replaced_with_data && EXTFLASH_Erase4K(at((*app(i)).sector)))
 				return "memory erase";
 			for (s_n--; i < s_n; i++) {
 				(*app(i)) = (*app(i + 1u));
@@ -215,7 +222,7 @@ const char *SHELF_Remove(uint8_t id)
 	const char *why;
 
 	MODULES_Evict();
-	why = take_out(id);
+	why = take_out(id, false);
 	MODULES_Reshelve();
 	return why;
 }
@@ -272,6 +279,36 @@ static const char *head_of(const uint8_t *image, const ModHead_t *m, uint32_t si
 	return 0;
 }
 
+/* During an APRS replacement, carry its private sectors to the same app's new slot. The module
+ * still owns and validates the data, including the legacy frequency record and its CRC. */
+static uint32_t aprs_data_source(const ShelfHead_t *h)
+{
+	if (h->id != MOD_APRS || !same(h->name, "APRS", 5))
+		return 0;
+	for (unsigned i = 0; i < s_n; i++) {
+		const ShelfApp_t *a = app(i);
+		uint32_t img = (a->size + PAGE + MAP_SECTOR - 1u) / MAP_SECTOR;
+		if (a->id == h->id && same(a->text, h->name, 5) && a->sectors == img + SHELF_DATA)
+			return at(a->sector + img);
+	}
+	return 0;
+}
+
+static bool copy_app_data(uint32_t from, uint32_t to)
+{
+	uint8_t check[PAGE];
+	for (uint32_t off = 0; off < SHELF_DATA * MAP_SECTOR; off += PAGE) {
+		SYSTEM_WatchdogClear();
+		EXTFLASH_Read(from + off, s_page, PAGE);
+		if (EXTFLASH_Program(to + off, s_page, PAGE))
+			return false;
+		EXTFLASH_Read(to + off, check, PAGE);
+		if (!same(s_page, check, PAGE))
+			return false;
+	}
+	return true;
+}
+
 static const char *put(const uint8_t *image, uint32_t size, uint32_t crc)
 {
 	const ModHead_t *m = (const ModHead_t *)(const void *)image;
@@ -288,11 +325,12 @@ static const char *put(const uint8_t *image, uint32_t size, uint32_t crc)
 		return why;
 	for (unsigned i = 0; i < s_n; i++)
 		there = there || (*app(i)).id == h.id;
+	uint32_t app_data = aprs_data_source(&h);
 	if (!there && s_n >= SHELF_MAX)
 		return "too many apps";
-	s = s_n < SHELF_MAX ? room(n) : 0;
-	if (!s && there) {                   /* only once the old one is out */
-		if ((why = take_out(h.id)) != 0)
+	s = s_n < SHELF_MAX || there ? room(n) : 0;
+	if (!s && there && !app_data) {       /* only once the old one is out */
+		if ((why = take_out(h.id, false)) != 0)
 			return why;
 		there = false;
 		s = room(n);
@@ -309,9 +347,11 @@ static const char *put(const uint8_t *image, uint32_t size, uint32_t crc)
 		if (EXTFLASH_Program(at(s) + PAGE + o, image + o, size - o < PAGE ? size - o : PAGE))
 			return "memory write";
 	}
+	if (app_data && !copy_app_data(app_data, at(s + n - SHELF_DATA)))
+		return "app data copy";
 	if (EXTFLASH_Program(at(s), (const uint8_t *)&h, sizeof h))
 		return "memory write";
-	if (there && (why = take_out(h.id)) != 0)
+	if (there && (why = take_out(h.id, app_data != 0)) != 0)
 		return why;
 	note(&h, s);
 	return 0;
@@ -386,9 +426,12 @@ static const char *end(uint32_t crc, bool (*ok)(const ModHead_t *h))
 		there = there || (*app(i)).id == h.id;
 	if (!there && s_n >= SHELF_MAX)
 		return "too many apps";
+	uint32_t app_data = aprs_data_source(&h);
+	if (app_data && !copy_app_data(app_data, at(s_from + h.sectors - SHELF_DATA)))
+		return "app data copy";
 	if (EXTFLASH_Program(at(s_from), (const uint8_t *)&h, sizeof h))
 		return "memory write";
-	if (there && (why = take_out(h.id)) != 0)
+	if (there && (why = take_out(h.id, app_data != 0)) != 0)
 		return why;
 	note(&h, s_from);
 	return 0;

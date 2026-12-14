@@ -50,3 +50,42 @@ DwAction_t DW_Tick(bool enabled, bool busy, bool open, uint16_t tick_ms)
 	}
 	return DW_NONE;
 }
+
+ActiveScanAction_t AS_Tick(ActiveScanClock_t *s, bool carrier, bool open, bool tone, uint16_t tick_ms)
+{
+	s->elapsed += tick_ms;
+	if (s->elapsed < DW_SETTLE_MS)
+		return AS_STAY;
+	if (s->phase != AS_B) {
+		if (carrier) {
+			/* Count quiet time from the end of the last signal, including one found in a short priority check. */
+			*s = (ActiveScanClock_t){ .wait_a = DW_AFTER_MS + DW_SETTLE_MS, .elapsed = DW_SETTLE_MS };
+			return AS_STAY;
+		}
+		if (s->phase == AS_CHECK_A && s->elapsed >= AS_CHECK_MS) {
+			*s = (ActiveScanClock_t){ .phase = AS_B };
+			return AS_RESUME_B;
+		}
+		if (s->phase == AS_A && s->elapsed >= (s->wait_a ? s->wait_a : DW_ACTIVE_MS)) {
+			*s = (ActiveScanClock_t){ .phase = AS_B };
+			return AS_NEXT_B;
+		}
+		return AS_STAY;
+	}
+	if (open) {
+		s->held = true;
+		s->silence = 0;
+	} else if (s->held) {
+		s->silence += tick_ms;
+	}
+	if (s->held && s->silence < AS_B_HANG_MS) {
+		if (s->elapsed < AS_RECHECK_MS)
+			return AS_STAY;
+		*s = (ActiveScanClock_t){ .phase = AS_CHECK_A };
+	} else if (s->held || s->elapsed >= (carrier && tone ? AS_TONE_MS : DW_PEEK_MS)) {
+		*s = (ActiveScanClock_t){ 0 };
+	} else {
+		return AS_STAY;
+	}
+	return AS_RETURN_A;
+}

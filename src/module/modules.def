@@ -227,6 +227,9 @@ fn BK4819_SetFrequency
 
 # any two pitches on the channel while the app transmits (radio/radio.h)
 fn RADIO_TxPitch
+# SQ3A's standalone APRS frequency preference
+fn APP_AprsFrequency
+fn APP_SetAprsFrequency
 
 # variables the modules may use, with the room kept for each (bytes)
 var gAppTickMs 4

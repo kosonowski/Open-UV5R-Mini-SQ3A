@@ -35,6 +35,7 @@
 #include "app/monitor.h"
 #include "app/audiolink.h"
 #include "app/remset.h"
+#include "radio/aprsfreq.h"
 /* The APRS app's settings on the Remote page: in the system, shown when the app is installed (it is in the apps repo since
  * 1.0.18; Sean, 2026-12-03: "we absolutely need app settings in the remote") */
 #define APRS_SETTINGS 1
@@ -250,7 +251,14 @@ static int ch_next(int n, int dir)       /* CHANNEL_Next, within the active side
  * Bytes 6-12 of it: BUTTON MAP's seven keys as a whole byte each (the action + 1, 0 = the default), and 'K' at 13 once they
  * are there (1.0.18): the settings' own bytes have 6 bits for each, which ended app ids at 39. */
 #define MODE_REC (STORE_LO + 8u * 32u)
+static uint32_t s_aprs_freq;             /* SQ3A preset or 10 Hz units (MODE_REC 27–31) */
 static bool     s_one;                   /* WATCH MODE SINGLE VFO: the main screen shows the active side only (MODE_REC 25) */
+static bool     s_active_scan;           /* WATCH MODE ACTIVE SCAN (MODE_REC 25 has value 2) */
+static struct {
+	ActiveScanClock_t clock;
+	Side_t candidate;                /* transient B; never copied to either saved side */
+	bool running, map_ready, empty, ptt_b_blocked;
+} s_asc;
 static uint16_t s_mode[2];               /* each side's mode now: the VFO's, or its channel's */
 static uint16_t s_vfo_mode[2];           /* each side's VFO mode, kept in MODE_REC */
 static uint16_t s_dw_said;               /* the mode "DW PAUSED" was said for */
@@ -355,6 +363,7 @@ static void mode_load(void)
 		uint8_t v[2];
 		EXTFLASH_Read(MODE_REC + 25u, v, sizeof v);
 		s_one = v[1] == 'V' && v[0] == 1u;
+		s_active_scan = v[1] == 'V' && v[0] == 2u;
 	}
 	{
 		uint8_t z[3];
@@ -363,6 +372,13 @@ static void mode_load(void)
 			s_zone[0] = z[0];
 			s_zone[1] = z[1];
 		}
+	}
+	{
+		uint8_t f[5];
+		EXTFLASH_Read(MODE_REC + 27u, f, sizeof f);
+		uint32_t n = (uint32_t)f[1] | (uint32_t)f[2] << 8 | (uint32_t)f[3] << 16 | (uint32_t)f[4] << 24;
+		if (f[0] == 'F' && (n == APRS_FREQ_PL_EU || n == APRS_FREQ_AUTO || APRS_FreqManual(n)))
+			s_aprs_freq = n;
 	}
 }
 
@@ -649,6 +665,8 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 	{
 		const char *m = mode_name(s_mode[n]);
 		copy_text(u->mode, m && !u->wfm ? m : "", sizeof u->mode);
+		if ((uint8_t)s_mode[n] == MOD_APRS && !u->wfm)
+			UI_FormatFreq(u->label, vf->freq);
 	}
 	if (u->wfm && !(mr && ch >= 0))      /* the station's RDS name, once heard, where "VFO" would be */
 		copy_text(u->label, n == s_active && BCAST_Name() ? BCAST_Name() : "BROADCAST", sizeof u->label);
@@ -818,6 +836,18 @@ static void main_view(UiMain_t *v)
 	/* while dual watch looks at the other side, gVfo is that side's; the active side is in s_side[] */
 	side_view(&v->side[s_active], s_active, s_peek ? &s_side[s_active].vfo : &gVfo, s_mr, s_ch, s_ch_name);
 	side_view(&v->side[other], other, &o->vfo, o->mr, o->ch, o->name);
+	if (s_active_scan && s_asc.running && s_asc.map_ready && s_asc.candidate.ch >= 0) {
+		const Side_t *b = &s_asc.candidate;
+		UiSide_t *u = &v->side[1];
+		side_view(u, 1, &b->vfo, true, b->ch, b->name);
+		u->mode[0] = 0;
+		if (b->name[0]) {
+			copy_text(u->big, b->name, sizeof u->big);
+			UI_FormatFreq(u->label, b->vfo.freq);
+		} else {
+			u->big[0] = 0;          /* draw its frequency as the main value */
+		}
+	}
 	v->active = s_active;
 	if (!s_peek || s_peek_held) {
 		UiSide_t *u = &v->side[tuned];
@@ -852,8 +882,8 @@ static void main_view(UiMain_t *v)
 
 	v->dual_watch = s_dw_runs;           /* gone while it is paused (Sean, 2026-11-28) */
 	v->single = s_one && !gStock.raw[SET_DUAL_WATCH];
-	v->scan = SCAN_Active() || SCAN_Holding();
-	v->scan_hold = SCAN_Holding();
+	v->scan = SCAN_Active() || SCAN_Holding() || (s_asc.running && !s_asc.empty);
+	v->scan_hold = SCAN_Holding() || (s_asc.running && s_peek_held);
 	v->lamp = s_lamp_mode != 0;
 	v->strobe = s_lamp_mode == 2;
 	v->warning = !CALIB_Present();
@@ -923,6 +953,10 @@ static void main_view(UiMain_t *v)
 		copy_text(p, s_cw.text, 17);
 		v->bottom_color = COLOR_ACCENT;
 #endif
+	} else if (s_active_scan && !SCAN_Active()) {
+		const char *status = !s_asc.running ? "ACTIVE SCAN PAUSED" : s_asc.empty ? "SCAN: NO CHANNELS"
+		                   : s_peek_held ? "SCAN: B RECEIVING" : "ACTIVE SCAN";
+		copy_text(v->bottom, status, sizeof v->bottom);
 	} else if (gStock.raw[0x3A] == 1u) {
 		/* VOX keys the radio on any sound (a key beep, a breath): always in sight while on (Sean, 2026-11-27) */
 		copy_text(v->bottom, "VOX ON", sizeof v->bottom);
@@ -974,12 +1008,13 @@ typedef struct {
 	uint16_t mul, add;
 	uint8_t  count, style;
 } SetItem_t;
-static void mode_save(void);
+static bool mode_save(void);
 static unsigned watch_mode(void);
 static const char *const L_ONOFF[] = { "OFF", "ON" };
 /* WATCH MODE: the stock setting says whether both sides are watched, s_one whether only one is shown. A system or a
  * programmer that turns dual watch on shows both again: nothing is ever heard from a side that is not on the screen. */
-static const char *const L_WATCH[] = { "SINGLE VFO", "SINGLE WATCH", "DUAL WATCH" };
+static const char *const L_WATCH[] = { "SINGLE VFO", "SINGLE WATCH", "DUAL WATCH", "ACTIVE SCAN" };
+#define WATCH_COUNT (sizeof L_WATCH / sizeof L_WATCH[0])
 static const char *const L_BACKLIGHT[] = { "ALWAYS", "5S", "10S", "15S", "20S" };
 static const char *const L_PTTID[] = { "OFF", "BOT", "EOT", "BOTH" };
 static const char *const L_DISP[] = { "NAME", "FREQ", "NUMBER" };
@@ -1221,11 +1256,11 @@ static const char *menu_name(int i)
 /* BUTTON MAP's choices: KA_IDS, then the apps in the radio as the menu lists them (those with numbers it has room for) */
 #define KA_APP_MAX 127u                 /* 39 until 1.0.18 (6 bits); the whole byte is in MODE_REC now */
 
-static void mode_save(void)
+static bool mode_save(void)
 {
 #if SETTINGS_ENABLE_SAVE
 	uint8_t a = (uint8_t)s_vfo_mode[0], b = (uint8_t)s_vfo_mode[1];
-	uint8_t r[CHANNEL_SIZE] = { 'M', a, b, (uint8_t)('M' + a + b), (uint8_t)(s_vfo_mode[0] >> 8), (uint8_t)(s_vfo_mode[1] >> 8) }, was[27];
+	uint8_t r[CHANNEL_SIZE] = { 'M', a, b, (uint8_t)('M' + a + b), (uint8_t)(s_vfo_mode[0] >> 8), (uint8_t)(s_vfo_mode[1] >> 8) }, was[CHANNEL_SIZE];
 	bool same = true;
 
 	for (unsigned i = 0; i < K_COUNT; i++)
@@ -1237,14 +1272,38 @@ static void mode_save(void)
 	for (unsigned i = 0; i < K_COUNT; i++)
 		r[17u + i] = s_key_sub[i];       /* which of the app's shortcuts */
 	r[17u + K_COUNT] = 'S';
-	r[25] = s_one;
+	r[25] = s_active_scan ? 2u : s_one;
 	r[26] = 'V';
+	if (s_aprs_freq) {
+		r[27] = 'F';
+		for (unsigned i = 0; i < 4u; i++)
+			r[28u + i] = (uint8_t)(s_aprs_freq >> (i * 8u));
+	}
 	EXTFLASH_Read(MODE_REC, was, sizeof was);
 	for (unsigned i = 0; i < sizeof was; i++)
 		same = same && was[i] == r[i];
-	if (gAppsFlashOk && !same)
-		(void)STORE_Put(MODE_REC, r);
+	return gAppsFlashOk && (same || STORE_Put(MODE_REC, r) == 0);
+#else
+	return false;
 #endif
+}
+
+uint32_t APP_AprsFrequency(void) { return s_aprs_freq; }
+
+bool APP_SetAprsFrequency(uint32_t value)
+{
+	if (value != APRS_FREQ_PL_EU && value != APRS_FREQ_AUTO && !APRS_FreqManual(value))
+		return false;
+	if (value == s_aprs_freq)
+		return true;
+	if (RADIO_State() == RADIO_TX || UPD_Busy())
+		return false;
+	uint32_t previous = s_aprs_freq;
+	s_aprs_freq = value;
+	if (mode_save())
+		return true;
+	s_aprs_freq = previous;
+	return false;
 }
 
 /* a key's action in the settings' 6 bits: + 1, or 0 (the default) when it doesn't fit; the whole byte is in MODE_REC */
@@ -1682,7 +1741,7 @@ static int first_free_channel(void)
 }
 #endif
 
-static unsigned watch_mode(void) { return gStock.raw[SET_DUAL_WATCH] ? 2u : s_one ? 0u : 1u; }
+static unsigned watch_mode(void) { return s_active_scan ? 3u : gStock.raw[SET_DUAL_WATCH] ? 2u : s_one ? 0u : 1u; }
 
 /* MENU, SCAN, ZONE after it has chosen z (0 is all channels): the selected side, and its channel when that
  * channel is not in the zone. */
@@ -1776,9 +1835,15 @@ static void menu_change(int i, int dir)
 		side_switch();
 		return;
 	case M_DW: {
-		unsigned m = (watch_mode() + 3u + (unsigned)(dir ? dir : 1)) % 3u;
+		unsigned m = (watch_mode() + WATCH_COUNT + (unsigned)(dir ? dir : 1)) % WATCH_COUNT;
+		dw_end();
 		gStock.raw[SET_DUAL_WATCH] = m == 2u;
 		s_one = m == 0u;
+		s_active_scan = m == 3u;
+		s_asc.map_ready = s_asc.running = false;
+		s_asc.clock = (ActiveScanClock_t){ 0 };
+		if (s_active_scan && s_active)
+			side_switch();
 		mode_save();
 		s_redraw = true;
 		break;
@@ -1986,6 +2051,10 @@ static void menu_show(void)
 /* ------------------------------------------------------------------------------------------- keys */
 static void go(Screen_t s)
 {
+	if (s_active_scan && s != SCREEN_MAIN) {
+		dw_end();
+		s_asc.running = s_asc.map_ready = false;
+	}
 	if (s == SCREEN_MAIN) {
 		if (naming())
 			s_menu_edit = 0;             /* a name being typed is dropped */
@@ -2019,8 +2088,26 @@ static void freq_step(int dir)
 	RADIO_Apply();
 }
 
-/* Show channel slot n (0-based): its frequencies, tones, power and width go into the VFO. */
-/* channel n into gVfo, the receiver not tuned yet */
+/* Copy a memory channel to a VFO. The receiver and the selected side are still untouched. */
+static void channel_vfo(Vfo_t *v, const Channel_t *ch)
+{
+	v->freq = ch->rx;
+	v->tx_freq = ch->tx;
+	v->rx_only = ch->tx == 0;
+	v->rx_tone = ch->rx_tone;
+	v->tx_tone = ch->tx_tone;
+	v->power = ch->low_power ? POWER_LOW : POWER_HIGH;
+	v->ptt_id = ch->ptt_id;
+	v->narrow = ch->narrow;
+	v->wfm = false;
+	v->mod = ch->has_ext ? (Modulation_t)ch->mod : MOD_AUTO;
+	if (ch->has_ext && ch->step < RADIO_StepCount)
+		v->step = ch->step;
+	if (ch->has_ext && ch->squelch <= 9u)
+		v->squelch = ch->squelch;
+}
+
+/* Channel n into the selected side, the receiver not tuned yet. */
 static bool channel_set(int n)
 {
 	Channel_t ch;
@@ -2032,21 +2119,8 @@ static bool channel_set(int n)
 	s_ch = n;
 	for (int i = 0; i < 13; i++)
 		s_ch_name[i] = ch.name[i];
-	gVfo.freq = ch.rx;
-	gVfo.tx_freq = ch.tx;
-	gVfo.rx_only = ch.tx == 0;
-	gVfo.rx_tone = ch.rx_tone;
-	gVfo.tx_tone = ch.tx_tone;
-	gVfo.power = ch.low_power ? POWER_LOW : POWER_HIGH;
-	gVfo.ptt_id = ch.ptt_id;
-	gVfo.narrow = ch.narrow;
-	gVfo.wfm = false;
-	gVfo.mod = ch.has_ext ? (Modulation_t)ch.mod : MOD_AUTO;   /* the memory's, not the side's (Sean) */
+	channel_vfo(&gVfo, &ch);
 	s_mode[s_active] = (uint16_t)(ch.mode | (ch.mode ? ch.mode_idx : 0u) << 8);
-	if (ch.has_ext && ch.step < RADIO_StepCount)
-		gVfo.step = ch.step;
-	if (ch.has_ext && ch.squelch <= 9u)
-		gVfo.squelch = ch.squelch;
 	return true;
 }
 
@@ -2250,6 +2324,7 @@ static struct {
 
 static void skip_clear(void)
 {
+	s_asc.map_ready = false;
 	for (unsigned i = 0; i < sizeof s_skip.map; i++)
 		s_skip.map[i] = 0;
 	s_skip.n = 0;
@@ -2288,6 +2363,7 @@ static void sweep_end(void)
 
 static void scan_map(void)
 {
+	s_asc.map_ready = false;           /* a fresh ordinary scan shares this bitmap */
 	for (unsigned n = 0; n < CHANNEL_COUNT; n++) {
 		Channel_t ch;
 		uint8_t bit = (uint8_t)(1u << (n & 7u));
@@ -2296,6 +2372,37 @@ static void scan_map(void)
 		else
 			s_scan_map[n >> 3] = (uint8_t)(s_scan_map[n >> 3] & ~bit);
 	}
+}
+
+static bool active_scan_next(void)
+{
+	unsigned z = zone_of(1), n = (unsigned)(s_asc.candidate.ch + 1);
+	Side_t *b = &s_asc.candidate;
+	for (unsigned i = 0; i < CHANNEL_COUNT; i++, n++) {
+		if (n == CHANNEL_COUNT)
+			n = 0;
+		uint8_t bit = (uint8_t)(1u << (n & 7u));
+		if (!(s_scan_map[n >> 3] & ~s_skip.map[n >> 3] & bit)
+		    || (z && !ZONES_Has(z - 1u, n)))
+			continue;
+		Channel_t ch;
+		if (!CHANNEL_Load((uint16_t)n, &ch) || !ch.scan || ch.mode || !FREQ_OK(ch.rx) || skipped(ch.rx))
+			continue;
+		b->vfo = s_side[1].vfo;
+		channel_vfo(&b->vfo, &ch);
+		if (bc_mode(&b->vfo))
+			continue;
+		b->vfo.rx_only = true;
+		b->vfo.tx_freq = b->vfo.tx_tone = b->vfo.ptt_id = 0;
+		if (!b->vfo.squelch)
+			b->vfo.squelch = 1;      /* scan with the speaker closed between signals */
+		b->ch = (int)n;
+		copy_text(b->name, ch.name, sizeof b->name);
+		return true;
+	}
+	s_asc.empty = true;                /* retry only after channels, zone or skip list could have changed */
+	b->ch = -1;
+	return false;
 }
 
 /* the next frequency or channel into gVfo; false: there is none (the scan is over) */
@@ -2763,11 +2870,16 @@ bool APP_Heard(int i, Reception_t *h)
 
 static void heard_tick(void)
 {
-	static uint32_t ms;
+	static uint32_t ms, freq;
 	const Side_t *o = &s_side[s_active ^ 1u];
-	int16_t ch = (int16_t)(s_peek ? (o->mr ? o->ch : -1) : s_mr ? s_ch : -1);
+	int16_t ch = (int16_t)(s_peek && s_active_scan ? s_asc.candidate.ch
+	                      : s_peek ? (o->mr ? o->ch : -1) : s_mr ? s_ch : -1);
 	Reception_t *h = &s_heard.h[0];
 
+	if (freq != gVfo.freq || (s_peek && s_active_scan && !s_peek_held)) {
+		ms = 0;
+		freq = gVfo.freq;
+	}
 	if (RADIO_State() != RADIO_RX_OPEN || RADIO_MonitorOn() || !gVfo.squelch) {
 		ms = 0;
 		return;
@@ -2776,7 +2888,7 @@ static void heard_tick(void)
 	if (ms < 500u)
 		return;
 	if (ms - APP_TICK_MS < 500u) {       /* long enough: a new one, unless it goes on within 5 s of the last */
-		bool same = s_heard.n && h->freq == gVfo.freq && gAppsUptimeMs - h->end < 5000u;
+		bool same = s_heard.n && h->freq == gVfo.freq && h->ch == ch && gAppsUptimeMs - h->end < 5000u;
 		if (!same) {
 			for (unsigned i = HEARD_MAX - 1u; i; i--)
 				s_heard.h[i] = s_heard.h[i - 1u];
@@ -3956,6 +4068,7 @@ static bool splash(void)
 
 static void start_from_stock(void)
 {
+	s_asc.running = s_asc.map_ready = false;
 	SETTINGS_Defaults();
 	s_active = 0;
 	side_save();                            /* without stock settings both sides start as the default VFO */
@@ -4021,7 +4134,7 @@ static void start_from_stock(void)
 		start_side(side);
 		side_save();
 	}
-	s_active = gStock.raw[SET_ACTIVE_SIDE] ? 1 : 0;
+	s_active = !s_active_scan && gStock.raw[SET_ACTIVE_SIDE] ? 1 : 0;
 	gVfo = s_side[s_active].vfo;
 	s_mr = s_side[s_active].mr;
 	s_ch = s_side[s_active].ch;
@@ -4115,14 +4228,63 @@ static void dw_begin(void)
 	s_peek_held = false;
 }
 
-static void dw_end(void)
+static void peek_end(void)
 {
 	if (!s_peek)
 		return;
 	s_peek = s_peek_held = false;
-	DW_Reset();
 	gVfo = s_side[s_active].vfo;
 	RADIO_Apply();
+}
+
+static void dw_end(void)
+{
+	if (s_peek)
+		DW_Reset();
+	if (s_asc.clock.phase != AS_A)
+		s_asc.clock = (ActiveScanClock_t){ 0 };
+	peek_end();
+}
+
+static void active_scan_tick(bool busy)
+{
+	s_asc.running = !busy;
+	if (busy) {
+		dw_end();
+		if (RADIO_State() == RADIO_TX)
+			s_asc.clock = (ActiveScanClock_t){ .wait_a = DW_AFTER_TX_MS };
+		return;
+	}
+	if (s_asc.map_ready && s_asc.empty)
+		return;
+
+	bool carrier = RADIO_Carrier();
+	bool open = carrier && RADIO_State() == RADIO_RX_OPEN;
+	ActiveScanAction_t action = AS_Tick(&s_asc.clock, carrier, open, gVfo.rx_tone != 0, APP_TICK_MS);
+	if (action == AS_RETURN_A) {
+		peek_end();
+		return;
+	}
+	if (action == AS_NEXT_B) {
+		if (!s_asc.map_ready) {
+			scan_map();
+			s_asc.map_ready = true;
+			s_asc.empty = false;
+			s_asc.candidate.ch = -1;
+		}
+		if (!active_scan_next()) {
+			s_asc.clock = (ActiveScanClock_t){ 0 };
+			return;
+		}
+	}
+	if (action == AS_NEXT_B || action == AS_RESUME_B) {
+		side_save();
+		gVfo = s_asc.candidate.vfo;
+		gVfo.volume = s_side[0].vfo.volume;
+		RADIO_Apply();
+		s_peek = true;
+	}
+	s_peek_held = s_peek && s_asc.clock.held;
 }
 
 static void dw_tick(bool busy)
@@ -4650,7 +4812,7 @@ static void duty_tick(uint16_t off_ms, uint16_t listen_ms)
 		if (s_phase_ms >= off_ms) {          /* listen: the next side in turn with dual watch on, else this one */
 			s_phase_ms = 0;
 			s_listening = true;
-			s_listen_other = gStock.raw[SET_DUAL_WATCH] && !s_listen_other;
+			s_listen_other = !s_active_scan && gStock.raw[SET_DUAL_WATCH] && !s_listen_other;
 			if (s_listen_other)
 				dw_begin();              /* the other side's settings, receiver awake (RADIO_Apply) */
 			else
@@ -5393,6 +5555,14 @@ void APP_Tick(void)
 	ptt_a = ptt_a && !INPUT_Taken(INPUT_BIT(INPUT_PTT_A));
 	ptt_b = ptt_b && !INPUT_Taken(INPUT_BIT(INPUT_PTT_B));
 #endif
+	if (s_active_scan && s_screen == SCREEN_MAIN) {
+		if (ptt_b && !ptt_a && !s_asc.ptt_b_blocked)
+			note("SCAN: NO TX ON B", COLOR_WARN);
+		s_asc.ptt_b_blocked = ptt_b;
+		ptt_b = false;
+	} else {
+		s_asc.ptt_b_blocked = false;
+	}
 	ptt = ptt_a || ptt_b;
 	if (ptt && s_screen == SCREEN_APP && s_app && s_call_ms && !s_ptt_down && !RADIO_Probing())
 		s_ptt_call = true;               /* answering a call shown on the app's bar: each PTT its side, the app stays */
@@ -5476,7 +5646,8 @@ void APP_Tick(void)
 	if (s_tx_swapped && !ptt && !s_tail_ms && !s_eot && RADIO_State() != RADIO_TX) {
 		side_switch();                     /* the transmission on the other side is over: back to the selected one */
 		s_tx_swapped = false;
-		if (gStock.raw[SET_DUAL_WATCH] && (s_screen == SCREEN_MAIN || s_ptt_call)) {   /* the reply comes there: listen a moment more */
+		if (!s_active_scan && gStock.raw[SET_DUAL_WATCH] && (s_screen == SCREEN_MAIN || s_ptt_call)) {
+			/* The reply comes there: listen a moment more. */
 			dw_begin();
 			s_peek_held = true;
 			DW_HoldOther();
@@ -5528,7 +5699,7 @@ void APP_Tick(void)
 	cw_tick();
 #if RADIO_ENABLE_TX
 	/* VOX (stock setting 0x3A), not while PTT is held, scanning or in a menu, nor before PTT is armed at start-up */
-	if (gStock.raw[0x3A] == 1u && s_ptt_armed && !ptt && !SCAN_Active() && !s_tscan && s_screen == SCREEN_MAIN) {
+	if (gStock.raw[0x3A] == 1u && s_ptt_armed && !ptt && !SCAN_Active() && !s_active_scan && !s_tscan && s_screen == SCREEN_MAIN) {
 		uint16_t a = ADC_Read(ADC_CH_PA1, 1);
 		VoxAction_t v = VOX_Tick(a == 0xFFFFu ? 0 : (uint8_t)(a >> 2), gStock.raw[0x02], gStock.raw[0x20],
 		                         RADIO_State() == RADIO_TX, APP_TICK_MS);
@@ -5565,7 +5736,12 @@ void APP_Tick(void)
 		s_dw_runs = gStock.raw[SET_DUAL_WATCH] && !RADIO_OverlayOn() && !(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]
 	            || RADIO_State() == RADIO_TX || s_tail_ms || s_peek_held || DW_Waiting() || (!s_peek && RADIO_Carrier())
 	            || cw_shown() || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
-	if (!s_duty_on && !RADIO_OverlayOn()) /* not while broadcast FM or the APP_RF overlay owns receive */
+	if (s_active_scan)
+		active_scan_tick(s_active || s_screen != SCREEN_MAIN || s_app || s_duty_on || RADIO_OverlayOn()
+		                 || ptt || s_asc.ptt_b_blocked || s_tail_ms || s_eot || UPD_Busy() || RADIO_MonitorOn()
+		                 || RADIO_State() == RADIO_TX || SCAN_Active() || s_tscan || s_entry_len || s_mode[0]
+		                 || cw_shown() || bc_mode(&gVfo));
+	else if (!s_duty_on && !RADIO_OverlayOn()) /* not while broadcast FM or the APP_RF overlay owns receive */
 		dw_tick(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]   /* a mode keeps its side */
 		        || !(s_screen == SCREEN_MAIN || (s_screen == SCREEN_APP && dw_in_app()))
 		        || RADIO_State() == RADIO_TX || (s_screen == SCREEN_MAIN && cw_shown()) || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
@@ -5871,7 +6047,7 @@ void APP_Tick(void)
  * there by itself: as a list if it is one of SET_ITEMS or known to list_info, else with a + and a - (menu_change).
  * Settings an app keeps with the radio's (they are not in the menu) are in EXTRA, shown only while the app is in the
  * radio. */
-enum { X_FM = 200, X_FMVOL, X_CALL, X_SSID, X_ICON, X_EVERY, X_LAT, X_LON };
+enum { X_FM = 200, X_FMVOL, X_CALL, X_SSID, X_ICON, X_EVERY, X_LAT, X_LON, X_APRS_FREQ };
 typedef struct { uint8_t id, bt, mod; const char *name; } Extra_t;   /* bt: under BLUETOOTH; mod: the app it needs, 0 = none */
 static const Extra_t EXTRA[] = {
 #if APP_FM_ENABLE
@@ -5879,6 +6055,7 @@ static const Extra_t EXTRA[] = {
 	{ X_FMVOL, 0, 0, "FM RADIO VOLUME" },
 #endif
 #if APRS_SETTINGS
+	{ X_APRS_FREQ, 0, MOD_APRS, "APRS FREQUENCY" },
 	{ X_CALL,  0, MOD_APRS, "APRS CALL SIGN" },
 	{ X_SSID,  0, MOD_APRS, "APRS SSID" },
 	{ X_ICON,  0, MOD_APRS, "APRS ICON" },
@@ -6022,7 +6199,7 @@ static int list_info(int id, int *at)
 	}
 	switch (id) {
 	case M_AB:       *at = s_active; return 2;
-	case M_DW:       *at = (int)watch_mode(); return 3;
+	case M_DW:       *at = (int)watch_mode(); return WATCH_COUNT;
 	case M_MEM:      *at = s_mr; return 2;
 	case M_SCANMODE: *at = scanmode_index(); return 3;
 	case M_TSCANSAVE: *at = tsave_index(); return 3;
@@ -6127,6 +6304,14 @@ bool SETLIST_Get(int id, SetRow_t *o)
 			copy_text(put_dec(o->buf, (int32_t)s_fm_10k * 1000), " MHZ", 5);
 		break;
 #if APRS_SETTINGS
+	case X_APRS_FREQ:
+		o->kind = SETK_TEXT;
+		o->a = 9;
+		if (APRS_FreqManual(s_aprs_freq))
+			put_dec(o->buf, (int32_t)s_aprs_freq);
+		else
+			copy_text(o->buf, s_aprs_freq == APRS_FREQ_AUTO ? "AUTO" : "PL/EU", sizeof o->buf);
+		break;
 	case X_CALL:
 		o->kind = SETK_TEXT;
 		o->a = 6;
@@ -6197,6 +6382,20 @@ static const char *put_list(int id, int k)
 	}
 }
 
+#if APRS_SETTINGS
+static bool same_keyword(const char *text, const char *upper)
+{
+	while (*text && *upper) {
+		char c = *text++;
+		if (c >= 'a' && c <= 'z')
+			c = (char)(c - ('a' - 'A'));
+		if (c != *upper++)
+			return false;
+	}
+	return *text == *upper;
+}
+#endif
+
 static const char *put_other(int id, const char *v)
 {
 	int32_t d = 0;
@@ -6238,6 +6437,18 @@ static const char *put_other(int id, const char *v)
 		APP_SetFm((uint32_t)d / 100u, s_fm_vol);
 		return 0;
 #if APRS_SETTINGS
+	case X_APRS_FREQ: {
+		uint32_t f;
+		if (same_keyword(v, "PL/EU"))
+			f = APRS_FREQ_PL_EU;
+		else if (same_keyword(v, "AUTO"))
+			f = APRS_FREQ_AUTO;
+		else if (get_dec(v, &d) && d > 0 && APRS_FreqManual((uint32_t)d))
+			f = (uint32_t)d;
+		else
+			return "use PL/EU, AUTO, or 130 to 520 MHz";
+		return APP_SetAprsFrequency(f) ? 0 : "frequency was not saved";
+	}
 	case X_CALL: case X_LAT: case X_LON: {
 		AprsConf_t c = aprs_conf();
 		uint8_t p[APRS_PACK_LEN];
@@ -6295,6 +6506,7 @@ const char *SETLIST_Put(int id, const char *v)
 	else
 		why = put_other(id, v);
 	if (!why) {
+		s_asc.map_ready = false;
 		s_redraw = true;
 #if SETTINGS_ENABLE_SAVE
 		save_soon();

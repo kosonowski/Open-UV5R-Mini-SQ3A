@@ -1,7 +1,7 @@
 {
   "name": "APRS",
-  "title": "APRS",
-  "version": "1.5",
+  "title": "APRS SQ3A",
+  "version": "1.6",
   "category": "Digital",
   "description": "Sends your position, lists the stations it hears, and sends and reads messages. Or set MODULATION to APRS: the main screen then shows each station it hears, takes messages and sends your beacon.",
   "system": "1.0.22",
@@ -10,8 +10,8 @@
     "aprs.c",
     "aprs_pkt.c"
   ],
-  "news": "Now installed from the Apps page instead of built into the system (system 1.0.18 or newer).",
+  "news": "PL/EU 144.800 MHz by default, with regional and manual profiles shared with Remote Tools.",
   "warning": "Experimental.",
-  "needs": "APP_Background",
+  "needs": "APP_SetAprsFrequency",
   "picture": "aprs.png"
 }

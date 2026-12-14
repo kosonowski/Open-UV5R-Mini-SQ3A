@@ -33,4 +33,20 @@ bool       DW_Waiting(void);               /* paused on the active side after a 
 /* Every tick. busy: something needs the active side (PTT, scan, entry, menu). open: a carrier now. */
 DwAction_t DW_Tick(bool enabled, bool busy, bool open, uint16_t tick_ms);
 
+/* Active Scan uses one receiver. A gets a short priority check during a qualified B reception. */
+#define AS_CHECK_MS 80u
+#define AS_RECHECK_MS 1000u
+#define AS_TONE_MS 400u
+#define AS_B_HANG_MS 250u
+
+typedef enum { AS_A, AS_B, AS_CHECK_A } ActiveScanPhase_t;
+typedef enum { AS_STAY, AS_NEXT_B, AS_RESUME_B, AS_RETURN_A } ActiveScanAction_t;
+typedef struct {
+	uint16_t elapsed, silence, wait_a;
+	ActiveScanPhase_t phase;
+	bool held;
+} ActiveScanClock_t;
+
+ActiveScanAction_t AS_Tick(ActiveScanClock_t *s, bool carrier, bool open, bool tone, uint16_t tick_ms);
+
 #endif

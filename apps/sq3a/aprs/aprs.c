@@ -1,7 +1,7 @@
 /* Open-UV5R-Mini: APRS (ENABLE_APP_APRS, Sean asked 2026-11-27): MENU -> APPS -> APRS.
  *
- * While open, the selected side listens on the region's APRS frequency (144.390 MHz in the US, 144.800 in Europe,
- * 145.175 in Australia); the VFO is put back when it closes, and nothing is saved meanwhile (APP_HoldSaves).
+ * While open, the selected side listens on the configured APRS frequency (SQ3A defaults to 144.800 MHz).
+ * The VFO is put back when the app closes (APP_HoldSaves).
  *
  *   Receive   through the BK4819's FSK modem (radio/fskrx.c, experimental, not tried on a radio yet). Heard
  *             stations are listed newest first: call, kind, distance (when both positions are known). The line under
@@ -9,8 +9,8 @@
  *   Send      1 sends our position report now (radio/aprs.c, AFSK from the BK4819's tone generator, radio.c
  *             RADIO_SendAfsk), through the normal transmit checks (TX lock: only where the radio may transmit). With
  *             BEACON set, it is also sent every 10, 20 or 30 minutes while the app is open.
- *   Settings  * : MENU picks a row, UP/DOWN change it (call sign, position and frequency are typed), MENU keeps it,
- *             EXIT puts it back. The frequency (typed in MHz; none: the region's) is kept in the app's own flash.
+ *   Settings  * : MENU picks a row, UP/DOWN change it (call sign and position are typed), MENU keeps it,
+ *             EXIT puts it back. FREQ offers PL/EU, AUTO REGION or a manual frequency in MHz.
  *             The rows: call sign (keypad letters, ui/textentry.h: 2 = A B C 2 ..., F numbers), SSID, icon, latitude and longitude (typed DDMM.m, *
  *             flips N/S or E/W), the beacon time and the receive mode. Kept with the radio's settings.
  *
@@ -21,7 +21,7 @@
  *   Mode      MODULATION can be APRS (as the data band of bigger radios): the main screen's side then decodes APRS on its
  *             own frequency in the background, its sound off. A station heard shows on the main screen's bottom for 8 s
  *             (call, distance and direction, or what it sent), a message to us with the envelope, and is acknowledged.
- *             The timed beacon goes out from there too. The list and the messages are here when the app is opened.
+ *             Scheduled beacons run in the standalone app. The list and the messages are here when the app is opened.
  *
  * Timed beacons and acknowledgements wait until nobody else is on the channel (RADIO_Carrier).
  *
@@ -36,6 +36,7 @@
 #include "driver/bk4819.h"
 #include "driver/st7735s.h"
 #include "radio/aprs.h"
+#include "radio/aprsfreq.h"
 #include "radio/ax25.h"
 #include "radio/fskrx.h"
 #include "radio/radio.h"
@@ -62,7 +63,7 @@ enum { S_FREQ, S_CALL, S_SSID, S_ICON, S_LAT, S_LON, S_BEACON, S_MODE, S_N };
 #define FREQ_KEY   0x46525031u          /* the tag of the kept frequency */
 
 static AprsConf_t s_c;
-static uint32_t   s_freq, s_freq_kept;   /* 10 Hz units, 0: the region's */
+static uint32_t   s_freq;               /* SQ3A system preference; legacy manual value if it could not be migrated */
 static uint8_t    s_old;                 /* a choice row's value before UP/DOWN, for EXIT */
 static Vfo_t      s_vfo_was;
 static Heard_t    s_heard[HEARD_N];
@@ -99,13 +100,19 @@ static uint16_t s_ack_ms;                /* until an acknowledgement goes out; 0
 
 static uint32_t aprs_freq(void)          /* 10 Hz units */
 {
-	if (s_freq)
-		return s_freq;
-	switch (TXLOCK_Region()) {
-	case REGION_US: return 14439000u;
-	case REGION_AU: return 14517500u;
-	default:        return 14480000u;
-	}
+	return APRS_FreqResolve(s_freq, TXLOCK_Region());
+}
+
+static char *format_frequency(char *out, uint32_t f)
+{
+	if (f % 100u == 0)
+		return APPS_FormatMhz(out, f);
+	out = APPS_PutInt(out, (int)(f / 100000u));
+	*out++ = '.';
+	for (uint32_t place = 10000u; place; place /= 10u)
+		*out++ = (char)('0' + f / place % 10u);
+	*out = 0;
+	return out;
 }
 
 static const StorageFeature_t *store(void)
@@ -200,8 +207,8 @@ static void title(void)
 {
 	char f[12];
 
-	APPS_FormatMhz(f, aprs_freq());
-	UI_TitleBar(s_view >= V_SET ? "APRS SET" : s_view >= V_MSG ? "APRS MESSAGE" : "APRS", s_view >= V_MSG && s_view < V_SET ? "" : f);
+	format_frequency(f, gVfo.freq);
+	UI_TitleBar(s_view >= V_SET ? "APRS SET" : s_view >= V_MSG ? "APRS MSG" : "APRS", f);
 }
 
 /* The list: how many were heard, then a row each: call, what it sent, how far (or how long ago).
@@ -385,13 +392,12 @@ static const char *const EVERY_NAME[4] = { "OFF", "10 MIN", "20 MIN", "30 MIN" }
 static void set_value(char *o, unsigned row)
 {
 	switch (row) {
-	case S_FREQ:
-		APPS_FormatMhz(o, aprs_freq());
-		while (*o == ' ' || (*o && o[1]))
-			o++;
-		if (!s_freq)
-			put(o + 1, " AUTO");
+	case S_FREQ: {
+		char *end = format_frequency(o, aprs_freq());
+		if (!APRS_FreqManual(s_freq))
+			put(end, s_freq == APRS_FREQ_AUTO ? " AUTO" : " PL/EU");
 		break;
+	}
 	case S_CALL:   put(o, s_c.call[0] ? s_c.call : "NOT SET"); break;
 	case S_SSID:   APPS_PutInt(o, s_c.ssid); break;
 	case S_ICON:   put(o, APRS_IconName(s_c.icon)); break;
@@ -415,8 +421,12 @@ static void edit_value(char *o, unsigned row)
 		*o = 0;
 		return;
 	}
-	if (row == S_FREQ) {                 /* "144.3__" */
-		for (unsigned k = 0; k < 6u; k++) {
+	if (row == S_FREQ) {                 /* a preset, or "144.380__" while typing */
+		if (!s_ed_n) {
+			put(o, s_old == APRS_FREQ_AUTO ? "AUTO REGION" : "PL/EU 144.800");
+			return;
+		}
+		for (unsigned k = 0; k < sizeof s_ed; k++) {
 			if (k == 3u)
 				*o++ = '.';
 			*o++ = k < s_ed_n ? s_ed[k] : '_';
@@ -463,7 +473,9 @@ static void draw_set(void)
 		bottom("MENU PICK  EXIT DONE");
 	else if (s_row == S_CALL)
 		bottom("F 123/ABC * DEL MENU");
-	else if (s_row == S_FREQ || s_row == S_LAT || s_row == S_LON)
+	else if (s_row == S_FREQ)
+		bottom("UP/DN OR TYPE + MENU");
+	else if (s_row == S_LAT || s_row == S_LON)
 		bottom("TYPE, THEN MENU");
 	else
 		bottom("UP/DN, THEN MENU");
@@ -786,7 +798,7 @@ static void vm_tick(bool run)
 	}
 	if ((n = FSKRX_Poll(&f)) != 0)
 		heard(f, n);
-	timers(true);
+	timers(false);                        /* choosing APRS on a VFO must not start a scheduled beacon */
 	vm_regs();                           /* one register read a tick */
 }
 
@@ -835,6 +847,8 @@ static void edit_start(void)
 	s_ed_n = 0;
 	if (!typed_row())
 		s_old = choice(0);
+	else if (s_row == S_FREQ)
+		s_old = s_freq == APRS_FREQ_AUTO ? APRS_FREQ_AUTO : APRS_FREQ_PL_EU;
 	else if (s_row == S_CALL) {
 		for (; s_c.call[s_ed_n] && s_ed_n < 6u; s_ed_n++)
 			s_ed[s_ed_n] = s_c.call[s_ed_n];
@@ -847,18 +861,22 @@ static void edit_start(void)
 static void edit_done(void)
 {
 	if (s_row == S_FREQ) {
-		uint32_t f = 0;
+		uint32_t f = s_old;
 
 		if (s_ed_n) {
-			for (unsigned k = 0; k < 6u; k++)
+			f = 0;
+			for (unsigned k = 0; k < sizeof s_ed; k++)
 				f = f * 10u + (k < s_ed_n ? (uint32_t)(s_ed[k] - '0') : 0u);
-			f *= 100u;                       /* kHz to 10 Hz */
-			if (s_ed_n < 3u || f < 13000000u || f > 52000000u) {
+			if (s_ed_n < 3u || !APRS_FreqManual(f)) {
 				say("130 TO 520 MHZ");
 				return;
 			}
 		}
-		s_freq = f;                          /* none typed: the region's again */
+		if (!APP_SetAprsFrequency(f)) {
+			say("FREQ NOT SAVED");
+			return;
+		}
+		s_freq = f;
 	} else if (s_row == S_CALL) {
 		char cs[7];
 		uint8_t ss;
@@ -931,6 +949,9 @@ static void edit_key(KEY_Code_t k)
 		s_view = V_SET;
 	} else if (k == KEY_ACT_MENU) {
 		edit_done();
+	} else if (s_row == S_FREQ && (k == KEY_ACT_UP || k == KEY_ACT_DOWN)) {
+		s_ed_n = 0;
+		s_old = s_old == APRS_FREQ_AUTO ? APRS_FREQ_PL_EU : APRS_FREQ_AUTO;
 	} else if (k == KEY_STAR) {
 		if (s_row == S_FREQ)
 			s_ed_n = 0;
@@ -938,7 +959,7 @@ static void edit_key(KEY_Code_t k)
 			s_ed_neg = !s_ed_neg;
 	} else if (d >= 0) {
 		unsigned dd = s_row == S_LAT ? 2u : 3u;
-		if (s_ed_n < (s_row == S_FREQ ? 6u : dd + 3u))
+		if (s_ed_n < (s_row == S_FREQ ? sizeof s_ed : dd + 3u))
 			s_ed[s_ed_n++] = (char)('0' + d);
 	}
 	s_redraw = true;
@@ -1111,12 +1132,16 @@ static void enter(void)
 		vm_start();
 		return;
 	}
-	{
+	s_freq = APP_AprsFrequency();
+	if (s_freq == APRS_FREQ_UNSET) {
 		const StorageFeature_t *st = store();
 		uint32_t f = 0;
 
-		s_freq = st && st->load(FREQ_KEY, &f, sizeof f) == sizeof f ? f : 0;
-		s_freq_kept = s_freq;
+		/* Read a previous manual value as its owning app. Keep the old record for rollback. */
+		if (st && st->load(FREQ_KEY, &f, sizeof f) == sizeof f && APRS_FreqManual(f)) {
+			s_freq = f;
+			(void)APP_SetAprsFrequency(f);
+		}
 	}
 	s_vfo_was = gVfo;
 	APP_HoldSaves(true);
@@ -1157,8 +1182,6 @@ static void leave(void)
 	APP_HoldSaves(false);
 	APRS_Pack(&s_c, p);
 	APP_SetAprsConf(p);
-	if (s_freq != s_freq_kept && store())
-		(void)store()->save(FREQ_KEY, &s_freq, sizeof s_freq);
 }
 
 static AppsResult_t key(KEY_Code_t k)

@@ -170,6 +170,7 @@ def main():
     m.rom.call = ram
     low = ()
     ptt = [0]                                    # the PTT switches: PA4 and PA12, held low
+    ptt_until = 0                                # timed releases also work while the radio silences the cable in TX
     for at in (0x1E5004, 0x1E5044, 0x1E5084, 0x1E50C4):      # the ports' inputs: nothing pressed
         p.read_hooks[at] = lambda base: 0xFFFF
     p.read_hooks[0x1E5004] = lambda base: 0xFFFF & ~ptt[0]
@@ -261,6 +262,7 @@ def main():
             ret(0)
 
         def serve_line():
+            nonlocal ptt_until
             print('.', flush=True)           # nothing left: the next line
             line = sys.stdin.readline()
             if not line or line.startswith('QUIT'):
@@ -268,9 +270,10 @@ def main():
             if line.startswith('KEY '):      # KEY n: a key of the radio's own held for a while, once the keys are read
                 held[:] = [int(line[4:]), 60]
                 line = ''
-            if line.startswith('PTT '):      # PTT a|b|ab|-: the PTT switches, held as a finger does (PA4, PA12 low)
-                w = line[4:].strip()
+            if line.startswith('PTT '):      # PTT a|b|ab|- [ticks]: hold the switches, optionally for a fixed time
+                w, *duration = line[4:].split()
                 ptt[0] = (0x10 if 'a' in w else 0) | (0x1000 if 'b' in w else 0)   # PA4, PA12
+                ptt_until = state['ticks'] + int(duration[0]) if duration else 0
                 line = ''
             if line.startswith('KEYLATER '):  # as KEY, once the power-hold latch is low
                 later[0] = int(line[9:])
@@ -283,6 +286,9 @@ def main():
                 line = ''
             if line.startswith('RX '):       # RX 1: a strong signal at the BK4819, RX 0: none, RX f: on f (10 Hz) only
                 signal[0] = int(line[3:])
+                line = ''
+            if line.startswith('TUNED'):     # report the synthesizer frequency, including the transmitted offset
+                print('#tuned', bk.get(0x38, 0) | bk.get(0x39, 0) << 16, flush=True)
                 line = ''
             if line.startswith('BATT '):     # BATT 694: the battery's ADC result, 10.875 mV a step. BATT 540 3000 600: 540 for 3000 looks, then 600
                 batt = [int(x) for x in line[5:].split()] + [0, 0]
@@ -462,6 +468,11 @@ def main():
                     fsk[1] = max(fsk[1], 0)
             ret()
         m.observe[sysm['BK4819_WriteRegister']] = bk_write
+        if 'BK4819_TxOn' in sysm:
+            def trace_ptt(c):
+                if ptt[0]:
+                    print('#ptt-tx', bk.get(0x38, 0) | bk.get(0x39, 0) << 16, flush=True)
+            m.observe[sysm['BK4819_TxOn']] = trace_ptt
         if a.calib:
             for n, v in (('CALIB_Present', lambda c: 1), ('CALIB_PaBias', lambda c: 40 if c.R[1] & 255 else 100), ('CALIB_PaGain', lambda c: 0x80)):
                 m.observe[sysm[n]] = lambda c, v=v: ret(v(c))
@@ -541,9 +552,12 @@ def main():
     m.observe[sysm['_start']] = entered
 
     def tick(c):
+        nonlocal ptt_until
         if a.ptt_no_pulls and not state['ticks']:   # APP_Init set the pulls before the first tick
             p.regs[pa_pull_up] = p.regs.get(pa_pull_up, 0) & ~ptt_pins
         state['ticks'] += 1
+        if ptt_until and state['ticks'] >= ptt_until:
+            ptt[0] = ptt_until = 0
         if state['ticks'] > a.ticks and not a.serve:
             note('the main loop ran %d times' % a.ticks, True)(c)
     if not a.serve:                              # its flash is always busy: the radio's new name is not kept, without the wait

@@ -186,6 +186,8 @@ uint8_t     APP_FmVolume(void);             /* its saved volume 0-15; above 15 =
 void        APP_SetFm(uint32_t khz, uint8_t vol);   /* saved once it stays the same a few seconds */   /* frozen */
 void        APP_AprsConf(uint8_t out[10]);   /* the APRS settings, packed (radio/aprs.h) */   /* frozen */
 void        APP_SetAprsConf(const uint8_t in[10]);   /* frozen */
+uint32_t    APP_AprsFrequency(void);        /* standalone APRS preference, see radio/aprsfreq.h */
+bool        APP_SetAprsFrequency(uint32_t value); /* true only when the preference is kept */
 void        APP_HoldSaves(bool on);         /* the app has the VFO on its own frequency: don't save it meanwhile */   /* frozen */
 void        APP_SetChannelMode(bool mr);   /* frozen */
 void        APP_Step(int dir);              /* next / previous channel, or one frequency step */   /* frozen */

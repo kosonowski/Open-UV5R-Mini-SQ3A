@@ -202,7 +202,11 @@ def make_apps(out, src):
         sha, time = '', 0
     apps = []
     pics = []
-    for p in sorted(glob.glob(os.path.join(src, '*', 'manifest.json'))):     # a folder for each app
+    manifests = {os.path.basename(os.path.dirname(p)): p
+                 for p in glob.glob(os.path.join(src, '*', 'manifest.json'))}
+    sq3a = os.path.join(ROOT, 'apps', 'sq3a', 'aprs', 'manifest.json')
+    manifests['aprs'] = sq3a
+    for name, p in sorted(manifests.items()):
         d = os.path.dirname(p)
         man = json.load(open(p, encoding='utf-8'))
         if 'sources' in man:                                                 # several files: the first is the one with USER_APP
@@ -212,6 +216,8 @@ def make_apps(out, src):
         else:
             code = os.path.join(d, os.path.basename(man['source']))
             apps.append({'path': os.path.basename(d) + '/' + os.path.basename(code), 'code': open(code, encoding='utf-8').read(), 'manifest': man})
+        if p == sq3a:
+            apps[-1]['pinned'] = True
         pic = os.path.join(d, os.path.basename(man.get('picture', '') or 'none'))
         if pic.endswith('.png') and os.path.isfile(pic):
             pics.append(os.path.basename(d) + '.png')

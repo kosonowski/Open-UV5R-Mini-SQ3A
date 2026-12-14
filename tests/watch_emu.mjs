@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, putSetting } from '../web/lib/settings.js';
+import { encodeChannel, encodeZones, newChannel } from '../web/lib/cps.js';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
@@ -14,12 +15,15 @@ mkdirSync('build/tmp', { recursive: true });
 mkdirSync('build/ui', { recursive: true });
 
 class Emu extends LineLink {
-  constructor(ext) {
+  constructor(ext, calib = false) {
     super();
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--lcd', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--lcd',
+      ...(ext ? ['--ext', ext] : []), ...(calib ? ['--calib'] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.pttTx = [];
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
       else if (l.startsWith('#lcd ')) { const x = l.split(' ')[2]; if (x !== 'same') this.lcd = x; }
+      else if (l.startsWith('#ptt-tx ')) this.pttTx.push(Number(l.split(' ')[1]));
       else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');
     });
   }
@@ -30,10 +34,17 @@ class Emu extends LineLink {
   async idle(n) { for (let i = 0; i < n; i++) await this.cmd('ping'); }
   async wait(ms) { const t = await this.up(); while (await this.up() - t < ms) await this.idle(10); }
   async key(k, ms = 70) { await this.cmd(`key ${k} ${ms}`); await this.wait(ms + 300); }
-  async row() {
-    for (const s of (await readConf(this)).sections) for (const x of await readSection(this, s.id)) if (x.name === 'WATCH MODE') return x;
+  async row(name = 'WATCH MODE') {
+    for (const s of (await readConf(this)).sections) for (const x of await readSection(this, s.id)) if (x.name === name) return x;
   }
   async mode(k) { return (await putSetting(this, (await this.row()).id, k)).value; }
+  async setting(name, value) { return (await putSetting(this, (await this.row(name)).id, value)).value; }
+  async control(line) { this.p.stdin.write(line + '\n'); await this.idle(1); }
+  async samples(ms) {
+    const t = await this.up(), rows = [];
+    while (await this.up() - t < ms) rows.push(await this.state());
+    return rows;
+  }
   // the panels' rows only: the status bar and the bottom line change by themselves
   async shot(name) {
     await this.wait(600);
@@ -70,6 +81,65 @@ const t = new Emu(FILE);
 await t.cmd('ping');
 check((await t.row()).value === 'SINGLE VFO', 'kept over power-off');
 check(await t.shot('restart') === oneA, 'and the screen shows one side');
+check(await t.mode(3) === 'ACTIVE SCAN', 'Remote Tools lists and sets the fourth WATCH MODE');
+const empty = await t.samples(850);
+check(new Set(empty.map(x => /freq (\S+)/.exec(x)[1])).size === 1, 'with an empty scan list the receiver stays on A');
+await t.shot('active_empty');
 t.end();
+
+const fixture = Buffer.alloc(0x200000, 0xFF);
+const insert = (slot, fields) => fixture.set(encodeChannel(newChannel(fields)), slot * 32);
+insert(0, { name: 'SCAN FIRST', rx: 14535000, tx: 14535000 });
+insert(1, { name: 'NO SCAN ADD', rx: 14545000, scan: false });
+insert(2, { name: 'SCAN SECOND', rx: 14555000 });
+insert(3, { name: 'OUTSIDE ZONE', rx: 14565000 });
+insert(4, { name: 'DIGITAL APP', rx: 14575000, mode: 6, hasExt: true });
+fixture.set(encodeZones([{ name: 'TEST B', members: [0, 1, 2, 4, 5] }]), 0xC000);
+fixture.set([0, 1, 'Z'.charCodeAt(0)], 0xA900 + 14);  // MODE_REC: A uses all channels, B uses its saved zone
+const activeFile = 'build/tmp/watch_scan.bin';
+writeFileSync(activeFile, fixture);
+const a = new Emu(activeFile, true);
+await a.cmd('ping');
+await a.control('BATT 696');
+await a.setting('FREQUENCY', '145.2');
+await a.setting('OFFSET', '0.6');
+check(await a.setting('SHIFT', 2) === '-', 'A has a negative 600 kHz repeater shift');
+await a.setting('A/B', 1);
+await a.setting('FREQUENCY', '146.1');
+check(await a.mode(3) === 'ACTIVE SCAN', 'Active Scan started while B was selected');
+const freqs = rows => rows.map(x => /freq (\S+)/.exec(x)[1]).filter((f, i, all) => i === 0 || f !== all[i - 1]);
+const quiet = freqs(await a.samples(1800));
+check(quiet.join(',').includes('145.200,145.350,145.200,145.550,145.200') &&
+  quiet.every(f => ['145.200', '145.350', '145.550'].includes(f)), 'A alternates with B1 and B2, respecting both SCAN ADD and B zone');
+await a.control('RX 14535000');
+await a.wait(650);
+await a.shot('active_receive');
+const held = freqs(await a.samples(1250));
+check(held.join(',').includes('145.350,145.200,145.350'), 'a held B reception checks A and returns to the same B');
+await a.control('RX 14520000');
+await a.wait(1100);
+check(freqs(await a.samples(550)).join(',') === '145.200', 'a signal found on A preempts B');
+await a.control('RX 14535000');
+await a.wait(2450);
+await a.control('PTT b 90');
+await a.wait(600);
+check(a.pttTx.length === 0, 'PTT-B never keys the PA in Active Scan');
+let beforePtt = await a.state();
+const t0 = await a.up();
+while (!beforePtt.includes('freq 145.350') && await a.up() - t0 < 1400)
+  beforePtt = await a.state();
+check(beforePtt.includes('freq 145.350'), 'PTT-A will interrupt an active B reception');
+await a.control('PTT a 90');
+await a.wait(600);
+check(a.pttTx.join(',') === '14460000', `PTT-A keys once on the A repeater input (${a.pttTx.join(',') || 'no TX'})`);
+await a.control('RX 0');
+await a.key('AB');
+check((await a.row('FREQUENCY')).value === '146.1 MHZ', 'the saved B VFO survives all scan retunes');
+const activeRestart = 'build/tmp/watch_scan_restart.bin';
+await a.save(activeRestart);
+a.end();
+const reboot = new Emu(activeRestart);
+check((await reboot.row()).value === 'ACTIVE SCAN' && (await reboot.row('A/B')).value === 'A', 'Active Scan is retained and starts on A');
+reboot.end();
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);

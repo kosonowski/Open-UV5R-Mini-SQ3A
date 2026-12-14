@@ -10,7 +10,12 @@
 #include <string.h>
 #include "radio/afsk.h"
 #include "radio/aprs.h"
+#include "radio/aprsfreq.h"
 #include "radio/ax25.h"
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 
 static int fails;
 
@@ -60,6 +65,11 @@ static int afsk_round(const uint8_t *frame, unsigned len, unsigned fs, double sn
 
 int main(void)
 {
+	CHECK(APRS_FreqResolve(APRS_FREQ_UNSET, REGION_US) == 14480000u, "unconfigured SQ3A defaults to PL/EU");
+	CHECK(APRS_FreqResolve(APRS_FREQ_AUTO, REGION_US) == 14439000u, "auto uses the US plan");
+	CHECK(APRS_FreqResolve(APRS_FREQ_AUTO, REGION_EU) == 14480000u, "auto uses the European plan");
+	CHECK(APRS_FreqResolve(APRS_FREQ_PL_EU, REGION_AU) == 14480000u, "PL/EU is independent of the TX region");
+	CHECK(APRS_FreqResolve(14582524u, REGION_US) == 14582524u, "manual preference retains 10 Hz resolution");
 	uint8_t f[AX25_MAX_FRAME], packed[APRS_PACK_LEN];
 	char text[400];
 	unsigned n;

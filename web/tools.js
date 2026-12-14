@@ -23,6 +23,7 @@ const HELP = {
   'FREQUENCY': 'The side in use.', 'CH NAME': 'The channel the radio is on.', 'STEP': 'What UP and DOWN move by.',
   'SCAN ADD': 'Whether scanning stops on this channel.', 'MODULATION': 'Auto uses AM on the airband.',
   'A/B': 'Which side is selected.', 'DUAL WATCH': 'Listen on both sides.',
+  'WATCH MODE': 'Active Scan checks A between receive-only looks at channels marked Scan Add in B’s zone.',
   'SCAN MODE': 'What to do when a scan finds something.', 'TSCAN SAVE': 'Where a found tone goes.',
   'TX TIMEOUT': 'Longest transmission.', 'BUSY LOCK': 'No transmitting while the channel is in use.',
   'ROGER': 'A beep at the end of a transmission.', 'TAIL ELIM': 'Cuts the noise burst at the end of a transmission.',
@@ -36,6 +37,7 @@ const HELP = {
   'A/B HOLD': 'Holding A/B on the main screen.', 'V/M HOLD': 'Holding V/M on the main screen.', 'MENU HOLD': 'Holding MENU on the main screen.',
   'APRS LATITUDE': 'Degrees. South is negative.', 'APRS LONGITUDE': 'Degrees. West is negative.',
   'APRS BEACON': 'Only while the APRS app is open.',
+  'APRS FREQUENCY': 'For the standalone APRS app. Enter PL/EU (144.800 MHz), AUTO (radio region), or a frequency in MHz.',
 };
 const ABBR = /^(A\/B|TX|RX|VOX|DTMF|PTT|ID|CH|FM|APRS|SSID|SQL|MHZ|BT|BLE|A|B|AS)$/;
 function pretty(n) {                     // "TX TIMEOUT" -> "TX timeout"
@@ -72,7 +74,11 @@ function rowEl(sec, r) {
     i.value = r.kind === 'text' ? r.value : r.value.replace(/\s.*$/, '');
     if (r.kind === 'text') { i.maxLength = r.a; i.autocapitalize = 'characters'; } else { i.inputMode = r.a < 0 ? 'text' : r.kind === 'num' ? 'numeric' : 'decimal'; i.title = `${r.a} to ${r.b}`; }
     const was = i.value;
-    i.addEventListener('change', () => { if (i.value.trim() !== was) put(sec, r, r.kind === 'text' ? i.value : i.value.trim().replace(',', '.')); });
+    i.addEventListener('change', () => {
+      if (i.value.trim() === was) return;
+      const value = r.kind === 'text' && r.name !== 'APRS FREQUENCY' ? i.value : i.value.trim().replace(',', '.');
+      put(sec, r, value);
+    });
     c.append(i);
     if (unit) c.append(el('span', 'set-unit', unit === 'MHZ' ? 'MHz' : unit));
   }

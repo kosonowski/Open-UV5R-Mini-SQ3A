@@ -73,11 +73,15 @@ check(r.skipped.map(s => s.path).sort().join() === 'gone/gone.c,huge.c,out/out.c
 for (const k of Object.keys(FILES)) delete FILES[k];
 Object.assign(FILES, { 'four/four.c': app('FOUR', '1.0'), 'seven/seven.c': app('SEVEN', '1.0') });
 
-const site = { sha: 's'.repeat(40), time: Date.parse('2026-11-29T01:00:00Z') / 1000, pictures: [] };
+const site = { sha: 's'.repeat(40), time: Date.parse('2026-11-29T01:00:00Z') / 1000, pictures: [], apps: [] };
 let n = await newerOurs(site, 1e12, github());
 check(n?.sha === 'c'.repeat(40) && n.apps.map(a => a.name).join() === 'FOUR,SEVEN', 'our repository has a newer commit than the site');
 check(await newerOurs({ ...site, time: site.time + 3600 }, 1e12, github()) === null, 'an older one than the site\'s is left alone');
 check(await newerOurs({ ...site, sha: 'c'.repeat(40) }, 1e12, github()) === null && await newerOurs(site, 1e12, github({ status: 403 })) === null, 'the same commit, no answer');
+const pinned = { ...cardOf(app('FOUR', '1.6'), 'four/four.c'), pinned: true };
+n = await newerOurs({ ...site, apps: [pinned] }, 1e12, github());
+check(n?.apps.find(a => a.name === 'FOUR')?.ver === 0x106 && n.apps.some(a => a.name === 'SEVEN'),
+  'an upstream refresh keeps the pinned app while updating the other apps');
 
 const mods = [{ id: 30, name: 'ONE', ver: 0x101, at: 1, size: 1 }, { id: 5, name: 'TWO', ver: 1 }];
 check(stateOf({ name: 'ONE', ver: 0x102 }, mods, []).state === 'update', 'a higher version: update');
