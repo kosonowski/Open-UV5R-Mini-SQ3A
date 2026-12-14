@@ -108,7 +108,9 @@ start. Then the Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
 | BAT SAVE | OFF, 1:1, 1:2, 1:4 | After ten seconds idle the receiver listens 100 ms, then rests for n times that |
 | SLEEP | OFF, 1 to 30 min, 1 and 2 hours | Turns the screen and the receiver off when nothing happens |
 | CHG SLEEP | ON, OFF | OFF: the radio does not sleep by itself while it charges |
-| AWAKE LED | ON, OFF | The green LED flashes every 5 s while the radio is awake. Off by default |
+| AWAKE LED | OFF, LED, BACKLIGHT, LED+BACKLIGHT | Flashes the green LED, the backlight or both in standby. Backlight flashes begin once the screen has timed out. |
+| LED INTERVAL | 1–60 s | Time between standby flashes and low-battery warnings. Defaults to 5 s. |
+| LOW BATTERY LED | OFF, ON | Flashes red twice per interval when the battery is low and the radio is in standby without detected charging. Defaults to off. |
 | SLEEP NOW | | Sleeps once the keys are let go. The backlight blinks for ten seconds first |
 | AUTO LOCK | ON, OFF | Locks the keys by itself after a while |
 | LOCK PTT | ON, OFF | The key lock holds PTT too |

@@ -142,8 +142,8 @@ static bool     s_ptt_armed;             /* both PTTs released since power-on be
 static uint32_t s_ptt_filtered;         /* voice debounce state, also used to keep handoffs muted during CW waits */
 #endif
 static KEY_Code_t s_key_held;           /* the key down now (key_event; defined there) */
-static uint8_t  s_awake_led;            /* AWAKE LED: pulse the green LED while awake; saved in bit 6 of EXT_SLEEP */
-static bool     s_awake_blink;          /* the blink is lit now: the tick that finds the radio busy puts it out */
+enum { PULSE_GREEN = 1, PULSE_RED = 2, PULSE_LIGHT = 4, PULSE_STARTED = 8, PULSE_ALERT = 16 };
+static uint8_t  s_awake_outputs;
 static uint8_t  s_mic_on = 1;            /* MIC METER: 1 shows the bar and reads the chip for it, 0 neither; saved in bit 7 of EXT_SLEEP (inverted) */
 static uint8_t  s_mic;                   /* the microphone level while transmitting after the gain, in quarter segments (0..48), falling slowly */
 static uint32_t s_trx_ms;                /* how long the radio has been transmitting, or receiving with squelch open */
@@ -426,6 +426,7 @@ static uint16_t s_call_app;              /* ms left of an app a DTMF code opened
 static void     call_app(const char *d);
 static void     sleep_wake(void);
 static void     light_wake(void);
+static void     standby_lights(bool idle);
 static void     app_close(AppsResult_t r);
 static const AppDef_t *s_news;           /* who has a message not seen yet: the top bar's envelope */
 static void     tscan_start(void);
@@ -1162,6 +1163,7 @@ typedef struct {
 static bool mode_save(void);
 static unsigned watch_mode(void);
 static const char *const L_ONOFF[] = { "OFF", "ON" };
+static const char *const L_STANDBY_PULSE[] = { "OFF", "LED", "BACKLIGHT", "LED+BACKLIGHT" };
 static const char *const L_KEY_SOUND[] = { "CLICK", "TONE" };
 static const char *const L_LANGUAGE[] = { "ENGLISH", "POLSKI" };
 static const char *const L_BOOT_SCREEN[] = { "TEXT", "PICTURE" };
@@ -1251,7 +1253,7 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("CHG SLEEP",  &s_chg_sleep,       2, L_ONOFF),           /* row 30 */
 	NUMBER("MIC GAIN",    &gRadioMicTrim,    31,   1,  15, "",   SET_SIGNED),   /* row 31: what is sent: -15..+15 chip steps (0.5 dB each) off the calibrated gain */
 	CHOICES("MIC METER",  &s_mic_on,          2, L_ONOFF),           /* row 32: the bar on the bottom line while transmitting */
-	CHOICES("AWAKE LED",  &s_awake_led,       2, L_ONOFF),           /* row 33 */
+	CHOICES("AWAKE LED",  &gSq3a.awake_pulse, SQ3A_PULSE_LEGACY, L_STANDBY_PULSE), /* row 33 */
 	CHOICES("LANGUAGE",   &gSq3a.language,    2, L_LANGUAGE),        /* row 34 */
 	CHOICES("DTMF RX",    &gSq3a.dtmf_rx,     2, L_ONOFF),           /* row 35 */
 	NUMBER("DW RESUME",   &gSq3a.dw_resume_s, SQ3A_DW_RESUME_MAX + 1u, 1, 0, "S", SET_NUMBER_OFF),
@@ -1265,6 +1267,7 @@ static const SetItem_t SET_ITEMS[] = {
 	NUMBER("MW A PRIORITY", &gSq3a.mw_a_interval, SQ3A_MW_A_INTERVAL_MAX, 1, 1, "", SET_NUMBER),
 	CHOICES("MW SMART", &gSq3a.mw_smart, 2, L_ONOFF),
 };
+static const SetItem_t LOW_BATT_LED = CHOICES("LOW BATTERY LED", &gSq3a.low_battery_led, 2, L_ONOFF);
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1297,7 +1300,15 @@ static const SetItem_t SET_ITEMS[] = {
 #define M_TXLOCK   (M_REGION + 1)
 #define M_PCINST   (M_TXLOCK + 1)        /* PC INSTALL (app/updater.h): set by the radio's own keys only */
 #define M_MENU_VERSION (M_PCINST + 1)   /* display preference on the radio */
-#define M_COUNT    (M_MENU_VERSION + 1)
+#define M_LOW_BATT_LED (M_MENU_VERSION + 1)
+#define M_COUNT    (M_LOW_BATT_LED + 1)
+
+static const SetItem_t *menu_setting(int id)
+{
+	if (id >= M_SET0 && id < M_SETEND)
+		return &SET_ITEMS[id - M_SET0];
+	return id == M_LOW_BATT_LED ? &LOW_BATT_LED : 0;
+}
 
 static bool s_menu_hidden;               /* the hidden items are in the list */
 
@@ -1311,7 +1322,7 @@ static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT,
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
                                   SI(44), SI(45), M_DW_RESUME, SI(37), SI(38), SI(42), M_SCANLIST };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
-static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(43), SI(0), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
+static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(43), SI(0), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
                                    SI(14), M_NAME, SI(39), M_BTNMAP, M_TASKS,
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
@@ -1405,8 +1416,9 @@ static const char *menu_name(int i)
 {
 	if (i < M_SET0)
 		return MENU_NAMES[i];
-	if (i < M_SETEND)
-		return SET_ITEMS[i - M_SET0].name;
+	const SetItem_t *it = menu_setting(i);
+	if (it)
+		return it->name;
 	if (i >= M_APP0)
 		return menu_app(i) ? menu_app(i)->name : "";
 	switch (i) {
@@ -1635,7 +1647,8 @@ static bool set_setting(const SetItem_t *it, int at)
 	if (it->var == &gSq3a.language || it->var == &gSq3a.dtmf_rx || it->var == &gSq3a.dw_resume_s ||
 	    it->var == &gSq3a.multiwatch_reply || it->var == &gSq3a.scan_preview || it->var == &gSq3a.boot_picture ||
 	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s ||
-	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart) {
+	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
+	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {
@@ -1799,8 +1812,9 @@ static const char *menu_value(int i, char *b)
 {
 	if (i == M_DW_RESUME && s_menu_sel == i && s_menu_edit)
 		return set_label(&SET_ITEMS[i - M_SET0], s_dw_resume_edit, b);
-	if (i >= M_SET0 && i < M_SETEND)
-		return set_value(&SET_ITEMS[i - M_SET0], b);
+	const SetItem_t *it = menu_setting(i);
+	if (it)
+		return set_value(it, b);
 	if (i >= M_APP0)
 		return menu_app(i) ? "OPEN" : "";
 	switch (i) {
@@ -2071,8 +2085,8 @@ static void menu_change(int i, int dir)
 		s_bat_reset = !s_bat_reset;
 		return;
 	}
-	if (i >= M_SET0 && i < M_SETEND) {
-		const SetItem_t *it = &SET_ITEMS[i - M_SET0];
+	const SetItem_t *it = menu_setting(i);
+	if (it) {
 		bool preview = i == M_DW_RESUME && s_menu_edit;
 		int n = set_count(it), at = preview ? s_dw_resume_edit : set_index(it);
 		int next = ((at < 0 ? 0 : at) + n + (dir ? dir : 1)) % n;
@@ -2413,6 +2427,8 @@ static void app_text_scope(const AppDef_t *a)
 
 static void go(Screen_t s)
 {
+	if (s_awake_outputs && s != SCREEN_MAIN)
+		standby_lights(false);
 	if (s_active_scan && s != SCREEN_MAIN) {
 		dw_end();
 		s_asc.running = s_asc.map_ready = false;
@@ -5174,7 +5190,10 @@ static void start_from_stock(void)
 	side_save();                            /* without stock settings both sides start as the default VFO */
 	s_side[1] = s_side[0];
 	s_zones = s_xf_ok ? (uint8_t)ZONES_Check() : 0u;
-	if (!s_xf_ok || !SETTINGS_Load())
+	bool loaded = s_xf_ok && SETTINGS_Load();
+	if (gSq3a.awake_pulse == SQ3A_PULSE_LEGACY)
+		gSq3a.awake_pulse = loaded && ext_ok() && (gStock.ext[EXT_SLEEP] & 0x40u) ? SQ3A_PULSE_LED : SQ3A_PULSE_OFF;
+	if (!loaded)
 		return;
 	/* A setting byte outside its menu range shows as the menu's first value (set_value), so it acts as that too:
 	 * Sean's VOX byte read OFF in the menu while the VOX code took any non-zero byte as on, and blowing on the mic
@@ -5214,7 +5233,6 @@ static void start_from_stock(void)
 	else
 		s_bsave = gStock.raw[SET_POWER_SAVE] ? 3 : 0;
 	s_mic_on = ext_ok() && (gStock.ext[EXT_SLEEP] & 0x80u) ? 0u : 1u;
-	s_awake_led = ext_ok() && (gStock.ext[EXT_SLEEP] & 0x40u) ? 1u : 0u;
 	gRadioMicTrim = ext_ok() && (gStock.ext[EXT_BSAVE] >> 3) ? (uint8_t)((gStock.ext[EXT_BSAVE] >> 3) - 1u) : 15u;
 	if (ext_ok()) {
 		uint8_t c[K_COUNT];
@@ -5481,7 +5499,7 @@ static void save_now(void)
 	gStock.ext[EXT_TXLOCK] = (uint8_t)(TXLOCK_Mode() + 1u);
 	gStock.ext[EXT_REGION] = (uint8_t)(TXLOCK_Region() + 1u);
 	gStock.ext[EXT_BATT] = (uint8_t)(s_batt_show | (gUpdAuto ? (gUpdAuto + 1u) << 2 : 0) | (s_lock_ptt ? 0x10u : 0) | (s_am_fix ? 0 : 0x20u) | (s_bt_on ? 0x40u : 0) | (s_chg_sleep ? 0 : 0x80u));
-	gStock.ext[EXT_SLEEP] = (uint8_t)((s_sleep_set + 1u) | (s_mic_on ? 0u : 0x80u) | (s_awake_led ? 0x40u : 0u));   /* bit 7: MIC METER off; bit 6: AWAKE LED on */
+	gStock.ext[EXT_SLEEP] = (uint8_t)((s_sleep_set + 1u) | (s_mic_on ? 0u : 0x80u) | ((gSq3a.awake_pulse & SQ3A_PULSE_LED) ? 0x40u : 0u));
 	gStock.ext[EXT_BSAVE] = (uint8_t)((s_bsave + 1u) | (gRadioMicTrim == 15u ? 0u : ((gRadioMicTrim + 1u) << 3)));   /* bits 3-7: MIC GAIN + 1, 0 = as calibrated */
 	gStock.ext[EXT_FM] = (uint8_t)s_fm_10k;
 	gStock.ext[EXT_FM + 1] = (uint8_t)(s_fm_10k >> 8);
@@ -5881,7 +5899,7 @@ static void eq_tick(bool ptt)
  *  - Battery save (MENU -> BAT SAVE): after BSAVE_IDLE_MS idle on the main screen, listen 100 ms, off n x 100 ms.
  *  - Sleep, after F4HWN's SetOff (MENU -> SLEEP, or SLEEP NOW): after the set time the last 10 s blink the
  *    backlight; then the panel sleeps, the backlight is off, listen SLEEP_LISTEN_MS, off SLEEP_OFF_MS; the red
- *    LED blinks every 5 s (F4HWN blinks its red one every 2 s; AWAKE LED blinks the green one awake). A key wakes it (and is not acted on), as does PTT.
+ *    LED blinks every 5 s (F4HWN blinks its red one every 2 s). A key wakes it (and is not acted on), as does PTT.
  *    The charger wakes it too. With CHG SLEEP off the time does not run while it is charged (SLEEP NOW still works): it
  *    does from the unplugging on, SLEEP_AGAIN_MS of it if the charger had woken it.
  *    A signal wakes it too; SLEEP_AGAIN_MS after that signal it sleeps again (2026-11-29: before, it stayed up for the
@@ -6007,8 +6025,47 @@ static void duty_tick(uint16_t off_ms, uint16_t listen_ms)
 
 static bool sleep_rx_free(void);         /* below */
 
+/* During the burst the idle lights temporarily own their outputs. RX, TX and the normal backlight timer take over
+ * as soon as the radio becomes busy. Battery monitoring samples after the brief change in backlight load. */
+static void standby_lights(bool idle)
+{
+	uint8_t next = 0, mode = gSq3a.awake_pulse;
+
+	if (idle && (mode || gSq3a.low_battery_led)) {
+		s_blink_ms = (uint16_t)(s_blink_ms + APP_TICK_MS);
+		if (s_blink_ms >= (gSq3a.awake_led_period + 1u) * 1000u) {
+			s_blink_ms = 0;
+			next = PULSE_STARTED;
+			if (gSq3a.low_battery_led && BATTERY_Low() && !BATTERY_Charging())
+				next |= PULSE_ALERT;
+		} else if (s_blink_ms < 260u)
+			next = s_awake_outputs & (PULSE_STARTED | PULSE_ALERT);
+
+		if (next & PULSE_STARTED) {
+			if (next & PULSE_ALERT) {
+				if (BATTERY_Low() && !BATTERY_Charging() && (s_blink_ms < 80u || s_blink_ms >= 180u))
+					next |= PULSE_RED;
+			} else if ((mode & SQ3A_PULSE_LED) && s_blink_ms < 50u)
+				next |= PULSE_GREEN;
+			if ((mode & SQ3A_PULSE_LIGHT) && !s_light_on && s_blink_ms < 80u)
+				next |= PULSE_LIGHT;
+		}
+	} else
+		s_blink_ms = 0;
+
+	uint8_t changed = next ^ s_awake_outputs;
+	if ((changed & PULSE_GREEN) && RADIO_State() != RADIO_RX_OPEN)
+		IO_LedRx((next & PULSE_GREEN) != 0);
+	if ((changed & PULSE_RED) && RADIO_State() != RADIO_TX)
+		IO_LedTx((next & PULSE_RED) != 0);
+	if ((changed & PULSE_LIGHT) && !s_light_on)
+		ST7735S_SetBacklight((next & PULSE_LIGHT) != 0);
+	s_awake_outputs = next;
+}
+
 static void sleep_enter(void)
 {
+	standby_lights(false);
 	s_asleep = true;
 	s_by_signal = false;
 	if (s_screen == SCREEN_APP && s_app && RADIO_Probing() && sleep_rx_free()) {
@@ -6079,11 +6136,7 @@ static void sleep_tick(bool busy)
 
 	gSystemRest = false;
 	if (busy) {
-		if (s_awake_blink) {
-			s_awake_blink = false;
-			if (RADIO_State() != RADIO_RX_OPEN)
-				IO_LedRx(false);
-		}
+		standby_lights(false);
 		if (RADIO_State() == RADIO_RX)
 			s_by_signal = false;         /* a key or the like */
 		else if (s_asleep)
@@ -6120,22 +6173,16 @@ static void sleep_tick(bool busy)
 		              ;
 		return;
 	}
-	s_blink_ms = (uint16_t)(((unsigned)s_blink_ms + APP_TICK_MS) % ((gSq3a.awake_led_period + 1u) * 1000u));
-	if (s_awake_led && !s_news_ms && RADIO_State() == RADIO_RX) {      /* green LED, 50 ms per interval */
-		s_awake_blink = s_blink_ms < 50u;
-		IO_LedRx(s_awake_blink);
-	} else if (s_awake_blink) {
-		s_awake_blink = false;
-		IO_LedRx(false);
-	}
 	if (BATTERY_Charging() && !s_chg_sleep)
 		s_idle_sleep_ms = 0;             /* and no battery save: the receiver's going on and off would hide the unplugging */
 	else if (s_idle_sleep_ms < 0xFFFF0000u)
 		s_idle_sleep_ms += APP_TICK_MS;
 	if (s_by_signal && (!limit || limit > SLEEP_AGAIN_MS))
 		limit = SLEEP_AGAIN_MS;          /* also after SLEEP NOW with SLEEP off */
+	bool sleep_warning = limit && !s_by_signal && s_idle_sleep_ms < limit && limit - s_idle_sleep_ms <= SLEEP_WARN_MS;
+	standby_lights(s_screen == SCREEN_MAIN && !s_news_ms && !sleep_warning);
 	if (limit) {
-		if (!s_by_signal && s_idle_sleep_ms + SLEEP_WARN_MS >= limit && s_idle_sleep_ms < limit) {
+		if (sleep_warning) {
 			/* the last 10 s: the backlight on for 0.5 s every 2 s (as F4HWN) */
 			ST7735S_SetBacklight((limit - s_idle_sleep_ms) % 2000u >= 1500u);
 			s_light_on = false;          /* a key then lights it again (light_wake) */
@@ -6991,7 +7038,8 @@ void APP_Tick(void)
 		BATTERY_Sagged();
 		s_flat_s = 0;
 	}
-	if ((s_batt_ticks = (uint16_t)(s_batt_ticks + APP_TICK_MS)) >= 1000u && RADIO_State() != RADIO_TX) {
+	if ((s_batt_ticks = (uint16_t)(s_batt_ticks + APP_TICK_MS)) >= 1000u && RADIO_State() != RADIO_TX &&
+	    !(s_awake_outputs & (PULSE_GREEN | PULSE_RED | PULSE_LIGHT))) {
 		/* A reading holds the receive wire's sampling for about 10 ms (driver/wire.h): once a second that put a hole in every
 		 * decoder's audio (P25 lost frames, 2026-12-11). While the wire is in use, read about every 10 s, the last value between. */
 		uint32_t sum = WIRE_On() && gAppsUptimeMs % 10000u >= 1500u && BATTERY_Raw() ? (uint32_t)BATTERY_Raw() * 128u
@@ -7425,9 +7473,10 @@ static const char *const L_EVERY[] = { "OFF", "10 MIN", "20 MIN", "30 MIN" };
 /* how many choices a list row has and which is set; 0 = not a list */
 static int list_info(int id, int *at)
 {
-	if (id >= M_SET0 && id < M_SETEND) {
-		*at = set_index(&SET_ITEMS[id - M_SET0]);
-		return set_count(&SET_ITEMS[id - M_SET0]);
+	const SetItem_t *it = menu_setting(id);
+	if (it) {
+		*at = set_index(it);
+		return set_count(it);
 	}
 	switch (id) {
 	case M_AB:       *at = s_active; return 2;
@@ -7461,8 +7510,9 @@ static int list_info(int id, int *at)
 
 const char *SETLIST_Option(int id, int k, char b[24])
 {
-	if (id >= M_SET0 && id < M_SETEND)
-		return set_label(&SET_ITEMS[id - M_SET0], (uint8_t)k, b);
+	const SetItem_t *it = menu_setting(id);
+	if (it)
+		return set_label(it, (uint8_t)k, b);
 	switch (id) {
 	case M_AB:       return L_AB[k];
 	case M_DW:       return L_WATCH[k];
@@ -7586,8 +7636,9 @@ static const char *put_list(int id, int k)
 			offset = default_offset();
 		return channel_shift(k == 2 ? -1 : k, offset);
 	}
-	if (id >= M_SET0 && id < M_SETEND)
-		return set_setting(&SET_ITEMS[id - M_SET0], k) ? 0 : "the flash did not take it";
+	const SetItem_t *it = menu_setting(id);
+	if (it)
+		return set_setting(it, k) ? 0 : "the flash did not take it";
 	switch (id) {
 	case M_RXTONE: gVfo.rx_tone = TONE_Step(0, k); RADIO_Apply(); return 0;
 	case M_TXTONE: gVfo.tx_tone = TONE_Step(0, k); RADIO_Apply(); return 0;

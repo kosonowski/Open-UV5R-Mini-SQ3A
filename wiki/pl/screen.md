@@ -34,7 +34,7 @@ Poprawiony widok działa od wersji systemu **1.0.27** z modułem **SIGNAL METER 
 
 ## Diody {#the-leds}
 
-Zielona dioda świeci podczas odbioru przy otwartej blokadzie, czerwona podczas nadawania. Uśpione radio daje czerwony błysk co 5 sekund. **DIODA CZUWANIA** pozwala włączyć zielony błysk w czasie czuwania. **ODSTĘP DIODY** określa czas między błyskami.
+Zielona dioda świeci podczas odbioru przy otwartej blokadzie, czerwona podczas nadawania. Uśpione radio daje jeden czerwony błysk co 5 sekund. **PULS CZUWANIA** pozwala zapalić zieloną diodę, podświetlenie lub oba światła w ustawionych odstępach podczas czuwania. **ALARM BATERII** sygnalizuje niski poziom dwoma czerwonymi błyskami. **ODSTĘP BŁYSKÓW** ustala częstotliwość pulsowania i alertu w czuwaniu.
 
 ## Pasek stanu {#the-status-bar}
 

@@ -665,7 +665,8 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [x] WATCH MODE SINGLE WATCH and DUAL WATCH: as DUAL WATCH off and on before. F then 8 and a BUTTON MAP key step through the three.
 - [ ] Key help (hold the flashlight key) on the main screen, the menu and some apps: a table of keys and actions; UP/DOWN scroll it, EXIT goes back. Buttons set in BUTTON MAP are listed at the top on the main screen, and at the end in the app they open.
 - [ ] RADIO_TxPitch (RICKROLL, on a second radio): the melody and the second voice are heard, notes change cleanly, EXIT ends the transmission, voice PTT works normally afterwards. A DTMF key during it does not leave it silent.
-- [ ] MENU, SYSTEM, AWAKE LED (under CHG SLEEP), off by default. Off: only the sleeping radio shows a LED, a red flash every 5 s. On: the green LED also flashes briefly every 5 s while the radio is awake and listening; it does not flash during a transmission or while a signal is open. The setting is still there after a restart. (Sean on one NRF radio, 2026-12-09: "that works"; which parts of this box were tried was not said.)
+- [ ] On NRF and NRFB, set SYSTEM → BACKLIGHT to 5 seconds and try each AWAKE LED mode. Check the LED and the extinguished screen at 1- and 5-second intervals. Observe whether the keys light together with the screen. Check that a key press restores the usual backlight timing and that the setting survives a restart. The original green pulse was seen on one NRF (Sean, 2026-12-09).
+- [ ] On NRF and NRFB, turn on LOW BATTERY LED. With the indicated battery level low, check the double red flash in idle receive, steady red during TX on a test load, and steady green on an open channel. Verify the low-battery flashes stop once charging is detected, and the sleeping radio still flashes once every 5 seconds.
 ## SQ3A Edition
 
 Procedury komputerowe i ograniczenia opisuje [instrukcja SQ3A](docs/SQ3A.md).

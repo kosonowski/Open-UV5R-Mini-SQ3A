@@ -2,6 +2,11 @@
 
 ## Niewydane
 
+### Puls czuwania i alarm baterii
+
+- W Systemie można wybrać puls zielonej diody, podświetlenia, obu naraz lub go wyłączyć. Ustawienie **Odstęp błysków** określa ich częstotliwość od 1 do 60 sekund.
+- Osobny **Alarm baterii** daje dwa czerwone błyski przy niskim poziomie w czuwaniu. Dioda zachowuje ciągły tryb podczas nadawania. Wykryte ładowanie wstrzymuje alert.
+
 ### Skórki na trzech platformach
 
 - Na stronie SQ3A Edition oraz w aplikacji SQ3A Radio na Androida można wybrać jeden z pięciu nowych motywów. Każda platforma zapamiętuje własny wybór.

@@ -1,0 +1,149 @@
+// SQ3A_FW_DIR=build/fw node tests/standby_lights_emu.mjs
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+import { LineLink } from '../web/lib/remote.js';
+import { readConf, readSection, putSetting } from '../web/lib/settings.js';
+
+const file = 'build/tmp/standby-lights.bin', saved = 'build/tmp/standby-lights-saved.bin';
+const image = Buffer.alloc(0x200000, 255);
+const settings = Buffer.alloc(0x60);
+settings[0] = 4;
+settings[3] = 1;       // five-second backlight timeout
+settings[0x40] = 0xA5;
+settings[0x4E] = 0x41; // old awake-LED bit set, automatic sleep off
+let crc = 0;
+for (const value of settings.subarray(0, 0x5E)) {
+  crc ^= value << 8;
+  for (let bit = 0; bit < 8; bit++) crc = ((crc << 1) ^ (crc & 0x8000 ? 0x1021 : 0)) & 0xFFFF;
+}
+settings.writeUInt16LE(crc, 0x5E);
+image.set(settings, 0x9010);
+image[0xF000] = 0;
+image.set([138, 153, 164, 174, 184, 205], 0xF200); // synthetic calibration
+mkdirSync('build/tmp', { recursive: true });
+writeFileSync(file, image);
+
+class Radio extends LineLink {
+  constructor(flash) {
+    super();
+    this.level = { red: false, green: false, backlight: false };
+    this.events = [];
+    this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir',
+      process.env.SQ3A_FW_DIR || 'build/fw', '--serve', '--pins', '--calib', '--boot-adc', '690', '--ext', flash],
+    { stdio: ['pipe', 'pipe', 'inherit'] });
+    createInterface({ input: this.proc.stdout }).on('line', line => {
+      assert(!line.startsWith('EXT WRITE OUTSIDE'), line);
+      if (line.startsWith('#pb ')) {
+        const pins = parseInt(line.slice(4), 16);
+        this.pin('green', !!(pins & 0x0200));
+        this.pin('backlight', !!(pins & 0x0080));
+      } else if (line.startsWith('#pr ')) this.pin('red', !!(parseInt(line.slice(4), 16) & 1));
+      else if (line.startsWith('@')) this.gotText(line + '\n');
+    });
+  }
+  pin(name, on) {
+    if (this.level[name] !== on) this.events.push({ name, on, time: this.now });
+    this.level[name] = on;
+  }
+  async write(bytes) { this.proc.stdin.write(new TextDecoder().decode(bytes).replace(/\r\n/g, '\n') + '\n\n'); }
+  cmd(text) { return super.cmd(text, 120000); }
+  async time() {
+    return this.now = Number(/up_ms (\d+)/.exec((await this.cmd('state'))[0])[1]);
+  }
+  async wait(ms) {
+    const start = await this.time();
+    while (await this.time() - start < ms) { /* polling also advances the emulator */ }
+  }
+  async control(line) {
+    this.proc.stdin.write(line + '\n');
+    await this.cmd('ping');
+  }
+  async settings() {
+    const conf = await readConf(this);
+    this.rows = [];
+    for (const section of conf.sections) this.rows.push(...await readSection(this, section.id));
+  }
+  row(name) { return this.rows.find(row => row.name === name); }
+  async set(name, value) { return (await putSetting(this, this.row(name).id, value)).value; }
+  rises(name) { return this.events.filter(event => event.name === name && event.on); }
+  stop() { this.proc.kill(); }
+}
+
+let radio = new Radio(file);
+try {
+  await radio.settings();
+  assert.equal(radio.row('AWAKE LED').value, 'LED', 'migrates the original green-LED setting');
+  assert.equal(radio.row('LOW BATTERY LED').value, 'OFF');
+  await radio.set('WATCH MODE', 1);
+  await radio.set('FREQUENCY', '145.500');
+  await radio.set('BAT SAVE', 0);
+  await radio.set('LED INTERVAL', 0);
+  await radio.wait(5200);
+  for (const [mode, label, green, light] of [
+    [0, 'OFF', false, false], [1, 'LED', true, false],
+    [2, 'BACKLIGHT', false, true], [3, 'LED+BACKLIGHT', true, true],
+  ]) {
+    assert.equal(await radio.set('AWAKE LED', mode), label);
+    await radio.wait(480);
+    radio.events.length = 0;
+    await radio.wait(2400);
+    assert.equal(radio.rises('green').length > 0, green, label + ': green');
+    assert.equal(radio.rises('backlight').length > 0, light, label + ': backlight');
+    assert.equal(radio.rises('red').length, 0, label + ': red');
+  }
+  console.log('ok: legacy LED setting and all four pulse modes');
+
+  await radio.set('BACKLIGHT', 0); // keep ADC load stable during charger detection
+  await radio.set('AWAKE LED', 0);
+  assert.equal(await radio.set('LOW BATTERY LED', 1), 'ON');
+  await radio.control('BATT 570');
+  await radio.wait(7200);
+  radio.events.length = 0;
+  await radio.wait(2600);
+  const alert = radio.rises('red');
+  assert(alert.some((edge, i) => i && edge.time - alert[i - 1].time >= 90 && edge.time - alert[i - 1].time <= 270),
+    'two separate red flashes for one alert');
+
+  // Test charging before PTT, which intentionally suspends voltage-edge detection for 30 s.
+  await radio.control('BATT 583'); // simulated charger raises voltage but stays below the low threshold
+  await radio.wait(5900);
+  radio.events.length = 0;
+  await radio.wait(2400);
+  assert.equal(radio.rises('red').length, 0, 'charging suppresses the warning below the low threshold');
+  await radio.control('BATT 570');
+  await radio.wait(6300);
+  radio.events.length = 0;
+  await radio.wait(2100);
+  assert(radio.rises('red').length > 0, 'the low-battery alert resumes after unplugging');
+
+  await radio.control('RX 1');
+  await radio.wait(550);
+  assert(radio.level.green, 'the RX indicator owns green during reception');
+  radio.events.length = 0;
+  await radio.wait(1400);
+  assert(radio.level.green && !radio.rises('red').length, 'RX stays lit and suppresses standby alerts');
+  await radio.control('RX 0');
+  radio.events.length = 0;
+  await radio.control('PTT a 150'); // the emulator releases PTT before the radio resumes the monitor link
+  await radio.wait(300);
+  assert.deepEqual(radio.events.filter(event => event.name === 'red').map(event => event.on), [true, false],
+    'one continuous red indication for the entire transmission');
+  console.log('ok: red double flash, continuous TX/RX indicators and no low-battery alert while charging');
+
+  await radio.set('AWAKE LED', 3);
+  await radio.control('EXT ' + saved);
+} finally {
+  radio.stop();
+}
+
+radio = new Radio(saved);
+try {
+  await radio.settings();
+  assert.equal(radio.row('AWAKE LED').value, 'LED+BACKLIGHT');
+  assert.equal(radio.row('LOW BATTERY LED').value, 'ON');
+  console.log('ok: mode and battery-alert preference survive restart');
+} finally {
+  radio.stop();
+}

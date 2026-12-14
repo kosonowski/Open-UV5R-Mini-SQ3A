@@ -12,6 +12,7 @@
 #define SQ3A_BAT_FULL_MIN 80u
 
 enum { SQ3A_SIGNAL_OFF, SQ3A_SIGNAL_BOTH, SQ3A_SIGNAL_S, SQ3A_SIGNAL_DBM };
+enum { SQ3A_PULSE_OFF, SQ3A_PULSE_LED, SQ3A_PULSE_LIGHT, SQ3A_PULSE_BOTH, SQ3A_PULSE_LEGACY };
 
 typedef struct {
 	uint8_t language;
@@ -28,6 +29,8 @@ typedef struct {
 	uint8_t mw_a_interval;            /* channels between A checks, minus one */
 	uint8_t mw_smart;
 	uint8_t menu_details;
+	uint8_t awake_pulse;              /* SQ3A_PULSE_*, with LED and LIGHT as bits */
+	uint8_t low_battery_led;
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;
