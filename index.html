@@ -9,30 +9,20 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="img/app-180.png">
 <meta name="apple-mobile-web-app-title" content="SQ3A Edition">
-<meta name="theme-color" content="#eef0ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131715" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1528" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="site.css">
+<script src="skins.js"></script>
+<script src="theme.js"></script>
 </head>
 <body class="sq3a-home">
-<header class="top">
-  <div class="wrap top-row">
-    <a class="brand" href="index.html">SQ3A Edition</a>
-    <nav class="site-nav" aria-label="Pages">
-      <a href="index.html" aria-current="page" data-i18n="home">Home</a>
-      <a href="flash.html" data-i18n="installer">Installer</a>
-      <a href="remote.html#apps" data-i18n="apps">Apps</a>
-      <a href="remote.html#tools" data-i18n="channels">Channels</a>
-    </nav>
-    <label class="site-language">Język / Language
-      <select data-site-language><option value="pl">Polski</option><option value="en">English</option></select>
-    </label>
-  </div>
-</header>
+<header class="top" data-site="home"></header>
 
 <main class="wrap">
   <section class="sq3a-hero" aria-labelledby="sq3a-title">
     <div>
-      <h1 id="sq3a-title">SQ3A Edition</h1>
-      <p class="sq3a-device">Baofeng UV-5R Mini</p>
+      <h1 id="sq3a-title">UV-5R Mini</h1>
+      <p class="sq3a-device">SQ3A Edition</p>
       <p class="intro" data-i18n="intro">Open firmware with Polish menus, Multiwatch on VFO-B and APRS. Browse radio apps or prepare your channel list and FM repeaters in the browser.</p>
       <div class="actions">
         <a class="button primary" href="flash.html" data-i18n="open-installer">Open installer</a>
@@ -52,7 +42,14 @@
       <a class="sq3a-card" href="remote.html?cps=repeaters#tools"><h3 data-i18n="repeaters">FM repeaters</h3><span data-i18n="repeaters-text">Search Polish repeaters by call sign, town or frequency and add your selection to channels.</span></a>
       <a class="sq3a-card" href="remote.html#remote"><h3 data-i18n="remote">Remote control</h3><span data-i18n="remote-text">View the radio screen and use its keypad over Bluetooth or a cable.</span></a>
       <a class="sq3a-card" href="wiki/en/index.html" data-wiki-link><h3 data-i18n="wiki">User guide</h3><span data-i18n="wiki-text">Find the keys, settings and instructions for individual apps.</span></a>
+      <a id="android-download" class="sq3a-card" hidden href="downloads/SQ3A-Radio-0.2.3-debug.apk"><h3 data-i18n="android">Android 0.2.3</h3><span data-i18n="android-text">Download the APK for Android 12 and newer. This is the debug build for sideloading.</span></a>
     </div>
+  </section>
+
+  <section class="sq3a-section" id="changes" aria-labelledby="release-title">
+    <h2 id="release-title" data-i18n="changelog">Changelog</h2>
+    <div id="release-list" class="release-list" hidden></div>
+    <p><a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/CHANGELOG.md" data-i18n="full-log">Full changelog on GitHub (Polish)</a></p>
   </section>
 
   <section class="sq3a-section" aria-labelledby="sq3a-hardware">
@@ -60,7 +57,7 @@
     <p data-i18n="identify">Hold <kbd>8</kbd> while turning on the radio to identify the hardware variant. Select that variant in the installer.</p>
     <dl class="sq3a-variants">
       <div><dt>NRF</dt><dd data-i18n="nrf">Factory firmware V0.27</dd></div>
-      <div><dt>NRFB</dt><dd data-i18n="nrfb">Factory firmware V0.04 or V0.05</dd></div>
+      <div><dt>NRFB</dt><dd data-i18n="nrfb">Factory firmware V0.04 or V0.05. SQ3A tested V0.05 on hardware V1.7.</dd></div>
     </dl>
     <p data-i18n="installer-note">The installer checks the variant and files. Make a backup before updating the radio.</p>
   </section>
@@ -74,7 +71,6 @@
     <ul class="sq3a-links">
       <li><a href="https://sq3a.pl/">SQ3A.pl</a></li>
       <li><a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A" data-i18n="fork-source">SQ3A Edition on GitHub</a></li>
-      <li><a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/CHANGELOG.md" data-i18n="changelog">Changelog</a></li>
       <li><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini" data-i18n="base-source">Upstream Open UV-5R Mini</a></li>
     </ul>
   </section>

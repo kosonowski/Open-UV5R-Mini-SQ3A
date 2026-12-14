@@ -8,35 +8,14 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="img/app-180.png">
 <meta name="apple-mobile-web-app-title" content="UV-5R Mini">
-<meta name="theme-color" content="#eef0ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131715" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1528" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="site.css">
+<script src="skins.js"></script>
+<script src="theme.js"></script>
 </head>
-<body>
-<header class="top">
-  <div class="wrap top-row">
-    <div>
-      <p class="brand">SQ3A Edition</p>
-      <h1 data-i18n="pageTitle">Build and flash</h1>
-    </div>
-    <nav class="site-nav" aria-label="Pages">
-      <a data-i18n="navAbout" href="index.html">About</a>
-      <a href="flash.html" aria-current="page"><span data-i18n="navBuild" class="long">Build and flash</span><span data-i18n="navFlash" class="short">Flash</span></a>
-      <a href="remote.html#remote"><span data-i18n="navRemoteLong" class="long">Remote control</span><span data-i18n="navRemote" class="short">Remote</span></a>
-      <a data-i18n="phoneApps" href="remote.html#apps">Apps</a>
-      <a data-i18n="navTools" href="remote.html#tools">Tools</a>
-      <a href="wiki/en/index.html" data-wiki-link>Wiki</a>
-      <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A">GitHub</a>
-    </nav>
-    <p data-i18n="siteBuild" class="build-id">site <code id="build-id">…</code></p>
-  </div>
-  <div class="wrap flash-locale">
-    <label for="flash-locale">Language / Język</label>
-    <select id="flash-locale" data-site-language>
-      <option value="en">English</option>
-      <option value="pl">Polski</option>
-    </select>
-  </div>
-</header>
+<body class="flash-page">
+<header class="top" data-site="flash"></header>
 
 <nav class="status" aria-label="Progress">
   <div class="wrap status-row">
@@ -50,6 +29,9 @@
 </nav>
 
 <main class="wrap">
+  <div class="page-title"><h1 data-i18n="pageTitle">Build and flash</h1>
+    <p data-i18n="siteBuild" class="build-id">site <code id="build-id">…</code></p>
+  </div>
   <p data-i18n="intro" class="intro">Pick your radio, the apps and the features you want, build the firmware right here in the browser, and flash it to the radio
     over a K1 programming cable. The compiler runs on this page, so nothing is uploaded anywhere and your stock file
     stays on your computer. New here? The <a data-i18n="introLink" href="index.html">about page</a> explains what this is.</p>
@@ -89,7 +71,7 @@
         <label class="opt"><input type="radio" name="variant" value="nrfb" autocomplete="off">
           <span class="lcd">5RMINI NRFB</span><span data-i18n="nrfbStock" class="sub">stock V0.04 · hardware V1.7</span></label>
         <label class="opt"><input type="radio" name="variant" value="nrfb05" autocomplete="off">
-          <span class="lcd">5RMINI NRFB</span><span data-i18n="nrfb05Stock" class="sub">stock V0.05 · hardware V1.7 · never tried</span></label>
+          <span class="lcd">5RMINI NRFB</span><span data-i18n="nrfb05Stock" class="sub">stock V0.05 · hardware V1.7 · tested by SQ3A</span></label>
       </div>
       <p id="variant-msg" class="msg"></p>
       <p data-i18n="hardwareInfo"><b data-i18n="hardwareQuestion">What does the Hardware line in MENU › Radio Info say?</b> The firmware is made for V1.7.</p>
@@ -172,6 +154,7 @@
         <button data-i18n="downloadBin" id="b-dl-bin" type="button" disabled>Download firmware.bin</button>
         <button data-i18n="downloadUfw" id="b-dl-ufw" type="button" disabled>Download .ufw</button>
       </div>
+      <p class="small" id="build-stamp" role="status" hidden></p>
       <div id="slot" class="slot" hidden>
         <div class="slot-bar"><span id="slot-fill"></span></div>
         <p class="small" id="slot-text"></p>
@@ -214,7 +197,7 @@
           the ROM rescue mode, and I have a full flash backup of it.</label>
       </div>
       <div id="nrfb-risk" class="rescue" hidden>
-        <p data-i18n="nrfbRisk"><b data-i18n="nrfbRiskBold">NRFB has been tried by very few people, and only with stock V0.04.</b> Nobody has run it on a V0.05 radio. If it doesn't start on yours, or its update mode doesn't work there, the cable can't bring
+        <p data-i18n="nrfbRisk"><b data-i18n="nrfbRiskBold">NRFB has been tested on a small number of radios, including one V0.05 unit.</b> Match the file to the factory version. If it doesn't start on yours, or its update mode doesn't work there, the cable can't bring
           the radio back.</p>
         <label data-i18n="ackNrfb" class="ack"><input type="checkbox" id="ack-nrfb" autocomplete="off"> My radio shows <span class="lcd sm">5RMINI
           NRFB</span> and I accept that very few have tried this.</label>

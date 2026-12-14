@@ -2,7 +2,7 @@
 // update, adding and removing, and the system's own update. remote.js owns the link and calls connected() and
 // disconnected(). See docs/PATCH-UPDATE.md.
 import { buildFirmware } from './lib/build.js';
-import { loadIndex, loadVersion, buildName } from './lib/versions.js';
+import { loadIndex, loadVersion, buildName, versionLabel } from './lib/versions.js';
 import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
 import { loadMarket, fetchApp, shelf } from './lib/market.js';
@@ -12,7 +12,7 @@ import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js';
 import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
 import { KINDS } from './lib/ufw.js';
-import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, radioState, inSlot, bye, compare, install, commitOf } from './lib/updater.js';
+import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, radioState, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
 import { t } from './lib/remote-locale.js';
 import { language, number } from './lib/locale.js';
 import { catalogue, updates, warnings } from './lib/catalog-pl.js';
@@ -228,7 +228,8 @@ function render() {
       $('a-xfill').style.width = Math.min(100, 100 * ext / have.shelf.of) + '%';
       $('a-xspace').textContent = t("External flash: {0} apps, {1} of {2} KB.", have.ext.length, ext * 4, have.shelf.of * 4);
     }
-    $('a-sysnow').textContent = t("System {0} ({1})", have.build, kindOf()?.toUpperCase() || t("unknown kind")) + (have.batt >= 0 ? t(", battery {0} %.", have.batt) : '.');
+    const identity = have.version ? `${have.version} · ${have.stamp} UTC · ${have.build}` : have.build;
+    $('a-sysnow').textContent = t("System {0} ({1})", identity, kindOf()?.toUpperCase() || t("unknown kind")) + (have.batt >= 0 ? t(", battery {0} %.", have.batt) : '.');
   }
   $('a-all').disabled = busy || (!ups.length && !p.system);
   $('a-all').textContent = p.system ? t("Update all (system{0})", ups.length ? ` + ${ups.length}` : '')
@@ -345,7 +346,7 @@ async function buildSystem(sha = $('a-sysver').value) {
   if (!kind) throw new Error(t("unknown kind of radio"));
   const name = buildName(index, v, cfgCode(v.features, sw));
   msg(t("Building ") + name + t(". The first time downloads the compiler (21 MB)."));
-  const r = await buildFirmware(BASE, v, sw, name, log, KINDS[kind].goal);
+  const r = await buildFirmware(BASE, v, sw, name, log, KINDS[kind].goal, '', name === have.build ? have.stamp : undefined);
   await remember(r.bin, sw, v.sha);
   return r.bin;
 }
@@ -392,7 +393,8 @@ async function runningSystem() {
     say(t("rebuilding it:"), { version: v.sha, name: rb, compiler: tc || t("the site's"), from: v.from || 'site',
       switches: sw || t("the version's own features.mk") });
     msg(t("Rebuilding the system this radio runs, to send only what changed."));
-    const r = await buildFirmware(BASE, v, sw || {}, rb, log, KINDS[kind].goal, tc);
+    // Reproduce the exact previous system, including the UTC time in ABOUT.
+    const r = await buildFirmware(BASE, v, sw || {}, rb, log, KINDS[kind].goal, tc, have.stamp);
     const sys = systemOf(r.bin), sum = sys && sectorSum(sys);
     say(t("rebuilt:"), { system: sys ? sys.length : 0, sum: sum ? hx(sum) : null, radio: hx(have.sum),
       same: sum === have.sum, nameInImage: sys ? headOf(sys).build : null, layoutInImage: sys ? headOf(sys).layout : null });
@@ -493,29 +495,70 @@ const ready = (async () => {
   const pick = market?.versions.find(v => v.sha === index?.installer) || market?.versions.find(v => v.release) || market?.versions[0] || null;
   version = pick;
   for (const v of market?.versions || []) {
-    const text = `${v.name} (${v.date})${v.release ? '' : t(", newest, not released")}`;
+    const ref = index?.releases.find(r => r.sha === v.sha) || index?.commits.find(c => c.sha === v.sha);
+    const text = `${ref ? versionLabel(ref) : v.name} (${v.date})${v.release ? '' : t(", newest, not released")}`;
     $('a-version').append(new Option(text, v.sha));
   }
   $('a-version').value = version?.sha || '';
   $('a-verrow').hidden = (market?.versions.length || 0) < 2;
   for (const c of index?.commits || []) {
     const rel = index.releases.find(r => r.sha === c.sha);
-    $('a-sysver').append(new Option(rel ? `${rel.tag} (${rel.date})` : `${c.sha.slice(0, 7)} (${c.date}) ${t(c.subject).slice(0, 50)}`, c.sha));
+    $('a-sysver').append(new Option(rel ? `${versionLabel(rel)} (${rel.date})` : `${versionLabel(c)} (${c.date}) ${t(c.subject).slice(0, 50)}`, c.sha));
   }
   $('a-sysver').value = version?.sha || index?.head || '';
   render();
 })();
 
+// Only show the browser prompt for a known upgrade. Don't open a simultaneous
+// request on the radio or start writing when the user asks to see its details.
+const notice = $('fw-notice');
+function showUpgrade() {
+  const update = firmwareUpgrade(index, have);
+  if (!update || busy || own) return false;
+  const { from, to } = update;
+  const compatible = market?.versions.some(v => v.sha === to.sha && split2(v) && v.layout === have.layout);
+  const summary = t("Your radio runs {0}. The latest release is {1}.", versionLabel(from), versionLabel(to));
+  $('fw-summary').textContent = summary;
+  $('fw-action').textContent = compatible ? t("Review the changes before deciding whether to install.")
+    : t("Use the cable installer for this update.");
+  msg(summary);
+  $('fw-review').onclick = () => {
+    notice.close();
+    if (!compatible) {
+      window.open('flash.html?lang=' + language, '_blank', 'noopener');
+      return;
+    }
+    $('a-sysver').value = to.sha;
+    $('a-system').open = true;
+    render();
+    location.hash = 'apps';
+    requestAnimationFrame(() => {
+      const area = $('a-newsbox').hidden ? $('a-system') : $('a-newsbox');
+      area.scrollIntoView({ block: 'center' });
+      area.tabIndex = -1;
+      area.focus({ preventScroll: true });
+    });
+  };
+  notice.showModal();
+  return true;
+}
+$('fw-later').addEventListener('click', () => notice.close());
+
 export async function connected(l, restarted) {
+  if (link === l && have) return;
+  notice.close();
   link = l; after = restarted; have = null; picked.clear();
   await ready;
-  try { have = await radioInfo(l); } catch {
+  if (link !== l) return;
+  let info;
+  try { info = await radioInfo(l); } catch {
     if (link !== l) return;
     msg(t("This build cannot change apps yet. Flash a current build by cable once."));
     render();
     return;
   }
   if (link !== l) return;
+  have = info;
   if (have.layout < GOOD_LAYOUT) {
     have = null;
     msg(t("This build writes apps to the wrong place. Flash the newest build by cable once."), 'bad');
@@ -523,10 +566,10 @@ export async function connected(l, restarted) {
     return;
   }
   render();
-  offer().catch(e => { if (link === l) msg(e.message); });
+  if (!showUpgrade()) offer().catch(e => { if (link === l) msg(e.message); });
 }
 
-export function disconnected() { link = have = null; picked.clear(); msg(''); render(); }
+export function disconnected() { notice.close(); link = have = null; picked.clear(); msg(''); render(); }
 
 for (const id of ['all', 'in', 'up', 'out']) $('f-' + id).addEventListener('click', () => { show = id; render(); });
 $('a-search').value = search;

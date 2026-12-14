@@ -11,6 +11,7 @@ import { initRemoteLocale } from './lib/remote-locale.js';
 import { t } from './lib/remote-locale.js';
 
 initRemoteLocale();
+cps.start();
 
 const $ = id => document.getElementById(id);
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -276,8 +277,9 @@ $('b-cable').addEventListener('click', () => { document.body.classList.remove('c
 $('b-ble').addEventListener('click', () => { document.body.classList.remove('choosing'); connect('ble'); });
 // the top bar's one button: Disconnect while linked; Connect asks which kind if there are two, else it just connects
 $('b-one').addEventListener('click', () => {
+  if (connecting || updating() || cps.busy()) return;
   if (link) { set('last', ''); disconnect(); return; }
-  if ($('link-row').hidden) return;                 // this browser cannot reach a radio
+  if ($('link-row').hidden) return;
   if (document.body.classList.contains('choosing')) { document.body.classList.remove('choosing'); return; }
   const cable = !$('b-cable').hidden, ble = !$('b-ble').hidden;
   if (cable && ble) { document.body.classList.add('choosing'); return; }
@@ -321,6 +323,7 @@ $('b-cable').hidden = !navigator.serial && !!navigator.bluetooth;
 $('b-ble').hidden = !navigator.bluetooth && !!navigator.serial;
 if (!navigator.serial && !navigator.bluetooth) {
   $('link-row').hidden = true;
+  $('b-one').disabled = true;
   msg(t("This browser cannot talk to a radio. Use Chrome or Edge on a computer, or Chrome on an Android phone."));
 }
 if (!navigator.serial || phone) {       // a phone: Bluetooth first
@@ -336,24 +339,18 @@ function tab() {
   const now = TABS[location.hash.slice(1)] ? location.hash.slice(1) : FIRST;
   for (const id in TABS) {
     $('p-' + id).hidden = id !== now;
-    $('t-' + id).setAttribute('aria-selected', id === now);
     id === now ? $('n-' + id).setAttribute('aria-current', 'page') : $('n-' + id).removeAttribute('aria-current');
   }
-  for (const id in TABS) {
-    const nb = $('nb-' + id);
-    if (nb) id === now ? nb.setAttribute('aria-current', 'page') : nb.removeAttribute('aria-current');
-  }
-  $('nb-more').classList.toggle('on', now === 'make');     // Make is behind More
   document.body.classList.toggle('view-remote', now === 'remote');   // a phone: the remote control fills the window
   window.scrollTo(0, 0);
   $('page-h').textContent = TABS[now];
+  $('page-h').hidden = now === 'tools';
   document.querySelector('main')?.classList.toggle('wide', now === 'tools');   // the CPS needs the width
   tools.shown(now === 'tools');
   cps.shown(now === 'tools');
   make.shown(now === 'make');
   if (now === 'remote') poll();
 }
-for (const id in TABS) $('t-' + id).addEventListener('click', () => { location.hash = '#' + id; });
 // the top bar's links too: "remote.html#apps" from "remote.html?app=1" (the installed app) loaded the page again and lost
 // the Bluetooth link (Sean); in place they only change the tab
 for (const id in TABS) $('n-' + id)?.addEventListener('click', e => { e.preventDefault(); location.hash = '#' + id; });
@@ -361,21 +358,18 @@ window.addEventListener('hashchange', tab);
 tab();
 connBar();
 
-// More: Make, Wiki, Build and flash, About and GitHub, so the bar itself holds four things
-const more = $('nb-more'), sheet = $('more-sheet');
+// The advanced controls of the remote still use a bottom sheet on phones.
 const back = $('sheet-back');
-const showBack = () => { back.hidden = !(!sheet.hidden || (adv.open && narrow.matches)); };
-const closeMore = () => { sheet.hidden = true; more.setAttribute('aria-expanded', 'false'); showBack(); };
-more.addEventListener('click', () => {
-  const open = sheet.hidden;
-  sheet.hidden = !open;
-  more.setAttribute('aria-expanded', String(open));
+const showBack = () => { back.hidden = !(adv.open && narrow.matches); };
+function closeSheet() {
+  if (narrow.matches) adv.open = false;
+  document.body.classList.remove('choosing');
   showBack();
-});
-// a tap anywhere outside the open sheet closes it
-back.addEventListener('click', () => { closeMore(); if (narrow.matches) adv.open = false; showBack(); });
+}
+back.addEventListener('click', closeSheet);
 adv.addEventListener('toggle', showBack);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMore(); if (narrow.matches) adv.open = false; showBack(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+window.addEventListener('hashchange', closeSheet);
 
 // Full screen: the radio's screen and keys alone. The browser's own full screen where there is one, else the page's.
 const leaveFocus = () => {
@@ -384,15 +378,12 @@ const leaveFocus = () => {
 };
 $('focus-btn').addEventListener('click', async () => {
   document.body.classList.add('focus');
-  closeMore();
+  closeSheet();
   try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch { /* the page's own full screen stays */ }
 });
 $('focus-exit').addEventListener('click', leaveFocus);
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('focus'); });
 window.addEventListener('hashchange', leaveFocus);
-sheet.addEventListener('click', e => { if (e.target.closest('a')) closeMore(); });
-window.addEventListener('hashchange', closeMore);
-
 // After a refresh: the radio from last time again, without asking, unless Disconnect was pressed. Cables are remembered by every
 // browser that has them; Bluetooth radios only by some.
 async function cableAgain(usb) {

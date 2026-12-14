@@ -463,6 +463,14 @@
      "crc": 982507173,
      "api": 65750,
      "file": "x-zones.bin"
+    },
+    {
+     "name": "SKINS",
+     "sum": 2208742961,
+     "size": 1660,
+     "crc": 3069419787,
+     "api": 65750,
+     "file": "x-skins.bin"
     }
    ],
    "release": true
@@ -930,6 +938,14 @@
      "crc": 982507173,
      "api": 65750,
      "file": "x-zones.bin"
+    },
+    {
+     "name": "SKINS",
+     "sum": 2208742961,
+     "size": 1660,
+     "crc": 3069419787,
+     "api": 65750,
+     "file": "x-skins.bin"
     }
    ],
    "release": true
@@ -1397,6 +1413,14 @@
      "crc": 982507173,
      "api": 65750,
      "file": "x-zones.bin"
+    },
+    {
+     "name": "SKINS",
+     "sum": 2208742961,
+     "size": 1660,
+     "crc": 3069419787,
+     "api": 65750,
+     "file": "x-skins.bin"
     }
    ],
    "release": true
@@ -1864,6 +1888,14 @@
      "crc": 982507173,
      "api": 65750,
      "file": "x-zones.bin"
+    },
+    {
+     "name": "SKINS",
+     "sum": 2208742961,
+     "size": 1660,
+     "crc": 3069419787,
+     "api": 65750,
+     "file": "x-skins.bin"
     }
    ],
    "release": true
@@ -2323,6 +2355,14 @@
      "crc": 1354828448,
      "api": 65748,
      "file": "x-zones.bin"
+    },
+    {
+     "name": "SKINS",
+     "sum": 2208742961,
+     "size": 1660,
+     "crc": 774060902,
+     "api": 65748,
+     "file": "x-skins.bin"
     }
    ],
    "release": true
