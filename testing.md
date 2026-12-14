@@ -674,6 +674,7 @@ Do wykonania na stanowisku po ustaleniu wariantu fabrycznego i zakresu prób:
 - [ ] Sprawdzić krótkie sygnały, poprawny i niepoprawny CTCSS/DCS, powrót na A oraz zgodność nazwy, RSSI i wpisu Heard dla B.
 - [ ] Sprawdzić reakcję przy pustej strefie, pominięciu wszystkich kanałów, menu, zmianie A/B, starcie aplikacji i oszczędzaniu energii.
 - [ ] Na stanowisku potwierdzić TX ostatnio odebranego kanału B w Multiwatch i podczas pauzy. Sprawdzić ręcznie wybrane VFO B, odmowę dla kanału tylko do odbioru oraz częstotliwość PTT-A z przesunięciem.
+- [ ] SQ3A 1.0.28 na stanowisku pomiarowym ze sztucznym obciążeniem. Przypisać SR3XX do B i sprawdzić ikonę TX oraz wejście przemiennika przed pierwszym odbiorem, po restarcie i podczas pauzy. Po odbiorze innego kanału sprawdzić pierwszeństwo OST. RX i brak powrotu do SR3XX przy kanale tylko do odbioru.
 - [ ] Uruchomić Multiwatch z kanałem przypisanym do B. Sprawdzić pierwszy sprawdzany kanał, widok przed pierwszym odbiorem i efekt wyłączenia **SKANUJ KANAŁ** dla przypisanego kanału.
 - [ ] Sprawdzić klik i dotychczasowy ton na głośniku radia. W Multiwatch sprawdzić grupy po trzy kanały, częstszy powrót do aktywnego kanału i wykluczenie kilku wpisów o tej samej częstotliwości do restartu.
 - [ ] Na radiu zaznaczyć dwie strefy ze wspólnym kanałem oraz jeden kanał spoza stref. Sprawdzić kolejność listy, odsłuch, zapis po wyłączeniu radia i powrót do automatycznego doboru przez **0 → #**.

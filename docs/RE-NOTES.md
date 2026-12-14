@@ -434,6 +434,12 @@ the first two columns of the S label at x 98. The peak touched y 46–57 but the
 The 1.0.27 renderer keeps the number in x 4–75 and the peak inside the track. Each history column is compared
 with its previous height, including when a full buffer scrolls with the same first and last samples.
 
+In 1.0.27 Multiwatch displayed the assigned B memory before reception, but PTT-B only had a target after
+the squelch opened. In 1.0.28 the assigned memory can supply the initial target. A qualified reception
+replaces it, including an RX-only reception. The scan probe stays receive-only. The target is checked against
+the channel record again at key-down. The emulator reproduced the initial refusal with SR3XX imported by
+the programmer and then recorded the programmed input (431.425 MHz) on the corrected build.
+
 Internal flash `0x93000` (the sector before `VM`) is 4 KB of high-entropy data, not this table, and the app
 never reads it directly. It may be JieLi's own factory data; its last 32 bytes (`0x93FE0` NRF, `0x94FE0` NRFB) are
 the per-radio record at the end of `PRCT`. `VM` itself holds only a few short JieLi records

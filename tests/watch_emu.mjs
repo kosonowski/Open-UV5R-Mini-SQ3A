@@ -3,10 +3,11 @@
 //   node tests/watch_emu.mjs
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
-import { encodeChannel, encodeZones, newChannel } from '../web/lib/cps.js';
+import { blankCodeplug, encodeChannel, encodeZones, newChannel } from '../web/lib/cps.js';
+import { planRepeaterImport } from '../web/lib/repeaters.js';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
@@ -330,6 +331,80 @@ await seed.key('#');
 await seed.key('MENU');
 check(!(await seed.cmd('screen')).join('\n').includes('START B'), 'the removed channel is absent from the Multiwatch list');
 seed.end();
+
+// SR3XX as imported by the programmer. The large name is the assigned B memory, not the small scan preview.
+const sr = JSON.parse(readFileSync('web/data/repeaters.json')).repeaters.find(r => r.name === 'SR3XX');
+const srFlash = Buffer.from(fixture);
+const srMemory = planRepeaterImport(blankCodeplug(), [sr], false).additions[0].ch;
+srFlash.set(encodeChannel(srMemory), 5 * 32);
+const srFile = 'build/tmp/watch_sr3xx.bin';
+writeFileSync(srFile, srFlash);
+const srRadio = new Emu(srFile, true);
+await srRadio.cmd('ping');
+await srRadio.setting('FREQUENCY', '145.2');
+await srRadio.setting('A/B', 1);
+await srRadio.key('VM');
+for (const digit of '006') await srRadio.key(digit);
+await srRadio.setting('MW RESUME', 1);
+await srRadio.mode(3);
+async function crossedTx(radio, name) {
+  await radio.shot(name);
+  // The upper row of ICON_NOTX_CROSS on B, pixels 113..125 at y=85.
+  const i = (85 * 128 + 113) * 4;
+  const row = radio.last.slice(i, i + 13 * 4);
+  return row.slice(0, 4) === row.slice(-4) && row.slice(0, 4) !== row.slice(4, 8);
+}
+async function pressB(radio) {
+  await radio.control('PTT b 100');
+  await radio.wait(650);
+}
+check(!(await crossedTx(srRadio, 'sr3xx_start')), 'assigned SR3XX has no crossed TX before reception');
+const srStart = (await srRadio.cmd('screen')).join('\n');
+check(srStart.includes('S R 3 X X') && !srStart.includes('LAST RX'), 'the selected B memory is not marked as a reception');
+await pressB(srRadio);
+check(srRadio.pttTx.join() === String(sr.tx) && (await srRadio.state()).includes('freq 145.200 RX'),
+  'PTT-B before the first reception uses the imported SR3XX input and returns to A');
+await srRadio.key('EXIT');
+await pressB(srRadio);
+check(srRadio.pttTx.join() === [sr.tx, sr.tx].join(), 'the same B target works with Multiwatch paused');
+await srRadio.setting('PTT-B REPLY', 0);
+check(await crossedTx(srRadio, 'sr3xx_off'), 'disabling PTT-B reply draws the crossed TX on B');
+await pressB(srRadio);
+check(srRadio.pttTx.length === 2, 'disabling replies blocks the assigned memory too');
+await srRadio.setting('PTT-B REPLY', 1);
+const srRestart = 'build/tmp/watch_sr3xx_restart.bin';
+await srRadio.save(srRestart);
+srRadio.end();
+
+const srBoot = new Emu(srRestart, true);
+await srBoot.cmd('ping');
+await srBoot.wait(1200);
+await pressB(srBoot);
+check(srBoot.pttTx.join() === String(sr.tx), 'restart restores the assigned B target before any reception');
+await srBoot.control('RX 14535000');
+await srBoot.wait(2600);
+await pressB(srBoot);
+check(srBoot.pttTx.join() === [sr.tx, 14475000].join(), 'a different LAST RX takes priority over SR3XX');
+await srBoot.control('RX 14555000');
+await srBoot.wait(2600);
+await srBoot.setting('LANGUAGE', 1);
+await pressB(srBoot);
+check(srBoot.pttTx.length === 2 && (await srBoot.cmd('screen')).join('\n').includes('TYLKO ODBIOR'),
+  'RX-only LAST RX reports the reason in Polish and never falls back to SR3XX');
+srBoot.end();
+
+const srNoScan = readFileSync(srRestart);
+srNoScan.set(encodeChannel({ ...srMemory, scan: false }), 5 * 32);
+const noScanFile = 'build/tmp/watch_sr3xx_no_scan.bin';
+writeFileSync(noScanFile, srNoScan);
+const excludedB = new Emu(noScanFile, true);
+await excludedB.cmd('ping');
+await excludedB.wait(1200);  // PTT_ARM_MS requires both switches released for one second after boot
+check(await crossedTx(excludedB, 'sr3xx_excluded'), 'SCAN ADD off keeps the assigned B channel blocked');
+await pressB(excludedB);
+check(!excludedB.pttTx.length && (await excludedB.cmd('screen')).join('\n').includes('MW: CHECK B LIST'),
+  'an excluded B memory reports the scan list instead of using a transient hop');
+excludedB.end();
 
 const visible = new Emu(activeFile);
 await visible.cmd('ping');

@@ -18,6 +18,12 @@ Ekran pokazuje stronę A, stronę B lub obie, zależnie od trybu odsłuchu. Każ
 
 Od wersji **1.0.26** zmieniają się tylko te cyfry i słupki, które pokazują nową wartość. W Multiwatch podczas krótkiego sprawdzania A na B widać ostatni odczyt. Gdy A przejmie odbiór, odczyt przenosi się na A.
 
+## PTT-B w Multiwatch {#multiwatch-ptt-b}
+
+Od wersji **1.0.28** przy włączonej **ODPOWIEDZI PTT-B** możesz użyć kanału pamięci przypisanego do B jeszcze przed pierwszym odbiorem. Kanał musi należeć do listy Multiwatch, mieć włączone **SKANUJ KANAŁ** i zapisaną częstotliwość TX. Duży napis wskazuje kanał do odpowiedzi. Mały wiersz pokazuje, co sprawdza skaner.
+
+Po odbiorze pierwszeństwo ma kanał oznaczony **OST. RX**. Komunikat **B: TYLKO ODBIÓR** oznacza, że kanał nie ma częstotliwości TX. Przy **MW: SPRAWDŹ LISTĘ B** sprawdź **SKANUJ KANAŁ** i skład listy pod {{#}} (F) → {{MENU}} → {{*}}. Radio nie przełącza nadawania na inny kanał po odmowie.
+
 ![Dłuższa nazwa kanału na stronie B](img/main_names_rx.png)
 
 ## Miernik sygnału {#signal-meter}
