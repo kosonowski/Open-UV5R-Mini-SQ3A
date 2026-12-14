@@ -33,6 +33,7 @@ export function mountSite(language) {
     ['wiki', 'wiki/index.html', 'Instrukcja', 'User guide'],
     ['source', 'https://github.com/kosonowski/Open-UV5R-Mini-SQ3A', 'GitHub', 'GitHub'],
   ];
+  const brand = '<strong>UV-5R Mini</strong><span>SQ3A Edition</span>';
   const nav = document.createElement('nav');
   nav.id = 'sections';
   nav.className = 'site-nav';
@@ -43,7 +44,7 @@ export function mountSite(language) {
       `<a id="n-${id}" href="${url}"${id === 'wiki' ? ' data-wiki-link' : ''}
         ${separate ? 'target="_blank" rel="noopener"' : ''}>${icon(id)}${tr(pl, en)}</a>`;
   });
-  nav.innerHTML = `<div class="wordmark">${icon('logo')} SQ3A <span>Edition</span></div>${items.join('')}`;
+  nav.innerHTML = `<div class="wordmark">${icon('logo')}<div class="brand-name">${brand}</div></div>${items.join('')}`;
   top.before(nav);
   const mark = () => {
     if (workspace) return;
@@ -54,24 +55,21 @@ export function mountSite(language) {
   mark();
   window.addEventListener('hashchange', mark);
   const connection = top.querySelector('.conn-bar');
-  top.innerHTML = `<button id="menu-trigger" type="button" aria-controls="sections" aria-expanded="false" aria-label="Menu">${icon('menu')}</button>
-    <span class="mini-brand">SQ3A</span><strong class="device">UV-5R Mini</strong>
+  top.innerHTML = `<button id="menu-trigger" type="button" aria-controls="sections" aria-expanded="false" aria-label="${tr('Menu główne', 'Main menu')}">${icon('menu')}</button>
+    <div class="mini-brand brand-name">${brand}</div>
     <div class="site-options">
       <label class="theme-pick">${icon('theme')}
         <select id="theme" aria-label="${tr('Motyw', 'Theme')}">
           <option value="auto">${tr('Systemowy', 'System')}</option>
           <option value="light">${tr('Jasny', 'Light')}</option>
-          <option value="dark">${tr('Ciemny', 'Dark')}</option>
+          <option value="dark">${tr('Ciemny OLED', 'Dark OLED')}</option>
         </select>
       </label>
       <select id="flash-locale" data-site-language aria-label="${tr('Język', 'Language')}">
         <option value="pl" lang="pl">PL</option><option value="en" lang="en">EN</option>
       </select>
     </div>`;
-  if (connection) {
-    top.querySelector('.device').after(connection.querySelector('#conn'));
-    top.append(connection.querySelector('#b-one'));
-  }
+  if (connection) top.append(connection);
   const theme = document.getElementById('theme');
   theme.value = document.documentElement.dataset.theme || 'auto';
   theme.addEventListener('change', () => {
@@ -90,7 +88,7 @@ export function mountSite(language) {
   function resize() {
     toggle(false);
     if (narrow.matches) nav.append(options);
-    else top.insertBefore(options, top.querySelector('#b-one'));
+    else top.insertBefore(options, connection);
   }
   resize();
   narrow.addEventListener('change', resize);

@@ -5,12 +5,15 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 .top { position: sticky; top: 0; z-index: 15; padding: 0 var(--inset); min-height: var(--head);
   display: flex; align-items: center; gap: 1.3rem; background: var(--surface); }
 .site-nav { position: fixed; inset: 0 auto 0 0; width: var(--rail); z-index: 19; overflow: auto;
-  background: #12253c; color: #e6effc; padding: 0 .95rem 1rem; font-size: .9rem; }
+  background: var(--rail-bg); border-inline-end: 1px solid var(--rule); color: #e6effc; padding: 0 .95rem 1rem; font-size: .9rem; }
 .wordmark { display: flex; align-items: center; gap: .55rem; min-height: 5.4rem; margin: 0 .65rem 1rem;
-  color: white; font-size: 1.45rem; font-weight: 750; letter-spacing: -.04em; }
-.wordmark svg { width: 2rem; height: 2rem; color: #7bc1ff; }
-.wordmark span, .nav-label { font-size: .71rem; letter-spacing: .06em; text-transform: uppercase; color: #b7cde8; }
-.nav-label { display: block; font-weight: 600; margin: 1.5rem .85rem .55rem; letter-spacing: .12em; }
+  color: white; }
+.wordmark svg { width: 2rem; height: 2rem; color: #7bc1ff; flex: none; }
+.brand-name { display: grid; gap: .15rem; line-height: 1.13; white-space: nowrap; }
+.brand-name strong { font-size: 1.29rem; letter-spacing: -.028em; }
+.brand-name span { font-size: .8rem; color: #b7cde8; }
+.nav-label { display: block; margin: 1.5rem .85rem .55rem; color: #b7cde8;
+  font-size: .71rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .site-nav a { display: flex; gap: .7rem; align-items: center; padding: .7rem .85rem; margin-bottom: .15rem;
   color: inherit; border-radius: .55rem; text-decoration: none; }
 .site-nav a:hover { background: #1d3858; }
@@ -22,12 +25,16 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 .site-options select { font: 500 .85rem var(--f-body); background: transparent; color: inherit;
   border: 0; width: auto; min-height: 2.5rem; padding: .3rem; }
 .site-options option { color: var(--ink); background: var(--surface); }
-.device { font-size: .94rem; white-space: nowrap; }
-.top .conn { display: flex; align-items: center; gap: .5rem; font: 400 .9rem var(--f-body); letter-spacing: 0; }
+.conn-bar { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; min-width: 0; }
+.conn { display: flex; align-items: center; gap: .4rem; color: var(--muted); font: 500 .85rem/1.25 var(--f-body); }
+.conn.on { color: var(--ok); }
 .conn::before { content: ""; height: .48rem; width: .48rem; border-radius: 50%; background: currentColor; flex: none; }
+#b-one { flex: none; }
+.top #b-one:not(.primary) { border-color: var(--control-border); }
 button, a.button, input, select, textarea, #a-category { border-radius: .5rem; }
 button, a.button, .cps-bar button, .channel-search button { font: 600 .875rem/1.2 var(--f-body);
   min-height: 2.7rem; padding: .68rem .95rem; }
+::placeholder { color: var(--muted); opacity: 1; }
 button, select { cursor: pointer; }
 button:disabled, select:disabled { cursor: not-allowed; }
 button:disabled:not(.primary) { opacity: 1; background: var(--paper); color: var(--muted); }
@@ -100,7 +107,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #cps-table .cps-grip:hover { background: var(--wash); color: var(--accent); }
 #cps-table .cps-grip::before { transform: scale(.85); }
 #cps-table .cps-offset { width: 6.8rem; height: 2.15rem; font-size: .84rem; color: var(--accent); background: var(--surface);
-  border: 1px solid var(--rule); padding-inline: .4rem; }
+  border: 1px solid var(--control-border); padding-inline: .4rem; }
 #cps-table td.c-nm { font-weight: 700; }
 #cps-table td.c-sc { color: var(--accent); }
 #cps-table .c-off { min-width: 6rem; }
@@ -157,11 +164,13 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 
 @media (max-width: 62rem) {
   body { --rail: 0rem; --inset: 1rem; --head: calc(4rem + env(safe-area-inset-top,0px)); }
-  .top { gap: .85rem; color: #fff; background: #12253c; padding-top: env(safe-area-inset-top,0px); }
-  .mini-brand { display: inline; font-weight: 750; font-size: 1.12rem; }
-  .device { display: none; }
-  .top .conn, .top .conn.on { color: #d3e2f5; font-size: .8rem; }
-  .top .conn.on::before { background: #73e5b4; }
+  .top { gap: .85rem; color: #fff; background: var(--rail-bg); padding-top: env(safe-area-inset-top,0px); }
+  .mini-brand { display: grid; }
+  .mini-brand strong { font-size: 1.05rem; }
+  .mini-brand span { font-size: .75rem; }
+  .conn-bar { margin-inline-start: auto; }
+  .top .conn { color: #d3e2f5; }
+  .top .conn.on { color: #7ee0aa; }
   #menu-trigger { display: grid; place-items: center; color: white; background: transparent;
     border: 1px solid #536a84; padding: 0; width: 2.65rem; flex: none; }
   .site-nav { display: none; inset: var(--head) auto 0 0; width: min(18rem,94vw); z-index: 32;
@@ -170,7 +179,6 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   .wordmark { display: none; }
   .site-options { margin: 1rem .5rem 0; border-top: 1px solid #435977; padding: .75rem .4rem; }
   .site-options select { min-height: 2.75rem; }
-  #b-one { margin-left: auto; flex: none; }
   #cps-tabs { display: none; }
   #tool-picker { display: block; width: 100%; padding: .65rem; margin-bottom: 1rem; min-height: 2.8rem;
     color: var(--accent); background: var(--surface); border: 1px solid var(--rule); font: 600 .95rem var(--f-body); }
@@ -185,8 +193,9 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   .remote-page.view-remote:not(.focus) main.wrap { padding-top: .5rem; padding-bottom: .3rem; }
   .view-remote #page-h, #cps-count { display: none; }
   .top { gap: .6rem; }
-  .top .conn { font-size: .75rem; }
-  #b-one { padding-inline: .7rem; }
+  .conn-bar { gap: .4rem; }
+  .top .conn { font-size: .74rem; }
+  #b-one { padding-inline: .6rem; }
   .remote-page.choosing #link-row { right: 0; left: 0; }
   .page-title { margin-bottom: 1rem; gap: .8rem; }
   .remote-page .cps-bar { width: 100%; gap: .4rem; }
@@ -216,7 +225,12 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   #p-remote .remote-main, #p-remote .adv { box-shadow: none; border: 0; padding: 0; background: transparent; }
 }
 @media (max-width: 23rem) {
-  .top .conn:not(.on) { display: none; }
+  .remote-page { --head: calc(4.875rem + env(safe-area-inset-top,0px)); }
+  .remote-page .top { gap: .42rem; }
+  .conn-bar { flex-direction: column; align-items: flex-end; justify-content: center;
+    gap: .15rem; padding-block: .3rem; }
+  .top .conn { font-size: .72rem; }
+  #b-one { min-height: 2.25rem; padding: .3rem .65rem; }
   #cps-channels .cps-allbox { font-size: .74rem; margin-inline: 0; }
   #cps-q { flex-basis: 100%; }
   .channel-search button { flex: 1; }

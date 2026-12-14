@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="img/app-180.png">
 <meta name="apple-mobile-web-app-title" content="UV-5R Mini">
 <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101b2c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b1528" media="(prefers-color-scheme: dark)">
 <style>
   .remote { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
   #focus-exit, .sheet-back[hidden] { display: none; }
@@ -42,11 +42,7 @@
   .adv .sub-h:first-of-type { margin-top: .8rem; }
   #b-off2 { display: none; }
 
-  /* the top bar's state and one button, and the bar at the bottom: a phone only */
-  .conn { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font: 600 .95rem/1.2 var(--f-label); letter-spacing: .04em; color: var(--muted); }
-  .conn.on { color: var(--ok); }
-
+  /* Remote controls on phones. */
   @media (max-width: 44rem) {
     .remote-page { min-height: 100dvh;
       --top-h: calc(3.3rem + env(safe-area-inset-top, 0px)); --bar: env(safe-area-inset-bottom, 0px); }

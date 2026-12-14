@@ -1,7 +1,7 @@
 /* Shared controls and radio-specific components. The page layout is in site.css. */
 :root {
   --paper: #f4f7fb; --surface: #fff; --ink: #162a45; --muted: #526684; --rule: #dce5f1;
-  --accent: #1458be; --wash: #e8f1ff; --accent-ink: #ffffff; --lcd-bg: #c9d6c3; --lcd-ink: #1f2a1c;
+  --accent: #1458be; --wash: #e8f1ff; --rail-bg: #12253c; --control-border: #8293ac; --accent-ink: #ffffff; --lcd-bg: #c9d6c3; --lcd-ink: #1f2a1c;
   --ok: #2b7339; --bad: #ad2a1f; --warn: #8d5a00; --warn-bg: #f7ecd6;
   --f-label: var(--f-body);
   --f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -10,15 +10,15 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #101b2c; --surface: #182942; --ink: #edf4ff; --muted: #b2c3dd; --rule: #344967;
-    --accent: #92c3ff; --accent-ink: #0c1a24; --wash: #233f66; --lcd-bg: #2a3427; --lcd-ink: #c8e0bb;
-    --ok: #6cc07d; --bad: #f07a6e; --warn: #dfa94a; --warn-bg: #2b2414; color-scheme: dark;
+    --paper: #000; --surface: #0b1528; --ink: #f2f6ff; --muted: #bbcae3; --rule: #384d70;
+    --accent: #98c7ff; --accent-ink: #071429; --wash: #132d52; --rail-bg: #080f1e; --control-border: #55739d; --lcd-bg: #2a3427; --lcd-ink: #c8e0bb;
+    --ok: #7ee0aa; --bad: #ff9a91; --warn: #ffd074; --warn-bg: #2b2414; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #101b2c; --surface: #182942; --ink: #edf4ff; --muted: #b2c3dd; --rule: #344967;
-  --accent: #92c3ff; --accent-ink: #0c1a24; --wash: #233f66; --lcd-bg: #2a3427; --lcd-ink: #c8e0bb;
-  --ok: #6cc07d; --bad: #f07a6e; --warn: #dfa94a; --warn-bg: #2b2414; color-scheme: dark;
+  --paper: #000; --surface: #0b1528; --ink: #f2f6ff; --muted: #bbcae3; --rule: #384d70;
+  --accent: #98c7ff; --accent-ink: #071429; --wash: #132d52; --rail-bg: #080f1e; --control-border: #55739d; --lcd-bg: #2a3427; --lcd-ink: #c8e0bb;
+  --ok: #7ee0aa; --bad: #ff9a91; --warn: #ffd074; --warn-bg: #2b2414; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }

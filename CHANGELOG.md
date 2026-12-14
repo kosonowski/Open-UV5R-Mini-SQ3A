@@ -4,7 +4,7 @@
 
 ### Strona SQ3A Edition
 
-- Jedno menu boczne łączy instalator, sterowanie, aplikacje, narzędzia i historię zmian. Na telefonie menu otworzysz w lewym górnym rogu. Dostępne są motywy systemowy, jasny i ciemny.
+- Jedno menu boczne łączy instalator, sterowanie, aplikacje, narzędzia i historię zmian. Na telefonie menu otworzysz w lewym górnym rogu. Po lewej widać nazwę UV-5R Mini i oznaczenie SQ3A Edition, a po prawej stan połączenia. Motyw Ciemny OLED ma czarne tło i granatowe panele.
 - W tabeli kanałów możesz wybrać przesunięcie ±0,6 MHz, ±7,6 MHz, zero albo własną wartość. Kolumny RX i TX pokazują pełne częstotliwości. Uchwyt pozwala przeciągnąć kanał lub całą zaznaczoną grupę.
 - Po rozpoznaniu starszego wydania SQ3A strona proponuje obejrzenie aktualizacji. Decyzję można odłożyć. Lista wydań i opisy zmian są dostępne bez podłączania radia.
 - SQ3A potwierdził działanie wariantu **5RMINI NRFB z fabrycznym V0.05 na sprzęcie V1.7** na jednym egzemplarzu. Nadal wybieraj plik zgodny z wersją fabryczną.
