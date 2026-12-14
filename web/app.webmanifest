@@ -1,7 +1,8 @@
 {
   "name": "Open UV-5R Mini",
   "short_name": "UV-5R Mini",
-  "description": "Remote control, apps and settings for a UV-5R Mini radio with the open firmware.",
+  "description": "Zdalne sterowanie radiem UV-5R Mini, katalog aplikacji i ustawienia otwartego oprogramowania.",
+  "lang": "pl",
   "id": "remote.html",
   "start_url": "remote.html?app=1#remote",
   "scope": "./",
@@ -14,8 +15,8 @@
     { "src": "img/app-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Remote control", "url": "remote.html?app=1#remote" },
-    { "name": "Apps", "url": "remote.html?app=1#apps" },
-    { "name": "Tools", "url": "remote.html?app=1#tools" }
+    { "name": "Sterowanie", "url": "remote.html?app=1#remote" },
+    { "name": "Aplikacje", "url": "remote.html?app=1#apps" },
+    { "name": "Narzędzia", "url": "remote.html?app=1#tools" }
   ]
 }

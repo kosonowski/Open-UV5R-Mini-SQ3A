@@ -3,6 +3,7 @@
 // moved: in builds up to 1.0.7 (1.0.17 for SPECTRUM and the others moved on 2026-12-03) only, now one of the external
 // flash's (lib/ours.js).
 // An app of a newer version that is missing here still shows, with its switch's help text. id: src/module/modules.def.
+import { language } from './locale.js';
 
 export const APPS = [
   { id: 0, sw: 'ENABLE_APP_FM', name: 'FM RADIO', title: 'FM radio', cat: 'Listen', img: 'app_fm_rds',
@@ -108,7 +109,7 @@ export function appAuthor(author) {
   if (!author) return [];
   const a = document.createElement('a');
   a.href = 'https://github.com/' + author.slice(1); a.textContent = author; a.target = '_blank'; a.rel = 'noopener noreferrer';
-  return [' · by ', a];
+  return [language === 'pl' ? ' · autor ' : ' · by ', a];
 }
 
 // an app's picture, or a tile with its first letters (the radio's own screen colours)

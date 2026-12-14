@@ -1,5 +1,7 @@
 // Text for the flasher page. Numbered slots preserve the HTML's links, controls and their attributes.
 import { RECOVER, RESULT_TEXT } from './flasher.js';
+import { initLocale, language } from './locale.js';
+export { language, number } from './locale.js';
 
 const page = {
   docTitle: "Instalator Open UV-5R Mini",
@@ -123,14 +125,6 @@ const attributes = {
   "Picture preview": "Podgląd obrazu",
   "hash, branch or tag": "hash, gałąź lub tag",
 };
-const key = 'sq3a-flasher-language';
-let stored;
-try { stored = localStorage.getItem(key); } catch { /* storage disabled */ }
-const requested = new URLSearchParams(location.search).get('lang');
-const preferred = /^pl(?:-|$)/i.test(navigator.language) ? 'pl' : 'en';
-export const language = [requested, stored, preferred].find(value => value === 'pl' || value === 'en');
-export const number = new Intl.NumberFormat(language);
-
 const messages = {
   nrfa: "NRF (V0.27). Wariant, na którym uruchomiono ten firmware.",
   nrfb: "NRFB (V0.04). Firmware uruchomiło kilka osób. Pliku V0.04 używaj tylko z radiem fabrycznie wyposażonym w V0.04. Na V0.05 radio się nie uruchomi.",
@@ -335,25 +329,5 @@ export function flashResult(text) {
 }
 
 export function initFlashLocale() {
-  const selector = document.getElementById('flash-locale');
-  selector.value = language;
-  selector.addEventListener('change', () => {
-    const url = new URL(location.href);
-    url.searchParams.set('lang', selector.value);
-    try { localStorage.setItem(key, selector.value); } catch { /* URL carries the selection */ }
-    location.assign(url);
-  });
-  document.documentElement.lang = language;
-  if (language === 'en') return;
-  for (const element of document.querySelectorAll('[data-i18n]')) {
-    const children = [...element.children];
-    const parts = page[element.dataset.i18n].split(/\{(\d+)\}/);
-    element.replaceChildren(...parts.map((part, i) => i % 2 ? children[Number(part)] : part));
-  }
-  for (const attr of ['aria-label', 'placeholder']) {
-    for (const element of document.querySelectorAll(`[${attr}]`)) {
-      const translation = attributes[element.getAttribute(attr)];
-      if (translation) element.setAttribute(attr, translation);
-    }
-  }
+  initLocale(page, attributes);
 }

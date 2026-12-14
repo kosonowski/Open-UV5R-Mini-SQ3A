@@ -7,6 +7,7 @@ import { OURS, RF_WARN } from './lib/ours.js';
 import { rfOf, warnOf } from './lib/userapp.js';
 import { verText } from './lib/patch.js';
 import { installOwn, removeOwn, radioApps, radioHave, ourNames, marketVersion, chooseNewer } from './apps.js';
+import { t } from './lib/remote-locale.js';
 
 const $ = id => document.getElementById(id);
 const STORE = 'uv5r-repos';                         // [{repo, sha, date, at, apps, skipped, error}]
@@ -24,7 +25,7 @@ function log(t) { const l = $('alog'); l.textContent += t + '\n'; l.scrollTop = 
 async function run(fn) {
   if (busy) return;
   busy = true; render();
-  try { await fn(); } catch (e) { msg('Not done: ' + e.message, 'bad'); log('Not done: ' + e.message); }
+  try { await fn(); } catch (e) { msg(t("Not done: ") + e.message, 'bad'); log(t("Not done: ") + e.message); }
   busy = false; $('sr-bar').hidden = true; render();
 }
 
@@ -37,30 +38,30 @@ async function sync(s) {
 }
 const add = text => run(async () => {
   const repo = parseRepo(text);
-  if (sameRepo(repo, OURS)) throw new Error('those apps are in the list above already');
-  if (list.some(x => sameRepo(x.repo, repo))) throw new Error('that one is here already');
-  if (list.length >= 20) throw new Error('20 repositories at most');
-  msg('Looking at ' + repoName(repo) + '…');
+  if (sameRepo(repo, OURS)) throw new Error(t("those apps are in the list above already"));
+  if (list.some(x => sameRepo(x.repo, repo))) throw new Error(t("that one is here already"));
+  if (list.length >= 20) throw new Error(t("20 repositories at most"));
+  msg(t("Looking at ") + repoName(repo) + '…');
   const s = { repo };
   await sync(s);
-  if (!s.apps.length) throw new Error('no apps there: an app is a .c file with a USER_APP line');
+  if (!s.apps.length) throw new Error(t("no apps there: an app is a .c file with a USER_APP line"));
   list.push(s);
   $('sr-link').value = '';
-  msg(`${s.apps.length} app${s.apps.length > 1 ? 's' : ''} in ${repoName(repo)}.` + (save() ? '' : ' This browser has no room to remember it.'), 'good');
+  msg(t("Apps in {0}: {1}.", repoName(repo), s.apps.length) + (save() ? '' : t(" This browser has no room to remember it.")), 'good');
 });
 const syncAll = () => run(async () => {
   let bad = 0, news = 0;
   for (const s of list) {
     const was = s.sha;
-    msg('Looking at ' + repoName(s.repo) + '…');
+    msg(t("Looking at ") + repoName(s.repo) + '…');
     try { await sync(s); news += s.sha !== was; } catch { bad++; }
   }
   save();
   const n = updates().length;
-  msg([news ? `${news} of ${list.length} changed` : 'Nothing new', n ? `${n} update${n > 1 ? 's' : ''} for your radio` : '', bad ? `${bad} could not be read` : ''].filter(Boolean).join(', ') + '.', bad ? 'bad' : 'good');
+  msg([news ? t("{0} of {1} changed", news, list.length) : t("Nothing new"), n && t("Updates for your radio: {0}", n), bad && t("{0} could not be read", bad)].filter(Boolean).join(', ') + '.', bad ? 'bad' : 'good');
 });
 function drop(s) {
-  if (!confirm(`Take ${repoName(s.repo)} off this page? Its apps stay in the radio.`)) return;
+  if (!confirm(t("Take {0} off this page? Its apps stay in the radio.", repoName(s.repo)))) return;
   list = list.filter(x => x !== s);
   save(); msg(''); render();
 }
@@ -79,44 +80,44 @@ function rows() {
 const updates = () => rows().filter(x => x.state === 'update' && !x.twice);
 
 const install = what => run(async () => {
-  if (!$('sr-ok').checked) { msg('Tick the box first.', 'bad'); $('src-box').open = true; $('sr-ok').scrollIntoView({ block: 'center' }); return; }
+  if (!$('sr-ok').checked) { msg(t("Tick the box first."), 'bad'); $('src-box').open = true; $('sr-ok').scrollIntoView({ block: 'center' }); return; }
   const have = radioHave();
-  if (!have) throw new Error('connect a radio first');
-  msg('Building. First time: 21 MB download.');
+  if (!have) throw new Error(t("connect a radio first"));
+  msg(t("Building. First time: 21 MB download."));
   const made = await buildAll(what.map(x => x.a.code), marketVersion(), have, log, SITE()).catch(async e => {
     if (!e.needs) throw e;
     const name = await chooseNewer(sha => versionHas(sha, e.needs)).catch(() => '');
-    throw new Error(e.message + (name ? `. It needs ${name}, chosen above: press "Update all" there, then install again`
-      : '. Update the radio first.'));
+    throw new Error(e.message + (name ? t(". It needs {0}, chosen above: press \"Update all\" there, then install again", name)
+      : t(". Update the radio first.")));
   });
-  msg('Press MENU on the radio to go ahead.');
+  msg(t("Press MENU on the radio to go ahead."));
   const bar = $('sr-bar');
   await installOwn(made, msg, (a, b) => { bar.hidden = false; bar.max = b; bar.value = a; });
 });
 const remove = x => run(async () => {
-  msg(`Press MENU on the radio to delete ${x.a.name}.`);
+  msg(t("Press MENU on the radio to delete {0}.", x.a.name));
   await removeOwn(x.mod, msg);
 });
 
 function card(x) {
   const c = el('article', 'app-card'), b = el('div', 'app-body'), head = el('div', 'app-head');
   head.append(el('h3', null, x.a.name));
-  if (x.state === 'installed' || x.state === 'update') head.append(el('span', 'badge ' + x.state, x.state === 'update' ? 'Update' : 'Installed'));
+  if (x.state === 'installed' || x.state === 'update') head.append(el('span', 'badge ' + x.state, x.state === 'update' ? t("Update") : t("Installed")));
   const warn = [warnOf(x.a.code), rfOf(x.a.code) && RF_WARN].filter(Boolean).join(' ');
   b.append(head, ...(warn ? [el('p', 'app-warn', warn)] : []), el('p', 'app-text', x.a.about.charAt(0).toUpperCase() + x.a.about.slice(1)));
-  const bits = [x.state === 'update' ? `${verText(x.mod.ver)} → ${verText(x.a.ver)}` : 'version ' + verText(x.a.ver), ...(x.a.path ? [x.a.path] : [])];
-  if (x.state === 'taken') bits.push('has the name of one of the site\'s apps, so it can\'t be installed');
-  if (x.twice) bits.push('another repository has an app of this name');
+  const bits = [x.state === 'update' ? `${verText(x.mod.ver)} → ${verText(x.a.ver)}` : t("version ") + verText(x.a.ver), ...(x.a.path ? [x.a.path] : [])];
+  if (x.state === 'taken') bits.push(t("has the name of one of the site's apps, so it can't be installed"));
+  if (x.twice) bits.push(t("another repository has an app of this name"));
   const meta = el('p', 'app-meta', bits.join(' · '));
   meta.append(...appAuthor(x.a.author));
   b.append(meta);
   const acts = el('div', 'app-acts');
-  const put = (t, cls, fn) => { const e = button(t, cls, fn); if (!radioApps()) { e.disabled = true; e.title = 'Connect a radio first'; } e.setAttribute('aria-label', `${t} ${x.a.name}`); acts.append(e); };
-  if (!x.twice && x.state === 'available') put('Install', 'primary', () => install([x]));
-  if (!x.twice && x.state === 'update') put('Update', 'primary', () => install([x]));
-  if (!x.twice && x.mod) put('Delete', '', () => remove(x));
-  const look = button('Look at the code', '', () => { document.dispatchEvent(new CustomEvent('own-code', { detail: x.a.code })); });
-  look.setAttribute('aria-label', `Look at the code of ${x.a.name}`);
+  const put = (label, cls, fn) => { const e = button(label, cls, fn); if (!radioApps()) { e.disabled = true; e.title = t("Connect a radio first"); } e.setAttribute('aria-label', `${label} ${x.a.name}`); acts.append(e); };
+  if (!x.twice && x.state === 'available') put(t("Install"), 'primary', () => install([x]));
+  if (!x.twice && x.state === 'update') put(t("Update"), 'primary', () => install([x]));
+  if (!x.twice && x.mod) put(t("Delete"), '', () => remove(x));
+  const look = button(t("Look at the code"), '', () => { document.dispatchEvent(new CustomEvent('own-code', { detail: x.a.code })); });
+  look.setAttribute('aria-label', t("Look at the code of {0}", x.a.name));
   acts.append(look);
   b.append(acts);
   c.append(appPicture({ title: x.a.name, img: null }), b);
@@ -129,20 +130,20 @@ export function render() {
   for (const s of list) {
     const h = el('div', 'src-head'), a = el('a', null, repoName(s.repo));
     a.href = repoUrl(s.repo); a.target = '_blank'; a.rel = 'noopener noreferrer';
-    h.append(a, el('span', 'small', s.at ? `${s.date}, ${s.sha.slice(0, 7)}. Looked at ${new Date(s.at).toLocaleString()}.` : ''), button('Remove', '', () => drop(s)));
+    h.append(a, el('span', 'small', s.at ? t("{0}, {1}. Looked at {2}.", s.date, s.sha.slice(0, 7), new Date(s.at).toLocaleString()) : ''), button(t("Remove"), '', () => drop(s)));
     box.append(h);
     if (s.error) box.append(el('p', 'msg bad', s.error));
     const g = el('div', 'app-grid');
     g.append(...all.filter(x => x.s === s).map(card));
     box.append(g);
-    if (s.skipped?.length) box.append(el('p', 'small', 'Left out: ' + s.skipped.map(k => `${k.path} (${k.why})`).join(', ') + '.'));
+    if (s.skipped?.length) box.append(el('p', 'small', t("Left out: ") + s.skipped.map(k => `${k.path} (${k.why})`).join(', ') + '.'));
   }
   const up = updates();
   $('sr-sync').hidden = !list.length;
   $('sr-sync').disabled = $('sr-add').disabled = busy;
   $('sr-up').hidden = !up.length || !radioApps();
   $('sr-up').disabled = busy;
-  $('sr-up').textContent = `Update (${up.length})`;
+  $('sr-up').textContent = t("Update ({0})", up.length);
   $('sr-note').hidden = !list.length;
 }
 

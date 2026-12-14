@@ -579,3 +579,12 @@ body.cps-link #s-rows, body.cps-link #boot, body.cps-link #fh { opacity: .5; poi
   main.wide #p-tools .msg, main.wide #p-tools p { margin: .2rem 0; font-size: .85rem; }
   main.wide .cps-tablebox { height: clamp(22rem, calc(100vh - 8rem), 70rem); }
 }
+.site-language {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  white-space: nowrap;
+  font-size: .78rem;
+}
+.site-language select { width: auto; min-height: 2rem; }
+.more-sheet .site-language { min-height: 3rem; padding: 0 .4rem; }

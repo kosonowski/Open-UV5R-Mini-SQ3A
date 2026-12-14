@@ -15,6 +15,7 @@ Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini 
 
 ### Polski interfejs
 
+- **Strona SQ3A Edition.** Polski interfejs strony projektu, katalogu aplikacji, zdalnego sterowania, programatora kanałów i kreatora aplikacji. Wyszukiwarka przyjmuje polskie i oryginalne nazwy aplikacji. Ustawienie języka jest wspólne z instalatorem w przeglądarce.
 - **Radiotelefon.** Polskie menu systemowe, pomoc klawiszy, lista skanu i główne komunikaty z polskimi znakami. Język wybiera się w **MENU → SYSTEM → LANGUAGE → POLSKI**.
 - **Instalatory.** Instalator w przeglądarce ma wybór **Language / Język**, a instalator na komputerze można uruchomić przez `python tools/uv5r_flasher.py --lang pl`. Wybrany język radia, ustawienie DTMF i czas pauzy Dual Watch są zapamiętywane w kompilacjach z włączonym zapisem.
 - **Kalibracja baterii.** W **SYSTEM → KALIBR. BATERII** można przypisać bieżącemu wskazaniu wartość 100% albo przywrócić skalę fabryczną. Kalibracja dotyczy wyłącznie wskaźnika procentowego.
@@ -22,7 +23,7 @@ Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini 
 
 ### APRS i eksperymentalny odbiór YSF
 
-- **APRS SQ3A 1.6.** Dodano domyślny profil **PL/EU 144,800 MHz**, tryb automatyczny zależny od regionu i ręczne ustawienie. Częstotliwość można zmienić w aplikacji APRS lub w **Remote → Tools → APRS FREQUENCY**. W trybie modulacji APRS na ekranie głównym odbiornik pracuje na częstotliwości wybranej strony lub kanału.
+- **APRS SQ3A 1.6.** Dodano domyślny profil **PL/EU 144,800 MHz**, tryb automatyczny zależny od regionu i ręczne ustawienie. Częstotliwość można zmienić w aplikacji APRS lub na stronie w **Narzędzia → Radiotelefon → Częstotliwość APRS**. W trybie modulacji APRS na ekranie głównym odbiornik pracuje na częstotliwości wybranej strony lub kanału.
 - **YSF / C4FM.** Prototyp komputerowy dekoduje nagłówki FICH z próbek WAV po demodulacji. Służy do prób z plikami audio. Uruchomienie dekodera w radiotelefonie pozostaje w przygotowaniu.
 
 ### Stan testów
