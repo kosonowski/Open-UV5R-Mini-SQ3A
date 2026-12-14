@@ -4,6 +4,14 @@ Gałąź `sq3a` zaczyna się od tagu `v1.0.25`, commit `b0f95b543434d31e04a11fdf
 
 Autorzy projektu bazowego i jego aplikacji. [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini), [UV-5R-Mini-Apps](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps).
 
+## Jak rozpoznać wersję SQ3A
+
+W **MENU → O RADIU** sprawdź nazwę wydania, czas kompilacji i wariant NRF lub NRFB. Przykładowe oznaczenie **SQ3A-1.0.30** wskazuje wydanie forka. Wersja robocza ma po przedrostku skrót commitu, np. **SQ3A-ABC7A58**. Niżej widać pełny identyfikator kompilacji, w razie potrzeby w dwóch wierszach. Przy zgłoszeniu problemu przyda się zdjęcie całego ekranu.
+
+**KOMPILACJA UTC** podaje czas rozpoczęcia budowania pliku w formacie `RRRR-MM-DD GG:MM:SS`. Oznaczenie pochodzi z zegara komputera kompilującego firmware. Instalator pokazuje czas po zakończeniu kompilacji, a **Aplikacje** odczytują go z radia, jeśli firmware udostępnia tę informację. Starsze pliki nie zawierają tej daty.
+
+Pierwsze osobne wydanie SQ3A z własnym tagiem to 1.0.26. Instalator odróżnia pochodzenie kodu także w starszych wydaniach. Tagi Git zachowują format `vX.Y.Z`, a wersje robocze i wydania mają nadal osobne identyfikatory do aktualizacji przyrostowych.
+
 ## Język polski
 
 - **Wiki.** Strona `/wiki/` otwiera bieżącą instrukcję SQ3A po polsku. Z górnej nawigacji przejdziesz do angielskiej wersji tej samej strony. Wybór wersji firmware prowadzi do oznaczonych archiwów angielskich. Katalog aplikacji korzysta z tych samych tłumaczeń co instalator.

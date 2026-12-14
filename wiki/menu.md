@@ -135,8 +135,8 @@ actions and every app in the radio. [Keys and shortcuts](keys.md) lists them.
 
 ## ABOUT
 
-The first page has ABOUT at the bottom. It shows the name, the version, the build it came from, and the
-kind of radio the build is for.
+The first page has ABOUT at the bottom. Look for **SQ3A-** followed by the release number or short
+commit ID. The full build ID, UTC build date and time, and radio variant appear below it.
 
 | Key | What it does |
 | --- | --- |

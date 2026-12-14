@@ -2,6 +2,11 @@
 
 ## Niewydane
 
+### Rozpoznawanie wersji
+
+- **O RADIU** pokazuje przedrostek **SQ3A-**, datę i godzinę kompilacji w UTC z dokładnością do sekundy oraz wariant sprzętu. Wydanie ma numer, a kompilacja robocza krótki identyfikator Git.
+- Instalator odróżnia wydania SQ3A od wersji oryginalnego projektu. Po kompilacji wyświetla jej czas. W zakładce **Aplikacje** odczytasz go również z podłączonego radia z nowym firmware.
+
 ### Przesunięcie i skanowanie
 
 - **Odstęp przemiennika.** Po zmianie kanału lub strony radio nie przejmuje odstępu z poprzedniego wpisu. Przy zmianie częstotliwości kanału simplex nadawanie podąża za odbiorem. Jeśli w pamięci jest już błędna częstotliwość TX, popraw ją raz po sprawdzeniu RX i TX.

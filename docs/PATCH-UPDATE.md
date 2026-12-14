@@ -261,6 +261,7 @@ check of their own then.
 - The core changes only with a full cable update. So does the layout (`MAP_LAYOUT`).
 - The apps are the same for both kinds of radio; the system is not.
 - The Apps page rebuilds a system with the radio's own switches, read from the build name (`-c<hex>`); only a radio from before names carried them falls back to the version's `features.mk`, so a switch set away from the defaults needs one full cable update.
+- SQ3A keeps the 40-byte system build key and Git tags unchanged. A separate optional line in the info response carries `@sq3a SQ3A-<version> YYYY-MM-DD HH:MM:SS` in UTC. The browser validates this value and reuses it as `FW_STAMP` when reconstructing the running system. Older versions do not use that variable. Always check the rebuilt system checksum before patching. To reproduce a build locally, use the same sources, toolchain, build name and switches, and set `SOURCE_DATE_EPOCH` to the original build time in Unix seconds for both Make and the Node builder.
 - An app that is at another place in the new version is taken out first, then put in. If it lands on an app that isn't
   being updated, the tool refuses and says which.
 - **Layouts 1 and 2** (builds before 2026-11-29) wrote 4 KB too low. The core and the updater now check that the flash and the memory window agree
