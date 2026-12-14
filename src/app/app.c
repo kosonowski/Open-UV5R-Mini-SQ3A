@@ -2604,6 +2604,7 @@ static void scan_range_set(bool low, uint32_t mhz)
 #endif
 #define SWEEP_N 4
 static bool    s_sweep;                  /* looking from one to the next, the receiver held by RADIO_Probe* */
+static const char NO_SCAN_CHANNELS[] = "SCAN: NO CHANNELS";
 static uint8_t s_scan_map[CHANNEL_COUNT / 8u + 1u] __attribute__((section(".ram2.scanmap")));
 static uint16_t s_scan_wait;             /* ms waited for a tone on a carrier */
 /* skipped while scanning (0; 1 takes them all back), until the radio is switched off */
@@ -2659,7 +2660,7 @@ static void scan_map(void)
 	for (unsigned n = 0; n < CHANNEL_COUNT; n++) {
 		Channel_t ch;
 		uint8_t bit = (uint8_t)(1u << (n & 7u));
-		if (CHANNEL_Load((uint16_t)n, &ch) && ch.scan)
+		if (s_xf_ok && CHANNEL_Load((uint16_t)n, &ch) && ch.scan)
 			s_scan_map[n >> 3] |= bit;
 		else
 			s_scan_map[n >> 3] = (uint8_t)(s_scan_map[n >> 3] & ~bit);
@@ -2706,10 +2707,11 @@ static void mw_heard(unsigned n, uint32_t freq)
 	s_mw_hot[slot].at = gAppsUptimeMs;
 }
 
-/* The list and the receiver use the same eligibility check. */
+/* Radio restrictions and Multiwatch's own temporary exclusions apply even to
+ * individual picks. Ordinary scan skips belong to the ordinary scanner. */
 static bool active_scan_channel(unsigned n, Channel_t *ch, Vfo_t *vfo)
 {
-	if (!CHANNEL_Load((uint16_t)n, ch) || !ch->scan || ch->mode || !FREQ_OK(ch->rx) || skipped(ch->rx) || mw_ignored(ch->rx))
+	if (!CHANNEL_Load((uint16_t)n, ch) || ch->mode || !FREQ_OK(ch->rx) || mw_ignored(ch->rx))
 		return false;
 	*vfo = s_side[1].vfo;
 	channel_vfo(vfo, ch);
@@ -2724,7 +2726,14 @@ static uint32_t mw_zones(const Sq3aMw_t *selection)
 	return z ? 1u << (z - 1u) : 0u;
 }
 
-/* A set union avoids probing the same channel twice when zones overlap. Keep the existing SCAN ADD and RX filters. */
+/* SCAN ADD supplies the default for automatic and zone membership. Only an
+ * explicit channel selection overrides it, without changing the channel. */
+static bool mw_explicit(const Sq3aMw_t *selection, unsigned n)
+{
+	return selection->custom && (selection->channels[n >> 3] & (1u << (n & 7u)));
+}
+
+/* A set union avoids probing the same channel twice when zones overlap. */
 static unsigned mw_scan_map(const Sq3aMw_t *selection, uint32_t zones, bool edit)
 {
 	uint8_t members[ZONES_BITS_LEN];
@@ -2743,7 +2752,8 @@ static unsigned mw_scan_map(const Sq3aMw_t *selection, uint32_t zones, bool edit
 		Channel_t ch;
 		Vfo_t vfo;
 		uint8_t *p = &s_scan_map[n >> 3], bit = (uint8_t)(1u << (n & 7u));
-		if ((*p & bit) && s_xf_ok && scan_member(n, 0) && active_scan_channel(n, &ch, &vfo))
+		if ((*p & bit) && s_xf_ok && active_scan_channel(n, &ch, &vfo) &&
+		    (edit || ch.scan || mw_explicit(selection, n)))
 			count++;
 		else
 			*p &= (uint8_t)~bit;
@@ -2751,14 +2761,18 @@ static unsigned mw_scan_map(const Sq3aMw_t *selection, uint32_t zones, bool edit
 	return count;
 }
 
-static bool mw_channel_selected(unsigned n)
+static bool mw_channel_selected(unsigned n, bool scan)
 {
-	if (s_asc.map_ready)
+	if (s_asc.map_ready && scan)
 		return s_scan_map[n >> 3] & (1u << (n & 7u));
 	Sq3aMw_t selection;
 	SQ3A_MwLoad(&selection);
+	if (mw_explicit(&selection, n))
+		return true;
+	if (!scan)
+		return false;
 	uint32_t zones = mw_zones(&selection);
-	if ((!selection.custom && !zones) || (selection.channels[n >> 3] & (1u << (n & 7u))))
+	if (!selection.custom && !zones)
 		return true;
 	for (unsigned z = 0; z < s_zones; z++)
 		if ((zones & (1u << z)) && ZONES_Has(z, n))
@@ -2783,8 +2797,8 @@ static void mw_saved_target(void)
 	unsigned n = (unsigned)b->ch;
 	Vfo_t v;
 	s_asc.target_number = 0;
-	if (!s_xf_ok || !b->mr || n >= CHANNEL_COUNT || s_mode[1] || !scan_member(n, 0) ||
-	    !mw_channel_selected(n) || !active_scan_channel(n, &s_asc.target, &v))
+	if (!s_xf_ok || !b->mr || n >= CHANNEL_COUNT || s_mode[1] ||
+	    !active_scan_channel(n, &s_asc.target, &v) || !mw_channel_selected(n, s_asc.target.scan))
 		return;
 	if (v.freq == b->vfo.freq && v.tx_freq == b->vfo.tx_freq && v.rx_only == b->vfo.rx_only &&
 	    v.rx_tone == b->vfo.rx_tone && v.tx_tone == b->vfo.tx_tone && v.power == b->vfo.power &&
@@ -2899,8 +2913,11 @@ static bool scan_add_set(unsigned n, Channel_t *ch, bool scan)
 	if (CHANNEL_Save((uint16_t)n, ch))
 		return false;
 	s_asc.map_ready = false;
-	if (!scan && s_asc.target_number == n + 1u)
-		s_asc.target_number = 0;
+	if (s_asc.target_number == n + 1u) {
+		s_asc.target.scan = scan;
+		if (!mw_channel_selected(n, scan))
+			s_asc.target_number = 0;
+	}
 	return true;
 }
 #endif
@@ -2920,7 +2937,7 @@ static const char *multiwatch_reply_vfo(Vfo_t *vfo)
 		return s_asc.initial_b && s_side[1].mr ? "MW: CHECK B LIST" : "MW: NO REPLY CH";
 	if (!target->tx)
 		return "MW: B RX ONLY";
-	if (!scan_member(n, 0) || !mw_channel_selected(n) || !active_scan_channel(n, &ch, vfo))
+	if (!active_scan_channel(n, &ch, vfo) || !mw_channel_selected(n, ch.scan))
 		return "MW: CHECK B LIST";
 	/* A channel changed by CHIRP or an app is no longer the target the operator saw. */
 	if (ch.rx != target->rx || ch.tx != target->tx || ch.rx_tone != target->rx_tone || ch.tx_tone != target->tx_tone ||
@@ -2936,19 +2953,14 @@ static bool scan_next(void)
 {
 	if (s_mr) {
 		unsigned z = zone_of(s_active);
-		/* in a zone: its SCAN ADD channels, or, when it has none, all of its channels */
-		for (unsigned pass = 0; pass < (z ? 2u : 1u); pass++) {
-			int n = s_ch;
-			for (unsigned i = 0; i < CHANNEL_COUNT; i++) {
-				n = (n + (int)CHANNEL_COUNT + SCAN_Dir()) % (int)CHANNEL_COUNT;
-				uint8_t want = pass ? 0xFFu : s_scan_map[n >> 3];
-				if (!(want >> (n & 7) & 1u) || !scan_member((unsigned)n, z))
-					continue;
-				if ((!pass || CHANNEL_Filled((uint16_t)n)) && channel_set(n))
-					return true;
-			}
+		int n = s_ch;
+		for (unsigned i = 0; i < CHANNEL_COUNT; i++) {
+			n = (n + (int)CHANNEL_COUNT + SCAN_Dir()) % (int)CHANNEL_COUNT;
+			if ((s_scan_map[n >> 3] & (1u << (n & 7u))) && scan_member((unsigned)n, z) && channel_set(n))
+				return true;
 		}
 		SCAN_Stop();                     /* no channel to scan */
+		note(NO_SCAN_CHANNELS, COLOR_WARN);
 		RADIO_Beep(400, 150);
 		return false;
 	}
@@ -3018,6 +3030,10 @@ static void scan_start(int dir)
 
 	SCAN_Start(dir, (ScanResume_t)(m <= 2 ? m : 1), APP_TICK_MS);
 	s_entry_len = 0;
+	/* Don't hold on an excluded starting memory if it already has a carrier. */
+	if (s_mr && ((unsigned)s_ch >= CHANNEL_COUNT || !(s_scan_map[s_ch >> 3] & (1u << (s_ch & 7u))) ||
+	             !scan_member((unsigned)s_ch, zone_of(s_active))) && scan_next())
+		RADIO_Apply();
 }
 
 static void key_action(uint8_t a);
@@ -3064,21 +3080,14 @@ static void scan_list_map(void)
 		return;
 	}
 	unsigned z = zone_of(s_active);
-	bool fallback = z && s_mr;
-	for (unsigned pass = 0; pass <= (unsigned)fallback; pass++) {
-		s_scan_list_count = 0;
-		for (unsigned n = 0; n < CHANNEL_COUNT; n++) {
-			Channel_t ch;
-			bool use = s_xf_ok && scan_member(n, z) && CHANNEL_Load((uint16_t)n, &ch) && (ch.scan || pass);
-			uint8_t bit = (uint8_t)(1u << (n & 7u));
-			if (use) {
-				s_scan_map[n >> 3] |= bit;
-				s_scan_list_count++;
-			} else
-				s_scan_map[n >> 3] &= (uint8_t)~bit;
-		}
-		if (s_scan_list_count)
-			break;
+	s_scan_list_count = 0;
+	scan_map();
+	for (unsigned n = 0; n < CHANNEL_COUNT; n++) {
+		uint8_t bit = (uint8_t)(1u << (n & 7u));
+		if ((s_scan_map[n >> 3] & bit) && scan_member(n, z))
+			s_scan_list_count++;
+		else
+			s_scan_map[n >> 3] &= (uint8_t)~bit;
 	}
 }
 
@@ -3132,20 +3141,20 @@ static void draw_scan_list(void)
 		UI_FormatDec(numbers[r], n + 1u, 3);
 		if (edit) {
 			numbers[r][3] = ' ';
-			numbers[r][4] = s_mw_draft.channels[n >> 3] & (1u << (n & 7u)) ? '+' : '-';
+			numbers[r][4] = mw_explicit(&s_mw_draft, n) ? '+' : '-';
 			numbers[r][5] = 0;
 		}
 	}
 	if (s_active_scan) {
-		m.value = s_mw_error ? UI_Local("MW SAVE FAILED") : !m.count && !s_mw_edit ? UI_Local("SCAN: NO CHANNELS")
+		m.value = s_mw_error ? UI_Local("MW SAVE FAILED") : !m.count && !s_mw_edit ? UI_Local(NO_SCAN_CHANNELS)
 		        : s_mw_draft.custom ? UI_Local("MW CUSTOM LIST") : UI_Local("MW AUTO B");
 		m.note = UI_Local(s_mw_edit ? "MENU +/-  # SAVE" : SETTINGS_ENABLE_SAVE && s_xf_ok ? "MENU START  * EDIT" : "MENU: START");
 		m.warn = s_mw_error;
 	} else {
 		if (z)
 			ZONES_Name(z - 1u, zone);
-		m.value = !m.count ? UI_Local("SCAN: NO CHANNELS") : z ? zone : UI_Local("ALL CHANNELS");
-		m.note = UI_Local(s_mr ? "MENU: START" : "MENU: VFO SCAN");
+		m.value = !m.count ? UI_Local(NO_SCAN_CHANNELS) : z ? zone : UI_Local("ALL CHANNELS");
+		m.note = UI_Local(!s_mr ? "MENU: VFO SCAN" : m.count ? "MENU: START" : "EXIT: BACK");
 	}
 	UI_MenuDraw(&m, true);
 }
@@ -3177,7 +3186,7 @@ static void key_scan_list(KEY_Code_t k)
 			}
 			if (s_asc.initial_b)
 				mw_saved_target();
-			else if (s_asc.target_number && !mw_channel_selected(s_asc.target_number - 1u))
+			else if (s_asc.target_number && !mw_channel_selected(s_asc.target_number - 1u, s_asc.target.scan))
 				s_asc.target_number = 0;
 		}
 		s_mw_edit = s_mw_dirty = s_mw_error = false;
@@ -3200,6 +3209,8 @@ static void key_scan_list(KEY_Code_t k)
 	} else if (k == KEY_ACT_EXIT) {
 		go(SCREEN_MAIN);
 	} else if (k == KEY_HASH || k == KEY_ACT_MENU) {
+		if (!s_active_scan && s_mr && !s_scan_list_count)
+			return;
 		go(SCREEN_MAIN);
 		if (!s_active_scan || k == KEY_HASH || s_scan_paused)
 			key_action(KA_SCAN);
@@ -5363,7 +5374,7 @@ static void save_now(void)
 		*p++ = b[0]; *p++ = b[1]; *p = 0;
 		note(m, COLOR_TX);
 		RADIO_Beep(300, 400);
-	} else {
+	} else if (!s_note_ms || s_note != NO_SCAN_CHANNELS) {
 		note("SAVED", COLOR_ACCENT);
 		s_note_ms = 1000u;
 	}

@@ -1071,7 +1071,7 @@ function renderEditor() {
         <label class="cps-field"><span>${esc(t("Bandwidth"))}</span><select id="ce-bw">
           <option value="0">${esc(t("Wide"))}</option><option value="1">${esc(t("Narrow"))}</option></select></label>
         <label class="cps-field"><span>PTT ID</span><select id="ce-ptt"></select></label>
-        <label class="cps-check"><input id="ce-scan" type="checkbox"> ${esc(t("Skip this channel while scanning"))}</label>
+        <label class="cps-check"><input id="ce-scan" type="checkbox"> ${esc(t("Skip in ordinary scan"))}</label>
         <fieldset id="ce-zones" class="cps-zpick" hidden><legend>${esc(t("Zones"))}</legend></fieldset>
         <details class="cps-more"><summary>${esc(t("More of the channel record"))}</summary>
           <label class="cps-field"><span>${esc(t("Modulation"))}</span><select id="ce-mod"></select></label>

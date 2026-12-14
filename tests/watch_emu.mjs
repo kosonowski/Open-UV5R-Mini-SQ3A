@@ -660,5 +660,82 @@ check(polishEditor.includes('AD MW') && polishEditor.includes('ZAPISZ') && /ALFA
   'the Polish editor title and save shortcut fit with the zones and channels');
 mixedRestart.end();
 
+// Deliberately empty ordinary zone. An explicit B pick must not turn SCAN ADD on.
+const manualFile = 'build/tmp/watch_manual.bin';
+const manualFlash = Buffer.from(fixture);
+manualFlash.set(encodeChannel(newChannel({ name: 'MANUAL', rx: 14535000, tx: 14475000, scan: false })), 0);
+manualFlash.set(encodeChannel(newChannel({ name: 'LISTEN', rx: 14545000, tx: 0, scan: false })), 32);
+manualFlash.set(encodeZones([{ name: 'EMPTY', members: [0, 1] }]), 0xC000);
+writeFileSync(manualFile, manualFlash);
+const manual = new Emu(manualFile, true);
+await manual.cmd('ping');
+await manual.setting('FREQUENCY', '145.2');
+await manual.setting('A/B', 1);
+await manual.key('VM');
+await manual.setting('MW RESUME', 1);
+await manual.mode(3);
+check(freqs(await manual.samples(1200)).join() === '145.200', 'automatic B excludes all SCAN ADD off entries');
+await openScanList(manual);
+await manual.key('*');
+const editor = (await manual.cmd('screen')).join('\n');
+check(/MANUAL.*001 -/.test(editor) && /LISTEN.*002 -/.test(editor), 'skipped memories are visible and unchecked in the editor');
+await manual.key('MENU'); // EMPTY
+await manual.key('DOWN');
+await manual.key('MENU'); // MANUAL
+await manual.key('#');
+const selected = (await manual.cmd('screen')).join('\n');
+check(selected.includes('MANUAL') && !selected.includes('LISTEN'), 'only the individual pick overrides the zone default');
+await manual.key('MENU');
+check(freqs(await manual.samples(1700)).includes('145.350'), 'the receiver visits the selected channel');
+await pressB(manual);
+check(manual.pttTx.join() === '14475000', 'the assigned B pick has its own TX before first RX');
+await manual.save(manualFile);
+manual.end();
+check(readFileSync(manualFile).subarray(0, 0x7ce0).equals(manualFlash.subarray(0, 0x7ce0)), 'editing Multiwatch keeps every channel record intact');
+
+const again = new Emu(manualFile, true);
+await again.cmd('ping');
+await again.wait(1200);
+await pressB(again);
+check(again.pttTx.join() === '14475000', 'the explicit pick and assigned B reply survive a restart');
+await again.key('AB');
+check((await again.row('SCAN ADD')).value === 'OFF', 'the picked memory still has SCAN ADD off');
+await again.setting('SCAN ADD', 1);
+await again.setting('SCAN ADD', 0);
+await again.key('AB');
+await openScanList(again);
+check((await again.cmd('screen')).join('\n').includes('MANUAL'), 'changing the ordinary flag keeps the individual pick');
+await again.key('*');
+await again.key('DOWN');
+await again.key('MENU'); // remove MANUAL
+await again.key('DOWN');
+await again.key('MENU'); // add LISTEN
+await again.key('#');
+await again.key('MENU');
+await again.control('RX 14545000');
+await again.wait(2200);
+check((await again.cmd('screen')).join('\n').includes('LAST RX'), 'the manual receive-only channel can be heard');
+await pressB(again);
+check(again.pttTx.length === 1, 'a manual pick cannot enable TX on a receive-only memory');
+await again.control('RX 0');
+await again.mode(1);
+await again.setting('A/B', 1);
+await openScanList(again);
+const ordinary = (await again.cmd('screen')).join('\n');
+check(!/MANUAL|LISTEN/.test(ordinary) && /NO CHANNELS/.test(ordinary), 'an ordinary zone with no scan entries stays empty');
+await again.key('MENU');
+check((await again.state()).includes('screen SCAN LIST') && (await again.cmd('screen')).join('\n').includes('EXIT: BACK'),
+  'an empty MR list offers EXIT instead of starting a scan');
+await again.key('EXIT');
+await again.key('#', 900);
+check((await again.cmd('screen')).join('\n').includes('NO CHANNELS'), 'the scan shortcut also refuses an empty zone');
+await again.setting('SCAN ADD', 1);
+await again.key('UP'); // skipped LISTEN, with a carrier already present
+await again.control('RX 14545000');
+await openScanList(again);
+await again.key('MENU');
+check(freqs(await again.samples(1200)).join() === '145.350', 'ordinary scan skips the starting carrier and only visits the enabled channel');
+again.end();
+
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);

@@ -212,6 +212,14 @@ static void active_scan_timing(void)
 			CHECK(s.held && s.silence == before, "a clear A check preserves B's accumulated silence");
 	}
 	CHECK(!s.held && quiet_b == 2000, "B advances after the configured hold (%u ms B silence)", quiet_b);
+	for (int carrier = 0; carrier <= 1; carrier++) {
+		s = (ActiveScanClock_t){ .phase = AS_B, .held = true, .silence = 1990 };
+		for (unsigned ms = 10; ms <= DW_PEEK_MS; ms += 10) {
+			ActiveScanAction_t action = AS_Tick(&s, carrier, false, true, 10, carrier ? 2000 : 0, 3);
+			CHECK(action == (ms == DW_PEEK_MS ? AS_RETURN_A : AS_STAY),
+			      "keep the B probe without a delay or while a tone may reopen (%u ms)", ms);
+		}
+	}
 	s = (ActiveScanClock_t){ .wait_a = DW_AFTER_TX_MS };
 	for (unsigned ms = 10; ms <= DW_AFTER_TX_MS; ms += 10) {
 		ActiveScanAction_t action = AS_Tick(&s, false, false, false, 10, 5000, 1);

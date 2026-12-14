@@ -113,7 +113,9 @@ ActiveScanAction_t AS_Tick(ActiveScanClock_t *s, bool carrier, bool open, bool t
 	} else if (s->held) {
 		s->silence += tick_ms;
 	}
-	if (s->held && (open || s->silence < hang_ms || s->elapsed < DW_PEEK_MS)) {
+	/* A priority check resets elapsed, but the configured quiet period on B
+	 * continues. Keep the minimum probe for no delay or a returning carrier. */
+	if (s->held && (open || s->silence < hang_ms || ((!hang_ms || carrier) && s->elapsed < DW_PEEK_MS))) {
 		if (s->elapsed < AS_RECHECK_MS)
 			return AS_STAY;
 		s->phase = AS_CHECK_A;

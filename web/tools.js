@@ -24,9 +24,9 @@ function fontMsg(t, kind = '') { $('ftmsg').textContent = t; $('ftmsg').classNam
 // what is known about some of them; one not in here shows with the radio's own name
 const HELP = {
   'FREQUENCY': t("The side in use."), 'CH NAME': t("The channel the radio is on."), 'STEP': t("What UP and DOWN move by."),
-  'SCAN ADD': t("Whether scanning stops on this channel."), 'MODULATION': t("Auto uses AM on the airband."),
+  'SCAN ADD': t("Ordinary scan skips disabled channels. You can still select them individually in Multiwatch."), 'MODULATION': t("Auto uses AM on the airband."),
   'A/B': t("Which side is selected."), 'DUAL WATCH': t("Listen on both sides."),
-  'WATCH MODE': t("Active Scan checks A between receive-only looks at channels marked Scan Add in B’s zone."),
+  'WATCH MODE': t("Multiwatch checks A between channels on B. Use F, MENU, then * on the radio to edit the list."),
   'SCAN MODE': t("What to do when a scan finds something."), 'TSCAN SAVE': t("Where a found tone goes."),
   'TX TIMEOUT': t("Longest transmission."), 'BUSY LOCK': t("No transmitting while the channel is in use."),
   'ROGER': t("A beep at the end of a transmission."), 'TAIL ELIM': t("Cuts the noise burst at the end of a transmission."),
