@@ -15,15 +15,16 @@ mkdirSync('build/tmp', { recursive: true });
 mkdirSync('build/ui', { recursive: true });
 
 class Emu extends LineLink {
-  constructor(ext, calib = false) {
+  constructor(ext, calib = false, traceText = false) {
     super();
     this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--lcd',
-      ...(ext ? ['--ext', ext] : []), ...(calib ? ['--calib'] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+      ...(ext ? ['--ext', ext] : []), ...(calib ? ['--calib'] : []), ...(traceText ? ['--texts'] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     this.pttTx = [];
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
       else if (l.startsWith('#lcd ')) { const x = l.split(' ')[2]; if (x !== 'same') this.lcd = x; }
       else if (l.startsWith('#ptt-tx ')) this.pttTx.push(Number(l.split(' ')[1]));
+      else if (l.startsWith('#text ') && l.includes('MW: A TRANSMIT')) this.sawTxA = true;
       else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');
     });
   }
@@ -415,6 +416,61 @@ check((await groupRestart.row('MW A PRIORITY')).value === '3' && (await groupRes
   (await groupRestart.row('KEY SOUND')).value === 'TONE', 'the new preferences survive restart');
 check(freqs(await groupRestart.samples(2400)).includes('145.500'), 'a temporary frequency exclusion clears on restart');
 groupRestart.end();
+
+const priority = new Emu(activeFile, true, true);
+await priority.cmd('ping');
+await priority.control('BATT 696');
+await priority.setting('FREQUENCY', '145.2');
+await priority.setting('OFFSET', '0.6');
+await priority.setting('SHIFT', 2);
+await priority.key('AB');
+await priority.setting('FREQUENCY', '146.1');
+await priority.key('AB');
+await priority.setting('MW RESUME', 1);
+await priority.setting('MW A PRIORITY', 4);
+await priority.mode(3);
+await priority.control('RX 14535000');
+await priority.wait(1000);
+check((await priority.cmd('screen')).join('\n').includes('MW: B RECEIVING'), 'B receives a signal before PTT-A interrupts it');
+await priority.control('PTT a 100');
+await priority.control('RX 14520000');
+await priority.wait(1600);
+check(priority.sawTxA && priority.pttTx.join(',') === '14460000',
+  'PTT-A suspends the B scan while transmitting on the A repeater input');
+const returned = await priority.samples(600);
+check(returned.length > 0 && returned.every(x => x.includes('freq 145.200') && / RX .* carrier /.test(x)),
+  'after PTT-A the receiver stays on the A carrier after the nominal one-second delay');
+check((await priority.cmd('screen')).join('\n').includes('MW: A RECEIVING'), 'Multiwatch shows that it is receiving on A');
+await priority.control('RX 0');
+check(freqs(await priority.samples(650)).join(',') === '145.200', 'the quiet delay starts again after the carrier on A ends');
+check((await priority.cmd('screen')).join('\n').includes('MW: RESUME IN'), 'the return timer is displayed once A is quiet');
+check(freqs(await priority.samples(1400)).includes('145.350'), 'the B scan resumes after the configured quiet time on A');
+
+await priority.setting('MW RESUME', 0);
+await priority.key('AB');
+check((await priority.state()).includes('freq 146.100'), 'B is manually selected before keying PTT-A');
+await priority.control('PTT a 150');
+await priority.control('RX 14520000');
+await priority.wait(900);
+check(priority.pttTx.join(',') === '14460000,14460000' && (await priority.state()).includes('freq 145.200 RX') &&
+  (await priority.cmd('screen')).join('\n').includes('MW: A RECEIVING'), 'PTT-A returns to A reception even when B was selected and the extra delay is off');
+await priority.control('RX 0');
+await priority.key('EXIT');
+check(freqs(await priority.samples(1200)).join(',') === '145.200' && (await priority.cmd('screen')).join('\n').includes('MULTIWATCH PAUSED'),
+  'short EXIT pauses the B scan and leaves the receiver on A');
+await priority.key('EXIT');
+check(freqs(await priority.samples(1000)).includes('145.350'), 'another EXIT resumes Multiwatch');
+await priority.key('#');
+await priority.key('EXIT');
+check((await priority.row()).value === 'SINGLE WATCH' && freqs(await priority.samples(800)).join(',') === '145.200',
+  'F then EXIT shows the ordinary A/B view and listens on A');
+await priority.mode(3);
+await priority.key('AB');
+await priority.key('#');
+await priority.key('8');
+check((await priority.row()).value === 'SINGLE VFO' && (await priority.state()).includes('freq 145.200'),
+  'F then 8 leaves Multiwatch for a single A VFO even if B was selected');
+priority.end();
 
 const zonesFlash = Buffer.alloc(0x200000, 0xFF);
 const zoneMemories = ['ZONE A ONLY', 'OVERLAP', 'ZONE B ONLY', 'LOOSE', 'SCAN OFF', 'OUTSIDE'];

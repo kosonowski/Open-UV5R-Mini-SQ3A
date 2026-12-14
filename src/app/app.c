@@ -849,6 +849,8 @@ static void main_view(UiMain_t *v)
 	uint8_t other = (uint8_t)(s_active ^ 1u), tuned = (uint8_t)(s_active ^ (s_peek ? 1u : 0u));
 	const Side_t *o = &s_side[other];
 	RadioState_t st = RADIO_State();
+	bool mw_a_carrier = s_active_scan && !s_active && !s_peek && !s_asc.replying && RADIO_Carrier();
+	bool mw_scanning = s_asc.running && !s_asc.resume_ms && !mw_a_carrier;
 	char b[12];
 
 	/* while dual watch looks at the other side, gVfo is that side's; the active side is in s_side[] */
@@ -859,7 +861,7 @@ static void main_view(UiMain_t *v)
 	if (s_active_scan && !s_active) {
 		const Side_t *b = &s_asc.candidate;
 		UiSide_t *u = &v->side[1];
-		bool scanning = s_asc.running && s_asc.map_ready && b->ch >= 0;
+		bool scanning = mw_scanning && s_asc.map_ready && b->ch >= 0;
 		if (scanning) {
 			char initial[sizeof u->big];
 			if (u->big[0])
@@ -940,7 +942,7 @@ static void main_view(UiMain_t *v)
 	v->dual_wait_s = (uint8_t)((DW_ManualRemaining() + 999u) / 1000u);
 	v->single = s_one && !gStock.raw[SET_DUAL_WATCH];
 	v->signal_readout = gSq3a.signal_readout;
-	v->scan = SCAN_Active() || SCAN_Holding() || (s_asc.running && !s_asc.empty);
+	v->scan = SCAN_Active() || SCAN_Holding() || (mw_scanning && !s_asc.empty);
 	v->scan_hold = SCAN_Holding() || (s_asc.running && s_peek_held);
 	v->lamp = s_lamp_mode != 0;
 	v->strobe = s_lamp_mode == 2;
@@ -992,15 +994,22 @@ static void main_view(UiMain_t *v)
 		if (s_asc.replying) {
 			status = "MULTIWATCH REPLY";
 			v->bottom_color = COLOR_TX;
-		} else if (s_scan_paused || s_active || (!s_asc.running && !wait) || (!s_peek && RADIO_Carrier() && !wait)) {
+		} else if (st == RADIO_TX && !s_active) {
+			status = "MW: A TRANSMIT";
+			v->bottom_color = COLOR_TX;
+			wait = 0;
+		} else if (s_scan_paused || s_active || (!s_asc.running && !wait)) {
 			status = "MULTIWATCH PAUSED";
 			wait = 0;
-		} else if (s_asc.empty && s_asc.map_ready) {
-			status = "MW: NO CHANNELS";
+		} else if (mw_a_carrier) {
+			status = st == RADIO_RX_OPEN ? "MW: A RECEIVING" : "MW: A CARRIER";
+			v->bottom_color = COLOR_RX;
 			wait = 0;
 		} else if (wait) {
 			status = "MW: RESUME IN";
 			v->bottom_color = COLOR_WARN;
+		} else if (s_asc.empty && s_asc.map_ready) {
+			status = "MW: NO CHANNELS";
 		} else if (s_asc.clock.held) {
 			unsigned hang = gSq3a.mw_resume_s * 1000u;
 			wait = s_asc.clock.silence && s_asc.clock.silence < hang ? hang - s_asc.clock.silence : 0;
@@ -1893,6 +1902,28 @@ static int first_free_channel(void)
 
 static unsigned watch_mode(void) { return s_active_scan ? 3u : gStock.raw[SET_DUAL_WATCH] ? 2u : s_one ? 0u : 1u; }
 
+static void watch_set(unsigned mode)
+{
+	bool to_a = mode == 3u || (s_active_scan && mode < 2u);
+	dw_end();
+	if (DW_ManualActive())
+		DW_ManualDelay(0);
+	gStock.raw[SET_DUAL_WATCH] = mode == 2u;
+	s_one = mode == 0u;
+	s_active_scan = mode == 3u;
+	s_scan_paused = false;
+	s_asc.last_number = 0;
+	s_asc.resume_ms = 0;
+	s_asc.skip_once = 0;
+	s_asc.map_ready = s_asc.running = false;
+	s_asc.clock = (ActiveScanClock_t){ 0 };
+	s_asc.saved_b_first = s_active_scan;
+	if (to_a && s_active)
+		side_switch();
+	mode_save();
+	s_redraw = true;
+}
+
 /* MENU, SCAN, ZONE after it has chosen z (0 is all channels): the selected side, and its channel when that
  * channel is not in the zone. */
 static void zone_apply(unsigned z)
@@ -1998,23 +2029,7 @@ static void menu_change(int i, int dir)
 		return;
 	case M_DW: {
 		unsigned m = (watch_mode() + WATCH_COUNT + (unsigned)(dir ? dir : 1)) % WATCH_COUNT;
-		dw_end();
-		if (DW_ManualActive())
-			DW_ManualDelay(0);
-		gStock.raw[SET_DUAL_WATCH] = m == 2u;
-		s_one = m == 0u;
-		s_active_scan = m == 3u;
-		s_scan_paused = false;
-		s_asc.last_number = 0;
-		s_asc.resume_ms = 0;
-		s_asc.skip_once = 0;
-		s_asc.map_ready = s_asc.running = false;
-		s_asc.clock = (ActiveScanClock_t){ 0 };
-		s_asc.saved_b_first = s_active_scan;
-		if (s_active_scan && s_active)
-			side_switch();
-		mode_save();
-		s_redraw = true;
+		watch_set(m);
 		break;
 	}
 	case M_TSCANSAVE:
@@ -2890,6 +2905,22 @@ static void save_soon(void);
 #endif
 static void app_open(const AppDef_t *a);
 
+static void mw_toggle_pause(void)
+{
+	s_scan_paused = !s_scan_paused;
+	dw_end();
+	s_asc.clock = (ActiveScanClock_t){ 0 };
+	s_asc.running = s_asc.map_ready = false;
+	if (s_active)
+		side_switch();
+}
+
+static bool mw_pause_key(KEY_Code_t k)
+{
+	return k == KEY_ACT_EXIT && s_screen == SCREEN_MAIN && s_active_scan && !s_fkey &&
+	       !s_entry_len && !s_tscan && !SCAN_Active();
+}
+
 static uint16_t s_scan_list_count, s_scan_list_sel;
 static uint32_t s_scan_list_zones;
 static Sq3aMw_t s_mw_draft;
@@ -3144,7 +3175,10 @@ static bool key_fn(KEY_Code_t k, bool held)
 		return true;
 	case KEY_ACT_UP: key_action(KA_SQL_UP); return true;
 	case KEY_ACT_DOWN: key_action(KA_SQL_DOWN); return true;
-	case KEY_ACT_EXIT: return true;      /* F off, nothing else */
+	case KEY_ACT_EXIT:
+		if (!held && s_active_scan)
+			watch_set(1u);                /* F then EXIT: two ordinary VFOs, listening on A */
+		return true;
 	default: return false;
 	}
 }
@@ -3220,7 +3254,9 @@ static void key_main(KEY_Code_t k)
 			entry_finish();
 		return;
 	}
-	if ((k == KEY_ACT_UP || k == KEY_ACT_DOWN) && s_mr)
+	if (mw_pause_key(k))
+		mw_toggle_pause();
+	else if ((k == KEY_ACT_UP || k == KEY_ACT_DOWN) && s_mr)
 		channel_show(ch_next(s_ch, k == KEY_ACT_UP ? +1 : -1));
 	else if (k == KEY_ACT_UP)
 		freq_step(+1);
@@ -4466,6 +4502,9 @@ static const char HELP_MAIN[] =
 	"WHILE SCANNING:\n"
 	"0  SKIP\n"
 	"1  UNSKIP\n"
+	"MULTIWATCH:\n"
+	"EXIT  PAUSE/RESUME\n"
+	"F EXIT  ORDINARY A/B\n"
 	"MW ON B SIGNAL:\n"
 	"UP  NEXT CHANNEL\n"
 	"DOWN  SKIP UNTIL OFF\n"
@@ -4512,6 +4551,9 @@ static const char HELP_MAIN_PL[] =
 	"PODCZAS SKANU:\n"
 	"0  POMI" PL_N "\n"
 	"1  COFNIJ POM.\n"
+	"MULTIWATCH:\n"
+	"EXIT  PAUZA/WZN" PL_O "W\n"
+	"F EXIT  ZWYK" PL_L "E A/B\n"
 	"MW, SYGNA" PL_L " NA B:\n"
 	"G" PL_O "RA  NAST. KANA" PL_L "\n"
 	"D" PL_O PL_L "  POMI" PL_N " DO WY" PL_L ".\n"
@@ -4993,23 +5035,40 @@ static void multiwatch_reply_end(void)
 	RADIO_Apply();
 }
 
+static uint16_t mw_tx_quiet_ms(void)
+{
+	uint16_t ms = (uint16_t)(gSq3a.mw_resume_s * 1000u);
+	return ms < DW_ACTIVE_MS ? DW_ACTIVE_MS : ms;
+}
+
 static void active_scan_tick(bool busy)
 {
 	s_asc.running = !busy;
 	if (busy) {
 		dw_end();
-		if (RADIO_State() == RADIO_TX)
-			s_asc.resume_ms = (uint16_t)(gSq3a.mw_resume_s * 1000u);
+		if (RADIO_State() == RADIO_TX) {
+			s_asc.clock = (ActiveScanClock_t){ 0 };
+			s_asc.resume_ms = mw_tx_quiet_ms();
+		}
 		return;
 	}
+	bool carrier = RADIO_Carrier();
 	if (s_asc.resume_ms) {
-		s_asc.resume_ms = s_asc.resume_ms > APP_TICK_MS ? (uint16_t)(s_asc.resume_ms - APP_TICK_MS) : 0;
-		return;
+		/* The first reply can arrive well after PTT release. Count this interval on A only while it is quiet. */
+		if (carrier) {
+			s_asc.resume_ms = mw_tx_quiet_ms();
+			return;
+		}
+		if (s_asc.resume_ms > APP_TICK_MS) {
+			s_asc.resume_ms = (uint16_t)(s_asc.resume_ms - APP_TICK_MS);
+			return;
+		}
+		s_asc.resume_ms = 0;
+		s_asc.clock.elapsed = DW_ACTIVE_MS;
 	}
 	if (s_asc.map_ready && s_asc.empty)
 		return;
 
-	bool carrier = RADIO_Carrier();
 	bool open = carrier && RADIO_State() == RADIO_RX_OPEN;
 	if (s_peek && !s_asc.carrier_b && carrier && s_asc.clock.elapsed >= DW_SETTLE_MS) {
 		s_asc.carrier_b = true;
@@ -5347,13 +5406,9 @@ static void key_action(uint8_t a)
 	switch (a) {
 	case KA_MONITOR: RADIO_Monitor(!RADIO_MonitorOn()); break;
 	case KA_SCAN:
-		if (s_active_scan) {
-			s_scan_paused = !s_scan_paused;
-			dw_end();
-			s_asc.running = s_asc.map_ready = false;
-			if (!s_scan_paused && s_active)
-				side_switch();
-		} else if (SCAN_Active())
+		if (s_active_scan)
+			mw_toggle_pause();
+		else if (SCAN_Active())
 			SCAN_Stop();
 		else
 			scan_start(+1);
@@ -6435,6 +6490,8 @@ void APP_Tick(void)
 		if (gTotTx.tx_refused)
 			RADIO_Beep(400, 150);
 		else {
+			if (s_active_scan && ptt_a && want == 0u)
+				s_tx_swapped = false;   /* receive the reply on A even if B was selected before PTT-A */
 			ptt_id_start(1);
 			if (DEBUG_ON)                    /* what keyed it (Sean, 2026-11-27: TX on EXIT and on blowing into the mic) */
 				note(ptt_a && ptt_b ? "TX BY PTT-A+B" : ptt_a ? "TX BY PTT-A" : "TX BY PTT-B", COLOR_WARN);
@@ -6724,7 +6781,7 @@ void APP_Tick(void)
 		light_wake();
 	}
 #if SETTINGS_ENABLE_SAVE
-	if (k != KEY_INVALID && !mw_arrow && !(s_screen == SCREEN_SCAN_LIST && s_mw_edit))
+	if (k != KEY_INVALID && !mw_arrow && !mw_pause_key(k) && !(s_screen == SCREEN_SCAN_LIST && s_mw_edit))
 		save_soon();
 	if (s_fm_wait && (s_fm_wait = s_fm_wait > APP_TICK_MS ? (uint16_t)(s_fm_wait - APP_TICK_MS) : 0) == 0)
 		save_soon();                     /* the FM station has settled */

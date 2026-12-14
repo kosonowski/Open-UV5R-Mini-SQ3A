@@ -542,6 +542,7 @@ export default {
   "Hardware mod": "Wymaga modyfikacji radia",
   "SQ3A: show or hide S-units and dBm from SYSTEM": "SQ3A · przełącznik odczytu S-metru i dBm w menu System",
   "SQ3A: radio name, battery percent and volts at startup": "SQ3A · nazwa radia, procent naładowania i napięcie na ekranie startowym",
+  "SQ3A: PTT-A keeps the reply on A, EXIT pauses Multiwatch": "SQ3A · Odbiór na A po PTT-A, EXIT wstrzymuje Multiwatch",
   "SQ3A: pick zones and channels for Multiwatch": "SQ3A · Wybieraj strefy i kanały do Multiwatch",
   "SQ3A: quiet keys, smart Multiwatch and A priority": "SQ3A · Cichy klik, inteligentny Multiwatch i priorytet A",
   "SQ3A: Multiwatch starts on the saved B channel": "SQ3A · Multiwatch zaczyna od kanału przypisanego do B",

@@ -132,7 +132,7 @@ check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, LAMP, NONE, NONE, NONE', 
 await r.key('MENU');
 for (let i = 0; i < 5; i++) await r.key('DOWN');
 await r.key('MENU');                     // SYSTEM
-for (let i = 0; i < 17; i++) await r.key('DOWN');   // MIC GAIN is the second row of SYSTEM
+for (let i = 0; i < 20; i++) await r.key('DOWN');   // include KEY SOUND, LED INTERVAL and BOOT SCREEN before BUTTON MAP
 await r.key('MENU');                     // BUTTON MAP
 for (let i = 0; i < 3; i++) await r.key('DOWN');
 await r.key('MENU');                     // LAMP PRESS: LAMP, one on
