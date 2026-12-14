@@ -1,4 +1,4 @@
-import { loadIndex, versionLabel } from './lib/versions.js';
+import { versionLabel } from './lib/versions.js';
 import { initLocale, language } from './lib/locale.js';
 import page from './lib/home-page-pl.js';
 
@@ -17,33 +17,56 @@ if (language === 'pl') {
     'SQ3A Edition dla Baofenga UV-5R Mini. Polski instalator, aplikacje radia, edytor kanałów i katalog przemienników FM.';
 }
 
-// Summaries are keyed by tag and shown only for published fork releases in this site's index.
-const english = {
-  'v1.0.30': ['Offsets, scanning and SQ3A versions', 'Editing RX preserves the offset. You can manually include skipped channels in Multiwatch. System information includes the SQ3A version and build time.'],
-  'v1.0.29': ['Saving repeater offsets', 'Confirming with MENU stores the transmit frequency in the channel and preserves its name, tones and scan settings.'],
-  'v1.0.28': ['Multiwatch replies on VFO B', 'With PTT-B replies enabled, the assigned channel is available before first reception. The radio explains when transmission is unavailable.'],
-  'v1.0.27': ['Signal meter readability', 'Separate dBm and S readings, smoother digit, bar and graph updates, and a peak marker that stays inside the bar.'],
-  'v1.0.26': ['Channel tools, Polish manual and S-meter', 'Added an FM repeater directory, group channel moves and a Polish wiki. Signal readings refresh more smoothly, including during Multiwatch.'],
-};
+const releaseSource = document.getElementById('release-source');
+if (language === 'pl') releaseSource.href = releaseSource.href.replace(/docs\/CHANGELOG\.en\.md$/, 'CHANGELOG.md');
+
+const releaseStatus = document.getElementById('release-status');
+const PAGE_SIZE = 5;
+
 async function showReleases() {
-  const index = await loadIndex(new URL('.', import.meta.url).href);
+  const response = await fetch(new URL('changelog.json', import.meta.url));
+  if (!response.ok) throw new Error('changelog: ' + response.status);
+  const releases = await response.json();
   const list = document.getElementById('release-list');
+  const more = document.getElementById('release-more');
   const date = new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' });
-  for (const release of index.releases) {
-    if (release.edition !== 'SQ3A' || !/^v\d+\.\d+\.\d+$/.test(release.tag)) continue;
-    const row = document.createElement('article');
-    row.innerHTML = '<div><a></a> <time></time></div><div><h3></h3><p></p></div>';
-    const link = row.querySelector('a'), when = row.querySelector('time');
-    link.textContent = versionLabel(release);
-    link.href = 'https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/releases/tag/' + release.tag;
-    when.dateTime = release.date;
-    when.textContent = date.format(new Date(release.date));
-    const [title, summary] = (language === 'pl' ? page : english)[release.tag] ||
-      [language === 'pl' ? page['release-notes'] : 'Release details', release.subject];
-    row.querySelector('h3').textContent = title;
-    row.querySelector('p').textContent = summary;
-    list.append(row);
+  const number = new Intl.NumberFormat(language);
+  let shown = 0;
+  function appendPage(focus) {
+    const batch = document.createDocumentFragment();
+    let firstSummary;
+    for (const release of releases.slice(shown, shown + PAGE_SIZE)) {
+      const entry = document.createElement('details');
+      entry.innerHTML = '<summary><span><span class="release-version"></span><time></time></span>' +
+        '<span class="release-topic"></span></summary><div class="release-notes"></div>';
+      entry.open = shown === 0;
+      entry.querySelector('.release-version').textContent = versionLabel(release);
+      const when = entry.querySelector('time');
+      when.dateTime = release.date;
+      when.textContent = date.format(new Date(release.date));
+      const notes = release.notes[language];
+      entry.querySelector('.release-topic').textContent = notes.topic;
+      // This HTML is generated from the repository's changelog by mksite.py.
+      entry.querySelector('.release-notes').innerHTML = notes.body;
+      firstSummary ??= entry.querySelector('summary');
+      batch.append(entry);
+      ++shown;
+    }
+    list.append(batch);
+    list.hidden = shown === 0;
+    const remaining = releases.length - shown;
+    more.hidden = remaining === 0;
+    more.textContent = remaining < PAGE_SIZE
+      ? (language === 'pl' ? page['last-releases'] : 'Load remaining releases')
+      : (language === 'pl' ? page['more-releases'] : 'Load 5 more releases');
+    const values = [number.format(shown), number.format(releases.length)];
+    releaseStatus.textContent = (language === 'pl' ? page['release-count'] : 'Showing {0} of {1} releases.')
+      .replace(/\{(\d)\}/g, (_, i) => values[i]);
+    if (focus) firstSummary?.focus();
   }
-  list.hidden = !list.childElementCount;
+  more.addEventListener('click', () => appendPage(true));
+  appendPage(false);
 }
-showReleases().catch(() => { /* The full changelog link also works without the version index. */ });
+showReleases().catch(() => {
+  releaseStatus.textContent = language === 'pl' ? page['release-error'] : 'Could not load the release list.';
+});

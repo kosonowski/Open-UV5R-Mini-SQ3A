@@ -212,6 +212,39 @@ def skin_palette():
     return '\n'.join(lines) + '\n'
 
 
+def make_changelog(out, index):
+    """Render the fork's published release notes in each site language."""
+    from mkwiki import convert
+
+    heading = re.compile(r'^## SQ3A Edition (\d+\.\d+\.\d+) · [^\n]+\n', re.MULTILINE)
+    localized = {}
+    for lang, source in [('pl', 'CHANGELOG.md'), ('en', 'docs/CHANGELOG.en.md')]:
+        with open(os.path.join(ROOT, source), encoding='utf-8') as f:
+            parts = heading.split(f.read())
+        localized[lang] = dict(zip(parts[1::2], parts[2::2]))
+
+    releases = []
+    for release in index['releases']:
+        tag = release['tag']
+        if release.get('edition') != 'SQ3A' or not re.fullmatch(r'v\d+\.\d+\.\d+', tag):
+            continue
+        texts = {}
+        for lang, notes in localized.items():
+            if tag[1:] not in notes:
+                sys.exit(f'{tag}: missing {lang} changelog')
+            section = notes[tag[1:]]
+            first = re.search(r'^### (.+)$', section, re.MULTILINE)
+            source_url = f'https://github.com/{index["repo"]}/blob/{tag}/'
+            section = re.sub(r'\]\(((?:docs/|testing\.md)[^)\s]*)\)', lambda m: '](' + source_url + m[1] + ')', section)
+            _, body, _ = convert('# ' + tag + '\n\n' + section, lang)
+            body = re.sub(r'(<h[23]) id="[^"]+"', r'\1', body)
+            texts[lang] = {'topic': first[1] if first else release['subject'], 'body': body}
+        releases.append({'tag': tag, 'date': release['date'], 'edition': 'SQ3A', 'notes': texts})
+    releases.sort(key=lambda r: tuple(map(int, r['tag'][1:].split('.'))), reverse=True)
+    with open(os.path.join(out, 'changelog.json'), 'w', encoding='utf-8') as f:
+        json.dump(releases, f, ensure_ascii=False)
+
+
 def app_source(directory, name):
     if directory == SKINS and name == 'palette.h':
         return skin_palette()
@@ -322,6 +355,7 @@ def main():
     # the firmware sources of each version (from git: commits, not uncommitted changes)
     index = make_versions(out, a.recent, tc_id, [tc_id] + [k for k, _ in keep_tc if k != tc_id],
                           installer_head=a.installer_head)
+    make_changelog(out, index)
     meta = {'build': index['built'], 'repo': index['repo'], 'head': index['head']}
     json.dump(meta, open(os.path.join(out, 'meta.json'), 'w', encoding='utf-8'), indent=1)
 

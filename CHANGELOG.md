@@ -2,6 +2,13 @@
 
 ## Niewydane
 
+## SQ3A Edition 1.0.30 · 14 grudnia 2026
+
+### Strona, instalator i historia zmian
+
+- Menu boczne używa jednej karty przeglądarki. W obrębie zdalnego sterowania, aplikacji i narzędzi zmiana widoku zachowuje połączenie z radiem. W menu jest link **Postaw kawę**, po angielsku **Buy me a coffee**.
+- Treść i pola dopasowują się do szerokości sekcji instalatora. Historia zmian wyświetla pełne noty SQ3A po polsku i angielsku, po pięć wydań w partii.
+
 ### O radiu i oprogramowanie
 
 - Strzałki przełączają dwa widoki w **O radiu**. Pierwszy pokazuje wariant urządzenia, wersję i kompilację. W **Oprogramowanie** znajdziesz kontakt do SQ3A oraz projekt bazowy Open-UV5R-Mini i jego wydanie v1.0.25, od którego powstał fork.

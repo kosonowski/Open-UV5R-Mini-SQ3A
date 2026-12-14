@@ -10,6 +10,7 @@ const icons = {
   changes: 'M4 5h16M4 12h16M4 19h11',
   wiki: 'M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-5-2-10 1v14',
   source: 'M14 3h7v7m0-7L10 14M10 5H3v16h16v-7',
+  coffee: 'M3 9h14v5a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM17 10h2a2 2 0 0 1 0 4h-2M3 21h16M8 3v3m5-3v3',
   menu: 'M3 6h18M3 12h18M3 18h18',
   theme: 'M3 12a9 9 0 1 1 18 0 9 9 0 1 1-18 0M12 3v18',
 };
@@ -32,6 +33,7 @@ export function mountSite(language) {
     ['changes', page === 'home' ? '#changes' : 'index.html#changes', 'Historia zmian', 'Changelog'],
     ['wiki', 'wiki/index.html', 'Instrukcja', 'User guide'],
     ['source', 'https://github.com/kosonowski/Open-UV5R-Mini-SQ3A', 'GitHub', 'GitHub'],
+    ['coffee', 'https://buycoffee.to/kosonowski', 'Postaw kawę', 'Buy me a coffee'],
   ];
   const brand = '<strong>UV-5R Mini</strong><span>SQ3A Edition</span>';
   const nav = document.createElement('nav');
@@ -39,10 +41,9 @@ export function mountSite(language) {
   nav.className = 'site-nav';
   nav.setAttribute('aria-label', tr('Menu główne', 'Main menu'));
   const items = sections.map(([id, url, pl, en]) => {
-    const separate = id === 'source' || id === 'wiki' || (workspace && !url.startsWith('remote.html'));
+    const href = workspace && url.startsWith('remote.html#') ? url.slice('remote.html'.length) : url;
     return (id === 'changes' ? `<span class="nav-label">${tr('Informacje', 'Information')}</span>` : '') +
-      `<a id="n-${id}" href="${url}"${id === 'wiki' ? ' data-wiki-link' : ''}
-        ${separate ? 'target="_blank" rel="noopener"' : ''}>${icon(id)}${tr(pl, en)}</a>`;
+      `<a id="n-${id}" href="${href}"${id === 'wiki' ? ' data-wiki-link' : ''}>${icon(id)}${tr(pl, en)}</a>`;
   });
   nav.innerHTML = `<div class="wordmark">${icon('logo')}<div class="brand-name">${brand}</div></div>${items.join('')}`;
   top.before(nav);

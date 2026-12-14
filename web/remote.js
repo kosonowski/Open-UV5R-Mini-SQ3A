@@ -351,9 +351,6 @@ function tab() {
   make.shown(now === 'make');
   if (now === 'remote') poll();
 }
-// the top bar's links too: "remote.html#apps" from "remote.html?app=1" (the installed app) loaded the page again and lost
-// the Bluetooth link (Sean); in place they only change the tab
-for (const id in TABS) $('n-' + id)?.addEventListener('click', e => { e.preventDefault(); location.hash = '#' + id; });
 window.addEventListener('hashchange', tab);
 tab();
 connBar();

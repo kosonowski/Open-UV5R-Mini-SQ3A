@@ -1,0 +1,150 @@
+# Open UV-5R Mini · SQ3A Edition
+
+## SQ3A Edition 1.0.30 · 14 December 2026
+
+### Website, installer and release history
+
+- Sidebar links use the same browser tab. Switching between Remote control, Apps and Tools preserves the radio connection. The sidebar includes **Buy me a coffee**, labelled **Postaw kawę** in Polish.
+- Installer controls and content fit the width of their panels. The website shows the full SQ3A release notes in Polish and English, five releases at a time.
+
+### About and software
+
+- The arrow keys switch between two **About** pages. The first shows the hardware variant, version and build. **Software** shows SQ3A contact details and Open-UV5R-Mini v1.0.25, the project and release the fork started from.
+
+### Switching Multiwatch and transmitting on B
+
+- Selecting A starts Multiwatch. Selecting B hides its icon and starts ordinary Dual Watch. **EXIT** pauses or resumes Multiwatch on A. The pause survives switching to B and back.
+- Before the first reception, PTT-B can transmit on the memory assigned to B even when it is outside the scan list. Changing power on B no longer crosses out TX on a correctly assigned repeater.
+- **DOWN** temporarily skips a frequency in the scan. After manually selecting that memory on B and returning to A, you can transmit on it while the scanner continues to skip it.
+
+### Standby pulse and low battery alert
+
+- Under System you can pulse the green LED, the backlight or both, or turn the pulse off. Set the interval from 1 to 60 seconds.
+- The separate **Battery alert** flashes the red LED twice at low charge while on standby. The LED stays steady during transmission and the alert pauses when charging is detected.
+
+### Radio skins
+
+- **SQ3A Skins 1.1** contains five ready-made radio palettes, a preview and an editor for ten colours. The radio stores up to six named custom skins and keeps them after a restart.
+- The SQ3A Edition website offers light and Dark OLED palettes with an optional system setting. Android uses its system light or dark mode.
+
+### Radio menu
+
+- Menu v2 opens a separate edit screen showing the setting, current value and an explanation in Polish or English. **SYSTEM → MENU VERSION** restores the classic list editor. The radio remembers the choice.
+- **SCAN ADD** in Menu v2 shows the channel's ordinary scan membership. Change it with the arrow keys and save with **MENU**.
+
+### SQ3A Edition website
+
+- A shared sidebar links the installer, remote control, apps, tools and release history. Open it at the top left on a phone. UV-5R Mini and SQ3A Edition identify the site on the left. The radio connection is on the right. Dark OLED uses a black background and navy panels.
+- In the channel table, choose ±0.6 MHz, ±7.6 MHz, zero or a custom offset. The RX and TX columns show full frequencies. Use the handle to drag a channel or a selected group.
+- When the site detects an older SQ3A release, it offers to show the update. You can postpone it. The release list and notes are available without connecting a radio.
+- SQ3A confirmed the **5RMINI NRFB with factory V0.05 and hardware V1.7** on one unit. Choose the file for your factory variant.
+
+### Scan display
+
+- During ordinary memory scanning the display advances to the next listed channel roughly once per second. The small Multiwatch B row updates at the same rate. The scanner no longer waits an extra 220 ms for the ordinary preview. When scanning stops on a signal, the channel appears immediately.
+
+### Signal meter
+
+- The dBm and S readings on the main screen and in the S-meter app stay steady through rapid 1 dB swings. A 1 dB change appears after 250 ms of stable readings. A change of 2 dB or more appears on the next reading.
+
+### Build identification
+
+- **ABOUT** displays the **SQ3A-** prefix, the build time in UTC to the second and the hardware variant. A release uses its version number and a development build uses a short Git identifier.
+- The installer distinguishes SQ3A releases from upstream ones and shows the build time after compilation. **Apps** can also read that time from a connected radio running the new firmware.
+
+### Offsets and scanning
+
+- **Repeater offset.** Changing a channel or side no longer copies the offset from the previous memory. Changing a simplex RX frequency moves TX with it. If a memory already has the wrong TX frequency, correct it once after checking RX and TX.
+- **Channel editor.** Changing RX in the table or saving with Enter in the editor preserves the sign and offset. Opening the TX field on a receive-only channel leaves TX disabled.
+- **Multiwatch-only channels.** Turn **SCAN ADD** off. Tap **# (F) → MENU → \***, select the channel number with **MENU** and save with **#**. The channel stays outside ordinary scanning. Selecting its zone alone leaves it out.
+- **Empty zone.** Ordinary scanning displays **NO CHANNELS** if the zone has no eligible channels. Temporary skips in the two scanners are independent.
+- **Multiwatch resume.** After checking A, the radio no longer adds another minimum listening interval to the configured wait when B has no carrier.
+
+## SQ3A Edition 1.0.29 · 14 December 2026
+
+### Repeater offsets in memory mode
+
+- **Persistent save.** Confirming the offset or direction with **MENU** saves the transmit frequency in the selected channel. Previously the old value returned after changing channels or restarting, including after an update. **EXIT** cancels an edit. Remote settings save changes immediately.
+- **Other settings.** Saving preserves the channel name, tones, scan settings and other fields. Receive-only channels remain receive-only.
+- **SR3PO.** If the memory still has the wrong offset, set **TX/RX OFFSET** to `7600` kHz and **SHIFT DIRECTION** to **−** once after updating. Confirm both with **MENU**. At RX 439.200 MHz this gives TX 431.600 MHz.
+
+Changing channels, restarting and reading the same memory in two firmware versions were tested in the emulator. Updating a physical radio remains to be tested.
+
+## SQ3A Edition 1.0.28 · 14 December 2026
+
+### Multiwatch VFO B
+
+- **PTT-B before the first reception.** With **PTT-B REPLY** enabled you can use the memory assigned to B straight away, including after a restart or during a pause. Previously TX stayed crossed out beside names such as SR3XX until the first reception.
+- **Channel selection.** The channel must be on the list, have scanning enabled and have a stored transmit frequency. After reception, **LAST RX** takes priority. Scrolling the scan list does not select a reply channel.
+- **Messages.** The radio distinguishes a receive-only channel, exclusion from the list and changed memory settings. On refusal it does not transmit on a different channel.
+
+The SR3XX entry from the channel editor's repeater directory was tested in the emulator. A physical radio test remains to be done.
+
+## SQ3A Edition 1.0.27 · 14 December 2026
+
+### Signal Meter app
+
+- **dBm and S readings.** Four large characters, including the minus sign, fit in their own field. Changing the number leaves the beginning of S9+20 visible.
+- **Redraws.** The meter replaces changed digits and sections of the bar and graph. The history advances even when its first and last points are at the same height.
+- **Peak.** The light peak marker stays inside the bar and leaves no marks as it moves. Tap **# (F) → ↑** to set the peak to the current reading. The bottom row and shortcut hint follow the Polish radio language.
+
+The firmware draws the meter. You can keep an installed **SIGNAL METER 1.3** module. A check on the physical display remains to be done.
+
+## SQ3A Edition 1.0.26 · 14 December 2026
+
+Changes in SQ3A Edition for the Baofeng UV-5R Mini since the Open UV-5R Mini base `v1.0.25`.
+
+### Signal strength display
+
+- **Smooth dBm and S-meter updates.** The radio replaces changed characters and bars. The line remains visible and the dBm unit stays in place, including between −100 and −99 dBm.
+- **Multiwatch VFO B.** During a brief priority check of A, the latest reading from B stays visible. On returning to B the receiver updates it. If A takes over, B's reading disappears.
+
+### Website and channel editor
+
+- **Polish wiki.** The radio manual, channel editor chapters, app catalogue, module development guide and API table descriptions were translated. Search accepts Polish letters with or without accents. The English manual and release archive are available from the wiki navigation.
+- **SQ3A Edition website.** Direct links open the installer, apps, channel editor and repeaters. The fork section introduces Artur Kosonowski (SQ3A) and links to SQ3A.pl, the fork source and the upstream project. The app catalogue supports category filtering.
+- **Moving channels.** Select one channel or a group, move the selection by one slot, or insert a group at a specified number. Records keep their settings and zone membership. The move can be undone.
+- **FM repeaters.** The editor searches 2 m and 70 cm entries from Przemienniki.eu by call sign, town, locator or frequency. Selected entries go into free slots in the working channel list.
+
+### Scanning and monitoring
+
+- **Signal strength readout.** In **SYSTEM → S-METER** choose S on the right, dBm on the left, both, or bars only. Crossed-out **TX** appears to the right of the channel name.
+- **Multiwatch VFO B**, formerly Active Scan. A has priority and B checks channels marked **SCAN ADD** in its zone. The screen shows the Multiwatch state and the last B channel. PTT-B can reply to the last received channel by default. When you select B manually it transmits using B's settings. **MW RESUME** sets the delay before scanning resumes. The default is five seconds.
+- **Initial Multiwatch channel.** Before first reception, the B panel shows the assigned channel or VFO frequency. The assigned channel gets the first scan window if it is on the list. Turning scanning off for that channel also removes it as the active PTT-B reply target.
+- **Multiwatch zones and channels.** The scan list can combine multiple zones and individual channels. Zones appear first. The radio remembers a custom list and visits a shared channel once per ordinary cycle.
+- **PTT-A and pausing.** Transmitting interrupts the B scan. After PTT-A, the radio stays on A and waits for silence before counting down. **EXIT** pauses and resumes scanning. **F → EXIT** restores the ordinary A/B display and **F → 8** shows A only.
+- **Receiving and transmitting on A.** A longer listening window catches a carrier when returning to A. Waiting for tones on B does not defer checking A for more than a second. PTT-A also works after releasing PTT-B during its transmit tail.
+- **A priority and smart Multiwatch.** Set how often to check A from one to five B channels. Smart mode checks recently active channels more often. Up advances a stopped scan and Down skips the frequency until power-off.
+- **Key sound.** A quiet click is the default. Under System you can still choose the standard tone or turn the sound off.
+- **Scan list shortcut.** From the main screen tap **# (F)** and then **MENU** to open **SCAN LIST**. **MENU** starts scanning from the list. Hold **#** on the main screen to start or stop ordinary scanning, or pause and resume Active Scan. Both actions can be assigned in **BUTTON MAP**.
+- **Dual Watch countdown after A/B.** The top bar shows seconds until monitoring resumes. In **SCAN → DW RESUME** choose one to fifteen seconds. The default is five seconds of inactivity. A key, transmission or signal on the selected side restarts the delay.
+- **Visible ordinary scan channels.** Hold **#** in memory mode to see checked channel numbers and names in order. **SHOW SCAN CH** switches the on-screen scan preview.
+- **Optional DTMF decoding on reception.** **SYSTEM → DTMF RX → OFF** turns off digit recognition and shortcuts triggered by received codes. Tones can still be heard in a conversation. DTMF transmit functions continue to work.
+
+### Polish interface
+
+- **Radio app menus and help.** Polish names and key instructions were added for 50 extra modules, along with recognised fixed labels. The installer and protocol still use the app identifiers.
+- **SQ3A Edition website.** Polish covers the project page, app catalogue, remote control, editor and app builder. Search accepts Polish and original app names. The website and installer share a language setting.
+- **Radio.** Polish menus include **CHANNELS**, key help, the scan list and messages with Polish letters. Select Polish in **MENU → SYSTEM → LANGUAGE**. **LED INTERVAL** sets the green standby LED interval from one to sixty seconds.
+- **Installers.** The browser installer has a language selector. Launch the computer installer with `python tools/uv5r_flasher.py --lang pl` for Polish. Builds with saving enabled remember the radio language, DTMF setting and Dual Watch delay.
+- **Battery calibration.** In **SYSTEM → BATTERY CAL** set the current reading to 100% or restore the factory scale. Calibration affects the percentage display only.
+- **Power-on screen.** A green, editable radio name appears against black, with smaller battery percentage and voltage below it. Choose **SYSTEM → BOOT SCREEN → PICTURE** for a saved or uploaded image.
+
+### APRS and experimental YSF reception
+
+- **SQ3A Radio 0.2.2 for Android.** Added Polish translations for radio settings and responses. The **# / F** key explains the scan list shortcut. Polish frequency fields accept a decimal comma.
+- **SQ3A Radio 0.2.1 for Android.** Added PIN pairing guidance, more detailed Bluetooth messages, Polish by default, a language selector and clearer connection and radio controls.
+- **KISS TNC groundwork.** The firmware exposes the last valid AX.25 frame to Android, and the app shows received APRS packets. Added a KISS codec, tests for both directions with a simulated TNC and tests for APRS-IS forwarding rules.
+- **Android and APRS diagnostics.** Added the native SQ3A Radio project with BLE and USB, a screen preview, keypad and settings. Compatible firmware can save GPS coordinates and report counts for sync, data, valid AX.25 frames and FCS errors.
+- **APRS SQ3A 1.6.** Added the default PL/EU 144.800 MHz profile, automatic regional selection and a manual setting. Change the frequency in the APRS app or **Tools → Radio → APRS Frequency** on the site. APRS modulation on the main screen receives on the selected side or channel.
+- **APRS SQ3A 1.7.** Polish labels for stations, messages and settings follow the radio system language.
+- **APRS reception.** The firmware accepts a valid frame even when the modem has used all opening flags for synchronisation. The emulator checks the station list, message reception and binary TNC reads. The SQ3A bundle's app catalogue opens the same version as the installer.
+- **YSF / C4FM.** A computer prototype decodes FICH headers from demodulated WAV samples for file-based tests. Running the decoder on the radio remains in development.
+
+### Verification
+
+The automated checks and standard and debug builds for NRF and NRFB passed. Emulator coverage included scan list filtering, returning to a conversation after the Dual Watch delay, turning DTMF off, saving settings across a restart and both power-on screen modes.
+
+Physical radio testing of these changes remains to be done.
+
+[SQ3A guide](docs/SQ3A.md) · [SQ3A test plan](testing.md#sq3a-edition) · [Upstream Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini)
