@@ -1,12 +1,19 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "649b1aa6f7a146616181e3f653396eab30fcb9ba",
- "built": "v1.0.28",
+ "head": "31bf50feef1e0803402ba54e2b35720de0dffc89",
+ "built": "v1.0.29",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.29",
+   "sha": "31bf50feef1e0803402ba54e2b35720de0dffc89",
+   "date": "2026-12-14",
+   "time": 1797272830,
+   "subject": "release: SQ3A Edition 1.0.29"
+  },
   {
    "tag": "v1.0.28",
    "sha": "649b1aa6f7a146616181e3f653396eab30fcb9ba",
@@ -212,14 +219,50 @@
  ],
  "commits": [
   {
+   "sha": "31bf50feef1e0803402ba54e2b35720de0dffc89",
+   "date": "2026-12-14",
+   "time": 1797272830,
+   "subject": "release: SQ3A Edition 1.0.29",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "tips": [
+    "codex/android-sq3a"
+   ],
+   "switches": 23,
+   "fw": "337ca0ad038f1d1b"
+  },
+  {
+   "sha": "bed6a3d6b46c3cc2f16141bc302987469d424bcb",
+   "date": "2026-12-14",
+   "time": 1797272793,
+   "subject": "firmware: save confirmed repeater shifts in channel memory",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "switches": 23,
+   "fw": "1ba80b0fdb5af5e6"
+  },
+  {
+   "sha": "da60c59f02e11fc4ff39f2f35ec66980d9a4fe16",
+   "date": "2026-12-14",
+   "time": 1797272141,
+   "subject": "Publish SQ3A Edition website for 649b1aa",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
    "sha": "649b1aa6f7a146616181e3f653396eab30fcb9ba",
    "date": "2026-12-14",
    "time": 1797271802,
    "subject": "release: SQ3A Edition 1.0.28",
    "branches": [
-    "codex/android-sq3a"
-   ],
-   "tips": [
     "codex/android-sq3a"
    ],
    "switches": 23,
@@ -235,20 +278,6 @@
    ],
    "switches": 23,
    "fw": "8f12cb166d54519a"
-  },
-  {
-   "sha": "90201a3ad1134c9aa049803080719fdde2e0dcd9",
-   "date": "2026-12-14",
-   "time": 1797271243,
-   "subject": "Publish SQ3A Edition website for 14cd864",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
   },
   {
    "sha": "14cd8643856b61f15aa94338b1615e57778d3ba9",
@@ -282,28 +311,6 @@
    ],
    "switches": 23,
    "fw": "d94bc87144ad6abc"
-  },
-  {
-   "sha": "21210b3d0680b3ea2d01741e9b9463b2d5a49b5f",
-   "date": "2026-12-14",
-   "time": 1797269970,
-   "subject": "ui: update changed signal cells and keep B visible through priority checks",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "switches": 23,
-   "fw": "b9d279fac81877c3"
-  },
-  {
-   "sha": "b4dbf4fa659405217261a8b896d9862b7f083e04",
-   "date": "2026-12-14",
-   "time": 1797266549,
-   "subject": "Fix APRS framing after modem sync",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "switches": 23,
-   "fw": "b53151785eec8903"
   },
   {
    "sha": "89065a3807892782adb5410f710b10bdef5b61ad",
@@ -660,5 +667,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "649b1aa6f7a146616181e3f653396eab30fcb9ba"
+ "installer": "31bf50feef1e0803402ba54e2b35720de0dffc89"
 }
