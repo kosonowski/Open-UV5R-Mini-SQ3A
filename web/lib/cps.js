@@ -1189,6 +1189,40 @@ export function insertPreset(cp, preset, rxOnly) {
 
 /* ---------------------------------------------------------------------------------------------- sorting */
 
+// Move a selection by one numbered slot, or to an exact number. A single channel swaps with its destination.
+// Several channels moved to a number are inserted there as a block, keeping the other slots in order.
+export function reorderChannels(cp, slots, { start, direction } = {}) {
+  const selected = [...new Set(slots)].sort((a, b) => a - b);
+  if (!selected.length || selected.some(slot => !Number.isInteger(slot) || !getChannel(cp, slot))) return null;
+  const order = Array.from({ length: CHANNEL_COUNT }, (_, slot) => slot);
+  const swap = (a, b) => { [order[a], order[b]] = [order[b], order[a]]; };
+  let destination;
+  if (direction === -1 || direction === 1) {
+    destination = selected.map(slot => slot + direction);
+    if (destination[0] < 0 || destination.at(-1) >= CHANNEL_COUNT) return null;
+    const visit = direction < 0 ? selected : selected.slice().reverse();
+    for (const slot of visit) swap(slot, slot + direction);
+  } else {
+    if (!Number.isInteger(start) || start < 0 || start + selected.length > CHANNEL_COUNT) return null;
+    destination = selected.map((_, i) => start + i);
+    if (selected.length === 1) swap(selected[0], start);
+    else {
+      const picked = new Set(selected);
+      order.length = 0;
+      for (let slot = 0; slot < CHANNEL_COUNT; slot++) if (!picked.has(slot)) order.push(slot);
+      order.splice(start, 0, ...selected);
+    }
+  }
+  const pairs = order.flatMap((from, to) => from === to ? [] : [[from, to]]);
+  if (!pairs.length) return null;
+  const bytes = cp.channels.slice();
+  for (const [from, to] of pairs) {
+    cp.channels.set(bytes.subarray(from * CHANNEL_SIZE, (from + 1) * CHANNEL_SIZE), to * CHANNEL_SIZE);
+  }
+  remapZones(cp, pairs);
+  return destination;
+}
+
 // Put the given slots' channels back in a new order, in the same slots. key: 'freq' or 'name'. The 32-byte records
 // move as they are, so every byte the page does not model goes with its channel.
 export function sortSlots(cp, slots, key) {

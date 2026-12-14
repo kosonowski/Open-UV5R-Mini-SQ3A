@@ -1,5 +1,7 @@
 # Third-party code
 
+The SQ3A channel editor also uses a snapshot of publicly available FM repeater data from [Przemienniki.eu](https://przemienniki.eu/eksport-danych/), maintained by Wojtek Jakieła (SQ8W). The site documents community use of its export. The editor credits the source and shows the snapshot date. The snapshot contains station parameters and locality fields used by the search.
+
 Code we did not write is allowed when its licence lets us use it, change it where needed, and redistribute it, in
 this repo and in the images we build. That can be open source or proprietary (a chip vendor's SDK or libraries).
 

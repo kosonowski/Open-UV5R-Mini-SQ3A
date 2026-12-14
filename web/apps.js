@@ -23,7 +23,7 @@ const DAY = 24 * 3600 * 1000;
 let link = null, have = null, index = null, market = null, version = null, busy = false, own = null, ours = [];
 let after = () => {};                    // what to do when the radio restarts (remote.js)
 const params = new URLSearchParams(location.search);
-let show = 'all', search = params.get('search') || '';
+let show = 'all', search = params.get('search') || '', categoryFilter = '';
 const SHOW_MODS = params.has('mods');   // apps needing a hardware change, not tried with it yet (ours.js HW)
 const picked = new Map();                // app id -> 'add' | 'remove': changes waiting to be sent in one go
 export const updating = () => busy;
@@ -128,6 +128,7 @@ const kindOf = () => Object.keys(KINDS).find(k => KINDS[k].kind === have?.kind);
 const BADGE = { installed: t("Installed"), update: t("Update"), available: '', old: t("Needs newer system"), builtin: t("Part of the system"), unknown: t("Installed") };
 
 function wanted(x) {
+  if (categoryFilter && x.cat !== categoryFilter) return false;
   const normalize = text => text.toLocaleLowerCase(language).normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/ł/g, 'l');
   const view = displayApp(x);
   const find = normalize(search.trim());
@@ -194,7 +195,8 @@ function render() {
   box.classList.toggle('no-radio', !have);
   const rows = list.filter(wanted);
   for (const cat of CATS) {
-    const r = rows.filter(x => x.cat === cat).sort((a, b) => displayApp(a).title.localeCompare(displayApp(b).title, language));
+    const r = rows.filter(x => x.cat === cat).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)
+      || displayApp(a).title.localeCompare(displayApp(b).title, language));
     if (!r.length) continue;
     box.append(el('h3', 'sub-h', category(cat)));
     const g = el('div', 'app-grid');
@@ -529,6 +531,8 @@ export function disconnected() { link = have = null; picked.clear(); msg(''); re
 for (const id of ['all', 'in', 'up', 'out']) $('f-' + id).addEventListener('click', () => { show = id; render(); });
 $('a-search').value = search;
 $('a-search').addEventListener('input', e => { search = e.target.value; render(); });
+$('a-category').append(new Option(t("All categories"), ''), ...CATS.map(cat => new Option(category(cat), cat)));
+$('a-category').addEventListener('change', e => { categoryFilter = e.target.value; render(); });
 $('a-apply').addEventListener('click', apply);
 $('a-clear').addEventListener('click', () => { picked.clear(); render(); });
 $('a-all').addEventListener('click', updateAll);

@@ -4,7 +4,7 @@ import { initLocale, language } from './locale.js';
 export { language, number } from './locale.js';
 
 const page = {
-  docTitle: "Instalator Open UV-5R Mini",
+  docTitle: "Instalator SQ3A Edition",
   pageTitle: "Kompilacja i instalacja",
   navAbout: "O projekcie",
   navBuild: "Kompilacja i instalacja",

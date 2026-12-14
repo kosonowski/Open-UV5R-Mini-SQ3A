@@ -4,6 +4,12 @@
 
 Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini `v1.0.25`.
 
+### Strona projektu i programator kanałów
+
+- **Strona SQ3A Edition.** Bezpośrednie wejścia do instalatora, aplikacji, programatora i przemienników. Sekcja o forku przedstawia Artura Kosonowskiego (SQ3A) i prowadzi do SQ3A.pl, kodu forka oraz projektu bazowego. Katalog aplikacji ma filtr kategorii.
+- **Przenoszenie kanałów.** Zaznacz pojedynczy kanał lub kilka, przesuń wybór o jeden numer albo wstaw grupę od wskazanego numeru. Rekordy zachowują ustawienia i przynależność do stref. Operację można cofnąć.
+- **Przemienniki FM.** Programator wyszukuje wpisy 2 m i 70 cm z Przemienniki.eu po znaku, miejscowości, lokatorze i częstotliwości. Wybrane wpisy trafiają do wolnych miejsc roboczej listy kanałów.
+
 ### Skanowanie i nasłuch
 
 - **Odczyt siły sygnału.** W **SYSTEM → S-METR** można wybrać wartość S po prawej, dBm po lewej, oba odczyty albo same słupki. Przekreślone **TX** jest po prawej stronie nazwy kanału.

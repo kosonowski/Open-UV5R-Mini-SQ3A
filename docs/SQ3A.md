@@ -25,6 +25,14 @@ W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S**, 
 
 W **MENU → SYSTEM → DIODA CZUWANIA** można włączyć krótki błysk zielonej diody w czasie czuwania. **SYSTEM → ODSTĘP DIODY** ustala odstęp od 1 do 60 sekund. Wartość domyślna to 5 sekund.
 
+## Kanały i przemienniki w przeglądarce
+
+W **Narzędzia → Kanały** zaznacz jeden kanał lub kilka pól w pierwszej kolumnie. **Przenieś w górę** i **Przenieś w dół** zmieniają numery o jeden. **Przenieś do numeru** zamienia miejscami pojedynczy kanał z zajętym miejscem docelowym lub wstawia kilka kanałów jako blok od wskazanego numeru. Pozostałe kanały zachowują wzajemną kolejność przy wstawianiu bloku. Ustawienia i przynależność do stref podążają za kanałem, a zmiany możesz cofnąć. Po zmianie numeracji sprawdź indywidualne wybory listy Multiwatch, które radio zapisuje według numerów pamięci w osobnych ustawieniach.
+
+W **Narzędzia → Przemienniki** znajdziesz analogowe wpisy FM 2 m i 70 cm oznaczone jako działające albo w trakcie testów. Wpisz znak, miejscowość, lokator lub częstotliwość. Zaznacz jedną lub kilka pozycji i wybierz **Dodaj zaznaczone do kanałów**. Przemienniki zajmują wolne miejsca roboczej listy, a istniejące odpowiedniki są pomijane. Opcja **Tylko odbiór** przygotowuje kanały bez częstotliwości nadawania. Po sprawdzeniu zmian użyj osobnego przycisku **Zapisz** w programatorze, aby zapisać je w podłączonym radiu.
+
+Na stronie jest widoczna data danych z [Przemienniki.eu](https://przemienniki.eu/eksport-danych/). Plik katalogu odświeża się poleceniem `node web/tools/mkrepeaters.mjs YYYY-MM-DD`, podając datę pobrania. Przeglądarka pobiera mały katalog z GitHub Pages.
+
 ## Multiwatch VFO-B
 
 Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIWATCH VFO-B**. To nowa nazwa Active Scan. Opcja jest też dostępna w Remote → Tools i w dotychczasowym skrócie WATCH MODE. A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie lub całej pamięci. Skan pomija puste wpisy, częstotliwości spoza odbiornika, kanały z modulacją aplikacji, FM radio i pozycje pomijane przez zwykły skan. Squelch 0 na skanowanym kanale B staje się na czas podglądu squelchem 1.

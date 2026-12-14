@@ -5,8 +5,10 @@
 //   node tests/cps_host.mjs
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as Cps from '../web/lib/cps.js';
 import { LineLink } from '../web/lib/remote.js';
+import { findRepeaters, planRepeaterImport, repeatersFromExport } from '../web/lib/repeaters.js';
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -601,6 +603,75 @@ test('a swap moves both zones with their channels', () => {
   Cps.remapZones(cp, [[4, 5], [5, 4]]);
   assert.deepEqual(Cps.zonesOf(cp).map(z => z.members), [[5], [4]]);
   assert.equal(Cps.getChannel(cp, 4).name, 'A', 'the channels themselves did not move here');
+});
+
+test('moving an adjacent and a disjoint selection keeps records, gaps and zone membership', () => {
+  const cp = Cps.blankCodeplug();
+  for (const [slot, name] of [[1, 'A'], [2, 'B'], [3, 'C'], [6, 'D'], [7, 'E']]) {
+    Cps.setChannel(cp, slot, Cps.newChannel({ name, rx: 14550000, tx: 14550000 }));
+    Cps.channelAt(cp, slot)[12] = 77 + slot;
+  }
+  Cps.setZones(cp, [{ name: 'PICK', members: [2, 3, 7] }, { name: 'CROSS', members: [1, 6, 7] }]);
+  const before = Cps.cloneCodeplug(cp);
+  assert.deepEqual(Cps.reorderChannels(cp, [7, 3, 2, 2], { direction: -1 }), [1, 2, 6]);
+  assert.deepEqual(Cps.channelList(cp).map(({ slot, ch }) => [slot, ch.name, ch.signal]),
+    [[1, 'B', 79], [2, 'C', 80], [3, 'A', 78], [6, 'E', 84], [7, 'D', 83]]);
+  assert.deepEqual(Cps.zonesOf(cp).map(z => z.members), [[1, 2, 6], [3, 6, 7]]);
+  assert.deepEqual(Cps.reorderChannels(cp, [1, 2, 6], { direction: 1 }), [2, 3, 7]);
+  assert.equal(Cps.sameCodeplug(cp, before), true);
+});
+
+test('moving a selection to a number inserts a block and invalid moves change nothing', () => {
+  const cp = Cps.blankCodeplug();
+  for (const [slot, name] of [[0, 'A'], [2, 'B'], [3, 'C'], [4, 'D'], [6, 'E']]) {
+    Cps.setChannel(cp, slot, Cps.newChannel({ name, rx: 14550000, tx: 14550000 }));
+  }
+  Cps.setZones(cp, [{ name: 'KEEP', members: [2, 3] }]);
+  const before = Cps.cloneCodeplug(cp);
+  assert.equal(Cps.reorderChannels(cp, [0, 3], { direction: -1 }), null);
+  assert.equal(Cps.reorderChannels(cp, [0, 3], { start: 998 }), null);
+  assert.equal(Cps.reorderChannels(cp, [1, 3], { start: 5 }), null);
+  assert.equal(Cps.sameCodeplug(cp, before), true);
+  assert.deepEqual(Cps.reorderChannels(cp, [3, 0], { start: 4 }), [4, 5]);
+  assert.deepEqual(Cps.channelList(cp).map(({ slot, ch }) => [slot, ch.name]), [[1, 'B'], [2, 'D'], [4, 'A'], [5, 'C'], [6, 'E']]);
+  assert.deepEqual(Cps.zonesOf(cp)[0].members, [1, 5]);
+  assert.deepEqual(Cps.reorderChannels(cp, [4], { start: 6 }), [6]);
+  assert.equal(Cps.getChannel(cp, 4).name, 'E');
+  assert.equal(Cps.getChannel(cp, 6).name, 'A');
+});
+
+test('FM directory filters ineligible modes and maps repeater input to radio transmit', () => {
+  const analog = { callsign: 'sr3test', modes: ['fm', 'dmr'], status: 'working', qth: 'Łódź', locator: 'JO92',
+    tx_frequency: 438.825, rx_frequency: 431.225, tx_ctcss: 88.5, rx_ctcss: 110.9, rx_1750: true };
+  const rows = repeatersFromExport([analog, analog, null, { ...analog, modes: ['dmr'] }, { ...analog, status: 'off' },
+    { ...analog, callsign: 'SR3ONLY', rx_frequency: false, status: 'testing' }]);
+  assert.equal(rows.length, 2);
+  const [picked] = findRepeaters(rows, 'lodz 438,825 SR3TEST', '70cm');
+  assert.deepEqual([picked.rx, picked.tx, picked.txTone, picked.toneBurst], [43882500, 43122500, 1109, true]);
+  assert.deepEqual(findRepeaters(rows, 'JO92', '2m'), []);
+  assert.deepEqual([rows[0].tx, rows[0].txTone, rows[0].testing], [0, 0, true]);
+  const dir = JSON.parse(readFileSync(new URL('../web/data/repeaters.json', import.meta.url)));
+  assert.match(dir.date, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(dir.repeaters.length > 200 && findRepeaters(dir.repeaters, 'SR3', '2m').length);
+});
+
+test('repeaters use empty records, skip exact duplicates and refuse a partial import', () => {
+  const cp = Cps.blankCodeplug();
+  const rpt1 = { name: 'SR3TST', rx: 43882500, tx: 43122500, txTone: 1109 };
+  const rpt2 = { name: 'SR4TST', rx: 43882500, tx: 43122500, txTone: 1109 };
+  for (let slot = 0; slot < Cps.CHANNEL_COUNT; slot++) {
+    if (slot !== 4 && slot !== 7) Cps.setChannel(cp, slot, Cps.newChannel({ ...rpt1 }));
+  }
+  const original = Cps.cloneCodeplug(cp);
+  const plan = planRepeaterImport(cp, [rpt1, rpt2, rpt2], false);
+  assert.equal(plan.duplicate, 2);
+  assert.equal(plan.additions[0].slot, 4);
+  assert.equal(plan.additions[0].ch.txTone, 1109);
+  const rx = planRepeaterImport(cp, [rpt1, rpt2], true);
+  assert.deepEqual(rx.additions.map(({ slot, ch }) => [slot, ch.tx, ch.txTone]), [[4, 0, 0], [7, 0, 0]]);
+  assert.deepEqual(planRepeaterImport(cp, [rpt1, rpt2, { ...rpt2, name: 'SR5TST' }], true).additions, []);
+  assert.equal(planRepeaterImport(cp, [rpt1, rpt2, { ...rpt2, name: 'SR5TST' }], true).full, true);
+  assert.equal(Cps.sameCodeplug(cp, original), true);
 });
 
 test('a channel can be in several zones, and setZoneMember says when it is already', () => {

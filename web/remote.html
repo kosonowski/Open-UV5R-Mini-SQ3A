@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-i18n="open-uv-5r-mini-apps">Open UV-5R Mini Apps, Remote and Tools</title>
+<title data-i18n="open-uv-5r-mini-apps">SQ3A Edition · Apps, channels and radio control</title>
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="img/app-180.png">
@@ -173,7 +173,7 @@
 <header class="top">
   <div class="wrap top-row">
     <div>
-      <p class="brand">Open UV-5R Mini</p>
+      <p class="brand">SQ3A Edition</p>
       <h1 id="page-h" data-i18n="page-h">Apps</h1>
     </div>
     <div class="conn-bar">
@@ -188,7 +188,7 @@
       <a href="remote.html#tools" id="n-tools" data-i18n="n-tools">Tools</a>
       <a href="remote.html#make" id="n-make" class="wide-only" data-i18n="n-make">Make</a>
       <a href="wiki/index.html">Wiki</a>
-      <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+      <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A">GitHub</a>
       <label class="site-language">Język / Language
         <select data-site-language><option value="pl">Polski</option><option value="en">English</option></select>
       </label>
@@ -215,6 +215,7 @@
   <p id="rmsg" class="msg"></p>
 
   <section id="p-apps" role="tabpanel" aria-labelledby="t-apps">
+    <p class="app-intro" data-i18n="apps-intro">Browse the radio's app catalogue. Connect the radio to install apps or see available updates.</p>
     <details class="small help"><summary data-i18n="help">Help</summary>
       <p data-i18n="everything-you-can-put-on">Everything you can put on the radio. A radio that never had our firmware needs a <a href="flash.html" data-i18n="full-flash">full flash</a>
         first; its first apps are picked there.</p>
@@ -226,6 +227,7 @@
     </details>
     <div class="filters">
       <input id="a-search" type="search" placeholder="Search apps" aria-label="Search apps">
+      <select id="a-category" aria-label="App category"></select>
       <div class="seg scroll" role="group" aria-label="Show">
         <button type="button" id="f-all" data-i18n="f-all">All</button><button type="button" id="f-in" data-i18n="f-in">Installed</button><button
           type="button" id="f-up" data-i18n="f-up">Updates</button><button type="button" id="f-out" data-i18n="f-out">Not installed</button>
@@ -330,8 +332,9 @@
       <p data-i18n="by-bluetooth-a-read-or">By Bluetooth, a read or a write is slower. If the radio does not answer, update its system, or open BT CPS on it.</p>
       <p data-i18n="files-open-edit-and-save">Files open, edit and save without a radio. Reading and writing have been tried on one radio.</p>
     </details>
-    <nav class="cps-tabs" role="tablist" aria-label="Tools">
+    <nav class="cps-tabs" id="cps-tabs" role="tablist" aria-label="Tools">
       <button type="button" role="tab" id="ct-channels" aria-controls="cps-channels" aria-selected="true" data-i18n="ct-channels">Channels</button>
+      <button type="button" role="tab" id="ct-repeaters" aria-controls="cps-repeaters" aria-selected="false" tabindex="-1" data-i18n="ct-repeaters">Repeaters</button>
       <button type="button" role="tab" id="ct-zones" aria-controls="cps-zones" aria-selected="false" tabindex="-1" data-i18n="ct-zones">Zones</button>
       <button type="button" role="tab" id="ct-settings" aria-controls="cps-settings" aria-selected="false" tabindex="-1" data-i18n="ct-settings">Settings</button>
       <button type="button" role="tab" id="ct-dtmf" aria-controls="cps-dtmf" aria-selected="false" tabindex="-1">DTMF</button>
@@ -350,6 +353,7 @@
     <p id="cps-noserial" class="note" hidden data-i18n="cps-noserial">This browser has no Web Serial, so it cannot reach a radio here. Chrome or
       Edge on a computer can. Files still open, edit and save.</p>
     <div id="cps-channels" class="cps-pane" role="tabpanel" aria-labelledby="ct-channels"></div>
+    <div id="cps-repeaters" class="cps-pane" role="tabpanel" aria-labelledby="ct-repeaters" hidden></div>
     <div id="cps-zones" class="cps-pane" role="tabpanel" aria-labelledby="ct-zones" hidden></div>
     <div id="cps-settings" class="cps-pane" role="tabpanel" aria-labelledby="ct-settings" hidden></div>
     <div id="cps-dtmf" class="cps-pane" role="tabpanel" aria-labelledby="ct-dtmf" hidden></div>
