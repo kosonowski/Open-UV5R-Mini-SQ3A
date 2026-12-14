@@ -1,5 +1,15 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## SQ3A Edition 1.0.27 · 14 grudnia 2026
+
+### Aplikacja Miernik sygnału
+
+- **Odczyt dBm i S.** Cztery duże znaki, w tym minus, mieszczą się w osobnym polu. Zmiana liczby nie zasłania już początku napisu S9+20.
+- **Odświeżanie.** Miernik podmienia zmienione cyfry oraz fragmenty paska i wykresu. Historia przesuwa się również wtedy, gdy jej pierwszy i ostatni punkt mają tę samą wysokość co poprzednio.
+- **Maksimum.** Jasna kreska mieści się w pasku i nie zostawia śladów po zmianie położenia. Krótkie **# (F) → ↑** ustawia maksimum na bieżący pomiar. Dolny wiersz i podpowiedź skrótu są po polsku przy polskim języku radia.
+
+Widok rysuje firmware. Zainstalowany moduł **SIGNAL METER 1.3** można zachować. Próba na fizycznym wyświetlaczu pozostaje do wykonania.
+
 ## SQ3A Edition 1.0.26 · 14 grudnia 2026
 
 Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini `v1.0.25`.
