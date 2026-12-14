@@ -419,16 +419,32 @@ BK4819_Tone_t BK4819_CssScanRead(uint32_t *value)
 
 /* DTMF decoder on receive, as stock sub_01E4D40A: REG_24 = 0x8A7F (V0.04: 0x87FF), REG_3F = 0x0800 (only the "DTMF
  * found" interrupt). Off as stock sub_01E4111C: REG_24 bit 5 cleared. */
+#define DTMF_FOUND 0x0800u
+
+static void dtmf_sense(bool enabled)
+{
+	uint16_t reg = enabled ? gVariantRf.dtmf_rx : (uint16_t)(BK4819_ReadRegister(BK4819_REG_24) & ~0x20u);
+	BK4819_WriteRegister(BK4819_REG_24, reg);
+}
+
 void BK4819_DtmfRxOn(void)
 {
-	BK4819_WriteRegister(BK4819_REG_24, gVariantRf.dtmf_rx);
-	BK4819_WriteRegister(BK4819_REG_3F, 0x0800);
+	dtmf_sense(true);
+	BK4819_WriteRegister(BK4819_REG_3F, DTMF_FOUND);
 }
 
 void BK4819_DtmfRxOff(void)
 {
-	BK4819_WriteRegister(BK4819_REG_24, (uint16_t)(BK4819_ReadRegister(BK4819_REG_24) & ~0x20u));
+	dtmf_sense(false);
 	BK4819_WriteRegister(BK4819_REG_3F, 0x0000);
+}
+
+void BK4819_DtmfRxSet(bool enabled)
+{
+	uint16_t mask = BK4819_ReadRegister(BK4819_REG_3F);
+	dtmf_sense(enabled);
+	BK4819_WriteRegister(BK4819_REG_3F, enabled ? mask | DTMF_FOUND : mask & ~DTMF_FOUND);
+	(void)BK4819_TakeFlags(DTMF_FOUND);
 }
 
 /* Tones sent while transmitting, the stock way.
@@ -484,9 +500,9 @@ void BK4819_TxMonitor(bool on)
  * in REG_0B bits 8-11 (0x01E53CC0). */
 int BK4819_DtmfTake(void)
 {
-	uint16_t f = BK4819_TakeFlags(0x0800u);
+	uint16_t f = BK4819_TakeFlags(DTMF_FOUND);
 
-	if (!(f & 0x0800u))
+	if (!(f & DTMF_FOUND))
 		return -1;
 	return (BK4819_ReadRegister(BK4819_REG_0B) >> 8) & 0xF;
 }

@@ -3,23 +3,48 @@
 
 static bool s_peek, s_held, s_after;       /* s_after: the active side had a signal or transmitted */
 static uint32_t s_ms, s_wait, s_hang = DW_HANG_MS;   /* how long to stay: on the active side, on the other */
+static uint16_t s_manual_wait;
 
 /* the pause after a signal outlives it: a key or a menu doesn't end it early */
 void DW_Reset(void) { s_peek = s_held = false; s_ms = 0; }
 void DW_Pause(void) { s_after = true; s_ms = 0; s_wait = DW_AFTER_TX_MS; }
 void DW_HoldOther(void) { s_peek = s_held = true; s_after = false; s_ms = 0; s_hang = DW_AFTER_TX_MS; }
-bool DW_Waiting(void) { return s_after; }
+bool DW_Waiting(void) { return s_after || DW_ManualActive(); }
 bool DW_Peeking(void) { return s_peek; }
 bool DW_Held(void) { return s_peek && s_held; }
+bool DW_ManualActive(void) { return s_manual_wait != 0; }
+
+void DW_ManualDelay(uint16_t ms)
+{
+	DW_Reset();
+	s_after = false;
+	s_manual_wait = ms;
+}
+
+void DW_ManualActivity(void)
+{
+	if (DW_ManualActive())
+		s_ms = 0;
+}
 
 DwAction_t DW_Tick(bool enabled, bool busy, bool open, uint16_t tick_ms)
 {
-	if (!enabled || busy) {
+	if (!enabled)
+		s_manual_wait = 0;
+	if (!enabled || busy || (DW_ManualActive() && open)) {
 		bool was = s_peek;
 		DW_Reset();
 		return was ? DW_END : DW_NONE;
 	}
 	s_ms += tick_ms;
+	if (DW_ManualActive()) {
+		if (s_ms < s_manual_wait)
+			return DW_NONE;
+		s_manual_wait = 0;
+		/* The quiet interval already elapsed. Check the other side on this tick. */
+		s_after = true;
+		s_wait = 0;
+	}
 	if (!s_peek) {
 		if (open) {
 			s_after = true;

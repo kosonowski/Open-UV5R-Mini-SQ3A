@@ -52,6 +52,7 @@
 #include "radio/scan.h"
 #include "radio/vox.h"
 #include "store/settings.h"
+#include "store/sq3a.h"
 #include "radio/tones.h"
 #include "radio/txlock.h"
 #include "update/update.h"
@@ -959,6 +960,8 @@ static void main_view(UiMain_t *v)
 		const char *status = !s_asc.running ? "ACTIVE SCAN PAUSED" : s_asc.empty ? "SCAN: NO CHANNELS"
 		                   : s_peek_held ? "SCAN: B RECEIVING" : "ACTIVE SCAN";
 		copy_text(v->bottom, UI_Local(status), sizeof v->bottom);
+	} else if (DW_ManualActive()) {
+		copy_text(v->bottom, UI_Local("DW: MANUAL PAUSE"), sizeof v->bottom);
 	} else if (gStock.raw[0x3A] == 1u) {
 		/* VOX keys the radio on any sound (a key beep, a breath): always in sight while on (Sean, 2026-11-27) */
 		copy_text(v->bottom, UI_Local("VOX ON"), sizeof v->bottom);
@@ -1100,7 +1103,9 @@ static const SetItem_t SET_ITEMS[] = {
 	NUMBER("MIC GAIN",    &gRadioMicTrim,    31,   1,  15, "",   SET_SIGNED),   /* row 31: what is sent: -15..+15 chip steps (0.5 dB each) off the calibrated gain */
 	CHOICES("MIC METER",  &s_mic_on,          2, L_ONOFF),           /* row 32: the bar on the bottom line while transmitting */
 	CHOICES("AWAKE LED",  &s_awake_led,       2, L_ONOFF),           /* row 33: the green LED blinks every 5 s while the radio is awake */
-	CHOICES("LANGUAGE",   &gUiLanguage,       2, L_LANGUAGE),        /* row 34 */
+	CHOICES("LANGUAGE",   &gSq3a.language,    2, L_LANGUAGE),        /* row 34 */
+	CHOICES("DTMF RX",    &gSq3a.dtmf_rx,     2, L_ONOFF),           /* row 35 */
+	NUMBER("DW RESUME",   &gSq3a.dw_resume_s, SQ3A_DW_RESUME_MAX + 1u, 1, 0, "S", SET_NUMBER_OFF),
 };
 #undef NUMBER
 #undef BUTTON
@@ -1115,6 +1120,7 @@ static const SetItem_t SET_ITEMS[] = {
 #define M_EQ_DBL   (M_SET0 + 21)
 #define M_EQ_HOLD  (M_SET0 + 22)
 #define M_LOCKPTT  (M_SET0 + 23)
+#define M_DW_RESUME (M_SET0 + 36)
 /* Items are numbered by position (draw_menu), so one left out of the build leaves no gap in the numbers. */
 #define M_SLEEPNOW M_SETEND             /* sleep at once */
 #if KEYTEST_ENABLE
@@ -1142,14 +1148,14 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
 #define BT_ROW (MON_ENABLE && BT_LE_ENABLE)  /* BLUETOOTH ON/OFF, before the Bluetooth apps */
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
-static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE };
+static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE, M_DW_RESUME };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
 static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
                                    SI(14), M_NAME, M_BTNMAP, M_TASKS,
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
 #endif
-                                   SI(34), M_REGION, M_TXLOCK, M_PCINST };
+                                   SI(34), SI(35), M_REGION, M_TXLOCK, M_PCINST };
 #define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 
@@ -1458,13 +1464,24 @@ static const char *set_value(const SetItem_t *it, char *b)
 
 static void bt_switch(void);
 
-static void set_changed(const SetItem_t *it)
+static bool set_setting(const SetItem_t *it, int at)
 {
-	if (it->var == &gUiLanguage) {
-		if (gAppsFlashOk && !UI_LanguageSave()) {
-			gUiLanguage ^= 1u;
-			s_menu_say = "SAVE FAILED";
+	uint8_t was = *it->var;
+	set_to(it, at);
+	if (it->var == &gSq3a.language || it->var == &gSq3a.dtmf_rx || it->var == &gSq3a.dw_resume_s) {
+		if (*it->var == was)
+			return true;
+		if (gAppsFlashOk && !SQ3A_Save()) {
+			*it->var = was;
+			return false;
 		}
+		if (it->var == &gSq3a.dtmf_rx) {
+			RADIO_SetDtmfReceive(gSq3a.dtmf_rx);
+			s_dtmf_len = 0;
+			s_dtmf[0] = 0;
+			s_dtmf_ms = 0;
+		} else if (it->var == &gSq3a.dw_resume_s && DW_ManualActive())
+			DW_ManualDelay((uint16_t)(gSq3a.dw_resume_s * 1000u));
 		s_redraw = true;
 	}
 	if (it->var == &gStock.raw[0x3A])
@@ -1473,6 +1490,7 @@ static void set_changed(const SetItem_t *it)
 		bt_switch();
 	if (it->style == SET_KEYS)
 		RADIO_Monitor(false);            /* a monitor left on by the old action ends */
+	return true;
 }
 
 /* Repeater shift: the TX frequency follows the RX one at a fixed offset. s_offset keeps the offset while the shift
@@ -1525,6 +1543,7 @@ static TextEntry_t s_name_te;            /* the channel name being typed (ui/tex
 /* FREQUENCY typed in the menu: kHz digits so far */
 static uint32_t s_freq_khz;
 static uint8_t  s_freq_n;
+static uint8_t  s_dw_resume_edit;        /* adjust with the arrows, write flash once on MENU */
 
 static void scan_range(uint32_t *lo, uint32_t *hi);
 static void scan_range_set(bool low, uint32_t mhz);
@@ -1550,6 +1569,8 @@ static bool naming(void) { return s_menu_edit && (s_menu_sel == M_CHNAME || s_me
 
 static const char *menu_value(int i, char *b)
 {
+	if (i == M_DW_RESUME && s_menu_sel == i && s_menu_edit)
+		return set_label(&SET_ITEMS[i - M_SET0], s_dw_resume_edit, b);
 	if (i >= M_SET0 && i < M_SETEND)
 		return set_value(&SET_ITEMS[i - M_SET0], b);
 	if (i >= M_APP0)
@@ -1767,9 +1788,13 @@ static void menu_change(int i, int dir)
 {
 	if (i >= M_SET0 && i < M_SETEND) {
 		const SetItem_t *it = &SET_ITEMS[i - M_SET0];
-		int n = set_count(it), at = set_index(it);
-		set_to(it, ((at < 0 ? 0 : at) + n + (dir ? dir : 1)) % n);
-		set_changed(it);
+		bool preview = i == M_DW_RESUME && s_menu_edit;
+		int n = set_count(it), at = preview ? s_dw_resume_edit : set_index(it);
+		int next = ((at < 0 ? 0 : at) + n + (dir ? dir : 1)) % n;
+		if (preview)
+			s_dw_resume_edit = (uint8_t)next;
+		else if (!set_setting(it, next))
+			s_menu_say = "SAVE FAILED";
 		return;
 	}
 	switch (i) {
@@ -1844,10 +1869,14 @@ static void menu_change(int i, int dir)
 	}
 	case M_AB:
 		side_switch();
+		if (gStock.raw[SET_DUAL_WATCH] && gSq3a.dw_resume_s)
+			DW_ManualDelay((uint16_t)(gSq3a.dw_resume_s * 1000u));
 		return;
 	case M_DW: {
 		unsigned m = (watch_mode() + WATCH_COUNT + (unsigned)(dir ? dir : 1)) % WATCH_COUNT;
 		dw_end();
+		if (DW_ManualActive())
+			DW_ManualDelay(0);
 		gStock.raw[SET_DUAL_WATCH] = m == 2u;
 		s_one = m == 0u;
 		s_active_scan = m == 3u;
@@ -1985,7 +2014,7 @@ static void draw_menu(void)
 		}
 		if (m.sel < SEC_TOP) {             /* "14 ITEMS" */
 			/* The range already gives the count and avoids inflecting a separate label. */
-			copy_text(put_num(b, (unsigned)sec_len(m.sel)), gUiLanguage ? "" : " ITEMS", 7);
+			copy_text(put_num(b, (unsigned)sec_len(m.sel)), gSq3a.language ? "" : " ITEMS", 7);
 			m.value = b;
 		} else
 			m.value = VERSION_Show();
@@ -3614,6 +3643,15 @@ static void menu_enter(void)
 		RADIO_Beep(400, 120);
 		return;
 #endif
+	case M_DW_RESUME:
+		if (!s_menu_edit) {
+			s_dw_resume_edit = gSq3a.dw_resume_s;
+			s_menu_edit = 1;
+		} else if (set_setting(&SET_ITEMS[M_DW_RESUME - M_SET0], s_dw_resume_edit)) {
+			s_menu_edit = 0;
+		} else
+			s_menu_say = "SAVE FAILED";
+		return;
 	default:
 		s_menu_edit = !s_menu_edit;
 		s_freq_n = 0;
@@ -4066,19 +4104,19 @@ static void help_buttons(const AppDef_t *app)
 
 static void draw_help(void)
 {
-	const char *lines = gUiLanguage ? HELP_MAIN_PL : HELP_MAIN;
+	const char *lines = gSq3a.language ? HELP_MAIN_PL : HELP_MAIN;
 	const char *more = 0, *title = UI_Local("MAIN");
 
 	if (s_help_from == SCREEN_MENU || s_help_from == SCREEN_ABOUT) {
-		lines = gUiLanguage ? HELP_MENU_PL : HELP_MENU;
+		lines = gSq3a.language ? HELP_MENU_PL : HELP_MENU;
 		title = "MENU";
 	} else if (s_help_from == SCREEN_SCAN_LIST) {
-		lines = gUiLanguage ? HELP_SCAN_LIST_PL : HELP_SCAN_LIST;
+		lines = gSq3a.language ? HELP_SCAN_LIST_PL : HELP_SCAN_LIST;
 		title = UI_Local("SCAN LIST");
 	} else if (s_help_from == SCREEN_APP && s_app) {
 		title = s_app->name;
 		lines = s_app->help;
-		more = gUiLanguage ? HELP_APP_PL : HELP_APP;
+		more = gSq3a.language ? HELP_APP_PL : HELP_APP;
 	}
 	UI_HelpBegin(title, s_help_top);
 	if (s_help_from == SCREEN_MAIN)
@@ -4607,7 +4645,7 @@ void APP_Init(void)
 	gAppsFlashOk = s_xf_ok;
 	if (gAppsFlashOk) {
 		mode_load();
-		UI_LanguageLoad();
+		SQ3A_Load();
 	}
 	if (s_xf_ok) {
 		uint8_t *cal = gScratch;         /* copied by CALIB_Set; nothing has the scratch RAM yet at power-on */
@@ -4619,6 +4657,7 @@ void APP_Init(void)
 	ADC_Init();
 	BATTERY_Set(ADC_Read(ADC_CH_BATTERY, 8));
 	RADIO_Init();
+	RADIO_SetDtmfReceive(gSq3a.dtmf_rx);
 	start_from_stock();
 	{
 		/* "LOAD S1 V1 X1": settings log, VFO log, our extra bytes (channel numbers, volume) found at start-up */
@@ -4979,7 +5018,7 @@ static void duty_tick(uint16_t off_ms, uint16_t listen_ms)
 		if (s_phase_ms >= off_ms) {          /* listen: the next side in turn with dual watch on, else this one */
 			s_phase_ms = 0;
 			s_listening = true;
-			s_listen_other = !s_active_scan && gStock.raw[SET_DUAL_WATCH] && !s_listen_other;
+			s_listen_other = !s_active_scan && gStock.raw[SET_DUAL_WATCH] && !DW_ManualActive() && !s_listen_other;
 			if (s_listen_other)
 				dw_begin();              /* the other side's settings, receiver awake (RADIO_Apply) */
 			else
@@ -5133,7 +5172,7 @@ static void sleep_tick(bool busy)
 			return;
 		}
 	}
-	if (bs && s_screen == SCREEN_MAIN && !BCAST_On() && !s_mode_run && s_idle_sleep_ms >= BSAVE_IDLE_MS) {
+	if (bs && s_screen == SCREEN_MAIN && !BCAST_On() && !s_mode_run && !DW_ManualActive() && s_idle_sleep_ms >= BSAVE_IDLE_MS) {
 		duty_start();
 		duty_tick((uint16_t)(bs * 100u), BSAVE_LISTEN_MS);
 	} else
@@ -5813,7 +5852,7 @@ void APP_Tick(void)
 	if (s_tx_swapped && !ptt && !s_tail_ms && !s_eot && RADIO_State() != RADIO_TX) {
 		side_switch();                     /* the transmission on the other side is over: back to the selected one */
 		s_tx_swapped = false;
-		if (!s_active_scan && gStock.raw[SET_DUAL_WATCH] && (s_screen == SCREEN_MAIN || s_ptt_call)) {
+		if (!s_active_scan && gStock.raw[SET_DUAL_WATCH] && !DW_ManualActive() && (s_screen == SCREEN_MAIN || s_ptt_call)) {
 			/* The reply comes there: listen a moment more. */
 			dw_begin();
 			s_peek_held = true;
@@ -5911,6 +5950,7 @@ void APP_Tick(void)
 	else if (!s_duty_on && !RADIO_OverlayOn()) /* not while broadcast FM or the APP_RF overlay owns receive */
 		dw_tick(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]   /* a mode keeps its side */
 		        || !(s_screen == SCREEN_MAIN || (s_screen == SCREEN_APP && dw_in_app()))
+		        || (DW_ManualActive() && (s_key_held != KEY_INVALID || s_tail_ms || s_eot))
 		        || RADIO_State() == RADIO_TX || (s_screen == SCREEN_MAIN && cw_shown()) || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
 	if (RADIO_State() == RADIO_RX_OPEN)
 		light_wake();
@@ -6045,6 +6085,7 @@ void APP_Tick(void)
 		go(SCREEN_MAIN);
 	}
 	if (k != KEY_INVALID) {
+		DW_ManualActivity();
 		if (!key_keeps_call(k))
 			dw_end();                      /* keys act on the active side */
 		sweep_end();                       /* and find the receiver tuned, scanning or not */
@@ -6508,13 +6549,10 @@ static const char *put_list(int id, int k)
 {
 	int at = 0, n = list_info(id, &at);
 
-	if (k >= n)
+	if (k < 0 || k >= n)
 		return "not one of its values";
-	if (id >= M_SET0 && id < M_SETEND) {
-		set_to(&SET_ITEMS[id - M_SET0], k);
-		set_changed(&SET_ITEMS[id - M_SET0]);
-		return 0;
-	}
+	if (id >= M_SET0 && id < M_SETEND)
+		return set_setting(&SET_ITEMS[id - M_SET0], k) ? 0 : "the flash did not take it";
 	switch (id) {
 	case M_RXTONE: gVfo.rx_tone = TONE_Step(0, k); RADIO_Apply(); return 0;
 	case M_TXTONE: gVfo.tx_tone = TONE_Step(0, k); RADIO_Apply(); return 0;

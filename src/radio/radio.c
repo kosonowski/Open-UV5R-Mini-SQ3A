@@ -26,6 +26,7 @@ uint8_t  RADIO_StepN(void) { return RADIO_StepCount; }
 
 static RadioState_t s_state;
 static uint16_t s_rssi;
+static bool     s_dtmf_rx = true;
 /* CW keying (RADIO_CwPrepare, below): the registers receive needs back, the calibrated bias and gain, and whether the
  * tagged session is up or a mark is on. In .ram2: the image has no free bss. */
 typedef struct {
@@ -242,6 +243,14 @@ static uint32_t rx_freq(void)
 	return FREQ_OK(above) ? above : gVfo.freq - RADIO_OVERLAY_OFFSET;
 }
 
+static void dtmf_rx_apply(void)
+{
+	if (s_dtmf_rx)
+		BK4819_DtmfRxOn();
+	else
+		BK4819_DtmfRxOff();
+}
+
 void RADIO_Apply(void)
 {
 	if (gVfo.freq < FREQ_MIN)
@@ -273,7 +282,7 @@ void RADIO_Apply(void)
 	gVfo.tx_tone = TONE_Normalise(gVfo.tx_tone);
 	rx_squelch_reset();
 	BK4819_RxOn();
-	BK4819_DtmfRxOn();
+	dtmf_rx_apply();
 	squelch_levels();
 	s_state = RADIO_RX;
 	audio(gVfo.squelch == 0 || s_monitor);
@@ -842,13 +851,22 @@ void RADIO_Tick(void)
 
 RadioState_t RADIO_State(void) { return s_state; }
 
+void RADIO_SetDtmfReceive(bool enabled)
+{
+	if (s_dtmf_rx == enabled)
+		return;
+	s_dtmf_rx = enabled;
+	if (s_state != RADIO_TX && !s_rx_asleep && !s_parked && !s_probe && !s_cw_tx.active)
+		BK4819_DtmfRxSet(enabled);
+}
+
 /* A DTMF character heard on receive, or 0 (only while the squelch is open, so noise can't make codes). */
 char RADIO_DtmfPoll(void)
 {
 	static const char MAP[16] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', '*', '#' };
 	int c;
 
-	if (s_state != RADIO_RX_OPEN)
+	if (!s_dtmf_rx || s_state != RADIO_RX_OPEN)
 		return 0;
 	c = BK4819_DtmfTake();
 	return c < 0 ? 0 : MAP[c & 15];
@@ -1051,7 +1069,7 @@ static bool cw_receive_gap(void)
 		rx_squelch_reset();
 	BK4819_RxOn();
 	if (!s_overlay)
-		BK4819_DtmfRxOn();
+		dtmf_rx_apply();
 	front_end(band_of(gVfo.freq), false);
 	if (cw_wait(SYSTEM_Raw(), cw_ticks(tps, 5u), cw_ticks(tps, 1u)) == CW_WAIT_FAILED)
 		goto fail;

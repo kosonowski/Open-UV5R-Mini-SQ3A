@@ -25,6 +25,16 @@ Na ekranie głównym wybierz **MENU → SCAN → WATCH MODE → ACTIVE SCAN**. O
 | DUAL WATCH / PODWÓJNY ODSŁUCH | Widać obie strony. Odbiornik sprawdza je na przemian. |
 | ACTIVE SCAN / AKTYWNY SKAN | A ma pierwszeństwo, a B przegląda listę kanałów, kiedy odbiornik może jej użyć. |
 
+### Pauza po ręcznym A/B
+
+W **SKANOWANIE → POWRÓT DUAL WATCH** (`DW RESUME`) ustaw od 1 do 15 sekund i zatwierdź przez **MENU**. Domyślne ustawienie to 5 sekund. **WYŁ.** przywraca zwykłe czasy Dual Watch. Po ręcznej zmianie strony w trybie **PODWÓJNY ODSŁUCH** radio zostaje na wybranej stronie do upływu tego czasu. Naciśnięcie klawisza, nadawanie i sygnał na wybranej stronie zaczynają odliczanie od nowa. Po upływie ciszy radio sprawdza drugą stronę i odtwarza trwającą tam rozmowę. Na przykład po przejściu z A na B nadal wybrana będzie strona B, także wtedy, gdy odbierasz rozmowę na A podczas podwójnego nasłuchu. Ustawienie dotyczy `DUAL WATCH`.
+
+### Dekoder DTMF
+
+W **SYSTEM → DEKODOWANIE DTMF** (`DTMF RX`) wybierz **WYŁ.**, aby zatrzymać dekodowanie, wyczyścić odebrane cyfry z ekranu i wyłączyć wywołania aplikacji przez odebrane kody DTMF. Ustawienie dotyczy odbioru. Tony przesłane w rozmowie mogą nadal być słyszalne, a klawisze DTMF i identyfikacja PTT podczas własnego nadawania zachowują dotychczasowe działanie. Oba ustawienia są dostępne też w **Remote → Tools** i są zapamiętywane w kompilacjach z zapisem ustawień.
+
+### Zachowanie Active Scan
+
 Puste B zostawia odbiornik na A i pokazuje **SCAN: NO CHANNELS**. Przełączenie A/B na stronę B pozwala ją konfigurować i wstrzymuje skan. Powrót na A przywraca skanowanie. Menu, aplikacja, oszczędzanie energii, zwykły skan, monitor i dekoder modulacji A wstrzymują Active Scan na czas przejęcia odbiornika.
 
 PTT-A korzysta z konfiguracji A wraz z przesunięciem przemiennika. W trybie Active Scan PTT-B jest zablokowane na ekranie głównym i na liście skanu, a VOX jest wstrzymany na ekranie głównym. Ustawienia zapisanych stron są oddzielone od chwilowego strojenia skanera.

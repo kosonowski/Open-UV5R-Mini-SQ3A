@@ -75,6 +75,7 @@ void BK4819_CssOff(void) { css_mode = 0; }
 static int dtmf_on, dtmf_code = -1;
 void BK4819_DtmfRxOn(void) { dtmf_on = 1; }
 void BK4819_DtmfRxOff(void) { dtmf_on = 0; }
+void BK4819_DtmfRxSet(bool on) { dtmf_on = on; dtmf_code = -1; }
 int BK4819_DtmfTake(void) { int c = dtmf_code; dtmf_code = -1; return c; }
 bool BK4819_CssHeard(BK4819_Tone_t k) { return (css_heard_mask >> k) & 1u; }
 void BK4819_RxOn(void) { reg30 = 0xBFF1; }
@@ -573,6 +574,19 @@ int main(void)
 		CHECK(!begins && DW_Tick(true, false, false, 10) == DW_BEGIN, "a reply on the active side: 2 s after it");
 		DW_Reset();
 		CHECK(DW_Tick(false, false, false, 10) == DW_NONE, "off");
+
+		DW_ManualDelay(5000);
+		DW_Tick(true, false, false, 4900);
+		DW_ManualActivity();                      /* a key on the selected side */
+		DW_Tick(true, false, false, 4900);
+		DW_Tick(true, false, true, 10);            /* a new carrier */
+		DW_Tick(true, false, false, 4900);
+		DW_Pause();
+		CHECK(DW_Tick(true, true, false, 100) == DW_NONE && DW_ManualActive(), "TX does not shorten manual pause");
+		CHECK(DW_Tick(true, false, false, 4990) == DW_NONE && DW_Waiting(), "manual pause requires 5 s of inactivity");
+		CHECK(DW_Tick(true, false, false, 10) == DW_BEGIN && !DW_ManualActive(), "probe on the 5 s boundary");
+		DW_ManualDelay(5000);
+		CHECK(DW_Tick(false, false, false, 10) == DW_NONE && !DW_ManualActive(), "leaving dual watch cancels manual pause");
 	}
 
 	/* DTMF on receive: only with the squelch open, mapped as the BK4819 codes */
@@ -593,6 +607,13 @@ int main(void)
 		CHECK(RADIO_DtmfPoll() == '#' && RADIO_DtmfPoll() == 0, "code 15 = #, then nothing");
 		dtmf_code = 10;
 		CHECK(RADIO_DtmfPoll() == 'A', "code 10 = A");
+		RADIO_SetDtmfReceive(false);
+		dtmf_code = 12;
+		CHECK(!dtmf_on && RADIO_DtmfPoll() == 0, "disabling DTMF turns off the decoder on an already-open receiver");
+		RADIO_Apply();
+		CHECK(!dtmf_on, "retuning does not re-enable DTMF");
+		RADIO_SetDtmfReceive(true);
+		CHECK(dtmf_on && RADIO_DtmfPoll() == 0, "enabling DTMF discards a pending code");
 		rssi = 60;
 		ticks(30);
 	}

@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-14T09:48:00Z', text: 'SQ3A: turn DTMF RX off or set a Dual Watch A/B delay' },
   { at: '2026-12-14T08:00:00Z', text: 'SQ3A: Active Scan gives priority to A and scans on B' },
   { at: '2026-12-14T08:00:00Z', text: 'SQ3A: APRS defaults to PL/EU 144.800 MHz' },
   { at: '2026-12-12T08:08:00Z', text: 'Theme: set the screen colors with the THEME app' },

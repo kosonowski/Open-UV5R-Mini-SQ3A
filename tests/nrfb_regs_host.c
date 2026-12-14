@@ -280,6 +280,12 @@ static void check_rxtx(void)
 	/* REG_24: the DTMF decoder on receive, the tones sent on transmit */
 	BK4819_DtmfRxOn();
 	CHECK(regs[0x24] == (b ? 0x87FF : 0x8A7F), "DTMF receive: REG_24 = %04X", regs[0x24]);
+	regs[0x3F] |= BK4819_INT_FSK_RX;
+	BK4819_DtmfRxSet(false);
+	CHECK(!(regs[0x24] & 0x20u) && regs[0x3F] == BK4819_INT_FSK_RX, "disabling DTMF preserves FSK interrupts");
+	BK4819_DtmfRxSet(true);
+	CHECK(regs[0x24] == (b ? 0x87FF : 0x8A7F) && regs[0x3F] == (0x0800u | BK4819_INT_FSK_RX),
+	      "re-enabling DTMF preserves FSK interrupts and restores variant-specific DTMF detection");
 	BK4819_TxTonesOn(true);
 	CHECK(regs[0x24] == (b ? 0x87DF : 0x8A7F), "DTMF transmit: REG_24 = %04X", regs[0x24]);
 	/* REG_52 when transmit starts, after the transmit tone's set-up (radio.c: css_set, then BK4819_TxOn): NRF writes

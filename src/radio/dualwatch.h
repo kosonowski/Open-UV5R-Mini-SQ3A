@@ -30,6 +30,9 @@ bool       DW_Held(void);                  /* peeking and the other side has a s
 void       DW_Pause(void);                 /* transmitting on the active side: stay DW_AFTER_TX_MS once it ends */
 void       DW_HoldOther(void);             /* transmitted on the other side, tuned to it by the caller: listen there DW_AFTER_TX_MS */
 bool       DW_Waiting(void);               /* paused on the active side after a signal or a transmission */
+void       DW_ManualDelay(uint16_t ms);    /* a manual A/B switch; wait for ms of inactivity, 0 cancels */
+void       DW_ManualActivity(void);        /* a key or other activity restarts a pending quiet interval */
+bool       DW_ManualActive(void);
 /* Every tick. busy: something needs the active side (PTT, scan, entry, menu). open: a carrier now. */
 DwAction_t DW_Tick(bool enabled, bool busy, bool open, uint16_t tick_ms);
 

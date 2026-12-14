@@ -103,10 +103,13 @@ insert(3, { name: 'OUTSIDE ZONE', rx: 14565000 });
 insert(4, { name: 'DIGITAL APP', rx: 14575000, mode: 6, hasExt: true });
 fixture.set(encodeZones([{ name: 'TEST B', members: [0, 1, 2, 4, 5] }]), 0xC000);
 fixture.set([0, 1, 'Z'.charCodeAt(0)], 0xA900 + 14);  // MODE_REC: A uses all channels, B uses its saved zone
+fixture.set(Buffer.from('SQL1\0\0\0'), 0xA920);     // a language record from before these radio preferences
 const activeFile = 'build/tmp/watch_scan.bin';
 writeFileSync(activeFile, fixture);
 const a = new Emu(activeFile, true);
 await a.cmd('ping');
+check((await a.row('DTMF RX')).value === 'ON' && (await a.row('DW RESUME')).value === '5S',
+  'an older language record keeps DTMF enabled and defaults to 5 s');
 await a.control('BATT 696');
 await a.setting('FREQUENCY', '145.2');
 await a.setting('OFFSET', '0.6');
@@ -120,6 +123,25 @@ for (const [mode, label] of [[0, 'SINGLE VFO'], [1, 'SINGLE WATCH']]) {
   await a.mode(mode);
   check(freqs(await a.samples(900)).join(',') === '145.200', `${label}: a signal on unselected B does not retune A`);
 }
+await a.control('RX 1');  // the emulator's DTMF input uses the generic receive signal
+await a.wait(350);
+await a.control('DTMF 12');
+await a.wait(450);
+check((await a.cmd('screen')).join('\n').includes('DTMF 12'), 'DTMF is decoded with the option enabled');
+check(await a.setting('DTMF RX', 0) === 'OFF', 'DTMF receive switched off');
+await a.control('DTMF 34');
+await a.wait(450);
+check(!(await a.cmd('screen')).join('\n').includes('DTMF'), 'DTMF off clears the old display and ignores new tones during reception');
+
+await a.control('RX 14520000');
+await a.mode(2);
+await a.key('AB');
+await a.wait(850);  // the existing save confirmation temporarily takes the bottom line
+check((await a.cmd('screen')).join('\n').includes('DW: MANUAL PAUSE'), 'manual A/B shows the Dual Watch pause');
+check(freqs(await a.samples(3250)).join(',') === '146.100', 'listens only on B before the 5 s manual delay expires');
+check(freqs(await a.samples(1500)).slice(-1)[0] === '145.200', 'returns to the still-active conversation on A after the pause');
+check((await a.row('A/B')).value === 'B', 'listening on A leaves B selected');
+check(await a.setting('DW RESUME', 7) === '7S', 'Dual Watch delay is configurable');
 await a.control('RX 0');
 await a.setting('A/B', 1);
 check(await a.mode(3) === 'ACTIVE SCAN', 'Active Scan started while B was selected');
@@ -177,6 +199,21 @@ a.end();
 const reboot = new Emu(activeRestart);
 check((await reboot.row()).value === 'ACTIVE SCAN' && (await reboot.row('A/B')).value === 'A', 'Active Scan is retained and starts on A');
 check((await reboot.row('LANGUAGE')).value === 'POLSKI', 'Polish kept over power-off');
+check((await reboot.row('DTMF RX')).value === 'OFF' && (await reboot.row('DW RESUME')).value === '7S',
+  'DTMF off and the configured delay are kept over power-off');
+await reboot.key('MENU');
+await reboot.key('DOWN');
+await reboot.key('MENU');  // SCAN
+await reboot.key('UP');    // wrap to the last row, DW RESUME
+check((await reboot.cmd('screen')).join('\n').includes('POWROT DUAL WATCH'), 'the Polish scan menu exposes the delay');
+await reboot.key('MENU');
+await reboot.key('UP');
+await reboot.key('EXIT');
+check((await reboot.row('DW RESUME')).value === '7S', 'EXIT discards a change to the A/B delay');
+await reboot.key('MENU');
+await reboot.key('UP');
+await reboot.key('MENU');
+check((await reboot.row('DW RESUME')).value === '8S', 'MENU confirms the new A/B delay');
 reboot.end();
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);

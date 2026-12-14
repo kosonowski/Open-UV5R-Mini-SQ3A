@@ -1,12 +1,6 @@
 /* The Polish LCD catalog. The menu and remote protocol retain their existing English setting identifiers. */
 #include "ui/lang.h"
-#include "driver/extflash.h"
-#include "store/channels.h"
-#include "store/settings.h"
-
-#define LANG_REC (STORE_LO + 9u * CHANNEL_SIZE)
-
-uint8_t gUiLanguage;
+#include "store/sq3a.h"
 
 static const struct {
 	const char *id, *pl;
@@ -20,6 +14,9 @@ static const struct {
 	{ "WATCH MODE", "TRYB ODS" PL_L "UCHU" },
 	{ "MEMORY", "PAMI" PL_E PL_C },
 	{ "SCAN MODE", "TRYB SKANOWANIA" },
+	{ "DW RESUME", "POWR" PL_O "T DUAL WATCH" },
+	{ "DW: MANUAL PAUSE", "DUAL WATCH: PAUZA" },
+	{ "DTMF RX", "DEKODOWANIE DTMF" },
 	{ "SQUELCH", "BLOKADA SZUM" PL_O "W" },
 	{ "VOLUME", "G" PL_L "O" PL_S "NO" PL_S PL_C },
 	{ "STEP", "KROK" },
@@ -182,7 +179,7 @@ static const struct {
 
 const char *UI_Local(const char *text)
 {
-	if (!gUiLanguage || !text || !*text)
+	if (!gSq3a.language || !text || !*text)
 		return text;
 	for (unsigned i = 0; i < sizeof labels / sizeof labels[0]; i++) {
 		const char *a = labels[i].id, *b = text;
@@ -194,21 +191,4 @@ const char *UI_Local(const char *text)
 			return labels[i].pl;
 	}
 	return text;
-}
-
-void UI_LanguageLoad(void)
-{
-	uint8_t r[5];
-	EXTFLASH_Read(LANG_REC, r, sizeof r);
-	gUiLanguage = r[0] == 'S' && r[1] == 'Q' && r[2] == 'L' && r[3] == '1' && r[4] == 1;
-}
-
-bool UI_LanguageSave(void)
-{
-#if SETTINGS_ENABLE_SAVE
-	const uint8_t r[CHANNEL_SIZE] = { 'S', 'Q', 'L', '1', gUiLanguage };
-	return STORE_Put(LANG_REC, r) == 0;
-#else
-	return true;
-#endif
 }

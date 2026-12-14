@@ -91,6 +91,7 @@ void     BK4819_SetDcs(uint32_t word, bool inverted, uint8_t level);
 void     BK4819_CssOff(void);
 void     BK4819_DtmfRxOn(void);
 void     BK4819_DtmfRxOff(void);
+void     BK4819_DtmfRxSet(bool enabled);             /* change DTMF on a live receiver, keeping other IRQ masks */
 int      BK4819_DtmfTake(void);                      /* 0-15 or -1 */
 uint16_t BK4819_ToneWord(uint16_t hz);               /* REG_71 / REG_72 value */
 void     BK4819_TailTone(bool dcs, uint8_t level);  /* squelch tail elimination at TX end */
