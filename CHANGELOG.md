@@ -1,5 +1,15 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## SQ3A Edition 1.0.28 · 14 grudnia 2026
+
+### Multiwatch VFO-B
+
+- **PTT-B przed pierwszym odbiorem.** Przy włączonej opcji **ODPOWIEDŹ PTT-B** możesz od razu użyć kanału pamięci przypisanego do B, również po restarcie i podczas pauzy. Poprzednio obok nazwy, np. SR3XX, widniało przekreślone TX aż do pierwszego odbioru.
+- **Wybór kanału.** Kanał musi należeć do listy, mieć włączone skanowanie i zapisaną częstotliwość TX. Po odbiorze pierwszeństwo ma **OST. RX**. Samo przewijanie listy nie zmienia kanału do odpowiedzi.
+- **Komunikaty.** Radio rozróżnia kanał tylko do odbioru, wykluczenie z listy i zmianę ustawień pamięci. Przy odmowie nie wybiera innego kanału.
+
+Sprawdzono w emulatorze z wpisem SR3XX z katalogu programatora. Test na fizycznym radiu pozostaje do wykonania.
+
 ## SQ3A Edition 1.0.27 · 14 grudnia 2026
 
 ### Aplikacja Miernik sygnału

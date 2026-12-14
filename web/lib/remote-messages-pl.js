@@ -567,6 +567,7 @@ export default {
   "Hardware mod": "Wymaga modyfikacji radia",
   "SQ3A: show or hide S-units and dBm from SYSTEM": "SQ3A · przełącznik odczytu S-metru i dBm w menu System",
   "SQ3A: radio name, battery percent and volts at startup": "SQ3A · nazwa radia, procent naładowania i napięcie na ekranie startowym",
+  "SQ3A: Multiwatch PTT-B on the assigned channel before RX": "SQ3A · PTT-B na przypisanym kanale przed pierwszym odbiorem",
   "SQ3A: signal meter digits, peak and graph refresh": "SQ3A · Miernik sygnału, znacznik maksimum i wykres",
   "SQ3A: smoother dBm, S-meter and Multiwatch B display": "SQ3A · Płynny odczyt dBm i S-metru, także w Multiwatch na B",
   "SQ3A: better A reception and PTT-A handoff in Multiwatch": "SQ3A · Odbiór na A i przejście z PTT-B na PTT-A",
