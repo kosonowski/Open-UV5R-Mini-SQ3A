@@ -10,6 +10,8 @@
  *   !ping                     @pong <build>
  *   !state                    screen, app, frequency, receiver state, RSSI, squelch, uptime
  *   !fsk                      read-only RF chip ID, modem state, mode and cumulative receive counters
+ *   !tnc caps                 @tnc caps 1 rx max=254
+ *   !tnc rx [SEQ]             last checked AX.25 frame, without FCS. @tnc rx SEQ LEN then @d OFFSET HEX, or @tnc none
  *   !screen                   the text on the LCD as drawn (a shadow of every character drawn, rows of 4 px)
  *   !pic [1]                  the picture: the palette and the tiles changed since the last one (app/monpic.h), a
  *                             few a reply; 1 = all of them. @more: there are more. Kept while asked for (5 s)

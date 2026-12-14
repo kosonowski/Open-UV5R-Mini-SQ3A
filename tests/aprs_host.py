@@ -17,7 +17,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     exe = os.path.join(out, 'aprs_host' + ('.exe' if os.name == 'nt' else ''))
     src = [os.path.join(ROOT, 'tests', 'aprs_host.c')] + \
-          [os.path.join(ROOT, 'src', 'radio', f) for f in ('ax25.c', 'aprs.c', 'afsk.c')]
+          [os.path.join(ROOT, 'src', 'radio', f) for f in ('ax25.c', 'aprs.c', 'afsk.c', 'fskrx.c')]
     subprocess.run(['gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-D_USE_MATH_DEFINES',
                     '-I', os.path.join(ROOT, 'src')] + src + ['-o', exe, '-lm'], check=True)
     r = subprocess.run([exe], capture_output=True, text=True)

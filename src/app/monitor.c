@@ -10,6 +10,7 @@
 #include "driver/bk4819.h"
 #include "driver/uart.h"
 #include "platform/jl_sdk/bt_le.h"
+#include "radio/ax25.h"
 #include "radio/fskrx.h"
 
 bool (*gMonApp)(const char *args);
@@ -169,6 +170,44 @@ static bool is(const char *s, const char *word)
 
 static const char *after(const char *s) { while (*s && *s != ' ') s++; return skip(s); }
 
+/* A binary AX.25 payload over the monitor. All text replies stay within MON_Line's small buffers. */
+static bool tnc_receive(const char *arg)
+{
+	const uint8_t *frame;
+	const char *cursor;
+	uint16_t seq;
+	uint32_t seen = 0;
+	char b[104], *o;
+	unsigned n;
+
+	if (is(arg, "caps") && !*after(arg)) {
+		APPS_PutInt(put(b, "@tnc caps 1 rx max="), AX25_MAX_FRAME - 2u);
+		MON_Line(b);
+		return true;
+	}
+	if (!is(arg, "rx"))
+		return false;
+	arg = after(arg);
+	cursor = arg;
+	if (*arg && (!hex(&arg, &seen) || arg - cursor != 4 || *skip(arg) || seen > UINT16_MAX))
+		return false;
+	n = FSKRX_Last(&frame, &seq);
+	if (!n || seq == seen) {
+		MON_Line("@tnc none");
+		return true;
+	}
+	o = phex(put(b, "@tnc rx "), seq, 4);
+	phex(put(o, " "), n, 2);
+	MON_Line(b);
+	for (unsigned offset = 0; offset < n; ) {
+		o = put(phex(put(b, "@d "), offset, 2), " ");
+		for (unsigned j = 0; j < 48u && offset < n; j++)
+			o = phex(o, frame[offset++], 2);
+		MON_Line(b);
+	}
+	return true;
+}
+
 static const struct { const char *name; KEY_Code_t k; } KEYS[] = {
 	{ "0", KEY_0 }, { "1", KEY_1 }, { "2", KEY_2 }, { "3", KEY_3 }, { "4", KEY_4 }, { "5", KEY_5 }, { "6", KEY_6 },
 	{ "7", KEY_7 }, { "8", KEY_8 }, { "9", KEY_9 }, { "*", KEY_STAR }, { "#", KEY_HASH }, { "MENU", KEY_MENU },
@@ -238,6 +277,12 @@ static bool run(const char *s)
 		APPS_PutInt(put(o, " bad="), st->bad);
 		MON_Line(b);
 		return true;
+	}
+	if (is(s, "tnc")) {
+		if (tnc_receive(after(s)))
+			return true;
+		s_why = "tnc caps, tnc rx [sequence]";
+		return false;
 	}
 	if (is(s, "screen")) {
 		for (unsigned r = 0; r < SH_ROWS; r++) {

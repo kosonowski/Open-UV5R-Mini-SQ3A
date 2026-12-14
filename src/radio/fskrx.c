@@ -19,6 +19,8 @@ static uint32_t    s_t;                  /* SYSTEM_Ms of the last arming or sync
 static uint16_t    s_raw[FSKRX_RAW];
 static uint8_t     s_raw_i, s_raw_n;
 static uint16_t    s_fix_hi, s_fix_lo;   /* a fixed sync word (debug), 0 = the AX.25 flags, taking turns */
+static uint16_t    s_last_seq;           /* sequence of the last accepted AX.25 frame */
+static uint8_t     s_last_len;           /* without FCS, at most AX25_MAX_FRAME - 2 */
 
 static void arm(void)
 {
@@ -38,6 +40,7 @@ void FSKRX_Start(uint8_t mode)
 		AX25_RxInit(&s_rx[k]);
 	s_st.mode = mode & 1u;
 	s_st.order = 0xFF;
+	s_last_len = 0;
 	s_on = true;
 	arm();
 }
@@ -47,6 +50,7 @@ void FSKRX_Stop(void)
 	if (s_on)
 		BK4819_FskRxOff();
 	s_on = false;
+	s_last_len = 0;
 }
 
 const FskRxStat_t *FSKRX_Stat(void)
@@ -57,6 +61,15 @@ const FskRxStat_t *FSKRX_Stat(void)
 bool FSKRX_Active(void)
 {
 	return s_on && BK4819_FskRxArmed();
+}
+
+unsigned FSKRX_Last(const uint8_t **frame, uint16_t *seq)
+{
+	if (!s_on || !s_last_len)
+		return 0;
+	*frame = s_out;
+	*seq = s_last_seq;
+	return s_last_len;
 }
 
 unsigned FSKRX_Raw(uint16_t *out)
@@ -170,7 +183,11 @@ unsigned FSKRX_Poll(const uint8_t **frame)
 		s_inv = !s_inv;
 		arm();
 	}
-	if (n)
+	if (n) {
+		s_last_len = (uint8_t)n;
+		if (++s_last_seq == 0)
+			++s_last_seq;           /* zero means that the host has no cursor */
 		*frame = s_out;
+	}
 	return n;
 }

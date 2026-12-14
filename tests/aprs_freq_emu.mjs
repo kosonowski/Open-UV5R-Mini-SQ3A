@@ -66,6 +66,9 @@ let r = new Emu(extImage([sq3a], 'build/tmp/aprs_sq3a_empty.bin', null, true));
 try {
   assert.equal((await r.row('APRS FREQUENCY')).value, 'PL/EU');
   assert.match((await r.cmd('fsk'))[0], /^fsk chip=[0-9A-F]{4} active=0 mode=0 syncs=0 words=0 frames=0 bad=0$/);
+  assert.deepEqual(await r.cmd('tnc caps'), ['tnc caps 1 rx max=254']);
+  assert.deepEqual(await r.cmd('tnc rx 0000'), ['tnc none']);
+  await assert.rejects(() => r.cmd('tnc tx'), /tnc caps, tnc rx/);
   await assert.rejects(() => r.put('APRS POSITION', '12.5,-45.5'), /set the call sign first/i);
   await r.put('APRS CALL SIGN', 'N0CALL');
   assert.equal(await r.put('APRS POSITION', '12.5,-45.5'), '12.5,-45.5');
@@ -78,6 +81,7 @@ try {
   await r.key('LAMP');
   await r.rx('144.800', true);
   assert.match((await r.cmd('fsk'))[0], / active=1 mode=0 /);
+  assert.deepEqual(await r.cmd('tnc rx'), ['tnc none']);
   await assert.rejects(() => r.put('APRS POSITION', '12,45'), /an app is open/i);
   await r.key('EXIT');
   await r.rx('145.525');

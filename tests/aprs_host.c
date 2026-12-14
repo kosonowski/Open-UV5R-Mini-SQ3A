@@ -63,6 +63,41 @@ static int afsk_round(const uint8_t *frame, unsigned len, unsigned fs, double sn
 	return good;
 }
 
+#include "driver/bk4819.h"
+#include "driver/system.h"
+#include "radio/fskrx.h"
+
+static uint16_t fifo[125], flags;
+static unsigned fifo_at;
+static bool armed;
+
+void BK4819_FskRxOn(uint8_t mode, uint16_t hi, uint16_t lo, uint8_t len, uint8_t full)
+{
+	(void)mode; (void)hi; (void)lo; (void)len; (void)full;
+	armed = true;
+}
+void BK4819_FskRxOff(void) { armed = false; }
+bool BK4819_FskRxArmed(void) { return armed; }
+uint16_t BK4819_TakeFlags(uint16_t mask) { uint16_t out = flags & mask; flags &= (uint16_t)~out; return out; }
+uint16_t BK4819_FskRead(void) { return fifo_at < 125u ? fifo[fifo_at++] : 0; }
+uint32_t SYSTEM_Ms(void) { return 0; }
+
+static unsigned receive_fifo(const uint8_t *frame, unsigned length, const uint8_t **out)
+{
+	Ax25Tx_t tx;
+	unsigned bit = 0;
+	int level;
+	memset(fifo, 0, sizeof fifo);
+	fifo_at = 0;
+	AX25_TxStart(&tx, frame, length, 8, 3);
+	while ((level = AX25_TxNext(&tx)) >= 0 && bit < sizeof fifo * 8u) {
+		fifo[bit / 16u] |= (uint16_t)(level << (15u - bit % 16u));
+		bit++;
+	}
+	flags = BK4819_INT_FSK_SYNC | BK4819_INT_FSK_RX_DONE;
+	return FSKRX_Poll(out);
+}
+
 int main(void)
 {
 	CHECK(APRS_FreqResolve(APRS_FREQ_UNSET, REGION_US) == 14480000u, "unconfigured SQ3A defaults to PL/EU");
@@ -93,6 +128,23 @@ int main(void)
 	printf("beacon: %s\n", text);
 	CHECK(!strcmp(text, "KJ7ABC-7>APZUV5,WIDE1-1,WIDE2-1:=4142.80N/07243.60W>Open-UV5R-Mini"), "beacon text");
 	CHECK(AX25_Fcs(f, n - 2) == (uint16_t)(f[n - 2] | f[n - 1] << 8), "beacon fcs");
+	{
+		const uint8_t *last = 0, *received = 0;
+		uint16_t first = 0, sequence = 0;
+		FSKRX_Start(0);
+		CHECK(FSKRX_Last(&last, &sequence) == 0, "no frame before reception");
+		CHECK(receive_fifo(f, n, &received) == n - 2 && !memcmp(received, f, n - 2), "HDLC via mocked FIFO");
+		CHECK(FSKRX_Last(&last, &first) == n - 2 && first && !memcmp(last, f, n - 2), "checked AX.25 snapshot omits FCS");
+		f[n - 1] ^= 1u;
+		CHECK(receive_fifo(f, n, &received) == 0, "bad FCS not accepted");
+		CHECK(FSKRX_Last(&last, &sequence) == n - 2 && sequence == first && !memcmp(last, f, n - 2), "bad FCS does not replace snapshot");
+		f[n - 1] ^= 1u;
+		CHECK(receive_fifo(f, n, &received) == n - 2, "second good frame accepted");
+		CHECK(FSKRX_Last(&last, &sequence) == n - 2 && sequence != first, "new cursor for new frame");
+		FSKRX_Stop();
+		CHECK(FSKRX_Last(&last, &sequence) == 0, "closed RX session clears snapshot");
+		puts("AX.25 snapshot: good FCS, invalid FCS, cursor and stop passed");
+	}
 
 	/* settings: packed and back (kept to 1/10 minute) */
 	APRS_Pack(&c, packed);
