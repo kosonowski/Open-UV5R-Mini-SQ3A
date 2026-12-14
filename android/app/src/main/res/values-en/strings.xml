@@ -38,6 +38,9 @@
     <string name="settings">Radio settings</string>
     <string name="read_settings">Read settings</string>
     <string name="read_fsk">APRS receive diagnostics</string>
+    <string name="aprs_packets">Received APRS packets</string>
+    <string name="aprs_waiting">Waiting for a packet. Enable APRS on the radio on the receive frequency.</string>
+    <string name="tnc_unsupported">This firmware does not expose received AX.25 frames through the tnc command.</string>
     <string name="fsk_active">Active</string>
     <string name="fsk_inactive">Inactive</string>
     <string name="fsk_unsupported">This firmware does not expose the FSK receiver counters.</string>

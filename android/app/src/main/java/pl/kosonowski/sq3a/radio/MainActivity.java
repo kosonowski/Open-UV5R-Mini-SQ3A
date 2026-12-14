@@ -41,6 +41,7 @@ import com.hoho.android.usbserial.driver.UsbSerialProber;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -68,6 +69,31 @@ public final class MainActivity extends Activity {
     private TextView statusView, radioView, gpsView;
     private ImageView image;
     private Button copyPosition;
+    private AlertDialog aprsDialog;
+    private int aprsSequence;
+    private final ArrayDeque<String> aprsPackets = new ArrayDeque<>();
+    private final Runnable aprsTick = new Runnable() {
+        @Override public void run() {
+            var monitor = aprsDialog;
+            if (monitor == null || !monitor.isShowing() || session == null) return;
+            if (!busy) {
+                int cursor = aprsSequence;
+                request(link -> {
+                    try { return RadioTnc.receive(link, cursor); }
+                    catch (RadioSession.Refusal ex) { throw new RadioSession.Refusal("tnc-unsupported"); }
+                }, packet -> {
+                    if (packet == null || aprsDialog != monitor) return;
+                    aprsSequence = packet.sequence();
+                    try {
+                        aprsPackets.addFirst(AprsUiFrame.decode(packet.frame().payload()).summary());
+                        if (aprsPackets.size() > 20) aprsPackets.removeLast();
+                    } catch (IllegalArgumentException ex) { return; } // Valid AX.25 can carry a protocol other than APRS.
+                    monitor.setMessage(String.join("\n\n", aprsPackets));
+                });
+            }
+            ui.postDelayed(this, 750);
+        }
+    };
     private final Runnable pictureTick = new Runnable() {
         @Override public void run() {
             if (session != null && !busy) {
@@ -221,6 +247,7 @@ public final class MainActivity extends Activity {
         gpsView.setAccessibilityLiveRegion(TextView.ACCESSIBILITY_LIVE_REGION_POLITE);
         button(root, R.string.locate, this::requestLocation);
         copyPosition = button(root, R.string.copy_gps, this::confirmPosition);
+        radioButtons.add(button(root, R.string.aprs_packets, this::showAprs));
     }
 
     private void settingsPanel(LinearLayout root) {
@@ -384,6 +411,7 @@ public final class MainActivity extends Activity {
     private void disconnect(int message) {
         generation++;
         stopScan();
+        if (aprsDialog != null) aprsDialog.dismiss();
         waitingPort = null;
         var old = session;
         session = null;
@@ -417,9 +445,11 @@ public final class MainActivity extends Activity {
     }
 
     private void refusal(String reason) {
+        if (reason.equals("tnc-unsupported") && aprsDialog != null) aprsDialog.dismiss();
         int known = switch (reason) {
             case "gps-unsupported" -> R.string.gps_unsupported;
             case "fsk-unsupported" -> R.string.fsk_unsupported;
+            case "tnc-unsupported" -> R.string.tnc_unsupported;
             case "an app is open" -> R.string.aprs_app_open;
             case "set the call sign first" -> R.string.aprs_callsign;
             case "the radio is scanning" -> R.string.radio_scanning;
@@ -452,6 +482,19 @@ public final class MainActivity extends Activity {
                         stats.chip(), getString(stats.active() ? R.string.fsk_active : R.string.fsk_inactive),
                         stats.mode() + 1, stats.syncs(), stats.words(), stats.frames(), stats.bad()))
                 .setPositiveButton(android.R.string.ok, null).show());
+    }
+
+    private void showAprs() {
+        aprsSequence = 0;
+        aprsDialog = new AlertDialog.Builder(this).setTitle(R.string.aprs_packets).setMessage(R.string.aprs_waiting)
+                .setPositiveButton(android.R.string.ok, null).create();
+        aprsDialog.setOnDismissListener(dialog -> {
+            ui.removeCallbacks(aprsTick);
+            aprsDialog = null;
+            aprsPackets.clear();
+        });
+        aprsDialog.show();
+        ui.post(aprsTick);
     }
 
     private void sendKey(String key, int duration) { request(link -> link.command("key " + key + " " + duration), rows -> {}); }
@@ -572,6 +615,7 @@ public final class MainActivity extends Activity {
     @Override public void onStop() {
         super.onStop();
         ui.removeCallbacks(pictureTick);
+        if (aprsDialog != null) aprsDialog.dismiss();
         stopScan();
         if (gpsRequest != null) { gpsRequest.cancel(); gpsRequest = null; gpsStatus(""); }
     }

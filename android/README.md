@@ -34,10 +34,10 @@ Przycisk **Układ ekranu** pozwala przejść między widokami na tym samym poł�
 | --- | --- |
 | Zdalne sterowanie | Transport BLE i USB, stan, podgląd LCD i klawisze. |
 | Narzędzia | Odczyt i zapis ustawień monitora. Pełny programator kanałów i stref, pliki CPS i CHIRP oraz edytory grafiki i czcionek są planowane. |
-| APRS | Odczyt GPS na żądanie i atomowy zapis pozycji. Liczniki odbioru dla firmware z `!fsk`. |
+| APRS | Odczyt GPS na żądanie i atomowy zapis pozycji. Liczniki odbioru dla firmware z `!fsk`. **Odebrane pakiety APRS** wyświetlają ostatnie ramki z radia, jeśli firmware obsługuje `!tnc rx`. |
 | Katalog aplikacji | Instalacja, usuwanie i aktualizacje modułów oraz systemu są planowane. |
 | Kompilacja i instalacja firmware | Kompilator i protokół aktualizacji przewodem są planowane jako osobny etap. |
 | Kreator aplikacji i odsłuch | Edytor, kompilator modułów i strumień audio są planowane. |
-| TNC KISS | Przyszły transport ramek AX.25. Wymaga osobnego kanału danych i uzgodnienia z firmware. |
+| TNC KISS | Kodek w obu kierunkach oraz podgląd danych z portu 0. Nadawanie KISS, połączenie z klientami zewnętrznymi i APRS-IS opisano w [projekcie TNC KISS i APRS](../docs/KISS-APRS-SQ3A.md). |
 
 Implementacja korzysta z protokołu [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini). Zgłoszenia przyjmuje [repozytorium SQ3A Edition](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues).

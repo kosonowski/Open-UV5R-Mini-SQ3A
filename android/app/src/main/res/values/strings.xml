@@ -38,6 +38,9 @@
     <string name="settings">Ustawienia radia</string>
     <string name="read_settings">Odczytaj ustawienia</string>
     <string name="read_fsk">Diagnostyka odbioru APRS</string>
+    <string name="aprs_packets">Odebrane pakiety APRS</string>
+    <string name="aprs_waiting">Czekam na pakiet. Włącz APRS w radiu na częstotliwości odbioru.</string>
+    <string name="tnc_unsupported">Ta wersja firmware’u nie udostępnia odebranych ramek AX.25 przez polecenie tnc.</string>
     <string name="fsk_active">Aktywny</string>
     <string name="fsk_inactive">Nieaktywny</string>
     <string name="fsk_unsupported">Ta wersja firmware’u nie udostępnia liczników odbiornika FSK.</string>

@@ -102,4 +102,4 @@ Kompilacja według [BUILDING.md](BUILDING.md) i `.github/workflows/build.yml`. L
 
 Do sprawdzenia na stanowisku pozostają czasy z rzeczywistego BK4819, krótkie sygnały, CTCSS/DCS w torze RF oraz stan urządzenia NRFB. Wariant fabryczny V0.04 lub V0.05 wymaga potwierdzenia w oryginalnym zapisie radia. Lista prób odbiorowych jest w [testing.md](../testing.md#sq3a-edition).
 
-Plan kolejnych wersji obejmuje ciągłą aktualizację GPS, APRS Radar, SmartBeaconing i KISS TNC.
+Projekt [TNC KISS i APRS-IS](KISS-APRS-SQ3A.md) obejmuje odbiór binarny, transport do aplikacji APRS oraz zasady półdupleksowej pracy iGate. Plan kolejnych wersji obejmuje też ciągłą aktualizację GPS, APRS Radar i SmartBeaconing.
