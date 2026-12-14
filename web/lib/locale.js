@@ -14,6 +14,9 @@ function save(value) {
 
 export function initLocale(messages = {}, attributes = {}) {
   document.documentElement.lang = language;
+  for (const link of document.querySelectorAll('[data-wiki-link]')) {
+    link.href = language === 'pl' ? 'wiki/index.html' : 'wiki/en/index.html';
+  }
   if (supported(requested)) save(language);
   for (const selector of document.querySelectorAll('[data-site-language]')) {
     selector.value = language;

@@ -6,6 +6,7 @@ Autorzy projektu bazowego i jego aplikacji. [Open UV-5R Mini](https://github.com
 
 ## Język polski
 
+- **Wiki.** Strona `/wiki/` otwiera bieżącą instrukcję SQ3A po polsku. Z górnej nawigacji przejdziesz do angielskiej wersji tej samej strony. Wybór wersji firmware prowadzi do oznaczonych archiwów angielskich. Katalog aplikacji korzysta z tych samych tłumaczeń co instalator.
 - **Strona w przeglądarce**. Polski jest domyślnym językiem strony projektu, instalatora, katalogu aplikacji, sterowania i narzędzi. Pole **Język / Language** pozwala przełączyć się na angielski i zapamiętuje wybór w przeglądarce. Na małym ekranie wybór języka katalogu jest dostępny w menu **Więcej**. Wyszukiwarka katalogu działa także po oryginalnych nazwach aplikacji i przyjmuje polskie hasła bez znaków diakrytycznych. Podstawowe identyfikatory protokołu, wpisy katalogów zewnętrznych i dane wczytane z radia zachowują oryginalną treść.
 - **Instalator w przeglądarce**. Po przełączeniu języka instalator otwiera stronę od nowa i resetuje wybrane pliki oraz potwierdzenia ryzyka. Domyślnie wybiera aktualną wersję gałęzi `sq3a`, gdy znajduje ją w katalogu wersji.
 - **Instalator na komputerze**. Polecenie `python tools/uv5r_flasher.py --lang pl` otwiera polskie okno. Bez parametru wybiera język z ustawień systemowych. Dzienniki protokołu, interfejs CLI i szczegóły błędów bibliotek pozostają po angielsku.

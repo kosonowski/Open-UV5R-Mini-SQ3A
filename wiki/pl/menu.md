@@ -1,0 +1,94 @@
+# Menu radia
+
+{{MENU}} otwiera sekcje. Po prawej widać wartość, a w rogu pozycję `NN/MM`. Wpisz dwie cyfry albo jedną cyfrę i {{MENU}}, aby przejść do numeru. Po zainstalowaniu aplikacji kolejność może się zmienić. Dłuższe naciśnięcie latarki otwiera [pomoc klawiszy](keys.md#the-key-help-page).
+
+## Kanały {#channel}
+
+| Pozycja (`EN`) | Wartości i działanie |
+| --- | --- |
+| `FREQUENCY` | Wpisz częstotliwość lub użyj strzałek. Zatwierdź przez {{MENU}}. |
+| `CH NAME` | Nazwa kanału wpisywana klawiaturą. |
+| `RX TONE`, `TX TONE` | Wyłączone, CTCSS lub DCS. Pierwsze otwiera blokadę odbioru, drugie ustala ton nadawany. |
+| `SHIFT`, `OFFSET` | Przesunięcie przemiennikowe `+` lub `−`, krok przesunięcia 100 kHz. Kanał tylko odbiorczy pokazuje `RX ONLY`. |
+| `TX POWER` | Podstawowe ustawienia mocy według kalibracji oraz możliwość wyłączenia nadawania. |
+| `BANDWIDTH` | Wąska lub szeroka modulacja, w zakresie radiofonicznym także ustawienie `BROADCAST`. |
+| `MODULATION` | `AUTO`, FM, AM, USB i tryby modułów. `AUTO` wybiera AM w paśmie lotniczym i FM gdzie indziej. USB służy do odbioru. |
+| `STEP` | Krok od 2,5 do 100 kHz. Dla USB od 0,1 do 4 kHz. |
+| `SQUELCH` | Blokada szumów 0–9 ustawiana osobno dla stron. |
+| `SCAN ADD` | **SKANUJ KANAŁ** oznacza wpis do listy skanowania. |
+| `SAVE CH`, `DEL CH` | Zapis ustawień VFO do pamięci lub usunięcie kanału. |
+
+Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotliwości VFO. Możliwości innych modułów zależą od wersji i sprzętu. [Katalog aplikacji](apps.md) podaje wymagania.
+
+## Skanowanie {#scan}
+
+| Pozycja (`EN`) | Wartości i działanie |
+| --- | --- |
+| `A/B`, `MEMORY` | Wybór strony oraz VFO lub pamięci kanałów. |
+| `WATCH MODE` | **JEDNO VFO** rysuje i odbiera wybraną stronę, **POJEDYNCZY ODSŁUCH** pokazuje obie strony i odbiera wybraną, **PODWÓJNY ODSŁUCH** przełącza strony, a **MULTIWATCH VFO-B** przegląda kanały B z priorytetem A. |
+| `SCAN`, `SCAN LIST` | Skan zakresu VFO lub pamięci. Lista skanu pozwala zobaczyć wybór kanałów. Skrót **F → MENU** otwiera listę. |
+| `SCAN MODE` | `TIME` wznawia po 5 s od sygnału, `CARRIER` około 2 s po jego zaniku, `SEARCH` zatrzymuje skan. |
+| `SCAN FROM`, `SCAN TO` | Początek i koniec zakresu skanu VFO. Domyślne wartości to 400–470 MHz. |
+| `TONE SCAN`, `TSCAN SAVE` | Wykrywa CTCSS lub DCS. Ustaw, czy wynik ma trafić do RX, TX albo do obu. |
+| `ZONE` | Wybiera strefę kanałów niezależnie dla A i B. Numer wpisany ręcznie pozwala wybrać kanał spoza strefy. |
+
+W SQ3A **POKAŻ KAN. SKANU** pokazuje kolejne sprawdzane kanały. **POWRÓT DUAL WATCH** ustala pauzę po ręcznej zmianie A/B, domyślnie 5 s. Multiwatch ma własne ustawienia **PRIORYTET A**, **POWRÓT MW**, **INTELIGENTNY MW** i **ODPOWIEDŹ PTT-B**. W **LIŚCIE SKANU** klawisz {{*}} otwiera skład Multiwatch, w którym zaznaczysz strefy i pojedyncze kanały. Szczegóły są w [instrukcji Multiwatch](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/SQ3A.md#multiwatch-vfo-b).
+
+## Nadawanie {#transmit}
+
+| Pozycja (`EN`) | Wartości i działanie |
+| --- | --- |
+| `TX TIMEOUT` | Wyłączony albo limit 15–180 s. Przed końcem widać odliczanie. |
+| `BUSY LOCK` | Blokuje nadawanie na zajętej częstotliwości. |
+| `ROGER` | Sygnał końca nadawania. |
+| `TAIL ELIM`, `RPT TAIL` | Wygaszenie ogona blokady oraz czas podtrzymania po tonie, 0–1000 ms. |
+| `PTT ID` | Identyfikator DTMF na początku, na końcu lub przy obu zdarzeniach. |
+| `SIDETONE` | Podgląd dźwiękowy własnych cyfr DTMF i identyfikatora. |
+| `VOX`, `VOX LEVEL`, `VOX DELAY` | Przełącza nadawanie głosem, ustawia poziom 1–9 oraz zwłokę 500–2000 ms. |
+| `DTMF HOLD` | Czas wyświetlania odebranych cyfr, 3–10 s. |
+| `MIC METER` | Wykres poziomu mikrofonu podczas nadawania. |
+
+[Pomoc](help.md#the-radio-says-it-will-not-transmit) wyjaśnia komunikaty odmowy. [Menu ukryte](hidden.md) opisuje profile blokady.
+
+## Aplikacje {#apps}
+
+{{MENU}} otwiera wybrany moduł. Przytrzymanie {{EXIT}} na pozycji może wyświetlić pytanie o usunięcie, które zatwierdza się przez {{MENU}}. [Indeks aplikacji](apps.md) zawiera wersje i opisy.
+
+## Bluetooth {#bluetooth}
+
+Pierwsze ustawienie włącza łącze Bluetooth. Dalej są moduły BLE. [Bluetooth i parowanie](bluetooth.md) opisuje kod parowania oraz połączenie z CPS lub sterowaniem.
+
+## System {#system}
+
+| Pozycja (`EN`) | Wartości i działanie |
+| --- | --- |
+| `VOLUME` | Głośność 0–15. |
+| `MIC GAIN` | Wzmocnienie od −15 do +15. Zero utrzymuje poziom z kalibracji. |
+| `BEEP` i typ dźwięku | Klawisze mogą wydawać cichy klik lub zwykły ton. Można je wyciszyć. |
+| `BACKLIGHT` | Stałe lub z limitem czasu. Pierwszy klawisz przy wygaszonym ekranie może tylko zapalić podświetlenie. |
+| `SHOW A AS`, `SHOW B AS` | Nazwa, częstotliwość lub numer. |
+| `BATTERY`, **KALIBR. BATERII** | Ikona, procent lub napięcie. Możesz ustawić aktualne 100% po ładowaniu albo wrócić do skali domyślnej. |
+| `BAT SAVE` | Tryb oszczędzania, proporcje 1:1, 1:2, 1:4 lub wyłączony. |
+| `SLEEP`, `CHG SLEEP`, `SLEEP NOW` | Opóźnienie uśpienia, zachowanie podczas ładowania i ręczne uśpienie. |
+| `AWAKE LED`, **ODSTĘP DIODY** | Zielony błysk w czuwaniu. Ustaw odstęp 1–60 s. |
+| `AUTO LOCK`, `LOCK PTT` | Samoczynna blokada klawiszy i objęcie nią PTT. |
+| `AM FIX` | Stabilizacja wzmocnienia odbioru AM. |
+| `MENU EXIT` | Automatyczne wyjście z menu w zakresie 5–60 s. |
+| `RADIO NAME`, **EKRAN STARTOWY** | Nazwa urządzenia i wybór tekstu lub obrazu po włączeniu radia. |
+| `LANGUAGE`, **S-METR** | Polski lub angielski oraz widok S, dBm, obu wartości lub samych słupków. |
+| `DTMF RX` | Przełącza dekodowanie DTMF i wywołania aplikacji odebranym kodem. |
+| `BUTTON MAP`, `TASK MANAGER` | Przypisania gestów oraz widok pamięci, zadań i modułów. |
+
+Czerwona dioda błyska podczas uśpienia. Odebrany sygnał, klawisz, PTT lub podłączenie ładowarki może wznowić pracę.
+
+### Pozycje ukryte {#the-hidden-items}
+
+Włącz radio z przytrzymanym `=`, aby otworzyć trzy dodatkowe pozycje na końcu **SYSTEM**. Opisuje je [Menu ukryte](hidden.md).
+
+## Mapa klawiszy {#button-map}
+
+**SYSTEM → MAPA KLAWISZY** przypisuje działania do bocznego `=`, latarki i długiego naciśnięcia wybranych klawiszy. Dostępne są działania systemowe oraz zgodne aplikacje. Zobacz [klawisze i skróty](keys.md#the-button-map).
+
+## O radiu {#about}
+
+Widać nazwę i wariant urządzenia, wersję systemu oraz kompilację. {{1}} otwiera informacje o baterii, kalibracji, pamięci i stanie radia. `*` przechodzi do USB ROM procesora. To tryb serwisowy korzystający z pól na płytce, opisany w [pomocy](help.md#the-radio-does-not-start-and-the-cable-cannot-reach-it).

@@ -1,0 +1,87 @@
+# Klawisze i skróty
+
+Domyślne działania klawiszy zależą od ekranu i trybu. Przycisk latarki daje dostęp do pomocy kontekstowej. Identyfikatory klawiszy są w `src/driver/keyboard.h`, a akcje w `src/app/keys.h`.
+
+## Klawiatura {#the-keypad}
+
+| Klawisz | Krótko | Przytrzymanie |
+| --- | --- | --- |
+| `MENU` | Otwórz menu, edytuj, zatwierdź | Akcja z mapy klawiszy |
+| `GÓRA`, `DÓŁ` | Zmień pozycję lub krok strojenia | Przewijanie lub akcja danego widoku |
+| `EXIT` | Anuluj, wyjdź albo wstrzymaj Multiwatch | W katalogu modułów wybierz usunięcie |
+| `*` | Zmień szerokość lub działanie kontekstowe | Blokada klawiatury |
+| `#` | Klawisz funkcyjny `F` | Start lub koniec skanu, albo pauza i wznowienie Multiwatch |
+| `A/B` | Przejdź na drugą stronę | Akcja z mapy klawiszy |
+| `V/M` | Przełącz VFO i pamięć kanałów | Akcja z mapy klawiszy |
+| Latarka | Zmień stan latarki lub wykonaj przypisaną akcję | Pomoc klawiszy na bieżącym ekranie |
+| `0`–`9` | Wpisz częstotliwość, numer lub znak | Skrót zależny od ekranu |
+| PTT-A, PTT-B | Nadawanie według strony i bieżącego trybu | Przytrzymaj przez czas nadawania |
+
+## Wpisywanie częstotliwości {#frequency-entry}
+
+Wpisz sześć cyfr, np. `145520` oznacza 145,520 MHz. `*` zastępuje separator, np. `1296*5` i {{MENU}} daje 1296,500 MHz. Strzałki stroją według ustawionego kroku. Zakres odbiornika obejmuje 18–660 MHz i 840–1300 MHz. Powyżej przerwy skuteczność zależy od toru wejściowego. Format pamięci ogranicza zapis częstotliwości od 1000 MHz.
+
+## Klawisz funkcyjny F {#the-f-key}
+
+Krótkie {{#}} włącza symbol `F`. Następny klawisz wykonuje funkcję dodatkową. **F → MENU** otwiera **LISTĘ SKANU**. Na ekranie głównym **F → GÓRA/DÓŁ** zmienia blokadę szumów, **F → A/B** odwraca częstotliwości i tony TX/RX, **F → V/M** przenosi kanał do VFO, **F → 4** uruchamia zainstalowany `FREQ COPY`, a **F → \*** uruchamia skan tonów. W aplikacji kombinacje F ze strzałkami mogą zastępować `#` i `*`.
+
+## Dłuższe naciśnięcie na ekranie głównym {#held-keys}
+
+| Klawisz | Funkcja domyślna |
+| --- | --- |
+| `1` | Następny krok strojenia |
+| `2` | Zmiana A/B |
+| `3` | VFO lub kanały |
+| `4` | Miernik sygnału |
+| `5` | Analizator widma |
+| `6` | Moc nadawania |
+| `F → 7` | VOX |
+| `8` | Tryb odsłuchu |
+| `9` | Monitor |
+| `0` | Radio FM |
+| `*` | Blokada klawiatury |
+| `#` | Skanowanie lub przełączenie pauzy Multiwatch |
+
+## Klawisze podczas skanowania {#what-the-keys-do-while-scanning}
+
+W zwykłym skanie strzałki zmieniają kierunek. {{0}} pomija częstotliwość do wyłączenia radia, {{1}} przywraca pominięcia, a {{EXIT}} kończy skan i wraca do pozycji początkowej. W Multiwatch przy zatrzymanym B **GÓRA** przechodzi dalej, **DÓŁ** pomija częstotliwość do wyłączenia radia. Na ekranie głównym {{EXIT}} wstrzymuje i wznawia Multiwatch. **F → EXIT** przełącza na pojedynczy odsłuch A/B. **F → 8** przechodzi z Multiwatch do jednego VFO.
+
+## Pomoc klawiszy {#the-key-help-page}
+
+Przytrzymaj przycisk latarki przez około pół sekundy. Strzałki przewijają, a {{EXIT}} wraca do poprzedniego widoku. Pomoc działa na ekranie głównym, w menu, w **O radiu** oraz w aplikacjach. Moduły mogą dostarczyć własne wiersze do 21 znaków.
+
+## Monitor i ton 1750 Hz {#monitor-and-the-1750-hz-tone}
+
+Domyślne przytrzymanie bocznego `=` otwiera blokadę szumów na czas naciskania. Po przypisaniu `MONITOR` do krótkiego naciśnięcia stan przełączasz ponownym naciśnięciem. Podczas własnego nadawania przytrzymanie `=` wywołuje ton 1750 Hz.
+
+## Blokada klawiatury {#key-lock}
+
+Przytrzymaj {{*}}, aby przełączyć blokadę. **SYSTEM → BLOKADA PTT** rozszerza ją na PTT. **AUTO BLOKADA** włącza się po czasie bezczynności.
+
+## Wpisywanie tekstu {#typing-text}
+
+| Klawisz | Działanie |
+| --- | --- |
+| `2`–`9` | Litery jak na telefonie, np. `2` daje `A B C 2`, a `7` daje `P Q R S 7`. Ponów naciśnięcie w ciągu sekundy. |
+| `0` | Spacja, następnie `0` |
+| `1` | Znaki `.` `-` `/` `,` `?` `!` `'` `+` `#` `*` `(` `)` |
+| `#` | Przełącz litery i cyfry |
+| `*` | Skasuj ostatni znak |
+| Strzałki | Zmień ostatni znak w zakresie dozwolonym dla pola |
+| `MENU`, `EXIT` | Zatwierdź albo anuluj |
+
+Znak krótkofalarski przyjmuje wielkie litery, cyfry i myślnik. Nazwa kanału dopuszcza także spację i dodatkowe znaki.
+
+![Wpisywanie nazwy kanału](img/menu_name.png)
+
+## Przy włączaniu radia {#at-power-on}
+
+| Przytrzymaj | Działanie |
+| --- | --- |
+| `=` | [Menu ukryte](hidden.md) |
+| PTT-A + `=` | Tryb aktualizacji przez przewód |
+| `A/B`, `V/M` lub latarkę | Test klawiszy w kompilacjach z `ENABLE_KEYTEST=1` |
+
+## Mapa klawiszy {#the-button-map}
+
+W **SYSTEM → MAPA KLAWISZY** przypiszesz akcje do naciśnięcia, podwójnego naciśnięcia i przytrzymania `=`, naciśnięcia latarki i przytrzymania części klawiszy głównych. Dostępne są m.in. monitor, skan, lista skanu, A/B, tryb odsłuchu, blokada, moc, blokada szumów, odwrócenie RX/TX i aplikacje wykryte w radiu.

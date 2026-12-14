@@ -5,10 +5,11 @@ const q = document.getElementById('q');
 if (q) {
   const groups = [...document.querySelectorAll('.nav .group')];
   const items = [...document.querySelectorAll('.nav li')];
-  const all = items.map(li => [li, li.textContent.toLowerCase()]);
+  const searchText = text => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('ł', 'l');
+  const all = items.map(li => [li, searchText(li.textContent)]);
 
   const filter = () => {
-    const s = q.value.trim().toLowerCase();
+    const s = searchText(q.value.trim());
     for (const [li, text] of all) li.hidden = !!s && !text.includes(s);
     for (const g of groups) {
       let n = g.nextElementSibling;
@@ -42,7 +43,7 @@ for (const box of document.querySelectorAll('.tabs')) {
   const bar = document.createElement('div');
   bar.className = 'tab-bar';
   bar.setAttribute('role', 'group');
-  bar.setAttribute('aria-label', 'Kind of radio');
+  bar.setAttribute('aria-label', document.documentElement.lang === 'pl' ? 'Wariant radia' : 'Kind of radio');
   const show = name => {
     for (const p of parts) p.hidden = p.dataset.tab !== name;
     for (const b of bar.children) b.setAttribute('aria-pressed', String(b.textContent === name));

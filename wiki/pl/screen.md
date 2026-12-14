@@ -1,0 +1,51 @@
+# Ekran główny
+
+Ekran pokazuje stronę A, stronę B lub obie, zależnie od trybu odsłuchu. Każda strona ma własne VFO albo zapisany kanał. W Multiwatch strona A ma priorytet, a B przegląda wybrane kanały i pamięta ostatni odbiór.
+
+![Ekran VFO z częstotliwością 146,520 MHz na A](img/main_idle.png)
+
+## Blok strony A lub B {#one-side}
+
+| Element | Znaczenie |
+| --- | --- |
+| `A` lub `B` | Strona i oznaczenie bieżącego wyboru. |
+| Główny wiersz | Nazwa, częstotliwość lub numer kanału zgodnie z ustawieniem widoku. Dłuższa nazwa może zająć dwa wiersze. |
+| Mały wiersz | Częstotliwość odbioru albo aktualnie sprawdzany wpis skanu. |
+| `RX` i `TX` | Odbiór i nadawanie. Przekreślone `TX` po prawej od nazwy oznacza blokadę nadawania. |
+| Słupki sygnału | Siła odbioru. **SYSTEM → S-METR** steruje odczytem `S` po prawej i `dBm` po lewej. |
+| Znaczniki | Modulacja, szerokość (`W`, `N`, `WFM`), moc, przesunięcie przemiennikowe i ton `CTC` lub `DCS`. |
+| Znacznik Multiwatch | Tryb B i **OST. RX** dla ostatniego odebranego kanału. |
+
+![Dłuższa nazwa kanału na stronie B](img/main_names_rx.png)
+
+## Diody {#the-leds}
+
+Zielona dioda świeci podczas odbioru przy otwartej blokadzie, czerwona podczas nadawania. Uśpione radio daje czerwony błysk co 5 sekund. **DIODA CZUWANIA** pozwala włączyć zielony błysk w czasie czuwania. **ODSTĘP DIODY** określa czas między błyskami.
+
+## Pasek stanu {#the-status-bar}
+
+U góry widać głośność, blokadę szumów, tryb nasłuchu, symbol skanowania, latarkę i poziom baterii. Znak Bluetooth wskazuje aktywne połączenie. Żółte `F` oznacza oczekiwanie na klawisz skrótu. Trójkąt ostrzega o braku odpowiedzi zewnętrznej pamięci flash.
+
+W **SYSTEM → AKUMULATOR** wybierz ikonę, procent albo napięcie. Minutnik przeplata swój odczyt ze stanem baterii. Po ręcznej zmianie strony w Dual Watch pasek pokazuje sekundy do wznowienia nasłuchu.
+
+## Dolny wiersz {#the-bottom-line}
+
+Dolna linia pokazuje czas `RX` i `TX`, odebrane DTMF przy włączonym dekoderze, rozpoznane CW oraz powód odmowy nadawania. Podczas nadawania wykres po prawej wskazuje poziom mikrofonu. Wpływa na niego ustawienie **WZM. MIKROFONU**. Miernik można przełączyć w sekcji nadawania.
+
+Multiwatch używa tej linii m.in. dla komunikatów **MULTIWATCH AKTYWNE**, **MW WSTRZYMANE**, **MW: ODBIÓR NA A** i **MW: POWRÓT ZA 5S**. Przy ciszy blok A lub B może pokazywać czas od ostatniego sygnału. Moduł **Ostatnio odebrane** zawiera do 48 ostatnich pozycji z bieżącego uruchomienia.
+
+## Radiofonia FM w VFO {#broadcast-fm-in-the-vfo}
+
+W zakresie 87,5–108 MHz VFO może użyć odbiornika radiofonicznego FM. Oznaczenie `WFM` i nazwa stacji RDS pojawiają się po odebraniu danych. Opuszczenie zakresu przywraca zwykły odbiornik radiotelefonu. W paśmie radiofonicznym działa wyłącznie odbiór.
+
+![Odbiór radiofonii FM na stronie A](img/main_wfm.png)
+
+## Menu {#the-menu-screens}
+
+{{MENU}} otwiera sekcje, a numer `NN/MM` oznacza pozycję i liczbę pozycji. Wpisanie numeru przenosi do odpowiedniego ustawienia. Więcej szczegółów podaje [Menu radia](menu.md).
+
+![Lista sekcji menu](img/menu.png)
+
+![Pozycje w sekcji kanałów](img/menu_channel.png)
+
+Zrzuty pochodzą z renderowania kodu firmware na komputerze przez `python tests/ui_preview.py`. Część etykiet na przykładach pochodzi z wersji angielskiej.

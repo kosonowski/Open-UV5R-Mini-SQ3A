@@ -27,7 +27,8 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REPO = 'https://github.com/MegaTheLEGEND/Open-UV5R-Mini'
-SITE = '../index.html'
+FORK = 'https://github.com/kosonowski/Open-UV5R-Mini-SQ3A'
+POLISH = os.path.join(ROOT, 'wiki', 'pl')
 
 BADGES = {
     'have': ('have', 'on a radio'),
@@ -35,6 +36,7 @@ BADGES = {
     'todo': ('todo', 'to do'),
     'exp': ('exp', 'experimental'),
 }
+BADGES_PL = {'have': 'na radiu', 'pc': 'na komputerze', 'todo': 'planowane', 'exp': 'eksperymentalne'}
 
 
 def slug(text, seen):
@@ -49,7 +51,7 @@ def slug(text, seen):
     return s
 
 
-def inline(text):
+def inline(text, lang='en'):
     """One line or cell of Markdown to HTML."""
     s = html.escape(text, quote=False)
     codes = []
@@ -67,10 +69,12 @@ def inline(text):
 
     def link(m):
         label, href = m.group(1), m.group(2)
-        if href == 'home.md':
-            href = 'index.html'
-        elif href.endswith('.md'):
-            href = href[:-3] + '.html'
+        path, sep, fragment = href.partition('#')
+        if '://' not in path:
+            if path == 'home.md':
+                href = 'index.html' + sep + fragment
+            elif path.endswith('.md'):
+                href = path[:-3] + '.html' + sep + fragment
         out = '<a href="%s"' % href
         if href.startswith('http'):
             out += ' rel="noopener"'
@@ -82,19 +86,21 @@ def inline(text):
     s = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', s)
     s = re.sub(r'(?<!\*)\*([^*]+)\*(?!\*)', r'<em>\1</em>', s)
     for name, (cls, label) in BADGES.items():
+        if lang == 'pl':
+            label = BADGES_PL[name]
         s = s.replace('[[%s]]' % name, '<span class="b %s">%s</span>' % (cls, label))
     return re.sub('\x00(\\d+)\x00', lambda m: codes[int(m.group(1))], s)
 
 
-def table(rows):
+def table(rows, lang):
     """A table from its source lines: the first row is the head, the second the dashes."""
     cells = [[c.strip() for c in r.strip().strip('|').split('|')] for r in rows]
     head, body = cells[0], cells[2:]
     out = ['<div class="tw"><table>', '<thead><tr>']
-    out += ['<th>%s</th>' % inline(c) for c in head]
+    out += ['<th>%s</th>' % inline(c, lang) for c in head]
     out += ['</tr></thead><tbody>']
     for r in body:
-        out.append('<tr>' + ''.join('<td>%s</td>' % inline(c) for c in r) + '</tr>')
+        out.append('<tr>' + ''.join('<td>%s</td>' % inline(c, lang) for c in r) + '</tr>')
     out += ['</tbody></table></div>']
     return ''.join(out)
 
@@ -112,14 +118,14 @@ def list_tree(items):
     return root
 
 
-def list_html(nodes):
+def list_html(nodes, lang):
     out, i = [], 0
     while i < len(nodes):
         ordered = nodes[i]['ordered']
         out.append('<ol>' if ordered else '<ul>')
         while i < len(nodes) and nodes[i]['ordered'] == ordered:
             n = nodes[i]
-            out.append('<li>' + inline(n['text']) + list_html(n['kids']) + '</li>')
+            out.append('<li>' + inline(n['text'], lang) + list_html(n['kids'], lang) + '</li>')
             i += 1
         out.append('</ol>' if ordered else '</ul>')
     return ''.join(out)
@@ -128,7 +134,7 @@ def list_html(nodes):
 BLOCK_START = re.compile(r'^(:::|#{2,4}\s|\s*[-*]\s|\s*\d+\.\s|>\s?|\||\s*```|---+\s*$|!\[[^\]]*\]\([^)]+\)\s*$)')
 
 
-def convert(text):
+def convert(text, lang='en'):
     """Markdown to (title, body html, [h2 headings])."""
     lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n')
     title, body, toc, seen = None, [], [], set()
@@ -154,7 +160,7 @@ def convert(text):
             i += 1
             body.append('<div class="tabs">%s</div>' % ''.join(
                 '<section data-tab="%s"><p class="tab-name">%s</p>%s</section>'
-                % (html.escape(name), html.escape(name), convert('# .\n' + '\n'.join(part))[1])
+                % (html.escape(name), html.escape(name), convert('# .\n' + '\n'.join(part), lang)[1])
                 for name, part in tabs))
             continue
 
@@ -174,11 +180,19 @@ def convert(text):
             if level == 1 and title is None:
                 title = re.sub(r'`|\*', '', head)
             else:
-                hid = slug(head, seen)
+                explicit = re.search(r' \{#([a-z0-9-]+)\}$', head)
+                if explicit:
+                    hid = explicit.group(1)
+                    if hid in seen:
+                        raise SystemExit('wiki: duplicate heading id ' + hid)
+                    seen.add(hid)
+                    head = head[:explicit.start()]
+                else:
+                    hid = slug(head, seen)
                 tag = 'h2' if level <= 2 else 'h3'
                 if tag == 'h2':
                     toc.append((hid, re.sub(r'`|\*', '', head)))
-                body.append('<%s id="%s">%s</%s>' % (tag, hid, inline(head), tag))
+                body.append('<%s id="%s">%s</%s>' % (tag, hid, inline(head, lang), tag))
             i += 1
             continue
 
@@ -196,7 +210,7 @@ def convert(text):
                 rows.append(lines[i])
                 i += 1
             if len(rows) >= 2:
-                body.append(table(rows))
+                body.append(table(rows, lang))
             continue
 
         if s.startswith('>'):
@@ -206,9 +220,9 @@ def convert(text):
                 i += 1
             kind = ''
             first = ' '.join(quote).strip().lower()
-            if first.startswith(('note', 'warning', 'caution')):
+            if first.startswith(('note', 'warning', 'caution', 'uwaga', 'ostrzeżenie')):
                 kind = ' class="note"'
-            body.append('<blockquote%s>%s</blockquote>' % (kind, convert_plain(quote)))
+            body.append('<blockquote%s>%s</blockquote>' % (kind, convert_plain(quote, lang)))
             continue
 
         m = re.match(r'^(\s*)([-*]|\d+\.)\s+(.*)$', line)
@@ -224,7 +238,7 @@ def convert(text):
                     i += 1
                 else:
                     break
-            body.append(list_html(list_tree([tuple(x) for x in items])))
+            body.append(list_html(list_tree([tuple(x) for x in items]), lang))
             continue
 
         m = re.match(r'^!\[([^\]]*)\]\(([^)\s]+)\)$', s)
@@ -232,7 +246,7 @@ def convert(text):
             alt, src = m.group(1), m.group(2)
             if alt:
                 body.append('<figure><img src="%s" alt="%s"><figcaption>%s</figcaption></figure>'
-                            % (src, alt, inline(alt)))
+                            % (src, alt, inline(alt, lang)))
             else:
                 body.append('<p><img src="%s" alt=""></p>' % src)
             i += 1
@@ -244,14 +258,14 @@ def convert(text):
         while i < len(lines) and lines[i].strip() and not BLOCK_START.match(lines[i]):
             para.append(lines[i].strip())
             i += 1
-        body.append('<p>%s</p>' % inline(' '.join(para)))
+        body.append('<p>%s</p>' % inline(' '.join(para), lang))
 
     if title is None:
         raise SystemExit('a page needs a "# Title" line')
     return title, '\n'.join(body), toc
 
 
-def convert_plain(lines):
+def convert_plain(lines, lang):
     """The inside of a blockquote: paragraphs only."""
     paras, cur = [], []
     for line in lines:
@@ -262,11 +276,11 @@ def convert_plain(lines):
             cur = []
     if cur:
         paras.append(' '.join(cur))
-    return ''.join('<p>%s</p>' % inline(p) for p in paras)
+    return ''.join('<p>%s</p>' % inline(p, lang) for p in paras)
 
 
 PAGE = '''<!doctype html>
-<html lang="en">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -274,27 +288,29 @@ PAGE = '''<!doctype html>
 <meta name="description" content="{desc}">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="wiki.css">
+{hreflang}
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{ui[skip]}</a>
 <header class="bar">
-  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <a class="brand" href="index.html"><span class="mark">SQ3A</span> {ui[brand]}</a>
   {picker}
-  <nav class="site" aria-label="The project">
-    <a href="{up}index.html">About</a>
-    <a href="{up}flash.html">Build and flash</a>
-    <a href="{up}remote.html#apps">Apps</a>
+  <nav class="site" aria-label="{ui[project]}">
+    <a href="{up}index.html?lang={lang}">{ui[about]}</a>
+    <a href="{up}flash.html?lang={lang}">{ui[installer]}</a>
+    <a href="{up}remote.html?lang={lang}#apps">{ui[apps]}</a>
     <a href="{repo}">GitHub</a>
+    <a class="language" href="{alternate}" hreflang="{other_lang}" lang="{other_lang}">{ui[alternate]}</a>
   </nav>
 </header>
 <div class="layout">
   <aside class="side">
-    <div class="find"><label for="q">Find a page</label>
-      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
-    <nav class="nav" aria-label="Wiki pages">
+    <div class="find"><label for="q">{ui[find]}</label>
+      <input id="q" type="search" placeholder="{ui[search]}" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="{ui[pages]}">
 {nav}
     </nav>
-    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="{repo}/blob/main/wiki/README.md">How to add a page</a>.</p>
+    <p class="side-foot"><a href="{edit_url}">{ui[edit]}</a></p>
   </aside>
   <main id="main">
     <p class="crumb">{crumb}</p>
@@ -305,14 +321,19 @@ PAGE = '''<!doctype html>
   </main>
 </div>
 <footer class="foot">
-  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
-     firmware and this wiki are on <a href="{repo}">GitHub</a>.</p>
-  <p>No build is known to be safe to flash. Read <a href="{up}flash.html">the flasher page</a> and back up your radio first.</p>
+  <p>{ui[credit]} <a href="https://sq3a.pl/">SQ3A.pl</a> · <a href="{upstream}">Open UV-5R Mini</a></p>
+  <p>{ui[backup]} <a href="{up}flash.html?lang={lang}">{ui[installer]}</a></p>
 </footer>
 <script src="wiki.js"></script>
 </body>
 </html>
 '''
+
+UI_EN = dict(skip='Skip to content', brand='Wiki', project='The project', about='About', installer='Installer',
+             apps='Apps', alternate='Polski', find='Find a page', search='keys, menu, apps', pages='Wiki pages',
+             edit='How to edit the wiki', credit='SQ3A Edition is an independent fork maintained by Artur Kosonowski.',
+             backup='Back up the radio before updating.', toc='On this page', prev='Previous', next='Next',
+             version='Wiki version', current='Current wiki', archive='archive, English')
 
 
 # Pages that are not written in wiki/: they are made from the repository's own files at every build, so they follow them.
@@ -356,11 +377,15 @@ def load_apps(src, market):
     for f in sorted(os.listdir(src)):
         path = os.path.join(src, f, 'manifest.json')
         if os.path.isfile(path):
+            pinned = f == 'aprs' and os.path.isfile(os.path.join(ROOT, 'apps', 'sq3a', 'aprs', 'manifest.json'))
+            folder = os.path.join(ROOT, 'apps', 'sq3a', 'aprs') if pinned else os.path.dirname(path)
+            path = os.path.join(folder, 'manifest.json')
             m = json.load(open(path, encoding='utf-8'))
             said = number(m.get('system', ''))
             known = [n for n in (said, built.get(m['name'])) if n]
             m['minimum'] = '.'.join(map(str, max(known + [FIRST_SHELF]))) if known else None
-            pic = os.path.join(src, f, os.path.basename(m.get('picture', '') or 'none'))
+            m['pinned'] = pinned
+            pic = os.path.join(folder, os.path.basename(m.get('picture', '') or 'none'))
             m['picture_file'] = (f + '.png', pic) if os.path.isfile(pic) else None
             apps.append(m)
     if not apps:
@@ -368,33 +393,67 @@ def load_apps(src, market):
     return sorted(apps, key=lambda m: m['name'])
 
 
-def app_page(name, apps):
+def app_page(name, apps, pl=None):
     """The Markdown of 'apps' (the overview, from wiki/apps.md, and an index) or of a category's page."""
     def plain(t):
         return ' '.join(str(t).split()).replace('|', '/')
 
     def minimum(m):
+        if m['pinned']:
+            return 'SQ3A Edition'
+        if pl:
+            return m['minimum'] or 'oczekuje na wydanie firmware'
         return m['minimum'] or 'not built for a release yet'
 
+    def app_name(m):
+        if m['pinned']:
+            return m['title']
+        if pl:
+            label, _ = pl['catalogue'].get(m['name'], (m['name'], ''))
+            return '%s (%s)' % (label, m['name']) if label != m['name'] else label
+        return m['name']
+
+    version_title = 'Wersja | Wymagany system' if pl else 'Version | Minimum firmware'
+    all_title = 'Indeks aplikacji' if pl else 'Every app'
+    app_group = 'Aplikacja | Kategoria' if pl else 'App | Category'
     if name == 'apps':
-        with open(os.path.join(ROOT, 'wiki', 'apps.md'), encoding='utf-8') as f:
-            out = [f.read().replace('\r\n', '\n').split('## Every app')[0].rstrip(), '', '## Every app', '',
-                   '| App | Category | Version | Minimum firmware |', '| --- | --- | --- | --- |']
+        with open(os.path.join(POLISH if pl else os.path.join(ROOT, 'wiki'), 'apps.md'), encoding='utf-8') as f:
+            out = [f.read().split('## Every app')[0].rstrip(), '', '## %s {#every-app}' % all_title, '',
+                   '| %s | %s |' % (app_group, version_title), '| --- | --- | --- | --- |']
         for m in apps:
             page, title = APP_PAGES.get(m.get('category'), ('apps-tools', 'Utility apps'))
-            out.append('| %s | [%s](%s.md) | %s | %s |' % (m['name'], title, page, m.get('version', ''), minimum(m)))
+            if pl:
+                title = pl['titles'][page]
+            out.append('| %s | [%s](%s.md) | %s | %s |' % (app_name(m), title, page, m.get('version', ''), minimum(m)))
         return '\n'.join(out) + '\n'
     category = next(c for c, (p, _) in APP_PAGES.items() if p == name)
-    out = ['# %s' % APP_PAGES[category][1], '',
-           'From [UV-5R-Mini-Apps](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps). An app\'s keys are on the radio: '
-           'hold the flashlight key with the app open.']
+    out = ['# %s' % (pl['titles'][name] if pl else APP_PAGES[category][1]), '']
+    out.append('Większość modułów pochodzi z [UV-5R-Mini-Apps](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps). '
+               'Aby zobaczyć pomoc klawiszy, przytrzymaj przycisk latarki podczas pracy aplikacji.' if pl else
+               'From [UV-5R-Mini-Apps](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps). '
+               'For help with the keys, hold the flashlight key with the app open.')
     for m in apps:
         if (m.get('category') if m.get('category') in APP_PAGES else 'Tools') != category:
             continue
-        out += ['', '## %s' % m['name'], '', '| Version | Minimum firmware |', '| --- | --- |',
+        out += ['', '## %s {#%s}' % (app_name(m), slug(m['name'], set())), '', '| %s |' % version_title, '| --- | --- |',
                 '| %s | %s |' % (m.get('version', ''), minimum(m))]
         if m['picture_file']:
-            out += ['', '![%s screen](img/apps/%s)' % (m['name'], m['picture_file'][0])]
+            alt = 'Ekran aplikacji ' + m['name'] if pl else m['name'] + ' screen'
+            out += ['', '![%s](img/apps/%s)' % (alt, m['picture_file'][0])]
+        if pl:
+            _, description = pl['catalogue'].get(m['name'], ('', ''))
+            if description:
+                out += ['', plain(description)]
+            else:
+                out += ['', '[Opis w katalogu źródłowym (EN)](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps).']
+            if m.get('mod'):
+                out += ['', '**Wymaga modyfikacji sprzętu.**']
+            warning = pl['warnings'].get(m['name'])
+            if warning:
+                out += ['', plain(warning)]
+            if m['pinned']:
+                out += ['', '[Instrukcja APRS SQ3A](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/SQ3A.md#aprs-dla-polski).']
+            continue
         out += ['', plain(m.get('description', ''))]
         if m.get('mod'):
             out += ['', '**Needs a hardware change:** ' + plain(m['mod'])]
@@ -417,11 +476,13 @@ def from_docs(name, root, ref):
             if href == 'app_api.h':
                 return '](app-api.md)'
             path = os.path.normpath(os.path.join('docs', href)).replace(os.sep, '/')
-            return '](%s/blob/%s/%s%s)' % (REPO, ref, path, '#' + mark if mark else '')
+            repo = FORK if ref == 'main' else REPO
+            ref_name = 'codex/android-sq3a' if ref == 'main' else ref
+            return '](%s/blob/%s/%s%s)' % (repo, ref_name, path, '#' + mark if mark else '')
         return re.sub(r'\]\(([^)\s]*)\)', link, read('docs', 'MAKE-APPS.md'))
 
 
-def api_page(root):
+def api_page(root, pl=None):
     """The app interface (docs/app_api.h of the tree at root) as tables: (body html, [h2 headings])."""
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     from mkappapi import items, bare            # the splitter that wrote the file reads it back
@@ -432,10 +493,13 @@ def api_page(root):
     def esc(t):
         return html.escape(t, quote=False)
 
+    def phrase(t):
+        return esc(pl['api'].get(t, t) if pl else t)
+
     def words(comment):
         t = re.sub(r'/\*|\*/|^\s*//', ' ', comment, flags=re.M)
         t = ' '.join(re.sub(r'^\s*\*(?=\s|$)', ' ', t, flags=re.M).split())
-        return t.strip('- ')
+        return re.sub(r'^-{2,}\s*|\s*-{2,}$', '', t).strip()
 
     def split(code):
         """A statement and what its comments say: (declaration, description, frozen)."""
@@ -445,14 +509,18 @@ def api_page(root):
 
     def head(level, name):
         hid = slug(name, seen)
+        label = section_label(name)
         if level == 2:
-            toc.append((hid, name))
-        body.append('<h%d id="%s">%s</h%d>' % (level, hid, esc(name), level))
+            toc.append((hid, label))
+        body.append('<h%d id="%s">%s</h%d>' % (level, hid, esc(label), level))
+
+    def section_label(name):
+        return pl['api'].get(name, name) if pl else name
 
     def grid(columns, rows):
         if rows:
             body.append('<div class="tw"><table class="api"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (
-                ''.join('<th>%s</th>' % c for c in columns),
+                ''.join('<th>%s</th>' % phrase(c) for c in columns),
                 ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % c for c in r) for r in rows)))
 
     def code(t):
@@ -471,15 +539,22 @@ def api_page(root):
     parts = re.split(r'^/\* (----|====) (.*?) (?:----|====) \*/\n', text, flags=re.M)[1:]
     sections = [(parts[i + 1], parts[i + 2]) for i in range(0, len(parts), 3)]
 
-    body.append('<p>Everything an app can use, made from <code>docs/app_api.h</code>, which is generated from the '
-                'firmware\'s headers. <a href="make-apps.html">App development</a> is the guide.</p>')
-    body.append('<p>A function marked <em>frozen</em> can be used. Its behaviour is not promised to stay the same in a '
-                'later major version of the interface.</p>')
+    if pl:
+        body.append('<p>Interfejs aplikacji wygenerowano z <code>docs/app_api.h</code>. Zobacz <a href="make-apps.html">poradnik tworzenia aplikacji</a>.</p>')
+        body.append('<p>Oznaczenie <em>zamrożone</em> odpowiada adnotacji <code>frozen</code> w nagłówku. '
+                    'Zachowanie takiej funkcji może się zmienić w kolejnej głównej wersji interfejsu. '
+                    'Brzmienie sygnatur C pochodzi bezpośrednio z nagłówków.</p>')
+    else:
+        body.append('<p>Everything an app can use, made from <code>docs/app_api.h</code>, which is generated from the '
+                    'firmware\'s headers. <a href="make-apps.html">App development</a> is the guide.</p>')
+        body.append('<p>A function marked <em>frozen</em> can be used. Its behaviour may change in a later major version.</p>')
 
     for title, chunk in sections:
         if 'Feature tables' in title:
             head(2, 'Feature tables')
-            body.append('<p>Ask for one with <code>SYS_Feature(id, revision)</code>. A system without it answers 0. '
+            body.append('<p>Wywołaj <code>SYS_Feature(id, revision)</code>. Dla niedostępnej tabeli system zwraca 0. '
+                        'Każda tabela zaczyna się od <code>size</code> i <code>rev</code>.</p>' if pl else
+                        '<p>Ask for one with <code>SYS_Feature(id, revision)</code>. A system without it answers 0. '
                         'Every table starts with <code>size</code> and <code>rev</code>.</p>')
             ids, rest = [], []
             for line in chunk.split('\n'):
@@ -498,13 +573,13 @@ def api_page(root):
                     if src.startswith('#define'):
                         d = re.match(r'#define\s+(\w+)\s+(\S+)', src)
                         constants.append([code(d.group(1)), code(d.group(2)),
-                                          esc(' '.join(filter(None, [above, split(src[d.end():])[1]])))])
+                                          phrase(' '.join(filter(None, [above, split(src[d.end():])[1]])))])
                         continue
                     s = re.match(r'typedef struct \{\n(.*)\n\}\s*(\w+);', src, re.S)
                     if not s:
                         continue
                     head(3, s.group(2))
-                    body.append('<p>%s<code>%s</code></p>' % (esc(above + ' ') if above else '', esc(m.group(1))))
+                    body.append('<p>%s<code>%s</code></p>' % (phrase(above) + ' ' if above else '', esc(m.group(1))))
                     grid(['Constant', 'Value', 'Description'], constants)
                     constants = []
                     rows = []
@@ -513,7 +588,7 @@ def api_page(root):
                         if re.match(r'uint16_t (size|rev)\b', decl):
                             continue
                         decl = re.sub(r'\(\*(\w+)\)', r'\1', decl)
-                        rows.append([code(decl), esc(' '.join(filter(None, [over, after])))])
+                        rows.append([code(decl), phrase(' '.join(filter(None, [over, after])))])
                     grid(['Member', 'Description'], rows)
         elif 'helpers' in title:
             head(2, 'Helpers in app/userapp.h')
@@ -526,7 +601,7 @@ def api_page(root):
                     continue
                 m = re.match(r'#define\s+(\w+\([^)]*\))', src) or re.match(r'static inline ([^{]*\))', src)
                 if m:
-                    rows.append([code(' '.join(m.group(1).split())), esc(' '.join(above))])
+                    rows.append([code(' '.join(m.group(1).split())), phrase(' '.join(above))])
                     above = []
             grid(['Helper', 'Description'], rows)
         elif title.endswith('.h'):
@@ -535,7 +610,7 @@ def api_page(root):
             for above, src in statements(chunk):
                 decl, after, frozen = split(src)
                 decl = re.sub(r'^extern ', '', decl)
-                rows.append([code(decl), esc(' '.join(filter(None, [above, after]))), 'frozen' if frozen else ''])
+                rows.append([code(decl), phrase(' '.join(filter(None, [above, after]))), phrase('frozen') if frozen else ''])
             grid(['Function or variable', 'Description', 'Status'], rows)
         elif 'Functions' not in title:
             raise SystemExit('wiki: a part of docs/app_api.h that the page does not know: ' + title)
@@ -564,33 +639,35 @@ def nav_of(src, root):
     return nav
 
 
-def make_one(out, root, version, versions, apps):
+def make_one(out, root, version, versions, apps, pl=None):
     """One version of the wiki, from the tree at root, into out/. versions: [(name, {page names})], 'main' first."""
     src = os.path.join(root, 'wiki')
     nav = nav_of(src, root)
     main = version == 'main'
-    up = '../' if main else '../../../'          # to the site's root
+    lang = 'pl' if pl else 'en'
+    ui = pl['ui'] if pl else UI_EN
+    up = ('../' if pl else '../../') if main else '../../../'
     order, pages = [], {}
     for group in nav['groups']:
         for name in group['pages']:
             order.append(name)
 
     for name in order:
-        path = os.path.join(src, name + '.md')
+        path = os.path.join(POLISH if pl else src, name + '.md')
         if name == 'app-api':                    # tables, made straight to HTML
-            body, toc = api_page(root)
-            pages[name] = {'title': TITLES[name], 'body': body, 'toc': toc}
+            body, toc = api_page(root, pl)
+            pages[name] = {'title': pl['titles'][name] if pl else TITLES[name], 'body': body, 'toc': toc}
             continue
         if name in BUILT_IN:
-            text = app_page(name, apps)
-        elif name in MADE:
+            text = app_page(name, apps, pl)
+        elif name in MADE and not pl:
             text = from_docs(name, root, version)
         elif os.path.exists(path):
             text = open(path, encoding='utf-8').read()
         else:
             raise SystemExit('wiki/nav.json lists %s, but wiki/%s.md is missing' % (name, name))
-        title, body, toc = convert(text)
-        title = APP_PAGES_TITLES.get(name) or TITLES.get(name, title)
+        title, body, toc = convert(text, lang)
+        title = pl['titles'][name] if pl else APP_PAGES_TITLES.get(name) or TITLES.get(name, title)
         pages[name] = {'title': title, 'body': body, 'toc': toc}
 
     known = set(order)
@@ -614,13 +691,14 @@ def make_one(out, root, version, versions, apps):
     os.makedirs(out, exist_ok=True)
 
     for name, group in [(n, g['name']) for g in nav['groups'] for n in g['pages']]:
-        pages[name]['group'] = group
+        pages[name]['group'] = pl['groups'][group] if pl else group
 
     for idx, name in enumerate(order):
         page = pages[name]
         navhtml = []
         for group in nav['groups']:
-            navhtml.append('<p class="group">%s</p><ul>' % html.escape(group['name']))
+            label = pl['groups'][group['name']] if pl else group['name']
+            navhtml.append('<p class="group">%s</p><ul>' % html.escape(label))
             for n in group['pages']:
                 cls = ' class="on"' if n == name else ''
                 navhtml.append('<li><a href="%s"%s>%s</a></li>' % (fname(n), cls, html.escape(pages[n]['title'])))
@@ -629,15 +707,15 @@ def make_one(out, root, version, versions, apps):
         tocb = ''
         if len(page['toc']) >= 3:
             items = ''.join('<li><a href="#%s">%s</a></li>' % (i, html.escape(t)) for i, t in page['toc'])
-            tocb = '<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul>%s</ul></nav>' % items
+            tocb = '<nav class="page-toc" aria-label="{toc}"><p>{toc}</p><ul>{items}</ul></nav>'.format(items=items, **ui)
 
         pager = []
         if idx:
-            pager.append('<a class="prev" href="%s"><span>Previous</span>%s</a>'
-                         % (fname(order[idx - 1]), html.escape(pages[order[idx - 1]]['title'])))
+            pager.append('<a class="prev" href="%s"><span>%s</span>%s</a>'
+                         % (fname(order[idx - 1]), ui['prev'], html.escape(pages[order[idx - 1]]['title'])))
         if idx + 1 < len(order):
-            pager.append('<a class="next" href="%s"><span>Next</span>%s</a>'
-                         % (fname(order[idx + 1]), html.escape(pages[order[idx + 1]]['title'])))
+            pager.append('<a class="next" href="%s"><span>%s</span>%s</a>'
+                         % (fname(order[idx + 1]), ui['next'], html.escape(pages[order[idx + 1]]['title'])))
         pager = '<nav class="pager">%s</nav>' % ''.join(pager) if pager else ''
 
         options = []
@@ -646,21 +724,27 @@ def make_one(out, root, version, versions, apps):
             if other == version:
                 href = file
             elif main:
-                href = 'v/%s/%s' % (other, file)
+                href = ('v/' if pl else '../v/') + other + '/' + file
             else:
-                href = ('../../%s' if other == 'main' else '../%%s/%s' % file) % (file if other == 'main' else other)
-            options.append('<option value="%s"%s>%s</option>' % (href, ' selected' if other == version else '', other))
-        picker = '<select id="ver" aria-label="Version of the wiki">%s</select>' % ''.join(options)
+                href = '../../en/' + file if other == 'main' else '../' + other + '/' + file
+            label = ui['current'] if other == 'main' else '%s (%s)' % (other, ui['archive'])
+            options.append('<option value="%s"%s>%s</option>' % (href, ' selected' if other == version else '', label))
+        picker = '<select id="ver" aria-label="%s">%s</select>' % (ui['version'], ''.join(options))
         body = page['body'].replace('href="../', 'href="' + up)
 
-        desc = nav.get('descriptions', {}).get(name, nav.get('about', 'The Open UV-5R Mini wiki.'))
+        desc = pl['descriptions'][name] if pl else nav.get('descriptions', {}).get(name, nav.get('about', 'The Open UV-5R Mini wiki.'))
+        other_lang = 'en' if pl else 'pl'
+        alternate = ('en/' if pl else '../' if main else '../../') + fname(name if name in versions[0][1] else 'home')
+        hreflang = ('<link rel="alternate" hreflang="%s" href="%s">' % (other_lang, alternate)) if main else ''
 
         with open(os.path.join(out, fname(name)), 'w', encoding='utf-8', newline='\n') as f:
             head_title = html.escape(page['title']) if name == 'home' else \
-                html.escape(page['title']) + ' | Open UV-5R Mini wiki'
+                html.escape(page['title']) + ' | SQ3A Edition'
             f.write(PAGE.format(title=html.escape(page['title']), head_title=head_title, desc=html.escape(desc),
                                 crumb=html.escape(page['group']), nav='\n'.join(navhtml),
-                                tocbox=tocb, body=body, pager=pager, repo=REPO, up=up, picker=picker))
+                                tocbox=tocb, body=body, pager=pager, repo=FORK, upstream=REPO, up=up, picker=picker,
+                                lang=lang, ui=ui, alternate=alternate, other_lang=other_lang, hreflang=hreflang,
+                                edit_url=FORK + '/blob/codex/android-sq3a/wiki/README.md'))
 
     for f in ('wiki.css', 'wiki.js'):
         shutil.copy(os.path.join(ROOT, 'wiki', f), os.path.join(out, f))    # today's: they go with the template
@@ -707,11 +791,28 @@ def releases():
         return []                                # a copy without git: main only
 
 
+def load_polish():
+    def read(name):
+        with open(os.path.join(POLISH, name), encoding='utf-8') as f:
+            return json.load(f)
+
+    pl = read('locale.json')
+    pl['api'] = read('api.json')
+    node = shutil.which('node')
+    if not node:
+        raise SystemExit('wiki: Node.js is needed to reuse the Polish app catalogue')
+    catalogue = subprocess.check_output([node, '--input-type=module', '-e',
+        "import { catalogue, warnings } from './web/lib/catalog-pl.js'; console.log(JSON.stringify({ catalogue, warnings }));"], cwd=ROOT)
+    pl.update(json.loads(catalogue))
+    return pl
+
+
 def make(out, apps_dir=None, market=None):
-    """Write the wiki into out/ (the site's wiki/ folder): main there, each release under out/v/<tag>/. A release is
+    """Write the Polish wiki into out/, the English wiki into out/en and releases under out/v/<tag>/. A release is
     built from its own files, with wiki/archive/<tag>/ of today's tree laid over them (a page added or put right since)."""
     apps = load_apps(apps_dir or os.environ.get('UV5R_APPS') or os.path.join(os.path.dirname(ROOT), 'UV-5R-Mini-Apps'),
                      market)
+    pl = load_polish()
     if os.path.isdir(out):
         shutil.rmtree(out)
     with tempfile.TemporaryDirectory() as tmp:
@@ -725,9 +826,10 @@ def make(out, apps_dir=None, market=None):
                 shutil.copytree(over, os.path.join(root, 'wiki'), dirs_exist_ok=True)
             trees.append((tag, root))
         versions = [(v, {n for g in nav_of(os.path.join(r, 'wiki'), r)['groups'] for n in g['pages']}) for v, r in trees]
-        count = 0
+        count = make_one(out, ROOT, 'main', versions, apps, pl)
         for version, root in trees:
-            count += make_one(out if version == 'main' else os.path.join(out, 'v', version), root, version, versions, apps)
+            target = os.path.join(out, 'en') if version == 'main' else os.path.join(out, 'v', version)
+            count += make_one(target, root, version, versions, apps)
     return count
 
 

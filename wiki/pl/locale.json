@@ -1,0 +1,46 @@
+{
+  "ui": {
+    "skip": "Przejdź do treści", "brand": "Wiki", "project": "Strony projektu", "about": "Start",
+    "installer": "Instalator", "apps": "Aplikacje", "alternate": "English", "find": "Szukaj strony",
+    "search": "klawisze, menu, aplikacje", "pages": "Strony wiki", "edit": "Jak edytować wiki",
+    "credit": "SQ3A Edition rozwija Artur Kosonowski (SQ3A).",
+    "backup": "Przed aktualizacją radia zrób kopię zapasową.", "toc": "Na tej stronie",
+    "prev": "Poprzednia", "next": "Następna", "version": "Wersja wiki", "current": "Bieżąca instrukcja",
+    "archive": "archiwum EN"
+  },
+  "groups": {
+    "Getting started": "Pierwsze kroki", "Radio reference": "Obsługa radia", "Apps": "Aplikacje",
+    "Computer and cable": "Komputer i programowanie", "Development": "Tworzenie aplikacji", "Support": "Pomoc i rozwój"
+  },
+  "titles": {
+    "home": "Wiki SQ3A Edition", "install": "Instalacja firmware", "screen": "Ekran główny", "keys": "Klawisze i skróty",
+    "memory-map": "Mapa pamięci flash", "menu": "Menu radia", "hidden": "Menu ukryte", "features": "Funkcje i stan testów",
+    "apps": "Aplikacje radia", "apps-listen": "Aplikacje odbiorcze", "apps-tools": "Narzędzia", "apps-digital": "Aplikacje cyfrowe",
+    "apps-games": "Gry", "apps-bluetooth": "Aplikacje Bluetooth", "bluetooth": "Bluetooth i parowanie",
+    "computer": "Programator i sterowanie", "updates": "Aktualizacja systemu i aplikacji", "make-apps": "Tworzenie aplikacji",
+    "app-api": "Dokumentacja API aplikacji", "help": "Rozwiązywanie problemów", "contribute": "Rozwój firmware i wiki"
+  },
+  "descriptions": {
+    "home": "Polska instrukcja SQ3A Edition dla Baofenga UV-5R Mini.",
+    "install": "Rozpoznawanie wariantu NRF i NRFB, kopia zapasowa, instalator i pierwsze uruchomienie.",
+    "screen": "Elementy ekranu głównego, dioda, wskaźnik baterii i poziom sygnału.",
+    "keys": "Klawisze, skróty F, długie naciśnięcia, skanowanie i wpisywanie tekstu.",
+    "memory-map": "Układ wewnętrznej i zewnętrznej pamięci flash wariantów NRF i NRFB.",
+    "menu": "Menu kanałów, skanowania, nadawania, Bluetooth i ustawień SQ3A Edition.",
+    "hidden": "Opcje regionu, blokad nadawania i uprawnień instalatora.",
+    "features": "Funkcje firmware i zakres ich weryfikacji.",
+    "apps": "Moduły wbudowane w radio i indeks aplikacji do zainstalowania.",
+    "apps-listen": "Kanały morskie, satelity FM, pager i cyfrowe aplikacje do nasłuchu.",
+    "apps-tools": "Widmo, wodospad, mierniki i aplikacje do obsługi kanałów.",
+    "apps-digital": "APRS, CW, wiadomości i pozostałe aplikacje cyfrowe.",
+    "apps-games": "Gry dostępne na radiotelefonie.",
+    "apps-bluetooth": "Aplikacje związane z Bluetooth, programowaniem i odsłuchem.",
+    "bluetooth": "Włączanie Bluetooth, parowanie i połączenie szeregowe z radiem.",
+    "computer": "Instalator, programator CPS, baza przemienników, CHIRP i zdalne sterowanie.",
+    "updates": "Aktualizacje systemu i modułów przez przewód lub Bluetooth.",
+    "make-apps": "Jak przygotować, skompilować i przetestować własną aplikację dla radia.",
+    "app-api": "Referencja struktur, funkcji i tablic funkcji udostępnianych modułom.",
+    "help": "Diagnostyka połączenia, rozruchu, kanałów, aplikacji i odbioru APRS.",
+    "contribute": "Kompilacja projektu, praca nad kodem i utrzymanie wiki SQ3A Edition."
+  }
+}
