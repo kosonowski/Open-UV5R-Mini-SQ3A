@@ -137,7 +137,7 @@
     .remote-page .cps-bar .ack { flex: 1 1 100%; margin: .2rem 0 0; }
     .remote-page #cps-link { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .remote-page #cps-noserial { font-size: .82rem; }
-    .remote-page #s-off, .remote-page .hint { display: none; }
+    .remote-page .hint { display: none; }
   }
 </style>
 <link rel="stylesheet" href="site.css">
@@ -332,17 +332,30 @@
     <div id="cps-vfo" class="cps-pane" role="tabpanel" aria-labelledby="ct-vfo" hidden></div>
     <div id="cps-file" class="cps-pane" role="tabpanel" aria-labelledby="ct-file" hidden></div>
     <div id="cps-radio" class="cps-pane" role="tabpanel" aria-labelledby="ct-radio" hidden>
-      <p id="s-off" data-i18n="s-off">The radio's own settings, its power-on picture and the Find Hub key. Connect a radio first.</p>
+      <div id="s-off" class="radio-empty">
+        <h2 data-i18n="radio-settings-title">Radio settings</h2>
+        <p data-i18n="s-off">Connect the radio using the button at the top to read its settings.</p>
+      </div>
       <p id="s-old" class="note" hidden data-i18n="s-old">This radio's firmware is too old to list its settings. Update the system on the
         <a href="#apps" data-i18n="apps">Apps</a> tab. The power-on picture can be changed by cable on the
         <a href="flash.html" data-i18n="flash-page">flash page</a>.</p>
       <p id="s-nosave" class="note" hidden data-i18n="s-nosave">This build was made without saving, so changes last until the radio is switched
         off.</p>
-      <div class="set-top"><p id="smsg" class="msg" aria-live="polite"></p>
-        <button id="s-again" type="button" disabled data-i18n="s-again">Read again</button></div>
+      <div class="radio-controls" id="s-controls" hidden>
+        <label id="s-find" for="s-search" class="cps-field" hidden>
+          <span data-i18n="radio-settings-search">Find a setting</span>
+          <input id="s-search" type="search" placeholder="For example Multiwatch or DTMF">
+        </label>
+        <button id="s-again" type="button" disabled data-i18n="s-again">Read again</button>
+        <p id="s-results" class="small" role="status"></p>
+      </div>
+      <p id="smsg" class="msg radio-status" aria-live="polite"></p>
+      <p id="s-empty" class="note" hidden data-i18n="radio-settings-empty">The connected radio returned no settings.</p>
+      <p id="s-no-match" class="note" hidden data-i18n="radio-settings-no-match">No settings match your search. Try another word.</p>
       <div id="s-rows"></div>
-      <div id="boot" hidden>
-        <h3 class="sub-h" data-i18n="power-on-picture">Power-on picture</h3>
+      <details id="boot" class="radio-peripheral" hidden>
+        <summary data-i18n="power-on-picture">Power-on picture</summary>
+        <div class="radio-peripheral-body">
         <p class="small" data-i18n="upload-an-image-or-restore">Upload an image or restore a saved 128 × 128 .bin. In SQ3A Edition select PICTURE in
           the radio's BOOT SCREEN setting to show it at startup. Select TEXT for the radio name and battery voltage.
           Read and download the stored picture to keep a copy.</p>
@@ -364,9 +377,11 @@
             <p id="bmsg" class="msg" aria-live="polite"></p>
           </div>
         </div>
-      </div>
-      <div id="fonts" hidden>
-        <h3 class="sub-h" data-i18n="fonts">Fonts</h3>
+        </div>
+      </details>
+      <details id="fonts" class="radio-peripheral" hidden>
+        <summary data-i18n="fonts">Fonts</summary>
+        <div class="radio-peripheral-body">
         <p class="small" data-i18n="the-channel-s-name-on">The channel's name on the main screen, or the menus and settings, in a font of your own, in
           place of the radio's. A font file is drawn into the radio's 64 characters: A to Z, 0 to 9 and the signs.
           Lowercase is drawn as uppercase. Use only a font you have the right to put on your radio.</p>
@@ -428,9 +443,11 @@
               not of the radio: try another, or a smaller cell.</p>
           </div>
         </div>
-      </div>
-      <div id="fh" hidden>
-        <h3 class="sub-h" data-i18n="find-hub-key">Find Hub key</h3>
+        </div>
+      </details>
+      <details id="fh" class="radio-peripheral" hidden>
+        <summary data-i18n="find-hub-key">Find Hub key</summary>
+        <div class="radio-peripheral-body">
         <p class="small" data-i18n="open-find-hub-on-the">Open FIND HUB on the radio, paste the key and send it.
           <a href="https://github.com/Megathelegend/Open-UV5R-Mini/blob/main/docs/FINDHUB.md" data-i18n="how-to-get-a-key">How to get a key</a>.</p>
         <form class="cmd-row" id="fh-form">
@@ -438,8 +455,8 @@
           <button type="submit" data-i18n="send-key">Send key</button>
         </form>
         <p id="fmsg" class="msg" aria-live="polite"></p>
-      </div>
-      <p class="small" data-i18n="changes-here-are-kept-like">Changes here are kept like ones made on the radio.</p>
+        </div>
+      </details>
     </div>
     <details class="small help" id="cps-help"><summary data-i18n="help-3">Help</summary>
       <p data-i18n="read-takes-the-radio-s">Read takes the radio's channels, zones, settings, DTMF and VFOs. Write sends back only the blocks that differ and

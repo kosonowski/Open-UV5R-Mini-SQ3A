@@ -22,7 +22,7 @@ let pic = null, noPic = false, stateAt = 0, stream = false, streamAt = 0, seq = 
 
 // the compact top bar: the state of the link and one button, Connect or Disconnect
 function connBar() {
-  $('conn').textContent = link ? t("Connected, ") + (link.ble ? 'Bluetooth' : t("Cable")) : t("Not connected");
+  $('conn').textContent = link ? t(link.ble ? "Connected via Bluetooth" : "Connected via cable") : t("Not connected");
   $('conn').classList.toggle('on', !!link);
   $('b-one').textContent = link ? t("Disconnect") : t("Connect");
   $('b-one').classList.toggle('primary', !link);

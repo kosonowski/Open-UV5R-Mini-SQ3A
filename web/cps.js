@@ -198,6 +198,7 @@ function build() {
 function showPane(name) {
   if (!PANES.includes(name)) name = 'channels';
   state.pane = name;
+  $('p-tools').dataset.cpsPane = name;
   $('tool-picker').value = name;
   $('tool-title').textContent = $('ct-' + name).textContent;
   for (const p of PANES) {

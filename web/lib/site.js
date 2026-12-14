@@ -70,7 +70,7 @@ export function mountSite(language) {
         <option value="pl" lang="pl">PL</option><option value="en" lang="en">EN</option>
       </select>
     </div>`;
-  if (connection) top.append(connection);
+  if (connection) top.insertBefore(connection, top.querySelector('.site-options'));
   const theme = document.getElementById('theme');
   const appearance = globalThis.SQ3A_THEME;
   theme.value = document.documentElement.dataset.theme || 'auto';
@@ -87,7 +87,7 @@ export function mountSite(language) {
   function resize() {
     toggle(false);
     if (narrow.matches) nav.append(options);
-    else top.insertBefore(options, connection);
+    else top.append(options);
   }
   resize();
   narrow.addEventListener('change', resize);

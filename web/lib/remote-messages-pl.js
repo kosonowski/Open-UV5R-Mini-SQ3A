@@ -1,5 +1,11 @@
 // Polish display text for the radio workspace.
 export default {
+  "Connected via Bluetooth": "Połączono przez Bluetooth",
+  "Connected via cable": "Połączono przez przewód",
+  "Matching settings: {0}": "Pasujące ustawienia: {0}",
+  "This option is provided by the connected firmware.": "Opcja udostępniana przez oprogramowanie podłączonego radia.",
+  "The radio settings could not be read.": "Nie udało się odczytać ustawień z radia.",
+  "Check the radio connection and try again.": "Sprawdź połączenie z radiem i spróbuj ponownie.",
   "Zone compatibility": "Zgodność stref z radiem",
   "Back to zones": "Wróć do stref",
   "Channels: {0}": "Kanały: {0}",
@@ -128,8 +134,6 @@ export default {
   "settings: make the numeric S-meter optional": "Opcjonalny liczbowy odczyt S-metru",
   "main screen: show S-units and dBm below the receive bars": "Jednostki S i dBm pod słupkami sygnału",
   "web: localize apps and radio tools in Polish": "Polski katalog aplikacji i narzędzia radia",
-  "Connected, ": "Połączono przez ",
-  "Cable": "przewód",
   "Not connected": "Brak połączenia",
   "Disconnect": "Rozłącz",
   "Connect": "Połącz",

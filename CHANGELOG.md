@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Zakładka **Radiotelefon** grupuje ustawienia podłączonego radia, pozwala je wyszukiwać i pokazuje opisy po polsku i angielsku. Status połączenia przesunięto na lewą stronę nagłówka.
 - Edytor stref zajmuje całą szerokość zakładki. Listę kanałów strefy można filtrować i zaznaczać w jednym widoku.
 - Poprawiono układ kanałów, ustawień radia, DTMF i VFO na węższych ekranach.
 

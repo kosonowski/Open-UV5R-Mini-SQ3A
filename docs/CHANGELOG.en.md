@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The **Radio** tab groups connected radio settings and adds search and bilingual explanations. Connection status is on the left side of the header.
 - The zone editor uses the full width of the tab. Find and select zone channels in one view.
 - Improved the layout of Channels, Radio settings, DTMF and VFO on narrower screens.
 
