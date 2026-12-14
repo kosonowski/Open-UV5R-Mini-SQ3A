@@ -10,6 +10,7 @@
 #include "driver/bk4819.h"
 #include "driver/uart.h"
 #include "platform/jl_sdk/bt_le.h"
+#include "radio/fskrx.h"
 
 bool (*gMonApp)(const char *args);
 
@@ -223,6 +224,18 @@ static bool run(const char *s)
 	if (is(s, "state")) {
 		o = put(b, "@");
 		APP_MonState(o, sizeof b - 1u);
+		MON_Line(b);
+		return true;
+	}
+	if (is(s, "fsk")) {
+		const FskRxStat_t *st = FSKRX_Stat();
+		o = phex(put(b, "@fsk chip="), BK4819_ReadRegister(0), 4);
+		o = APPS_PutInt(put(o, " active="), FSKRX_Active());
+		o = APPS_PutInt(put(o, " mode="), st->mode);
+		o = APPS_PutInt(put(o, " syncs="), st->syncs);
+		o = APPS_PutInt(put(o, " words="), st->words);
+		o = APPS_PutInt(put(o, " frames="), st->frames);
+		APPS_PutInt(put(o, " bad="), st->bad);
 		MON_Line(b);
 		return true;
 	}

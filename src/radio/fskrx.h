@@ -32,6 +32,7 @@ typedef struct {
 
 void FSKRX_Start(uint8_t mode);
 void FSKRX_Stop(void);
+bool FSKRX_Active(void);
 /* Every main-loop tick. Returns the length of an AX.25 frame just received (FCS left off) and sets *frame. */
 unsigned FSKRX_Poll(const uint8_t **frame);
 const FskRxStat_t *FSKRX_Stat(void);

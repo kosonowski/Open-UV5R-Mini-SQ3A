@@ -65,12 +65,20 @@ console.log(`APRS SQ3A 1.6 built from the site's sources (${sq3a.size} bytes)`);
 let r = new Emu(extImage([sq3a], 'build/tmp/aprs_sq3a_empty.bin', null, true));
 try {
   assert.equal((await r.row('APRS FREQUENCY')).value, 'PL/EU');
+  assert.match((await r.cmd('fsk'))[0], /^fsk chip=[0-9A-F]{4} active=0 mode=0 syncs=0 words=0 frames=0 bad=0$/);
+  await assert.rejects(() => r.put('APRS POSITION', '12.5,-45.5'), /set the call sign first/i);
+  await r.put('APRS CALL SIGN', 'N0CALL');
+  assert.equal(await r.put('APRS POSITION', '12.5,-45.5'), '12.5,-45.5');
+  await assert.rejects(() => r.put('APRS POSITION', '18.25,-185'), /decimal degrees/i);
+  assert.equal((await r.row('APRS POSITION')).value, '12.5,-45.5');
   await r.select('WATCH MODE', 'SINGLE WATCH');
   assert.equal(await r.put('FREQUENCY', '145.525'), '145.525 MHZ');
   await r.select('LAMP PRESS', 'APRS');
   await r.rx('145.525');
   await r.key('LAMP');
   await r.rx('144.800', true);
+  assert.match((await r.cmd('fsk'))[0], / active=1 mode=0 /);
+  await assert.rejects(() => r.put('APRS POSITION', '12,45'), /an app is open/i);
   await r.key('EXIT');
   await r.rx('145.525');
   assert.equal(await r.put('APRS FREQUENCY', 'AUTO'), 'AUTO');
@@ -96,6 +104,7 @@ try {
 r = new Emu('build/tmp/aprs_sq3a_restart.bin');
 try {
   assert.equal((await r.row('APRS FREQUENCY')).value, '145.82524');
+  assert.equal((await r.row('APRS POSITION')).value, '12.5,-45.5');
   await r.key('LAMP');
   await r.rx('145.825', true);
 } finally {

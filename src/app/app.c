@@ -6496,7 +6496,7 @@ void APP_Tick(void)
  * there by itself: as a list if it is one of SET_ITEMS or known to list_info, else with a + and a - (menu_change).
  * Settings an app keeps with the radio's (they are not in the menu) are in EXTRA, shown only while the app is in the
  * radio. */
-enum { X_FM = 200, X_FMVOL, X_CALL, X_SSID, X_ICON, X_EVERY, X_LAT, X_LON, X_APRS_FREQ };
+enum { X_FM = 200, X_FMVOL, X_CALL, X_SSID, X_ICON, X_EVERY, X_LAT, X_LON, X_APRS_FREQ, X_APRS_POSITION };
 typedef struct { uint8_t id, bt, mod; const char *name; } Extra_t;   /* bt: under BLUETOOTH; mod: the app it needs, 0 = none */
 static const Extra_t EXTRA[] = {
 #if APP_FM_ENABLE
@@ -6511,6 +6511,7 @@ static const Extra_t EXTRA[] = {
 	{ X_EVERY, 0, MOD_APRS, "APRS BEACON" },
 	{ X_LAT,   0, MOD_APRS, "APRS LATITUDE" },
 	{ X_LON,   0, MOD_APRS, "APRS LONGITUDE" },
+	{ X_APRS_POSITION, 0, MOD_APRS, "APRS POSITION" },
 #endif
 	{ 0, 0, 0, 0 },
 };
@@ -6772,6 +6773,15 @@ bool SETLIST_Get(int id, SetRow_t *o)
 		n = id == X_LAT ? aprs_conf().lat : aprs_conf().lon;
 		put_dec(o->buf, (n * 50 + (n < 0 ? -1 : 1)) / 3);
 		break;
+	case X_APRS_POSITION: {
+		const AprsConf_t c = aprs_conf();
+		char *p = put_dec(o->buf, (c.lat * 50 + (c.lat < 0 ? -1 : 1)) / 3);
+		*p++ = ',';
+		put_dec(p, (c.lon * 50 + (c.lon < 0 ? -1 : 1)) / 3);
+		o->kind = SETK_TEXT;
+		o->a = 23;
+		break;
+	}
 #endif
 	default:                             /* a row this code has not heard of */
 		o->kind = SETK_STEP;
@@ -6894,6 +6904,25 @@ static const char *put_other(int id, const char *v)
 		else
 			return "use PL/EU, AUTO, or 130 to 520 MHz";
 		return APP_SetAprsFrequency(f) ? 0 : "frequency was not saved";
+	}
+	case X_APRS_POSITION: {
+		AprsConf_t c = aprs_conf();
+		uint8_t p[APRS_PACK_LEN];
+		char latitude[12];
+		int32_t lat, lon;
+		if (!c.call[0])
+			return "set the call sign first";
+		for (n = 0; v[n] && v[n] != ',' && n < (int)sizeof latitude - 1; n++)
+			latitude[n] = v[n];
+		latitude[n] = 0;
+		if (v[n] != ',' || !get_dec(latitude, &lat) || !get_dec(v + n + 1, &lon) ||
+		    lat < -9000000 || lat > 9000000 || lon < -18000000 || lon > 18000000)
+			return "use latitude,longitude in decimal degrees";
+		c.lat = (lat * 3 + (lat < 0 ? -25 : 25)) / 50;
+		c.lon = (lon * 3 + (lon < 0 ? -25 : 25)) / 50;
+		aprsconf_pack(&c, p);
+		APP_SetAprsConf(p);
+		return 0;
 	}
 	case X_CALL: case X_LAT: case X_LON: {
 		AprsConf_t c = aprs_conf();

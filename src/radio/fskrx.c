@@ -54,6 +54,11 @@ const FskRxStat_t *FSKRX_Stat(void)
 	return &s_st;
 }
 
+bool FSKRX_Active(void)
+{
+	return s_on && BK4819_FskRxArmed();
+}
+
 unsigned FSKRX_Raw(uint16_t *out)
 {
 	unsigned start = (s_raw_i + FSKRX_RAW - s_raw_n) % FSKRX_RAW;

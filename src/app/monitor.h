@@ -9,6 +9,7 @@
  *
  *   !ping                     @pong <build>
  *   !state                    screen, app, frequency, receiver state, RSSI, squelch, uptime
+ *   !fsk                      read-only RF chip ID, modem state, mode and cumulative receive counters
  *   !screen                   the text on the LCD as drawn (a shadow of every character drawn, rows of 4 px)
  *   !pic [1]                  the picture: the palette and the tiles changed since the last one (app/monpic.h), a
  *                             few a reply; 1 = all of them. @more: there are more. Kept while asked for (5 s)
