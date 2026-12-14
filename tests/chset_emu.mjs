@@ -12,10 +12,10 @@ import { readConf, readSection, putSetting } from '../web/lib/settings.js';
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); return ok; };
 class Emu extends LineLink {
-  constructor(ext) {
+  constructor(ext, lcd = false) {
     super();
     this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--calib',
-      ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+      ...(ext ? ['--ext', ext] : []), ...(lcd ? ['--lcd'] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (/OUTSIDE/.test(l)) check(false, l);
       else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');
@@ -140,5 +140,46 @@ check(tx(await boot.dump(saved)) === sr.tx, 'keypad OFFSET then SHIFT minus rest
 await boot.key('VM');
 check((await boot.state()).includes(' VFO ') && (await boot.row('OFFSET')).value === '0.6 MHZ', 'the VFO kept its separate offset');
 boot.end();
+
+// A 286.800 MHz split must never become the pending offset of another memory.
+img.set(encodeChannel(newChannel({ name: 'SPLIT', rx: 14480000, tx: 43160000 })), 0);
+img.set(encodeChannel(newChannel({ name: 'SIMPLEX', rx: 43920000, tx: 43920000 })), 32);
+img.set(encodeChannel(newChannel({ name: 'SECOND', rx: 14555000, tx: 14555000 })), 64);
+img.set(encodeChannel(newChannel({ ...sr, tx: 15240000 })), 96);
+writeFileSync(initial, img);
+const split = new Emu(initial, true);
+await split.cmd('ping');
+await split.set('WATCH MODE', 1);
+await split.set('A/B', 0);
+check((await split.row('OFFSET')).value === '286.8 MHZ' && tx(await split.dump(saved)) === 43160000,
+  'an existing split can still be inspected without rewriting it');
+await split.keys('MENU', '0', '5', 'MENU', 'UP', 'MENU');
+check((await split.cmd('screen')).join('\n').includes('SET OFFSET FIRST') && tx(await split.dump(saved)) === 43160000,
+  'reversing a split above the editor range asks for a smaller offset and leaves the record intact');
+await split.keys('EXIT', 'EXIT', 'EXIT');
+await split.set('SHIFT', 0);
+await split.key('UP');
+check((await split.row('OFFSET')).value === '0.0 MHZ', 'the next simplex memory starts without a borrowed offset');
+await split.set('SHIFT', 2);
+check(decodeChannel((await split.dump(saved)).subarray(32, 64)).tx === 43420000, 'minus starts with the normal UHF default');
+await split.set('SHIFT', 0);
+await split.set('OFFSET', '7.6');
+await split.key('UP');
+check((await split.row('OFFSET')).value === '0.0 MHZ', 'a pending 7.6 MHz offset also stays with its own memory');
+await split.set('FREQUENCY', '432.35');
+check((await split.row('SHIFT')).value === 'OFF' && (await split.row('OFFSET')).value === '0.0 MHZ',
+  'retuning a simplex memory by 286.8 MHz leaves it simplex');
+await split.key('UP');
+check((await split.row('OFFSET')).value === '286.8 MHZ', 'SR3PO with an incorrect stored TX reports the actual difference');
+await split.keys('MENU', '0', '6', 'MENU', '7', '6', '0', '0', 'MENU', 'EXIT', 'EXIT');
+check(decodeChannel((await split.dump(saved)).subarray(96, 128)).tx === sr.tx, 'the keypad can repair an existing -286.8 MHz split');
+await split.key('VM');
+await split.set('SHIFT', 0);
+await split.set('OFFSET', '7.6');
+await split.set('A/B', 1);
+check((await split.row('OFFSET')).value !== '7.6 MHZ', 'the pending A offset is not used on B');
+await split.set('A/B', 0);
+check((await split.row('OFFSET')).value === '7.6 MHZ', 'A retains its own pending VFO offset');
+split.end();
 console.log(bad ? bad + ' FAILED' : 'chset_emu: all passed');
 process.exit(bad ? 1 : 0);
