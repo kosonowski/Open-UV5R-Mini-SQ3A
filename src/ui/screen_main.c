@@ -134,17 +134,20 @@ static void draw_status(const UiMain_t *v, bool full)
 /* ------------------------------------------------------------------------------------------- side panels */
 static uint8_t panel_y(uint8_t side) { return (uint8_t)(PANEL_Y0 + side * (PANEL_H + PANEL_GAP)); }
 
-static void draw_meter(uint8_t y, int8_t lit, uint8_t state)
+static void draw_meter(uint8_t y, const UiSide_t *s, const UiSide_t *old)
 {
-	if (lit < 0) {
-		ST7735S_FillRect(104, y, 22, 9, COLOR_BG);
+	if (s->meter < 0) {
+		if (old && old->meter >= 0)
+			ST7735S_FillRect(104, y, 22, 9, COLOR_BG);
 		return;
 	}
 	for (int i = 0; i < UI_METER_BARS; i++) {
+		bool lit = i < s->meter;
+		if (old && old->meter >= 0 && lit == (i < old->meter) &&
+		    (!lit || (s->state == UI_STATE_TX) == (old->state == UI_STATE_TX)))
+			continue;
 		uint8_t h = (uint8_t)(3 + i), x = (uint8_t)(105 + 3 * i);
-		uint16_t c = i < lit ? (state == UI_STATE_TX ? COLOR_TX : COLOR_RX) : COLOR_FAINT;
-		if (h < 9)
-			ST7735S_FillRect(x, y, 2, (uint8_t)(9 - h), COLOR_BG);
+		uint16_t c = lit ? (s->state == UI_STATE_TX ? COLOR_TX : COLOR_RX) : COLOR_FAINT;
 		ST7735S_FillRect(x, (uint8_t)(y + 9 - h), 2, h, c);
 	}
 }
@@ -157,44 +160,62 @@ static bool ago(const UiSide_t *s, bool readout)
 	return s->since[0] && s->state == UI_STATE_IDLE && s->meter <= 0 && (!readout || s->signal_dbm == UI_SIGNAL_NONE);
 }
 
-static void draw_signal(const UiSide_t *s, uint8_t mode, uint8_t y)
+/* Keep the units at fixed positions across -100 / -99 and right-align S in its own field. */
+typedef struct {
+	char dbm[9], units[6];
+} SignalText_t;
+
+static void signal_text(SignalText_t *out, const UiSide_t *s)
 {
-	int dbm = s->signal_dbm;
-	ST7735S_FillRect(SIGNAL_L, y, SIGNAL_R - SIGNAL_L, 8, COLOR_BG);
-	if (dbm == UI_SIGNAL_NONE)
+	*out = (SignalText_t){ "        ", "     " };
+	if (!s || s->signal_dbm == UI_SIGNAL_NONE)
 		return;
+	int dbm = s->signal_dbm;
 
 	/* IARU Region 1 R.1: S9 at -73 dBm below 30 MHz, -93 dBm at VHF/UHF, 6 dB per S-unit. As in SIGNAL METER,
 	 * report 10 dB steps above S9, up to +60. Leave the dBm estimate at its original resolution. */
 	int delta = dbm - (s->freq < 3000000u ? -73 : -93);
 	int unit = delta < 0 ? 9 - (5 - delta) / 6 : 9;
-	char text[15], *p = text;
+	char *p = out->units + (delta >= 10 ? 0 : 3);
 	*p++ = 'S';
 	*p++ = (char)('0' + (unit < 0 ? 0 : unit));
 	if (delta >= 10) {
 		*p++ = '+';
 		UI_FormatDec(p, delta > 60 ? 60u : (unsigned)(delta / 10 * 10), 2);
-		p += 2;
 	}
-	*p = 0;
+
+	unsigned magnitude = (unsigned)(dbm < 0 ? -dbm : dbm);
+	uint8_t digits = magnitude >= 100 ? 3 : magnitude >= 10 ? 2 : 1;
+	p = out->dbm + 4 - digits;
+	if (dbm < 0)
+		p[-1] = '-';
+	UI_FormatDec(p, magnitude, digits);
+	out->dbm[4] = ' ';
+	out->dbm[5] = 'd';
+	out->dbm[6] = 'B';
+	out->dbm[7] = 'm';
+}
+
+/* Each opaque glyph replaces all 6 x 8 pixels, including its background. Never blank the row first. */
+static void signal_cells(const char *now, const char *old, uint8_t x, uint8_t y)
+{
+	for (; *now; now++, old++, x += 6) {
+		if (*now != *old) {
+			char cell[2] = { *now, 0 };
+			UI_PrintString(cell, x, y, COLOR_RX, COLOR_BG, 1);
+		}
+	}
+}
+
+static void draw_signal(const UiSide_t *s, const UiSide_t *prev, uint8_t mode, uint8_t y)
+{
+	SignalText_t now, old;
+	signal_text(&now, s);
+	signal_text(&old, prev);
+	if (mode != SQ3A_SIGNAL_S)
+		signal_cells(now.dbm, old.dbm, SIGNAL_L, y);
 	if (mode != SQ3A_SIGNAL_DBM)
-		UI_PrintString(text, (uint8_t)(SIGNAL_R - 6 * (p - text)), y, COLOR_RX, COLOR_BG, 1);
-	if (mode == SQ3A_SIGNAL_S)
-		return;
-	p = text;
-	if (dbm < 0) {
-		*p++ = '-';
-		dbm = -dbm;
-	}
-	uint8_t digits = dbm >= 100 ? 3 : dbm >= 10 ? 2 : 1;
-	UI_FormatDec(p, (unsigned)dbm, digits);
-	p += digits;
-	*p++ = ' ';
-	*p++ = 'd';
-	*p++ = 'B';
-	*p++ = 'm';
-	*p = 0;
-	UI_PrintString(text, SIGNAL_L, y, COLOR_RX, COLOR_BG, 1);
+		signal_cells(now.units, old.units, SIGNAL_R - 5u * 6u, y);
 }
 
 static void draw_ago(const UiSide_t *s, uint8_t y)
@@ -325,10 +346,10 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			            s->state == UI_STATE_TX ? COLOR_TX : COLOR_RX, COLOR_BG);
 	}
 	if (!a && (changed || s->meter != o->meter || s->state != o->state))
-		draw_meter((uint8_t)(y + 1), s->meter, s->state);
+		draw_meter((uint8_t)(y + 1), s, changed ? 0 : o);
 	if (v->signal_readout &&
 	    (s->signal_dbm != o->signal_dbm || (s->signal_dbm != UI_SIGNAL_NONE && (full || s->freq != o->freq))))
-		draw_signal(s, v->signal_readout, (uint8_t)(y + SIGNAL_Y));
+		draw_signal(s, full ? 0 : o, v->signal_readout, (uint8_t)(y + SIGNAL_Y));
 	if (typing) {
 		if (!full && !typed && o->rx_only)
 			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, 14, COLOR_BG);

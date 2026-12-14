@@ -849,7 +849,14 @@ static void main_view(UiMain_t *v)
 	uint8_t other = (uint8_t)(s_active ^ 1u), tuned = (uint8_t)(s_active ^ (s_peek ? 1u : 0u));
 	const Side_t *o = &s_side[other];
 	RadioState_t st = RADIO_State();
-	bool mw_a_carrier = s_active_scan && !s_active && !s_peek && !s_asc.replying && RADIO_Carrier();
+	/* A held B channel is still selected during the priority check and while B settles on return.
+	 * AS_Tick drops held as soon as A takes over. Save the last displayed sample before side_view resets it. */
+	bool keep_b = s_active_scan && !s_active && s_asc.running && s_asc.clock.held && st != RADIO_TX &&
+	              (s_asc.clock.phase == AS_CHECK_A || (s_asc.clock.phase == AS_B && s_asc.clock.elapsed < DW_SETTLE_MS));
+	int16_t b_dbm = v->side[1].signal_dbm;
+	int8_t b_meter = v->side[1].meter;
+	uint8_t b_state = v->side[1].state;
+	bool mw_a_carrier = s_active_scan && !s_active && !s_peek && !s_asc.replying && !keep_b && RADIO_Carrier();
 	bool mw_scanning = s_asc.running && !s_asc.resume_ms && !mw_a_carrier;
 	char b[12];
 
@@ -896,7 +903,11 @@ static void main_view(UiMain_t *v)
 		UI_FormatDec(u->label + 5, (unsigned)s_ch + 1u, 3);
 	}
 	v->active = s_active;
-	if (!s_peek || s_peek_held) {
+	if (keep_b) {
+		v->side[1].meter = b_meter;
+		v->side[1].signal_dbm = b_dbm;
+		v->side[1].state = b_state;
+	} else if (!s_peek || s_peek_held) {
 		UiSide_t *u = &v->side[tuned];
 		u->state = st == RADIO_TX ? UI_STATE_TX : st == RADIO_RX_OPEN ? UI_STATE_RX : UI_STATE_IDLE;
 		u->meter = st == RADIO_TX ? UI_METER_BARS : 0;

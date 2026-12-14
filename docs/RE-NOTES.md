@@ -423,6 +423,10 @@ fewer than 16 counts, and the calibrated table otherwise.
 
 The SQ3A main screen uses the existing BK4819 estimate `RSSI / 2 - 160` dBm for both the receive bars and the
 numeric readout. The numeric row uses the current receiver side's sample and the S-unit reference from IARU R.1.
+The ST7735S shows a row clear before the replacement text arrives. Each glyph already writes its own opaque
+6 × 8 cell. In the PC preview a change from −83 to −82 dBm now writes 48 pixels instead of 1,504.
+Multiwatch keeps B's last sample during the 160 ms A check and 40 ms settling time on return.
+If A takes over, the B hold ends immediately. This only changes the display.
 The estimated level still needs comparison against an RF signal generator on physical hardware.
 
 Internal flash `0x93000` (the sector before `VM`) is 4 KB of high-entropy data, not this table, and the app

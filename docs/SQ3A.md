@@ -24,6 +24,8 @@ Pod słupkami aktywnego odbioru BK4819 ekran pokazuje wartość S i przybliżony
 
 W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S**, **TYLKO dBm** lub **WYŁ.** Poziom w dBm jest po lewej, a wartość S po prawej. Słupki zostają w każdym trybie. Opcja jest też dostępna w aplikacji Android i **Remote → Tools → SYSTEM → S-METER**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
 
+Od wersji **1.0.26** radio odświeża tylko zmienione znaki i słupki. Podczas krótkiej kontroli A w Multiwatch na B pozostaje ostatni pomiar z tego kanału. Po powrocie odbiornika na B wskazanie pochodzi znów z bieżącego pomiaru. Jeśli A przejmie odbiór, wskazanie B znika.
+
 W **MENU → SYSTEM → DIODA CZUWANIA** można włączyć krótki błysk zielonej diody w czasie czuwania. **SYSTEM → ODSTĘP DIODY** ustala odstęp od 1 do 60 sekund. Wartość domyślna to 5 sekund.
 
 ## Kanały i przemienniki w przeglądarce

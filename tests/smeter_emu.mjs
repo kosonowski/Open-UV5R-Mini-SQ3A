@@ -113,7 +113,26 @@ try {
   await set('WATCH MODE', 3);          // Multiwatch VFO-B, the signal is in the B scan list
   await radio.signal(43350000, 174);   // a new level on the scanned channel
   await radio.readouts(['4C| -73 DBM S9+20|']);
-  console.log('Multiwatch also places the scanned channel reading on B.');
+  // Sample the first frame of each poll. Waiting for the expected value would hide short dropouts.
+  let sawProbe = false, returned = false;
+  const uptime = row => Number(/up_ms (\d+)/.exec(row)[1]);
+  const start = uptime((await radio.cmd('state'))[0]);
+  for (;;) {
+    const [state] = await radio.cmd('state');
+    if (state.includes('freq 145.520')) sawProbe = true;
+    if (sawProbe && state.includes('freq 433.500')) returned = true;
+    const screen = await radio.cmd('screen');
+    assert.ok(screen.some(row => /^4C\|\s*-73 DBM\s+S9\+20\|/.test(row)), 'B level lost during A priority check: ' + state);
+    if (uptime(state) - start > 1500) break;
+  }
+  assert.ok(returned, 'Multiwatch checked A and resumed B');
+  await radio.signal(0);
+  await radio.readouts([]);
+  await radio.signal(43350000, 134);
+  await radio.readouts(['4C| -93 DBM S9|']);
+  await radio.signal(14552000, 154);
+  await radio.readouts(['18| -83 DBM S9+10|']);
+  console.log('Multiwatch holds B through priority checks, clears on signal loss and follows A on takeover.');
 
   await set('WATCH MODE', 0);          // Single VFO, 29 MHz uses the HF reference
   await set('FREQUENCY', '29.600');

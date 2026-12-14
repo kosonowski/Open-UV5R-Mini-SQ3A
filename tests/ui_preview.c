@@ -217,6 +217,27 @@ int main(int argc, char **argv)
 		static uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
 
 		memcpy(keep, fb, sizeof fb);
+		/* Count LCD traffic too. Clearing a row before repainting it gives a correct final picture but flashes. */
+		m.side[0].signal_dbm = -82;       /* S9+10 stays put */
+		drawn = 0;
+		UI_MainDraw(&m, false);
+		if (drawn != 6u * 8u) {
+			printf("FAIL: one dBm digit wrote %u pixels instead of 48\n", drawn);
+			return 1;
+		}
+		m.side[0].meter = 5;              /* only the sixth bar changes */
+		drawn = 0;
+		UI_MainDraw(&m, false);
+		if (drawn != 2u * 8u) {
+			printf("FAIL: one receive bar wrote %u pixels instead of 16\n", drawn);
+			return 1;
+		}
+		UI_MainDraw(&v, false);
+		if (memcmp(keep, fb, sizeof fb)) {
+			printf("FAIL: restoring one digit and bar changed the screen\n");
+			return 1;
+		}
+		m = v;
 		m.signal_readout = false;
 		UI_MainDraw(&m, false);
 		for (unsigned y = 14; y < 23; y++) {
@@ -255,6 +276,34 @@ int main(int argc, char **argv)
 		if (memcmp(keep, fb, sizeof fb)) {
 			printf("FAIL: the S-meter left text behind after the signal ended\n");
 			return 1;
+		}
+	}
+
+	/* Exercise both digit widths and both S9 references, including the end of reception on B. */
+	for (unsigned mode = SQ3A_SIGNAL_BOTH; mode <= SQ3A_SIGNAL_DBM; mode++) {
+		static const int16_t levels[] = { -100, -99, -83, -82, -73, -73, -9, 0, -160, UI_SIGNAL_NONE };
+		static uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
+		UiMain_t m = v;
+		m.signal_readout = (uint8_t)mode;
+		m.side[1].state = UI_STATE_RX;
+		m.side[1].meter = 4;
+		UI_MainDraw(&m, true);
+		for (unsigned i = 0; i < sizeof levels / sizeof levels[0]; i++) {
+			m.side[1].signal_dbm = levels[i];
+			if (i == 5)
+				m.side[1].freq = 2960000u;
+			drawn = 0;
+			UI_MainDraw(&m, false);
+			if (i == 3 && drawn != (mode == SQ3A_SIGNAL_S ? 0u : 48u)) {
+				printf("FAIL: unnecessary signal redraw in mode %u (%u pixels)\n", mode, drawn);
+				return 1;
+			}
+			memcpy(keep, fb, sizeof fb);
+			UI_MainDraw(&m, true);
+			if (memcmp(keep, fb, sizeof fb)) {
+				printf("FAIL: stale signal pixels in mode %u at %d dBm\n", mode, levels[i]);
+				return 1;
+			}
 		}
 	}
 
