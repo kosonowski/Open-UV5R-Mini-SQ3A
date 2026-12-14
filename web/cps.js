@@ -611,10 +611,11 @@ function channelRow({ slot, ch }) {
     ['rx', ch ? Cps.freqText(ch.rx) : ''], ['tx', ch ? offText(ch) : ''],
     ['rt', ch && ch.rxTone ? Cps.toneText(ch.rxTone) : ''], ['tt', ch && ch.txTone ? Cps.toneText(ch.txTone) : ''],
     ['pw', ch ? (ch.lowPower ? 'L' : 'H') : ''], ['bw', ch ? (ch.narrow ? 'N' : 'W') : ''],
-    ['sc', ch && !ch.scan ? 'skip' : ''], ['zn', zones], ['mk', ch ? shiftMark(ch) : ''],
+    ['sc', ch && !ch.scan ? t("Skip") : ''], ['zn', zones], ['mk', ch ? shiftMark(ch) : ''],
   ];
   for (const [k, text] of cells) {
     const td = el('td', 'c-' + k, text);
+    if (k === 'sc' && text) td.title = t("Skip in ordinary scan");
     td.dataset.k = k;
     tr.append(td);
   }

@@ -543,6 +543,7 @@ export default {
   "Name (12)": "Nazwa (do 12 znaków)",
   "Receive (MHz)": "Odbiór (MHz)",
   "Transmit (MHz)": "Nadawanie (MHz)",
+  "Skip": "Pomiń",
   "Skip in ordinary scan": "Pomiń w zwykłym skanowaniu",
   "More of the channel record": "Dodatkowe ustawienia kanału",
   "Modulation": "Modulacja",
