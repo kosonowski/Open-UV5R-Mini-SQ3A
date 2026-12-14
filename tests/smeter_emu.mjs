@@ -10,10 +10,17 @@ import { readConf, readSection, putSetting } from '../web/lib/settings.js';
 class Radio extends LineLink {
   constructor(flash) {
     super();
-    this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--lcd', '--ext', flash],
+    this.green = false;
+    this.pulses = 0;
+    this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--lcd', '--pins', '--ext', flash],
       { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.proc.stdout }).on('line', line => {
       if (line.startsWith('@')) this.gotText(line + '\n');
+      if (line.startsWith('#pb ')) {
+        const green = Boolean(Number.parseInt(line.slice(4), 16) & (1 << 9));
+        if (green && !this.green) this.pulses++;
+        this.green = green;
+      }
     });
   }
 
@@ -40,11 +47,28 @@ class Radio extends LineLink {
     return readSection(this, conf.sections.find(s => s.name === name).id);
   }
 
+  async pulseGap() {
+    const observed = [];
+    let seen = this.pulses, start;
+    while (observed.length < 2) {
+      const [row] = await this.cmd('state');
+      const now = Number(/up_ms (\d+)/.exec(row)[1]);
+      start ??= now;
+      if (now - start > 5500) break;
+      if (this.pulses !== seen) {
+        observed.push(now);
+        seen = this.pulses;
+      }
+    }
+    assert.equal(observed.length, 2, 'two green LED pulses');
+    return observed[1] - observed[0];
+  }
+
   async readouts(expected) {
     let result;
     for (let i = 0; i < 80; i++) {
       const screen = await this.cmd('screen');
-      result = screen.filter(row => row.includes(' DBM')).map(row => row.replace(/\s+/g, ' '));
+      result = screen.filter(row => /^[0-9A-F]{2}\|\s*(?:-?\d+ DBM|S\d)/.test(row)).map(row => row.replace(/\s+/g, ' '));
       if (result.length === expected.length && result.every((line, n) => line === expected[n])) break;
     }
     assert.deepEqual(result, expected);
@@ -65,7 +89,7 @@ try {
   for (const section of ['CHANNEL', 'SCAN', 'SYSTEM'])
     rows.push(...await radio.section(section));
   const set = (name, value) => putSetting(radio, rows.find(row => row.name === name).id, value);
-  assert.equal(rows.find(row => row.name === 'S-METER').value, 'ON');
+  assert.equal(rows.find(row => row.name === 'S-METER').value, 'S + DBM');
 
   await set('WATCH MODE', 1);          // both panels, only the selected side receives
   await set('A/B', 0);
@@ -74,27 +98,27 @@ try {
   await set('FREQUENCY', '433.500');
   await set('A/B', 0);
   await radio.signal(14552000, 154);   // -83 dBm = S9+10
-  await radio.readouts(['18| S9+10 -83 DBM|']);
+  await radio.readouts(['18| -83 DBM S9+10|']);
   await radio.signal(14552000, 134);   // -93 dBm = S9
-  await radio.readouts(['18| S9 -93 DBM|']);
+  await radio.readouts(['18| -93 DBM S9|']);
   await radio.signal(0);
   await radio.readouts([]);
   console.log('The main screen shows the level on A, updates it, and clears it when the signal ends.');
 
   await set('WATCH MODE', 2);          // Dual Watch, the signal is only on B
   await radio.signal(43350000, 110);   // -105 dBm = S7
-  await radio.readouts(['4C| S7 -105 DBM|']);
+  await radio.readouts(['4C| -105 DBM S7|']);
   console.log('Dual Watch places the level only on the receiving side B.');
 
   await set('WATCH MODE', 3);          // Multiwatch VFO-B, the signal is in the B scan list
   await radio.signal(43350000, 174);   // a new level on the scanned channel
-  await radio.readouts(['4C| S9+20 -73 DBM|']);
+  await radio.readouts(['4C| -73 DBM S9+20|']);
   console.log('Multiwatch also places the scanned channel reading on B.');
 
   await set('WATCH MODE', 0);          // Single VFO, 29 MHz uses the HF reference
   await set('FREQUENCY', '29.600');
   await radio.signal(2960000, 174);    // -73 dBm = S9 on HF
-  await radio.readouts(['20| S9 -73 DBM|']);
+  await radio.readouts(['20| -73 DBM S9|']);
   console.log('Single VFO shows the reading using the HF S9 reference.');
 
   assert.equal((await set('S-METER', 0)).value, 'OFF');
@@ -110,15 +134,30 @@ try {
   await set('FREQUENCY', '145.520');
   await radio.signal(14552000, 154);
   await radio.readouts([]);
-  assert.equal((await set('S-METER', 1)).value, 'ON');
-  await radio.readouts(['18| S9+10 -83 DBM|']);
+  assert.equal((await set('S-METER', 1)).value, 'S + DBM');
+  await radio.readouts(['18| -83 DBM S9+10|']);
+  assert.equal((await set('S-METER', 2)).value, 'S ONLY');
+  await radio.readouts(['18| S9+10|']);
+  assert.equal((await set('S-METER', 3)).value, 'DBM ONLY');
+  await radio.readouts(['18| -83 DBM |']);
+  const led = rows.find(row => row.name === 'LED INTERVAL');
+  assert.equal(led.value, '5S');
+  assert.equal((await set('LED INTERVAL', 11)).value, '12S');
   const enabled = 'build/tmp/smeter-on.bin';
   await radio.saveFlash(enabled);
   radio.proc.kill();
 
   radio = new Radio(enabled);
-  assert.equal((await radio.section('SYSTEM')).find(row => row.name === 'S-METER').value, 'ON');
-  console.log('The S-meter switch takes effect immediately and both settings survive restart.');
+  const system = await radio.section('SYSTEM');
+  assert.equal(system.find(row => row.name === 'S-METER').value, 'DBM ONLY');
+  assert.equal(system.find(row => row.name === 'LED INTERVAL').value, '12S');
+  console.log('All four readout modes take effect immediately. The selected display and LED interval survive restart.');
+  await set('BAT SAVE', 0);
+  await set('LED INTERVAL', 1);
+  await set('AWAKE LED', 1);
+  const gap = await radio.pulseGap();
+  assert.ok(Math.abs(gap - 2000) <= 100, `the green indicator repeats at 2 s (${gap} ms)`);
+  console.log(`The green status LED pulses at the configured interval (${gap} ms by emulator sampling).`);
 } finally {
   radio.proc.kill();
 }

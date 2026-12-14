@@ -5,7 +5,11 @@
 #include <stdint.h>
 
 #define SQ3A_DW_RESUME_MAX 15u
+#define SQ3A_MW_RESUME_MAX 30u
+#define SQ3A_AWAKE_LED_MAX 60u
 #define SQ3A_BAT_FULL_MIN 80u
+
+enum { SQ3A_SIGNAL_OFF, SQ3A_SIGNAL_BOTH, SQ3A_SIGNAL_S, SQ3A_SIGNAL_DBM };
 
 typedef struct {
 	uint8_t language;
@@ -15,7 +19,9 @@ typedef struct {
 	uint8_t multiwatch_reply;
 	uint8_t scan_preview;
 	uint8_t boot_picture;             /* 0 shows the editable radio name and voltage */
-	uint8_t signal_readout;           /* show S-units and dBm below the receive bars */
+	uint8_t signal_readout;           /* SQ3A_SIGNAL_* */
+	uint8_t awake_led_period;         /* seconds minus one, the menu index */
+	uint8_t mw_resume_s;
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

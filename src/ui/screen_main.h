@@ -16,6 +16,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "store/sq3a.h"
 
 enum { UI_STATE_IDLE = 0, UI_STATE_RX = 1, UI_STATE_TX = 2 };
 enum { UI_TONE_NONE = 0, UI_TONE_CTCSS = 1, UI_TONE_DCS = 2 };
@@ -34,7 +35,7 @@ typedef struct {
 	int8_t   shift;         /* repeater shift: -1, 0, +1 */
 	uint8_t  am;                         /* 0 FM, 1 AM, 2 USB */
 	bool     narrow, high_power;
-	bool     rx_only;       /* a channel (or VFO) with no transmit: a crossed-out "TX" icon left of the big line */
+	bool     rx_only;       /* a channel (or VFO) with no transmit: crossed-out TX at the right of the name */
 	uint8_t  squelch;       /* this side's own, 0..9: the "SQ3" tag */
 	bool     wfm;           /* broadcast FM on the MCU's FM receiver: one "WFM" tag instead of FM/AM and W/N */
 	bool     multiwatch;    /* side B is displaying the Multiwatch scanner */
@@ -50,7 +51,7 @@ typedef struct {
 	UiSide_t side[2];       /* 0 = A, 1 = B */
 	uint8_t  active;        /* the side keys act on */
 	bool     single;        /* WATCH MODE SINGLE VFO: only the active side is drawn, with more room */
-	bool     signal_readout; /* S-METER setting: show S-units and dBm below the receive bars */
+	uint8_t  signal_readout; /* SQ3A_SIGNAL_*: S-units at right, dBm at left */
 	char     entry[10];     /* typed digits, shown large on the active side; "" when not typing */
 	uint8_t  fkey;          /* UI_F_ (ui/status.h) */
 	uint8_t  dual_wait_s;   /* visible countdown while Dual Watch waits after A/B */

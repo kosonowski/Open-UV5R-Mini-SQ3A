@@ -21,15 +21,17 @@ Dotychczasowy obraz można wyświetlić po wybraniu **MENU → SYSTEM → EKRAN 
 
 Pod słupkami aktywnego odbioru BK4819 ekran pokazuje wartość S i przybliżony poziom w dBm, np. **S9+10 −83 dBm**. Odczyt pojawia się przy odbierającej stronie A albo B, także w trybach Dual Watch i Multiwatch VFO-B. Powyżej S9 wartość S jest podawana co 10 dB, jak w aplikacji SIGNAL METER. Na VHF/UHF **S9 odpowiada −93 dBm**. [IARU Region 1, zalecenie R.1](https://www.iaru-r1.org/wp-content/uploads/2024/11/VHF_Handbook_V10_02.pdf#page=107)
 
-Odczyt liczbowy jest domyślnie włączony. W **MENU → SYSTEM → S-METR** wybierz **WŁ.** lub **WYŁ.** i zatwierdź klawiszem **MENU**. Opcja jest też dostępna w **Remote → Tools → SYSTEM → S-METER**. Słupki sygnału są dostępne w obu trybach. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
+W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S**, **TYLKO dBm** lub **WYŁ.** Poziom w dBm jest po lewej, a wartość S po prawej. Słupki zostają w każdym trybie. Opcja jest też dostępna w aplikacji Android i **Remote → Tools → SYSTEM → S-METER**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
+
+W **MENU → SYSTEM → DIODA CZUWANIA** można włączyć krótki błysk zielonej diody w czasie czuwania. **SYSTEM → ODSTĘP DIODY** ustala odstęp od 1 do 60 sekund. Wartość domyślna to 5 sekund.
 
 ## Multiwatch VFO-B
 
 Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIWATCH VFO-B**. To nowa nazwa Active Scan. Opcja jest też dostępna w Remote → Tools i w dotychczasowym skrócie WATCH MODE. A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie lub całej pamięci. Skan pomija puste wpisy, częstotliwości spoza odbiornika, kanały z modulacją aplikacji, FM radio i pozycje pomijane przez zwykły skan. Squelch 0 na skanowanym kanale B staje się na czas podglądu squelchem 1.
 
-1. Na ekranie głównym krótko naciśnij **# (F)**, a potem **MENU**, aby otworzyć **LISTĘ SKANU**. Listę przewijają strzałki. **MENU** uruchamia skan, **#** przełącza go, a **EXIT** wraca do ekranu głównego. W Multiwatch lista pokazuje kanały B, a w pozostałych trybach kanały wybranej strony.
+1. Na ekranie głównym krótko naciśnij **# (F)**, poczekaj na symbol **F** i naciśnij **MENU**. Listę otworzysz też przez **MENU → SKANOWANIE → LISTA SKANU**. Listę przewijają strzałki. **MENU** uruchamia skan, **#** przełącza go, a **EXIT** wraca do ekranu głównego. W Multiwatch lista pokazuje kanały B, a w pozostałych trybach kanały wybranej strony. Gdy trwa zwykłe skanowanie, najpierw je zatrzymaj.
 2. Na ekranie głównym przytrzymaj **#**, aby uruchomić lub zatrzymać zwykły skan bądź wstrzymać lub wznowić Multiwatch. W trybie pamięci domyślne **SKANOWANIE → POKAŻ KAN. SKANU** pokazuje nazwę i numer każdego kanału w kolejności strojenia. Wyłączenie tej opcji pozwala korzystać z szybkiego skanu. Skan VFO przebiega po częstotliwościach.
-3. W **SYSTEM → MAPA KLAWISZY** wybierz akcję **LISTA SKANU** albo **SKANOWANIE** dla wybranego skrótu, np. podwójnego naciśnięcia **=**. Zaznaczenie kanału do skanu zmienia się z zaprogramowanego kanału przez **KANAŁ → SKANUJ KANAŁ**.
+3. W **SYSTEM → MAPA KLAWISZY** wybierz akcję **LISTA SKANU** albo **SKANOWANIE** dla wybranego skrótu, np. podwójnego naciśnięcia **=**. Zaznaczenie kanału do skanu zmienia się z zaprogramowanego kanału przez **KANAŁY → SKANUJ KANAŁ**.
 
 | Tryb | Widok i odbiór |
 | --- | --- |
@@ -56,9 +58,11 @@ W **SYSTEM → DEKODOWANIE DTMF** (`DTMF RX`) wybierz **WYŁ.**, aby zatrzymać 
 
 Ikona obok strony B oznacza Multiwatch. Mała linia pokazuje kanał aktualnie sprawdzany przez skaner. Po pierwszym odebranym sygnale główna linia B zachowuje nazwę ostatniego odebranego kanału, oznaczoną tagiem **OST. RX**. Pusta lista zostawia odbiornik na A. Ręczny wybór B pozwala ustawić tę stronę i wstrzymuje skanowanie do powrotu na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
 
-PTT-A korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. PTT-B jest domyślnie zablokowany na ekranie głównym i na liście skanu. Aby odpowiadać na ekranie głównym przy wybranej stronie A, włącz **SKANOWANIE → ODPOWIEDŹ PTT-B**. Radio odpowie na częstotliwości TX ostatnio odebranego kanału B. Kanały tylko do odbioru i zmienione od ostatniego odbioru nie są akceptowane jako cel odpowiedzi. Nadal obowiązują blokady nadawania radia. Po zwolnieniu przycisku radio wraca na stronę A, a zapisane ustawienia A i B pozostają w pamięci. VOX jest wstrzymany na ekranie głównym podczas Multiwatch.
+PTT-A korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. Domyślna **SKANOWANIE → ODPOWIEDŹ PTT-B** pozwala na ekranie głównym odpowiedzieć na zaprogramowanej częstotliwości TX kanału widocznego jako **OST. RX**, także przy wstrzymanej liście. Samo przeglądanie kanału przez skaner nie wybiera go do nadawania. Po ręcznym przełączeniu na B klawiszem **A/B** przycisk PTT-B używa wybranego kanału lub VFO B. Nadal obowiązują blokady radia, również dla kanałów tylko do odbioru. Przekreślone **TX** jest po prawej stronie nazwy. Wyłączenie **ODPOWIEDZI PTT-B** dotyczy odpowiedzi na **OST. RX**. W ustawieniach starszej wersji zapis dawnego domyślnego **WYŁ.** jest taki sam jak brak wyboru, więc po aktualizacji oba przypadki przyjmują nową wartość domyślną.
 
-Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a B 200 ms. Test zegara stanów dał 5 s dla 10 kanałów i 15 s dla 30. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Po sygnale na A skan czeka 2 s, po PTT-A 500 ms. Podczas odbioru B powrót na A następuje co 1 s. Przy ciszy na A powrót do tego samego B jest zaplanowany po 80 ms. Dochodzi ponowne strojenie i otwarcie squelcha lub tonu, więc faktyczna przerwa w audio B może być dłuższa. Sygnał w całości pomiędzy oknami odbioru może zostać przeoczony.
+Na dole ekranu widać między innymi **MULTIWATCH AKTYWNE**, **MW WSTRZYMANE**, **MW: ODBIÓR NA B** i **MW: POWRÓT ZA 5S**. **SKANOWANIE → POWRÓT MW** ustala dodatkową pauzę po odbiorze na B i po nadawaniu. Domyślnie trwa 5 sekund. Dostępny zakres to 1–30 sekund i **WYŁ.** Po nadawaniu na **OST. RX** radio wraca na stronę A. VOX jest wstrzymany na ekranie głównym podczas Multiwatch.
+
+Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a B 200 ms. Test zegara stanów dał 5 s dla 10 kanałów i 15 s dla 30. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Po sygnale na A skan czeka 2 s. Podczas odbioru B powrót na A następuje co 1 s. Przy ciszy na A powrót do tego samego B jest zaplanowany po 80 ms. Dochodzi ponowne strojenie i otwarcie squelcha lub tonu, więc faktyczna przerwa w audio B może być dłuższa. Sygnał w całości pomiędzy oknami odbioru może zostać przeoczony.
 
 ## APRS dla Polski
 

@@ -13,7 +13,7 @@
 #define PANEL_GAP 3u
 #define SIGNAL_Y  11u
 #define SIGNAL_R  126u
-#define SIGNAL_W  84u
+#define SIGNAL_L  10u
 #define PANEL_BIG 20u
 #define PANEL_TAGS 37u
 #define BOTTOM_Y  116u
@@ -157,10 +157,10 @@ static bool ago(const UiSide_t *s, bool readout)
 	return s->since[0] && s->state == UI_STATE_IDLE && s->meter <= 0 && (!readout || s->signal_dbm == UI_SIGNAL_NONE);
 }
 
-static void draw_signal(const UiSide_t *s, uint8_t y)
+static void draw_signal(const UiSide_t *s, uint8_t mode, uint8_t y)
 {
 	int dbm = s->signal_dbm;
-	ST7735S_FillRect(SIGNAL_R - SIGNAL_W, y, SIGNAL_W, 8, COLOR_BG);
+	ST7735S_FillRect(SIGNAL_L, y, SIGNAL_R - SIGNAL_L, 8, COLOR_BG);
 	if (dbm == UI_SIGNAL_NONE)
 		return;
 
@@ -176,7 +176,12 @@ static void draw_signal(const UiSide_t *s, uint8_t y)
 		UI_FormatDec(p, delta > 60 ? 60u : (unsigned)(delta / 10 * 10), 2);
 		p += 2;
 	}
-	*p++ = ' ';
+	*p = 0;
+	if (mode != SQ3A_SIGNAL_DBM)
+		UI_PrintString(text, (uint8_t)(SIGNAL_R - 6 * (p - text)), y, COLOR_RX, COLOR_BG, 1);
+	if (mode == SQ3A_SIGNAL_S)
+		return;
+	p = text;
 	if (dbm < 0) {
 		*p++ = '-';
 		dbm = -dbm;
@@ -189,7 +194,7 @@ static void draw_signal(const UiSide_t *s, uint8_t y)
 	*p++ = 'B';
 	*p++ = 'm';
 	*p = 0;
-	UI_PrintString(text, (uint8_t)(SIGNAL_R - 6 * (p - text)), y, COLOR_RX, COLOR_BG, 1);
+	UI_PrintString(text, SIGNAL_L, y, COLOR_RX, COLOR_BG, 1);
 }
 
 static void draw_ago(const UiSide_t *s, uint8_t y)
@@ -272,17 +277,15 @@ static void draw_tags(const UiSide_t *s, uint8_t y, bool active)
 		pill(sq_x, y, sq_x == LCD_WIDTH - 9 ? sq + 2 : sq, active ? COLOR_TEXT : COLOR_DIM);
 }
 
-/* A receive-only channel: a pixel "TX" crossed out in red, left of the big name or frequency. Two 1-bit icons of one
- * size (assets/icons/notx_*.txt), drawn as one so that each has its own colour. The big line then starts at NOTX_X,
- * which still holds its 9 characters. */
-#define NOTX_X 15u
+/* Two 1-bit icons drawn together so that the TX text and its strike have their own colours. */
+#define NOTX_RIGHT 126u
 
 static void draw_no_tx(uint8_t y)
 {
 	const Icon_t *t = &ICON_NOTX_TEXT, *x = &ICON_NOTX_CROSS;
 	uint8_t stride = (uint8_t)((t->w + 7u) / 8u);
 
-	ST7735S_SetWindow(1, y, t->w, t->h);
+	ST7735S_SetWindow((uint8_t)(NOTX_RIGHT - t->w), y, t->w, t->h);
 	for (uint8_t row = 0; row < t->h; row++)
 		for (uint8_t col = 0; col < t->w; col++) {
 			unsigned i = row * stride + col / 8u, bit = 7u - col % 8u;
@@ -325,7 +328,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		draw_meter((uint8_t)(y + 1), s->meter, s->state);
 	if (v->signal_readout &&
 	    (s->signal_dbm != o->signal_dbm || (s->signal_dbm != UI_SIGNAL_NONE && (full || s->freq != o->freq))))
-		draw_signal(s, (uint8_t)(y + SIGNAL_Y));
+		draw_signal(s, v->signal_readout, (uint8_t)(y + SIGNAL_Y));
 	if (typing) {
 		if (!full && !typed && o->rx_only)
 			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, 14, COLOR_BG);
@@ -333,21 +336,13 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			UI_PrintString(v->entry, 10, (uint8_t)(y + big), COLOR_WARN, COLOR_BG, 2);
 	} else if (full || typed || active != was || (!s->big[0] && s->freq != o->freq) || differ(s->big, o->big) || s->state != o->state
 	           || s->rx_only != o->rx_only) {
-		uint8_t bx = s->rx_only ? NOTX_X : 10u;
+		uint8_t bx = s->rx_only ? 2u : 10u;
+		unsigned width = s->rx_only ? NOTX_RIGHT - ICON_NOTX_TEXT.w - bx - 2u : LCD_WIDTH - bx - 2u;
 		const char *t = s->big[0] ? s->big : UI_FormatFreq(b, s->freq);
-		if (!full)                           /* the lowest row of a name that was on two lines */
-			ST7735S_FillRect(0, (uint8_t)(y + big + 14), LCD_WIDTH, 1, COLOR_BG);
-		if (!full && s->rx_only != o->rx_only)   /* the big line starts somewhere else: all of it cleared */
-			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, 14, COLOR_BG);
-		if (s->rx_only)
-			draw_no_tx((uint8_t)(y + big + 1));   /* the middle of the 14-pixel line */
+		if (!full)                           /* clear the previous name and icon together */
+			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, 15, COLOR_BG);
 		unsigned len = length(t);
-		if (!full && s->big[0] && UFONT_Ready() && len * UFONT_Width() > LCD_WIDTH - bx - 2u)
-			ST7735S_FillRect(bx, (uint8_t)(y + big), (uint8_t)(LCD_WIDTH - bx), 14, COLOR_BG);   /* a wide font name before */
-		if (s->big[0] && UFONT_Ready() && len * UFONT_Width() <= LCD_WIDTH - bx - 2u) {
-			/* a channel's name in its installed font: the whole 14-pixel line from bx, so a longer name from
-			 * before leaves nothing of itself */
-			ST7735S_FillRect(bx, (uint8_t)(y + big), (uint8_t)(LCD_WIDTH - bx), 14, COLOR_BG);
+		if (s->big[0] && UFONT_Ready() && len * UFONT_Width() <= width) {
 			UFONT_Print(t, bx, (uint8_t)(y + big + (14u - UFONT_Height()) / 2u), freq_color(s, active), COLOR_BG,
 			            (uint8_t)len);
 		} else if (len <= 9) {                  /* large, 9 characters */
@@ -374,10 +369,11 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			for (i = 0; cut + skip + i < len && i < 12; i++)
 				l2[i] = t[cut + skip + i];
 			l2[i] = 0;
-			ST7735S_FillRect(bx, (uint8_t)(y + big), 108, 14, COLOR_BG);
 			UI_PrintString(l1, bx, (uint8_t)(y + big), freq_color(s, active), COLOR_BG, 1);
 			UI_PrintString(l2, bx, (uint8_t)(y + big + 8), freq_color(s, active), COLOR_BG, 1);
 		}
+		if (s->rx_only)
+			draw_no_tx((uint8_t)(y + big + 1));
 	}
 	if (full || active != was || s->am != o->am || s->narrow != o->narrow || s->wfm != o->wfm || s->high_power != o->high_power
 	    || s->squelch != o->squelch

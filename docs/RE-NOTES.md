@@ -2,6 +2,8 @@
 
 Addresses are from `tools/disasm.py` output for stock firmware `stock-nrf-v0.27.ufw`.
 
+SQ3A's configurable status pulse drives the green RX indicator on PB9. The LCD backlight uses PB7. The green RX indication takes priority while the squelch is open.
+
 ## RF chip: Beken BK4819 (same family as the UV-K5)
 
 Evidence:

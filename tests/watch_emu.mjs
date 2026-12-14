@@ -68,6 +68,13 @@ await r.key('MENU');
 const sweep = await r.samples(600);
 check(new Set(sweep.map(x => /freq (\S+)/.exec(x)[1])).size > 1, 'MENU on the list starts ordinary VFO scanning');
 await r.key('EXIT');
+await r.key('MENU');
+await r.key('DOWN');
+await r.key('MENU');
+await r.key('UP');
+await r.key('MENU');
+check((await r.state()).includes('screen SCAN LIST'), 'SCAN menu has a direct Scan List entry');
+await r.key('EXIT');
 check(await r.mode(1) === 'SINGLE WATCH', 'SINGLE WATCH');
 const both = await r.shot('both');
 check(await r.mode(0) === 'SINGLE VFO', 'SINGLE VFO');
@@ -89,8 +96,10 @@ check(/\b9\d%/.test((await r.cmd('screen')).join('\n')), 'the uncalibrated batte
 await r.key('MENU');
 await r.key('UP');
 await r.key('UP');
+await r.key('UP');   // the previous menu was SCAN
 await r.key('MENU'); // SYSTEM
-await r.key('UP');   // last row, BATTERY CAL
+await r.key('UP');   // S-METER
+await r.key('UP');   // BATTERY CAL
 await r.key('MENU');
 await r.key('MENU');
 await r.key('EXIT');
@@ -165,8 +174,12 @@ check(await a.setting('DW RESUME', 7) === '7S', 'Dual Watch delay is configurabl
 await a.control('RX 0');
 await a.setting('A/B', 1);
 check(await a.mode(3) === 'MULTIWATCH VFO-B', 'Multiwatch started while B was selected');
+check((await a.row('PTT-B REPLY')).value === 'ON', 'PTT-B reply defaults to enabled with an older settings record');
+check((await a.row('MW RESUME')).value === '5S', 'Multiwatch resumes after 5 s by default');
+await a.setting('MW RESUME', 3);
 await a.key('#', 850);
 check(freqs(await a.samples(700)).join(',') === '145.200', 'hold # pauses Active Scan on A without changing WATCH MODE');
+check((await a.cmd('screen')).join('\n').includes('MULTIWATCH PAUSED'), 'the bottom line shows the paused state');
 await a.key('#');
 await a.key('MENU');
 check((await a.state()).includes('screen SCAN LIST'), 'F then MENU opens the scan list');
@@ -178,6 +191,10 @@ check((await a.state()).includes('screen MAIN'), 'MENU closes the list and resum
 const quiet = freqs(await a.samples(1800));
 check(quiet.join(',').includes('145.200,145.350,145.200,145.550,145.200') &&
   quiet.every(f => ['145.200', '145.350', '145.550'].includes(f)), 'A alternates with B1 and B2, respecting both SCAN ADD and B zone');
+check((await a.cmd('screen')).join('\n').includes('MULTIWATCH ACTIVE'), 'the bottom line shows that Multiwatch is active');
+await a.control('PTT b 90');
+await a.wait(900);
+check(a.pttTx.length === 0, 'PTT-B never transmits on a transient scan hop before any B station is received');
 await a.setting('BAT SAVE', 3);
 await a.wait(11000);
 check(freqs(await a.samples(1300)).includes('145.350'), 'Multiwatch keeps scanning with battery save enabled while awake');
@@ -193,9 +210,6 @@ const last = (await a.cmd('screen')).join('\n');
 check(last.includes('FIRST') && last.includes('LAST RX'), 'the last B station stays shown while A is received');
 await a.control('RX 14535000');
 await a.wait(2450);
-await a.control('PTT b 90');
-await a.wait(600);
-check(a.pttTx.length === 0, 'PTT-B is disabled by default in Multiwatch');
 let beforePtt = await a.state();
 const t0 = await a.up();
 while (!beforePtt.includes('freq 145.350') && await a.up() - t0 < 1400)
@@ -205,18 +219,39 @@ await a.control('PTT a 90');
 await a.wait(600);
 check(a.pttTx.join(',') === '14460000', `PTT-A keys once on the A repeater input (${a.pttTx.join(',') || 'no TX'})`);
 await a.control('RX 0');
-check(await a.setting('PTT-B REPLY', 1) === 'ON', 'PTT-B reply can be explicitly enabled');
+check((await a.cmd('screen')).join('\n').includes('MW: RESUME IN'), 'the resume countdown appears under the VFOs');
+check(freqs(await a.samples(1150)).join(',') === '145.200', 'PTT release holds the scan on A before the new delay elapses');
 await a.control('PTT b 90');
 await a.wait(600);
 check(a.pttTx.join(',') === '14460000,14475000', `PTT-B uses the last station’s programmed TX (${a.pttTx.join(',')})`);
+await a.key('#', 850);
+await a.control('PTT b 90');
+await a.wait(600);
+check(a.pttTx.join(',') === '14460000,14475000,14475000', 'PTT-B also works from the displayed last channel with Multiwatch paused');
+await a.key('#', 850);
+await a.wait(3100);
+await a.control('RX 14535000');
+await a.wait(1100);
+await a.control('RX 0');
+check(!freqs(await a.samples(2000)).includes('145.550'), 'a short gap on the B channel keeps the scan from advancing');
+await a.wait(1600);
 await a.control('RX 14555000');
 await a.wait(2800);
 await a.control('PTT b 90');
 await a.wait(600);
-check(a.pttTx.length === 2, 'PTT-B refuses an RX-only last station and does not fall back to the older target');
+check(a.pttTx.length === 3, 'PTT-B refuses an RX-only last station and does not fall back to the older target');
 await a.control('RX 0');
 await a.key('AB');
 check((await a.row('FREQUENCY')).value === '146.1 MHZ', 'the saved B VFO survives all scan retunes');
+await a.setting('FREQUENCY', '150.1');
+await a.control('PTT b 90');
+await a.wait(600);
+check(a.pttTx.length === 3, 'manually selecting B still observes the regional transmit limit');
+await a.setting('FREQUENCY', '145.9');
+await a.control('PTT b 90');
+await a.wait(600);
+check(a.pttTx.at(-1) === 14590000 && a.pttTx.length === 4,
+  `PTT-B works on the manually selected B VFO (${a.pttTx.join(',')})`);
 const button = await a.row('= DOUBLE');
 check((await putSetting(a, button.id, (await readOptions(a, button)).indexOf('SCAN LIST'))).value === 'SCAN LIST', 'scan list is assignable in BUTTON MAP');
 check(await a.setting('LANGUAGE', 1) === 'POLSKI', 'radio language changed while settings protocol stays English');
@@ -233,13 +268,16 @@ await a.save(activeRestart);
 a.end();
 const reboot = new Emu(activeRestart);
 check((await reboot.row()).value === 'MULTIWATCH VFO-B' && (await reboot.row('A/B')).value === 'A', 'Multiwatch is retained and starts on A');
+check((await reboot.row('MW RESUME')).value === '3S', 'Multiwatch resume delay survives restart');
 check((await reboot.row('LANGUAGE')).value === 'POLSKI', 'Polish kept over power-off');
 check((await reboot.row('DTMF RX')).value === 'OFF' && (await reboot.row('DW RESUME')).value === '7S',
   'DTMF off and the configured delay are kept over power-off');
 await reboot.key('MENU');
 await reboot.key('DOWN');
 await reboot.key('MENU');  // SCAN
-await reboot.key('UP');    // wrap to SHOW SCAN CH
+await reboot.key('UP');    // wrap to SCAN LIST
+await reboot.key('UP');    // MW RESUME
+await reboot.key('UP');    // SHOW SCAN CH
 await reboot.key('UP');    // PTT-B REPLY
 await reboot.key('UP');    // DW RESUME
 check((await reboot.cmd('screen')).join('\n').includes('POWROT DUAL WATCH'), 'the Polish scan menu exposes the delay');
