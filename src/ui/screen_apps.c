@@ -2,6 +2,7 @@
 #include "ui/screen_apps.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/theme.h"
 #include "ui/status.h"
 
@@ -69,80 +70,118 @@ static uint8_t meter_x(int16_t dbm)                /* -130..-40 dBm across 4..12
 	return (uint8_t)(4 + (v + 130) * 120 / 90);
 }
 
+/* A sign and up to three digits. Leave each digit in its own opaque cell, even across -100 / -99. */
+static void meter_number(char text[5], int16_t dbm)
+{
+	unsigned v = (unsigned)(dbm < 0 ? -dbm : dbm);
+	unsigned digits = v >= 100 ? 3 : v >= 10 ? 2 : 1;
+	for (unsigned i = 0; i < 4 - digits; i++)
+		text[i] = ' ';
+	if (dbm < 0)
+		text[3 - digits] = '-';
+	UI_FormatDec(text + 4 - digits, v, (uint8_t)digits);
+}
+
+static void meter_digits(int16_t dbm, int16_t prev, uint8_t x, uint8_t y, uint8_t scale, uint16_t color, bool all)
+{
+	char now[5], old[5];
+	meter_number(now, dbm);
+	meter_number(old, prev);
+	for (unsigned i = 0; i < 4; i++) {
+		if (all || now[i] != old[i]) {
+			char cell[2] = { now[i], 0 };
+			UI_PrintString(cell, (uint8_t)(x + i * 6 * scale), y, color, COLOR_BG, scale);
+		}
+	}
+}
+
+/* Keep the two-pixel peak inside the track, separated from the fill by a dark edge. */
+static uint16_t meter_color(int x, int end, int peak)
+{
+	peak = peak < 5 ? 5 : peak > 123 ? 123 : peak;
+	if (x == peak - 1 || x == peak)
+		return COLOR_TEXT;
+	if (x == peak - 2 || x == peak + 1)
+		return COLOR_BG;
+	if (x >= end)
+		return COLOR_FAINT;
+	return x < meter_x(-93) ? COLOR_RX : COLOR_WARN;
+}
+
+static void meter_bar(const UiMeter_t *m, const UiMeter_t *o, bool full)
+{
+	int end = meter_x(m->dbm), peak = meter_x(m->peak_dbm);
+	int old_end = meter_x(o->dbm), old_peak = meter_x(o->peak_dbm);
+	/* Coalesce adjacent changes into a single LCD window. A steady peak is never erased. */
+	for (int x = 4; x < 124; ) {
+		uint16_t color = meter_color(x, end, peak);
+		int start = x++;
+		if (!full && color == meter_color(start, old_end, old_peak))
+			continue;
+		while (x < 124 && color == meter_color(x, end, peak) &&
+		       (full || color != meter_color(x, old_end, old_peak)))
+			x++;
+		ST7735S_FillRect((uint8_t)start, 48, (uint8_t)(x - start), 8, color);
+	}
+}
+
+static uint8_t meter_height(const UiMeter_t *m, int i)
+{
+	return i >= m->hist_n ? 0 : m->hist[i] > 50 ? 50 : m->hist[i];
+}
+
 void UI_MeterDraw(const UiMeter_t *m, bool full)
 {
 	const UiMeter_t *o = &s_meter_shown;
-	char b[8];
 
 	if (full) {
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
-		UI_PrintString("DBM", 104, 20, COLOR_DIM, COLOR_BG, 1);
+		ST7735S_FillRect(81, 16, 1, 24, COLOR_FAINT);
+		UI_PrintString("DBM", 95, 17, COLOR_TEXT, COLOR_BG, 1);
 		ST7735S_FillRect(0, 59, LCD_WIDTH, 1, COLOR_BAR);
 		ST7735S_FillRect(0, 112, LCD_WIDTH, 1, COLOR_BAR);
 	}
 	if (full || differ(m->left, o->left) || differ(m->right, o->right))
 		title_bar(m->left, m->right);
 	if (full || m->dbm != o->dbm || m->open != o->open || m->tx != o->tx) {
-		/* the level, large: "-87" (scale 3, 18 px a character) */
-		char *p = b;
-		int v = m->dbm;
-		if (v < 0) {
-			*p++ = '-';
-			v = -v;
-		}
-		if (v >= 100)
-			*p++ = (char)('0' + v / 100);
-		*p++ = (char)('0' + v / 10 % 10);
-		*p++ = (char)('0' + v % 10);
-		*p = 0;
-		ST7735S_FillRect(4, 16, 96, 24, COLOR_BG);
 		if (m->tx)
-			UI_PrintString("TX", 4, 16, COLOR_TX, COLOR_BG, 3);
+			UI_PrintString(" TX ", 4, 16, COLOR_TX, COLOR_BG, 3);
 		else
-			UI_PrintString(b, 4, 16, m->open ? COLOR_RX : COLOR_TEXT, COLOR_BG, 3);
+			meter_digits(m->dbm, o->dbm, 4, 16, 3, m->open ? COLOR_RX : COLOR_TEXT,
+			             full || o->tx || m->open != o->open);
 	}
-	if (full || m->sunits[0] != o->sunits[0] || m->sunits[1] != o->sunits[1] || m->sunits[3] != o->sunits[3]
-	    || m->sunits[4] != o->sunits[4])
-		UI_PrintPadded(m->sunits, 98, 32, COLOR_INFO, COLOR_BG, 5);
-	if (full || m->dbm != o->dbm || m->peak_dbm != o->peak_dbm) {
-		uint8_t x = meter_x(m->dbm), pk = meter_x(m->peak_dbm);
-		ST7735S_FillRect(4, 48, 120, 8, COLOR_FAINT);
-		ST7735S_FillRect(4, 48, (uint8_t)(x - 4), 8, m->dbm >= -93 ? COLOR_WARN : COLOR_RX);   /* S9 and up: yellow */
-		ST7735S_FillRect(pk > 5 ? (uint8_t)(pk - 1) : 4, 46, 2, 12, COLOR_TX);
+	if (full || differ(m->sunits, o->sunits)) {
+		char units[7] = "      ";
+		unsigned start = text_len(m->sunits) <= 2 ? 2 : 0;
+		for (unsigned i = 0; i < 6 - start && m->sunits[i]; i++)
+			units[start + i] = m->sunits[i];
+		UI_PrintString(units, 87, 31, COLOR_INFO, COLOR_BG, 1);
 	}
-	/* history: redrawn whole when it changes (124 columns of at most 50 rows) */
-	if (full || m->hist_n != o->hist_n || m->hist[UI_METER_HIST - 1] != o->hist[UI_METER_HIST - 1]
-	    || m->hist[0] != o->hist[0]) {
-		for (int i = 0; i < UI_METER_HIST; i++) {
-			uint8_t h = i < m->hist_n ? m->hist[i] : 0, x = (uint8_t)(2 + i);
-			if (h > 50)
-				h = 50;
-			if (h < 50)
-				ST7735S_FillRect(x, 61, 1, (uint8_t)(50 - h), COLOR_BG);
-			if (h)
-				ST7735S_FillRect(x, (uint8_t)(111 - h), 1, h, COLOR_ACCENT);
+	if (full || m->dbm != o->dbm || m->peak_dbm != o->peak_dbm)
+		meter_bar(m, o, full);
+
+	/* The middle of a scrolling graph can change even when both endpoints stay the same. */
+	for (int i = 0; i < UI_METER_HIST; i++) {
+		uint8_t h = meter_height(m, i), old = full ? 0 : meter_height(o, i);
+		if (h != old) {
+			uint8_t top = h > old ? h : old;
+			ST7735S_FillRect((uint8_t)(2 + i), (uint8_t)(111 - top), 1,
+			                 (uint8_t)(h > old ? h - old : old - h), h > old ? COLOR_ACCENT : COLOR_BG);
 		}
 	}
 	if (m->bottom[0]) {
 		if (full || differ(m->bottom, o->bottom))
 			UI_PrintPadded(m->bottom, 2, 116, COLOR_WARN, COLOR_BG, 21);
-	} else if (full || o->bottom[0] || m->peak_dbm != o->peak_dbm || m->tick_sound != o->tick_sound) {
-		char t[22], *p = t;
-		const char *q = "PEAK ";
-		int v = m->peak_dbm < 0 ? -m->peak_dbm : m->peak_dbm;
-		while (*q)
-			*p++ = *q++;
-		if (m->peak_dbm < 0)
-			*p++ = '-';
-		if (v >= 100)
-			*p++ = (char)('0' + v / 100);
-		*p++ = (char)('0' + v / 10 % 10);
-		*p++ = (char)('0' + v % 10);
-		q = m->tick_sound ? "  TICK ON" : "  TICK OFF";
-		while (*q)
-			*p++ = *q++;
-		*p = 0;
-		UI_PrintPadded(t, 2, 116, COLOR_DIM, COLOR_BG, 21);
+	} else {
+		bool restore = full || o->bottom[0];
+		if (restore)
+			UI_PrintPadded(UI_Local("PEAK"), 2, 116, COLOR_DIM, COLOR_BG, 5);
+		if (restore || m->peak_dbm != o->peak_dbm)
+			meter_digits(m->peak_dbm, o->peak_dbm, 32, 116, 1, COLOR_TEXT, restore);
+		if (!full && o->bottom[0])
+			ST7735S_FillRect(56, 116, 12, 8, COLOR_BG);
+		if (restore || m->tick_sound != o->tick_sound)
+			UI_PrintPadded(UI_Local(m->tick_sound ? "TICK ON" : "TICK OFF"), 68, 116, COLOR_DIM, COLOR_BG, 10);
 	}
 	s_meter_shown = *m;
 }

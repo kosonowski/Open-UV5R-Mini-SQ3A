@@ -538,7 +538,7 @@
       "MENU  USTAW CZĘST.",
       "V/M  VFO/PAMIĘĆ",
       "*  DŹWIĘK MIERNIKA",
-      "#  ZERUJ SZCZYT",
+      "F+UP  ZERUJ MAKS.",
       "PTT  NADAWANIE",
       "EXIT  WYJDŹ"
     ]

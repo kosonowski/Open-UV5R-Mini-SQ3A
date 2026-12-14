@@ -26,6 +26,12 @@ W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S**, 
 
 Od wersji **1.0.26** radio odświeża tylko zmienione znaki i słupki. Podczas krótkiej kontroli A w Multiwatch na B pozostaje ostatni pomiar z tego kanału. Po powrocie odbiornika na B wskazanie pochodzi znów z bieżącego pomiaru. Jeśli A przejmie odbiór, wskazanie B znika.
 
+### Aplikacja Miernik sygnału
+
+W **MENU → APLIKACJE → MIERNIK S** duży odczyt zajmuje cztery pozycje, łącznie ze znakiem minus. Osobna kolumna mieści jednostkę dBm i wartość S. Jasna kreska w pasku pokazuje najwyższy zmierzony poziom. Naciśnij krótko **# (F)**, a potem **↑**, aby ustawić maksimum na bieżącą wartość. Klawisz `*` przełącza sygnał dźwiękowy. Pod wykresem widać maksimum i stan dźwięku.
+
+Za ten ekran odpowiada system radia. Poprawkę zawiera **firmware 1.0.27**. Zainstalowany moduł **SIGNAL METER 1.3** można zachować.
+
 W **MENU → SYSTEM → DIODA CZUWANIA** można włączyć krótki błysk zielonej diody w czasie czuwania. **SYSTEM → ODSTĘP DIODY** ustala odstęp od 1 do 60 sekund. Wartość domyślna to 5 sekund.
 
 ## Kanały i przemienniki w przeglądarce

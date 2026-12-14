@@ -429,6 +429,11 @@ Multiwatch keeps B's last sample during the 160 ms A check and 40 ms settling ti
 If A takes over, the B hold ends immediately. This only changes the display.
 The estimated level still needs comparison against an RF signal generator on physical hardware.
 
+SIGNAL METER 1.3 calls the system's `UI_MeterDraw` every 100 ms. Its old clear covered x 4–99, including
+the first two columns of the S label at x 98. The peak touched y 46–57 but the track erased only y 48–55.
+The 1.0.27 renderer keeps the number in x 4–75 and the peak inside the track. Each history column is compared
+with its previous height, including when a full buffer scrolls with the same first and last samples.
+
 Internal flash `0x93000` (the sector before `VM`) is 4 KB of high-entropy data, not this table, and the app
 never reads it directly. It may be JieLi's own factory data; its last 32 bytes (`0x93FE0` NRF, `0x94FE0` NRFB) are
 the per-radio record at the end of `PRCT`. `VM` itself holds only a few short JieLi records

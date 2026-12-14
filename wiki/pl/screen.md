@@ -20,6 +20,12 @@ Od wersji **1.0.26** zmieniają się tylko te cyfry i słupki, które pokazują 
 
 ![Dłuższa nazwa kanału na stronie B](img/main_names_rx.png)
 
+## Miernik sygnału {#signal-meter}
+
+W **APLIKACJE → MIERNIK S** po lewej widać poziom sygnału, a po prawej jednostkę dBm i wartość S. Jasna kreska na pasku pokazuje maksimum od ostatniego zerowania. Naciśnij krótko **# (F)**, a potem **↑**, żeby przyjąć bieżący poziom jako nowe maksimum. Klawisz `*` przełącza dźwięk. Na dole są wykres ostatnich pomiarów, maksimum i stan dźwięku.
+
+Poprawiony widok działa od wersji systemu **1.0.27** z modułem **SIGNAL METER 1.3**.
+
 ## Diody {#the-leds}
 
 Zielona dioda świeci podczas odbioru przy otwartej blokadzie, czerwona podczas nadawania. Uśpione radio daje czerwony błysk co 5 sekund. **DIODA CZUWANIA** pozwala włączyć zielony błysk w czasie czuwania. **ODSTĘP DIODY** określa czas między błyskami.

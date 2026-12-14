@@ -326,7 +326,7 @@ static const AppLocale_t app_labels[] = {
 	  "MENU  USTAW CZ\202ST.\n"
 	  "V/M  VFO/PAMI\202\201\n"
 	  "*  D\207WI\202K MIERNIKA\n"
-	  "#  ZERUJ SZCZYT\n"
+	  "F+UP  ZERUJ MAKS.\n"
 	  "PTT  NADAWANIE\n"
 	  "EXIT  WYJD\207" },
 	{ "SNAKE", "W\200\210", 0xebc221b2u,

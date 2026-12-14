@@ -11,6 +11,9 @@ int test_random(int n);
 int test_random(int n) { return pc_random(n); }
 
 bool test_pins[128];
+/* The extra-app preview uses the built-in font and English system labels. */
+const char *UI_Local(const char *text) { return text; }
+const uint8_t *UFONT_SysGlyph(unsigned c, uint8_t *w, uint8_t *h) { (void)c; (void)w; (void)h; return NULL; }
 static uint16_t fb[LCD_HEIGHT][LCD_WIDTH];
 static unsigned wx, wy, ww, wh, wpos, bad;
 void ST7735S_SetWindow(uint8_t x, uint8_t y, uint8_t w, uint8_t h)

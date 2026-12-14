@@ -21,6 +21,7 @@ unsigned THEME_FontGet(void) { return 0; }
 unsigned THEME_SysFontGet(void) { return 0; }
 
 bool test_pins[128];
+Sq3aPrefs_t gSq3a;
 static uint16_t fb[LCD_HEIGHT][LCD_WIDTH];
 static uint8_t wx, wy, ww, wh;
 static unsigned wpos, bad, drawn;        /* drawn: pixels written since it was last set to 0 */
@@ -667,6 +668,74 @@ int main(int argc, char **argv)
 		UI_MeterDraw(&m, true);
 		snprintf(path, sizeof path, "%s/app_meter.ppm", dir);
 		dump(path);
+
+		/* The same S9+20 label must survive a change of the large dBm digits. */
+		static uint16_t expected[LCD_HEIGHT][LCD_WIDTH];
+		strcpy(m.left, "MR 020");
+		strcpy(m.right, "SR3PO");
+		m.dbm = -66;
+		m.peak_dbm = -51;
+		strcpy(m.sunits, "S9+20");
+		m.tick_sound = false;
+		m.hist_n = UI_METER_HIST;
+		memset(m.hist, 35, sizeof m.hist);
+		gSq3a.language = 1;
+		UI_MeterDraw(&m, true);
+		m.dbm = -65;
+		drawn = 0;
+		UI_MeterDraw(&m, false);
+		unsigned digit_writes = drawn;
+		memcpy(expected, fb, sizeof fb);
+		UI_MeterDraw(&m, true);
+		if (memcmp(expected, fb, sizeof fb) || digit_writes > 18u * 24u + 2u * 8u) {
+			printf("FAIL: SIGNAL METER digit update clipped text or redrew too much (%u pixels)\n", digit_writes);
+			return 1;
+		}
+		snprintf(path, sizeof path, "%s/app_meter_sq3a.ppm", dir);
+		dump(path);
+		printf("SIGNAL METER: -66 to -65 dBm wrote %u pixels\n", digit_writes);
+		drawn = 0;
+		UI_MeterDraw(&m, false);
+		if (drawn) {
+			printf("FAIL: steady reading redrew %u pixels\n", drawn);
+			return 1;
+		}
+		/* Once full, the history can scroll with identical first and last samples. */
+		m.hist[62]++;
+		drawn = 0;
+		UI_MeterDraw(&m, false);
+		if (drawn != 1 || fb[75][64] != COLOR_ACCENT) {
+			printf("FAIL: one pixel of history changed, wrote %u\n", drawn);
+			return 1;
+		}
+		for (int i = 0; i < 10; i++) {
+			static const int level[] = { -100, -99, -93, -83, -40, -30, -160, -9, 0, -65 };
+			m.dbm = m.peak_dbm = (int16_t)level[i];
+			strcpy(m.sunits, m.dbm >= -83 ? "S9+60" : "S7");
+			m.hist[i] = (uint8_t)(i * 6);
+			m.hist_n = i == 6 ? 0 : UI_METER_HIST;
+			m.tick_sound = i % 2;
+			m.open = i % 3 != 0;
+			m.tx = i == 7;
+			strcpy(m.bottom, i == 4 ? "TUNE 145.5__" : "");
+			UI_MeterDraw(&m, false);
+			memcpy(expected, fb, sizeof fb);
+			UI_MeterDraw(&m, true);
+			if (memcmp(expected, fb, sizeof fb)) {
+				printf("FAIL: stale SIGNAL METER pixels at %d dBm\n", level[i]);
+				return 1;
+			}
+			for (int y = 46; y < 58; y++) {
+				unsigned marker = 0;
+				for (int x = 0; x < LCD_WIDTH; x++)
+					marker += fb[y][x] == COLOR_TEXT;
+				if (marker != (y >= 48 && y < 56 ? 2u : 0u)) {
+					printf("FAIL: SIGNAL METER peak outside its track at %d dBm\n", level[i]);
+					return 1;
+				}
+			}
+		}
+		gSq3a.language = 0;
 
 		/* system info */
 		UiInfo_t p;

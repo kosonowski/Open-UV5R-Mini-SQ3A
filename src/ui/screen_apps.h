@@ -9,8 +9,8 @@
  *
  * Signal meter (the fox hunt):
  *   y 0-10    title bar: the mode ("MR 005", "VFO") and the channel's name (or the frequency in VFO mode)
- *   y 14-45   the level, large ("-87"), with "dBm", and the S-units ("S7", "S9+20")
- *   y 48-57   a bar from -130 to -40 dBm; the peak as a tick
+ *   y 16-39   four large cells at x 4-75, then a separate column for dBm and S-units ("S7", "S9+20")
+ *   y 48-55   a bar from -130 to -40 dBm with a two-pixel peak inside it
  *   y 60-111  history: one column a sample, newest at the right
  *   y 116-127 the peak level and the tick sound; the digits being typed; why transmit was refused
  *
