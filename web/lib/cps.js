@@ -234,6 +234,15 @@ export function retuneChannel(ch, rx) {
   return { ...ch, rx, tx: ch.tx ? rx + (ch.tx - ch.rx) : 0 };
 }
 
+// Offset edits never enable TX on a receive-only channel.
+export function withOffset(ch, text) {
+  const match = /^([+−-]?)(\d+(?:[.,]\d{1,5})?)$/.exec(String(text).trim());
+  if (!ch.tx || !match) return null;
+  const delta = parseFreq(match[2]) * (match[1] && match[1] !== '+' ? -1 : 1);
+  const tx = ch.rx + delta;
+  return Number.isSafeInteger(tx) && !freqProblem(tx) ? { ...ch, tx } : null;
+}
+
 export function channelAt(cp, slot) {
   if (slot < 0 || slot >= CHANNEL_COUNT) return null;
   return cp.channels.subarray(slot * CHANNEL_SIZE, (slot + 1) * CHANNEL_SIZE);
@@ -1197,7 +1206,9 @@ export function insertPreset(cp, preset, rxOnly) {
 
 // Move a selection by one numbered slot, or to an exact number. A single channel swaps with its destination.
 // Several channels moved to a number are inserted there as a block, keeping the other slots in order.
-export function reorderChannels(cp, slots, { start, direction } = {}) {
+// A drag uses the gap before slot "before" (or the trailing gap). Remove the selected
+// rows before calculating the insertion index. Numbered moves retain swap semantics.
+export function reorderChannels(cp, slots, { start, direction, before } = {}) {
   const selected = [...new Set(slots)].sort((a, b) => a - b);
   if (!selected.length || selected.some(slot => !Number.isInteger(slot) || !getChannel(cp, slot))) return null;
   const order = Array.from({ length: CHANNEL_COUNT }, (_, slot) => slot);
@@ -1209,9 +1220,13 @@ export function reorderChannels(cp, slots, { start, direction } = {}) {
     const visit = direction < 0 ? selected : selected.slice().reverse();
     for (const slot of visit) swap(slot, slot + direction);
   } else {
+    if (before !== undefined) {
+      if (!Number.isInteger(before) || before < 0 || before > CHANNEL_COUNT) return null;
+      start = before - selected.filter(slot => slot < before).length;
+    }
     if (!Number.isInteger(start) || start < 0 || start + selected.length > CHANNEL_COUNT) return null;
     destination = selected.map((_, i) => start + i);
-    if (selected.length === 1) swap(selected[0], start);
+    if (selected.length === 1 && before === undefined) swap(selected[0], start);
     else {
       const picked = new Set(selected);
       order.length = 0;

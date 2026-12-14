@@ -608,6 +608,30 @@ test('zone membership follows a channel that moves, and leaves with a deleted on
   assert.deepEqual(Cps.zonesOf(cp).map(z => z.members), [[0], []]);
 });
 
+test('offset edits use signed MHz, preserve fields and reject unsafe or incomplete values', () => {
+  const ch = Cps.newChannel({ name: 'SR3PO', rx: 43920000, tx: 43920000, scan: false, txTone: 885 });
+  for (const [text, tx] of [['−7,6', 43160000], ['-7.6', 43160000], ['+0,6', 43980000], ['0', 43920000], ['-0.12345', 43907655]]) {
+    assert.deepEqual(Cps.withOffset(ch, text), { ...ch, tx });
+  }
+  for (const text of ['', '+', '1e3', '-500', '+300', '1.000009', '0.5.6']) assert.equal(Cps.withOffset(ch, text), null);
+  assert.equal(Cps.withOffset({ ...ch, tx: 0 }, '0.6'), null);
+});
+
+test('a drag inserts a channel or group at a gap and moves zone references', () => {
+  const cp = Cps.blankCodeplug();
+  for (const [slot, name] of [...'ABCDE'].entries()) Cps.setChannel(cp, slot, Cps.newChannel({ name, rx: 14500000 }));
+  Cps.setZones(cp, [{ name: 'KEEP', members: [0, 3] }]);
+  const names = () => Cps.channelList(cp).map(r => r.ch.name).join('');
+  assert.deepEqual(Cps.reorderChannels(cp, [0], { before: 4 }), [3]);
+  assert.equal(names(), 'BCDAE');
+  assert.deepEqual(Cps.zonesOf(cp)[0].members, [2, 3]);
+  assert.deepEqual(Cps.reorderChannels(cp, [4, 2], { before: 0 }), [0, 1]);
+  assert.equal(names(), 'DEBCA');
+  assert.deepEqual(Cps.zonesOf(cp)[0].members, [0, 4]);
+  for (const before of [0, 1, -1, 0.5, Cps.CHANNEL_COUNT + 1]) assert.equal(Cps.reorderChannels(cp, [0], { before }), null);
+  assert.equal(names(), 'DEBCA');
+});
+
 test('a swap moves both zones with their channels', () => {
   const cp = Cps.blankCodeplug();
   Cps.setChannel(cp, 4, Cps.newChannel({ rx: 14550000, name: 'A' }));

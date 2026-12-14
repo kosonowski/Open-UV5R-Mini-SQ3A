@@ -1,7 +1,7 @@
 // Updates a running radio: single apps or the system (docs/PATCH-UPDATE.md). The same steps as tools/radio_update.py.
 // link: lib/remote.js's SerialRemote or BleRemote (cmd, exclusive, send, onReply).
 import { crc32, layoutOf, systemOf, headOf, modulesOf, sectorSum, makePatch, roomOf } from './patch.js';
-import { validStamp } from './versions.js';
+import { validStamp, versionLabel } from './versions.js';
 
 const CHUNK = 96;                        // bytes of data a line
 const hex = v => (v >>> 0).toString(16).toUpperCase();
@@ -213,4 +213,22 @@ export function commitOf(index, build) {
   const m = /(?:^|-g)([0-9a-f]{7,40})$/.exec(b);
   const sha = rel ? rel.sha : m && m[1];
   return sha ? index.commits.find(c => c.sha.startsWith(sha)) || null : null;
+}
+
+// Only the newest stable SQ3A tag is eligible. The installer may point at an untagged commit.
+// Do not compare timestamps: rebuilding the same tag is not an update.
+export function firmwareUpgrade(index, radio) {
+  if (!index?.releases?.length || !radio?.build || radio.build.includes('-dirty')) return null;
+  const commit = commitOf(index, radio.build);
+  const from = index.releases.find(r => r.sha === commit?.sha && r.edition === 'SQ3A');
+  const to = index.releases.find(r => r.edition === 'SQ3A' && /^v\d+\.\d+\.\d+$/.test(r.tag));
+  if (!from || !to || (radio.version && radio.version !== versionLabel(from))) return null;
+  const parts = r => /^v(\d+)\.(\d+)\.(\d+)$/.exec(r.tag)?.slice(1).map(Number);
+  const a = parts(from), b = parts(to);
+  if (!a || !b) return null;
+  const diff = a.findIndex((v, i) => v !== b[i]);
+  if (diff < 0 || a[diff] > b[diff]) return null;
+  const target = index.commits.find(c => c.sha === to.sha);
+  if (!target || !commit || (target.fw && target.fw === commit.fw)) return null;
+  return { from, to };
 }
