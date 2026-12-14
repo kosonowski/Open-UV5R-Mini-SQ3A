@@ -322,9 +322,16 @@ int main(void)
 	gVfo.squelch = 0;
 	at(14552000u);
 	CHECK(RADIO_State() == RADIO_RX_OPEN && amp, "squelch 0 is open");
+	/* Hold both a strong carrier and the lower noise floor long enough for tail muting. */
+	rssi = 200;
+	ticks(100);
+	rssi = 50;
+	ticks(100);
+	CHECK(RADIO_State() == RADIO_RX_OPEN && amp && af == BK4819_AF_FM,
+	      "squelch 0 keeps audio open across a sustained RSSI drop");
 	at(12000000u);
 	ticks(2);
-	CHECK(af == BK4819_AF_AM, "airband is AM");
+	CHECK(af == 7, "airband selects AM audio, hardware selector 7");
 	gVfo.squelch = 3;
 
 	/* tones: the stock encoding, the DCS word, tone squelch */

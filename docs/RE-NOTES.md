@@ -16,7 +16,7 @@ Evidence:
   - `sub_01E3E056` = write one byte on the bus, `sub_01E3E042(5)` = short bus delay.
 - `sub_01E4ECB4` reads REG_69, REG_6A, then REG_68, matching egzumer's
   `BK4819_GetCxCSSScanResult()` (CDCSS high/low, then CTCSS scan result, `& 0x1FFF`).
-- `sub_01E40AA0` writes REG_47 = `0x6040 | table[af]` (`0x6640` in one mode), matching `BK4819_SetAF()`.
+- `sub_01E40AA0` writes REG_47 using the AF table. AM selects type 7, with `0x6740` on NRF and `0x6742` on NRFB. [Upstream PR 77](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/pull/77)
 - Registers written (count of call sites):
   `00 02 07 08 09×16 10 11 12 13 14 19 1F 21 24 26 28 2A 30 32 33 36 37 38 39 3E 3F 40 43 47 48 49 4F 51 52 54 55 5C 5D 70 71 72 75 77 78 7B 7D`
   (16 writes to REG_09 = the AGC gain table that BK4819 init writes).

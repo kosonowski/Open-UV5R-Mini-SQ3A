@@ -76,6 +76,8 @@ W **MENU → SYSTEM → PULS CZUWANIA** wybierz **WYŁ.**, **DIODA**, **PODŚWIE
 
 ## Kanały i przemienniki w przeglądarce
 
+W edycji kanału **Blokada szumów → Użyj bieżącego VFO** pozostawia próg aktywnej strony A lub B. **0 · Blokada wyłączona** oznacza, że w zwykłym odsłuchu głośnik pozostaje otwarty także bez sygnału. Stare kanały bez własnego SQL i importy z CHIRP pokazują opcję użycia bieżącego VFO. Kanały z zapisanym SQL 0 zachowują tę wartość.
+
 W **Narzędzia → Kanały** zaznacz jeden kanał lub kilka pól w pierwszej kolumnie. **Przenieś w górę** i **Przenieś w dół** zmieniają numery o jeden. **Przenieś do numeru** zamienia miejscami pojedynczy kanał z zajętym miejscem docelowym lub wstawia kilka kanałów jako blok od wskazanego numeru. Pozostałe kanały zachowują wzajemną kolejność przy wstawianiu bloku. Ustawienia i przynależność do stref podążają za kanałem, a zmiany możesz cofnąć. Po zmianie numeracji sprawdź indywidualne wybory listy Multiwatch, które radio zapisuje według numerów pamięci w osobnych ustawieniach.
 
 W **Narzędzia → Przemienniki** znajdziesz analogowe wpisy FM 2 m i 70 cm oznaczone jako działające albo w trakcie testów. Wpisz znak, miejscowość, lokator lub częstotliwość. Zaznacz jedną lub kilka pozycji i wybierz **Dodaj zaznaczone do kanałów**. Przemienniki zajmują wolne miejsca roboczej listy, a istniejące odpowiedniki są pomijane. Opcja **Tylko odbiór** przygotowuje kanały bez częstotliwości nadawania. Po sprawdzeniu zmian użyj osobnego przycisku **Zapisz** w programatorze, aby zapisać je w podłączonym radiu.

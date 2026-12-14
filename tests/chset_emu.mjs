@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { crc16, decodeChannel, encodeChannel, encodeVfo, newChannel } from '../web/lib/cps.js';
+import { channelsFromCsv, crc16, decodeChannel, encodeChannel, encodeVfo, newChannel } from '../web/lib/cps.js';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, putSetting } from '../web/lib/settings.js';
 
@@ -14,7 +14,7 @@ const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ')
 class Emu extends LineLink {
   constructor(ext, lcd = false) {
     super();
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--calib',
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir', process.env.SQ3A_FW_DIR || 'build/fw', '--serve', '--calib',
       ...(ext ? ['--ext', ext] : []), ...(lcd ? ['--lcd'] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (/OUTSIDE/.test(l)) check(false, l);
@@ -181,5 +181,29 @@ check((await split.row('OFFSET')).value !== '7.6 MHZ', 'the pending A offset is 
 await split.set('A/B', 0);
 check((await split.row('OFFSET')).value === '7.6 MHZ', 'A retains its own pending VFO offset');
 split.end();
+
+// A CHIRP tuning step and an explicit open squelch both use an extended record.
+const [{ ch: imported }] = channelsFromCsv('Location,Name,Frequency,Mode,TStep\n1,IMPORT,145.5,FM,5.00\n');
+img.fill(255, 0, 128);
+img.set(encodeChannel(imported), 0);
+img.set(encodeChannel(newChannel({ name: 'OPEN', rx: 14560000, hasExt: true, squelch: 0 })), 32);
+img.set(encodeChannel(newChannel({ name: 'LEGACY', rx: 14570000 })), 64);
+writeFileSync(initial, img);
+const sql = new Emu(initial);
+try {
+  await sql.cmd('ping');
+  await sql.set('WATCH MODE', 1);
+  await sql.set('A/B', 0);
+  check((await sql.state()).includes('freq 145.500') && (await sql.sql()) === '3',
+    'CHIRP channel with its own step retains the VFO squelch');
+  await sql.key('UP');
+  check((await sql.state()).includes('freq 145.600') && (await sql.sql()) === '0',
+    'a channel with explicit SQL 0 opens the squelch');
+  await sql.key('UP');
+  check((await sql.state()).includes('freq 145.700') && (await sql.sql()) === '0',
+    'a legacy channel retains the current side value');
+} finally {
+  sql.end();
+}
 console.log(bad ? bad + ' FAILED' : 'chset_emu: all passed');
 process.exit(bad ? 1 : 0);

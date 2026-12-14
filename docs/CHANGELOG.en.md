@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Corrected the AM audio selector and brightened the default inactive VFO color. Removed a compiler warning from the update marker.
+- The channel editor distinguishes squelch 0 from using the active VFO setting. Importing the CHIRP tuning step leaves squelch inherited.
+- The installer explains when to try PTT-B to enter update mode and links to the NRFB V0.05 report for error 0x88.
 - The **Radio** tab groups connected radio settings and adds search and bilingual explanations. Connection status is on the left side of the header.
 - The zone editor uses the full width of the tab. Find and select zone channels in one view.
 - Improved the layout of Channels, Radio settings, DTMF and VFO on narrower screens.

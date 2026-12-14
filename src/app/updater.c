@@ -589,8 +589,8 @@ static bool stage_erase(uint32_t len)
 	(void)len;                           /* this build writes nothing to the external flash */
 	return false;
 #else
-	static const uint8_t MARK[16] = "UV5R-MINI PATCH1";
-	uint8_t b[16];
+	static const uint8_t MARK[] = "UV5R-MINI PATCH1";
+	uint8_t b[sizeof MARK - 1u];           /* the on-flash marker has no terminating NUL */
 	bool mine = true, blank = true;
 
 	EXTFLASH_Read(MAP_XSTAGE_MARK, b, sizeof b);
@@ -605,7 +605,7 @@ static bool stage_erase(uint32_t len)
 			blank = blank && page[i] == 0xFF;
 		SYSTEM_WatchdogClear();
 	}
-	if (!mine && (!blank || EXTFLASH_Erase4K(MAP_XSTAGE_MARK) || EXTFLASH_Program(MAP_XSTAGE_MARK, MARK, sizeof MARK)))
+	if (!mine && (!blank || EXTFLASH_Erase4K(MAP_XSTAGE_MARK) || EXTFLASH_Program(MAP_XSTAGE_MARK, MARK, sizeof b)))
 		return false;
 	for (uint32_t o = 0; o < len; o += MAP_SECTOR) {
 		SYSTEM_WatchdogClear();

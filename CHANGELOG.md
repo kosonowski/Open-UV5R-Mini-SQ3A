@@ -2,6 +2,9 @@
 
 ## Niewydane
 
+- Poprawiono wybór toru audio AM w odbiorniku i rozjaśniono domyślny kolor nieaktywnego VFO. Usunięto ostrzeżenie kompilatora dotyczące znacznika aktualizacji.
+- Edytor oddziela SQL 0 od użycia bieżącej wartości VFO. Import kroku strojenia z CHIRP nie ustawia SQL na 0.
+- Instalator wyjaśnia, kiedy spróbować PTT-B podczas uruchamiania aktualizacji, i odsyła do zgłoszenia błędu 0x88 dla NRFB V0.05.
 - Zakładka **Radiotelefon** grupuje ustawienia podłączonego radia, pozwala je wyszukiwać i pokazuje opisy po polsku i angielsku. Status połączenia przesunięto na lewą stronę nagłówka.
 - Edytor stref zajmuje całą szerokość zakładki. Listę kanałów strefy można filtrować i zaznaczać w jednym widoku.
 - Poprawiono układ kanałów, ustawień radia, DTMF i VFO na węższych ekranach.

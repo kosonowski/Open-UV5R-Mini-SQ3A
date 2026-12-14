@@ -191,8 +191,21 @@ test('a channel record survives decode, encode and decode', () => {
   assert.equal(ch.scan, true);
   assert.equal(ch.name, 'RPT 70');
   assert.equal(ch.hasExt, false);
+  assert.equal(ch.squelch, Cps.CHANNEL_USE_VFO);
+  assert.equal(ch.step, Cps.CHANNEL_USE_VFO);
   const again = Cps.encodeChannel(ch, rec);
   assert.deepEqual([...again], [...rec]);
+});
+test('opening squelch and using the VFO are distinct in an extended channel', () => {
+  const channel = Cps.newChannel({ rx: 14550000, hasExt: true, step: 5, squelch: 0 });
+  const open = Cps.encodeChannel(channel, null);
+  assert.equal(Cps.decodeChannel(open).squelch, 0);
+  const inherit = Cps.encodeChannel({ ...channel, squelch: Cps.CHANNEL_USE_VFO }, open);
+  const stored = Cps.decodeChannel(inherit);
+  assert.equal(stored.hasExt, true);
+  assert.equal(stored.squelch, Cps.CHANNEL_USE_VFO);
+  assert.equal(stored.step, 5);
+  assert.deepEqual(Cps.validateChannel(stored).errors, []);
 });
 test('editing RX keeps the signed shift, simplex and receive-only after a channel round trip', () => {
   for (const [tx, expected] of [[43160000, 13720000], [43920000, 14480000], [43980000, 14540000], [0, 0]]) {
@@ -325,6 +338,9 @@ test('a CHIRP CSV in and out keeps the channels', () => {
   const head = text.split('\r\n')[0];
   assert.equal(head, Cps.CSV_HEAD.join(','));
   const rows = Cps.channelsFromCsv(text);
+  const withStep = Cps.decodeChannel(Cps.encodeChannel(rows[0].ch, null));
+  assert.equal(withStep.step, Cps.STEPS.indexOf(500));
+  assert.equal(withStep.squelch, Cps.CHANNEL_USE_VFO, 'CHIRP TStep does not set squelch to zero');
   assert.equal(rows.length, 3);
   const back = Cps.blankCodeplug();
   Cps.applyCsv(back, rows);

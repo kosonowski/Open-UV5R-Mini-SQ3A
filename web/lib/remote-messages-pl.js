@@ -1,5 +1,8 @@
 // Polish display text for the radio workspace.
 export default {
+  "Use VFO": "Użyj bieżącego VFO",
+  "0 · Squelch off": "0 · Blokada wyłączona",
+  "Use VFO keeps the side's current squelch. At 0, the speaker stays open even without a signal.": "Użyj bieżącego VFO zachowuje próg aktywnej strony A lub B. Przy 0 głośnik pozostaje otwarty także bez sygnału.",
   "Connected via Bluetooth": "Połączono przez Bluetooth",
   "Connected via cable": "Połączono przez przewód",
   "Matching settings: {0}": "Pasujące ustawienia: {0}",

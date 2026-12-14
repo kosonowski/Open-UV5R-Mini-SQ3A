@@ -55,8 +55,8 @@ function applyHw() {
   }
   const warning = tr('hwOther', 'You can still flash this radio at your own risk if you select its kind above, NRF or NRFB. There is no stock file to revert to. Hardware V1.0 uses reversed PTT-A and PTT-B.');
   const detail = box
-    ? tr('hwSwapOn', 'Swap PTT-A and PTT-B is now on under Features. Update mode is PTT-B + =.')
-    : tr('hwSwapMissing', 'This version cannot swap them back. Pick a newer one. Update mode is PTT-B + =.');
+    ? tr('hwSwapOn', 'The new build swaps PTT-A and PTT-B. The button for entering update mode depends on the firmware already on the radio.')
+    : tr('hwSwapMissing', 'This version cannot swap the PTT buttons. Pick a newer one.');
   const moved = movedFrom ? ' ' + tr('hwMoved', 'The newest version is picked because {0} cannot swap them.', movedFrom) : '';
   msg($('hw-msg'), hw !== 'other' ? '' : warning + ' ' + detail + moved, 'warn');
 }

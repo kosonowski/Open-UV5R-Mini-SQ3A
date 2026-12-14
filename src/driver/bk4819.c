@@ -196,8 +196,8 @@ BK4819_CssScanResult_t BK4819_GetCxCSSScanResult(uint32_t *cdcss, uint16_t *ctcs
  * notes of the UV-K5 open firmware (DualTachyon, Apache-2.0), used as a reference only; this code is written fresh.
  */
 
-/* REG_47 = 0x6040 | type << 8 (V0.04: 0x6042 | type << 8); the stock app uses 0x6040 | 0x600 for AM on this radio
- * (sub_01E40AA0, table at 0x01E5DF08: 0x000 mute, 0x100 FM, 0x200, 0x300 beep, 0x600 AM). */
+/* REG_47 combines the board's AF base with the audio selector in bits 10:8.
+ * The AM selector is 7 on both boards (upstream issue #60). */
 void BK4819_SetAF(BK4819_AF_t af)
 {
 	BK4819_WriteRegister(BK4819_REG_47, (uint16_t)(gVariantRf.af | ((uint16_t)af << 8)));

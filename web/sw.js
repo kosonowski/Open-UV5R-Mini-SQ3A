@@ -1,6 +1,6 @@
 // The pages without a network: always the newest from the server, and the last seen ones when there is none. Only the
 // pages themselves: what builds firmware (versions, market, toolchain, sdk) is never answered from here.
-const KEEP = 'pages-7';
+const KEEP = 'pages-8';
 const SHELL = ['remote.html', 'style.css', 'site.css', 'theme.js', 'lib/site.js', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'lib/repeaters.js',
   'tools.js', 'lib/radio-settings-guide.js', 'data/repeaters.json', 'img/app-192.png'];
 

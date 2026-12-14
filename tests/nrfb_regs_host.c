@@ -246,6 +246,8 @@ static void check_rxtx(void)
 		BK4819_SetAF((BK4819_AF_t)af);
 		CHECK(regs[0x47] == (uint16_t)((b ? 0x6042u : 0x6040u) | af << 8), "REG_47 for type %u = %04X", af, regs[0x47]);
 	}
+	BK4819_SetAF(BK4819_AF_AM);
+	CHECK(regs[0x47] == (b ? 0x6742u : 0x6740u), "REG_47 for AM = %04X", regs[0x47]);
 	/* REG_43: narrow differs, wide is the same */
 	BK4819_SetFilterBandwidth(true);
 	CHECK(regs[0x43] == (b ? 0x4008 : 0x4048), "REG_43 narrow = %04X", regs[0x43]);

@@ -1154,7 +1154,8 @@ function renderEditor() {
         <details class="cps-more"><summary>${esc(t("More of the channel record"))}</summary>
           <label class="cps-field"><span>${esc(t("Modulation"))}</span><select id="ce-mod"></select></label>
           <label class="cps-field"><span>${esc(t("Step"))}</span><select id="ce-step"></select></label>
-          <label class="cps-field"><span>${esc(t("Squelch"))}</span><select id="ce-sql"></select></label>
+          <label class="cps-field"><span>${esc(t("Squelch"))}</span><select id="ce-sql" aria-describedby="ce-sql-help"></select></label>
+          <p class="small" id="ce-sql-help">${esc(t("Use VFO keeps the side's current squelch. At 0, the speaker stays open even without a signal."))}</p>
           <p class="small">${esc(t("These three live in bytes 16 to 19, which CHIRP leaves alone. On a channel that has none of them the page keeps those bytes as they are until you change one."))}</p>
         </details>
       </div>
@@ -1167,8 +1168,10 @@ function renderEditor() {
     const rt = $('ce-rt'), tt = $('ce-tt');
     for (const o of Cps.toneOptions()) { rt.append(new Option(t(o.label), o.value)); tt.append(new Option(t(o.label), o.value)); }
     Cps.MODULATION.forEach((m, i) => $('ce-mod').append(new Option(m, i)));
+    $('ce-step').append(new Option(t("Use VFO"), Cps.CHANNEL_USE_VFO));
     Cps.STEPS.forEach((s, i) => $('ce-step').append(new Option((s / 100).toFixed(2) + ' kHz', i)));
-    for (let i = 0; i <= 9; i++) $('ce-sql').append(new Option(String(i), i));
+    $('ce-sql').append(new Option(t("Use VFO"), Cps.CHANNEL_USE_VFO), new Option(t("0 · Squelch off"), 0));
+    for (let i = 1; i <= 9; i++) $('ce-sql').append(new Option(String(i), i));
     Cps.PTT_ID.forEach((label, i) => $('ce-ptt').append(new Option(t(label), i)));
 
     $('ce-close').addEventListener('click', closeEditor);
