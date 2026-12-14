@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-14T16:26:00Z', text: 'SQ3A: better A reception and PTT-A handoff in Multiwatch' },
   { at: '2026-12-14T16:13:00Z', text: 'SQ3A: PTT-A keeps the reply on A, EXIT pauses Multiwatch' },
   { at: '2026-12-14T16:02:00Z', text: 'SQ3A: pick zones and channels for Multiwatch' },
   { at: '2026-12-14T15:49:00Z', text: 'SQ3A: quiet keys, smart Multiwatch and A priority' },

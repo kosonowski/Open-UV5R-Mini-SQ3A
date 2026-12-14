@@ -202,7 +202,7 @@ check(freqs(await a.samples(1300)).includes('145.350'), 'Multiwatch keeps scanni
 await a.control('RX 14535000');
 await a.wait(650);
 await a.shot('active_receive');
-const held = freqs(await a.samples(1250));
+const held = freqs(await a.samples(1400));
 check(held.join(',').includes('145.350,145.200,145.350'), 'a held B reception checks A and returns to the same B');
 await a.control('RX 14520000');
 await a.wait(1100);
@@ -429,6 +429,17 @@ await priority.key('AB');
 await priority.setting('MW RESUME', 1);
 await priority.setting('MW A PRIORITY', 4);
 await priority.mode(3);
+await priority.setting('MW RESUME', 5);
+await priority.control('RX 14535000');
+await priority.wait(820);
+check((await priority.state()).includes('freq 145.350'), 'the receiver is on B when a signal arrives on A');
+await priority.control('RX 14520000 180 120');
+await priority.wait(1500);
+check((await priority.state()).includes('freq 145.200') && (await priority.cmd('screen')).join('\n').includes('MW: A RECEIVING'),
+  'A is received during the B hold even when its receiver needs 120 ms after retuning');
+await priority.control('RX 0');
+await priority.setting('MW RESUME', 1);
+await priority.wait(2400);
 await priority.control('RX 14535000');
 await priority.wait(1000);
 check((await priority.cmd('screen')).join('\n').includes('MW: B RECEIVING'), 'B receives a signal before PTT-A interrupts it');
@@ -446,13 +457,24 @@ check(freqs(await priority.samples(650)).join(',') === '145.200', 'the quiet del
 check((await priority.cmd('screen')).join('\n').includes('MW: RESUME IN'), 'the return timer is displayed once A is quiet');
 check(freqs(await priority.samples(1400)).includes('145.350'), 'the B scan resumes after the configured quiet time on A');
 
+const beforeHandoff = priority.pttTx.length;
+await priority.control('PTTSEQ b 100 - 25 a 100');
+await priority.wait(1900);
+check(priority.pttTx.slice(beforeHandoff).join(',') === '14475000,14460000',
+  `PTT-A starts on A when PTT-B has been released and its tail is active (${priority.pttTx.slice(beforeHandoff)})`);
+const beforeOverlap = priority.pttTx.length;
+await priority.control('PTTSEQ b 100 ab 30 a 100');
+await priority.wait(1900);
+check(priority.pttTx.slice(beforeOverlap).join(',') === '14475000', 'overlapping PTT switches do not transmit on a different frequency');
+
 await priority.setting('MW RESUME', 0);
 await priority.key('AB');
 check((await priority.state()).includes('freq 146.100'), 'B is manually selected before keying PTT-A');
+const beforeManual = priority.pttTx.length;
 await priority.control('PTT a 150');
 await priority.control('RX 14520000');
 await priority.wait(900);
-check(priority.pttTx.join(',') === '14460000,14460000' && (await priority.state()).includes('freq 145.200 RX') &&
+check(priority.pttTx.slice(beforeManual).join(',') === '14460000' && (await priority.state()).includes('freq 145.200 RX') &&
   (await priority.cmd('screen')).join('\n').includes('MW: A RECEIVING'), 'PTT-A returns to A reception even when B was selected and the extra delay is off');
 await priority.control('RX 0');
 await priority.key('EXIT');

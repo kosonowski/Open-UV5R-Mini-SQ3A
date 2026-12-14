@@ -38,14 +38,14 @@ uint16_t   DW_ManualRemaining(void);      /* milliseconds of quiet still needed 
 DwAction_t DW_Tick(bool enabled, bool busy, bool open, uint16_t tick_ms);
 
 /* Active Scan uses one receiver. A gets a short priority check during a qualified B reception. */
-#define AS_CHECK_MS 80u
+#define AS_CHECK_MS 160u
 #define AS_RECHECK_MS 1000u
 #define AS_TONE_MS 400u
 
 typedef enum { AS_A, AS_B, AS_CHECK_A } ActiveScanPhase_t;
 typedef enum { AS_STAY, AS_NEXT_B, AS_RESUME_B, AS_RETURN_A } ActiveScanAction_t;
 typedef struct {
-	uint16_t elapsed, silence, wait_a;
+	uint16_t elapsed, silence, wait_a, b_group_ms;
 	ActiveScanPhase_t phase;
 	uint8_t b_count;                         /* B windows since the last A visit */
 	bool held;

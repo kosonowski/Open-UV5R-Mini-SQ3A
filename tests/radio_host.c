@@ -187,9 +187,10 @@ static void active_scan_timing(void)
 			      "a qualified signal holds B until A recheck (%u ms)", ms);
 		}
 		for (unsigned ms = 10; ms <= AS_CHECK_MS; ms += 10) {
-			ActiveScanAction_t action = AS_Tick(&s, hit_a, hit_a, false, 10, 5000, 3);
+			bool carrier = hit_a && ms >= 120;
+			ActiveScanAction_t action = AS_Tick(&s, carrier, false, true, 10, 5000, 3);
 			CHECK(action == (!hit_a && ms == AS_CHECK_MS ? AS_RESUME_B : AS_STAY),
-			      "resume the same B only if A is clear (%u ms)", ms);
+			      "resume B only if A is clear, including a late carrier before its tone (%u ms)", ms);
 		}
 		if (hit_a)
 			break;
@@ -227,7 +228,15 @@ static void active_scan_timing(void)
 			want = AS_RETURN_A;
 		CHECK(action == want, "A then exactly three B windows (%u ms)", ms);
 	}
-	printf("Active Scan: 5.00/15.00 s per 10/30 quiet channels; 1 s to recheck A, 80 ms probe\n");
+	s = (ActiveScanClock_t){ .phase = AS_B, .b_count = 1 };
+	for (unsigned ms = 10; ms <= AS_RECHECK_MS; ms += 10) {
+		ActiveScanAction_t action = AS_Tick(&s, true, false, true, 10, 5000, 5);
+		ActiveScanAction_t want = ms % AS_TONE_MS ? AS_STAY : AS_NEXT_B;
+		if (ms == AS_RECHECK_MS)
+			want = AS_RETURN_A;
+		CHECK(action == want, "unmatched B tones cannot delay the A visit past one second (%u ms)", ms);
+	}
+	printf("Active Scan: 5.00/15.00 s per 10/30 quiet channels; 1 s to recheck A, %u ms probe\n", AS_CHECK_MS);
 }
 
 int main(void)

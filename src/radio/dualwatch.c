@@ -81,6 +81,13 @@ ActiveScanAction_t AS_Tick(ActiveScanClock_t *s, bool carrier, bool open, bool t
                            uint16_t hang_ms, uint8_t a_interval)
 {
 	s->elapsed += tick_ms;
+	if (s->phase == AS_B && !s->held) {
+		s->b_group_ms += tick_ms;
+		if (s->b_group_ms >= AS_RECHECK_MS && (s->elapsed < DW_SETTLE_MS || !open)) {
+			*s = (ActiveScanClock_t){ 0 };
+			return AS_RETURN_A;
+		}
+	}
 	if (s->elapsed < DW_SETTLE_MS)
 		return AS_STAY;
 	if (s->phase != AS_B) {

@@ -676,6 +676,7 @@ Do wykonania na stanowisku po ustaleniu wariantu fabrycznego i zakresu prób:
 - [ ] Sprawdzić klik i dotychczasowy ton na głośniku radia. W Multiwatch sprawdzić grupy po trzy kanały, częstszy powrót do aktywnego kanału i wykluczenie kilku wpisów o tej samej częstotliwości do restartu.
 - [ ] Na radiu zaznaczyć dwie strefy ze wspólnym kanałem oraz jeden kanał spoza stref. Sprawdzić kolejność listy, odsłuch, zapis po wyłączeniu radia i powrót do automatycznego doboru przez **0 → #**.
 - [ ] Na radiu nacisnąć PTT-A podczas odbioru B i sprawdzić odbiór odpowiedzi z przemiennika na A, także przy wyłączonej pauzie **POWRÓT MW**. Sprawdzić **EXIT** oraz skróty **F → EXIT** i **F → 8**.
+- [ ] Podczas odbioru B podać nośną na A, także na kanale z tonem odbiorczym. Sprawdzić przejęcie odsłuchu przez A oraz PTT-A bezpośrednio po zwolnieniu PTT-B. Osobno sprawdzić blokadę zmiany częstotliwości podczas nakładających się naciśnięć obu PTT.
 - [ ] Sprawdzić komunikaty Multiwatch i czas wznowienia po odbiorze oraz po PTT, cztery tryby S-metru, przekreślone TX po prawej i częstotliwość błysku zielonej diody czuwania.
 - [ ] Na Androidzie sprawdzić polskie nazwy i błędy ustawień, edycję częstotliwości z przecinkiem i **# / F → MENU** na podłączonym radiu.
 - [ ] W radiu przełączyć język w obie strony i sprawdzić nazwy aplikacji, pomoc skrótów oraz czytelność etykiet na kilku ekranach, m.in. APRS, ZONES, CALC i TIMER. Sprawdzić również wiadomość użytkownika z treścią równą jednej z etykiet, np. „MENU START”.

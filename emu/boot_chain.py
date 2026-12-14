@@ -176,6 +176,16 @@ def main():
     low = ()
     ptt = [0]                                    # the PTT switches: PA4 and PA12, held low
     ptt_until = 0                                # timed releases also work while the radio silences the cable in TX
+    ptt_steps = []
+
+    def ptt_next():
+        nonlocal ptt_until
+        if not ptt_steps:
+            ptt[0] = ptt_until = 0
+            return
+        side, duration = ptt_steps.pop(0)
+        ptt[0] = (0x10 if 'a' in side else 0) | (0x1000 if 'b' in side else 0)
+        ptt_until = state['ticks'] + int(duration) if duration else 0
     for at in (0x1E5004, 0x1E5044, 0x1E5084, 0x1E50C4):      # the ports' inputs: nothing pressed
         p.read_hooks[at] = lambda base: 0xFFFF
     p.read_hooks[0x1E5004] = lambda base: 0xFFFF & ~ptt[0]
@@ -272,7 +282,7 @@ def main():
             return b''.join(struct.pack('>128H', *m.lcd.ram[y][32:160]) for y in range(128))
 
         def serve_line():
-            nonlocal ptt_until
+            nonlocal rx_settle_ms
             print('.', flush=True)           # nothing left: the next line
             line = sys.stdin.readline()
             if not line or line.startswith('QUIT'):
@@ -282,8 +292,13 @@ def main():
                 line = ''
             if line.startswith('PTT '):      # PTT a|b|ab|- [ticks]: hold the switches, optionally for a fixed time
                 w, *duration = line[4:].split()
-                ptt[0] = (0x10 if 'a' in w else 0) | (0x1000 if 'b' in w else 0)   # PA4, PA12
-                ptt_until = state['ticks'] + int(duration[0]) if duration else 0
+                ptt_steps[:] = [(w, duration[0] if duration else None)]
+                ptt_next()
+                line = ''
+            if line.startswith('PTTSEQ '):   # e.g. PTTSEQ b 100 - 25 a 100, without serial activity during TX
+                args = line[7:].split()
+                ptt_steps[:] = zip(args[::2], args[1::2])
+                ptt_next()
                 line = ''
             if line.startswith('KEYLATER '):  # as KEY, once the power-hold latch is low
                 later[0] = int(line[9:])
@@ -294,10 +309,11 @@ def main():
             if line.startswith('SWITCH '):
                 sw[0] = int(line[7:])
                 line = ''
-            if line.startswith('RX '):       # RX 1: strong, RX 0: none, RX f: on f (10 Hz). Optional second value is raw RSSI.
+            if line.startswith('RX '):       # RX f [raw RSSI [receiver settle in ms]], f in 10 Hz; 1 everywhere, 0 none
                 freq, *level = line[3:].split()
                 signal[0] = int(freq)
                 signal_rssi[0] = int(level[0]) if level else 180
+                rx_settle_ms = int(level[1]) if len(level) > 1 else 0
                 line = ''
             if line.startswith('TUNED'):     # report the synthesizer frequency, including the transmitted offset
                 print('#tuned', bk.get(0x38, 0) | bk.get(0x39, 0) << 16, flush=True)
@@ -436,19 +452,26 @@ def main():
         m.observe[sysm['sleep_tick' if 'sleep_tick' in sysm else 'BATTERY_Level']] = status
         signal = [0]
         signal_rssi = [180]
+        rx_settle_ms = rx_ready_ms = 0
         fsk, air, dtmf = [], [], []
+
+        def uptime_ms():
+            return int.from_bytes(bus.read(sysm['gAppsUptimeMs'], 4), 'little')
+
+        def carrier_here():
+            return (bk.get(0x30, 0) and signal[0] in (1, bk.get(0x38, 0) | bk.get(0x39, 0) << 16)
+                    and (not rx_settle_ms or uptime_ms() >= rx_ready_ms))
 
         def fsk_there():
             return fsk and bk.get(0x59, 0) & 0x1000 and bk.get(0x3F, 0) & 0x1000
 
         def bk_read(c):
             if c.R[0] == 0x0C and (fsk_there() or bk.get(0x59, 0) & 0x800):
-                return ret(1 | (2 if bk.get(0x30, 0) and signal[0] in (1, bk.get(0x38, 0) | bk.get(0x39, 0) << 16) else 0))   # the squelch's bit beside the interrupt's, as the chip has it
+                return ret(1 | (2 if carrier_here() else 0))   # the squelch's bit beside the interrupt's
             if c.R[0] == 0x0C and dtmf and signal[0] == 1:
                 return ret(3)
             if c.R[0] in (0x0C, 0x67):
-                f = bk.get(0x38, 0) | bk.get(0x39, 0) << 16
-                heard = bk.get(0x30, 0) and signal[0] in (1, f)
+                heard = carrier_here()
                 if c.R[0] == 0x0C:
                     return ret(2 if heard else 0)
                 return ret(signal_rssi[0] if heard else 60)
@@ -463,8 +486,11 @@ def main():
         m.observe[sysm['BK4819_ReadRegister']] = bk_read
 
         def bk_write(c):
+            nonlocal rx_ready_ms
             r, v = c.R[0], c.R[1]
             bk[r] = v
+            if rx_settle_ms and r == 0x30 and v == 0xBFF1:
+                rx_ready_ms = uptime_ms() + rx_settle_ms
             if r == 0x59 and v & 0x8000:
                 air.clear()
             if r == 0x5F:
@@ -568,14 +594,13 @@ def main():
     m.observe[sysm['_start']] = entered
 
     def tick(c):
-        nonlocal ptt_until
         if a.boot_lcd and not state['ticks']:
             print('#boot-lcd ' + lcd_pixels().hex(), flush=True)
         if a.ptt_no_pulls and not state['ticks']:   # APP_Init set the pulls before the first tick
             p.regs[pa_pull_up] = p.regs.get(pa_pull_up, 0) & ~ptt_pins
         state['ticks'] += 1
         if ptt_until and state['ticks'] >= ptt_until:
-            ptt[0] = ptt_until = 0
+            ptt_next()
         if state['ticks'] > a.ticks and not a.serve:
             note('the main loop ran %d times' % a.ticks, True)(c)
     if not a.serve:                              # its flash is always busy: the radio's new name is not kept, without the wait

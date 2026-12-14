@@ -76,7 +76,9 @@ PTT-A przerywa skan B i korzysta z konfiguracji A, łącznie z przesunięciem pr
 
 Na dole ekranu widać między innymi **MULTIWATCH AKTYWNE**, **MW WSTRZYMANE**, **MW: ODBIÓR NA A**, **MW: ODBIÓR NA B** i **MW: POWRÓT ZA 5S**. **SKANOWANIE → POWRÓT MW** ustala dodatkową pauzę po odbiorze na B i po nadawaniu. Domyślnie trwa 5 sekund. Dostępny zakres to 1–30 sekund i **WYŁ.** Przy **WYŁ.** po nadawaniu pozostaje zwykłe okno 300 ms ciszy na A. Po nadawaniu na **OST. RX** radio wraca na stronę A. VOX jest wstrzymany na ekranie głównym podczas Multiwatch.
 
-Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a każde B 200 ms. Dla grupy trzech kanałów daje to 600 ms pomiędzy odsłuchami A, zanim uwzględni się sprawdzanie tonów. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Po sygnale na A skan czeka 2 s. Podczas odbioru B powrót na A następuje co 1 s. Przy ciszy na A powrót do tego samego B jest zaplanowany po 80 ms. Dochodzi ponowne strojenie i otwarcie squelcha lub tonu, więc faktyczna przerwa w audio B może być dłuższa. Sygnał w całości pomiędzy oknami odbioru może zostać przeoczony.
+Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a każde B 200 ms. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Grupa B bez potwierdzonego odbioru trwa najwyżej sekundę, także gdy radio kolejno czeka na kilka tonów. Podczas odbioru B odbiornik co sekundę zagląda na A. Przy ciszy na A wraca do B po 160 ms plus czas ponownego strojenia i otwarcia blokady szumów. Wykryta nośna zatrzymuje odbiornik na A również podczas oczekiwania na zgodny ton. Po zaniku sygnału skan czeka 2 s. Krótki sygnał w całości między odsłuchami A może zostać przeoczony.
+
+Jeśli naciśniesz **PTT-A** już po zwolnieniu **PTT-B**, radio może zakończyć jeszcze trwającą końcówkę nadawania B i przygotować nadawanie na A. Gdy oba klawisze nachodzą na siebie, zwolnij oba przed kolejną próbą nadawania.
 
 ## Dźwięk klawiszy
 

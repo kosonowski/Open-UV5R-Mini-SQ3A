@@ -4844,6 +4844,7 @@ static void splash_identity(void)
 
 static void start_from_stock(void)
 {
+	dw_end();
 	s_asc.running = s_asc.map_ready = false;
 	s_asc.last_number = 0;
 	s_asc.skip_once = 0;
@@ -4961,6 +4962,8 @@ static void start_side(uint8_t side)
 /* ------------------------------------------------------------------------------------------- A/B and dual watch */
 static void side_save(void)
 {
+	if (s_peek || s_asc.replying)
+		return;                          /* the receiver currently contains another channel's VFO */
 	Side_t *s = &s_side[s_active];
 
 	s->vfo = gVfo;
@@ -6401,22 +6404,27 @@ void APP_Tick(void)
 		said = ptt_a || ptt_b;
 		ptt_a = ptt_b = false;
 	}
+	bool mw_a_press = s_active_scan && s_ptt_armed && raw_a && !paddle && !ptt_locked;
 #if INPUT_ENABLE
 	uint32_t app_ptt = INPUT_PttShown(raw_ptt, INPUT_PttMask(ptt_a, ptt_b), paddle, s_ptt_armed, ptt_locked);
 	/* An app that claimed one reads it through the feature's down() and edges() instead: it does not key the radio,
 	 * leave the app or answer a call, and one held since the app left (INPUT_Reset) is not the radio's until it has been
 	 * let go. */
 	ptt_a = ptt_a && !INPUT_Taken(INPUT_BIT(INPUT_PTT_A));
+	mw_a_press = mw_a_press && !INPUT_Taken(INPUT_BIT(INPUT_PTT_A));
 	ptt_b = ptt_b && !INPUT_Taken(INPUT_BIT(INPUT_PTT_B));
 #endif
 	Vfo_t reply;
 	bool reply_b = false;
-	if (s_asc.replying && ptt_a)
+	bool mw_tx_b = s_asc.replying || (s_active_scan && s_active && RADIO_State() == RADIO_TX &&
+	                                  (s_ptt_down || s_tail_ms || s_eot));
+	if (mw_tx_b && ptt_a && (ptt_b || raw_b))
 		s_asc.ptt_interlock = true;       /* release both switches before keying a different frequency */
 	if (s_asc.ptt_interlock) {
 		s_asc.ptt_interlock = ptt_a || ptt_b;
 		ptt_a = ptt_b = false;
 	}
+	bool mw_a_handoff = ptt_a && mw_tx_b;         /* B was released, but its tail or end code may still be on air */
 	if (!ptt_b)
 		s_asc.ptt_b_blocked = false;
 	else if (s_active_scan && ((s_screen == SCREEN_MAIN && !s_active) || s_screen == SCREEN_SCAN_LIST ||
@@ -6460,11 +6468,15 @@ void APP_Tick(void)
 		dw_end();
 		tscan_stop();
 	}
-	if (ptt && !s_ptt_down && (s_tail_ms || s_eot)) {   /* pressed again during the tail: start over */
+	if (mw_a_handoff || (ptt && !s_ptt_down && (s_tail_ms || s_eot))) {
 		s_tail_ms = 0;
 		s_eot = false;
 		DTMFSEQ_Stop();
 		RADIO_EndTx();
+		if (mw_a_handoff) {
+			multiwatch_reply_end();          /* restore A before checking whether it can transmit */
+			s_ptt_down = false;
+		}
 	}
 	if (ptt && !s_ptt_down) {
 		/* each PTT transmits on its own side (A wins if both), without changing the selection: the other side is
@@ -6619,7 +6631,7 @@ void APP_Tick(void)
 	            || cw_shown() || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
 	if (s_active_scan)
 		active_scan_tick(s_scan_paused || s_active || s_screen != SCREEN_MAIN || s_app || s_duty_on || RADIO_OverlayOn()
-		                 || ptt || s_asc.ptt_b_blocked || s_tail_ms || s_eot || UPD_Busy() || RADIO_MonitorOn()
+		                 || mw_a_press || ptt || s_asc.ptt_b_blocked || s_tail_ms || s_eot || UPD_Busy() || RADIO_MonitorOn()
 		                 || RADIO_State() == RADIO_TX || SCAN_Active() || s_tscan || s_entry_len || s_mode[0]
 		                 || cw_shown() || bc_mode(&gVfo));
 	else if (!s_duty_on && !RADIO_OverlayOn()) /* not while broadcast FM or the APP_RF overlay owns receive */
