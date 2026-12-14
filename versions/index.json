@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "73bbb185c398d3f7cdeb5464367fdb22f042e6ca",
- "built": "v1.0.29-16-g73bbb18",
+ "head": "902f3a4ebf5b9028c956b42c2f2fccf6f137c5ec",
+ "built": "v1.0.30",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.30",
+   "sha": "902f3a4ebf5b9028c956b42c2f2fccf6f137c5ec",
+   "date": "2026-12-14",
+   "time": 1797285543,
+   "subject": "Release SQ3A 1.0.30 with accessible navigation and full changelog",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.29",
    "sha": "31bf50feef1e0803402ba54e2b35720de0dffc89",
@@ -223,10 +231,10 @@
  ],
  "commits": [
   {
-   "sha": "73bbb185c398d3f7cdeb5464367fdb22f042e6ca",
+   "sha": "902f3a4ebf5b9028c956b42c2f2fccf6f137c5ec",
    "date": "2026-12-14",
-   "time": 1797281009,
-   "subject": "Add SQ3A skin presets for the web, Android and radio",
+   "time": 1797285543,
+   "subject": "Release SQ3A 1.0.30 with accessible navigation and full changelog",
    "branches": [
     "codex/android-sq3a"
    ],
@@ -235,7 +243,81 @@
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "cb5839f39169ce6d"
+   "fw": "3874e91021177a8c"
+  },
+  {
+   "sha": "1accb30abc572edff35eb54b8cbb1a80e40e757a",
+   "date": "2026-12-14",
+   "time": 1797284914,
+   "subject": "Add radio and software pages to the About screen",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "4a5828f8bf4248fb"
+  },
+  {
+   "sha": "6e87a39179b08a175faf2d5e6368ea4fa256672b",
+   "date": "2026-12-14",
+   "time": 1797284309,
+   "subject": "Keep SQ3A palettes on the radio and add a saved skin editor",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "f5625bcc1e550f4b"
+  },
+  {
+   "sha": "b1c6b4e38bb6f2c6c378445f2fa8a2084d2a3946",
+   "date": "2026-12-14",
+   "time": 1797283014,
+   "subject": "Keep manual Multiwatch transmit independent of scan skips",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "dd9f3d7988615630"
+  },
+  {
+   "sha": "b5393801d3a5762dc8fcfe254cff627e7976d118",
+   "date": "2026-12-14",
+   "time": 1797282747,
+   "subject": "Switch Multiwatch by VFO side and preserve assigned B transmit",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "ff9aa6d80f524c67"
+  },
+  {
+   "sha": "43eca9922c6c91eaad173d225385528b0336392f",
+   "date": "2026-12-14",
+   "time": 1797281855,
+   "subject": "Add standby light modes and low-battery LED alert",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "1b6cc08d43b229fe"
+  },
+  {
+   "sha": "2f6f2bbb909dc3c5bd2291894fea9c153ca37552",
+   "date": "2026-12-14",
+   "time": 1797281161,
+   "subject": "Publish SQ3A Edition website for 73bbb18",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
   },
   {
    "sha": "793b81388772ac14a72e2b8f64a2ccbc034bdc22",
@@ -248,110 +330,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "cb5839f39169ce6d"
-  },
-  {
-   "sha": "f40df46006beecde5b7afbe7733f766b60465946",
-   "date": "2026-12-14",
-   "time": 1797278832,
-   "subject": "scan: run fast memory scanning independently of the one-second display",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "00c806ee6cd03b0f"
-  },
-  {
-   "sha": "0ca562eff55e2f2b40a30b3317d988f690176260",
-   "date": "2026-12-14",
-   "time": 1797278119,
-   "subject": "ui: stabilize adjacent dBm readings on the main screen and signal meter",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "c06c182e2346401c"
-  },
-  {
-   "sha": "e7429b4cebf2449363e44001ffbcd6863c48a618",
-   "date": "2026-12-14",
-   "time": 1797277659,
-   "subject": "web: prioritize the UV-5R Mini name and add an OLED dark palette",
-   "same": "9d8e71ecaa93c1f147152134bc89a69f7fa2ac90",
-   "fw": "d4d331800ffc4598",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "c261c388f35970cf43633d202ac7a4121fcffc31",
-   "date": "2026-12-14",
-   "time": 1797277110,
-   "subject": "web: align the installer with published SQ3A versions and show system controls next to update notes",
-   "same": "9d8e71ecaa93c1f147152134bc89a69f7fa2ac90",
-   "fw": "d4d331800ffc4598",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "10d6735b753877b87af836cfa69c1ea044f4b89c",
-   "date": "2026-12-14",
-   "time": 1797276985,
-   "subject": "web: unify SQ3A navigation and tools, add update dialog and release history",
-   "same": "9d8e71ecaa93c1f147152134bc89a69f7fa2ac90",
-   "fw": "d4d331800ffc4598",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "9d8e71ecaa93c1f147152134bc89a69f7fa2ac90",
-   "date": "2026-12-14",
-   "time": 1797275413,
-   "subject": "firmware: show SQ3A identity and report the UTC build time alongside the patch key",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "d4d331800ffc4598"
-  },
-  {
-   "sha": "bc8f0d3c38a472fef25b5ea47672465af36cc6bb",
-   "date": "2026-12-14",
-   "time": 1797274472,
-   "subject": "scan: honor ordinary exclusions and allow individual Multiwatch selections",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "d3ed801d98e4aeec"
-  },
-  {
-   "sha": "d1c9974adbb6546f520a7e6b1b0993252ceb9316",
-   "date": "2026-12-14",
-   "time": 1797274471,
-   "subject": "firmware: isolate pending shifts and keep simplex channels paired when retuning",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "51f8b7e1f7c5c76d"
-  },
-  {
-   "sha": "c9b1d4b8cd17cb0e1e50db83e2beba7281a06d4b",
-   "date": "2026-12-14",
-   "time": 1797273201,
-   "subject": "Publish SQ3A Edition website for 31bf50f",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
   },
   {
    "sha": "31bf50feef1e0803402ba54e2b35720de0dffc89",
@@ -756,5 +734,6 @@
    "switches": 25,
    "fw": "2ce0ffac9b43110c"
   }
- ]
+ ],
+ "installer": "902f3a4ebf5b9028c956b42c2f2fccf6f137c5ec"
 }
