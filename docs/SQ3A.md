@@ -69,6 +69,23 @@ APRS SQ3A 1.6 to osobny moduł budowany przez ten sam kompilator WebAssembly co 
 - Przy pustym ustawieniu SQ3A używa 144,800 MHz. W AUTO z regionem US używa 144,390 MHz. Aktualizacja starszej aplikacji APRS zachowuje jej prywatny rekord, a przy pierwszym otwarciu APRS SQ3A importuje zapisaną częstotliwość ręczną, jeśli nie ustawiono już profilu SQ3A.
 - Aby dekodować z głównego ekranu, przejdź do **VFO** przez V/M, ustaw `144.800` i wybierz **MODULATION → APRS**. Dekoder pracuje na częstotliwości wybranej strony albo kanału. Zaplanowane beacony działają w samodzielnej aplikacji zgodnie z jej konfiguracją. Wyjście z samodzielnej aplikacji przywraca odbiór VFO.
 
+Jeśli pakiety słychać, a lista stacji jest pusta, najpierw sprawdź samodzielną aplikację APRS. Ustaw **PL/EU 144,800 MHz**, użyj **M1** i zatrzymaj skanowanie. Klawisz `0` zmienia tryb odbioru. M1 wykorzystuje ustawienia Bell 202, a M2 jest trybem eksperymentalnym. W trybie VFO trzeba osobno sprawdzić częstotliwość i modulację APRS.
+
+Wersja rozwojowa udostępnia polecenie **`!fsk`** przez przewód lub BLE. Otwórz APRS, odczytaj liczniki, poczekaj na słyszalny pakiet i odczytaj je ponownie. W natywnej aplikacji robi to przycisk **Diagnostyka odbioru APRS**. Liczniki są kumulacyjne od uruchomienia radia.
+
+| Wynik | Co sprawdzić dalej |
+| --- | --- |
+| `active=0` | Czy uruchomiono samodzielną aplikację lub aktywną modulację APRS. |
+| `active=1`, a `syncs` nie rośnie | Częstotliwość, M1, poziom i jakość sygnału oraz wersję układu RF w polu `chip`. Tor modemowy nie zgłosił synchronizacji. |
+| Rosną `syncs` i `words`, ale `frames` stoi | Modem odebrał dane. Sprawdź, czy rośnie `bad`. Potrzebne jest porównanie z dobrze odebraną ramką z tej samej transmisji. |
+| Rośnie `frames`, a lista pozostaje pusta | Ramki przechodzą kontrolę AX.25. Sprawdź typ pakietu i to, czy aplikacja wyświetla ten rodzaj danych. |
+
+Test `tests/aprs_host.py` sprawdza programowy Bell 202 i AX.25 na komputerze. Odbiór seryjnego radia korzysta z modemu układu RF i wymaga sprawdzenia na urządzeniu. W repozytorium opisano różnicę między `0x4819` i `0x4829` zaobserwowaną na jednej parze urządzeń. Identyfikator odczytuje się z radia, ponieważ nie wynika z wariantu NRF/NRFB. Szczegóły są w [notatkach o układach RF](RE-NOTES.md#the-two-versions-of-the-rf-chip-reg_00--0x4819-or-0x4829).
+
+### Pozycja z telefonu
+
+Na zgodnym systemie SQ3A Android zapisuje oba wymiary w jednej operacji ustawienia **APRS POSITION**. Zamknij aplikację APRS w radiu przed zapisem i otwórz ją ponownie po potwierdzeniu. Wymagany jest ustawiony znak wywoławczy. Sam zapis lokalizacji nie wywołuje transmisji i nie zmienia harmonogramu beaconów. Zapis ma dotychczasową dokładność rekordu APRS radia, 0,1 minuty kątowej. Instrukcja i stan aplikacji są w [projekcie Android](../android/README.md).
+
 Przydział 144,800 MHz. [Bandplan I Regionu IARU opublikowany przez PZK](https://pzk.org.pl/download/public/IARU/Bandplan_144_MHz_Cavtat.pdf).
 
 ## Prototyp odbioru YSF
@@ -85,4 +102,4 @@ Kompilacja według [BUILDING.md](BUILDING.md) i `.github/workflows/build.yml`. L
 
 Do sprawdzenia na stanowisku pozostają czasy z rzeczywistego BK4819, krótkie sygnały, CTCSS/DCS w torze RF oraz stan urządzenia NRFB. Wariant fabryczny V0.04 lub V0.05 wymaga potwierdzenia w oryginalnym zapisie radia. Lista prób odbiorowych jest w [testing.md](../testing.md#sq3a-edition).
 
-Plan kolejnych wersji obejmuje GPS przez BLE, APRS Radar, SmartBeaconing i KISS TNC.
+Plan kolejnych wersji obejmuje ciągłą aktualizację GPS, APRS Radar, SmartBeaconing i KISS TNC.
