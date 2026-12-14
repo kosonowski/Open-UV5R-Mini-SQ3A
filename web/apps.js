@@ -22,8 +22,9 @@ const BASE = new URL('.', import.meta.url).href;
 const DAY = 24 * 3600 * 1000;
 let link = null, have = null, index = null, market = null, version = null, busy = false, own = null, ours = [];
 let after = () => {};                    // what to do when the radio restarts (remote.js)
-let show = 'all', search = '';
-const SHOW_MODS = new URLSearchParams(location.search).has('mods');   // apps needing a hardware change, not tried with it yet (ours.js HW)
+const params = new URLSearchParams(location.search);
+let show = 'all', search = params.get('search') || '';
+const SHOW_MODS = params.has('mods');   // apps needing a hardware change, not tried with it yet (ours.js HW)
 const picked = new Map();                // app id -> 'add' | 'remove': changes waiting to be sent in one go
 export const updating = () => busy;
 export const radioApps = () => have?.all || null;
@@ -487,7 +488,7 @@ const ready = (async () => {
     });
     document.dispatchEvent(new Event('our-apps'));
   } catch { /* a bare copy of the site */ }
-  const pick = market?.versions.find(v => v.release) || market?.versions[0] || null;
+  const pick = market?.versions.find(v => v.sha === index?.installer) || market?.versions.find(v => v.release) || market?.versions[0] || null;
   version = pick;
   for (const v of market?.versions || []) {
     const text = `${v.name} (${v.date})${v.release ? '' : t(", newest, not released")}`;
@@ -526,6 +527,7 @@ export async function connected(l, restarted) {
 export function disconnected() { link = have = null; picked.clear(); msg(''); render(); }
 
 for (const id of ['all', 'in', 'up', 'out']) $('f-' + id).addEventListener('click', () => { show = id; render(); });
+$('a-search').value = search;
 $('a-search').addEventListener('input', e => { search = e.target.value; render(); });
 $('a-apply').addEventListener('click', apply);
 $('a-clear').addEventListener('click', () => { picked.clear(); render(); });

@@ -86,7 +86,7 @@ Przy włączonym **SYSTEM → DŹWIĘK KLAWISZY** opcja **TYP DŹWIĘKU KLAW.** 
 
 ## APRS dla Polski
 
-APRS SQ3A 1.7 to osobny moduł budowany przez ten sam kompilator WebAssembly co pozostałe aplikacje. Źródła, manifest i licencja są w [apps/sq3a/aprs](../apps/sq3a/aprs/). Katalog Apps przygotowany przez SQ3A zawiera tę wersję pod nazwą radiową **APRS**. Wersja 1.7 udostępnia systemowi osobno etykiety i wartości, żeby ustawienia i wiadomości mogły korzystać z języka radia.
+APRS SQ3A 1.7 to osobny moduł. Źródła, manifest i licencja są w [apps/sq3a/aprs](../apps/sq3a/aprs/). Na stronie instalatora otwórz **Aplikacje**, wyszukaj **APRS SQ3A**, połącz radio i wybierz **Zainstaluj → Zastosuj**. Po instalacji otwórz na radiu **MENU → APLIKACJE → APRS**. Modulacja **APRS** pojawia się po zainstalowaniu modułu.
 
 - W samodzielnej aplikacji **APRS → `*` → FREQ → MENU** wybierz **PL/EU 144.800** albo **AUTO REGION** klawiszami góra/dół, lub wpisz częstotliwość w MHz. Zatwierdź przez MENU, a następnie wyjdź z ustawień, aby przestroić odbiornik.
 - W **Remote → Tools → APRS FREQUENCY** przy zamkniętej aplikacji wpisz `PL/EU`, `AUTO` lub częstotliwość od 130 do 520 MHz. Ustawienie jest wspólne z aplikacją APRS 1.6. Pola regionu i blokady nadawania zachowują własne znaczenie.
@@ -104,7 +104,7 @@ Wersja rozwojowa udostępnia polecenie **`!fsk`** przez przewód lub BLE. Otwór
 | Rosną `syncs` i `words`, ale `frames` stoi | Modem odebrał dane. Sprawdź, czy rośnie `bad`. Potrzebne jest porównanie z dobrze odebraną ramką z tej samej transmisji. |
 | Rośnie `frames`, a lista pozostaje pusta | Ramki przechodzą kontrolę AX.25. Sprawdź typ pakietu i to, czy aplikacja wyświetla ten rodzaj danych. |
 
-Test `tests/aprs_host.py` sprawdza programowy Bell 202 i AX.25 na komputerze. Odbiór seryjnego radia korzysta z modemu układu RF i wymaga sprawdzenia na urządzeniu. W repozytorium opisano różnicę między `0x4819` i `0x4829` zaobserwowaną na jednej parze urządzeń. Identyfikator odczytuje się z radia, ponieważ nie wynika z wariantu NRF/NRFB. Szczegóły są w [notatkach o układach RF](RE-NOTES.md#the-two-versions-of-the-rf-chip-reg_00--0x4819-or-0x4829).
+Dekoder firmware obsługuje ramkę rozpoczynającą się bezpośrednio po flagach zużytych przez synchronizację modemu. Test `tests/aprs_host.py` sprawdza to dla obu polaryzacji NRZI i osobno sprawdza programowy dekoder audio Bell 202 na komputerze. Emulator sprawdza odbiór od FIFO do ekranu radia i interfejsu TNC. Odbiór w eterze wykorzystuje modem układu RF i wymaga sprawdzenia na urządzeniu. Identyfikator układu `0x4819` lub `0x4829` odczytuje się z radia. Szczegóły są w [notatkach o układach RF](RE-NOTES.md#the-two-versions-of-the-rf-chip-reg_00--0x4819-or-0x4829).
 
 ### Pozycja z telefonu
 

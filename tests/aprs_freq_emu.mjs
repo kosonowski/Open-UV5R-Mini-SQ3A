@@ -47,12 +47,57 @@ class Emu extends LineLink {
   }
   async state() { return (await this.cmd('state'))[0]; }
   async synthesizer() { this.p.stdin.write('TUNED\n'); await this.cmd('ping'); return this.tuned; }
+  async injectFsk(fifo) {
+    this.p.stdin.write(`FSK ${fifo.toString('hex')}\n`);
+    for (let i = 0; i < 30; i++) await this.cmd('ping');
+  }
   async rx(mhz, app = false) {
     const state = await this.state();
     assert(state.includes(`freq ${mhz} RX`) && state.includes(app ? 'app APRS' : 'screen MAIN'), state);
   }
   async dump(file) { this.p.stdin.write(`EXT ${file}\n`); await this.cmd('ping'); }
   end() { this.p.stdin.write('QUIT\n'); this.p.kill(); }
+}
+
+// NRZI levels after the hardware's two sync flags. The BK4819 FIFO reads 16-bit words.
+function encodeFifo(packet, badFcs = false) {
+  let fcs = 0xffff;
+  for (const byte of packet) {
+    fcs ^= byte;
+    for (let i = 0; i < 8; i++) fcs = (fcs >>> 1) ^ ((fcs & 1) ? 0x8408 : 0);
+  }
+  fcs ^= badFcs ? 0xfffe : 0xffff;
+  let level = 1, ones = 0;
+  const bits = [];
+  const bit = value => { if (!value) level ^= 1; bits.push(level); };
+  for (const byte of [...packet, fcs & 0xff, fcs >>> 8]) {
+    for (let i = 0; i < 8; i++) {
+      const b = (byte >>> i) & 1;
+      bit(b);
+      ones = b ? ones + 1 : 0;
+      if (ones === 5) { bit(0); ones = 0; }
+    }
+  }
+  for (let i = 0; i < 8; i++) bit((0x7e >>> i) & 1);
+  const fifo = Buffer.alloc(Math.ceil(bits.length / 16) * 2);
+  bits.forEach((value, i) => { fifo[(i >>> 3) ^ 1] |= value << (7 - (i & 7)); });
+  return fifo;
+}
+
+const address = (call, ssidByte) => [...Array.from(call.padEnd(6), c => c.charCodeAt(0) << 1), ssidByte];
+const packet = info => Buffer.from([...address('APRS', 0x60), ...address('SQ3TST', 0x61), 3, 0xf0, ...Buffer.from(info)]);
+async function tncPacket(radio, expected) {
+  const [header, ...chunks] = await radio.cmd('tnc rx 0000');
+  const [, cursor, length] = /^tnc rx ([0-9A-F]{4}) ([0-9A-F]{2})$/.exec(header) || [];
+  assert.equal(parseInt(length, 16), expected.length, header);
+  const data = [];
+  for (const chunk of chunks) {
+    const [, offset, hex] = /^d ([0-9A-F]{2}) ([0-9A-F]+)$/.exec(chunk) || [];
+    assert.equal(parseInt(offset, 16), data.length, chunk);
+    data.push(...Buffer.from(hex, 'hex'));
+  }
+  assert.deepEqual(Buffer.from(data), expected);
+  assert.deepEqual(await radio.cmd(`tnc rx ${cursor}`), ['tnc none']);
 }
 
 const catalog = JSON.parse(readFileSync(process.env.UV5R_TEST_APP_CATALOG || 'build/site/apps/index.json', 'utf8'));
@@ -87,7 +132,20 @@ try {
   await r.key('EXIT');
   assert.match((await r.cmd('fsk'))[0], / active=1 mode=0 /);
   assert.deepEqual(await r.cmd('tnc rx'), ['tnc none']);
+  const status = packet('>SQ3A TEST STATUS WITH A LONG TEXT FOR TNC FRAGMENTS');
+  await r.injectFsk(encodeFifo(status, true));
+  assert.deepEqual(await r.cmd('tnc rx 0000'), ['tnc none']);
+  assert.match((await r.cmd('fsk'))[0], / frames=0 bad=[1-9]/);
+  await r.injectFsk(encodeFifo(status));
+  assert.match((await r.cmd('screen')).join('\n'), /SQ3TST/);
+  await tncPacket(r, status);
+  const message = packet(`:${'N0CALL'.padEnd(9)}:TEST WIADOMOSC`);
+  await r.injectFsk(encodeFifo(message));
+  assert.match((await r.cmd('screen')).join('\n'), /TEST WIADOMOSC/);
+  await tncPacket(r, message);
   await assert.rejects(() => r.put('APRS POSITION', '12,45'), /an app is open/i);
+  await r.key('EXIT');
+  await r.key('EXIT');
   await r.key('EXIT');
   await r.rx('145.525');
   assert.equal(await r.put('APRS FREQUENCY', 'AUTO'), 'AUTO');
@@ -106,6 +164,8 @@ try {
   for (let i = 0; i < 50; i++) await r.cmd('ping');
   await r.rx('145.525');
   assert.match(await r.state(), / mode APRS /);
+  await r.injectFsk(encodeFifo(status));
+  await tncPacket(r, status);
   await r.dump('build/tmp/aprs_sq3a_restart.bin');
 } finally {
   r.end();
@@ -119,6 +179,7 @@ try {
 } finally {
   r.end();
 }
+console.log('APRS app and VFO received AX.25, including a message, with checked FCS and binary TNC snapshots');
 console.log('PL/EU default, US AUTO, manual value, restart, original VFO and APRS modulation passed');
 
 const legacy = await buildExtra('aprs');

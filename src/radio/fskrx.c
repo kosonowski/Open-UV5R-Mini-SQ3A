@@ -113,6 +113,7 @@ static unsigned word(uint16_t w)
 {
 	unsigned n = 0, got;
 	uint8_t hi = (uint8_t)(w >> 8), lo = (uint8_t)w;
+	bool opening = s_in_packet && !s_got && !s_fix_hi && !s_fix_lo;
 
 	if (s_got < 4u)
 		s_st.last[s_got] = w;
@@ -123,8 +124,15 @@ static unsigned word(uint16_t w)
 	s_got++;
 	s_st.words++;
 	for (int k = 0; k < 4; k++) {        /* k bit 1: low byte first */
+		uint8_t first = (k & 2) ? lo : hi;
 		uint16_t bad = s_rx[k].bad_fcs;
-		got = feed(k, (k & 2) ? lo : hi);
+		if (opening) {
+			/* The modem has seen AX.25 flags and may omit them from the FIFO. The first HDLC bit is 0
+			 * for both another flag and an AX.25 address, so NRZI has just changed level. */
+			s_rx[k].last = !(first & ((k & 1) ? 1u : 0x80u));
+			s_rx[k].in = true;
+		}
+		got = feed(k, first);
 		{
 			unsigned g2 = feed(k, (k & 2) ? hi : lo);   /* always both bytes */
 			if (g2)

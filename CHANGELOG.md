@@ -36,6 +36,7 @@ Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini 
 - **Android i diagnostyka APRS.** Dodano natywny projekt SQ3A Radio z obsługą BLE i USB, podglądem ekranu, klawiaturą i ustawieniami. Zgodny firmware udostępnia zapis pary współrzędnych GPS oraz odczyt liczników synchronizacji, danych, poprawnych ramek AX.25 i błędów FCS.
 - **APRS SQ3A 1.6.** Dodano domyślny profil **PL/EU 144,800 MHz**, tryb automatyczny zależny od regionu i ręczne ustawienie. Częstotliwość można zmienić w aplikacji APRS lub na stronie w **Narzędzia → Radiotelefon → Częstotliwość APRS**. W trybie modulacji APRS na ekranie głównym odbiornik pracuje na częstotliwości wybranej strony lub kanału.
 - **APRS SQ3A 1.7.** Polskie etykiety listy stacji, wiadomości i ustawień wynikają z języka systemu radia.
+- **Odbiór APRS.** Firmware przyjmuje poprawną ramkę także wtedy, gdy modem zużył wszystkie flagi otwierające na synchronizację. Emulator sprawdza listę stacji, odbiór wiadomości i odczyt binarny TNC. Katalog aplikacji w paczce SQ3A otwiera tę samą wersję co instalator.
 - **YSF / C4FM.** Prototyp komputerowy dekoduje nagłówki FICH z próbek WAV po demodulacji. Służy do prób z plikami audio. Uruchomienie dekodera w radiotelefonie pozostaje w przygotowaniu.
 
 ### Stan testów

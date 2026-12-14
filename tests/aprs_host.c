@@ -82,16 +82,19 @@ uint16_t BK4819_TakeFlags(uint16_t mask) { uint16_t out = flags & mask; flags &=
 uint16_t BK4819_FskRead(void) { return fifo_at < 125u ? fifo[fifo_at++] : 0; }
 uint32_t SYSTEM_Ms(void) { return 0; }
 
-static unsigned receive_fifo(const uint8_t *frame, unsigned length, const uint8_t **out)
+static unsigned receive_fifo(const uint8_t *frame, unsigned length, bool sync_consumed, bool inverted, const uint8_t **out)
 {
 	Ax25Tx_t tx;
 	unsigned bit = 0;
 	int level;
 	memset(fifo, 0, sizeof fifo);
 	fifo_at = 0;
-	AX25_TxStart(&tx, frame, length, 8, 3);
+	AX25_TxStart(&tx, frame, length, sync_consumed ? 2 : 8, 3);
+	if (sync_consumed)
+		for (unsigned i = 0; i < 16u; i++)
+			AX25_TxNext(&tx);             /* the 16-bit Bell 202 sync word was consumed by hardware */
 	while ((level = AX25_TxNext(&tx)) >= 0 && bit < sizeof fifo * 8u) {
-		fifo[bit / 16u] |= (uint16_t)(level << (15u - bit % 16u));
+		fifo[bit / 16u] |= (uint16_t)((level ^ inverted) << (15u - bit % 16u));
 		bit++;
 	}
 	flags = BK4819_INT_FSK_SYNC | BK4819_INT_FSK_RX_DONE;
@@ -133,14 +136,19 @@ int main(void)
 		uint16_t first = 0, sequence = 0;
 		FSKRX_Start(0);
 		CHECK(FSKRX_Last(&last, &sequence) == 0, "no frame before reception");
-		CHECK(receive_fifo(f, n, &received) == n - 2 && !memcmp(received, f, n - 2), "HDLC via mocked FIFO");
+		CHECK(receive_fifo(f, n, false, false, &received) == n - 2 && !memcmp(received, f, n - 2), "HDLC via mocked FIFO");
 		CHECK(FSKRX_Last(&last, &first) == n - 2 && first && !memcmp(last, f, n - 2), "checked AX.25 snapshot omits FCS");
 		f[n - 1] ^= 1u;
-		CHECK(receive_fifo(f, n, &received) == 0, "bad FCS not accepted");
+		CHECK(receive_fifo(f, n, true, false, &received) == 0, "bad FCS not accepted after sync");
 		CHECK(FSKRX_Last(&last, &sequence) == n - 2 && sequence == first && !memcmp(last, f, n - 2), "bad FCS does not replace snapshot");
 		f[n - 1] ^= 1u;
-		CHECK(receive_fifo(f, n, &received) == n - 2, "second good frame accepted");
+		CHECK(receive_fifo(f, n, true, false, &received) == n - 2 && !memcmp(received, f, n - 2), "frame with the opening flags consumed by hardware");
 		CHECK(FSKRX_Last(&last, &sequence) == n - 2 && sequence != first, "new cursor for new frame");
+		CHECK(receive_fifo(f, n, true, true, &received) == n - 2 && !memcmp(received, f, n - 2), "frame with consumed sync and inverted NRZI levels");
+		FSKRX_SetSync(0x1234, 0x5678);
+		CHECK(receive_fifo(f, n, true, false, &received) == 0, "custom sync is not an AX.25 flag");
+		CHECK(receive_fifo(f, n, false, true, &received) == n - 2, "custom sync can still search for a complete AX.25 flag");
+		FSKRX_SetSync(0, 0);
 		FSKRX_Stop();
 		CHECK(FSKRX_Last(&last, &sequence) == 0, "closed RX session clears snapshot");
 		puts("AX.25 snapshot: good FCS, invalid FCS, cursor and stop passed");

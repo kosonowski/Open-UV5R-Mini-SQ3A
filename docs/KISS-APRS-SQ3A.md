@@ -20,6 +20,14 @@ Radio pracuje w Bell 202, 1200 bit/s. `FSKRX_Poll()` udostępnia ramkę po pozyt
 
 Surowe ramki KISS używają `FEND` i `FESC`; bajt typu niesie numer portu oraz polecenie. Dane domyślnie przechodzą przez port 0. `!tnc` to obudowa monitorowa dla BLE i przewodu K1. Klient zewnętrzny ma dostawać osobne połączenie z surowym KISS. Wysyłanie bajtów KISS do normalnego monitora mogłoby mieszać dane z poleceniami tekstowymi lub programowaniem CPS. [Specyfikacja KISS](https://www.ka9q.net/papers/kiss.html)
 
+## Nasłuch APRS w tle i wiadomości
+
+Obecna modulacja APRS na ekranie głównym używa częstotliwości wybranej strony. Osobny nasłuch APRS w tle miałby własną częstotliwość z profilu APRS i krótkie okna w czasie bezczynności. Ponieważ oba VFO i Multiwatch współdzielą jeden układ RF, pakiet zaczynający się podczas rozmowy, nadawania albo pobytu na innym kanale może zostać pominięty. Szansę odbioru od początku zwiększa ciągły nasłuch APRS na jednej częstotliwości. Równoległy odbiór rozmów i APRS wymaga drugiego odbiornika.
+
+1. Najpierw mierzymy odbiór na stałej częstotliwości w M1 dla obu spotykanych identyfikatorów układu RF. Używamy tej samej transmisji dla radia i odbiornika odniesienia. Zapisujemy liczbę pakietów odniesienia oraz przyrost `syncs`, `words`, `frames` i `bad`.
+2. Niewidoczny VFO sprawdzamy tylko przy wolnym odbiorniku, po uwzględnieniu PTT i aktywności A/B. Okno musi mieć czas na przestrojenie i synchronizację przed odczytem. Po zgłoszeniu synchronizacji pozostajemy na APRS do końca ramki lub do limitu czasu, z możliwością przerwania przez PTT. Czasy dobieramy po pomiarach strat w APRS i przerw odsłuchu rozmów, również przy włączonym Multiwatch. Nadawanie automatyczne pozostaje osobną opcją.
+3. Przenosimy odbiór wiadomości do wspólnej usługi dostępnej dla ekranu radia i telefonu. Odbiór obejmuje dopasowanie znaku i SSID, identyfikator wiadomości oraz odrzucanie duplikatów. Wysyłka rozróżnia przyjęcie do kolejki, faktyczną próbę nadania i potwierdzenie `ack` od adresata. Wiadomości z identyfikatorem i automatyczne odpowiedzi wymagają sprawdzenia z drugim niezależnym klientem. [Specyfikacja APRS, rozdział 14](https://files.tapr.org/software_library/aprs/aprsspec/spec/aprs101/APRS101.pdf#page=82)
+
 ## Nadawanie i współdzielenie radia
 
 1. Najpierw osobna sesja TNC na jednej częstotliwości VFO i jedna właścicielska aplikacja. Wyjście z sesji, utrata łącza, rozpoczęcie programowania lub aktualizacji kończą sesję i kasują oczekujące pakiety. Skanowanie, zwykła rozmowa i TNC korzystają ze wspólnego układu RF.
@@ -38,6 +46,6 @@ Android może docelowo pracować jako klient APRS-IS na osobnym połączeniu. Ty
 ## Sprawdzenie
 
 - `python tests/aprs_host.py` testuje ramki Bell 202 na komputerze oraz kontrolę FCS i migawkę po zasymulowaniu słów FIFO modemu.
-- `node tests/aprs_freq_emu.mjs` sprawdza `!tnc caps`, pusty odbiór i odmowę polecenia nadawania na emulowanym firmware.
+- `node tests/aprs_freq_emu.mjs` podaje do emulowanego FIFO dane po synchronizacji, sprawdza odrzucenie błędnego FCS, stację i wiadomość na ekranie oraz binarny odbiór i kursor `!tnc rx` w aplikacji i w trybie VFO. Sprawdza też odmowę polecenia nadawania.
 - `gradlew :app:testDebugUnitTest` sprawdza obie strony transportu KISS, podział ramek na fragmenty, odzyskanie po błędnych i zbyt dużych ramkach oraz kompletność odpowiedzi radia.
 - Odbiór i ewentualne nadawanie trzeba odebrać osobno na fizycznym radiu. W szczególności sprawdzamy rzeczywiste wykrycie pakietu Bell 202, liczbę utraconych ramek, wyjście z sesji i zgodność z wybranym klientem APRS.
