@@ -178,8 +178,10 @@ function build() {
   wireBar();
 
   for (const p of PANES) {
+    $('tool-picker').add(new Option($('ct-' + p).textContent, p));
     $('ct-' + p).addEventListener('click', () => showPane(p));
   }
+  $('tool-picker').addEventListener('change', e => showPane(e.target.value));
   $('cps-tabs').addEventListener('keydown', e => {
     const at = PANES.findIndex(p => e.target === $('ct-' + p));
     if (at < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
@@ -196,6 +198,8 @@ function build() {
 function showPane(name) {
   if (!PANES.includes(name)) name = 'channels';
   state.pane = name;
+  $('tool-picker').value = name;
+  $('tool-title').textContent = $('ct-' + name).textContent;
   for (const p of PANES) {
     const on = p === name;
     $('cps-' + p).hidden = !on;
@@ -207,12 +211,18 @@ function showPane(name) {
 
 function buildChannelsPane() {
   $('cps-channels').innerHTML = `
-    <div class="cps-toolbar" role="toolbar" aria-label="${esc(t("Channels"))}">
-      <button id="cps-add" class="cps-btn primary" type="button">${esc(t("Add"))}</button>
+    <div class="channel-search">
+      <input id="cps-q" type="search" placeholder="${esc(t("Search channels"))}…" aria-label="${esc(t("Search channels"))}">
+      <button id="cps-filter" type="button" aria-expanded="false" aria-controls="cps-filters">${esc(t("Filters"))}</button>
+      <button id="cps-add" class="primary" type="button">${esc(t("Add channel"))}</button>
+    </div>
+    <div class="cps-toolbar" role="group" aria-label="${esc(t("Channels"))}">
+      <div id="selection-actions" hidden>
       <button id="cps-edit" class="cps-btn" type="button" disabled>${esc(t("Edit channel"))}</button>
       <button id="cps-up" class="cps-btn" type="button" disabled>${esc(t("Move up"))}</button>
       <button id="cps-down" class="cps-btn" type="button" disabled>${esc(t("Move down"))}</button>
       <button id="cps-move" class="cps-btn" type="button" disabled>${esc(t("Move to number"))}</button>
+      </div>
       <button id="cps-undo" class="cps-btn" type="button" disabled>${esc(t("Undo"))}</button>
       <label class="ack cps-allbox"><input type="checkbox" id="cps-all"> ${esc(t("All shown"))}</label>
       <span id="cps-count" class="small" aria-live="polite"></span>
@@ -245,8 +255,7 @@ function buildChannelsPane() {
         </div>
       </form>
     </dialog>
-    <div class="cps-findrow">
-      <input id="cps-q" type="search" placeholder="${esc(t("Search name, frequency or number"))}" aria-label="${esc(t("Search channels"))}">
+    <div class="cps-findrow" id="cps-filters" hidden>
       <select id="cps-used" aria-label="${esc(t("Which channels"))}">
         <option value="used">${esc(t("Used"))}</option><option value="all">${esc(t("All"))}</option><option value="empty">${esc(t("Empty"))}</option>
       </select>
@@ -266,22 +275,43 @@ function buildChannelsPane() {
         <div class="cps-tablebox" id="cps-tablebox">
           <table class="cps-table" id="cps-table">
             <thead><tr>
+              <th class="c-grip" scope="col" aria-label="${esc(t("Reorder"))}"></th>
               <th class="c-select" scope="col" aria-label="${esc(t("Selection"))}"></th>
-              <th class="c-num">#</th><th class="c-nm">${esc(t("Name"))}</th><th class="c-rx">${esc(t("Receive"))}</th>
-              <th class="c-tx">${esc(t("Transmit"))}</th><th class="c-rt">${esc(t("RX tone"))}</th><th class="c-tt">${esc(t("TX tone"))}</th>
+              <th class="c-num">${esc(t("No."))}</th><th class="c-nm">${esc(t("Name"))}</th><th class="c-rx">RX · MHz</th>
+              <th class="c-off" scope="col" title="${esc(t("Offset (MHz)"))}">${esc(t("Offset"))}</th>
+              <th class="c-tx">TX · MHz</th><th class="c-rt">${esc(t("RX tone"))}</th><th class="c-tt">${esc(t("TX tone"))}</th>
               <th class="c-pw">${esc(t("Pwr"))}</th><th class="c-bw">${esc(t("Width"))}</th><th class="c-sc">${esc(t("Scan"))}</th>
-              <th class="c-zn">${esc(t("Zones"))}</th><th class="c-mk">${esc(t("Shift / tone"))}</th>
+              <th class="c-zn">${esc(t("Zones"))}</th>
             </tr></thead>
             <tbody id="cps-rows"></tbody>
           </table>
+          <div class="empty-list" id="cps-empty" hidden>
+            <strong id="empty-title"></strong>
+            <p id="empty-description"></p>
+            <button type="button" id="empty-action"></button>
+          </div>
         </div>
       </div>
       <div id="cps-editor" class="cps-editor" hidden></div>
       <div id="cps-backdrop" hidden></div>
     </div>
+    <div class="channel-foot">
+      <span class="small">${esc(t("Drag the handle to reorder channels."))}</span>
+    </div>
     <div id="cps-bulk" class="cps-bulk" hidden></div>
     <p id="cps-pane-msg" class="msg" aria-live="polite"></p>`;
 
+  $('cps-filter').addEventListener('click', () => {
+    const field = $('cps-filters');
+    field.hidden = !field.hidden;
+    $('cps-filter').setAttribute('aria-expanded', String(!field.hidden));
+  });
+  $('empty-action').addEventListener('click', () => {
+    if (!Cps.channelList(state.cp).length) { showPane('repeaters'); return; }
+    $('cps-q').value = state.q = '';
+    for (const k of ['used', 'band', 'scan', 'zone']) $('cps-' + k).value = state[k] = k === 'used' ? 'used' : 'all';
+    render();
+  });
   const preset = $('cps-preset');
   for (const p of Cps.PRESETS) preset.append(new Option(t(p.name), p.id));
   preset.addEventListener('change', presetChanged);
@@ -301,18 +331,25 @@ function buildChannelsPane() {
     syncToolbar();
   });
 
+  bindChannelDrag();
   $('cps-rows').addEventListener('click', e => {
-    if (e.target.closest('.c-select')) return;
+    if (e.target.closest('.c-select, .c-off, .c-grip')) return;
     const tr = e.target.closest('tr.cps-tr');
     if (tr) selectRow(+tr.dataset.slot, e);
   });
   $('cps-rows').addEventListener('change', e => {
+    if (e.target.matches('select.cps-offset')) {
+      const row = e.target.closest('tr');
+      if (!state.busy && e.target.value === 'custom') startCellEdit(row, 'off');
+      else commitCell(+row.dataset.slot, 'off', e.target.value);
+      return;
+    }
     if (!(e.target instanceof HTMLInputElement) || e.target.type !== 'checkbox') return;
     const slot = +e.target.closest('tr').dataset.slot;
     selectRow(slot, { ctrlKey: true }, false);
   });
   $('cps-rows').addEventListener('dblclick', e => {
-    if (e.target.closest('.c-select')) return;
+    if (e.target.closest('.c-select, .c-off, .c-grip')) return;
     const tr = e.target.closest('tr.cps-tr');
     if (!tr) return;
     const k = e.target.closest('td')?.dataset.k;
@@ -580,21 +617,36 @@ function moveCursor(slot, e) {
   selectRow(slot, e);
 }
 
-function offText(ch) {
-  if (!ch.tx) return 'RX';
-  if (ch.tx === ch.rx) return '';
-  return (ch.tx > ch.rx ? '+' : '-') + Cps.freqText(Math.abs(ch.tx - ch.rx));
-}
+const offsets = [-760000, -60000, 0, 60000, 760000];
+const freqNumber = new Intl.NumberFormat(language, { minimumFractionDigits: 3, maximumFractionDigits: 5 });
+const offsetNumber = new Intl.NumberFormat(language, { minimumFractionDigits: 3, maximumFractionDigits: 5, signDisplay: 'exceptZero' });
 
-function shiftMark(ch) {
-  const shift = !ch.tx ? 'RX' : ch.tx === ch.rx ? '' : ch.tx > ch.rx ? '+' : '-';
-  return [shift, ch.rxTone || ch.txTone ? 'T' : ''].filter(Boolean).join(' ');
+function offsetSelect(ch, slot) {
+  const control = el('select', 'cps-offset');
+  control.setAttribute('aria-label', t("Offset for channel {0} (MHz)", slot + 1));
+  const delta = ch.tx - ch.rx;
+  for (const units of new Set([...offsets, delta])) {
+    const label = offsetNumber.format(units / 1e5);
+    control.add(new Option(label, String(units / 1e5), false, units === delta));
+  }
+  control.title = offsetNumber.format(delta / 1e5) + ' MHz';
+  control.add(new Option(t("Custom offset…"), 'custom'));
+  return control;
 }
 
 function channelRow({ slot, ch }) {
   const tr = el('tr', 'cps-tr' + (ch ? '' : ' empty') + (state.sel.has(slot) ? ' sel' : '') + (state.cur === slot ? ' cur' : ''));
   tr.dataset.slot = slot;
   tr.tabIndex = -1;
+  const grip = el('td', 'c-grip');
+  if (ch) {
+    const button = el('button', 'cps-grip');
+    button.type = 'button';
+    button.title = t("Drag channel {0} or choose a number", slot + 1);
+    button.setAttribute('aria-label', button.title);
+    grip.append(button);
+  }
+  tr.append(grip);
   const pick = el('td', 'c-select');
   if (ch) {
     const label = el('label', 'cps-cbwrap'), cb = el('input', 'cps-cb');
@@ -608,14 +660,16 @@ function channelRow({ slot, ch }) {
   const zones = ch ? (state.zidx.get(slot) || []).map(i => state.zoneNames[i] || t("Zone {0}", i + 1)).join(', ') : '';
   const cells = [
     ['num', String(slot + 1)], ['nm', ch ? (ch.name || t("(no name)")) : ''],
-    ['rx', ch ? Cps.freqText(ch.rx) : ''], ['tx', ch ? offText(ch) : ''],
+    ['rx', ch ? freqNumber.format(ch.rx / 1e5) : ''], ['off', ch && !ch.tx ? 'RX' : ''],
+    ['tx', ch?.tx ? freqNumber.format(ch.tx / 1e5) : ''],
     ['rt', ch && ch.rxTone ? Cps.toneText(ch.rxTone) : ''], ['tt', ch && ch.txTone ? Cps.toneText(ch.txTone) : ''],
     ['pw', ch ? (ch.lowPower ? 'L' : 'H') : ''], ['bw', ch ? (ch.narrow ? 'N' : 'W') : ''],
-    ['sc', ch && !ch.scan ? t("Skip") : ''], ['zn', zones], ['mk', ch ? shiftMark(ch) : ''],
+    ['sc', ch ? (ch.scan ? t("Yes") : t("Skip")) : ''], ['zn', zones],
   ];
   for (const [k, text] of cells) {
     const td = el('td', 'c-' + k, text);
-    if (k === 'sc' && text) td.title = t("Skip in ordinary scan");
+    if (k === 'off' && ch?.tx) td.append(offsetSelect(ch, slot));
+    if (k === 'sc' && ch && !ch.scan) td.title = t("Skip in ordinary scan");
     td.dataset.k = k;
     tr.append(td);
   }
@@ -627,7 +681,7 @@ function padRow(height) {
   tr.setAttribute('aria-hidden', 'true');
   tr.style.height = height + 'px';
   const td = el('td');
-  td.colSpan = 12;
+  td.colSpan = $('cps-table').tHead.rows[0].cells.length;
   tr.append(td);
   return tr;
 }
@@ -638,7 +692,7 @@ function paintRows() {
   const rows = state.shown, head = $('cps-table')?.tHead.offsetHeight || 0;
   const before = tb.querySelector('tr.cps-tr');
   if (before && before.offsetHeight) rowH = before.offsetHeight;
-  const h = rowH || 26;
+  const h = rowH || 58;
   const top = Math.max(0, box.scrollTop - head);
   const first = Math.min(rows.length, Math.max(0, Math.floor(top / h) - 4));
   const last = Math.min(rows.length, first + Math.ceil((box.clientHeight || 400) / h) + 9);
@@ -671,9 +725,11 @@ function startCellEdit(tr, key) {
   input.type = 'text';
   input.spellcheck = false;
   input.autocomplete = 'off';
-  input.setAttribute('aria-label', key === 'nm' ? t("Name") : key === 'rx' ? t("Receive frequency") : t("Transmit frequency"));
+  input.setAttribute('aria-label', key === 'off' ? t("Offset for channel {0} (MHz)", slot + 1)
+    : key === 'nm' ? t("Name") : key === 'rx' ? t("Receive frequency") : t("Transmit frequency"));
   if (key === 'nm') input.maxLength = 12;
-  const initial = key === 'nm' ? ch.name : Cps.freqText(key === 'rx' ? ch.rx : ch.tx);
+  const initial = key === 'off' ? offsetNumber.format((ch.tx - ch.rx) / 1e5)
+    : key === 'nm' ? ch.name : Cps.freqText(key === 'rx' ? ch.rx : ch.tx);
   input.value = initial;
   td.textContent = '';
   td.append(input);
@@ -696,11 +752,16 @@ function startCellEdit(tr, key) {
 }
 
 function commitCell(slot, key, text) {
+  if (state.busy) { paintRows(); return; }
   const old = Cps.getChannel(state.cp, slot);
   if (!old) return;
   let ch = { ...old };
   let problem = '';
   if (key === 'nm') ch.name = text.trim().slice(0, 12);
+  else if (key === 'off') {
+    ch = Cps.withOffset(old, text);
+    if (!ch || Cps.validateChannel(ch, txLock).errors.length) problem = t("Check the offset and transmit frequency.");
+  }
   else {
     const f = Cps.parseFreq(text);
     if (f <= 0) problem = t("Give a frequency, as MHz with a dot: 145.500.");
@@ -719,6 +780,7 @@ function commitCell(slot, key, text) {
   if (problem) { paneMsg(problem, 'bad'); paintRows(); return; }
   edit(() => Cps.setChannel(state.cp, slot, ch));
   paneMsg(t("Saved."), 'good');
+  if (key === 'off') $('cps-rows').querySelector(`tr[data-slot="${slot}"] select`)?.focus({ preventScroll: true });
 }
 
 function buildSettingsPane() {
@@ -874,7 +936,7 @@ function buildFilePane() {
       openCodeplug(cp, f.name);
       paneMsg(t("Opened {0}.", f.name), 'good', 'cps-pane-msg-file');
     } catch (e) {
-      paneMsg(t("That file was not opened: ") + e.message, 'bad', 'cps-pane-msg-file');
+      msg(t("That file was not opened: ") + e.message, 'bad');
     }
     $('f-json-file').value = '';
   });
@@ -890,9 +952,9 @@ function buildFilePane() {
       ({ placed, moved } = Cps.applyCsv(state.cp, rows));
       state.ready = true;
       changed();
-      paneMsg(t("{0} channel(s) imported{1}.", placed, moved ? ', ' + moved + t(" to the first free places") : ''), 'good', 'cps-pane-msg-file');
+      msg(t("{0} channel(s) imported{1}.", placed, moved ? ', ' + moved + t(" to the first free places") : ''), 'good');
     } catch (e) {
-      paneMsg(t("That file was not imported: ") + e.message, 'bad', 'cps-pane-msg-file');
+      msg(t("That file was not imported: ") + e.message, 'bad');
     }
     $('f-csv-file').value = '';
   });
@@ -917,8 +979,11 @@ function buildFilePane() {
 }
 
 function wireBar() {
-  const has = !!navigator.serial;
+  const has = !!(navigator.serial || navigator.bluetooth);
   $('cps-noserial').hidden = has;
+  $('cps-open').addEventListener('click', () => $('cps-open-dialog').showModal());
+  $('cps-open-backup').addEventListener('click', () => $('f-open').click());
+  $('cps-open-csv').addEventListener('click', () => $('f-csv-in').click());
   $('cps-read').addEventListener('click', readRadio);
   $('cps-write').addEventListener('click', writeRadio);
   if (!has) $('cps-read').hidden = $('cps-write').hidden = $('cps-backup-row').hidden = true;
@@ -928,7 +993,7 @@ function wireBar() {
 
 function visibleRows() {
   if (!state.cp) return [];
-  const q = state.q.trim().toLowerCase();
+  const q = state.q.trim().toLowerCase().replace(',', '.');
   let inZone = null;
   if (state.zone !== 'all') {
     const index = Cps.zoneIndex(state.cp);
@@ -955,6 +1020,7 @@ function render() {
     state.cp = Cps.blankCodeplug();
   }
   renderBar();
+  $('cps-memory').textContent = t("{0} of {1} memories", Cps.channelList(state.cp).length, Cps.CHANNEL_COUNT);
   if (state.pane === 'channels') renderChannels();
   else if (state.pane === 'repeaters') loadRepeaters();
   else if (state.pane === 'zones') renderZones();
@@ -967,6 +1033,7 @@ function render() {
 function renderBar() {
   if (!$('cps-write')) return;
   const cable = linkState() !== 'none';
+  $('cps-open').disabled = state.busy;
   $('cps-read').disabled = !cable || state.busy;
   $('cps-write').disabled = !cable || state.busy || !state.cp || !state.ready;
   $('cps-backup-row').hidden = !cable;
@@ -1017,6 +1084,15 @@ function syncToolbar() {
   const total = Cps.channelList(state.cp).length;
   const shown = rows.filter(r => r.ch).length;
   const slots = selectedSlots();
+  $('selection-actions').hidden = !slots.length;
+  $('cps-empty').hidden = !!rows.length;
+  if (!rows.length) {
+    $('empty-title').textContent = total ? t("No matching channels") : t("Your channel list is empty");
+    $('empty-description').textContent = total ? t("Try another name or clear the filters.")
+      : t("Read the radio, open a backup or add repeaters from the directory.");
+    $('empty-action').textContent = total ? t("Clear filters") : t("Browse repeaters");
+  }
+  $('cps-filter').classList.toggle('filtered', state.used !== 'used' || [state.band, state.zone, state.scan].some(k => k !== 'all'));
   $('cps-count').textContent = slots.length ? t("{0} selected", slots.length) : t("{0} shown of {1} used", shown, total);
   const shownSelected = rows.filter(r => r.ch && state.sel.has(r.slot)).length;
   $('cps-all').checked = shown > 0 && shownSelected === shown;
@@ -1221,6 +1297,83 @@ function deleteSelected() {
     state.editorOpen = false;
   });
   paneMsg(t("{0} channel(s) deleted.", slots.length), 'good');
+}
+
+// Capture on the viewport, since virtual rows are replaced while scrolling.
+function bindChannelDrag() {
+  const box = $('cps-tablebox');
+  let drag = null, frame = 0;
+  function clearMark() {
+    box.querySelector('.drop-above, .drop-below')?.classList.remove('drop-above', 'drop-below');
+  }
+  function mark() {
+    clearMark();
+    const row = document.elementFromPoint(drag.x, drag.y)?.closest('tr.cps-tr');
+    drag.before = null;
+    if (!row || !box.contains(row)) return;
+    const rect = row.getBoundingClientRect();
+    const below = drag.y >= rect.top + rect.height / 2;
+    row.classList.add(below ? 'drop-below' : 'drop-above');
+    drag.before = Number(row.dataset.slot) + Number(below);
+  }
+  function scroll() {
+    const rect = box.getBoundingClientRect();
+    const y = drag.y;
+    if (y >= rect.top && y <= rect.bottom && drag.x >= rect.left && drag.x <= rect.right) {
+      const top = rect.top + $('cps-table').tHead.offsetHeight;
+      const speed = y < top + 28 ? -8 : y > rect.bottom - 28 ? 8 : 0;
+      if (speed) box.scrollTop += speed;
+    }
+    mark();
+    frame = requestAnimationFrame(scroll);
+  }
+  function stop() {
+    cancelAnimationFrame(frame);
+    clearMark();
+    box.classList.remove('dragging');
+    drag = null;
+  }
+  function choose(slot) {
+    if (!state.sel.has(slot)) selectRow(slot, {}, false);
+  }
+  box.addEventListener('pointerdown', e => {
+    const grip = e.target.closest('.cps-grip');
+    if (!grip || state.busy || drag || !e.isPrimary || e.button !== 0) return;
+    drag = { id: e.pointerId, slot: +grip.closest('tr').dataset.slot, x: e.clientX, y: e.clientY };
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove', e => {
+    if (e.pointerId !== drag?.id) return;
+    if (!drag.active) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+      drag.active = true;
+      box.classList.add('dragging');
+      frame = requestAnimationFrame(scroll);
+    }
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+  });
+  box.addEventListener('pointerup', e => {
+    if (e.pointerId !== drag?.id) return;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    mark();
+    const { slot, active, before } = drag;
+    stop();
+    if (state.busy || !state.visible) return;
+    if (active && before !== null) { choose(slot); moveSelected({ before }); }
+    else if (!active && before !== null) { choose(slot); $('cps-move').click(); }
+  });
+  box.addEventListener('click', e => {
+    if (e.detail !== 0 || !e.target.closest('.cps-grip') || state.busy) return;
+    choose(+e.target.closest('tr').dataset.slot);
+    $('cps-move').click();
+  });
+  box.addEventListener('lostpointercapture', e => { if (e.pointerId === drag?.id) stop(); });
+  window.addEventListener('blur', stop);
+  document.addEventListener('keydown', e => {
+    if (drag && e.key === 'Escape') { e.preventDefault(); stop(); }
+  });
 }
 
 function moveSelected(options) {
@@ -1811,18 +1964,13 @@ window.addEventListener('beforeunload', e => {
   }
 });
 
-// start
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-else start();
-
-function start() {
+// Build the tool picker after the labels in remote.html have been translated.
+export function start() {
   if (!document.getElementById('p-tools')) return;
   const restored = restoreWork();
   build();
   if (restored && state.restoredAt) {
     flash(t("Kept the changes from {0}. Read the radio or open a file to compare them.", new Date(state.restoredAt).toLocaleString()));
-  } else if (!restored) {
-    flash(t("Connect at the top to read the radio, or open a file."));
   }
   render();
 }

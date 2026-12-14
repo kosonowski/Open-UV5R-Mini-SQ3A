@@ -18,9 +18,11 @@ Połącz radio przez przewód lub BLE. Katalog pokazuje moduły obecne, dostępn
 
 ## Programator kanałów i stref {#the-cps-channels-and-zones}
 
-Przycisk **Odczytaj** pobiera zawartość pamięci radia do roboczej listy. Możesz też otworzyć lokalną kopię lub wczytać plik CSV zgodny z CHIRP. **Zapisz** pokazuje planowane zmiany, przesyła zmienione bloki i odczytuje je do porównania. Dane kalibracji są poza obszarem zapisu CPS.
+Przycisk **Odczytaj z radia** pobiera zawartość pamięci radia do roboczej listy. Możesz też otworzyć lokalną kopię lub wczytać plik CSV zgodny z CHIRP. **Zapisz w radiu** pokazuje planowane zmiany, przesyła zmienione bloki i odczytuje je do porównania. Dane kalibracji są poza obszarem zapisu CPS.
 
-- **Kanały.** Zaznacz jeden kanał lub kilka pól w pierwszej kolumnie. Przyciski **Przenieś w górę** i **Przenieś w dół** zmieniają pozycję o jeden numer. **Przenieś na pozycję** zamienia pojedynczy kanał z zajętym miejscem docelowym lub wstawia zaznaczoną grupę jako blok. Ustawienia i strefy podążają za kanałem. Indywidualne wybory Multiwatch są przypisane do numerów pamięci. Operacje można cofać.
+- **Przesunięcie.** Wybierz w tabeli −7,6, −0,6, 0, +0,6 lub +7,6 MHz. Opcja **Własne…** przyjmuje kropkę lub przecinek. Wpisz wartość ze znakiem i zatwierdź przez Enter. Dla SR3PO przy RX 439,200 MHz wybór −7,6 daje TX 431,600 MHz. Wiersz tylko do odbioru ma oznaczenie RX.
+- **Kolejność.** Przeciągnij uchwyt z sześcioma kropkami. Pozioma linia pokazuje miejsce wstawienia. Zaznacz kilka kanałów i przeciągnij jeden z nich, aby przenieść całą grupę. Esc anuluje ruch, a **Cofnij** odwraca ostatnią zmianę.
+- **Kanały.** Kliknięcie uchwytu otwiera wybór numeru. Przyciski **Przenieś w górę** i **Przenieś w dół** zmieniają pozycję o jeden numer. **Przenieś na pozycję** zamienia pojedynczy kanał z zajętym miejscem docelowym lub wstawia zaznaczoną grupę jako blok. Ustawienia i strefy podążają za kanałem. Indywidualne wybory Multiwatch są przypisane do numerów pamięci. Operacje można cofać.
 - **Przemienniki.** Filtruj bazę FM po znaku, miejscowości, lokatorze, częstotliwości i paśmie. Zaznacz wpisy i dodaj je do roboczej listy. Edytor używa wolnych miejsc i pomija duplikaty. **Tylko odbiór** przygotowuje wpis bez częstotliwości nadawania. Źródło i data kopii są widoczne w katalogu.
 - **Strefy i kopie.** Dodawaj kanały do stref, eksportuj listę do CSV lub zapisz własną kopię CPS przed zmianą pamięci.
 

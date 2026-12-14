@@ -10,7 +10,7 @@ W **MENU → O radiu** sprawdź wersję sprzętu i fabrycznego firmware. Przytrz
 | --- | --- | --- |
 | `5RMINI NRF` | V0.27 | Używany na fizycznym radiu. |
 | `5RMINI NRFB` | V0.04 | Sprawdzono rozruch jednej sztuki. |
-| `5RMINI NRFB` | V0.05 | Dostępna kompilacja. Projekt bazowy odnotowuje brak próby sprzętowej tej wersji. |
+| `5RMINI NRFB` | V0.05 | SQ3A potwierdził działanie na jednym egzemplarzu V1.7. |
 
 Używaj wariantu obrazu zgodnego z radiem. NRFB V0.04 i V0.05 korzystają z tych samych źródeł SQ3A, lecz mają różne fabryczne pliki instalacyjne. Podanie V0.04 radiu fabrycznie pracującemu na V0.05 może uniemożliwić rozruch. Sprzęt oznaczony V1.0 wymaga osobnego sprawdzenia wariantu. W [zgłoszeniu projektu bazowego](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/62) odnotowano zamienione klawisze PTT i trudność z uzyskaniem fabrycznego obrazu do powrotu.
 

@@ -12,7 +12,7 @@ import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js';
 import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
 import { KINDS } from './lib/ufw.js';
-import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, radioState, inSlot, bye, compare, install, commitOf } from './lib/updater.js';
+import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, radioState, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
 import { t } from './lib/remote-locale.js';
 import { language, number } from './lib/locale.js';
 import { catalogue, updates, warnings } from './lib/catalog-pl.js';
@@ -509,16 +509,55 @@ const ready = (async () => {
   render();
 })();
 
+// Only show the browser prompt for a known upgrade. Don't open a simultaneous
+// request on the radio or start writing when the user asks to see its details.
+const notice = $('fw-notice');
+function showUpgrade() {
+  const update = firmwareUpgrade(index, have);
+  if (!update || busy || own) return false;
+  const { from, to } = update;
+  const compatible = market?.versions.some(v => v.sha === to.sha && split2(v) && v.layout === have.layout);
+  const summary = t("Your radio runs {0}. The latest release is {1}.", versionLabel(from), versionLabel(to));
+  $('fw-summary').textContent = summary;
+  $('fw-action').textContent = compatible ? t("Review the changes before deciding whether to install.")
+    : t("Use the cable installer for this update.");
+  msg(summary);
+  $('fw-review').onclick = () => {
+    notice.close();
+    if (!compatible) {
+      window.open('flash.html?lang=' + language, '_blank', 'noopener');
+      return;
+    }
+    $('a-sysver').value = to.sha;
+    render();
+    location.hash = 'apps';
+    requestAnimationFrame(() => {
+      const area = $('a-newsbox').hidden ? $('a-sysver') : $('a-newsbox');
+      area.scrollIntoView({ block: 'center' });
+      area.tabIndex = -1;
+      area.focus({ preventScroll: true });
+    });
+  };
+  notice.showModal();
+  return true;
+}
+$('fw-later').addEventListener('click', () => notice.close());
+
 export async function connected(l, restarted) {
+  if (link === l && have) return;
+  notice.close();
   link = l; after = restarted; have = null; picked.clear();
   await ready;
-  try { have = await radioInfo(l); } catch {
+  if (link !== l) return;
+  let info;
+  try { info = await radioInfo(l); } catch {
     if (link !== l) return;
     msg(t("This build cannot change apps yet. Flash a current build by cable once."));
     render();
     return;
   }
   if (link !== l) return;
+  have = info;
   if (have.layout < GOOD_LAYOUT) {
     have = null;
     msg(t("This build writes apps to the wrong place. Flash the newest build by cable once."), 'bad');
@@ -526,10 +565,10 @@ export async function connected(l, restarted) {
     return;
   }
   render();
-  offer().catch(e => { if (link === l) msg(e.message); });
+  if (!showUpgrade()) offer().catch(e => { if (link === l) msg(e.message); });
 }
 
-export function disconnected() { link = have = null; picked.clear(); msg(''); render(); }
+export function disconnected() { notice.close(); link = have = null; picked.clear(); msg(''); render(); }
 
 for (const id of ['all', 'in', 'up', 'out']) $('f-' + id).addEventListener('click', () => { show = id; render(); });
 $('a-search').value = search;

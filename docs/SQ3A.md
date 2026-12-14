@@ -12,10 +12,16 @@ W **MENU → O RADIU** sprawdź nazwę wydania, czas kompilacji i wariant NRF lu
 
 Pierwsze osobne wydanie SQ3A z własnym tagiem to 1.0.26. Instalator odróżnia pochodzenie kodu także w starszych wydaniach. Tagi Git zachowują format `vX.Y.Z`, a wersje robocze i wydania mają nadal osobne identyfikatory do aktualizacji przyrostowych.
 
+## Strona projektu i programator
+
+[Historia zmian](../web/index.html#changes) korzysta z listy wydań SQ3A w `versions/index.json`. Przy wydaniu uzupełnij skróty w `web/lib/home-page-pl.js` i `web/home.js` oraz pełny wpis w [CHANGELOG.md](../CHANGELOG.md). Bez tagu wpis pozostaje niewidoczny. Test `node tests/firmware_notice.mjs` sprawdza porównanie opublikowanych wersji z identyfikatorem podłączonego radia. Podgląd aktualizacji nie wysyła żądania instalacji.
+
+[Instrukcja programatora](../wiki/pl/computer.md) opisuje przesunięcie TX względem RX oraz kolejność kanałów. Przeciągnięcie wstawia wiersze we wskazane miejsce w pełnej pamięci, również podczas filtrowania. Wybór konkretnego numeru zachowuje dotychczasową zamianę miejscami dla jednego kanału. Operacje sprawdza `node tests/cps_host.mjs`.
+
 ## Język polski
 
 - **Wiki.** Strona `/wiki/` otwiera bieżącą instrukcję SQ3A po polsku. Z górnej nawigacji przejdziesz do angielskiej wersji tej samej strony. Wybór wersji firmware prowadzi do oznaczonych archiwów angielskich. Katalog aplikacji korzysta z tych samych tłumaczeń co instalator.
-- **Strona w przeglądarce**. Polski jest domyślnym językiem strony projektu, instalatora, katalogu aplikacji, sterowania i narzędzi. Pole **Język / Language** pozwala przełączyć się na angielski i zapamiętuje wybór w przeglądarce. Na małym ekranie wybór języka katalogu jest dostępny w menu **Więcej**. Wyszukiwarka katalogu działa także po oryginalnych nazwach aplikacji i przyjmuje polskie hasła bez znaków diakrytycznych. Podstawowe identyfikatory protokołu, wpisy katalogów zewnętrznych i dane wczytane z radia zachowują oryginalną treść.
+- **Strona w przeglądarce**. Polski jest domyślnym językiem strony projektu, instalatora, katalogu aplikacji, sterowania i narzędzi. Pole **PL / EN** pozwala przełączyć się na angielski i zapamiętuje wybór w przeglądarce. Na małym ekranie menu w lewym górnym rogu zawiera wybór języka i motywu. Wyszukiwarka katalogu działa także po oryginalnych nazwach aplikacji i przyjmuje polskie hasła bez znaków diakrytycznych. Podstawowe identyfikatory protokołu, wpisy katalogów zewnętrznych i dane wczytane z radia zachowują oryginalną treść.
 - **Instalator w przeglądarce**. Po przełączeniu języka instalator otwiera stronę od nowa i resetuje wybrane pliki oraz potwierdzenia ryzyka. Domyślnie wybiera aktualną wersję gałęzi `sq3a`, gdy znajduje ją w katalogu wersji.
 - **Instalator na komputerze**. Polecenie `python tools/uv5r_flasher.py --lang pl` otwiera polskie okno. Bez parametru wybiera język z ustawień systemowych. Dzienniki protokołu, interfejs CLI i szczegóły błędów bibliotek pozostają po angielsku.
 - **Radiotelefon**. W angielskim menu wybierz **MENU → SYSTEM → LANGUAGE → POLSKI**. Powrót przez **MENU → SYSTEM → JĘZYK → ENGLISH**. Tryby menu, lista skanowania i aplikacje korzystają z polskich znaków. System tłumaczy nazwy i pomoc klawiszy 50 dodatkowych modułów oraz ich rozpoznane stałe etykiety. Zakres weryfikacji i pozostałe teksty opisuje [audyt lokalizacji](SQ3A-LOCALIZATION.md).

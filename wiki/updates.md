@@ -4,6 +4,10 @@ A flashed radio does not have to be flashed again to change an app. Single apps,
 go into a running radio over the cable at 115200 or over Bluetooth, without the power-on update mode.
 The full cable update stays for the first install, for repair, and for going back to stock.
 
+
+When a connected radio runs a recognised older SQ3A release, choose **Review update** or **Later**.
+Reviewing the update does not install it. See the [changelog](../index.html?lang=en#changes).
+
 ## Install, update and delete apps
 
 1. Connect the radio over the cable, or over Bluetooth with BT SERIAL, and open

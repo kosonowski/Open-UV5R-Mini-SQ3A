@@ -23,7 +23,7 @@ for the other.
 | --- | --- | --- |
 | `5RMINI NRF` | V0.27 | the kind our firmware is used on every day |
 | `5RMINI NRFB` | V0.04 | builds, and has started on one radio |
-| `5RMINI NRFB` | V0.05 | builds, never tried on a radio |
+| `5RMINI NRFB` | V0.05 | SQ3A confirmed operation on one V1.7 unit |
 
 A V0.05 radio that is sent the V0.04 stock file erases its firmware and does not start. Keep the file
 that matches your radio. Our firmware is the same on NRFB V0.04 and V0.05 and shows V0.04 on both.

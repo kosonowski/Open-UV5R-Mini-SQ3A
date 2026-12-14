@@ -90,7 +90,7 @@ kinds; `tools/uv5r_flasher.py` takes the kind from the stock file you give it. N
 `firmware/stock-nrfb-v0.05.ufw` and `firmware/uv5rmini-fw-to-stock-nrfb-v0.05-hw1.7-1.1.2.patch.json` (a copy is in
 `web/vendor/mm9pdy/`), and writes `build/open-uv5r-mini-nrfb-v0.05.ufw`. Flash it with
 `tools/uv5r_flasher.py --stock firmware/stock-nrfb-v0.05.ufw`. A V0.05 radio must never get the V0.04 file: it then
-does not start. Not tried on a radio.
+does not start. SQ3A confirmed operation with the matching V0.05 file on one V1.7 radio.
 
 ## 5. Choose features (optional)
 

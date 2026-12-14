@@ -8,8 +8,8 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="img/app-180.png">
 <meta name="apple-mobile-web-app-title" content="UV-5R Mini">
-<meta name="theme-color" content="#eef0ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131715" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101b2c" media="(prefers-color-scheme: dark)">
 <style>
   .remote { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
   #focus-exit, .sheet-back[hidden] { display: none; }
@@ -43,40 +43,16 @@
   #b-off2 { display: none; }
 
   /* the top bar's state and one button, and the bar at the bottom: a phone only */
-  .conn-bar, .bnav, .more-sheet { display: none; }
   .conn { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font: 600 .95rem/1.2 var(--f-label); letter-spacing: .04em; color: var(--muted); }
   .conn.on { color: var(--ok); }
 
   @media (max-width: 44rem) {
     .remote-page { min-height: 100dvh;
-      --top-h: calc(3.3rem + env(safe-area-inset-top, 0px)); --bar: calc(3.6rem + env(safe-area-inset-bottom, 0px)); }
+      --top-h: calc(3.3rem + env(safe-area-inset-top, 0px)); --bar: env(safe-area-inset-bottom, 0px); }
     /* the remote control fills the window: the screen and the keys fit without scrolling */
     .remote-page.view-remote { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
     .remote-page.view-remote main.wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-    /* the compact top bar: the state and one button */
-    .remote-page .top { position: sticky; top: 0; z-index: 21; background: var(--surface); border-bottom: 1px solid var(--rule); }
-    .remote-page .top-row { display: flex; align-items: center; gap: .6rem; flex-wrap: nowrap;
-      min-height: var(--top-h); padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0; }
-    .remote-page .top-row > div:first-child, .remote-page .site-nav, .remote-page .tabs { display: none; }
-    .remote-page .conn-bar { display: flex; align-items: center; gap: .6rem; flex: 1 1 auto; min-width: 0; }
-    .remote-page #b-one { flex: none; min-width: 7rem; min-height: 3rem; }
-    /* the bar at the bottom: four things, one menu */
-    .remote-page .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid;
-      grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: var(--bar);
-      padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--surface); border-top: 1px solid var(--rule); }
-    .remote-page .bnav a, .remote-page .bnav button { display: grid; place-items: center; min-height: 48px; margin: 0;
-      padding: 0; border: 0; border-radius: 0; background: none; text-decoration: none; color: var(--muted);
-      font: 600 .78rem/1 var(--f-label); letter-spacing: .04em; text-transform: uppercase; box-shadow: inset 0 3px 0 transparent; }
-    .remote-page .bnav a[aria-current="page"], .remote-page .bnav button[aria-expanded="true"],
-    .remote-page .bnav button.on { color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
-    .remote-page .more-sheet { position: fixed; left: 0; right: 0; bottom: var(--bar); z-index: 29; display: grid;
-      gap: .1rem; padding: .5rem max(16px, env(safe-area-inset-left, 0px)) .8rem; background: var(--surface);
-      border-top: 1px solid var(--rule); box-shadow: 0 -8px 20px rgb(0 0 0 / .18); }
-    .remote-page .more-sheet a { display: flex; align-items: center; min-height: 3rem; padding: 0 .4rem;
-      color: var(--ink); font-weight: 600; text-decoration: none; border-radius: 4px; }
-    .remote-page .more-sheet a:active { background: var(--paper); }
-
     /* the connection row: the choice drops down from the top bar, Listen stays in the page while linked */
     .remote-page #link-row { display: none; gap: .5rem; margin: .5rem 0; flex-wrap: nowrap; }
     .remote-page.choosing #link-row { display: flex; position: fixed; top: var(--top-h); left: 0; right: 0; z-index: 22;
@@ -133,7 +109,7 @@
     .remote-page .remote-tools .help { flex: 1 1 auto; margin: .2rem 0; }
 
     /* full screen: only the radio's screen and keys */
-    .remote-page.focus .top, .remote-page.focus .bnav, .remote-page.focus .more-sheet, .remote-page.focus .sheet-back,
+    .remote-page.focus .top, .remote-page.focus .site-nav, .remote-page.focus .sheet-back,
     .remote-page.focus .remote-tools, .remote-page.focus .adv, .remote-page.focus #upmsg, .remote-page.focus #link-row,
     .remote-page.focus #rmsg, .remote-page.focus .install { display: none; }
     .remote-page.focus main.wrap { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -168,44 +144,30 @@
     .remote-page #s-off, .remote-page .hint { display: none; }
   }
 </style>
+<link rel="stylesheet" href="site.css">
+<script src="theme.js"></script>
 </head>
 <body class="remote-page">
-<header class="top">
-  <div class="wrap top-row">
-    <div>
-      <p class="brand">SQ3A Edition</p>
-      <h1 id="page-h" data-i18n="page-h">Apps</h1>
-    </div>
-    <div class="conn-bar">
+<header class="top" data-site="remote">
+  <div class="conn-bar">
       <span id="conn" class="conn" aria-live="polite" data-i18n="conn">Not connected</span>
       <button id="b-one" type="button" class="primary" data-i18n="b-one">Connect</button>
     </div>
-    <nav class="site-nav" aria-label="Pages">
-      <a href="index.html" data-i18n="about">About</a>
-      <a href="flash.html"><span class="long" data-i18n="build-and-flash">Build and flash</span><span class="short" data-i18n="flash">Flash</span></a>
-      <a href="remote.html#remote" id="n-remote"><span class="long" data-i18n="remote-control">Remote control</span><span class="short" data-i18n="remote">Remote</span></a>
-      <a href="remote.html#apps" id="n-apps" data-i18n="n-apps">Apps</a>
-      <a href="remote.html#tools" id="n-tools" data-i18n="n-tools">Tools</a>
-      <a href="remote.html#make" id="n-make" class="wide-only" data-i18n="n-make">Make</a>
-      <a href="wiki/en/index.html" data-wiki-link>Wiki</a>
-      <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A">GitHub</a>
-      <label class="site-language">Język / Language
-        <select data-site-language><option value="pl">Polski</option><option value="en">English</option></select>
-      </label>
-    </nav>
-  </div>
 </header>
+<dialog id="fw-notice" class="cps-dialog" aria-labelledby="fw-title" aria-describedby="fw-summary fw-action">
+  <h2 id="fw-title" data-i18n="fw-title">Firmware update available</h2>
+  <p id="fw-summary"></p>
+  <p id="fw-action"></p>
+  <div class="actions">
+    <button id="fw-later" type="button" autofocus data-i18n="fw-later">Later</button>
+    <button id="fw-review" type="button" class="primary" data-i18n="fw-review">Review update</button>
+  </div>
+</dialog>
 <main class="wrap">
 <aside id="install" class="install" hidden>
   <p id="i-text"></p>
   <div><button id="i-yes" type="button" class="primary" data-i18n="i-yes">Install</button><button id="i-no" type="button" data-i18n="i-no">Not now</button></div>
 </aside>
-  <nav class="tabs" role="tablist" aria-label="Apps, remote control or tools">
-    <button type="button" role="tab" id="t-remote" aria-controls="p-remote" aria-selected="false" data-i18n="t-remote">Remote<span class="long" data-i18n="control"> control</span></button>
-    <button type="button" role="tab" id="t-apps" aria-controls="p-apps" aria-selected="true" data-i18n="t-apps">Apps</button>
-    <button type="button" role="tab" id="t-tools" aria-controls="p-tools" aria-selected="false" data-i18n="t-tools">Tools</button>
-    <button type="button" role="tab" id="t-make" aria-controls="p-make" aria-selected="false" data-i18n="t-make">Make<span class="long" data-i18n="an-app"> an app</span></button>
-  </nav>
   <div class="actions link-row" id="link-row">
     <button id="b-cable" type="button" class="primary" data-i18n="b-cable">Use cable</button>
     <button id="b-ble" type="button" data-i18n="b-ble">Use Bluetooth</button>
@@ -214,7 +176,8 @@
   </div>
   <p id="rmsg" class="msg"></p>
 
-  <section id="p-apps" role="tabpanel" aria-labelledby="t-apps">
+  <h1 id="page-h" data-i18n="page-h">Apps</h1>
+  <section id="p-apps" role="region" aria-labelledby="n-apps">
     <p class="app-intro" data-i18n="apps-intro">Browse the radio's app catalogue. Connect the radio to install apps or see available updates.</p>
     <details class="small help"><summary data-i18n="help">Help</summary>
       <p data-i18n="everything-you-can-put-on">Everything you can put on the radio. A radio that never had our firmware needs a <a href="flash.html" data-i18n="full-flash">full flash</a>
@@ -288,7 +251,7 @@
     </div>
   </section>
 
-  <section id="p-remote" role="tabpanel" aria-labelledby="t-remote" hidden>
+  <section id="p-remote" role="region" aria-labelledby="n-remote" hidden>
     <p id="upmsg" class="msg"></p>
     <div class="remote-tools"><details class="small help" id="how"><summary data-i18n="help-2">Help</summary>
       <p data-i18n="chrome-or-edge-and-a">Chrome or Edge, and a radio running a build with <code>ENABLE_REMOTE</code> on (the default). By cable: plug in the
@@ -325,13 +288,31 @@
     </div>
   </section>
 
-  <section id="p-tools" role="tabpanel" aria-labelledby="t-tools" hidden>
-    <details class="small help" id="cps-help"><summary data-i18n="help-3">Help</summary>
-      <p data-i18n="read-takes-the-radio-s">Read takes the radio's channels, zones, settings, DTMF and VFOs. Write sends back only the blocks that differ and
-        reads each one back. Calibration is never written.</p>
-      <p data-i18n="by-bluetooth-a-read-or">By Bluetooth, a read or a write is slower. If the radio does not answer, update its system, or open BT CPS on it.</p>
-      <p data-i18n="files-open-edit-and-save">Files open, edit and save without a radio. Reading and writing have been tried on one radio.</p>
-    </details>
+  <section id="p-tools" role="region" aria-labelledby="n-tools" hidden>
+    <div class="page-title">
+      <div>
+        <h1 id="tool-title"></h1>
+        <div class="working-copy"><span id="cps-memory"></span><span data-i18n="work-copy">Working copy</span></div>
+      </div>
+      <div class="cps-bar">
+        <button id="cps-open" type="button" data-i18n="cps-open">Open file</button>
+        <button id="cps-read" type="button" data-i18n="cps-read">Read from radio</button>
+        <button id="cps-write" type="button" class="primary" disabled data-i18n="cps-write">Write to radio</button>
+        <label class="ack" id="cps-backup-row" data-i18n="cps-backup-row"><input type="checkbox" id="cps-backup" checked> Back up first</label>
+      </div>
+    </div>
+    <dialog id="cps-open-dialog" class="cps-dialog" aria-labelledby="open-title">
+      <form method="dialog">
+        <h2 id="open-title" data-i18n="cps-open">Open file</h2>
+        <p data-i18n="open-info">A backup replaces the working copy. A CSV imports channels into it.</p>
+        <div class="actions">
+          <button id="cps-open-backup" data-i18n="open-backup">Backup (.json)</button>
+          <button id="cps-open-csv" data-i18n="open-csv">Channels (.csv)</button>
+          <button data-i18n="open-cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+    <select id="tool-picker" aria-label="Tools"></select>
     <nav class="cps-tabs" id="cps-tabs" role="tablist" aria-label="Tools">
       <button type="button" role="tab" id="ct-channels" aria-controls="cps-channels" aria-selected="true" data-i18n="ct-channels">Channels</button>
       <button type="button" role="tab" id="ct-repeaters" aria-controls="cps-repeaters" aria-selected="false" tabindex="-1" data-i18n="ct-repeaters">Repeaters</button>
@@ -342,16 +323,10 @@
       <button type="button" role="tab" id="ct-radio" aria-controls="cps-radio" aria-selected="false" tabindex="-1" data-i18n="ct-radio">Radio</button>
       <button type="button" role="tab" id="ct-file" aria-controls="cps-file" aria-selected="false" tabindex="-1" data-i18n="ct-file">File</button>
     </nav>
-    <div class="cps-bar">
-      <button id="cps-read" type="button" class="primary" data-i18n="cps-read">Read</button>
-      <button id="cps-write" type="button" disabled data-i18n="cps-write">Write</button>
-      <label class="ack" id="cps-backup-row" data-i18n="cps-backup-row"><input type="checkbox" id="cps-backup" checked> Back up first</label>
-    </div>
     <progress id="cps-prog" max="1" value="0" hidden></progress>
     <p id="cps-msg" class="msg" aria-live="polite"></p>
     <p id="cps-link" class="msg" data-i18n="cps-link">Connect at the top.</p>
-    <p id="cps-noserial" class="note" hidden data-i18n="cps-noserial">This browser has no Web Serial, so it cannot reach a radio here. Chrome or
-      Edge on a computer can. Files still open, edit and save.</p>
+    <p id="cps-noserial" class="note" hidden data-i18n="cps-noserial">This browser offers neither Web Serial nor Web Bluetooth. You can still open, edit and save files.</p>
     <div id="cps-channels" class="cps-pane" role="tabpanel" aria-labelledby="ct-channels"></div>
     <div id="cps-repeaters" class="cps-pane" role="tabpanel" aria-labelledby="ct-repeaters" hidden></div>
     <div id="cps-zones" class="cps-pane" role="tabpanel" aria-labelledby="ct-zones" hidden></div>
@@ -469,9 +444,15 @@
       </div>
       <p class="small" data-i18n="changes-here-are-kept-like">Changes here are kept like ones made on the radio.</p>
     </div>
+    <details class="small help" id="cps-help"><summary data-i18n="help-3">Help</summary>
+      <p data-i18n="read-takes-the-radio-s">Read takes the radio's channels, zones, settings, DTMF and VFOs. Write sends back only the blocks that differ and
+        reads each one back. Calibration is never written.</p>
+      <p data-i18n="by-bluetooth-a-read-or">By Bluetooth, a read or a write is slower. If the radio does not answer, update its system, or open BT CPS on it.</p>
+      <p data-i18n="files-open-edit-and-save">Files open, edit and save without a radio. Reading and writing have been tried on one radio.</p>
+    </details>
   </section>
 
-  <section id="p-make" role="tabpanel" aria-labelledby="t-make" hidden>
+  <section id="p-make" role="region" aria-labelledby="n-make" hidden>
     <details class="small help"><summary data-i18n="help-4">Help</summary>
       <p data-i18n="write-an-app-in-c">Write an app in C or C++, build it in this browser and put it into your radio. Start from an example, or read
         <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/MAKE-APPS.md" data-i18n="the-guide">the guide</a>.</p>
@@ -508,22 +489,6 @@
   </section>
 </main>
 
-<nav class="bnav" aria-label="Sections">
-  <a href="#remote" id="nb-remote" data-i18n="nb-remote">Remote</a>
-  <a href="#apps" id="nb-apps" data-i18n="nb-apps">Apps</a>
-  <a href="#tools" id="nb-tools" data-i18n="nb-tools">Tools</a>
-  <button type="button" id="nb-more" aria-expanded="false" aria-controls="more-sheet" data-i18n="nb-more">More</button>
-</nav>
-<div class="more-sheet" id="more-sheet" hidden>
-  <a href="#make" data-i18n="make-an-app">Make an app</a>
-  <a href="wiki/index.html">Wiki</a>
-  <a href="flash.html" data-i18n="build-and-flash-2">Build and flash</a>
-  <a href="index.html" data-i18n="about-2">About</a>
-  <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
-  <label class="site-language">Język / Language
-    <select data-site-language><option value="pl">Polski</option><option value="en">English</option></select>
-  </label>
-</div>
 <div class="sheet-back" id="sheet-back" hidden></div>
 <button type="button" id="focus-exit" aria-label="Leave full screen">&times;</button>
 <script type="module" src="remote.js"></script>

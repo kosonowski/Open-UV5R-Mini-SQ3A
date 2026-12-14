@@ -30,6 +30,11 @@ from the radio, by cable or Bluetooth. Write sends back only what differs, shows
 back. The radio's calibration is never written. It reads and writes CHIRP's CSV and a backup file of its
 own.
 
+Choose a signed offset in MHz in **Offset** to calculate TX from RX, or choose **Custom offset…**.
+Drag the six-dot handle to insert the channel or selected group at the indicated line. Escape cancels a
+drag. Clicking the handle opens the numbered move dialog. Zones move with the channels, but manual
+Multiwatch choices refer to memory numbers. Use **Undo** before writing if needed.
+
 ## CHIRP
 
 CHIRP's own UV-5R Mini driver works against our firmware, over the cable at 115200 baud from any screen,

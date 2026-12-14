@@ -1,4 +1,6 @@
 // The web interface shares a language choice across the installer and the radio tools.
+import { mountSite } from './site.js';
+
 const storageKey = 'sq3a-flasher-language';
 const supported = value => value === 'pl' || value === 'en';
 const requested = new URLSearchParams(globalThis.location?.search).get('lang');
@@ -14,6 +16,7 @@ function save(value) {
 
 export function initLocale(messages = {}, attributes = {}) {
   document.documentElement.lang = language;
+  mountSite(language);
   for (const link of document.querySelectorAll('[data-wiki-link]')) {
     link.href = language === 'pl' ? 'wiki/index.html' : 'wiki/en/index.html';
   }

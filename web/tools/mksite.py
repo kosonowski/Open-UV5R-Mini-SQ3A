@@ -275,7 +275,7 @@ def main():
             shutil.copy(p, os.path.join(out, rel))
 
     # the files the page keeps for offline use (web/sw.js SHELL): a missing one is a broken site
-    for rel in ('remote.html', 'style.css', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'lib/repeaters.js',
+    for rel in ('remote.html', 'style.css', 'site.css', 'theme.js', 'lib/site.js', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'lib/repeaters.js',
                 'data/repeaters.json', 'img/app-192.png'):
         if not os.path.exists(os.path.join(out, rel)):
             sys.exit('the page is missing %s' % rel)
