@@ -11,10 +11,12 @@ import java.util.function.Consumer;
 final class UsbRadio implements RadioSession.Link {
     private final UsbSerialPort port;
     private SerialInputOutputManager reader;
+    private boolean closed;
 
     UsbRadio(UsbSerialPort port) { this.port = port; }
 
-    void open(UsbManager manager, Consumer<byte[]> input, Runnable disconnected) throws IOException {
+    synchronized void open(UsbManager manager, Consumer<byte[]> input, Runnable disconnected) throws IOException {
+        if (closed) throw new IOException("USB connection cancelled");
         var connection = manager.openDevice(port.getDriver().getDevice());
         if (connection == null) throw new IOException("USB permission missing");
         try {
@@ -34,7 +36,9 @@ final class UsbRadio implements RadioSession.Link {
 
     @Override public void write(byte[] bytes) throws IOException { port.write(bytes, 2000); }
 
-    @Override public void close() {
+    @Override public synchronized void close() {
+        if (closed) return;
+        closed = true;
         if (reader != null) reader.stop();
         try { if (port.isOpen()) port.close(); } catch (IOException ignored) { /* device already unplugged */ }
     }

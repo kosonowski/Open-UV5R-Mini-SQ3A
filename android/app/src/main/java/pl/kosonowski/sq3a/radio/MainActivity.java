@@ -11,11 +11,15 @@ import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanFilter;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
 import android.location.Location;
@@ -27,11 +31,15 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Messenger;
 import android.os.ParcelUuid;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -58,17 +66,20 @@ public final class MainActivity extends Activity {
     private final Bitmap screen = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888);
     private final int[] pixels = new int[128 * 128];
     private RadioPicture picture = new RadioPicture();
-    private RadioSession session;
+    private RadioSession session, opening;
+    private RadioLabels radioLabels;
     private UsbSerialPort waitingPort;
     private ScanCallback scanning;
     private CancellationSignal gpsRequest;
     private Location fix;
     private String connectionStatus, radioStatus = "", gpsStatus = "";
-    private boolean busy, destroyed, drawQueued, resync;
+    private boolean busy, destroyed, drawQueued, resync, mirrorAvailable;
+    private boolean connectionError;
     private int generation, layout, servicePage, pictureSequence = -1;
-    private TextView statusView, radioView, gpsView;
+    private TextView statusView, radioView, gpsView, screenHint;
     private ImageView image;
-    private Button copyPosition;
+    private Button copyPosition, bleButton, usbButton, disconnectButton, bleHelpButton;
+    private ProgressBar connectingProgress;
     private AlertDialog aprsDialog;
     private int aprsSequence;
     private final ArrayDeque<String> aprsPackets = new ArrayDeque<>();
@@ -96,17 +107,24 @@ public final class MainActivity extends Activity {
     };
     private final Runnable pictureTick = new Runnable() {
         @Override public void run() {
-            if (session != null && !busy) {
+            if (session != null && !busy && mirrorAvailable) {
                 boolean refresh = resync;
                 resync = false;
-                request(link -> link.command(refresh ? "pic s 1" : "pic s"), reply -> {});
+                request(link -> {
+                    try { link.command(refresh ? "pic s 1" : "pic s"); return true; }
+                    catch (RadioSession.Refusal ex) { return false; }
+                }, supported -> { mirrorAvailable = supported; controls(); });
             }
             ui.postDelayed(this, 2200);
         }
     };
 
+    @Override protected void attachBaseContext(Context base) { super.attachBaseContext(AppLanguage.attach(base)); }
+
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
+        AppLanguage.initialize(this);
+        radioLabels = new RadioLabels(this);
         layout = getPreferences(MODE_PRIVATE).getInt("layout", 0);
         connectionStatus = getString(R.string.disconnected);
         screen.eraseColor(Color.BLACK);
@@ -125,6 +143,7 @@ public final class MainActivity extends Activity {
         var child = new TextView(this);
         child.setText(content);
         child.setTextSize(size);
+        child.setTextColor(getColor(R.color.text_main));
         child.setPadding(0, dp(5), 0, dp(5));
         parent.addView(child);
         return child;
@@ -150,6 +169,31 @@ public final class MainActivity extends Activity {
         return child;
     }
 
+    private LinearLayout panel(LinearLayout parent) {
+        var card = column();
+        var shape = new GradientDrawable();
+        shape.setColor(getColor(R.color.panel_bg));
+        shape.setCornerRadius(dp(18));
+        shape.setStroke(dp(1), getColor(R.color.panel_border));
+        card.setBackground(shape);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        var placement = new LinearLayout.LayoutParams(-1, -2);
+        placement.topMargin = dp(12);
+        parent.addView(card, placement);
+        return card;
+    }
+
+    private void primary(Button button) {
+        var shape = new GradientDrawable();
+        shape.setColor(new ColorStateList(new int[][] {{-android.R.attr.state_enabled}, {}},
+                new int[] {getColor(R.color.panel_border), getColor(R.color.action_bg)}));
+        shape.setCornerRadius(dp(12));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33000000), shape, null));
+        button.setTextColor(new ColorStateList(new int[][] {{-android.R.attr.state_enabled}, {}},
+                new int[] {getColor(R.color.text_muted), getColor(R.color.action_fg)}));
+        button.setAllCaps(false);
+    }
+
     private LinearLayout row(LinearLayout parent) {
         var row = new LinearLayout(this);
         parent.addView(row);
@@ -159,6 +203,7 @@ public final class MainActivity extends Activity {
     private void render() {
         var scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        scroll.setBackgroundColor(getColor(R.color.page_bg));
         var root = column();
         root.setPadding(dp(16), dp(10), dp(16), dp(14));
         scroll.addView(root);
@@ -168,17 +213,29 @@ public final class MainActivity extends Activity {
             return insets;
         });
         radioButtons.clear();
-        gpsView = radioView = null;
+        gpsView = radioView = screenHint = null;
         copyPosition = null;
         image = null;
-        heading(root, R.string.app_name, layout == 1 ? 32 : 26);
-        statusView = text(root, connectionStatus, 16);
+        heading(root, R.string.app_name, 30);
+        var preferences = row(root);
+        button(preferences, R.string.language, this::chooseLanguage);
+        button(preferences, R.string.layout, this::chooseLayout);
+        var connection = panel(root);
+        heading(connection, R.string.radio_connection, 19);
+        var progressRow = row(connection);
+        progressRow.setGravity(Gravity.CENTER_VERTICAL);
+        connectingProgress = new ProgressBar(this);
+        var progressSize = new LinearLayout.LayoutParams(dp(22), dp(22));
+        progressSize.setMarginEnd(dp(10));
+        progressRow.addView(connectingProgress, progressSize);
+        statusView = text(progressRow, connectionStatus, 16);
+        statusView.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
         statusView.setAccessibilityLiveRegion(TextView.ACCESSIBILITY_LIVE_REGION_POLITE);
-        var links = row(root);
-        button(links, R.string.connect_ble, this::requestBle);
-        button(links, R.string.connect_usb, this::selectUsb);
-        button(root, R.string.disconnect, () -> disconnect(R.string.disconnected));
-        button(root, R.string.layout, this::chooseLayout);
+        bleButton = button(connection, R.string.connect_ble, this::requestBle);
+        primary(bleButton);
+        usbButton = button(connection, R.string.connect_usb, this::selectUsb);
+        disconnectButton = button(connection, R.string.disconnect, () -> disconnect(R.string.disconnected));
+        bleHelpButton = button(connection, R.string.ble_help, this::showBleHelp);
         if (layout == 2) {
             var tabs = row(root);
             int[] labels = { R.string.radio_screen, R.string.gps, R.string.settings };
@@ -202,6 +259,16 @@ public final class MainActivity extends Activity {
         controls();
     }
 
+    private void chooseLanguage() {
+        String[] codes = {AppLanguage.POLISH, AppLanguage.ENGLISH, AppLanguage.SYSTEM};
+        String[] titles = {"Polski", "English", getString(R.string.language_system)};
+        int selected = List.of(codes).indexOf(AppLanguage.selected(this));
+        new AlertDialog.Builder(this).setTitle(R.string.language).setSingleChoiceItems(titles, selected, (dialog, choice) -> {
+            dialog.dismiss();
+            AppLanguage.select(this, codes[choice]);
+        }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
     private void chooseLayout() {
         new AlertDialog.Builder(this).setTitle(R.string.layout)
                 .setSingleChoiceItems(new String[] { getString(R.string.dashboard), getString(R.string.field), getString(R.string.service) },
@@ -214,7 +281,10 @@ public final class MainActivity extends Activity {
     }
 
     private void radioPanel(LinearLayout root) {
+        root = panel(root);
         heading(root, R.string.radio_screen, 20);
+        screenHint = text(root, getString(R.string.radio_screen_waiting), 15);
+        screenHint.setTextColor(getColor(R.color.text_muted));
         image = new ImageView(this);
         image.setImageBitmap(screen);
         image.setContentDescription(getString(R.string.radio_screen));
@@ -230,7 +300,8 @@ public final class MainActivity extends Activity {
             for (String key : group) {
                 String label = switch (key) {
                     case "UP" -> "↑"; case "DOWN" -> "↓"; case "AB" -> "A/B"; case "VM" -> "V/M";
-                    case "EQ" -> "="; default -> key;
+                    case "EQ" -> "="; case "EXIT" -> getString(R.string.radio_exit);
+                    case "LAMP" -> getString(R.string.radio_lamp); default -> key;
                 };
                 var button = button(controls, label, () -> sendKey(key, 120));
                 if (key.equals("UP")) button.setContentDescription(getString(R.string.increase));
@@ -242,6 +313,7 @@ public final class MainActivity extends Activity {
     }
 
     private void gpsPanel(LinearLayout root) {
+        root = panel(root);
         heading(root, R.string.gps, layout == 1 ? 25 : 20);
         gpsView = text(root, gpsStatus, layout == 1 ? 19 : 15);
         gpsView.setAccessibilityLiveRegion(TextView.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -251,6 +323,7 @@ public final class MainActivity extends Activity {
     }
 
     private void settingsPanel(LinearLayout root) {
+        root = panel(root);
         heading(root, R.string.settings, 20);
         radioButtons.add(button(root, R.string.read_settings, this::readSettings));
         radioButtons.add(button(root, R.string.read_fsk, this::readFsk));
@@ -260,9 +333,35 @@ public final class MainActivity extends Activity {
         boolean available = session != null && !busy;
         for (Button button : radioButtons) button.setEnabled(available);
         if (copyPosition != null) copyPosition.setEnabled(available && fresh(fix));
+        boolean connecting = opening != null || scanning != null;
+        connectingProgress.setVisibility(connecting ? View.VISIBLE : View.GONE);
+        bleButton.setVisibility(session == null ? View.VISIBLE : View.GONE);
+        usbButton.setVisibility(session == null ? View.VISIBLE : View.GONE);
+        bleButton.setEnabled(!connecting);
+        usbButton.setEnabled(!connecting);
+        disconnectButton.setVisibility(session != null || connecting ? View.VISIBLE : View.GONE);
+        disconnectButton.setText(connecting ? R.string.cancel_connection : R.string.disconnect);
+        bleHelpButton.setVisibility(session == null && !connecting ? View.VISIBLE : View.GONE);
+        if (image != null) image.setVisibility(session != null && mirrorAvailable ? View.VISIBLE : View.GONE);
+        if (screenHint != null) {
+            screenHint.setVisibility(session == null || !mirrorAvailable ? View.VISIBLE : View.GONE);
+            screenHint.setText(session == null ? R.string.radio_screen_waiting : R.string.radio_screen_unavailable);
+        }
+        statusView.setTextColor(getColor(connectionError ? R.color.error_text : R.color.text_main));
     }
 
-    private void status(String message) { connectionStatus = message; statusView.setText(message); }
+    private void status(String message) {
+        connectionError = false;
+        connectionStatus = message;
+        statusView.setText(message);
+        controls();
+    }
+
+    private void errorStatus(String message) {
+        status(message);
+        connectionError = true;
+        controls();
+    }
     private void gpsStatus(String message) { gpsStatus = message; if (gpsView != null) gpsView.setText(message); controls(); }
     private void notice(int message) { Toast.makeText(this, message, Toast.LENGTH_LONG).show(); }
 
@@ -276,30 +375,72 @@ public final class MainActivity extends Activity {
     private void scanBle() {
         var bluetooth = getSystemService(BluetoothManager.class);
         var adapter = bluetooth == null ? null : bluetooth.getAdapter();
-        if (adapter == null || !adapter.isEnabled() || adapter.getBluetoothLeScanner() == null) { notice(R.string.bt_off); return; }
+        if (adapter == null || !adapter.isEnabled() || adapter.getBluetoothLeScanner() == null) {
+            errorStatus(getString(R.string.bt_off));
+            return;
+        }
         stopScan();
         var scanner = adapter.getBluetoothLeScanner();
         var found = new LinkedHashMap<String, BluetoothDevice>();
-        var scanStatus = statusView;
-        scanStatus.setText(R.string.searching);
+        String remembered = getPreferences(MODE_PRIVATE).getString("last_ble", "");
+        for (BluetoothDevice device : adapter.getBondedDevices()) {
+            if (remembered.equals(device.getAddress())) found.put(remembered, device);
+        }
         var callback = new ScanCallback() {
             @Override public void onScanResult(int type, ScanResult result) {
+                if (!result.isConnectable()) return;
                 ui.post(() -> { if (scanning == this) found.put(result.getDevice().getAddress(), result.getDevice()); });
             }
-            @Override public void onScanFailed(int code) { ui.post(() -> { if (scanning == this) { stopScan(); notice(R.string.no_ble); } }); }
+            @Override public void onScanFailed(int code) {
+                ui.post(() -> { if (scanning == this) { stopScan(); showBleDevices(found); } });
+            }
         };
         scanning = callback;
+        status(getString(R.string.searching));
         var filter = new ScanFilter.Builder().setServiceUuid(new ParcelUuid(BleRadio.SERVICE)).build();
-        scanner.startScan(List.of(filter), new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), callback);
+        try {
+            scanner.startScan(List.of(filter), new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), callback);
+        } catch (IllegalStateException | SecurityException ex) {
+            stopScan();
+            errorStatus(getString(R.string.bt_off));
+            return;
+        }
         ui.postDelayed(() -> {
             if (scanning != callback) return;
             stopScan();
-            if (found.isEmpty()) { notice(R.string.no_ble); return; }
-            var devices = List.copyOf(found.values());
-            String[] labels = devices.stream().map(device -> device.getName() == null ? device.getAddress() : device.getName()).toArray(String[]::new);
-            new AlertDialog.Builder(this).setTitle(R.string.select_ble).setItems(labels, (dialog, i) -> openBle(devices.get(i)))
-                    .setNegativeButton(android.R.string.cancel, null).show();
-        }, 6500);
+            showBleDevices(found);
+        }, 4500);
+    }
+
+    private void showBleDevices(LinkedHashMap<String, BluetoothDevice> found) {
+        if (found.isEmpty()) { errorStatus(getString(R.string.no_ble)); return; }
+        status(getString(R.string.select_ble));
+        var devices = List.copyOf(found.values());
+        String[] labels = devices.stream().map(device -> {
+            String name = device.getName();
+            return (name == null || name.isEmpty() ? getString(R.string.unnamed_radio) : name) + " · "
+                    + getString(device.getBondState() == BluetoothDevice.BOND_BONDED ? R.string.ble_paired : R.string.ble_pair_needed);
+        }).toArray(String[]::new);
+        new AlertDialog.Builder(this).setTitle(R.string.select_ble).setItems(labels, (dialog, i) -> selectBle(devices.get(i)))
+                .setNegativeButton(android.R.string.cancel, (dialog, i) -> status(getString(R.string.disconnected)))
+                .setOnCancelListener(dialog -> status(getString(R.string.disconnected))).show();
+    }
+
+    private void showBleHelp() {
+        new AlertDialog.Builder(this).setTitle(R.string.ble_help).setMessage(R.string.ble_help_text)
+                .setNeutralButton(R.string.ble_phone_settings, (dialog, i) -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)))
+                .setPositiveButton(android.R.string.ok, null).show();
+    }
+
+    private void selectBle(BluetoothDevice device) {
+        if (device.getBondState() != BluetoothDevice.BOND_NONE) {
+            openBle(device, false);
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.ble_pair_new).setMessage(R.string.ble_pair_prompt)
+                .setNegativeButton(android.R.string.cancel, (dialog, i) -> status(getString(R.string.disconnected)))
+                .setOnCancelListener(dialog -> status(getString(R.string.disconnected)))
+                .setPositiveButton(R.string.ble_pair_action, (dialog, i) -> openBle(device, true)).show();
     }
 
     private void stopScan() {
@@ -310,7 +451,7 @@ public final class MainActivity extends Activity {
             if (scanner != null) scanner.stopScan(scanning);
         } catch (SecurityException ignored) { /* permission may have been revoked */ }
         scanning = null;
-        statusView.setText(connectionStatus);
+        status(getString(R.string.disconnected));
     }
 
     private void selectUsb() {
@@ -342,23 +483,35 @@ public final class MainActivity extends Activity {
         }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
-    private void openBle(BluetoothDevice device) {
+    private void openBle(BluetoothDevice device, boolean pair) {
         int token = beginConnect();
-        worker.execute(() -> {
-            RadioSession[] sink = new RadioSession[1];
-            var link = new BleRadio(bytes -> sink[0].receive(bytes), () -> lost(token));
-            sink[0] = new RadioSession(link, line -> receivePicture(token, line));
-            finishConnect(token, sink[0], () -> link.open(getApplicationContext(), device));
-        });
+        RadioSession[] sink = new RadioSession[1];
+        var link = new BleRadio(bytes -> sink[0].receive(bytes), error -> ui.post(() -> {
+            if (token == generation && !destroyed && session == sink[0]) connectionFailed(token, true, error);
+        }));
+        sink[0] = new RadioSession(link, line -> receivePicture(token, line));
+        opening = sink[0];
+        controls();
+        worker.execute(() -> finishConnect(token, sink[0], () -> link.open(getApplicationContext(), device, pair, stage -> {
+            ui.post(() -> {
+                if (token != generation || destroyed) return;
+                status(getString(switch (stage) {
+                    case PAIRING -> R.string.ble_wait_pin;
+                    case SERVICES -> R.string.ble_services;
+                    case NOTIFICATIONS -> R.string.ble_channel;
+                    default -> R.string.connecting;
+                }));
+            });
+        }), device));
     }
 
     private void openUsb(UsbSerialPort port) {
         int token = beginConnect();
-        worker.execute(() -> {
-            var link = new UsbRadio(port);
-            var sink = new RadioSession(link, line -> receivePicture(token, line));
-            finishConnect(token, sink, () -> link.open(getSystemService(UsbManager.class), sink::receive, () -> lost(token)));
-        });
+        var link = new UsbRadio(port);
+        var sink = new RadioSession(link, line -> receivePicture(token, line));
+        opening = sink;
+        controls();
+        worker.execute(() -> finishConnect(token, sink, () -> link.open(getSystemService(UsbManager.class), sink::receive, () -> lost(token)), null));
     }
 
     private int beginConnect() {
@@ -369,23 +522,41 @@ public final class MainActivity extends Activity {
     private interface OpenLink { void open() throws IOException; }
     private interface Request<T> { T run(RadioSession session) throws IOException; }
 
-    private void finishConnect(int token, RadioSession newSession, OpenLink open) {
+    private void finishConnect(int token, RadioSession newSession, OpenLink open, BluetoothDevice device) {
         try {
             open.open();
             String version = newSession.command("ping").stream().filter(line -> line.startsWith("pong "))
                     .findFirst().orElseThrow(() -> new IOException("Radio identification missing")).substring(5);
-            newSession.command("pic s 1");
             ui.post(() -> {
                 if (token != generation || destroyed) { newSession.close(); return; }
                 session = newSession;
+                opening = null;
+                mirrorAvailable = true;
+                resync = true;
+                if (device != null) getPreferences(MODE_PRIVATE).edit().putString("last_ble", device.getAddress()).apply();
                 status(getString(R.string.connected, version));
-                controls();
                 readState();
             });
         } catch (IOException | SecurityException ex) {
             newSession.close();
-            lost(token);
+            ui.post(() -> connectionFailed(token, device != null, ex));
         }
+    }
+
+    private void connectionFailed(int token, boolean bluetooth, Throwable error) {
+        if (token != generation || destroyed) return;
+        disconnect(R.string.disconnected);
+        if (!bluetooth) { errorStatus(getString(R.string.link_error)); return; }
+        if (error instanceof SecurityException) { errorStatus(getString(R.string.permission_denied)); return; }
+        BleRadio.Failure failure = BleRadio.Failure.find(error);
+        if (failure == null) { errorStatus(getString(R.string.ble_no_radio_reply)); return; }
+        int detail = switch (failure.stage) {
+            case PAIRING -> failure.code == BleRadio.TIMEOUT ? R.string.ble_pair_timeout : R.string.ble_pair_refused;
+            case SERVICES -> failure.code == BleRadio.SERVICE_MISSING ? R.string.ble_service_missing : R.string.ble_services_failed;
+            case NOTIFICATIONS, WRITE -> BleHandshake.securityStatus(failure.code) ? R.string.ble_security_failed : R.string.ble_channel_failed;
+            case LINK -> R.string.ble_link_failed;
+        };
+        errorStatus(failure.code < 0 ? getString(detail) : getString(R.string.ble_error_code, getString(detail), failure.code));
     }
 
     private void receivePicture(int token, String line) {
@@ -414,7 +585,10 @@ public final class MainActivity extends Activity {
         if (aprsDialog != null) aprsDialog.dismiss();
         waitingPort = null;
         var old = session;
+        var pending = opening;
         session = null;
+        opening = null;
+        if (pending != null) pending.close();
         if (old != null) worker.execute(old::close);
         busy = false;
         radioStatus = "";
@@ -422,6 +596,7 @@ public final class MainActivity extends Activity {
         picture = new RadioPicture();
         pictureSequence = -1;
         resync = false;
+        mirrorAvailable = false;
         screen.eraseColor(Color.BLACK);
         if (image != null) image.invalidate();
         status(getString(message));
@@ -440,7 +615,10 @@ public final class MainActivity extends Activity {
                 ui.post(() -> { if (token == generation && !destroyed) { busy = false; controls(); success.accept(result); } });
             } catch (RadioSession.Refusal ex) {
                 ui.post(() -> { if (token == generation && !destroyed) { busy = false; controls(); refusal(ex.getMessage()); } });
-            } catch (IOException | SecurityException ex) { lost(token); }
+            } catch (IOException | SecurityException ex) {
+                if (BleRadio.Failure.find(ex) != null) ui.post(() -> connectionFailed(token, true, ex));
+                else lost(token);
+            }
         });
     }
 
@@ -462,7 +640,13 @@ public final class MainActivity extends Activity {
 
     private void readState() {
         request(link -> link.command("state"), reply -> {
-            radioStatus = String.join("\n", reply);
+            RadioState state = reply.isEmpty() ? null : RadioState.parse(reply.get(0));
+            if (state == null) radioStatus = String.join("\n", reply);
+            else {
+                String frequency = state.frequency(getResources().getConfiguration().getLocales().get(0));
+                radioStatus = getString(R.string.radio_state_value, frequency,
+                        getString(state.transmitting() ? R.string.radio_tx_mode : R.string.radio_rx_mode), state.rssi());
+            }
             if (radioView != null) radioView.setText(radioStatus);
         });
     }
@@ -502,24 +686,25 @@ public final class MainActivity extends Activity {
     private void readSettings() {
         request(RadioSettings::read, rows -> {
             if (rows.isEmpty()) { notice(R.string.no_settings); return; }
-            var labels = rows.stream().map(row -> row.name() + " · " + row.value()).toArray(String[]::new);
+            var labels = rows.stream().map(radioLabels::display).toArray(String[]::new);
             new AlertDialog.Builder(this).setTitle(R.string.settings).setItems(labels, (dialog, i) -> edit(rows.get(i)))
                     .setNegativeButton(android.R.string.cancel, null).show();
         });
     }
 
     private void edit(RadioSettings.Row row) {
-        var dialog = new AlertDialog.Builder(this).setTitle(row.name()).setNegativeButton(android.R.string.cancel, null);
+        var dialog = new AlertDialog.Builder(this).setTitle(radioLabels.get(row.name())).setNegativeButton(android.R.string.cancel, null);
         switch (row.kind()) {
             case "list" -> request(link -> RadioSettings.options(link, row), values -> dialog.setSingleChoiceItems(
-                    values.toArray(new String[0]), row.max(), (d, choice) -> { d.dismiss(); write(row, Integer.toString(choice)); }).show());
+                    values.stream().map(radioLabels::get).toArray(String[]::new), row.max(),
+                    (d, choice) -> { d.dismiss(); write(row, Integer.toString(choice)); }).show());
             case "step" -> dialog.setItems(new String[] { getString(R.string.previous_value), getString(R.string.next_value) },
                     (d, choice) -> write(row, choice == 0 ? "-" : "+")).show();
             default -> {
                 var input = new EditText(this);
                 input.setSingleLine(true);
                 input.setText(row.kind().equals("text") ? row.value() : row.value().split(" ", 2)[0]);
-                input.setContentDescription(row.name());
+                input.setContentDescription(radioLabels.get(row.name()));
                 dialog.setView(input).setPositiveButton(R.string.save, (d, which) -> write(row, input.getText().toString())).show();
             }
         }

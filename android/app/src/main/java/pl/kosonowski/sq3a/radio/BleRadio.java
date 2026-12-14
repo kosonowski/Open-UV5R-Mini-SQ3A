@@ -10,6 +10,7 @@ import android.bluetooth.BluetoothProfile;
 import android.bluetooth.BluetoothStatusCodes;
 import android.content.Context;
 import android.os.Build;
+import android.os.SystemClock;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -20,125 +21,247 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
 
-@SuppressLint("MissingPermission") // MainActivity requests Nearby Devices before constructing this transport.
+@SuppressLint("MissingPermission") // MainActivity checks Nearby Devices permission before opening this transport.
 final class BleRadio extends BluetoothGattCallback implements RadioSession.Link {
     static final UUID SERVICE = UUID.fromString("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
     private static final UUID IN = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e");
     private static final UUID OUT = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e");
     private static final UUID CCC = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
+    static final int TIMEOUT = -1, NOT_STARTED = -2, SERVICE_MISSING = -3, CLOSED = -4;
 
-    private final CompletableFuture<Void> ready = new CompletableFuture<>();
+    enum Stage { LINK, PAIRING, SERVICES, NOTIFICATIONS, WRITE }
+
+    static final class Failure extends IOException {
+        final Stage stage;
+        final int code;
+
+        Failure(Stage stage, int code) {
+            super(stage.name() + " (" + code + ")");
+            this.stage = stage;
+            this.code = code;
+        }
+
+        static Failure find(Throwable problem) {
+            for (Throwable cause = problem; cause != null; cause = cause.getCause()) {
+                if (cause instanceof Failure failure) return failure;
+            }
+            return null;
+        }
+    }
+
+    private final CompletableFuture<Void> connected = new CompletableFuture<>();
+    private final CompletableFuture<Integer> discovered = new CompletableFuture<>();
     private final Consumer<byte[]> input;
-    private final Runnable disconnected;
+    private final Consumer<Failure> disconnected;
     private volatile BluetoothGatt gatt;
     private volatile BluetoothGattCharacteristic writer;
-    private volatile CompletableFuture<Integer> pendingWrite;
+    private volatile CompletableFuture<Integer> descriptorWrite, pendingWrite;
+    private volatile Stage stage = Stage.LINK;
+    private volatile Failure failure;
+    private volatile boolean closed, ready;
 
-    BleRadio(Consumer<byte[]> input, Runnable disconnected) {
+    BleRadio(Consumer<byte[]> input, Consumer<Failure> disconnected) {
         this.input = input;
         this.disconnected = disconnected;
     }
 
-    void open(Context context, BluetoothDevice device) throws IOException {
-        gatt = device.connectGatt(context, false, this, BluetoothDevice.TRANSPORT_LE);
-        if (gatt == null) throw new IOException("GATT unavailable");
-        await(ready, 15);
+    void open(Context context, BluetoothDevice device, boolean pair, Consumer<Stage> progress) throws IOException {
+        BluetoothGatt current;
+        synchronized (this) {
+            ensureOpen();
+            current = device.connectGatt(context, false, this, BluetoothDevice.TRANSPORT_LE);
+            gatt = current;
+        }
+        if (current == null) throw new Failure(Stage.LINK, NOT_STARTED);
+        await(connected, 18);
+
+        if (pair || device.getBondState() == BluetoothDevice.BOND_BONDING) {
+            stage = Stage.PAIRING;
+            progress.accept(stage);
+            awaitBond(device);
+        }
+
+        stage = Stage.SERVICES;
+        progress.accept(stage);
+        ensureOpen();
+        if (!current.discoverServices()) throw new Failure(stage, NOT_STARTED);
+        requireSuccess(await(discovered, 12));
+        var service = current.getService(SERVICE);
+        var notifier = service == null ? null : service.getCharacteristic(OUT);
+        writer = service == null ? null : service.getCharacteristic(IN);
+        var descriptor = notifier == null ? null : notifier.getDescriptor(CCC);
+        if (writer == null || descriptor == null || BleHandshake.writeType(writer.getProperties()) == 0) {
+            throw new Failure(stage, SERVICE_MISSING);
+        }
+
+        stage = Stage.NOTIFICATIONS;
+        progress.accept(stage);
+        if (!current.setCharacteristicNotification(notifier, true)) throw new Failure(stage, NOT_STARTED);
+        int result = subscribe(current, descriptor);
+        if (BleHandshake.securityStatus(result) && device.getBondState() != BluetoothDevice.BOND_NONE) {
+            // Some Android stacks finish enabling link encryption after reporting the bond.
+            if (device.getBondState() == BluetoothDevice.BOND_BONDING) {
+                stage = Stage.PAIRING;
+                progress.accept(stage);
+                awaitBond(device);
+                stage = Stage.NOTIFICATIONS;
+                progress.accept(stage);
+            }
+            SystemClock.sleep(650);
+            result = subscribe(current, descriptor);
+        }
+        requireSuccess(result);
+        ensureOpen();
+        ready = true;
     }
 
-    @Override public void onConnectionStateChange(BluetoothGatt current, int status, int state) {
+    private void awaitBond(BluetoothDevice device) throws IOException {
+        long start = SystemClock.elapsedRealtime();
+        int state = device.getBondState();
+        // The private SQ3A service asks the central to encrypt with MITM. Let that request arrive first.
+        while (state == BluetoothDevice.BOND_NONE && SystemClock.elapsedRealtime() - start < 1200) {
+            ensureOpen();
+            SystemClock.sleep(150);
+            state = device.getBondState();
+        }
+        if (state == BluetoothDevice.BOND_BONDED) return;
+        boolean observedPairing = state == BluetoothDevice.BOND_BONDING;
+        // Use the system pairing API when Android has not started pairing on the radio's request.
+        if (!observedPairing) device.createBond();
+        // Poll only during an explicit pairing attempt. Existing bonds take the fast path above.
+        while (true) {
+            ensureOpen();
+            state = device.getBondState();
+            long elapsed = SystemClock.elapsedRealtime() - start;
+            switch (BleHandshake.bondResult(state, observedPairing, elapsed)) {
+                case READY -> { return; }
+                case REFUSED -> throw new Failure(Stage.PAIRING, NOT_STARTED);
+                case TIMED_OUT -> throw new Failure(Stage.PAIRING, TIMEOUT);
+                case WAIT -> {
+                    observedPairing |= state == BluetoothDevice.BOND_BONDING;
+                    SystemClock.sleep(250);
+                }
+            }
+        }
+    }
+
+    private int subscribe(BluetoothGatt current, BluetoothGattDescriptor descriptor) throws IOException {
+        ensureOpen();
+        var response = new CompletableFuture<Integer>();
+        descriptorWrite = response;
+        try {
+            byte[] value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                int started = current.writeDescriptor(descriptor, value);
+                if (started != BluetoothStatusCodes.SUCCESS) throw new Failure(stage, started);
+            } else {
+                descriptor.setValue(value);
+                if (!current.writeDescriptor(descriptor)) throw new Failure(stage, NOT_STARTED);
+            }
+            return await(response, 22);
+        } finally { descriptorWrite = null; }
+    }
+
+    @Override public synchronized void onConnectionStateChange(BluetoothGatt current, int status, int state) {
+        if (current != gatt) return;
         if (status != BluetoothGatt.GATT_SUCCESS || state == BluetoothProfile.STATE_DISCONNECTED) {
-            fail();
-        } else if (state == BluetoothProfile.STATE_CONNECTED && !current.discoverServices()) {
-            fail();
+            fail(new Failure(stage, status == BluetoothGatt.GATT_SUCCESS ? CLOSED : status));
+        } else if (state == BluetoothProfile.STATE_CONNECTED) {
+            connected.complete(null);
         }
     }
 
     @Override public void onServicesDiscovered(BluetoothGatt current, int status) {
-        var service = current.getService(SERVICE);
-        if (status != BluetoothGatt.GATT_SUCCESS || service == null) { fail(); return; }
-        writer = service.getCharacteristic(IN);
-        var notifier = service.getCharacteristic(OUT);
-        var descriptor = notifier == null ? null : notifier.getDescriptor(CCC);
-        if (writer == null || descriptor == null || !current.setCharacteristicNotification(notifier, true)) {
-            fail();
-            return;
-        }
-        byte[] value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE;
-        final boolean started;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            started = current.writeDescriptor(descriptor, value) == BluetoothStatusCodes.SUCCESS;
-        } else {
-            descriptor.setValue(value);
-            started = current.writeDescriptor(descriptor);
-        }
-        if (!started) fail();
+        if (current == gatt) discovered.complete(status);
     }
 
     @Override public void onDescriptorWrite(BluetoothGatt current, BluetoothGattDescriptor descriptor, int status) {
-        if (!CCC.equals(descriptor.getUuid())) return;
-        if (status == BluetoothGatt.GATT_SUCCESS) ready.complete(null);
-        else fail();
+        var response = descriptorWrite;
+        if (current == gatt && response != null && CCC.equals(descriptor.getUuid())) response.complete(status);
     }
 
     @Override public void onCharacteristicChanged(BluetoothGatt current, BluetoothGattCharacteristic characteristic, byte[] value) {
-        if (OUT.equals(characteristic.getUuid())) input.accept(value);
+        if (current == gatt && OUT.equals(characteristic.getUuid())) input.accept(value);
     }
 
     @Override public void onCharacteristicChanged(BluetoothGatt current, BluetoothGattCharacteristic characteristic) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && OUT.equals(characteristic.getUuid())) {
-            input.accept(characteristic.getValue());
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && current == gatt && OUT.equals(characteristic.getUuid())) {
+            byte[] value = characteristic.getValue();
+            if (value != null) input.accept(value);
         }
     }
 
     @Override public void onCharacteristicWrite(BluetoothGatt current, BluetoothGattCharacteristic characteristic, int status) {
         var pending = pendingWrite;
-        if (pending != null && IN.equals(characteristic.getUuid())) pending.complete(status);
+        if (current == gatt && pending != null && IN.equals(characteristic.getUuid())) pending.complete(status);
     }
 
     @Override public void write(byte[] bytes) throws IOException {
+        stage = Stage.WRITE;
         var current = gatt;
         var characteristic = writer;
-        if (current == null || characteristic == null) throw new IOException("GATT disconnected");
+        if (current == null || characteristic == null || !ready) throw new Failure(stage, CLOSED);
+        int writeType = BleHandshake.writeType(characteristic.getProperties());
         for (int offset = 0; offset < bytes.length; offset += 20) {
+            ensureOpen();
             byte[] chunk = Arrays.copyOfRange(bytes, offset, Math.min(offset + 20, bytes.length));
-            pendingWrite = new CompletableFuture<>();
-            boolean started;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                started = current.writeCharacteristic(characteristic, chunk, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT)
-                        == BluetoothStatusCodes.SUCCESS;
-            } else {
-                characteristic.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
-                characteristic.setValue(chunk);
-                started = current.writeCharacteristic(characteristic);
-            }
+            var response = new CompletableFuture<Integer>();
+            pendingWrite = response;
             try {
-                if (!started || await(pendingWrite, 4) != BluetoothGatt.GATT_SUCCESS) throw new IOException("GATT write failed");
-            } finally {
-                pendingWrite = null;
-            }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    int started = current.writeCharacteristic(characteristic, chunk, writeType);
+                    if (started != BluetoothStatusCodes.SUCCESS) throw new Failure(stage, started);
+                } else {
+                    characteristic.setWriteType(writeType);
+                    characteristic.setValue(chunk);
+                    if (!current.writeCharacteristic(characteristic)) throw new Failure(stage, NOT_STARTED);
+                }
+                requireSuccess(await(response, 5));
+            } finally { pendingWrite = null; }
         }
     }
 
-    private static <T> T await(CompletableFuture<T> task, int seconds) throws IOException {
+    private void ensureOpen() throws Failure {
+        if (closed) throw failure == null ? new Failure(stage, CLOSED) : failure;
+    }
+
+    private void requireSuccess(int code) throws Failure {
+        if (code != BluetoothGatt.GATT_SUCCESS) throw new Failure(stage, code);
+    }
+
+    private <T> T await(CompletableFuture<T> task, int seconds) throws IOException {
         try { return task.get(seconds, TimeUnit.SECONDS); }
-        catch (InterruptedException ex) { Thread.currentThread().interrupt(); throw new IOException(ex); }
-        catch (ExecutionException | TimeoutException ex) { throw new IOException(ex); }
+        catch (InterruptedException ex) { Thread.currentThread().interrupt(); throw new Failure(stage, CLOSED); }
+        catch (TimeoutException ex) { throw new Failure(stage, TIMEOUT); }
+        catch (ExecutionException ex) { throw new IOException(ex.getCause()); }
     }
 
-    private void fail() {
-        close();
-        disconnected.run();
+    private void fail(Failure error) {
+        boolean wasReady = ready;
+        close(error);
+        if (wasReady) disconnected.accept(error);
     }
 
-    @Override public void close() {
-        IOException error = new IOException("GATT disconnected");
-        ready.completeExceptionally(error);
+    @Override public void close() { close(new Failure(stage, CLOSED)); }
+
+    private void close(Failure error) {
+        BluetoothGatt current;
+        synchronized (this) {
+            if (closed) return;
+            failure = error;
+            closed = true;
+            current = gatt;
+            gatt = null;
+        }
+        connected.completeExceptionally(error);
+        discovered.completeExceptionally(error);
+        var descriptor = descriptorWrite;
+        if (descriptor != null) descriptor.completeExceptionally(error);
         var pending = pendingWrite;
         if (pending != null) pending.completeExceptionally(error);
-        BluetoothGatt current;
-        synchronized (this) { current = gatt; gatt = null; }
         if (current != null) {
-            try { current.close(); } catch (SecurityException ignored) { /* revoked nearby devices permission */ }
+            try { current.disconnect(); } catch (SecurityException ignored) { /* revoked Nearby Devices permission */ }
+            try { current.close(); } catch (SecurityException ignored) { /* system releases the connection */ }
         }
     }
 }

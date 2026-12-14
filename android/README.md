@@ -1,10 +1,10 @@
 # SQ3A Radio na Androida
 
-Natywna aplikacja dla Baofenga UV-5R Mini z otwartym firmware. Wymaga Androida 12 lub nowszego. Ekrany używają komponentów Androida i języka systemowego. Dostępny jest polski oraz angielski. Motyw wynika z ustawienia systemu.
+Natywna aplikacja dla Baofenga UV-5R Mini z otwartym firmware. Wymaga Androida 12 lub nowszego. Domyślny język to polski. W menu **Język aplikacji** można wybrać **Polski**, **English** lub **Język systemu**. Od Androida 13 wybór można też zmienić w systemowych ustawieniach aplikacji. Motyw jasny lub ciemny wynika z ustawień systemu.
 
 ## Kompilacja
 
-Potrzebne są JDK 17 lub 21, Android SDK 36 i standardowe Android SDK Build Tools. Otwórz katalog `android` w Android Studio lub zbuduj APK z tego katalogu:
+Potrzebne są JDK 17 lub 21, Android SDK 36 i standardowe Android SDK Build Tools. Otwórz katalog `android` wewnątrz klonu repozytorium lub zbuduj APK z tego katalogu. Kompilacja kopiuje wspólny polski słownik ustawień z `web/lib/radio-labels-pl.js`:
 
 ```powershell
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
@@ -14,9 +14,11 @@ APK powstaje w `app/build/outputs/apk/debug/app-debug.apk`. Kompilacja debug sł
 
 ## Połączenie i pozycja
 
-1. Wybierz **Bluetooth** z włączonym Bluetooth w radiu lub **Przewód USB** z przewodem K1 i adapterem USB OTG. Android zapyta o uprawnienia do urządzenia. BLE wykrywa radia reklamujące Nordic UART Service.
+1. Wybierz **Połącz przez Bluetooth** albo **Połącz przez USB** z przewodem K1 i adapterem USB OTG. Przy pierwszym połączeniu BLE w radiu włącz **MENU → BLUETOOTH → BLUETOOTH**. Gdy Bluetooth jest już włączony, wyłącz go i włącz ponownie, aby otworzyć na dwie minuty okno parowania. Klawisz `5` w aplikacji BT SERIAL lub BT CPS także otwiera okno parowania. W Androidzie wybierz radio, naciśnij **Sparuj** i wpisz w systemowym oknie sześć cyfr wyświetlonych przez radio. Przy prawidłowo zapisanej parze aplikacja przechodzi bezpośrednio do połączenia.
 2. Odczytaj ekran, użyj klawiszy albo otwórz listę ustawień zwróconych przez radio. Przytrzymanie przycisku na ekranie odpowiada długiemu naciśnięciu klawisza na radiu.
 3. W radiu ustaw znak wywoławczy w APRS, wróć na ekran główny i zatrzymaj skanowanie. W Androidzie wybierz **GPS dla APRS → Odczytaj pozycję z GPS**, przyznaj dokładną lokalizację i potwierdź **Zapisz pozycję w radiu**. Po potwierdzeniu z radia możesz ponownie otworzyć APRS.
+
+Jeśli radio odrzuca połączenie, rozłącz inne urządzenie sterujące tym radiem i ponownie otwórz jego okno parowania. Jeśli Android zgłasza błąd szyfrowania pomimo zapisanej pary, użyj **Jak sparować radio? → Ustawienia Bluetooth**, usuń parę dla tego radia i połącz się jeszcze raz. Aplikacja zapamiętuje identyfikator ostatniego radia Bluetooth lokalnie, aby ułatwić ponowne połączenie z zapisaną parą. System wyświetla monit o uprawnienie **Urządzenia w pobliżu**. Do połączenia Bluetooth aplikacja nie wymaga udostępnienia pozycji GPS.
 
 Telefon pobiera pozycję tylko na żądanie z widocznego ekranu i nie zapisuje jej w plikach. GPS przyjmuje bieżący odczyt oraz dokładność zgłaszaną przez Androida do 150 m. Wysyłka odbywa się przez wybrane połączenie z radiem. Zapis do ustawień radia jest trwały w kompilacjach z obsługą zapisu. Późniejsze beacony radia mogą przekazać tę pozycję w eter. Automatyczna synchronizacja ruchu wymaga oddzielnej integracji z bieżącą pozycją w pamięci, żeby nie zapisywać jej wielokrotnie do flash.
 
