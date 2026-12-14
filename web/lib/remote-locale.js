@@ -1,6 +1,7 @@
 import { initLocale, language } from './locale.js';
 import page from './remote-page-pl.js';
 import messages from './remote-messages-pl.js';
+import systemNotes from './system-news-pl.js';
 
 const attributes = {
   Pages: 'Strony',
@@ -28,8 +29,13 @@ const attributes = {
 // The English source message identifies the translation. Values, such as a channel name,
 // are inserted after lookup so they never become translation keys.
 export function t(source, ...args) {
+  return textIn(language, source, ...args);
+}
+
+export function textIn(locale, source, ...args) {
   if (typeof source !== 'string') return source;
-  const text = language === 'pl' && Object.hasOwn(messages, source) ? messages[source] : source;
+  const text = locale !== 'pl' ? source : Object.hasOwn(messages, source) ? messages[source]
+    : Object.hasOwn(systemNotes, source) ? systemNotes[source] : source;
   return args.length ? text.replace(/\{(\d+)\}/g, (key, i) => args[i] ?? key) : text;
 }
 

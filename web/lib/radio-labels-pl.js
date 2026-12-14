@@ -220,5 +220,20 @@ export default {
   "not in this radio": "To ustawienie jest niedostępne w tym radiu.",
   "no such section": "Radio nie udostępnia tej sekcji.",
   "no such list": "Radio nie udostępnia tej listy.",
-  "no such setting": "Radio nie udostępnia tego ustawienia."
+  "no such setting": "Radio nie udostępnia tego ustawienia.",
+  "battery low": "Poziom baterii jest zbyt niski do aktualizacji.",
+  "press MENU": "Naciśnij MENU na radiu, aby potwierdzić.",
+  "ask first": "Najpierw wyślij do radia prośbę o aktualizację.",
+  "screen closed": "Ekran aktualizacji w radiu jest zamknięty.",
+  "nothing open": "Radio nie odbiera żadnego pliku.",
+  "not all there": "Radio nie otrzymało wszystkich danych.",
+  "no room": "Za mało miejsca w radiu.",
+  "no app there": "Pod wskazanym adresem nie ma aplikacji.",
+  "not for this radio": "Plik jest dla innego wariantu radia.",
+  "not for this system": "Plik jest dla innej wersji systemu.",
+  "memory": "Za mało pamięci na tę operację.",
+  "flash": "Błąd zapisu w pamięci flash radia.",
+  "crc": "Dane mają błędną sumę CRC.",
+  "no reply": "Brak odpowiedzi z radia.",
+  "the radio stopped answering": "Radio przestało odpowiadać."
 };

@@ -20,6 +20,7 @@
 #include "module/loader.h"
 #include "module/shelf.h"
 #include "patch/patch.h"
+#include "store/sq3a.h"
 #include "variant.h"
 
 static uint8_t flash[0x100000], ext[0x200000], *xip;
@@ -31,6 +32,7 @@ uint32_t gAppsUptimeMs = 5000;
 uint32_t gAppsTune; int gAppsChannel; bool gAppsFlashOk;
 bool gDebug, gPicOn;
 uint8_t gMonBt;
+Sq3aPrefs_t gSq3a;
 const uint32_t gVariantKind = SYS_KIND_NRF;
 
 /* what the system may write (driver/flash.c WRITABLE): checked here again */
@@ -95,6 +97,7 @@ uint8_t BATTERY_Raw(void) { return 100; }
 const char *VERSION_Build(void) { return "host"; }
 const char *VERSION_Show(void) { return "SQ3A-1.0.30"; }
 const char *VERSION_Stamp(void) { return "2026-12-14 08:09:07"; }
+const char *UI_Local(const char *text) { return text; }
 void SYSTEM_WatchdogClear(void) {}
 void CRASH_CleanOff(void) {}
 void IRQ_GlobalOff(void) {}

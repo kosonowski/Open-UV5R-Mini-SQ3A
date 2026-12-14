@@ -13,7 +13,8 @@ import { systemNews, appNews } from './lib/news.js';
 import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
 import { KINDS } from './lib/ufw.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, radioState, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
-import { t } from './lib/remote-locale.js';
+import { t, textIn } from './lib/remote-locale.js';
+import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { language, number } from './lib/locale.js';
 import { catalogue, updates, warnings } from './lib/catalog-pl.js';
 
@@ -52,11 +53,14 @@ export const hasApp = id => !!have?.all.some(m => m.id === id);   // in the conn
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function msg(t, kind = '') { for (const id of ['amsg', 'upmsg']) { $(id).textContent = t; $(id).className = 'msg ' + kind; } }
 function log(t) { const l = $('alog'); l.textContent += t + '\n'; l.scrollTop = l.scrollHeight; }
+const buildLog = message => log(preparationProgress(message));
 function bar(a, b) { $('abar').hidden = false; $('abar').max = b; $('abar').value = a; }
 const kb = n => number.format(Math.round(n / 102.4) / 10) + ' KB';
 const split = v => 'src/module/map.h' in v.files;
 // the radio's build and the site's newest, as commits of the site's index
 const here = () => (index && have && commitOf(index, have.build)) || null;
+const radioLocale = () => have?.locale || language;
+const transferOptions = { log, text: t, reason: transferProblem };
 const commit = sha => index?.commits.find(c => c.sha === sha) || null;
 function apps() {
   const h = here(), v = version && commit(version.sha);
@@ -77,7 +81,7 @@ async function getApps(list, gone = []) {
     let m = await fetchOurs(BASE, v, x, now);
     if (!m) {
       msg(t("Building {0}, which is newer than this page. The first time downloads the compiler (21 MB).", x.name));
-      m = await buildOwn(x.code, v.sha, now, log, () => {}, []);
+      m = await buildOwn(x.code, v.sha, now, buildLog, () => {}, []);
     }
     now = withApp(now, m);
     out.push(m);
@@ -95,25 +99,25 @@ function pending() {
   return { system, ups, sha, h, then, name: market?.versions.find(v => v.sha === (system ? sha : version?.sha))?.name || '' };
 }
 const split2 = v => v.apps.length > 0;
-function displayApp(x) {
-  const translation = language === 'pl' ? catalogue[x.name] : null;
+function displayApp(x, locale = language) {
+  const translation = locale === 'pl' ? catalogue[x.name] : null;
   if (!translation) return x;
   const [title, text] = translation;
   const news = Object.fromEntries(Object.entries(x.news || {}).map(([ver, text]) => [ver, updates[x.name]?.[ver] ?? text]));
-  const warn = x.warn && [warnings[x.name], x.rf && t('RF: it can transmit; the core checks the band, power and every other refusal.')].filter(Boolean).join(' ');
+  const warn = x.warn && [warnings[x.name], x.rf && textIn(locale, 'RF: it can transmit; the core checks the band, power and every other refusal.')].filter(Boolean).join(' ');
   return { ...x, title: x.title === 'APRS SQ3A' ? x.title : title, text, warn: warn || x.warn, news };
 }
-const newsLines = (x, localized = false) => {
-  const n = appNews(localized ? displayApp(x) : x, x.mod?.ver || 0, x.app.ver || 0x100);
-  return n.length || !x.move ? n : [localized ? t('goes to the external flash') : 'goes to the external flash'];
+const newsLines = (x, locale = language) => {
+  const n = appNews(displayApp(x, locale), x.mod?.ver || 0, x.app.ver || 0x100);
+  return n.length || !x.move ? n : [textIn(locale, 'goes to the external flash')];
 };
-function newsOf(p, localized = false) {
-  const tr = localized ? t : s => s;
+function newsOf(p, locale = language) {
+  const tr = source => textIn(locale, source);
   const n = p.system && p.h && p.then ? systemNews(p.h.time, p.then.time).map(s => tr(s)) : [];
-  for (const x of p.ups) for (const line of newsLines(x, localized)) n.push(`${x.name}: ${line}`);
-  const quiet = p.ups.filter(x => !newsLines(x, localized).length);
+  for (const x of p.ups) for (const line of newsLines(x, locale)) n.push(`${displayApp(x, locale).title}: ${line}`);
+  const quiet = p.ups.filter(x => !newsLines(x, locale).length);
   if (quiet.length) n.push(tr(quiet.length === p.ups.length ? 'Apps: ' : 'Also: ') +
-    quiet.map(x => localized ? displayApp(x).title : x.title).join(', '));
+    quiet.map(x => displayApp(x, locale).title).join(', '));
   if (p.system && !n.length) n.push(tr('Fixes and small changes'));
   return n;
 }
@@ -174,7 +178,7 @@ function card(app) {
   if (x.other) btn(t("Reinstall"), 'add', false);
   if (acts.childNodes.length) b.append(acts);
   if (x.state === 'update') {
-    const n = x.move ? [] : newsLines(app, true);
+    const n = x.move ? [] : newsLines(app);
     if (n.length) head.after(el('p', 'app-new', t("New: ") + n.join('. ')));
   }
   c.append(appPicture(x), b);
@@ -238,7 +242,7 @@ function render() {
   $('a-every').hidden = !have || free.length < 2;
   $('a-every').disabled = busy;
   $('a-every').textContent = t("Install others ({0})", free.length);
-  showNews(have ? newsOf(p, true) : []);
+  showNews(have ? newsOf(p) : []);
   // what waits
   const n = picked.size, adds = [...picked.values()].filter(v => v === 'add').length;
   $('a-cart').hidden = !n || !have;
@@ -263,7 +267,11 @@ async function run(fn) {
   busy = true; render();
   let awake = null;                      // a phone's screen going off would stop the transfer
   try { awake = await navigator.wakeLock?.request('screen'); } catch { /* not allowed now */ }
-  try { await fn(); } catch (e) { msg(t("Not done: ") + e.message, 'bad'); log(t("Not done: ") + e.message); }
+  try { await fn(); } catch (e) {
+    const message = t("Not done: ") + transferProblem(e);
+    msg(message, 'bad');
+    log(message);
+  }
   try { await awake?.release(); } catch { /* */ }
   busy = false; $('abar').hidden = true; render();
 }
@@ -272,7 +280,7 @@ async function menu(system, n, label, notes = []) {
   await askRadio(link, system, n, label, notes);
   msg(t("Press MENU on the radio to go ahead."));
   const r = await waitMenu(link, () => !!link);
-  if (r !== 'go') { await bye(link); throw new Error(r === 'no' ? t("Later was chosen on the radio. Nothing changed.") : t("Nobody pressed MENU on the radio. Nothing changed.")); }
+  if (r !== 'go') { await bye(link); throw new TransferMessage(r === 'no' ? t("Later was chosen on the radio. Nothing changed.") : t("Nobody pressed MENU on the radio. Nothing changed.")); }
 }
 
 function sent(system) {
@@ -290,21 +298,21 @@ const apply = () => run(async () => {
   if (add.some(x => x.state === 'old')) {              // they need the newer system: it comes along
     const p = pending(), ups = p.ups.filter(x => picked.get(x.id) !== 'remove' && !add.includes(x));
     const more = await getApps(ups, gone);
-    await menu(true, mods.length + more.length, version.name, newsOf({ ...p, ups: [...add, ...ups] }));
+    await menu(true, mods.length + more.length, version.name, newsOf({ ...p, ups: [...add, ...ups] }, radioLocale()));
     await holding(async () => sendSystem(await buildSystem(version.sha), [...mods, ...more], gone), [...add, ...ups]);
     return;
   }
-  await menu(false, list.length, list.length === 1 ? (gone.length ? 'DELETE ' : '') + list[0].name : mods.length ? version.name : 'DELETE APPS', mods.length ? newsOf({ system: false, ups: add }) : gone.length > 1 ? gone.map(m => m.name) : []);
+  await menu(false, list.length, list.length === 1 ? (gone.length ? 'DELETE ' : '') + list[0].name : mods.length ? version.name : 'DELETE APPS', mods.length ? newsOf({ system: false, ups: add }, radioLocale()) : gone.length > 1 ? gone.map(m => m.name) : []);
   msg(mods.length ? t("Sending. Keep the radio on.") : t("Deleting."));
-  await install(link, have, null, { system: false, mods, removes: gone, log, progress: bar });
+  await install(link, have, null, { ...transferOptions, system: false, mods, removes: gone, progress: bar });
   remember1(add);
   sent(false);
 });
 
 // apps of people's own (make.js, sources.js): built for this radio already
 const ownRun = async fn => {
-  if (!link || !have) throw new Error(t("connect a radio first"));
-  if (busy) throw new Error(t("something else is being sent"));
+  if (!link || !have) throw new TransferMessage(t("connect a radio first"));
+  if (busy) throw new TransferMessage(t("something else is being sent"));
   let failed = null;
   await run(async () => { try { await fn(); } catch (e) { failed = e; throw e; } });
   if (failed) throw failed;
@@ -312,19 +320,21 @@ const ownRun = async fn => {
 const ownMenu = async (n, label, notes) => {
   await askRadio(link, false, n, label, notes);
   const r = await waitMenu(link, () => !!link);
-  if (r !== 'go') { await bye(link); throw new Error(r === 'no' ? t("Later was chosen on the radio. Nothing changed.") : t("Nobody pressed MENU on the radio. Nothing changed.")); }
+  if (r !== 'go') { await bye(link); throw new TransferMessage(r === 'no' ? t("Later was chosen on the radio. Nothing changed.") : t("Nobody pressed MENU on the radio. Nothing changed.")); }
 };
 export const installOwn = (mods, say, progress) => ownRun(async () => {
   const one = mods.length === 1, same = have.all.some(x => x.id === mods[0].id);
-  await ownMenu(mods.length, one ? mods[0].name : `${mods.length} OWN APPS`, [...(one ? [same ? 'YOUR OWN APP AGAIN' : 'YOUR OWN APP'] : mods.slice(0, 4).map(m => m.name)), 'NOT CHECKED BY US']);
+  const tr = (key, ...args) => textIn(radioLocale(), key, ...args);
+  await ownMenu(mods.length, one ? mods[0].name : tr('{0} OWN APPS', mods.length),
+    [...(one ? [tr(same ? 'YOUR OWN APP AGAIN' : 'YOUR OWN APP')] : mods.slice(0, 4).map(m => m.name)), tr('NOT CHECKED BY US')]);
   say(t("Sending. Keep the radio on."));
-  await install(link, have, null, { system: false, mods, log, progress });
+  await install(link, have, null, { ...transferOptions, system: false, mods, progress });
   say(t("{0}: sent. Look in MENU, APPS after the restart.", mods.map(m => m.name).join(', ')), 'good');
   sent(false);
 });
 export const removeOwn = (mod, say) => ownRun(async () => {
   await ownMenu(1, 'DELETE ' + mod.name, []);
-  await install(link, have, null, { system: false, mods: [], removes: [mod], log });
+  await install(link, have, null, { ...transferOptions, system: false, mods: [], removes: [mod] });
   say(t("{0} is out. The radio is restarting.", mod.name), 'good');
   sent(false);
 });
@@ -337,16 +347,16 @@ async function holding(fn, list) {
 
 async function buildSystem(sha = $('a-sysver').value) {
   if (own) return own;
-  const v = await loadVersion(BASE, index, sha, log);
-  if (!split(v)) throw new Error(t("that version is from before updates in parts: it needs a full cable update"));
+  const v = await loadVersion(BASE, index, sha, buildLog);
+  if (!split(v)) throw new TransferMessage(t("that version is from before updates in parts: it needs a full cable update"));
   const old = await recall(have.sum);      // the switches this radio's system was built with, if this browser built it
   const sw = { ...(old?.switches || {}) };
   for (const k of Object.keys(sw)) if (!v.features.some(f => f.name === k)) delete sw[k];
   const kind = kindOf();
-  if (!kind) throw new Error(t("unknown kind of radio"));
+  if (!kind) throw new TransferMessage(t("unknown kind of radio"));
   const name = buildName(index, v, cfgCode(v.features, sw));
   msg(t("Building ") + name + t(". The first time downloads the compiler (21 MB)."));
-  const r = await buildFirmware(BASE, v, sw, name, log, KINDS[kind].goal, '', name === have.build ? have.stamp : undefined);
+  const r = await buildFirmware(BASE, v, sw, name, buildLog, KINDS[kind].goal, '', name === have.build ? have.stamp : undefined);
   await remember(r.bin, sw, v.sha);
   return r.bin;
 }
@@ -370,7 +380,7 @@ async function runningSystem() {
     return null;                     // a build the site cannot name: the whole system, as before
   }
   try {
-    const v = await loadVersion(BASE, index, h.sha, log);
+    const v = await loadVersion(BASE, index, h.sha, buildLog);
     if (!split(v)) {
       say(t("that version has no system of its own (from before updates in parts): no base"));
       return null;                   // from before updates in parts
@@ -394,7 +404,7 @@ async function runningSystem() {
       switches: sw || t("the version's own features.mk") });
     msg(t("Rebuilding the system this radio runs, to send only what changed."));
     // Reproduce the exact previous system, including the UTC time in ABOUT.
-    const r = await buildFirmware(BASE, v, sw || {}, rb, log, KINDS[kind].goal, tc, have.stamp);
+    const r = await buildFirmware(BASE, v, sw || {}, rb, buildLog, KINDS[kind].goal, tc, have.stamp);
     const sys = systemOf(r.bin), sum = sys && sectorSum(sys);
     say(t("rebuilt:"), { system: sys ? sys.length : 0, sum: sum ? hx(sum) : null, radio: hx(have.sum),
       same: sum === have.sum, nameInImage: sys ? headOf(sys).build : null, layoutInImage: sys ? headOf(sys).layout : null });
@@ -407,7 +417,7 @@ async function runningSystem() {
     return sys;
   } catch (e) {
     say(t("rebuilding it failed:"), e);
-    log(t("Could not rebuild the system this radio runs ({0}): sending the whole system instead.", e.message));
+    log(t("Could not rebuild the system this radio runs ({0}): sending the whole system instead.", transferProblem(e, 'Build details are available in the browser console.')));
     return null;
   }
 }
@@ -416,7 +426,7 @@ async function runningSystem() {
 async function sendSystem(image, mods = null, removes = []) {
   const c = compare(have, image), old = c.system ? await runningSystem() : null;
   msg(t("Sending. Keep the radio on."));
-  await install(link, have, c, { system: c.system, mods: mods || c.changed, removes, old, log, progress: bar });
+  await install(link, have, c, { ...transferOptions, system: c.system, mods: mods || c.changed, removes, old, progress: bar });
   sent(c.system);
 }
 
@@ -427,7 +437,7 @@ const updateSystem = () => run(async () => {
   const n = site ? ups.length : c.changed.length;
   if (!c.system && !n) { msg(t("The radio has exactly this already."), 'good'); return; }
   const mods = site ? await getApps(ups) : null;
-  await menu(c.system, n, c.head.build.slice(0, 20), own ? [] : newsOf({ ...p, system: c.system, ups }));
+  await menu(c.system, n, c.head.build.slice(0, 20), own ? [] : newsOf({ ...p, system: c.system, ups }, radioLocale()));
   await sendSystem(image, mods);
   remember1(ups);
 });
@@ -440,13 +450,13 @@ async function installAll(p) {
     return;
   }
   msg(t("Sending. Keep the radio on."));
-  await install(link, have, null, { system: false, mods, log, progress: bar });
+  await install(link, have, null, { ...transferOptions, system: false, mods, progress: bar });
   remember1(p.ups);
   sent(false);
 }
 const updateAll = () => run(async () => {
   const p = pending();
-  await menu(p.system, p.ups.length, p.name, newsOf(p));
+  await menu(p.system, p.ups.length, p.name, newsOf(p, radioLocale()));
   await installAll(p);
 });
 
@@ -468,7 +478,7 @@ async function offer() {
   const what = [newer && t("Version {0} is out", name), ups.length && t("Apps with an update: {0}", ups.length)].filter(Boolean).join(', ');
   if (later[name] && Date.now() - later[name] < DAY) { msg(t("{0}. You chose later on the radio today.", what)); return; }
   msg(t("{0}. Press MENU on the radio to install.", what));
-  await askRadio(link, newer, ups.length, name, newsOf(p));
+  await askRadio(link, newer, ups.length, name, newsOf(p, radioLocale()));
   const l = link, r = await waitMenu(l, () => link === l && !busy, 90000);
   if (r === 'no') { try { localStorage.setItem('uv5r-later', JSON.stringify({ [name]: Date.now() })); } catch { /* */ } msg(t("Later was chosen on the radio.")); }
   if (link !== l || busy) return;
@@ -479,7 +489,9 @@ async function offer() {
 // --- start, link up, link down
 const ready = (async () => {
   try { index = await loadIndex(BASE); } catch { /* a bare copy of the site */ }
-  try { market = await loadMarket(BASE); market.versions = market.versions.filter(v => v.layout >= GOOD_LAYOUT); } catch (e) { msg(e.message + '.'); }
+  try { market = await loadMarket(BASE); market.versions = market.versions.filter(v => v.layout >= GOOD_LAYOUT); } catch (e) {
+    msg(transferProblem(e, 'The app catalogue could not be loaded. Try refreshing the page.'));
+  }
   try {
     const site = await loadOurs(BASE);
     ours = site.apps;
@@ -566,7 +578,7 @@ export async function connected(l, restarted) {
     return;
   }
   render();
-  if (!showUpgrade()) offer().catch(e => { if (link === l) msg(e.message); });
+  if (!showUpgrade()) offer().catch(e => { if (link === l) msg(transferProblem(e)); });
 }
 
 export function disconnected() { notice.close(); link = have = null; picked.clear(); msg(''); render(); }

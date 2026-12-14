@@ -636,7 +636,7 @@ public final class MainActivity extends Activity {
             case "the radio is transmitting" -> R.string.radio_tx;
             default -> 0;
         };
-        if (known == 0) Toast.makeText(this, getString(R.string.radio_refused, radioLabels.get(reason)), Toast.LENGTH_LONG).show();
+        if (known == 0) Toast.makeText(this, radioLabels.refusal(reason, this), Toast.LENGTH_LONG).show();
         else notice(known);
     }
 

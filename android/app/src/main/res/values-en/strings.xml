@@ -43,6 +43,7 @@
     <string name="permission_denied">Permission to connect was denied.</string>
     <string name="link_error">The connection was lost or the radio did not respond. Connect again.</string>
     <string name="radio_refused">The radio refused the operation (%1$s).</string>
+    <string name="radio_refused_unknown">The radio refused the operation. Check the radio and try again.</string>
     <string name="radio_screen">Radio screen</string>
     <string name="radio_screen_waiting">The radio display appears here after connecting.</string>
     <string name="radio_screen_unavailable">This firmware does not expose a screen preview.</string>

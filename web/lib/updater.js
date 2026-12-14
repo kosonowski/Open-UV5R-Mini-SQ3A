@@ -7,7 +7,14 @@ const CHUNK = 96;                        // bytes of data a line
 const hex = v => (v >>> 0).toString(16).toUpperCase();
 const b64 = b => btoa(String.fromCharCode(...b));
 
-export class Refused extends Error {}
+const fill = (text, ...values) => text.replace(/\{(\d+)\}/g, (key, i) => values[i] ?? key);
+export class Refused extends Error {
+  constructor(key, ...values) {
+    super(fill(key, ...values));
+    this.key = key;
+    this.values = values;
+  }
+}
 
 // Builds before this flash layout wrote apps 4 KB too low: what they were told to put in or take out went wrong.
 export const GOOD_LAYOUT = 3;
@@ -32,6 +39,8 @@ export async function radioInfo(link) {
     } else if (w[0] === 'sq3a' && /^SQ3A-[\w.]+$/.test(w[1]) && validStamp(w.slice(2).join(' '))) {
       d.version = w[1];
       d.stamp = w.slice(2).join(' ');
+    } else if (w[0] === 'locale' && ['pl', 'en'].includes(w[1])) {
+      d.locale = w[1];
     } else if (w[0] === 'mod') {
       d.mods.push({ at: parseInt(w[1], 16), id: parseInt(w[2], 16), size: parseInt(w[3], 16), crc: parseInt(w[4], 16), name: w.slice(5).join(' '), ver: 0 });
     } else if (w[0] === 'shelf') {
@@ -47,9 +56,11 @@ export async function radioInfo(link) {
 }
 
 // notes: lines of what is new, shown under the question (a radio with an older build shows the question alone)
+const lcdText = text => String(text ?? '').replace(/[łŁ]/g, c => c === 'ł' ? 'l' : 'L')
+  .normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[–—−→]/g, '-').replace(/[^\x20-\x7e]/g, ' ');
 export async function askRadio(link, system, apps, label, notes = []) {
-  await cmd(link, `ask ${system ? 1 : 0} ${hex(apps)} ${label}`);
-  try { for (const n of notes.slice(0, 6)) await cmd(link, 'note ' + n.replace(/[^\x20-\x7e]/g, '').slice(0, 80)); } catch { /* */ }
+  await cmd(link, `ask ${system ? 1 : 0} ${hex(apps)} ${lcdText(label)}`);
+  try { for (const n of notes.slice(0, 6)) await cmd(link, 'note ' + lcdText(n).slice(0, 80)); } catch { /* */ }
 }
 // an app of the main flash where the ones of the external flash run
 // the run slot of either layout: neither one's lies where the other has apps
@@ -123,11 +134,11 @@ function sendData(link, data, progress) {
 }
 
 // damaged on the way: once more, up to three times
-async function again(fn, log) {
+async function again(fn, report, reason) {
   for (let n = 1; ; n++) {
     try { return await fn(); } catch (e) {
       if (n === 3 || !['crc', 'not all there', 'no reply', 'the radio stopped answering'].includes(e.message)) throw e;
-      log(`Damaged on the way (${e.message}), sending it again`);
+      report('Damaged on the way ({0}), sending it again', reason(e));
     }
   }
 }
@@ -168,22 +179,25 @@ export function inTheWay(have, mods, removes = []) {
 export async function install(link, have, c, o) {
   try { return await put(link, have, c, o); } catch (e) {
     if (/^flash/.test(e.message)) try {                  // what the flash says of itself, for the log
-      for (const l of await cmd(link, 'look', 8000)) o.log?.(l);
+      for (const l of await cmd(link, 'look', 8000)) o.log?.((o.text || fill)('Flash details: {0}', l));
     } catch { /* an older radio */ }
     throw e;
   }
 }
 
-async function put(link, have, c, { system, mods, removes = [], old = null, log = () => {}, progress = () => {} }) {
+async function put(link, have, c, { system, mods, removes = [], old = null, log = () => {}, progress = () => {},
+  text = fill, reason = e => e.message }) {
+  const report = (key, ...values) => log(text(key, ...values));
   if (have.layout < GOOD_LAYOUT) throw new Refused('this radio needs one full cable flash first');
   const api = system ? c.head.api : have.api;
   for (const m of mods)
-    if (m.api >>> 16 !== api >>> 16 || (m.api & 0xFFFF) > (api & 0xFFFF)) throw new Refused(`${m.name} needs the newer system: update everything`);
+    if (m.api >>> 16 !== api >>> 16 || (m.api & 0xFFFF) > (api & 0xFFFF))
+      throw new Refused('{0} needs the newer system: update everything', m.name);
   const way = inTheWay(have, mods, removes), other = way.find(x => !mods.some(m => m.id === x.id || m.gone?.some(g => g.at === x.at)));
-  if (other) throw new Refused(`${other.name} is in the way: delete it first, or update all apps`);
+  if (other) throw new Refused('{0} is in the way: delete it first, or update all apps', other.name);
   for (const m of way) await cmd(link, 'rm ' + hex(m.at));      // it comes back at its new place
   for (const m of removes) {
-    log(`Deleting ${m.name}`);
+    report('Deleting {0}', m.name);
     await cmd(link, m.ext ? 'xrm ' + hex(m.id) : 'rm ' + hex(m.at));
   }
   if (system) {
@@ -191,14 +205,14 @@ async function put(link, have, c, { system, mods, removes = [], old = null, log 
     if (!base) console.info('[update] no copy of the radio\'s system here (sum ' + have.sum.toString(16) +
       (old ? ', and the one offered is not it' : '') + '): the whole system goes, which may not fit the stage');
     const p = makePatch(base, c.sys, !base, have.sum);
-    log(`Sending the system: ${p.data.length} bytes${base ? ' (only what changed)' : ''}`);
-    await again(() => putSystem(link, p, progress), log);
+    report(base ? 'Sending the system: {0} bytes (only what changed)' : 'Sending the system: {0} bytes', p.data.length);
+    await again(() => putSystem(link, p, progress), report, reason);
   }
   for (const m of mods) {
-    log(`Sending ${m.name}: ${m.size} bytes`);
-    try { await again(() => putModule(link, m, progress), log); } catch (e) {
+    report('Sending {0}: {1} bytes', m.name, m.size);
+    try { await again(() => putModule(link, m, progress), report, reason); } catch (e) {
       if (!system || e.message !== 'not for this system') throw e;
-      log(`${m.name} goes in after the restart`);   // a radio from before it could take the two together
+      report('{0} goes in after the restart', m.name);   // a radio from before it could take the two together
     }
   }
   await cmd(link, 'done');

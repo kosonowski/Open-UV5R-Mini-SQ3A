@@ -2,6 +2,14 @@
 
 ## Niewydane
 
+## SQ3A Edition 1.0.31 · 14 grudnia 2026
+
+### Polski w aktualizacjach
+
+- Ekran aktualizacji w radiu w języku polskim pokazuje przetłumaczone potwierdzenie, postęp, wynik oraz komunikaty o błędach. Noty o zmianach przesłane z zakładki **Aplikacje** korzystają z języka radia.
+- Zakładka **Aplikacje** oraz instalator przewodowy wyświetlają po polsku postęp i komunikaty aktualizacji. Uzupełniono polskie noty starszych wersji.
+- Android 0.2.5 pokazuje po polsku przyczyny odmowy wykonania polecenia przez radio. W podglądzie ekranu językiem napisów nadal steruje ustawienie w radiu.
+
 ## SQ3A Edition 1.0.30 · 14 grudnia 2026
 
 ### Strona, instalator i historia zmian

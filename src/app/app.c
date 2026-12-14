@@ -5049,8 +5049,8 @@ static void draw_help(void)
 			                 : (gSq3a.language ? HELP_MW_LIST_PL : HELP_MW_LIST);
 		title = UI_Local("SCAN LIST");
 	} else if (s_help_from == SCREEN_APP && s_app) {
-		title = UI_AppName(s_app->name);
-		lines = UI_AppHelp(s_app->name, s_app->help);
+		title = s_app == &APP_UPDATE ? UI_Local(s_app->name) : UI_AppName(s_app->name);
+		lines = s_app == &APP_UPDATE ? UI_Local(s_app->help) : UI_AppHelp(s_app->name, s_app->help);
 		more = gSq3a.language ? HELP_APP_PL : HELP_APP;
 	}
 	UI_HelpBegin(title, s_help_top);

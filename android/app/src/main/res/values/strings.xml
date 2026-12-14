@@ -43,6 +43,7 @@
     <string name="permission_denied">Brak uprawnienia do połączenia.</string>
     <string name="link_error">Utracono połączenie lub radio nie odpowiedziało. Połącz ponownie.</string>
     <string name="radio_refused">Radio odrzuciło operację (%1$s).</string>
+    <string name="radio_refused_unknown">Radio odrzuciło operację. Sprawdź stan radia i spróbuj ponownie.</string>
     <string name="radio_screen">Ekran radiotelefonu</string>
     <string name="radio_screen_waiting">Obraz z radiotelefonu pojawi się po połączeniu.</string>
     <string name="radio_screen_unavailable">Ta wersja firmware’u nie udostępnia podglądu obrazu.</string>

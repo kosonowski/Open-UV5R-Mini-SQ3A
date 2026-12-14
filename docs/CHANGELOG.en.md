@@ -1,5 +1,13 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## SQ3A Edition 1.0.31 · 14 December 2026
+
+### Polish update messages
+
+- The radio's update screen shows translated confirmation, progress, results and error messages in Polish. The **Apps** tab sends release notes in the language selected on the radio.
+- The **Apps** tab and cable installer show update progress and messages in Polish. Older release notes are now available in Polish.
+- Android 0.2.5 shows Polish explanations when the radio refuses a command. The screen preview follows the language selected on the radio.
+
 ## SQ3A Edition 1.0.30 · 14 December 2026
 
 ### Website, installer and release history

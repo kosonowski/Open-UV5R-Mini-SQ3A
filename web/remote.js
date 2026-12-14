@@ -9,6 +9,7 @@ import * as sources from './sources.js';
 import { asApp, phone } from './lib/pwa.js';
 import { initRemoteLocale } from './lib/remote-locale.js';
 import { t } from './lib/remote-locale.js';
+import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 
 initRemoteLocale();
 cps.start();
@@ -109,9 +110,9 @@ async function pollBody() {
 // or a cancel too.
 let cpsRaw = null, cpsHeard = false, active = null;
 async function cpsBorrow() {
-  if (!link) throw new Error(t("Connect at the top to read or write the radio."));
-  if (cpsRaw) throw new Error(t("The CPS already has the cable."));
-  if (updating()) throw new Error(t("Wait for the app or system update to finish."));
+  if (!link) throw new TransferMessage(t("Connect at the top to read or write the radio."));
+  if (cpsRaw) throw new TransferMessage(t("The CPS already has the cable."));
+  if (updating()) throw new TransferMessage(t("Wait for the app or system update to finish."));
   const l = link;
   clearInterval(timer); timer = null;
   await active;                                // a poll that was already on its way
@@ -119,7 +120,7 @@ async function cpsBorrow() {
   await stopStream();
   cpsHeard = !!player;
   if (cpsHeard) { listenOff(); try { await l.cmd('audio 0'); } catch { /* it stops by itself */ } }
-  if (link !== l) throw new Error(t("the radio went away"));
+  if (link !== l) throw new TransferMessage(t("the radio went away"));
   const raw = l.lend();
   cpsRaw = raw;
   document.body.classList.add('cps-link');
@@ -143,8 +144,8 @@ async function connect(kind, port = null) {       // port: one this page had ope
   let l = null;
   try {
     if (link || (want && !port)) await disconnect();
-    if (kind === 'ble' && !navigator.bluetooth) throw new Error(t("this browser has no Web Bluetooth"));
-    if (kind === 'cable' && !navigator.serial) throw new Error(t("this browser has no Web Serial"));
+    if (kind === 'ble' && !navigator.bluetooth) throw new TransferMessage(t("this browser has no Web Bluetooth"));
+    if (kind === 'cable' && !navigator.serial) throw new TransferMessage(t("this browser has no Web Serial"));
     l = kind === 'ble' ? new BleRemote() : new SerialRemote();
     await l.open(port);
     l.onEvent = e => log('# ' + e);
@@ -172,7 +173,8 @@ async function connect(kind, port = null) {       // port: one this page had ope
   } catch (e) {
     if (l) await l.close();
     link = null;
-    if (!port) msg(t("Not connected: ") + (e.message === 'no reply' ? t("no answer. Turn the radio on and check the cable.") : e.message), 'bad');
+    if (!port) msg(t("Not connected: ") + (e.message === 'no reply' ? t("no answer. Turn the radio on and check the cable.")
+      : transferProblem(e, 'Could not connect to the radio. Check its connection and try again.')), 'bad');
   }
   connecting = false;
   $('b-cable').disabled = $('b-ble').disabled = false;
@@ -270,8 +272,8 @@ $('b-listen').addEventListener('click', async () => {
   $('b-listen').textContent = t("Stop");
   try {
     const r = await link.cmd('audio 1');
-    if (!/1/.test(r.join(' '))) throw new Error(t("no AUDIO LINK in this build"));
-  } catch (e) { listenOff(); msg(t("Listen: ") + e.message, 'bad'); }
+    if (!/1/.test(r.join(' '))) throw new TransferMessage(t("no AUDIO LINK in this build"));
+  } catch (e) { listenOff(); msg(t("Listen: ") + transferProblem(e, 'The radio did not respond. Check its power and connection.'), 'bad'); }
 });
 $('b-cable').addEventListener('click', () => { document.body.classList.remove('choosing'); connect('cable'); });
 $('b-ble').addEventListener('click', () => { document.body.classList.remove('choosing'); connect('ble'); });
@@ -299,7 +301,8 @@ for (const [k, label] of KEYS) {
   let down = 0;
   const press = ms => {
     if (!link) return msg(t("Connect first."), 'bad');
-    link.cmd(`key ${k} ${ms}`).then(() => stream || setTimeout(poll, ms + 150)).catch(e => msg(e.message, 'bad'));
+    link.cmd(`key ${k} ${ms}`).then(() => stream || setTimeout(poll, ms + 150))
+      .catch(e => msg(transferProblem(e, 'The radio did not respond. Check its power and connection.'), 'bad'));
   };
   b.addEventListener('pointerdown', () => { down = performance.now(); });
   b.addEventListener('pointerup', () => { if (down) press(performance.now() - down > 500 ? 800 : 70); down = 0; });

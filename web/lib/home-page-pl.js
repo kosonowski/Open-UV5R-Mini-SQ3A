@@ -1,5 +1,5 @@
 export default {
-  android: 'Android 0.2.4',
+  android: 'Android 0.2.5',
   'android-text': 'Pobierz APK dla Androida 12 lub nowszego. Kompilacja debug do ręcznej instalacji.',
   apps: 'Aplikacje',
   intro: 'Otwarte oprogramowanie z polskim menu, Multiwatch na VFO-B i APRS. W przeglądarce przejrzysz aplikacje radia i ułożysz własną listę kanałów oraz przemienników FM.',

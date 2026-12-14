@@ -16,7 +16,9 @@
 #include "module/loader.h"
 #include "module/shelf.h"
 #include "patch/patch.h"
+#include "store/sq3a.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/status.h"
 #include "ui/theme.h"
 
@@ -215,6 +217,7 @@ static void info(void)
 		put(put(o, " "), VERSION_Stamp());
 		MON_Line(b);
 	}
+	MON_Line(gSq3a.language ? "@locale pl" : "@locale en");
 	for (int i = 0; (h = MODULES_Head(i)) != 0; i++) {
 		o = phex(put(b, "@mod "), (uint32_t)(uintptr_t)h, 8);
 		*o++ = ' ';
@@ -974,11 +977,11 @@ static void draw(bool full)
 
 	if (full) {
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
-		UI_TitleBar(del ? "DELETE" : "UPDATE", "");
+		UI_TitleBar(UI_Local(del ? "DELETE" : "UPDATE"), "");
 	}
 	if (UPD_Busy() || s_msg) {
-		UI_PrintPadded(s_kind ? "RECEIVING" : "", 2, 24, COLOR_TEXT, COLOR_BG, 21);
-		UI_PrintPadded(s_msg ? s_msg : "", 2, 38, COLOR_INFO, COLOR_BG, 21);
+		UI_PrintPadded(s_kind ? UI_Local("RECEIVING") : "", 2, 24, COLOR_TEXT, COLOR_BG, 21);
+		UI_PrintPadded(s_msg ? UI_Local(s_msg) : "", 2, 38, COLOR_INFO, COLOR_BG, 21);
 		if (s_kind && s_len) {
 			uint32_t pc = s_off * 100u / s_len;
 			o = APPS_PutInt(b, (int)pc);
@@ -988,35 +991,40 @@ static void draw(bool full)
 			ST7735S_FillRect(2, 66, (uint8_t)(pc * 124u / 100u + 1u), 6, COLOR_ACCENT);
 			ST7735S_FillRect((uint8_t)(3u + pc * 124u / 100u), 66, (uint8_t)(125u - pc * 124u / 100u), 6, COLOR_FAINT);
 		}
-		if (s_reason && !s_kind)
-			UI_PrintPadded(s_reason, 2, 80, COLOR_WARN, COLOR_BG, 21);
-		UI_PrintPadded("KEEP THE LINK AND", 2, 96, COLOR_DIM, COLOR_BG, 21);
-		UI_PrintPadded("THE RADIO ON", 2, 106, COLOR_DIM, COLOR_BG, 21);
+		if (s_reason && !s_kind) {
+			const char *reason = UI_Local(s_reason);
+			if (gSq3a.language && reason == s_reason)
+				reason = UI_Local("WRITE FAILED");
+			UI_PrintPadded(reason, 2, 80, COLOR_WARN, COLOR_BG, 21);
+		}
+		UI_PrintPadded(UI_Local("KEEP THE LINK AND"), 2, 96, COLOR_DIM, COLOR_BG, 21);
+		UI_PrintPadded(UI_Local("THE RADIO ON"), 2, 106, COLOR_DIM, COLOR_BG, 21);
 		return;
 	}
 	if (s_state == GO) {
-		UI_PrintPadded("WAITING FOR THE PC", 2, 24, COLOR_TEXT, COLOR_BG, 21);
-		UI_PrintPadded("EXIT   CANCEL", 2, 118, COLOR_DIM, COLOR_BG, 21);
+		UI_PrintPadded(UI_Local("WAITING FOR THE PC"), 2, 24, COLOR_TEXT, COLOR_BG, 21);
+		UI_PrintPadded(UI_Local("EXIT   CANCEL"), 2, 118, COLOR_DIM, COLOR_BG, 21);
 		return;
 	}
-	UI_PrintPadded(!del ? "UPDATE AVAILABLE" : s_want_mods > 1u ? "DELETE THESE APPS?" : "DELETE THIS APP?", 2, 15, COLOR_WARN, COLOR_BG, 21);
-	UI_PrintPadded(del ? s_label + 7 : s_label, 2, 26, COLOR_TEXT, COLOR_BG, 21);
+	UI_PrintPadded(UI_Local(!del ? "UPDATE AVAILABLE" : s_want_mods > 1u ? "DELETE THESE APPS?" : "DELETE THIS APP?"),
+	               2, 15, COLOR_WARN, COLOR_BG, 21);
+	UI_PrintPadded(del ? (s_want_mods > 1u ? UI_Local("APPS") : s_label + 7) : s_label, 2, 26, COLOR_TEXT, COLOR_BG, 21);
 	o = b;
 	for (const char *q = s_want_sys ? s_want_mods ? "SYSTEM + " : "SYSTEM" : ""; *q; )
 		*o++ = *q++;
 	if (s_want_mods && (!del || s_want_mods > 1u)) {
 		o = APPS_PutInt(o, s_want_mods);
-		for (const char *q = s_want_mods == 1u ? " APP" : " APPS"; *q; )
+		for (const char *q = UI_Local(s_want_mods == 1u ? " APP" : " APPS"); *q; )
 			*o++ = *q++;
 	}
 	*o = 0;
 	UI_PrintPadded(b, 2, 36, COLOR_INFO, COLOR_BG, 21);
 	for (unsigned r = 0; r < NOTE_SHOWN; r++)
 		UI_PrintPadded(s_note_top + r < s_notes ? s_note[s_note_top + r] : "", 2, (uint8_t)(49u + 10u * r), COLOR_TEXT, COLOR_BG, 21);
-	UI_PrintPadded(del ? "MENU DELETE" : "MENU INSTALL", 2, 107, COLOR_TEXT, COLOR_BG, 14);
-	UI_PrintPadded(del ? "EXIT KEEP" : "EXIT LATER", 2, 117, COLOR_TEXT, COLOR_BG, 14);
-	UI_PrintPadded(s_note_top ? "UP" : "", 98, 107, COLOR_DIM, COLOR_BG, 5);
-	UI_PrintPadded(s_notes > s_note_top + NOTE_SHOWN ? "DOWN" : "", 98, 117, COLOR_DIM, COLOR_BG, 5);
+	UI_PrintPadded(UI_Local(del ? "MENU DELETE" : "MENU INSTALL"), 2, 107, COLOR_TEXT, COLOR_BG, 14);
+	UI_PrintPadded(UI_Local(del ? "EXIT KEEP" : "EXIT LATER"), 2, 117, COLOR_TEXT, COLOR_BG, 14);
+	UI_PrintPadded(s_note_top ? UI_Local("UP") : "", 98, 107, COLOR_DIM, COLOR_BG, 5);
+	UI_PrintPadded(s_notes > s_note_top + NOTE_SHOWN ? UI_Local("DOWN") : "", 98, 117, COLOR_DIM, COLOR_BG, 5);
 }
 
 static void enter(void)

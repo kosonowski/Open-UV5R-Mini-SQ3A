@@ -34,6 +34,14 @@ final class RadioLabels {
 
     String get(String original) { return dictionary.optString(Objects.requireNonNull(original), original); }
 
+    String refusal(String reason, Context context) {
+        if (!"pl".equals(locale.getLanguage()) || dictionary.has(reason)) {
+            return context.getString(R.string.radio_refused, get(reason));
+        }
+        android.util.Log.w("SQ3A Radio", "Radio refused: " + reason);
+        return context.getString(R.string.radio_refused_unknown);
+    }
+
     String value(String original) {
         String translated = get(original);
         if (!translated.equals(original)) return translated;
