@@ -1,7 +1,7 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "89065a3807892782adb5410f710b10bdef5b61ad",
- "built": "v1.0.25-15-g89065a3",
+ "head": "fc2cac89db4483711708f5335cc837d7ebb8562d",
+ "built": "v1.0.25-31-gfc2cac8",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
@@ -184,16 +184,69 @@
   }
  ],
  "branches": [
+  "codex/android-sq3a",
+  "gh-pages",
   "main",
   "sq3a"
  ],
  "commits": [
+  {
+   "sha": "fc2cac89db4483711708f5335cc837d7ebb8562d",
+   "date": "2026-12-14",
+   "time": 1797267677,
+   "subject": "Organize SQ3A Pages and add channel moves and FM repeaters",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "tips": [
+    "codex/android-sq3a"
+   ],
+   "switches": 23,
+   "fw": "b53151785eec8903"
+  },
+  {
+   "sha": "b4dbf4fa659405217261a8b896d9862b7f083e04",
+   "date": "2026-12-14",
+   "time": 1797266549,
+   "subject": "Fix APRS framing after modem sync",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "switches": 23,
+   "fw": "b53151785eec8903"
+  },
+  {
+   "sha": "8bc9c49e23505101aaf66c277d797ce27d624247",
+   "date": "2026-12-14",
+   "time": 1797265672,
+   "subject": "firmware: protect VFO A during Multiwatch and PTT handoff",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "switches": 23,
+   "fw": "1544a47ef88ce085"
+  },
+  {
+   "sha": "88efe13d13dcf977910d9916e85ca58e25bbbab6",
+   "date": "2026-12-14",
+   "time": 1797252951,
+   "subject": "Publish SQ3A Edition website",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
   {
    "sha": "89065a3807892782adb5410f710b10bdef5b61ad",
    "date": "2026-12-14",
    "time": 1797252318,
    "subject": "web: localize apps and radio tools in Polish",
    "branches": [
+    "codex/android-sq3a",
     "sq3a"
    ],
    "tips": [
@@ -201,28 +254,6 @@
    ],
    "switches": 23,
    "fw": "80f9755d86feeda3"
-  },
-  {
-   "sha": "f5990ccc8b01c4b109db7f8f52d74e16e5d6d056",
-   "date": "2026-12-14",
-   "time": 1797247033,
-   "subject": "settings: make the numeric S-meter optional",
-   "branches": [
-    "sq3a"
-   ],
-   "switches": 23,
-   "fw": "80f9755d86feeda3"
-  },
-  {
-   "sha": "b79980c526801f20bde396a8bd151e7584ff9f7d",
-   "date": "2026-12-14",
-   "time": 1797246268,
-   "subject": "main screen: show S-units and dBm below the receive bars",
-   "branches": [
-    "sq3a"
-   ],
-   "switches": 23,
-   "fw": "3fa410107c6eb7b1"
   },
   {
    "sha": "91d9bc20f5cee1061204170b1ad5c13525f8a45f",
@@ -244,6 +275,7 @@
    "time": 1797063249,
    "subject": "Merge pull request #69 from MegaTheLEGEND/release-1.0.25",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -256,6 +288,7 @@
    "time": 1796860896,
    "subject": "version 1.0.24: release notes, news, and the wiki for zones, the CPS, the mic and the LEDs",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -268,6 +301,7 @@
    "time": 1796722372,
    "subject": "Merge pull request #17 from MegaTheLEGEND/app-api",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -280,6 +314,7 @@
    "time": 1796677913,
    "subject": "Merge pull request #9 from MegaTheLEGEND/release/1.0.22",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -292,6 +327,7 @@
    "time": 1796338052,
    "subject": "version 1.0.21: DTMF from the keypad, smoother audio, channel mode keeps the channel, WEATHER 1.1, version from the tag",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -304,6 +340,7 @@
    "time": 1796294888,
    "subject": "version: FW_VERSION 1.0.20 (1.0.19 and 1.0.20 were tagged without raising it)",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -316,6 +353,7 @@
    "time": 1796291803,
    "subject": "version 1.0.19: AUDIO LINK, installed apps run from a cache of the main flash",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -328,6 +366,7 @@
    "time": 1796288028,
    "subject": "version 1.0.18: apps installed, not built in; 64 of them; any app on BUTTON MAP",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -340,6 +379,7 @@
    "time": 1796259873,
    "subject": "version 1.0.17: squelch, step and modulation follow the channel",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -352,6 +392,7 @@
    "time": 1796259359,
    "subject": "version 1.0.16: one app, several modes; NXDN and P25",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -364,6 +405,7 @@
    "time": 1796253944,
    "subject": "version 1.0.15: each radio its own Bluetooth address; modes with Bluetooth on",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -376,6 +418,7 @@
    "time": 1796252400,
    "subject": "version 1.0.14: each channel keeps its own modulation, mode, step, squelch",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -388,6 +431,7 @@
    "time": 1796247373,
    "subject": "version 1.0.13: POWER OFF, 10 Hz typing, VFO/MR fix, modes over dual watch",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -400,6 +444,7 @@
    "time": 1796236532,
    "subject": "version 1.0.12: APRS as a mode, modes say who talks",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -412,6 +457,7 @@
    "time": 1796208518,
    "subject": "version 1.0.11: modes from apps (RX-P25, NXDN48), whole app cards",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -424,6 +470,7 @@
    "time": 1796199586,
    "subject": "version 1.0.10: apps play sound, apps up to 48 KB, P25 and NXDN voice",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -436,6 +483,7 @@
    "time": 1796084156,
    "subject": "version 1.0.9: faster Bluetooth, the update page gets over a lost link",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -448,6 +496,7 @@
    "time": 1796078613,
    "subject": "version 1.0.8: apps in the external flash, one list on the Apps page; the docs gone through",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -460,6 +509,7 @@
    "time": 1796070909,
    "subject": "version 1.0.7: the charger seen: a bolt, waking from sleep, CHG SLEEP; BITCHAT 3.0 with private chats",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -472,6 +522,7 @@
    "time": 1796035038,
    "subject": "version 1.0.6: Bluetooth that stays: pair once, private addresses, BITCHAT in the background, the page as a phone app",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -484,6 +535,7 @@
    "time": 1796013924,
    "subject": "version 1.0.5: SSB receive, AM FIX, BITCHAT 2.0; the key test out of the default build",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -496,6 +548,7 @@
    "time": 1796011280,
    "subject": "version 1.0.4: a name for the radio, the extra apps, BITCHAT, AES TEXT 2.0",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -508,6 +561,7 @@
    "time": 1795993148,
    "subject": "release notes: one line a paragraph, as GitHub shows line ends",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -520,6 +574,7 @@
    "time": 1795944455,
    "subject": "version 1.0.2: apps and system updates write the right flash, updates in parts, remote control, APRS messages, the menu fix; FM transmit works on a radio (off by default)",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
@@ -532,11 +587,13 @@
    "time": 1795848587,
    "subject": "version 1.0.1: 1.0.0 plus the Bluetooth connect fixes, rescue mode in every build, Wireless CPS (SDK edition)",
    "branches": [
+    "codex/android-sq3a",
     "main",
     "sq3a"
    ],
    "switches": 25,
    "fw": "2ce0ffac9b43110c"
   }
- ]
+ ],
+ "installer": "fc2cac89db4483711708f5335cc837d7ebb8562d"
 }

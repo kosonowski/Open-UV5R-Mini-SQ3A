@@ -1,7 +1,7 @@
 // The pages without a network: always the newest from the server, and the last seen ones when there is none. Only the
 // pages themselves: what builds firmware (versions, market, toolchain, sdk) is never answered from here.
 const KEEP = 'pages-1';
-const SHELL = ['remote.html', 'style.css', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'img/app-192.png'];
+const SHELL = ['remote.html', 'style.css', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'lib/repeaters.js', 'data/repeaters.json', 'img/app-192.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -14,7 +14,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url), path = u.pathname.slice(new URL(self.registration.scope).pathname.length);
   if (e.request.method !== 'GET' || u.origin !== location.origin || e.request.headers.has('range')) return;
-  if (!/^([\w-]+\.(html|js|css|webmanifest))?$|^(lib|img)\/[\w./-]+\.(js|png)$/.test(path)) return;
+  if (path !== 'data/repeaters.json' && !/^([\w-]+\.(html|js|css|webmanifest))?$|^(lib|img)\/[\w./-]+\.(js|png)$/.test(path)) return;
   e.respondWith((async () => {
     const c = await caches.open(KEEP);
     try {

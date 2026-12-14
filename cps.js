@@ -9,10 +9,12 @@
 
 import * as Cps from './lib/cps.js';
 import { t } from './lib/remote-locale.js';
+import { SOURCE_URL, findRepeaters, planRepeaterImport } from './lib/repeaters.js';
+import { language, number } from './lib/locale.js';
 
 const $ = id => document.getElementById(id);
 const WORK = 'cps.work';
-const PANES = ['channels', 'zones', 'settings', 'dtmf', 'vfo', 'radio', 'file'];
+const PANES = ['channels', 'repeaters', 'zones', 'settings', 'dtmf', 'vfo', 'radio', 'file'];
 const ROW_LIMIT = 400;
 
 const state = {
@@ -25,6 +27,7 @@ const state = {
   sel: new Set(),
   anchor: -1,          // the last row clicked, for Shift click
   cur: -1,
+  editorOpen: false,
   shown: [],           // the channel rows the last filter kept
   zidx: new Map(),     // slot -> its zones, for the Zones column
   zoneNames: [],
@@ -113,8 +116,12 @@ function dirty() {
   return Cps.channelList(state.cp).length > 0;
 }
 
+function workState() {
+  return { cp: Cps.cloneCodeplug(state.cp), sel: new Set(state.sel), cur: state.cur, anchor: state.anchor };
+}
+
 function snapshot() {
-  state.undo.push(Cps.cloneCodeplug(state.cp));
+  state.undo.push(workState());
   if (state.undo.length > 30) state.undo.shift();
   state.redo.length = 0;
 }
@@ -132,25 +139,24 @@ function changed() {
 
 function undo() {
   if (!state.undo.length) return;
-  state.redo.push(Cps.cloneCodeplug(state.cp));
-  state.cp = state.undo.pop();
+  state.redo.push(workState());
+  Object.assign(state, state.undo.pop(), { editorOpen: false });
   changed();
 }
 
 function redo() {
   if (!state.redo.length) return;
-  state.undo.push(Cps.cloneCodeplug(state.cp));
-  state.cp = state.redo.pop();
+  state.undo.push(workState());
+  Object.assign(state, state.redo.pop(), { editorOpen: false });
   changed();
 }
 
 function selectedSlots() {
-  return [...state.sel].filter(s => s >= 0 && s < Cps.CHANNEL_COUNT).sort((a, b) => a - b);
+  return [...state.sel].filter(s => Cps.getChannel(state.cp, s)).sort((a, b) => a - b);
 }
 
 function currentSlot() {
   const s = selectedSlots();
-  if (state.cur >= 0) return state.cur;
   return s.length === 1 ? s[0] : -1;
 }
 
@@ -163,6 +169,7 @@ function build() {
   built = true;
 
   buildChannelsPane();
+  buildRepeatersPane();
   buildZonesPane();
   buildSettingsPane();
   buildDtmfPane();
@@ -173,7 +180,16 @@ function build() {
   for (const p of PANES) {
     $('ct-' + p).addEventListener('click', () => showPane(p));
   }
-  showPane('channels');
+  $('cps-tabs').addEventListener('keydown', e => {
+    const at = PANES.findIndex(p => e.target === $('ct-' + p));
+    if (at < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? PANES.length - 1
+      : (at + (e.key === 'ArrowRight' ? 1 : -1) + PANES.length) % PANES.length;
+    showPane(PANES[next]);
+    $('ct-' + PANES[next]).focus();
+  });
+  showPane(new URLSearchParams(location.search).get('cps') || 'channels');
   render();
 }
 
@@ -193,18 +209,19 @@ function buildChannelsPane() {
   $('cps-channels').innerHTML = `
     <div class="cps-toolbar" role="toolbar" aria-label="${esc(t("Channels"))}">
       <button id="cps-add" class="cps-btn primary" type="button">${esc(t("Add"))}</button>
-      <button id="cps-dup" class="cps-btn" type="button" disabled>${esc(t("Duplicate"))}</button>
-      <button id="cps-del" class="cps-btn" type="button" disabled>${esc(t("Delete"))}</button>
+      <button id="cps-edit" class="cps-btn" type="button" disabled>${esc(t("Edit channel"))}</button>
+      <button id="cps-up" class="cps-btn" type="button" disabled>${esc(t("Move up"))}</button>
+      <button id="cps-down" class="cps-btn" type="button" disabled>${esc(t("Move down"))}</button>
+      <button id="cps-move" class="cps-btn" type="button" disabled>${esc(t("Move to number"))}</button>
+      <button id="cps-undo" class="cps-btn" type="button" disabled>${esc(t("Undo"))}</button>
       <label class="ack cps-allbox"><input type="checkbox" id="cps-all"> ${esc(t("All shown"))}</label>
-      <span id="cps-count" class="small"></span>
+      <span id="cps-count" class="small" aria-live="polite"></span>
       <details class="cps-menu" id="cps-menu">
         <summary class="cps-btn">${esc(t("More"))}</summary>
         <div class="cps-menu-box">
-          <button id="cps-up" type="button" disabled>${esc(t("Move up"))}</button>
-          <button id="cps-down" type="button" disabled>${esc(t("Move down"))}</button>
-          <button id="cps-move" type="button" disabled>${esc(t("Move to number"))}</button>
+          <button id="cps-dup" type="button" disabled>${esc(t("Duplicate"))}</button>
+          <button id="cps-del" type="button" disabled>${esc(t("Delete"))}</button>
           <button id="cps-gaps" type="button">${esc(t("Fill gaps"))}</button>
-          <button id="cps-undo" type="button" disabled>${esc(t("Undo"))}</button>
           <button id="cps-redo" type="button" disabled>${esc(t("Redo"))}</button>
           <div class="cps-preset">
             <label>${esc(t("Insert"))} <select id="cps-preset" aria-label="${esc(t("Presets"))}"></select></label>
@@ -215,6 +232,19 @@ function buildChannelsPane() {
         </div>
       </details>
     </div>
+    <dialog id="cps-move-dialog" class="cps-dialog" aria-labelledby="cps-move-title">
+      <form id="cps-move-form">
+        <h3 id="cps-move-title">${esc(t("Move to number"))}</h3>
+        <p id="cps-move-help" class="small"></p>
+        <label class="cps-field">${esc(t("Destination channel number"))}
+          <input id="cps-move-number" type="number" min="1" step="1" required autofocus aria-describedby="cps-move-help">
+        </label>
+        <div class="actions">
+          <button class="primary" type="submit">${esc(t("Move"))}</button>
+          <button id="cps-move-cancel" type="button">${esc(t("Cancel"))}</button>
+        </div>
+      </form>
+    </dialog>
     <div class="cps-findrow">
       <input id="cps-q" type="search" placeholder="${esc(t("Search name, frequency or number"))}" aria-label="${esc(t("Search channels"))}">
       <select id="cps-used" aria-label="${esc(t("Which channels"))}">
@@ -236,6 +266,7 @@ function buildChannelsPane() {
         <div class="cps-tablebox" id="cps-tablebox">
           <table class="cps-table" id="cps-table">
             <thead><tr>
+              <th class="c-select" scope="col" aria-label="${esc(t("Selection"))}"></th>
               <th class="c-num">#</th><th class="c-nm">${esc(t("Name"))}</th><th class="c-rx">${esc(t("Receive"))}</th>
               <th class="c-tx">${esc(t("Transmit"))}</th><th class="c-rt">${esc(t("RX tone"))}</th><th class="c-tt">${esc(t("TX tone"))}</th>
               <th class="c-pw">${esc(t("Pwr"))}</th><th class="c-bw">${esc(t("Width"))}</th><th class="c-sc">${esc(t("Scan"))}</th>
@@ -261,16 +292,27 @@ function buildChannelsPane() {
   }
   $('cps-zone').addEventListener('change', () => { state.zone = $('cps-zone').value; render(); });
   $('cps-all').addEventListener('change', () => {
-    state.sel.clear();
-    if ($('cps-all').checked) for (const r of visibleRows()) if (r.ch) state.sel.add(r.slot);
-    render();
+    for (const r of state.shown) if (r.ch) {
+      if ($('cps-all').checked) state.sel.add(r.slot); else state.sel.delete(r.slot);
+    }
+    state.editorOpen = false;
+    hideEditor();
+    paintSelection();
+    syncToolbar();
   });
 
   $('cps-rows').addEventListener('click', e => {
+    if (e.target.closest('.c-select')) return;
     const tr = e.target.closest('tr.cps-tr');
     if (tr) selectRow(+tr.dataset.slot, e);
   });
+  $('cps-rows').addEventListener('change', e => {
+    if (!(e.target instanceof HTMLInputElement) || e.target.type !== 'checkbox') return;
+    const slot = +e.target.closest('tr').dataset.slot;
+    selectRow(slot, { ctrlKey: true }, false);
+  });
   $('cps-rows').addEventListener('dblclick', e => {
+    if (e.target.closest('.c-select')) return;
     const tr = e.target.closest('tr.cps-tr');
     if (!tr) return;
     const k = e.target.closest('td')?.dataset.k;
@@ -278,6 +320,7 @@ function buildChannelsPane() {
     else openEditor(+tr.dataset.slot);
   });
   $('cps-rows').addEventListener('keydown', e => {
+    if (e.target !== e.target.closest('tr')) return;
     const tr = e.target.closest('tr.cps-tr');
     if (!tr) return;
     const slot = +tr.dataset.slot;
@@ -319,9 +362,27 @@ function buildChannelsPane() {
     openEditor(at);
   });
   $('cps-del').addEventListener('click', deleteSelected);
-  $('cps-up').addEventListener('click', () => moveOne(-1));
-  $('cps-down').addEventListener('click', () => moveOne(1));
-  $('cps-move').addEventListener('click', moveToNumber);
+  $('cps-edit').addEventListener('click', () => openEditor(currentSlot()));
+  $('cps-up').addEventListener('click', () => moveSelected({ direction: -1 }));
+  $('cps-down').addEventListener('click', () => moveSelected({ direction: 1 }));
+  $('cps-move').addEventListener('click', () => {
+    if (state.busy) return;
+    const slots = selectedSlots(), field = $('cps-move-number');
+    if (!slots.length) return;
+    field.max = Cps.CHANNEL_COUNT + 1 - slots.length;
+    field.value = Math.min(slots[0] + 1, +field.max);
+    $('cps-move-help').textContent = slots.length === 1
+      ? t("An occupied destination swaps places with this channel.")
+      : t("Insert {0} channels as a block starting at this number. Other channels keep their relative order.", slots.length);
+    $('cps-move-dialog').showModal();
+    field.select();
+  });
+  $('cps-move-cancel').addEventListener('click', () => $('cps-move-dialog').close());
+  $('cps-move-form').addEventListener('submit', e => {
+    e.preventDefault();
+    $('cps-move-dialog').close();
+    moveSelected({ start: $('cps-move-number').valueAsNumber - 1 });
+  });
   $('cps-gaps').addEventListener('click', () => {
     const n = Cps.channelList(state.cp).length;
     edit(() => Cps.compact(state.cp));
@@ -348,6 +409,127 @@ function presetChanged() {
   $('cps-preset-note').textContent = t(p.note);
 }
 
+/* --------------------------------------------------------------------------------------- repeater directory */
+
+const repeaters = { rows: null, picked: new Set(), shown: [], loading: false };
+
+function buildRepeatersPane() {
+  $('cps-repeaters').innerHTML = `
+    <div class="cps-findrow">
+      <label class="cps-field cps-rpt-search">${esc(t("Search repeaters"))}
+        <input id="rpt-q" type="search" placeholder="${esc(t("Call sign, town, locator or frequency"))}">
+      </label>
+      <label class="cps-field">${esc(t("Band"))}
+        <select id="rpt-band"><option value="all">${esc(t("All bands"))}</option><option value="2m">2 m</option><option value="70cm">70 cm</option></select>
+      </label>
+    </div>
+    <p class="small"><a id="rpt-source">Przemienniki.eu</a> <span id="rpt-date"></span></p>
+    <p id="rpt-status" class="msg" role="status"></p>
+    <button id="rpt-retry" type="button" hidden>${esc(t("Try again"))}</button>
+    <div id="rpt-actions" class="cps-toolbar" hidden>
+      <label class="ack cps-allbox"><input type="checkbox" id="rpt-all"> ${esc(t("All shown"))}</label>
+      <label class="ack cps-allbox"><input type="checkbox" id="rpt-rx"> ${esc(t("Receive only"))}</label>
+      <button id="rpt-add" class="cps-btn primary" type="button" disabled>${esc(t("Add selected to channels"))}</button>
+      <button id="rpt-channels" class="cps-btn" type="button" hidden>${esc(t("Open channels"))}</button>
+    </div>
+    <div id="rpt-list" class="cps-rpt-list" role="group" aria-label="${esc(t("Search results"))}"></div>
+    <p id="rpt-msg" class="msg" aria-live="polite"></p>`;
+  $('rpt-source').href = SOURCE_URL;
+  $('rpt-q').addEventListener('input', renderRepeaterList);
+  $('rpt-band').addEventListener('change', renderRepeaterList);
+  $('rpt-retry').addEventListener('click', loadRepeaters);
+  $('rpt-channels').addEventListener('click', () => { showPane('channels'); $('ct-channels').focus(); });
+  $('rpt-all').addEventListener('change', () => {
+    for (const row of repeaters.shown) {
+      if ($('rpt-all').checked) repeaters.picked.add(row); else repeaters.picked.delete(row);
+    }
+    for (const [i, cb] of [...$('rpt-list').querySelectorAll('input')].entries()) cb.checked = repeaters.picked.has(repeaters.shown[i]);
+    showRepeaterSelection();
+  });
+  $('rpt-list').addEventListener('change', e => {
+    if (!(e.target instanceof HTMLInputElement)) return;
+    const row = repeaters.shown[+e.target.value];
+    if (e.target.checked) repeaters.picked.add(row); else repeaters.picked.delete(row);
+    showRepeaterSelection();
+  });
+  $('rpt-add').addEventListener('click', () => {
+    if (state.busy) return;
+    const rows = repeaters.rows.filter(row => repeaters.picked.has(row));
+    const { full, additions, duplicate } = planRepeaterImport(state.cp, rows, $('rpt-rx').checked);
+    if (full) return paneMsg(t("Too few free channel slots. Select fewer repeaters."), 'bad', 'rpt-msg');
+    if (additions.length) edit(() => {
+      for (const { slot, ch } of additions) Cps.setChannel(state.cp, slot, ch);
+      state.sel = new Set(additions.map(({ slot }) => slot));
+      state.cur = state.anchor = additions[0].slot;
+      state.editorOpen = false;
+    });
+    repeaters.picked.clear();
+    renderRepeaterList();
+    if (additions.length) $('rpt-channels').hidden = false;
+    paneMsg(t("Added to the draft: {0}. Already present: {1}.", number.format(additions.length), number.format(duplicate)),
+      additions.length ? 'good' : '', 'rpt-msg');
+  });
+}
+
+function showRepeaterSelection() {
+  const count = repeaters.picked.size;
+  const shown = repeaters.shown.filter(row => repeaters.picked.has(row)).length;
+  const all = $('rpt-all');
+  all.checked = shown > 0 && shown === repeaters.shown.length;
+  all.indeterminate = shown > 0 && !all.checked;
+  all.disabled = !repeaters.shown.length;
+  $('rpt-add').disabled = !count || state.busy;
+  $('rpt-status').textContent = repeaters.shown.length
+    ? t("Results: {0}. Selected: {1}.", number.format(repeaters.shown.length), number.format(count))
+    : t("No repeaters match the search.");
+}
+
+function renderRepeaterList() {
+  if (!repeaters.rows) return;
+  repeaters.shown = findRepeaters(repeaters.rows, $('rpt-q').value, $('rpt-band').value);
+  const entries = repeaters.shown.map((row, i) => {
+    const label = el('label', 'cps-rpt-row'), check = el('input', 'cps-cb'), name = el('span', 'cps-rpt-name');
+    check.type = 'checkbox';
+    check.value = i;
+    check.checked = repeaters.picked.has(row);
+    check.setAttribute('aria-label', [row.name, row.qth, Cps.freqText(row.rx)].filter(Boolean).join(' · '));
+    name.append(el('strong', '', row.name), el('span', 'small', [row.qth, row.locator].filter(Boolean).join(' · ')));
+    const tx = row.tx ? Cps.freqText(row.tx) : '–';
+    const details = [row.txTone ? t("TX tone: {0}", Cps.toneText(row.txTone)) : '', row.toneBurst ? '1750 Hz' : '',
+      row.testing ? t("Testing") : ''].filter(Boolean).join(' · ');
+    const freq = el('span', 'cps-rpt-freq');
+    freq.append(el('span', '', `RX ${Cps.freqText(row.rx)} · TX ${tx}`));
+    if (details) freq.append(el('span', 'small', details));
+    label.append(check, name, freq);
+    return label;
+  });
+  $('rpt-list').replaceChildren(...entries);
+  showRepeaterSelection();
+}
+
+async function loadRepeaters() {
+  if (repeaters.rows || repeaters.loading) return;
+  repeaters.loading = true;
+  $('rpt-retry').hidden = true;
+  $('rpt-status').textContent = t("Loading repeaters…");
+  try {
+    const response = await fetch(new URL('./data/repeaters.json', import.meta.url), { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(String(response.status));
+    const data = await response.json();
+    if (!Array.isArray(data.repeaters) || !data.repeaters.length || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) throw new Error('Invalid directory');
+    repeaters.rows = data.repeaters;
+    const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(data.date));
+    $('rpt-date').textContent = '· ' + t("Data from {0}", date);
+    $('rpt-actions').hidden = false;
+    renderRepeaterList();
+  } catch {
+    $('rpt-status').textContent = t("The repeater directory could not be loaded.");
+    $('rpt-retry').hidden = false;
+  } finally {
+    repeaters.loading = false;
+  }
+}
+
 /* -------------------------------------------------------------------------------------- the channel table */
 
 // Only the rows in view are in the page, between two filler rows, so all 999 slots scroll without a pause.
@@ -356,24 +538,26 @@ let rowH = 0, editing = null;
 function openEditor(slot) {
   if (!Cps.getChannel(state.cp, slot)) return;
   state.cur = slot;
+  state.editorOpen = true;
   state.sel.clear();
   state.sel.add(slot);
   state.anchor = slot;
   renderChannels();
+  $('ce-name')?.focus();
 }
 
 function closeEditor() {
-  state.cur = -1;
+  state.editorOpen = false;
   hideEditor();
-  paintSelection();
-  syncToolbar();
 }
 
-function selectRow(slot, e) {
+function selectRow(slot, e, focus = true) {
+  if (!Cps.getChannel(state.cp, slot)) return;
   const s = state.sel;
   if (e.shiftKey && state.anchor >= 0) {
     if (!(e.ctrlKey || e.metaKey)) s.clear();
-    for (let i = Math.min(state.anchor, slot); i <= Math.max(state.anchor, slot); i++) s.add(i);
+    const from = Math.min(state.anchor, slot), to = Math.max(state.anchor, slot);
+    for (const row of state.shown) if (row.ch && row.slot >= from && row.slot <= to) s.add(row.slot);
   } else if (e.ctrlKey || e.metaKey) {
     if (s.has(slot)) s.delete(slot); else s.add(slot);
     state.anchor = slot;
@@ -381,11 +565,10 @@ function selectRow(slot, e) {
     s.clear(); s.add(slot); state.anchor = slot;
   }
   state.cur = slot;
+  if (state.editorOpen) closeEditor();
   paintSelection();
   syncToolbar();
-  renderEditor();
-  const tr = $('cps-rows')?.querySelector(`tr[data-slot="${slot}"]`);
-  tr?.focus({ preventScroll: true });
+  if (focus) $('cps-rows')?.querySelector(`tr[data-slot="${slot}"]`)?.focus({ preventScroll: true });
 }
 
 function moveCursor(slot, e) {
@@ -412,6 +595,16 @@ function channelRow({ slot, ch }) {
   const tr = el('tr', 'cps-tr' + (ch ? '' : ' empty') + (state.sel.has(slot) ? ' sel' : '') + (state.cur === slot ? ' cur' : ''));
   tr.dataset.slot = slot;
   tr.tabIndex = -1;
+  const pick = el('td', 'c-select');
+  if (ch) {
+    const label = el('label', 'cps-cbwrap'), cb = el('input', 'cps-cb');
+    cb.type = 'checkbox';
+    cb.checked = state.sel.has(slot);
+    cb.setAttribute('aria-label', t("Select channel {0}", slot + 1));
+    label.append(cb);
+    pick.append(label);
+  }
+  tr.append(pick);
   const zones = ch ? (state.zidx.get(slot) || []).map(i => state.zoneNames[i] || t("Zone {0}", i + 1)).join(', ') : '';
   const cells = [
     ['num', String(slot + 1)], ['nm', ch ? (ch.name || t("(no name)")) : ''],
@@ -433,7 +626,7 @@ function padRow(height) {
   tr.setAttribute('aria-hidden', 'true');
   tr.style.height = height + 'px';
   const td = el('td');
-  td.colSpan = 11;
+  td.colSpan = 12;
   tr.append(td);
   return tr;
 }
@@ -463,6 +656,8 @@ function paintSelection() {
     const slot = +tr.dataset.slot;
     tr.classList.toggle('sel', state.sel.has(slot));
     tr.classList.toggle('cur', state.cur === slot);
+    const cb = tr.querySelector('input');
+    if (cb) cb.checked = state.sel.has(slot);
   }
 }
 
@@ -757,6 +952,7 @@ function render() {
   }
   renderBar();
   if (state.pane === 'channels') renderChannels();
+  else if (state.pane === 'repeaters') loadRepeaters();
   else if (state.pane === 'zones') renderZones();
   else if (state.pane === 'settings') renderSettings();
   else if (state.pane === 'dtmf') renderDtmf();
@@ -769,6 +965,7 @@ function renderBar() {
   const cable = linkState() !== 'none';
   $('cps-read').disabled = !cable || state.busy;
   $('cps-write').disabled = !cable || state.busy || !state.cp || !state.ready;
+  $('cps-backup-row').hidden = !cable;
   $('cps-write').title = !state.ready ? t("Read the radio or open a file first")
     : !cable ? t("Connect the cable at the top first") : '';
   const note = $('cps-link');
@@ -807,7 +1004,7 @@ function renderChannels() {
   state.shown = visibleRows();
   paintRows();
   syncToolbar();
-  if (state.cur >= 0) renderEditor(); else hideEditor();
+  if (state.editorOpen && state.cur >= 0) renderEditor(); else hideEditor();
 }
 
 function syncToolbar() {
@@ -815,17 +1012,19 @@ function syncToolbar() {
   const rows = state.shown;
   const total = Cps.channelList(state.cp).length;
   const shown = rows.filter(r => r.ch).length;
-  $('cps-count').textContent = state.used === 'used'
-    ? t("{0} channel(s)", total) : t("{0} shown of {1} used", shown, total);
-  $('cps-all').checked = rows.some(r => r.ch) && rows.filter(r => r.ch).every(r => state.sel.has(r.slot));
+  const slots = selectedSlots();
+  $('cps-count').textContent = slots.length ? t("{0} selected", slots.length) : t("{0} shown of {1} used", shown, total);
+  const shownSelected = rows.filter(r => r.ch && state.sel.has(r.slot)).length;
+  $('cps-all').checked = shown > 0 && shownSelected === shown;
+  $('cps-all').indeterminate = shownSelected > 0 && shownSelected < shown;
 
-  const one = selectedSlots();
   const cur = currentSlot();
+  $('cps-edit').disabled = cur < 0;
   $('cps-dup').disabled = cur < 0;
-  $('cps-del').disabled = cur < 0 && !one.length;
-  $('cps-up').disabled = !(cur >= 1);
-  $('cps-down').disabled = !(cur >= 0 && cur < Cps.CHANNEL_COUNT - 1);
-  $('cps-move').disabled = cur < 0;
+  $('cps-del').disabled = !slots.length;
+  $('cps-up').disabled = !slots.length || slots[0] === 0;
+  $('cps-down').disabled = !slots.length || slots.at(-1) === Cps.CHANNEL_COUNT - 1;
+  $('cps-move').disabled = !slots.length;
   $('cps-undo').disabled = !state.undo.length;
   $('cps-redo').disabled = !state.redo.length;
   renderBulk();
@@ -851,7 +1050,7 @@ function renderEditor() {
     box.dataset.slot = String(slot);
     box.innerHTML = `
       <div class="cps-edit-head">
-        <h3>Channel ${slot + 1}</h3>
+        <h3>${esc(t("Channel {0}", slot + 1))}</h3>
         <button id="ce-close" type="button">${esc(t("Close"))}</button>
       </div>
       <div class="cps-grid">
@@ -1001,49 +1200,34 @@ function saveEditor() {
 
 function deleteSelected() {
   const slots = selectedSlots();
-  if (state.cur >= 0 && !slots.includes(state.cur)) slots.push(state.cur);
   if (!slots.length) return paneMsg(t("Pick a channel first."), 'bad');
   if (!confirm(t("Delete {0} channel(s)?", slots.length))) return;
-  edit(() => slots.forEach(s => Cps.clearChannel(state.cp, s)));
-  state.sel.clear();
-  state.cur = -1;
-  changed();
+  edit(() => {
+    slots.forEach(s => Cps.clearChannel(state.cp, s));
+    state.sel.clear();
+    state.cur = state.anchor = -1;
+    state.editorOpen = false;
+  });
   paneMsg(t("{0} channel(s) deleted.", slots.length), 'good');
 }
 
-function moveOne(dir) {
-  const slot = currentSlot();
-  if (slot < 0) return paneMsg(t("Pick one channel first."), 'bad');
-  const to = slot + dir;
-  if (to < 0 || to >= Cps.CHANNEL_COUNT) return;
-  edit(() => swapSlots(slot, to));
-  state.cur = to;
-  state.sel.clear();
-  state.sel.add(to);
-  changed();
-}
-
-function swapSlots(a, b) {
-  const x = Cps.channelAt(state.cp, a).slice(), y = Cps.channelAt(state.cp, b).slice();
-  state.cp.channels.set(y, a * Cps.CHANNEL_SIZE);
-  state.cp.channels.set(x, b * Cps.CHANNEL_SIZE);
-  Cps.remapZones(state.cp, [[a, b], [b, a]]);            // the zones of each go with it
-}
-
-function moveToNumber() {
-  const slot = currentSlot();
-  if (slot < 0) return paneMsg(t("Pick one channel first."), 'bad');
-  const n = prompt(t("Move this channel to which number, 1 to 999?"), String(slot + 1));
-  if (n === null) return;
-  const to = parseInt(n, 10) - 1;
-  if (!Number.isFinite(to) || to < 0 || to >= Cps.CHANNEL_COUNT) return paneMsg(t("That is not a channel number."), 'bad');
-  if (to === slot) return;
-  edit(() => swapSlots(slot, to));
-  state.cur = to;
-  state.sel.clear();
-  state.sel.add(to);
-  changed();
-  paneMsg(t("Moved to {0}{1}.", to + 1, Cps.getChannel(state.cp, slot) ? t(" (the channel that was there is now at ") + (slot + 1) + ')' : ''), 'good');
+function moveSelected(options) {
+  if (state.busy) return;
+  const next = Cps.cloneCodeplug(state.cp);
+  const to = Cps.reorderChannels(next, selectedSlots(), options);
+  if (!to) return;
+  edit(() => {
+    state.cp = next;
+    state.sel = new Set(to);
+    state.cur = state.anchor = to[0];
+    state.editorOpen = false;
+  });
+  const at = state.shown.findIndex(r => r.slot === to[0]);
+  if (at >= 0 && !$('cps-rows').querySelector(`tr[data-slot="${to[0]}"]`)) {
+    $('cps-tablebox').scrollTop = at * (rowH || 36);
+    paintRows();
+  }
+  paneMsg(t("First selected channel is now at {0}.", to[0] + 1), 'good');
 }
 
 /* ---------------------------------------------------------------------------------------------------- zones */
@@ -1457,6 +1641,7 @@ function resetSession() {
   state.sel.clear();
   state.anchor = -1;
   state.cur = -1;
+  state.editorOpen = false;
   hideEditor();
 }
 
@@ -1592,7 +1777,7 @@ document.addEventListener('keydown', e => {
   if (!$('p-tools') || $('p-tools').hidden) return;
   const t = e.target;
   const typing = t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
-  if (e.key === 'Escape' && state.cur >= 0 && !typing) {
+  if (e.key === 'Escape' && state.editorOpen && !typing && !$('cps-move-dialog')?.open) {
     closeEditor();
     return;
   }

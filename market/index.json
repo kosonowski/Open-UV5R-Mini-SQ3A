@@ -1,8 +1,8 @@
 {
  "versions": [
   {
-   "sha": "89065a3807892782adb5410f710b10bdef5b61ad",
-   "name": "89065a3",
+   "sha": "fc2cac89db4483711708f5335cc837d7ebb8562d",
+   "name": "fc2cac8",
    "date": "2026-12-14",
    "layout": 4,
    "api": 65750,
@@ -82,9 +82,9 @@
     },
     {
      "name": "APRS",
-     "sum": 2654518167,
-     "size": 12524,
-     "crc": 1442026255,
+     "sum": 3434206077,
+     "size": 12584,
+     "crc": 844613649,
      "api": 65750,
      "file": "x-aprs.bin"
     },
