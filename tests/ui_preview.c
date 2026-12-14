@@ -124,6 +124,7 @@ static void side(UiSide_t *s, uint32_t f, const char *label, int tone_kind, cons
 	s->tone_kind = (uint8_t)tone_kind;
 	strcpy(s->tone, tone);
 	s->meter = -1;
+	s->signal_dbm = UI_SIGNAL_NONE;
 }
 
 int main(int argc, char **argv)
@@ -166,6 +167,7 @@ int main(int argc, char **argv)
 		/* receiving on a named channel, the other side a long name on two lines */
 		n.side[0].state = UI_STATE_RX;
 		n.side[0].meter = 5;
+		n.side[0].signal_dbm = -105;
 		side(&n.side[1], 46256250u, "001 462.5625", UI_TONE_NONE, "");
 		strcpy(n.side[1].big, "FAMILY CH 1");
 		n.side[1].narrow = true;
@@ -195,6 +197,7 @@ int main(int argc, char **argv)
 	/* receiving on A, dual watch and lamp on, then B in channel mode with DCS and a shift */
 	v.side[0].state = UI_STATE_RX;
 	v.side[0].meter = 6;
+	v.side[0].signal_dbm = -83;
 	v.dual_watch = v.lamp = v.locked = v.scan = v.warning = true;
 	v.fkey = UI_F_KEY;
 	strcpy(v.battery_text, "100%");               /* MENU -> BATTERY: PERCENT; every status icon on */
@@ -207,6 +210,34 @@ int main(int argc, char **argv)
 	snprintf(path, sizeof path, "%s/main_rx.ppm", dir);
 	dump(path);
 
+	{
+		UiMain_t m = v;
+		static uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
+
+		m.single = true;
+		UI_MainDraw(&m, false);
+		snprintf(path, sizeof path, "%s/main_single_rx.ppm", dir);
+		dump(path);
+		m.side[0].signal_dbm = -93;       /* shorter text after the signal drops */
+		UI_MainDraw(&m, false);
+		memcpy(keep, fb, sizeof fb);
+		UI_MainDraw(&m, true);
+		if (memcmp(keep, fb, sizeof fb)) {
+			printf("FAIL: the S-meter left text behind after the reading shrank\n");
+			return 1;
+		}
+		m.side[0].state = UI_STATE_IDLE;
+		m.side[0].meter = 0;
+		m.side[0].signal_dbm = UI_SIGNAL_NONE;
+		UI_MainDraw(&m, false);
+		memcpy(keep, fb, sizeof fb);
+		UI_MainDraw(&m, true);
+		if (memcmp(keep, fb, sizeof fb)) {
+			printf("FAIL: the S-meter left text behind after the signal ended\n");
+			return 1;
+		}
+	}
+
 	/* transmitting: the microphone meter at the right end of the bottom line, at 0, 7 and 12 segments */
 	{
 		UiMain_t t = v;
@@ -214,6 +245,7 @@ int main(int argc, char **argv)
 
 		t.side[0].state = UI_STATE_TX;
 		t.side[0].meter = 4;
+		t.side[0].signal_dbm = UI_SIGNAL_NONE;
 		strcpy(t.bottom, "TX 0:42");
 		t.bottom_color = COLOR_TX;
 		for (int i = 0; i < 3; i++) {

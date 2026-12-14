@@ -172,6 +172,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] The same in SPECTRUM and WATERFALL; 18–660 MHz is as before
 - [ ] MENU: BANDWIDTH, MODULATION, SCAN MODE, TSCAN SAVE, RX TONE and TX TONE step through all values, both ways
 - [ ] AM FIX (SYSTEM): airband, near and far stations, on and off: which sounds better; the squelch still opens and closes; the S-meter doesn't jump
+- [ ] SQ3A main screen: check S-units and dBm with known RF input levels on VHF/UHF. Confirm that the reading follows the receiving side in Dual Watch and Multiwatch and clears when the signal goes away or during TX.
 - [ ] MODULATION, USB: an SSB station on 2 m or 70 cm (or another radio's carrier, which gives a tone that changes as you tune) with squelch 0; is speech understood
 - [ ] USB: UP and DOWN tune by 0.1 to 4 kHz (a 25th of STEP); PTT says NO TX IN AM/USB
 - [ ] After USB or AM, FM on the same side and the other side sounds as before, with dual watch too; the spectrum as before

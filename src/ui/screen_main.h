@@ -1,7 +1,7 @@
 /* Open-UV5R-Mini: the main screen. Both sides, A and B, are shown at once, each in its own panel.
  *
  *   y 0-10    status bar: F, dual watch, scan, lamp, warning, battery (ui/status.h)
- *   y 13-60   side A: badge, channel label, receive/transmit icon and S-meter; the frequency; mode tags, squelch at the right
+ *   y 13-60   side A: badge, channel label, RX/TX icon and signal bars; S-units and dBm; frequency; mode tags and squelch
  *   y 64-111  side B: the same
  *   y 116-127 bottom line: DTMF heard and notifications (TX refused, saved, tone match); blank otherwise
  *
@@ -21,6 +21,7 @@ enum { UI_STATE_IDLE = 0, UI_STATE_RX = 1, UI_STATE_TX = 2 };
 enum { UI_TONE_NONE = 0, UI_TONE_CTCSS = 1, UI_TONE_DCS = 2 };
 
 #define UI_METER_BARS 7
+#define UI_SIGNAL_NONE INT16_MIN
 #define UI_MIC_SEGS   12   /* segments of the microphone meter on the bottom line while transmitting */
 
 typedef struct {
@@ -42,6 +43,7 @@ typedef struct {
 	char     since[5];      /* how long ago something was heard there: "42S", "5M", "2H"; "" = not since power-on */
 	bool     since_new;     /* less than a minute */
 	int8_t   meter;         /* 0..UI_METER_BARS bars lit; -1 = this side isn't tuned now, no meter */
+	int16_t  signal_dbm;    /* estimated receive level, or UI_SIGNAL_NONE */
 } UiSide_t;
 
 typedef struct {

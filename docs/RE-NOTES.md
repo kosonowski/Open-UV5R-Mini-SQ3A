@@ -419,6 +419,10 @@ with the audio heard (`0x6140`) — the RF, audio and register paths were all fi
 stock's own formula (level 1 at −122 dBm, 2.5 dB a level, 3 counts of close hysteresis) whenever the nine levels span
 fewer than 16 counts, and the calibrated table otherwise.
 
+The SQ3A main screen uses the existing BK4819 estimate `RSSI / 2 - 160` dBm for both the receive bars and the
+numeric readout. The numeric row uses the current receiver side's sample and the S-unit reference from IARU R.1.
+The estimated level still needs comparison against an RF signal generator on physical hardware.
+
 Internal flash `0x93000` (the sector before `VM`) is 4 KB of high-entropy data, not this table, and the app
 never reads it directly. It may be JieLi's own factory data; its last 32 bytes (`0x93FE0` NRF, `0x94FE0` NRFB) are
 the per-radio record at the end of `PRCT`. `VM` itself holds only a few short JieLi records

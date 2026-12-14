@@ -294,8 +294,10 @@ def main():
             if line.startswith('SWITCH '):
                 sw[0] = int(line[7:])
                 line = ''
-            if line.startswith('RX '):       # RX 1: a strong signal at the BK4819, RX 0: none, RX f: on f (10 Hz) only
-                signal[0] = int(line[3:])
+            if line.startswith('RX '):       # RX 1: strong, RX 0: none, RX f: on f (10 Hz). Optional second value is raw RSSI.
+                freq, *level = line[3:].split()
+                signal[0] = int(freq)
+                signal_rssi[0] = int(level[0]) if level else 180
                 line = ''
             if line.startswith('TUNED'):     # report the synthesizer frequency, including the transmitted offset
                 print('#tuned', bk.get(0x38, 0) | bk.get(0x39, 0) << 16, flush=True)
@@ -433,6 +435,7 @@ def main():
                 print('#mark %d' % u[0], flush=True)
         m.observe[sysm['sleep_tick' if 'sleep_tick' in sysm else 'BATTERY_Level']] = status
         signal = [0]
+        signal_rssi = [180]
         fsk, air, dtmf = [], [], []
 
         def fsk_there():
@@ -446,7 +449,9 @@ def main():
             if c.R[0] in (0x0C, 0x67):
                 f = bk.get(0x38, 0) | bk.get(0x39, 0) << 16
                 heard = bk.get(0x30, 0) and signal[0] in (1, f)
-                return ret({0x0C: 2, 0x67: 180}[c.R[0]] if heard else {0x0C: 0, 0x67: 60}[c.R[0]])
+                if c.R[0] == 0x0C:
+                    return ret(2 if heard else 0)
+                return ret(signal_rssi[0] if heard else 60)
             if c.R[0] == 0x5F and fsk:
                 b, n = fsk
                 fsk[1] = n + 2

@@ -565,15 +565,19 @@ static bool cw_shown(void) { return false; }
  * draws what changed. */
 static UiMain_t s_view;
 static int8_t   s_meter_kept = -1;       /* the active side's meter while dual watch looks at the other side */
+static int16_t  s_signal_kept = UI_SIGNAL_NONE;
+
+static int rssi_dbm(uint16_t raw)
+{
+	return (int)raw / 2 - 160;
+}
 
 /* RSSI to 0..7 bars: about -125 dBm and up, 9 dB a bar. Only while there is a signal (the chip's squelch result,
  * RADIO_Carrier): on a radio (2026-11-24) the noise floor alone lit 2-3 bars, which read as a signal. */
-static int8_t meter_bars(void)
+static int8_t meter_bars(int dbm)
 {
-	int dbm = (int)RADIO_Rssi() / 2 - 160, n = (dbm + 125) / 9;
+	int n = (dbm + 125) / 9;
 
-	if (!RADIO_Carrier())
-		return 0;
 	return (int8_t)(n < 0 ? 0 : n > UI_METER_BARS ? UI_METER_BARS : n);
 }
 
@@ -697,6 +701,7 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 	}
 	u->state = UI_STATE_IDLE;
 	u->meter = -1;
+	u->signal_dbm = UI_SIGNAL_NONE;
 	since_text(u, vf->freq, mr ? ch : -1);
 }
 
@@ -881,15 +886,26 @@ static void main_view(UiMain_t *v)
 	if (!s_peek || s_peek_held) {
 		UiSide_t *u = &v->side[tuned];
 		u->state = st == RADIO_TX ? UI_STATE_TX : st == RADIO_RX_OPEN ? UI_STATE_RX : UI_STATE_IDLE;
-		u->meter = st == RADIO_TX ? UI_METER_BARS : meter_bars();
+		u->meter = st == RADIO_TX ? UI_METER_BARS : 0;
 		if (BCAST_On()) {                /* broadcast FM playing: its own level */
 			u->state = UI_STATE_RX;
 			u->meter = BCAST_Bars(UI_METER_BARS);
+		} else if (st != RADIO_TX && RADIO_Carrier()) {
+			uint16_t raw = RADIO_Rssi();
+			int dbm = rssi_dbm(raw);
+			u->meter = meter_bars(dbm);
+			if (raw && !RADIO_OverlayOn())
+				u->signal_dbm = (int16_t)dbm;
 		}
-		if (!s_peek && !s_asc.replying)
+		if (!s_peek && !s_asc.replying) {
 			s_meter_kept = u->meter;
-	} else
-		v->side[s_active].meter = s_meter_kept;   /* a 100 ms look at the other side: keep the meter still */
+			s_signal_kept = u->signal_dbm;
+		}
+	} else {
+		/* Keep the active side's reading during a brief look at the other side. */
+		v->side[s_active].meter = s_meter_kept;
+		v->side[s_active].signal_dbm = s_signal_kept;
+	}
 
 	v->entry[0] = 0;
 	if (s_entry_len) {
@@ -5754,7 +5770,7 @@ static void call_tick(bool ptt)
 		s_call_ms = CALL_MS;
 		call_show();
 		u->call_tx = false;
-		u->call_bars = meter_bars();
+		u->call_bars = RADIO_Carrier() ? meter_bars(rssi_dbm(RADIO_Rssi())) : 0;
 		s_pause_ms = 0;
 	} else if (s_call_ms) {
 		u->call_tx = false;
@@ -6973,7 +6989,7 @@ void APP_MonState(char *out, unsigned max)
 	o = APPS_FormatMhz(o, gVfo.freq);
 	for (q = RADIO_State() == RADIO_TX ? " TX" : " RX"; *q; ) *o++ = *q++;
 	for (q = " rssi "; *q; ) *o++ = *q++;
-	o = APPS_PutInt(o, r ? (int)(r / 2u) - 160 : -160);
+	o = APPS_PutInt(o, rssi_dbm(r));
 	for (q = RADIO_Carrier() ? " carrier" : " quiet"; *q; ) *o++ = *q++;
 	for (q = s_mr ? " MR " : " VFO "; *q; ) *o++ = *q++;
 	o = APPS_PutInt(o, s_ch);

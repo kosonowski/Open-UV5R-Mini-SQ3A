@@ -11,6 +11,11 @@
 #define PANEL_Y0  13u
 #define PANEL_H   48u
 #define PANEL_GAP 3u
+#define SIGNAL_Y  11u
+#define SIGNAL_R  126u
+#define SIGNAL_W  84u
+#define PANEL_BIG 20u
+#define PANEL_TAGS 37u
 #define BOTTOM_Y  116u
 /* one side only: where its rows are, from SINGLE_Y */
 #define SINGLE_Y    20u
@@ -146,8 +151,46 @@ static void draw_meter(uint8_t y, int8_t lit, uint8_t state)
 
 
 
-/* the time since the last reception goes where the icon and the meter are, while there is nothing to show there */
-static bool ago(const UiSide_t *s) { return s->since[0] && s->state == UI_STATE_IDLE && s->meter <= 0; }
+/* The time since the last reception goes where the icon and the meter are, while the channel is quiet. */
+static bool ago(const UiSide_t *s)
+{
+	return s->since[0] && s->state == UI_STATE_IDLE && s->meter <= 0 && s->signal_dbm == UI_SIGNAL_NONE;
+}
+
+static void draw_signal(const UiSide_t *s, uint8_t y)
+{
+	int dbm = s->signal_dbm;
+	ST7735S_FillRect(SIGNAL_R - SIGNAL_W, y, SIGNAL_W, 8, COLOR_BG);
+	if (dbm == UI_SIGNAL_NONE)
+		return;
+
+	/* IARU Region 1 R.1: S9 at -73 dBm below 30 MHz, -93 dBm at VHF/UHF, 6 dB per S-unit. As in SIGNAL METER,
+	 * report 10 dB steps above S9, up to +60. Leave the dBm estimate at its original resolution. */
+	int delta = dbm - (s->freq < 3000000u ? -73 : -93);
+	int unit = delta < 0 ? 9 - (5 - delta) / 6 : 9;
+	char text[15], *p = text;
+	*p++ = 'S';
+	*p++ = (char)('0' + (unit < 0 ? 0 : unit));
+	if (delta >= 10) {
+		*p++ = '+';
+		UI_FormatDec(p, delta > 60 ? 60u : (unsigned)(delta / 10 * 10), 2);
+		p += 2;
+	}
+	*p++ = ' ';
+	if (dbm < 0) {
+		*p++ = '-';
+		dbm = -dbm;
+	}
+	uint8_t digits = dbm >= 100 ? 3 : dbm >= 10 ? 2 : 1;
+	UI_FormatDec(p, (unsigned)dbm, digits);
+	p += digits;
+	*p++ = ' ';
+	*p++ = 'd';
+	*p++ = 'B';
+	*p++ = 'm';
+	*p = 0;
+	UI_PrintString(text, (uint8_t)(SIGNAL_R - 6 * (p - text)), y, COLOR_RX, COLOR_BG, 1);
+}
 
 static void draw_ago(const UiSide_t *s, uint8_t y)
 {
@@ -254,7 +297,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	bool active = v->active == n, was = s_shown.active == n;
 	bool typing = active && v->entry[0], typed = was && s_shown.entry[0];
 	uint8_t y = v->single ? SINGLE_Y : panel_y(n);
-	uint8_t big = v->single ? SINGLE_BIG : 14u, tags = v->single ? SINGLE_TAGS : 35u;
+	uint8_t big = v->single ? SINGLE_BIG : PANEL_BIG, tags = v->single ? SINGLE_TAGS : PANEL_TAGS;
 	char b[12];
 
 	if (full || active != was || s->multiwatch != o->multiwatch) {
@@ -279,6 +322,8 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	}
 	if (!a && (changed || s->meter != o->meter || s->state != o->state))
 		draw_meter((uint8_t)(y + 1), s->meter, s->state);
+	if (s->signal_dbm != o->signal_dbm || (s->signal_dbm != UI_SIGNAL_NONE && (full || s->freq != o->freq)))
+		draw_signal(s, (uint8_t)(y + SIGNAL_Y));
 	if (typing) {
 		if (!full && !typed && o->rx_only)
 			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, 14, COLOR_BG);
