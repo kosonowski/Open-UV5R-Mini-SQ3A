@@ -9,8 +9,8 @@ android {
         applicationId 'pl.kosonowski.sq3a.radio'
         minSdk 31
         targetSdk 36
-        versionCode 4
-        versionName '0.2.2'
+        versionCode 5
+        versionName '0.2.3'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -24,6 +24,7 @@ android {
 def radioLabels = layout.buildDirectory.dir('generated/radio-labels')
 tasks.register('copyRadioLabels', Copy) {
     from rootProject.file('../web/lib/radio-labels-pl.js')
+    from rootProject.file('../web/skins.js')
     into radioLabels
 }
 android.sourceSets.main.assets.srcDir(radioLabels)

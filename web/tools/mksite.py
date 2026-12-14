@@ -199,6 +199,19 @@ def make_versions(out, recent, toolchain='', toolchains=(), installer_head=False
     return index
 
 
+def skin_palette():
+    source = os.path.join(ROOT, 'web', 'skins.js')
+    with open(source, encoding='utf-8') as f:
+        skins = json.loads(f.read().split('globalThis.SQ3A_SKINS = ', 1)[1].strip().removesuffix(';'))
+    roles = ('paper', 'surface', 'ink', 'muted', 'rule', 'radio', 'accent', 'ok', 'bad', 'warn')
+    glyphs = str.maketrans({letter: '\\%03o' % (128 + i) for i, letter in enumerate('ĄĆĘŁŃÓŚŹŻ')})
+    lines = []
+    for skin in skins:
+        colors = [f'RGB565(0x{c[1:3]}, 0x{c[3:5]}, 0x{c[5:7]})' for c in (skin[r] for r in roles)]
+        lines.append('{ "%s", "%s", { %s } },' % (skin['pl'].upper().translate(glyphs), skin['en'].upper(), ', '.join(colors)))
+    return '\n'.join(lines) + '\n'
+
+
 def make_apps(out, src):
     """apps/: the sources and pictures of the apps repository's checked-out commit."""
     ad = os.path.join(out, 'apps')
@@ -215,17 +228,20 @@ def make_apps(out, src):
                  for p in glob.glob(os.path.join(src, '*', 'manifest.json'))}
     sq3a = os.path.join(ROOT, 'apps', 'sq3a', 'aprs', 'manifest.json')
     manifests['aprs'] = sq3a
+    skins = os.path.join(ROOT, 'apps', 'sq3a', 'skins', 'manifest.json')
+    manifests['skins'] = skins
     for name, p in sorted(manifests.items()):
         d = os.path.dirname(p)
         man = json.load(open(p, encoding='utf-8'))
         if 'sources' in man:                                                 # several files: the first is the one with USER_APP
             names = [os.path.basename(n) for n in man['sources']]
             apps.append({'path': os.path.basename(d) + '/' + names[0], 'manifest': man,
-                         'files': [{'name': n, 'text': open(os.path.join(d, n), encoding='utf-8').read()} for n in names]})
+                         'files': [{'name': n, 'text': skin_palette() if p == skins and n == 'palette.h'
+                                    else open(os.path.join(d, n), encoding='utf-8').read()} for n in names]})
         else:
             code = os.path.join(d, os.path.basename(man['source']))
             apps.append({'path': os.path.basename(d) + '/' + os.path.basename(code), 'code': open(code, encoding='utf-8').read(), 'manifest': man})
-        if p == sq3a:
+        if p in (sq3a, skins):
             apps[-1]['pinned'] = True
         pic = os.path.join(d, os.path.basename(man.get('picture', '') or 'none'))
         if pic.endswith('.png') and os.path.isfile(pic):
@@ -275,7 +291,7 @@ def main():
             shutil.copy(p, os.path.join(out, rel))
 
     # the files the page keeps for offline use (web/sw.js SHELL): a missing one is a broken site
-    for rel in ('remote.html', 'style.css', 'site.css', 'theme.js', 'lib/site.js', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'lib/repeaters.js',
+    for rel in ('remote.html', 'style.css', 'site.css', 'theme.js', 'skins.js', 'lib/site.js', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'lib/repeaters.js',
                 'data/repeaters.json', 'img/app-192.png'):
         if not os.path.exists(os.path.join(out, rel)):
             sys.exit('the page is missing %s' % rel)

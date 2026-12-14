@@ -2,6 +2,11 @@
 
 ## Niewydane
 
+### Skórki na trzech platformach
+
+- Na stronie SQ3A Edition oraz w aplikacji SQ3A Radio na Androida można wybrać jeden z pięciu nowych motywów. Każda platforma zapamiętuje własny wybór.
+- Aplikacja **Skórki SQ3A** pozwala przejrzeć i zapisać palety na ekranie radia albo przywrócić fabryczne kolory. Na Androidzie nowe motywy są dostępne w kompilacji 0.2.3.
+
 ### Menu radiotelefonu
 
 - Menu v2 otwiera osobny ekran edycji z nazwą parametru, wartością i opisem po polsku lub angielsku. W **SYSTEM → WERSJA MENU** można przywrócić klasyczną edycję na liście. Radio zapamiętuje wybór.

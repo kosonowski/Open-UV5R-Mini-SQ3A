@@ -71,11 +71,10 @@ export function mountSite(language) {
     </div>`;
   if (connection) top.append(connection);
   const theme = document.getElementById('theme');
-  theme.value = document.documentElement.dataset.theme || 'auto';
-  theme.addEventListener('change', () => {
-    document.documentElement.dataset.theme = theme.value;
-    try { localStorage.setItem('sq3a-theme', theme.value); } catch { /* private mode */ }
-  });
+  const appearance = globalThis.SQ3A_THEME;
+  for (const skin of appearance?.skins || []) theme.add(new Option(skin[language === 'pl' ? 'pl' : 'en'], skin.id));
+  theme.value = document.documentElement.dataset.skin || 'auto';
+  theme.addEventListener('change', () => appearance?.apply(theme.value));
   // Move the existing controls into the same drawer as the links on small screens.
   const options = top.querySelector('.site-options');
   const menu = document.getElementById('menu-trigger');

@@ -34,6 +34,12 @@ Strzałki zmieniają wartość, **MENU** zatwierdza lub kończy edycję, a **EXI
 
 W **MENU → SYSTEM → WERSJA MENU** wybierz domyślne **V2 Z OPISEM** albo **V1 KLASYCZNE**, gdzie edycja odbywa się na liście. Zatwierdź wybór klawiszem **MENU**. Radio zapamięta go po wyłączeniu.
 
+## Skórki SQ3A
+
+Na stronie wybierz skórkę z listy **Motyw**. Na telefonie lista jest w menu bocznym. W **SQ3A Radio 0.2.3** przycisk **Motyw** znajduje się pod ustawieniami języka i układu. Dostępne są trzy ciemne palety, **Fioletowa noc**, **Neonowy port** i **Pustynne złoto**, oraz dwie jasne, **Palmowe wybrzeże** i **Słoneczna zatoka**.
+
+Na radiu zainstaluj **Skórki SQ3A** z katalogu aplikacji. Otwórz **MENU → APLIKACJE → SKINS**. Zmieniaj podgląd strzałkami. **MENU** zapisuje kolor ekranu, **EXIT** wraca bez zapisu, a **3** zmienia język ekranu aplikacji. Pozycja **FABRYCZNE** przywraca kolory domyślne. Dotychczasową aplikację THEME nadal można wykorzystać do ręcznej edycji kolorów i wyboru czcionek.
+
 ## Ekran startowy
 
 Domyślnie po włączeniu radia na czarnym tle pojawia się zielona nazwa urządzenia. Pod nią mniejszą czcionką widać procent naładowania i napięcie baterii, np. **93% / 8,17 V**. Procent uwzględnia kalibrację wskaźnika baterii. Nazwę można ustawić w **MENU → SYSTEM → NAZWA RADIA** lub w **Remote → Tools → RADIO NAME**. Mieści do 12 znaków i jest też używana w Bluetooth. Dłuższy napis dzieli się na dwie linie.

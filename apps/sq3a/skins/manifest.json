@@ -1,0 +1,10 @@
+{
+  "name": "SKINS",
+  "title": "SQ3A Skins",
+  "version": "1.0",
+  "category": "Tools",
+  "description": "Preview and apply five SQ3A color palettes to the radio. Choose the factory palette to restore the default colors.",
+  "system": "1.0.25",
+  "needs": "SYS_FEATURE_THEME",
+  "sources": ["skins.c", "palette.h"]
+}

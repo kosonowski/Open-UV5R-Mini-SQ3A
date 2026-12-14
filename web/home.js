@@ -7,6 +7,11 @@ initLocale(page, {
   'Radio screen showing channels on VFO A and B': 'Ekran radia pokazujący kanały na VFO A i B',
 });
 
+const androidDownload = document.getElementById('android-download');
+fetch(androidDownload.href, { method: 'HEAD' }).then(response => {
+  if (response.ok) androidDownload.hidden = false;
+}).catch(() => { /* The APK is added when publishing the SQ3A Pages bundle. */ });
+
 if (language === 'pl') {
   document.querySelector('meta[name=description]').content =
     'SQ3A Edition dla Baofenga UV-5R Mini. Polski instalator, aplikacje radia, edytor kanałów i katalog przemienników FM.';
