@@ -1044,6 +1044,7 @@ static bool mode_save(void);
 static unsigned watch_mode(void);
 static const char *const L_ONOFF[] = { "OFF", "ON" };
 static const char *const L_LANGUAGE[] = { "ENGLISH", "POLSKI" };
+static const char *const L_BOOT_SCREEN[] = { "TEXT", "PICTURE" };
 /* WATCH MODE: the stock setting says whether both sides are watched, s_one whether only one is shown. A system or a
  * programmer that turns dual watch on shows both again: nothing is ever heard from a side that is not on the screen. */
 static const char *const L_WATCH[] = { "SINGLE VFO", "SINGLE WATCH", "DUAL WATCH", "MULTIWATCH VFO-B" };
@@ -1135,6 +1136,7 @@ static const SetItem_t SET_ITEMS[] = {
 	NUMBER("DW RESUME",   &gSq3a.dw_resume_s, SQ3A_DW_RESUME_MAX + 1u, 1, 0, "S", SET_NUMBER_OFF),
 	CHOICES("PTT-B REPLY", &gSq3a.multiwatch_reply, 2, L_ONOFF),      /* row 37 */
 	CHOICES("SHOW SCAN CH", &gSq3a.scan_preview, 2, L_ONOFF),         /* row 38 */
+	CHOICES("BOOT SCREEN", &gSq3a.boot_picture, 2, L_BOOT_SCREEN),    /* row 39 */
 };
 #undef NUMBER
 #undef BUTTON
@@ -1182,7 +1184,7 @@ static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCA
                                   M_DW_RESUME, SI(37), SI(38) };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
 static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
-                                   SI(14), M_NAME, M_BTNMAP, M_TASKS,
+                                   SI(14), M_NAME, SI(39), M_BTNMAP, M_TASKS,
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
 #endif
@@ -1501,7 +1503,7 @@ static bool set_setting(const SetItem_t *it, int at)
 	uint8_t was = *it->var;
 	set_to(it, at);
 	if (it->var == &gSq3a.language || it->var == &gSq3a.dtmf_rx || it->var == &gSq3a.dw_resume_s ||
-	    it->var == &gSq3a.multiwatch_reply || it->var == &gSq3a.scan_preview) {
+	    it->var == &gSq3a.multiwatch_reply || it->var == &gSq3a.scan_preview || it->var == &gSq3a.boot_picture) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {
@@ -4340,41 +4342,88 @@ void APP_SetFm(uint32_t khz, uint8_t vol)
 	}
 }
 
-/* The power-on picture: external flash 0x0C0000, 128 x 128 RGB565, low byte first (stock reads these 32 KB at
- * power-on, EMULATOR.md; drawn from Sean's flash dump on the PC, 2026-11-27, it is his own picture). Only read; a
- * blank area (all 0xFF) draws nothing. */
-#define SPLASH_ADDR   0x0C0000u
+/* The optional picture keeps the existing 128 x 128 RGB565 little-endian format in external flash. */
 #define SPLASH_MIN_MS 1500u
 
-static bool splash(void)
+static bool splash_picture(void)
 {
-	uint8_t *const b = gScratch;         /* 8 rows a piece; only at power-on, when nothing has the scratch RAM yet
-	                                      * (a buffer of its own made the build with FM transmit too big for the RAM) */
+	uint8_t *const b = gScratch;         /* 8 rows at a time, before any app owns scratch RAM */
 	enum { SPLASH_PIECE = 2048 };
-	bool blank = true;
-
-	EXTFLASH_Read(SPLASH_ADDR, b, SPLASH_PIECE);
-	for (unsigned i = 0; i < SPLASH_PIECE && blank; i++)
-		blank = b[i] == 0xFFu;
-	if (blank)
+	const uint32_t length = LCD_WIDTH * LCD_HEIGHT * 2u;
+	uint32_t first = 0;
+	while (first < length) {
+		unsigned i = 0;
+		EXTFLASH_Read(EXTFLASH_PIC_LO + first, b, SPLASH_PIECE);
+		while (i < SPLASH_PIECE && b[i] == 0xFFu)
+			i++;
+		if (i < SPLASH_PIECE)
+			break;
+		first += SPLASH_PIECE;
+		SYSTEM_WatchdogClear();
+	}
+	if (first == length)
 		return false;
-	/* drawn in the dark, then the backlight on, so it shows all at once (drawn in sight it built up row by row,
-	 * Sean, 2026-11-27) */
-	ST7735S_SetBacklight(false);
 	/* a few rows at a time: the flash and the LCD share SPI1 (the LCD's pixels go out by DMA), so each read finishes
 	 * before its rows are drawn and each window ends before the next read (Sean, 2026-11-27: reading inside one
 	 * open window drew two white rows, then black, then the radio restarted) */
-	for (uint32_t a = 0; a < 128u * 128u * 2u; a += SPLASH_PIECE) {
-		if (a)
-			EXTFLASH_Read(SPLASH_ADDR + a, b, SPLASH_PIECE);
-		ST7735S_SetWindow(0, (uint8_t)(a / 256u), 128, (uint8_t)(SPLASH_PIECE / 256u));   /* 256 bytes a row */
+	if (first)
+		ST7735S_FillRect(0, 0, LCD_WIDTH, (uint8_t)(first / (LCD_WIDTH * 2u)), 0xFFFFu);
+	for (uint32_t a = first; a < length; a += SPLASH_PIECE) {
+		if (a != first)
+			EXTFLASH_Read(EXTFLASH_PIC_LO + a, b, SPLASH_PIECE);
+		ST7735S_SetWindow(0, (uint8_t)(a / (LCD_WIDTH * 2u)), LCD_WIDTH,
+		                 (uint8_t)(SPLASH_PIECE / (LCD_WIDTH * 2u)));
 		for (unsigned i = 0; i < SPLASH_PIECE; i += 2u)
 			ST7735S_PushPixel((uint16_t)(b[i] | b[i + 1u] << 8));
 		ST7735S_End();
 		SYSTEM_WatchdogClear();
 	}
-	ST7735S_SetBacklight(true);
 	return true;
+}
+
+static void splash_line(const char *text, uint8_t y, uint16_t color)
+{
+	unsigned n = 0;
+	while (text[n])
+		n++;
+	UI_PrintString(text, (uint8_t)((LCD_WIDTH - n * 12u) / 2u), y, color, 0x0000u, 2);
+}
+
+static void splash_identity(void)
+{
+	unsigned len = 0;
+	while (gRadioName[len])
+		len++;
+	ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, 0x0000u);
+	if (len <= LCD_WIDTH / 12u) {
+		splash_line(gRadioName, 45, 0xFFFFu);
+	} else {
+		char first[NAME_LEN + 1u];
+		unsigned mid = (len + 1u) / 2u, split = mid;
+		while (split > 3u && gRadioName[split] != ' ')
+			split--;
+		if (gRadioName[split] != ' ')
+			split = mid;
+		for (unsigned i = 0; i < split; i++)
+			first[i] = gRadioName[i];
+		first[split] = 0;
+		const char *second = gRadioName + split;
+		while (*second == ' ')
+			second++;
+		splash_line(first, 33, 0xFFFFu);
+		splash_line(second, 53, 0xFFFFu);
+	}
+	uint16_t mv = BATTERY_Millivolts();
+	char voltage[10];
+	if (mv) {
+		char *p = put_num(voltage, mv / 1000u);
+		*p++ = gSq3a.language ? ',' : '.';
+		*p++ = (char)('0' + mv / 100u % 10u);
+		*p++ = (char)('0' + mv / 10u % 10u);
+		copy_text(p, " V", 3);
+	} else
+		copy_text(voltage, "-- V", sizeof voltage);
+	splash_line(voltage, 82, 0xC618u);
 }
 
 static void start_from_stock(void)
@@ -4809,9 +4858,14 @@ void APP_Init(void)
 #else
 	BT_Init(0);
 #endif
-	/* The radio's own power-on picture while the beeps' audio starts (Sean, 2026-11-27; ROADMAP 4.8). After
-	 * PROGRAM_Init, which starts the LCD again (its pin check) and so cleared a picture drawn before it. */
-	bool splash_on = s_xf_ok && !CRASH_Safe() && splash();
+	/* PROGRAM_Init restarts the display, so draw the startup screen after it. */
+	bool splash_on = !CRASH_Safe() && !hidden_menu;
+	if (splash_on) {
+		ST7735S_SetBacklight(false);
+		if (!gSq3a.boot_picture || !s_xf_ok || !splash_picture())
+			splash_identity();
+		ST7735S_SetBacklight(true);
+	}
 	uint32_t splash_t0 = SYSTEM_Ms();    /* held from when it shows */
 #if APP_FM_ENABLE
 	if (!CRASH_Safe())
@@ -4820,7 +4874,7 @@ void APP_Init(void)
 	while (splash_on && SYSTEM_Ms() - splash_t0 < SPLASH_MIN_MS)
 		SYSTEM_DelayMs(10);
 	ST7735S_KeepDark(false);
-	ST7735S_SetBacklight(true);          /* no picture: the light comes on with the main screen */
+	ST7735S_SetBacklight(true);
 #if MON_ENABLE
 	gMonBt = s_bt_on && !CRASH_Safe();   /* bg_tick starts it */
 #endif

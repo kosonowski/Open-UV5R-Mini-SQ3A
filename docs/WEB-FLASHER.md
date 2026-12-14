@@ -112,9 +112,10 @@ CHIRP, `uv5r_flasher.py`): close it first.
 - **What to flash** (step 4): the page's build, **your own file** (a `.ufw`, or a `firmware.bin` that the page puts
   into your stock file), or **stock** V0.27 (your stock file with the update loader added, to go back to Baofeng's).
   Each gets the same checks against your stock file, so a file of the other kind or a changed stock area is refused.
-- **Power-on picture** (step 5): any picture, cropped to 128 × 128, sent over the cable to a radio running our firmware
-  (normal mode, 115200, the programming link: our own `P`/`Q` commands next to CHIRP's). Read it back first to keep
-  a copy; "No picture" removes it.
+- **Power-on picture** (step 5): load an image for a 128 × 128 crop or restore a saved RGB565 `.bin` of 32,768 bytes.
+  The page sends it to the radio in normal mode over the cable at 115200 using the `P`/`Q` commands alongside CHIRP.
+  Read and download the stored picture to keep a copy. In SQ3A Edition select **SYSTEM → BOOT SCREEN → PICTURE**
+  to display it at startup.
 - **Phones** (under 44rem wide): the page links are a bar at the bottom, the feature list starts folded, the remote's
   screen and keys fit one view. Flashing needs a computer; Apps and Remote work over Bluetooth in Chrome on Android.
 - **As an app on a phone** (`app.webmanifest`, `sw.js`, `lib/pwa.js`): the page offers to install itself (Android's own question; on

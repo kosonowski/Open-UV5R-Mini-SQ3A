@@ -211,7 +211,7 @@ async function picJob(what, fn) {
 const progress = p => { $('bt-bar').value = p; };
 $('bt-up').addEventListener('click', () => picJob('Uploading', async l => {
   await writeBoot(l, pic, { progress });
-  pmsg('Saved. Restart the radio to see it.', 'good');
+  pmsg('Picture saved.', 'good');
 }));
 $('bt-read').addEventListener('click', () => picJob('Reading', async l => {
   pic = await readBoot(l, { progress });
@@ -222,7 +222,7 @@ $('bt-off').addEventListener('click', () => {
   if (!confirm('Remove the power-on picture? Download it first to keep a copy.')) return;
   picJob('Removing the picture', async l => {
     await writeBoot(l, BLANK_PICTURE(), { progress });
-    pmsg('Removed. The radio starts on its main screen.', 'good');
+    pmsg('The stored picture was removed.', 'good');
   });
 });
 $('bt-dl').addEventListener('click', () => {

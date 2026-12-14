@@ -51,11 +51,16 @@ def main():
     ap.add_argument('--ptt-no-pulls', action='store_true', help='model lost paddle pull-ups at startup and trace CW sidetone')
     ap.add_argument('--texts', action='store_true', help='with --serve: what is printed, and the power-hold latch (PB10), as event lines')
     ap.add_argument('--lcd', action='store_true', help='with --serve: the display is drawn, and LCD prints the screen')
+    ap.add_argument('--boot-lcd', action='store_true', help='with --serve: capture the LCD before the first main loop tick')
+    ap.add_argument('--boot-adc', type=int, choices=range(1024), metavar='0-1023', help='initial battery ADC reading')
     ap.add_argument('--pins', action='store_true', help='with --serve: changes of the lamp/backlight/LED pins and the P33 red LED, as event lines')
     ap.add_argument('--drop', type=lambda x: int(x, 16), help='a module address to leave empty')
     ap.add_argument('--add', action='append', default=[], metavar='ADDR=FILE', help='a module put into the flash at an address')
     ap.add_argument('--limit', type=int, default=120_000_000)
     a = ap.parse_args()
+    if a.boot_lcd and not a.serve:
+        ap.error('--boot-lcd requires --serve')
+    a.lcd = a.lcd or a.boot_lcd
     nm = os.path.join(a.tools, 'llvm-nm')
     binf = os.path.join(a.dir, 'firmware.bin')
     core, sysm = symbols(nm, os.path.join(a.dir, 'core', 'core.elf')), symbols(nm, os.path.join(a.dir, 'firmware.elf'))
@@ -185,6 +190,8 @@ def main():
 
         m.observe[sysm['RADIO_Beep']] = cw_sidetone
     p.read_hooks[0x1E3100] = lambda base: p.regs[base] | 0x80
+    if a.boot_adc is not None:
+        p.read_hooks[0x1E3104] = lambda base: a.boot_adc
     if a.equals:                                 # = alone held at power-on: the menu at its hidden items
         p.read_hooks[0x1E5084] = lambda base: 0xFFFB
     if a.held:
@@ -261,6 +268,9 @@ def main():
                     ext[c.R[0] + k] &= v
             ret(0)
 
+        def lcd_pixels():
+            return b''.join(struct.pack('>128H', *m.lcd.ram[y][32:160]) for y in range(128))
+
         def serve_line():
             nonlocal ptt_until
             print('.', flush=True)           # nothing left: the next line
@@ -304,8 +314,7 @@ def main():
                 dtmf[:] = ['0123456789ABCD*#'.index(x) for x in line[5:].strip()]
                 line = ''
             if line.startswith('LCD'):        # LCD: #lcd, SYSTEM_Ms's count, and 128x128 RGB565 hex, or same
-                lcd = m.lcd
-                px = b''.join(struct.pack('>128H', *lcd.ram[y][32:160]) for y in range(128))
+                px = lcd_pixels()
                 print('#lcd %d %s' % (clock[0], 'same' if px == lcd_last[0] else px.hex()), flush=True)
                 lcd_last[0] = px
                 line = ''
@@ -484,12 +493,14 @@ def main():
                 if sw[0] < 0 and bus.read(c.R[0], 7) == b'OFF NOW':
                     sw[0] = -sw[0]
                 print('#text %d %d %s' % (c.R[2] & 255, c.R[1] & 255, bus.read(c.R[0], 24).split(b'\0')[0].decode('latin1')), flush=True)
-                ret()
+                if not a.lcd:
+                    ret()
 
             def fill(c):
                 if c.R[2] & 255 == 128 and c.R[3] & 255 == 128:
                     print('#cls', flush=True)
-                ret()
+                if not a.lcd:
+                    ret()
 
             def latch(base, v):
                 if v >> 10 & 1 != pb10[0]:
@@ -553,6 +564,8 @@ def main():
 
     def tick(c):
         nonlocal ptt_until
+        if a.boot_lcd and not state['ticks']:
+            print('#boot-lcd ' + lcd_pixels().hex(), flush=True)
         if a.ptt_no_pulls and not state['ticks']:   # APP_Init set the pulls before the first tick
             p.regs[pa_pull_up] = p.regs.get(pa_pull_up, 0) & ~ptt_pins
         state['ticks'] += 1

@@ -427,6 +427,9 @@ the per-radio record at the end of `PRCT`. `VM` itself holds only a few short Ji
 The other areas of one radio's dump (2026-11-21): `0x8C000`–`0xC0000` and `0xC9000`–`0x200000` are blank, the power-on picture is
 between them. Ours has apps at `0x100000`–`0x200000` ([PATCH-UPDATE](PATCH-UPDATE.md), "The shelf").
 
+SQ3A uses byte 10 of its `SQL1` record at `0xA920` to select the startup picture. Only value 1 enables the picture.
+The default startup screen reads the existing radio name at `0xA800` and uses the initial battery ADC reading.
+
 ### The instruction cache
 
 After each erase and program stock calls a routine in RAM (`0x020005D2`, flash `0x01E6B07E`) with the flash controller locked, which

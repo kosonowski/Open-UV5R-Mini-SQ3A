@@ -1,0 +1,128 @@
+// node tests/boot_screen_emu.mjs (after building the NRF firmware)
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+import { PIC_BYTES } from '../web/lib/radio.js';
+import { LineLink } from '../web/lib/remote.js';
+import { readConf, readSection, putSetting } from '../web/lib/settings.js';
+
+const nameAddr = 0xA800;
+const prefsAddr = 0xA920;
+const pictureAddr = 0x0C0000;
+const pictureEnd = pictureAddr + PIC_BYTES;
+const dir = 'build/tmp/boot-screen';
+mkdirSync(dir, { recursive: true });
+
+class BootRadio extends LineLink {
+  constructor(flash, adc) {
+    super();
+    this.text = [];
+    this.outsideWrites = [];
+    this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve',
+      '--boot-lcd', '--texts', '--boot-adc', String(adc), '--ext', flash],
+    { stdio: ['pipe', 'pipe', 'inherit'] });
+    createInterface({ input: this.proc.stdout }).on('line', line => {
+      if (line.startsWith('#boot-lcd ')) {
+        this.frame = Buffer.from(line.slice('#boot-lcd '.length), 'hex');
+      } else if (line.startsWith('#text ') && !this.frame) {
+        this.text.push(line.replace(/^#text \d+ \d+ /, ''));
+      } else if (line.startsWith('EXT WRITE OUTSIDE')) {
+        this.outsideWrites.push(line);
+      } else if (line !== '.' && !line.startsWith('#')) {
+        this.gotText(line + '\n');
+      }
+    });
+  }
+
+  cmd(line) {
+    return super.cmd(line, 180000);
+  }
+
+  async write(bytes) {
+    this.proc.stdin.write(new TextDecoder().decode(bytes).replace(/\r\n/, '\n') + '\n\n');
+  }
+
+  async dump(path) {
+    this.proc.stdin.write(`EXT ${path}\n`);
+    await this.cmd('ping');
+  }
+}
+
+async function boot(path, adc, test) {
+  const radio = new BootRadio(path, adc);
+  try {
+    await radio.cmd('ping');
+    assert.equal(radio.frame?.length, PIC_BYTES, 'the emulator captures the startup frame');
+    await test(radio);
+    assert.deepEqual(radio.outsideWrites, [], 'no writes outside the firmware slots');
+  } finally {
+    radio.proc.kill();
+  }
+}
+
+function writeFixture(path, flash) {
+  writeFileSync(path, flash);
+  return path;
+}
+
+const stock = Buffer.alloc(0x200000, 0xFF);
+const name = Buffer.alloc(32);
+name.write('SQ3A R5');
+name[12] = (0x5A + name.subarray(0, 12).reduce((sum, b) => sum + b, 0)) & 0xFF;
+name.copy(stock, nameAddr);
+stock.fill(0, prefsAddr, prefsAddr + 32);
+stock.write('SQL1', prefsAddr);
+stock[prefsAddr + 4] = 1; // existing Polish settings, no boot picture selected
+stock.fill(Buffer.from([0x1F, 0x00]), pictureAddr + 2048, pictureEnd);
+const initial = writeFixture(`${dir}/initial.bin`, stock);
+const pictureSelected = `${dir}/picture.bin`;
+const textSelected = `${dir}/text.bin`;
+let bootSetting;
+
+await boot(initial, 752, async radio => {
+  assert.equal(radio.frame.readUInt16BE(0), 0x0000);
+  assert.ok(radio.frame.includes(Buffer.from([0xFF, 0xFF])), 'the name is drawn in white');
+  assert.ok(radio.text.includes('SQ3A R5'));
+  assert.ok(radio.text.includes('8,17 V'));
+  writeFileSync(`${dir}/identity.rgb565be`, radio.frame);
+  const conf = await readConf(radio);
+  const system = conf.sections.find(s => s.name === 'SYSTEM');
+  assert.ok(system);
+  const rows = await readSection(radio, system.id);
+  const nameSetting = rows.find(row => row.name === 'RADIO NAME');
+  bootSetting = rows.find(row => row.name === 'BOOT SCREEN');
+  assert.equal(bootSetting.value, 'TEXT');
+  assert.equal((await putSetting(radio, nameSetting.id, 'ALT UNIT 007')).value, 'ALT UNIT 007');
+  assert.equal((await putSetting(radio, bootSetting.id, 1)).value, 'PICTURE');
+  await radio.dump(pictureSelected);
+});
+console.log('Text is the default with an existing image. The name and Polish battery voltage are displayed.');
+
+await boot(pictureSelected, 752, async radio => {
+  assert.equal(radio.frame.readUInt16BE(0), 0xFFFF);
+  assert.equal(radio.frame.readUInt16BE(2048), 0x001F);
+  assert.equal(radio.frame.readUInt16BE(PIC_BYTES - 2), 0x001F);
+  assert.ok(!radio.text.includes('8,17 V'));
+  assert.equal((await putSetting(radio, bootSetting.id, 0)).value, 'TEXT');
+  await radio.dump(textSelected);
+});
+console.log('The stored picture survives restart and draws past its white upper rows.');
+
+await boot(textSelected, 0, radio => {
+  assert.equal(radio.frame.readUInt16BE(0), 0);
+  assert.ok(radio.text.includes('ALT'));
+  assert.ok(radio.text.includes('UNIT 007'));
+  assert.ok(radio.text.includes('-- V'));
+  assert.deepEqual(readFileSync(textSelected).subarray(pictureAddr, pictureEnd),
+    stock.subarray(pictureAddr, pictureEnd));
+});
+console.log('Returning to text keeps the picture and displays the saved name with an unavailable reading.');
+
+const cleared = readFileSync(pictureSelected);
+cleared.fill(0xFF, pictureAddr, pictureEnd);
+await boot(writeFixture(`${dir}/no-picture.bin`, cleared), 752, radio => {
+  assert.equal(radio.frame.readUInt16BE(0), 0);
+  assert.ok(radio.text.includes('UNIT 007'));
+});
+console.log('An empty picture slot falls back to the text screen.');

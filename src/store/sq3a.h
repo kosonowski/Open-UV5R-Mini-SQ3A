@@ -14,6 +14,7 @@ typedef struct {
 	uint8_t battery_full;
 	uint8_t multiwatch_reply;
 	uint8_t scan_preview;
+	uint8_t boot_picture;             /* 0 shows the editable radio name and voltage */
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

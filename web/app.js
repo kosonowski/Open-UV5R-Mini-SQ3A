@@ -1,6 +1,6 @@
 // The page: pick the radio and files, the switches, build, check, flash. See docs/WEB-FLASHER.md.
 import { KINDS, sha256, prepareImage, needsRescueWarning, RESCUE_WARNING, ufwcheck, applyPatch, checkImage } from './lib/ufw.js';
-import { PROG_BAUD, writePicture, readPicture, pictureFrom, drawRgb565, BLANK_PICTURE } from './lib/radio.js';
+import { PROG_BAUD, PIC_BYTES, writePicture, readPicture, pictureFrom, drawRgb565, BLANK_PICTURE } from './lib/radio.js';
 import { buildFirmware } from './lib/build.js';
 import { fetchStock, fetchPatch, SOURCES } from './lib/fetchstock.js';
 import { loadIndex, loadVersion, defaultSha, buildName } from './lib/versions.js';
@@ -505,6 +505,7 @@ $('b-dl-trace').addEventListener('click', () => download(state.trace.join('\n') 
 
 // --- 5. radio tools: the power-on picture (lib/radio.js, program.c "P"/"Q")
 let pic = null;
+let picPreview = 0;
 async function withProgLink(job) {
   if (!('serial' in navigator)) throw new Error(tr('noSerialTool', 'This browser has no Web Serial (use Chrome or Edge on a computer).'));
   const port = await navigator.serial.requestPort();
@@ -513,36 +514,57 @@ async function withProgLink(job) {
   try { return await job(link); } finally { await link.close(); }
 }
 async function showPic() {
+  const preview = ++picPreview;
   const f = $('f-pic').files[0];
-  pic = f ? await pictureFrom(f, $('pic-fit').checked ? 'contain' : 'cover') : null;
-  if (pic) drawRgb565($('pic'), pic);
-  $('b-pic-up').disabled = !pic; $('b-pic-dl').disabled = !pic;
+  const fit = $('pic-fit').checked;
+  pic = null;
+  $('b-pic-up').disabled = $('b-pic-dl').disabled = true;
+  const canvas = $('pic');
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  msg($('pic-msg'), '');
+  if (!f) return;
+  try {
+    const raw = /\.bin$/i.test(f.name);
+    if (raw && f.size !== PIC_BYTES)
+      throw new Error(tr('picRawSize', 'A boot picture .bin must contain exactly 32,768 bytes.'));
+    const next = raw ? new Uint8Array(await f.arrayBuffer()) : await pictureFrom(f, fit ? 'contain' : 'cover');
+    if (preview !== picPreview) return;
+    pic = next;
+    drawRgb565(canvas, pic);
+    $('b-pic-up').disabled = $('b-pic-dl').disabled = false;
+  } catch (e) {
+    if (preview === picPreview)
+      msg($('pic-msg'), tr('notPicture', 'Not a picture: ') + e.message, 'bad');
+  }
 }
-$('f-pic').addEventListener('change', () => showPic().catch(e => msg($('pic-msg'), tr('notPicture', 'Not a picture: ') + e.message, 'bad')));
-$('pic-fit').addEventListener('change', () => showPic().catch(() => {}));
+$('f-pic').addEventListener('change', showPic);
+$('pic-fit').addEventListener('change', showPic);
 async function picJob(what, job) {
+  ++picPreview;
   state.pictureBusy = true; refresh();
-  for (const b of ['b-pic-up', 'b-pic-read', 'b-pic-off']) $(b).disabled = true;
+  const controls = ['f-pic', 'pic-fit', 'b-pic-up', 'b-pic-read', 'b-pic-off'];
+  for (const id of controls) $(id).disabled = true;
   msg($('pic-msg'), what + '...');
   try { await withProgLink(job); }
   catch (e) { msg($('pic-msg'), e.message, 'bad'); }
   state.pictureBusy = false; refresh();
-  $('b-pic-up').disabled = !pic; $('b-pic-read').disabled = false; $('b-pic-off').disabled = false;
+  for (const id of controls) $(id).disabled = false;
+  $('b-pic-up').disabled = !pic;
 }
 const picProgress = p => { $('pic-progress').value = p; };
 $('b-pic-up').addEventListener('click', () => picJob(tr('uploading', 'Uploading'), async link => {
   await writePicture(link, pic, { progress: picProgress });
-  msg($('pic-msg'), tr('picDone', 'Done and read back. Switch the radio off and on to see it.'), 'good');
+  msg($('pic-msg'), tr('picDone', 'The picture was saved and verified.'), 'good');
 }));
 $('b-pic-off').addEventListener('click', () => picJob(tr('removingPic', 'Removing the picture'), async link => {
   if (!confirm(tr('confirmRemove', 'Remove the power-on picture from the radio? Its own boot picture is gone after this unless you have a copy (Read from radio first).'))) return;
   await writePicture(link, BLANK_PICTURE(), { progress: picProgress });
-  msg($('pic-msg'), tr('picRemoved', 'Removed: the radio starts straight on its main screen.'), 'good');
+  msg($('pic-msg'), tr('picRemoved', 'The stored picture was removed.'), 'good');
 }));
 $('b-pic-read').addEventListener('click', () => picJob(tr('picReading', 'Reading'), async link => {
   pic = await readPicture(link, { progress: picProgress });
   drawRgb565($('pic'), pic);
-  $('b-pic-dl').disabled = false; $('b-pic-up').disabled = false;
+  $('b-pic-dl').disabled = false;
   msg($('pic-msg'), pic.every(x => x === 0xFF) ? tr('picNone', 'The radio has no picture.') : tr('picRead', 'Read the picture from the radio.'), 'good');
 }));
 $('b-pic-dl').addEventListener('click', () => download(pic, 'power-on-picture-128x128-rgb565.bin'));

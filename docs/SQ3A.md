@@ -10,6 +10,12 @@ Autorzy projektu bazowego i jego aplikacji. [Open UV-5R Mini](https://github.com
 - **Instalator na komputerze**. Polecenie `python tools/uv5r_flasher.py --lang pl` otwiera polskie okno. Bez parametru wybiera język z ustawień systemowych. Dzienniki protokołu, interfejs CLI i szczegóły błędów bibliotek pozostają po angielsku.
 - **Radiotelefon**. W angielskim menu wybierz **MENU → SYSTEM → LANGUAGE → POLSKI**. Powrót przez **MENU → SYSTEM → JĘZYK → ENGLISH**. W kompilacjach z zapisem i sprawną pamięcią flash język jest zapamiętywany w osobnym rekordzie SQ3A. Obsługę polskich znaków mają menu systemowe, pomoc, lista skanowania i polskie komunikaty na ekranie głównym. Komunikaty trybu odzyskiwania, niezależnych aplikacji i angielskie identyfikatory Remote Tools nie zmieniają języka razem z menu radia.
 
+## Ekran startowy
+
+Domyślnie po włączeniu radia na czarnym tle pojawia się nazwa urządzenia, a pod nią odczyt napięcia baterii, np. **8,17 V**. Nazwę można ustawić w **MENU → SYSTEM → NAZWA RADIA** lub w **Remote → Tools → RADIO NAME**. Mieści do 12 znaków i jest też używana w Bluetooth. Dłuższy napis dzieli się na dwie linie.
+
+Dotychczasowy obraz można wyświetlić po wybraniu **MENU → SYSTEM → EKRAN STARTOWY → OBRAZ**. Instalator w przeglądarce przyjmuje plik graficzny, np. PNG, lub kopię obrazu w formacie `.bin` (128 × 128, RGB565, 32 768 bajtów). Zmiana trybu na **TEKST** zachowuje obraz w pamięci. Przy pustej pamięci obrazu radio pokazuje nazwę i napięcie.
+
 ## Multiwatch VFO-B
 
 Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIWATCH VFO-B**. To nowa nazwa Active Scan. Opcja jest też dostępna w Remote → Tools i w dotychczasowym skrócie WATCH MODE. A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie lub całej pamięci. Skan pomija puste wpisy, częstotliwości spoza odbiornika, kanały z modulacją aplikacji, FM radio i pozycje pomijane przez zwykły skan. Squelch 0 na skanowanym kanale B staje się na czas podglądu squelchem 1.

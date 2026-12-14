@@ -17,6 +17,7 @@ Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini 
 - **Radiotelefon.** Polskie menu systemowe, pomoc klawiszy, lista skanu i główne komunikaty z polskimi znakami. Język wybiera się w **MENU → SYSTEM → LANGUAGE → POLSKI**.
 - **Instalatory.** Instalator w przeglądarce ma wybór **Language / Język**, a instalator na komputerze można uruchomić przez `python tools/uv5r_flasher.py --lang pl`. Wybrany język radia, ustawienie DTMF i czas pauzy Dual Watch są zapamiętywane w kompilacjach z włączonym zapisem.
 - **Kalibracja baterii.** W **SYSTEM → KALIBR. BATERII** można przypisać bieżącemu wskazaniu wartość 100% albo przywrócić skalę fabryczną. Kalibracja dotyczy wyłącznie wskaźnika procentowego.
+- **Ekran startowy.** Przy włączaniu radia na czarnym tle widać edytowalną nazwę urządzenia i napięcie baterii. Zapisany wcześniej lub wgrany własny obraz można wybrać w **SYSTEM → EKRAN STARTOWY → OBRAZ**.
 
 ### APRS i eksperymentalny odbiór YSF
 
@@ -25,7 +26,7 @@ Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini 
 
 ### Stan testów
 
-Przeszły testy automatyczne, a kompilacje NRF i NRFB zakończyły się powodzeniem w wersjach zwykłej i debug. W emulatorze sprawdzono między innymi filtr listy skanowania, powrót do rozmowy po pauzie Dual Watch, wyłączenie DTMF i zapis ustawień po restarcie.
+Przeszły testy automatyczne, a kompilacje NRF i NRFB zakończyły się powodzeniem w wersjach zwykłej i debug. W emulatorze sprawdzono między innymi filtr listy skanowania, powrót do rozmowy po pauzie Dual Watch, wyłączenie DTMF, zapis ustawień po restarcie i oba tryby ekranu startowego.
 
 Próby opisanych zmian na fizycznym radiu pozostają do wykonania.
 

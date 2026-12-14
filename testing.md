@@ -313,7 +313,8 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] Tools tab: reading all settings doesn't make receive audio stutter badly
 - [ ] Tools tab: a radio with a build from before it: the page says to update the system
 - [ ] Tools tab: while scanning, in an app or in the menu it says why it can't; delete APRS and its settings are gone
-- [ ] Tools tab: read, upload and remove the power-on picture (cable, then Bluetooth); it shows at power-on; pull the cable in the middle, then upload again
+- [ ] Tools tab: read, upload and remove the power-on picture (cable, then Bluetooth). Select SYSTEM → BOOT SCREEN → PICTURE and confirm the image after power-on. Pull the cable in the middle of an upload, then upload again.
+- [ ] SQ3A: the default black startup screen shows RADIO NAME above the battery voltage. Change the name and restart. Try a 12-character name, then select PICTURE with an empty slot and check that the text appears.
 - [ ] The site on a phone: the bar at the bottom, the apps list, the remote's screen and keys in one view, the Tools settings
 - [ ] On an Android phone by Bluetooth: connect, keys, hold a key, install an app
 - [ ] CHIRP read and write by cable, then by Bluetooth
