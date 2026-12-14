@@ -209,6 +209,18 @@
     <p id="amsg" class="msg" aria-live="polite"></p>
     <progress id="abar" hidden></progress>
     <div id="a-newsbox" class="note" hidden data-i18n="a-newsbox">What the update brings:<ul id="a-news"></ul></div>
+    <details id="a-system">
+      <summary data-i18n="system-update">System update</summary>
+      <div class="actions">
+        <label class="pick" data-i18n="version">Version <select id="a-sysver"></select></label>
+        <button id="a-sys" type="button" disabled data-i18n="a-sys">Update system</button>
+      </div>
+      <p id="a-sysline" class="small"></p>
+      <p class="small"><label data-i18n="or-a-firmware-bin">Or a firmware.bin: <input id="a-file" type="file" accept=".bin"></label></p>
+      <p class="small" data-i18n="the-radio-asks-first-nothing-2">The radio asks first: nothing is written until you press MENU. Charge the battery before a system
+        update.</p>
+      <details><summary data-i18n="details">Details</summary><pre id="alog" class="log"></pre></details>
+    </details>
     <label id="a-verrow" class="small" hidden data-i18n="a-verrow">Apps from version <select id="a-version"></select></label>
     <div id="a-cards"></div>
 
@@ -232,17 +244,6 @@
       </div>
       <div id="sr-list"></div>
     </details>
-
-    <h3 class="sub-h" data-i18n="system">System</h3>
-    <div class="actions">
-      <label class="pick" data-i18n="version">Version <select id="a-sysver"></select></label>
-      <button id="a-sys" type="button" disabled data-i18n="a-sys">Update system</button>
-    </div>
-    <p id="a-sysline" class="small"></p>
-    <p class="small"><label data-i18n="or-a-firmware-bin">Or a firmware.bin: <input id="a-file" type="file" accept=".bin"></label></p>
-    <p class="small" data-i18n="the-radio-asks-first-nothing-2">The radio asks first: nothing is written until you press MENU. Charge the battery before a system
-      update.</p>
-    <details><summary data-i18n="details">Details</summary><pre id="alog" class="log"></pre></details>
 
     <div id="a-cart" class="cart" hidden>
       <span id="a-cart-text"></span>

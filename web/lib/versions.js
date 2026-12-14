@@ -21,6 +21,15 @@ export function defaultSha(index) {
   return index.releases.length ? index.releases[0].sha : index.head;
 }
 
+// Tags in the site index are newest first. An unpublished branch tip is not a release.
+export function latestSq3a(index) {
+  return index.releases.find(r => r.edition === 'SQ3A' && /^v\d+\.\d+\.\d+$/.test(r.tag));
+}
+
+export function installerSha(index) {
+  return index.installer ?? latestSq3a(index)?.sha ?? index.commits.find(c => c.tips?.includes('sq3a'))?.sha ?? defaultSha(index);
+}
+
 // Keep the original Git tag for lookup. Upstream releases in the same list
 // must not inherit the fork's prefix.
 export function versionLabel(row) {

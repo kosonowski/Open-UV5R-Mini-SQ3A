@@ -34,7 +34,7 @@ export default {
   "sr-sync": "Synchronizuj",
   "an-app-from-someone-else": "Zewnętrzna aplikacja może zawiesić radio, zmienić jego pamięć lub rozpocząć nadawanie. Instaluj kod z zaufanych źródeł.",
   "i-understand": "{0} Rozumiem",
-  "system": "System",
+  "system-update": "Aktualizacja systemu",
   "version": "Wersja {0}",
   "a-sys": "Aktualizuj system",
   "or-a-firmware-bin": "Lub wybierz plik firmware.bin {0}",

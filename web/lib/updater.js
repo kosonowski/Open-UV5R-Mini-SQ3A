@@ -1,7 +1,7 @@
 // Updates a running radio: single apps or the system (docs/PATCH-UPDATE.md). The same steps as tools/radio_update.py.
 // link: lib/remote.js's SerialRemote or BleRemote (cmd, exclusive, send, onReply).
 import { crc32, layoutOf, systemOf, headOf, modulesOf, sectorSum, makePatch, roomOf } from './patch.js';
-import { validStamp, versionLabel } from './versions.js';
+import { validStamp, versionLabel, latestSq3a } from './versions.js';
 
 const CHUNK = 96;                        // bytes of data a line
 const hex = v => (v >>> 0).toString(16).toUpperCase();
@@ -221,7 +221,7 @@ export function firmwareUpgrade(index, radio) {
   if (!index?.releases?.length || !radio?.build || radio.build.includes('-dirty')) return null;
   const commit = commitOf(index, radio.build);
   const from = index.releases.find(r => r.sha === commit?.sha && r.edition === 'SQ3A');
-  const to = index.releases.find(r => r.edition === 'SQ3A' && /^v\d+\.\d+\.\d+$/.test(r.tag));
+  const to = latestSq3a(index);
   if (!from || !to || (radio.version && radio.version !== versionLabel(from))) return null;
   const parts = r => /^v(\d+)\.(\d+)\.(\d+)$/.exec(r.tag)?.slice(1).map(Number);
   const a = parts(from), b = parts(to);

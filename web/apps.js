@@ -529,10 +529,11 @@ function showUpgrade() {
       return;
     }
     $('a-sysver').value = to.sha;
+    $('a-system').open = true;
     render();
     location.hash = 'apps';
     requestAnimationFrame(() => {
-      const area = $('a-newsbox').hidden ? $('a-sysver') : $('a-newsbox');
+      const area = $('a-newsbox').hidden ? $('a-system') : $('a-newsbox');
       area.scrollIntoView({ block: 'center' });
       area.tabIndex = -1;
       area.focus({ preventScroll: true });

@@ -143,6 +143,11 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .app-intro { max-width: 72ch; color: var(--muted); }
 .app-card { align-content: start; padding: 1rem; }
 .app-grid { gap: 1rem; }
+#a-system { padding: .8rem 1rem; margin-block: 1rem; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: .65rem; }
+#a-system > summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+#a-system[open] > summary { margin-bottom: .85rem; }
+#a-system input[type=file] { max-width: 100%; }
 #p-apps .filters { padding: .85rem; margin: 1rem 0; gap: .7rem; }
 #p-apps .filters :is(input,select,button) { min-height: 2.65rem; }
 #p-apps .sub-h { font-size: 1.2rem; margin-block: 1.65rem .8rem; }

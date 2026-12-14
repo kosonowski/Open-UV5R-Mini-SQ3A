@@ -3,7 +3,7 @@ import { KINDS, sha256, prepareImage, needsRescueWarning, RESCUE_WARNING, ufwche
 import { PROG_BAUD, PIC_BYTES, writePicture, readPicture, pictureFrom, drawRgb565, BLANK_PICTURE } from './lib/radio.js';
 import { buildFirmware } from './lib/build.js';
 import { fetchStock, fetchPatch, SOURCES } from './lib/fetchstock.js';
-import { loadIndex, loadVersion, defaultSha, buildName, versionLabel } from './lib/versions.js';
+import { loadIndex, loadVersion, installerSha, buildName, versionLabel } from './lib/versions.js';
 import { cfgCode } from './lib/cfg.js';
 import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
@@ -14,7 +14,6 @@ import { flashResult, initFlashLocale, label, language, number, tr } from './lib
 initFlashLocale();
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
-const primaryVersion = idx => idx.installer ?? idx.commits.find(c => c.tips?.includes('sq3a'))?.sha ?? defaultSha(idx);
 const state = { pictureBusy: false, variant: null, stock: null, patch: null, bin: null, img: null, checks: null, building: false,
   flashing: false, cancel: false, trace: [], source: 'build', own: null, ownName: '', appCheck: null };
 let meta, index, version = null, feats = [];   // feats: this version's switches (features.mk)
@@ -171,7 +170,7 @@ async function pickVersion(ref) {
   try {
     const v = await loadVersion(BASE, index, ref, s => msg($('ver-msg'), s));
     version = v; feats = v.features;
-    try { localStorage.setItem('uv5r-version', primaryVersion(index) + ' ' + v.sha); } catch { /* private window */ }
+    try { localStorage.setItem('uv5r-version', installerSha(index) + ' ' + v.sha); } catch { /* private window */ }
     renderVersions(v.sha);
     const rel = index.releases.find(r => r.sha === v.sha);
     const tips = (index.commits.find(c => c.sha === v.sha)?.tips || []);
@@ -616,7 +615,7 @@ function status() {
   index = await loadIndex(BASE);
   const siteRelease = index.releases.find(r => r.tag === meta.build);
   if (siteRelease) $('build-id').textContent = versionLabel(siteRelease);
-  const newest = primaryVersion(index);
+  const newest = installerSha(index);
   let start = newest;
   // the version chosen last time, unless a newer release came out since: then the newest
   try { const [savedHead, s] = (localStorage.getItem('uv5r-version') || '').split(' '); if (s && savedHead === newest) start = s; } catch { /* */ }
