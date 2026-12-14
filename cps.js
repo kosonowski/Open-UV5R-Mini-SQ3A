@@ -1408,23 +1408,30 @@ function zonesEdit(fn) {
 
 function buildZonesPane() {
   $('cps-zones').innerHTML = `
-    <p class="small">${esc(t("Zones need a radio with firmware that has them: update the system on the Apps page if this one has none. The table is in the same layout as MM9PDY's firmware, so both firmwares read the same zones."))}</p>
     <p id="z-damaged" class="note" hidden>${esc(t("The zone table in this copy does not check out, so the radio would ignore it. Any change here writes a new table."))}</p>
-    <div class="actions">
-      <button id="z-add" type="button">${esc(t("Add zone"))}</button>
-      <span id="z-count" class="small"></span>
+    <div id="z-overview">
+      <div class="zone-toolbar">
+        <p id="z-count" class="small"></p>
+        <button id="z-add" class="primary" type="button">${esc(t("Add zone"))}</button>
+      </div>
+      <p id="cps-pane-msg-zone" class="msg" aria-live="polite"></p>
+      <ul id="z-list" class="cps-zlist"></ul>
+      <details class="zone-compatibility">
+        <summary>${esc(t("Zone compatibility"))}</summary>
+        <p class="small">${esc(t("Zones need a radio with firmware that has them: update the system on the Apps page if this one has none. The table is in the same layout as MM9PDY's firmware, so both firmwares read the same zones."))}</p>
+      </details>
     </div>
-    <p id="cps-pane-msg-zone" class="msg" aria-live="polite"></p>
-    <div class="cps-zones">
-      <div><ul id="z-list" class="cps-zlist"></ul></div>
-      <div id="z-editor" class="cps-editor" hidden></div>
-    </div>`;
+    <section id="z-editor" aria-labelledby="z-head" hidden></section>`;
   $('z-add').addEventListener('click', addZone);
   $('z-list').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const i = +b.dataset.z;
-    if (b.dataset.a === 'open') { state.zoneSel = state.zoneSel === i ? -1 : i; render(); }
+    if (b.dataset.a === 'open') {
+      state.zoneSel = i;
+      render();
+      $('z-head').focus();
+    }
     else if (b.dataset.a === 'up') moveZone(i, -1);
     else if (b.dataset.a === 'down') moveZone(i, 1);
     else if (b.dataset.a === 'del') deleteZone(i);
@@ -1439,13 +1446,22 @@ function addZone() {
   let n = zones.length + 1, name = t("ZONE {0}", n);
   while (zones.some(z => z.name === name)) { n++; name = t("ZONE {0}", n); }
   zonesEdit(list => { list.push({ name, members: [] }); state.zoneSel = list.length - 1; });
-  paneMsg(t("Added {0}. Tick the channels it holds.", name), 'good', 'cps-pane-msg-zone');
+  $('z-name').focus();
+  $('z-name').select();
+  paneMsg(t("Added {0}. Tick the channels it holds.", name), 'good', 'z-msg');
 }
 
 function moveZone(i, dir) {
   const zones = Cps.zonesOf(state.cp), to = i + dir;
   if (to < 0 || to >= zones.length) return;
-  zonesEdit(list => { [list[i], list[to]] = [list[to], list[i]]; state.zoneSel = to; });
+  zonesEdit(list => { [list[i], list[to]] = [list[to], list[i]]; });
+  const action = $('z-list').querySelector(`[data-z="${to}"][data-a="${dir < 0 ? 'up' : 'down'}"]`);
+  if (action && !action.disabled) action.focus();
+  else focusZone(to);
+}
+
+function focusZone(i) {
+  ($('z-list').querySelector(`.z-open[data-z="${i}"]`) || $('z-add')).focus();
 }
 
 function deleteZone(i) {
@@ -1454,12 +1470,19 @@ function deleteZone(i) {
   if (!confirm(t("Delete the zone {0}? The channels stay where they are.", z.name))) return;
   zonesEdit(list => { list.splice(i, 1); state.zoneSel = -1; });
   paneMsg(t("Deleted {0}.", z.name), 'good', 'cps-pane-msg-zone');
+  focusZone(Math.min(i, Cps.zonesOf(state.cp).length - 1));
 }
 
 function renameZone() {
-  const i = state.zoneSel, name = $('z-name').value.trim();
+  const i = state.zoneSel, input = $('z-name'), name = input.value.trim();
   const problem = Cps.zoneNameProblem(name);
-  if (problem) return paneMsg(t("That name will not do: ") + problem + '.', 'bad', 'z-msg');
+  if (problem) {
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
+    return paneMsg(t("That name will not do: ") + t(problem) + '.', 'bad', 'z-msg');
+  }
+  input.value = name;
+  input.removeAttribute('aria-invalid');
   const z = Cps.zonesOf(state.cp)[i];
   if (!z) return;
   if (z.name === name) return paneMsg(t("The name is already that."), '', 'z-msg');
@@ -1493,14 +1516,14 @@ function zoneShown(on) {
   const i = state.zoneSel;
   if (!Cps.zonesOf(state.cp)[i]) return;
   const slots = zoneChannelRows().map(r => r.slot);
-  if (!slots.length) return paneMsg(t("No channel is shown."), 'bad', 'z-msg');
+  if (!slots.length) return paneMsg(t("No channel is shown."), 'bad', 'z-channel-msg');
   edit(() => {
     const list = Cps.zonesOf(state.cp), members = new Set(list[i].members);
     for (const s of slots) { if (on) members.add(s); else members.delete(s); }
     list[i] = { ...list[i], members: [...members] };
     Cps.setZones(state.cp, list);
   });
-  paneMsg(t("{0} channel(s) {1}.", slots.length, on ? 'added' : 'removed'), 'good', 'z-msg');
+  paneMsg(t(on ? "Channels added: {0}." : "Channels removed: {0}.", number.format(slots.length)), 'good', 'z-channel-msg');
 }
 
 function renderZones() {
@@ -1510,18 +1533,22 @@ function renderZones() {
   $('z-add').disabled = zones.length >= Cps.ZONE_MAX;
   $('z-damaged').hidden = !damaged;
   if (state.zoneSel >= zones.length) state.zoneSel = -1;
+  $('z-overview').hidden = state.zoneSel >= 0;
+  renderZoneEditor(zones);
+  if (state.zoneSel >= 0) return;
   const list = $('z-list');
   list.textContent = '';
   if (!zones.length) list.append(el('li', 'small', t("No zones in this copy.")));
   zones.forEach((z, i) => {
-    const li = el('li', 'cps-zrow' + (i === state.zoneSel ? ' on' : ''));
+    const li = el('li', 'cps-zrow');
     const open = el('button', 'z-open');
     open.type = 'button';
     open.dataset.a = 'open';
     open.dataset.z = i;
-    open.setAttribute('aria-pressed', i === state.zoneSel ? 'true' : 'false');
+    open.setAttribute('aria-controls', 'z-editor');
     open.append(el('span', 'z-name', z.name));
-    open.append(el('span', 'z-n', t("{0} channel{1}", z.members.length, z.members.length === 1 ? '' : 's')));
+    open.append(el('span', 'z-n', z.members.length ? t("Channels: {0}", number.format(z.members.length))
+      : t("No channels: the radio does not offer a zone with none.")));
     const acts = el('div', 'z-acts');
     const mk = (a, text, off) => {
       const b = el('button', '', text);
@@ -1534,12 +1561,8 @@ function renderZones() {
     };
     acts.append(mk('up', t("Up"), i === 0), mk('down', t("Down"), i === zones.length - 1), mk('del', t("Delete"), false));
     li.append(open, acts);
-    if (!z.members.length) {
-      li.append(el('p', 'small z-empty', t("No channels: the radio does not offer a zone with none.")));
-    }
     list.append(li);
   });
-  renderZoneEditor(zones);
 }
 
 function renderZoneEditor(zones) {
@@ -1551,63 +1574,79 @@ function renderZoneEditor(zones) {
   if (box.dataset.z !== String(i)) {
     box.dataset.z = String(i);
     box.innerHTML = `
-      <div class="cps-edit-head"><h3 id="z-head">${esc(t("Zone"))}</h3><button id="z-close" type="button">${esc(t("Close"))}</button></div>
-      <div class="cps-grid">
-        <label class="cps-field"><span>${esc(t("Name (12)"))}</span><input id="z-name" maxlength="12" spellcheck="false"></label>
+      <button id="z-close" class="zone-back" type="button">${esc(t("Back to zones"))}</button>
+      <h2 id="z-head" tabindex="-1"></h2>
+      <form class="zone-name-form">
+        <label class="cps-field"><span>${esc(t("Name (12)"))}</span><input id="z-name" maxlength="12" spellcheck="false" aria-describedby="z-msg"></label>
+        <button type="submit">${esc(t("Rename"))}</button>
+      </form>
+      <p id="z-msg" class="msg" aria-live="polite"></p>
+      <div class="zone-channel-header">
+        <h3>${esc(t("Channels"))}</h3>
+        <p id="z-in" class="small" aria-live="polite"></p>
       </div>
-      <div class="actions"><button id="z-rename" type="button" class="primary">${esc(t("Rename"))}</button></div>
-      <label class="cps-field"><span>${esc(t("Find a channel"))}</span>
-        <input id="z-q" type="search" placeholder="${esc(t("Name, number or frequency"))}"></label>
-      <div class="actions">
-        <button id="z-addall" type="button">${esc(t("Add shown"))}</button>
-        <button id="z-remall" type="button">${esc(t("Remove shown"))}</button>
+      <div class="zone-toolbar zone-search">
+        <label class="cps-field"><span>${esc(t("Find a channel"))}</span>
+          <input id="z-q" type="search" placeholder="${esc(t("Name, number or frequency"))}"></label>
+        <div class="zone-actions">
+          <button id="z-addall" type="button">${esc(t("Add shown"))}</button>
+          <button id="z-remall" type="button">${esc(t("Remove shown"))}</button>
+        </div>
       </div>
-      <p id="z-in" class="small"></p>
-      <ul id="z-channels" class="cps-list cps-zch"></ul>
-      <p id="z-msg" class="msg" aria-live="polite"></p>`;
-    const rename = () => renameZone();
+      <p id="z-channel-msg" class="msg" aria-live="polite"></p>
+      <ul id="z-channels" class="cps-zch"></ul>`;
     $('z-close').addEventListener('click', () => {
-      state.zoneSel = -1; box.dataset.z = ''; box.hidden = true; render();
+      const previous = state.zoneSel;
+      state.zoneSel = -1;
+      render();
+      focusZone(previous);
     });
-    $('z-rename').addEventListener('click', rename);
-    $('z-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); rename(); } });
-    $('z-q').addEventListener('input', () => { state.zq = $('z-q').value; renderZones(); });
+    box.querySelector('form').addEventListener('submit', e => {
+      e.preventDefault();
+      renameZone();
+    });
+    $('z-name').addEventListener('input', e => {
+      e.target.removeAttribute('aria-invalid');
+      paneMsg('', '', 'z-msg');
+    });
+    $('z-q').addEventListener('input', () => { state.zq = $('z-q').value; renderZoneChannels(Cps.zonesOf(state.cp)[state.zoneSel]); });
     $('z-addall').addEventListener('click', () => zoneShown(true));
     $('z-remall').addEventListener('click', () => zoneShown(false));
     $('z-channels').addEventListener('change', e => {
       const cb = e.target.closest('input.cps-cb');
       if (cb) toggleZoneMember(+cb.dataset.slot);
     });
-    $('z-channels').addEventListener('click', e => {
-      const b = e.target.closest('button.cps-open');
-      if (b) toggleZoneMember(+b.dataset.slot);
-    });
     $('z-q').value = state.zq;
   }
-  $('z-head').textContent = t("Zone {0}", i + 1);
-  $('z-name').value = z.name;
+  $('z-head').textContent = z.name || t("Zone {0}", i + 1);
+  const name = $('z-name');
+  if (name.value === name.defaultValue) name.value = z.name;
+  name.defaultValue = z.name;
+  renderZoneChannels(z);
+}
+
+function renderZoneChannels(z) {
   const rows = zoneChannelRows(), inz = new Set(z.members), ul = $('z-channels');
-  ul.textContent = '';
+  const focused = ul.contains(document.activeElement) ? document.activeElement.dataset.slot : undefined;
+  const contents = document.createDocumentFragment();
   for (const { slot, ch } of rows) {
-    const li = el('li', 'cps-row');
-    const wrap = el('label', 'cps-cbwrap');
+    const li = el('li', 'zone-channel');
+    const wrap = el('label', 'zone-channel-row');
     const cb = el('input', 'cps-cb');
     cb.type = 'checkbox';
     cb.dataset.slot = slot;
     cb.checked = inz.has(slot);
-    cb.setAttribute('aria-label', t("Channel {0} in this zone", slot + 1));
-    wrap.append(cb);
-    const b = el('button', 'cps-open');
-    b.type = 'button';
-    b.dataset.slot = slot;
-    b.append(el('span', 'cps-n', String(slot + 1)), el('span', 'cps-nm', ch.name || t("(no name)")),
+    wrap.append(cb, el('span', 'cps-n', String(slot + 1)), el('span', 'zone-channel-name', ch.name || t("(no name)")),
       el('span', 'cps-fq', Cps.freqText(ch.rx)));
-    li.append(wrap, b);
-    ul.append(li);
+    li.append(wrap);
+    contents.append(li);
   }
-  if (!rows.length) ul.append(el('li', 'small', t("No channel matches.")));
-  $('z-in').textContent = t("{0} channel(s) in this zone.", z.members.length)
+  if (!rows.length) contents.append(el('li', 'small', t("No channel matches.")));
+  ul.replaceChildren(contents);
+  $('z-addall').disabled = $('z-remall').disabled = !rows.length;
+  $('z-in').textContent = t("{0} channel(s) in this zone.", number.format(z.members.length))
     + (rows.length >= ROW_LIMIT ? t(" Only the first {0} are listed: narrow the search.", ROW_LIMIT) : '');
+  if (focused !== undefined) ul.querySelector(`[data-slot="${focused}"]`)?.focus({ preventScroll: true });
 }
 
 // Add or remove the selection in a zone, from the channel list's bulk bar.
@@ -1807,6 +1846,8 @@ function resetSession() {
   state.anchor = -1;
   state.cur = -1;
   state.editorOpen = false;
+  state.zoneSel = -1;
+  state.zq = '';
   hideEditor();
 }
 
