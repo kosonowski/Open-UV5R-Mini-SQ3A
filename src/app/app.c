@@ -100,6 +100,7 @@
 
 
 typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, SCREEN_SCAN_LIST } Screen_t;
+static const AppDef_t *s_app;            /* the app open (SCREEN_APP) */
 
 static Screen_t s_screen;
 static bool     s_redraw = true;         /* whole screen */
@@ -2141,7 +2142,7 @@ static void draw_menu(void)
 		m.top = UI_MenuTop(m.sel);
 		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
 			int id = sec_item(s_menu_sec, m.top + r);
-			m.name[r] = id >= M_APP0 ? menu_name(id) : UI_Local(menu_name(id));
+			m.name[r] = id >= M_APP0 ? UI_AppName(menu_name(id)) : UI_Local(menu_name(id));
 			m.num[r] = (uint8_t)(first + m.top + r);
 			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST;
 		}
@@ -2214,6 +2215,12 @@ static void menu_show(void)
 		draw_menu();
 }
 /* ------------------------------------------------------------------------------------------- keys */
+static void app_text_scope(const AppDef_t *a)
+{
+	const ModHead_t *h = a ? MODULES_HeadOf(a) : 0;
+	UI_AppTextScope(a ? a->name : 0, (uintptr_t)h, h ? h->size : 0);
+}
+
 static void go(Screen_t s)
 {
 	if (s_active_scan && s != SCREEN_MAIN) {
@@ -2231,6 +2238,7 @@ static void go(Screen_t s)
 	s_menu_del = false;
 	s_menu_say = 0;
 	s_screen = s;
+	app_text_scope(s == SCREEN_APP ? s_app : 0);
 	s_redraw = true;
 }
 
@@ -3044,7 +3052,6 @@ static void reboot_to_rescue(void)
 }
 
 /* ------------------------------------------------------------------------------------------- apps (app/apps.h) */
-static const AppDef_t *s_app;            /* the app open (SCREEN_APP) */
 
 /* ---- for the apps (app/apps.h): the selected side, as the main screen's keys change it */
 bool        APP_ChannelMode(void) { return s_mr; }
@@ -3501,7 +3508,7 @@ static void app_open(const AppDef_t *a)
 		return;
 	}
 	if (!s_app && !MODULES_HeadOf(a) && MODULES_RowOf(a, &r))
-		UI_PrintPadded("OPENING...", 2, 118, COLOR_INFO, COLOR_BG, 21);
+		UI_PrintPadded(UI_Local("OPENING..."), 2, 118, COLOR_INFO, COLOR_BG, 21);
 	if (!(a = app_ready(a)))
 		return;
 	s_paused = false;
@@ -3537,6 +3544,7 @@ static void app_open(const AppDef_t *a)
 	RF_Open(a);                          /* and the radio, if it declares APP_RF (app/rf.c) */
 	APPDATA_Open(a);                     /* and its own bytes in the flash, if it is on the shelf (app/appdata.c) */
 	LAUNCH_Opening(a);                   /* a message another app left for it (app/launch.c) */
+	app_text_scope(a);
 	a->enter();
 	go(SCREEN_APP);
 }
@@ -4317,8 +4325,8 @@ static void draw_help(void)
 		lines = gSq3a.language ? HELP_SCAN_LIST_PL : HELP_SCAN_LIST;
 		title = UI_Local("SCAN LIST");
 	} else if (s_help_from == SCREEN_APP && s_app) {
-		title = s_app->name;
-		lines = s_app->help;
+		title = UI_AppName(s_app->name);
+		lines = UI_AppHelp(s_app->name, s_app->help);
 		more = gSq3a.language ? HELP_APP_PL : HELP_APP;
 	}
 	UI_HelpBegin(title, s_help_top);

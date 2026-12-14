@@ -1,0 +1,691 @@
+{
+  "AES TEXT": {
+    "title": "TEKST AES",
+    "helpKey": "dd617d87",
+    "help": [
+      "TYLKO SZTUCZNE OBC.",
+      "1  NAPISZ",
+      "3  USTAWIENIA",
+      "4  POBIERZ BRAKI",
+      "*  NAST. NOWA",
+      "0  WYCZYŚĆ CZAT",
+      "0  OPUŚĆ SERWER",
+      "MENU  OTWÓRZ KANAŁ",
+      "UP/DN  WYBIERZ",
+      "0-9  NR KANAŁU",
+      "EXIT  WRÓĆ/WYJDŹ"
+    ]
+  },
+  "ANTENNA": {
+    "title": "ANTENA",
+    "helpKey": "c141386c",
+    "help": [
+      "0-9  CZĘSTOTLIWOŚĆ",
+      "NAJPIERW MHz, POTEM kHz",
+      "*  PRZEWÓD 95%",
+      "KONCENTRYK 66%",
+      "WOLNA PRZESTRZEŃ 100%",
+      "MENU  UŻYJ",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "APRS": {
+    "title": "APRS",
+    "helpKey": "3391e4b1",
+    "help": [
+      "UP/DN  WYBIERZ",
+      "MENU  SZCZEGÓŁY",
+      "1  WYŚLIJ RAMKĘ",
+      "2  WIADOMOŚCI",
+      "*  USTAWIENIA",
+      "0  TRYB ODBIORU",
+      "EXIT  WYJDŹ",
+      "W USTAWIENIACH:",
+      "MENU  WYBIERZ/ZAPISZ",
+      "UP/DN  ZMIEŃ",
+      "*  N/S LUB E/W"
+    ]
+  },
+  "AUDIO LINK": {
+    "title": "ODSŁUCH BT",
+    "helpKey": "ef9945c7",
+    "help": [
+      "MENU  WŁ./WYŁ.",
+      "EXIT  ODSŁUCH TRWA"
+    ]
+  },
+  "BITCHAT": {
+    "title": "BITCHAT",
+    "helpKey": "a6166fa8",
+    "help": [
+      "1  NAPISZ DO WSZYSTKICH",
+      "2  KTO JEST",
+      "3  TWOJA NAZWA",
+      "9  PRACA PO WYJŚCIU",
+      "0  WYCZYŚĆ",
+      "UP/DN  PRZEWIŃ",
+      "MENU  NAPISZ/CZAT",
+      "EXIT  WRÓĆ/WYJDŹ",
+      "GWIAZDKA: PRYWATNE",
+      "> TWOJA NAZWA",
+      "- WYSŁANO + ODEBRANO",
+      "++ ODCZYTANO",
+      "~ CZEKA ! BRAK ODP."
+    ]
+  },
+  "BLE SCAN": {
+    "title": "SKANER BLE",
+    "helpKey": "70c37ba6",
+    "help": [
+      "UP/DN  WYBIERZ",
+      "MENU  SZCZEGÓŁY",
+      "1  AKTYWNY/PASYWNY",
+      "0  WYCZYŚĆ LISTĘ",
+      "EXIT  WRÓĆ"
+    ]
+  },
+  "BLE SPAM": {
+    "title": "TEST BLE",
+    "helpKey": "7a5b7556",
+    "help": [
+      "1-8  RODZAJ",
+      "0 9  LOSUJ RODZAJ",
+      "UP/DN  ODSTĘP",
+      "MENU  START/STOP",
+      "BT WYŁ. DO WYJŚCIA",
+      "EXIT  WRÓĆ"
+    ]
+  },
+  "BREAKOUT": {
+    "title": "CEGIEŁKI",
+    "helpKey": "a4a679e7",
+    "help": [
+      "4 6  PALETKA",
+      "UP/DN  PALETKA",
+      "5  ODBIJ",
+      "MENU  START/PONÓW",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "BT BEACON": {
+    "title": "BEACON BT",
+    "helpKey": "e48272f6",
+    "help": [
+      "1  NAZWA",
+      "2  IBEACON",
+      "3  URL",
+      "MENU  START/STOP",
+      "UP/DN  ODSTĘP",
+      "EXIT  WRÓĆ"
+    ]
+  },
+  "BT CPS": {
+    "title": "CPS PRZEZ BT",
+    "helpKey": "2ad30d5d",
+    "help": [
+      "CPS PRZEZ BLUETOOTH",
+      "PC: BLE_SERIAL.PY",
+      "PORT SOCKET://",
+      "LOCALHOST:5005",
+      "5  PAROWANIE",
+      "EXIT  WRÓĆ"
+    ]
+  },
+  "BT INFO": {
+    "title": "DANE BLUETOOTH",
+    "helpKey": "dbee05c8",
+    "help": [
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "BT SERIAL": {
+    "title": "TERMINAL BT",
+    "helpKey": "5e1db40e",
+    "help": [
+      "MENU  WPISZ/WYŚLIJ",
+      "F  123/ABC",
+      "*  USUŃ",
+      "1  PING",
+      "2  WYŚLIJ CZĘST.",
+      "5  PAROWANIE",
+      "9  STEROWANIE WŁ./WYŁ.",
+      "0  WYCZYŚĆ",
+      "EXIT  WRÓĆ"
+    ]
+  },
+  "CALC": {
+    "title": "KALKULATOR",
+    "helpKey": "2495dae0",
+    "help": [
+      "UP  +",
+      "DOWN  -",
+      "V/M  X",
+      "A/B  /",
+      "*  KROPKA",
+      "MENU  =",
+      "#  WYCZYŚĆ",
+      "EXIT  WRÓĆ/WYJDŹ"
+    ]
+  },
+  "CHANNELS": {
+    "title": "KANAŁY",
+    "helpKey": "a6c46224",
+    "help": [
+      "UP/DN  PRZEWIŃ",
+      "0-9  NR KANAŁU",
+      "MENU  UŻYJ KANAŁU",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "CW BEACON": {
+    "title": "RADIOLATARNIA",
+    "helpKey": "6e805006",
+    "help": [
+      "MENU  EDYTUJ TEKST",
+      "1  WYŚLIJ TERAZ",
+      "2  POWTARZANIE",
+      "* #  ODSTĘP",
+      "UP/DN  TEMPO WPM",
+      "DOWOLNY KLAWISZ STOP TX",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "DMR": {
+    "title": "DMR",
+    "helpKey": "1a7ad9b3",
+    "help": [
+      "MENU  NASŁUCH/STOP",
+      "UP/DN  STROJENIE",
+      "1  SKAN KANAŁÓW",
+      "2  WYBIERZ SZCZELINĘ",
+      "3  ŚLEDŹ TRUNKING",
+      "4  WIADOMOŚCI",
+      "EXIT  STOP/WYJDŹ",
+      "WYMAGA PRZEWODU RX"
+    ]
+  },
+  "DODGE": {
+    "title": "UNIKI",
+    "helpKey": "79441d36",
+    "help": [
+      "4 6  RUCH",
+      "UP/DN  RUCH",
+      "OMIJAJ CZERWONE",
+      "ZIELONE DAJĄ 5 PKT",
+      "MENU  ZAGRAJ PONOWNIE",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "DROP FOUR": {
+    "title": "4 W RZĘDZIE",
+    "helpKey": "0723c66c",
+    "help": [
+      "1-7  WRZUĆ PIONEK",
+      "UP/DN  KOLUMNA",
+      "MENU  WRZUĆ/NOWA GRA",
+      "*  NOWA GRA",
+      "#  KOMPUTER/2 GRACZY",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "ENH SPECTRUM": {
+    "title": "WIDMO PLUS",
+    "helpKey": "079dfabf",
+    "help": [
+      "UP/DN  PRZESUŃ PASMO",
+      "1 7  KROK SKANU",
+      "2 8  KROK PRZESUWANIA",
+      "3 9  GÓRA SKALI",
+      "4  KOLUMNY",
+      "5  USTAW WG NUMERU",
+      "0  MODULACJA",
+      "6  PASMO ODBIORU",
+      "*  ZMNIEJSZ BLOKADĘ",
+      "#  ZWIĘKSZ BLOKADĘ",
+      "A/B  SZCZYT/MONITOR",
+      "=  ZATRZYMAJ/INFO",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "FIND HUB": {
+    "title": "LOKALIZATOR",
+    "helpKey": "701ba271",
+    "help": [
+      "0-9  WPROWADŹ KLUCZ",
+      "* 1-6  OD A DO F",
+      "40 ZNAKÓW",
+      "DOWN  COFNIJ",
+      "MENU  ZAPISZ/WYŁ.",
+      "EXIT  WRÓĆ"
+    ]
+  },
+  "FLASHMAP": {
+    "title": "MAPA FLASH",
+    "helpKey": "2f176c9c",
+    "help": [
+      "UP/DN  WYBIERZ OBSZAR",
+      "MENU  POKAŻ ZAWARTOŚĆ",
+      "W PODGLĄDZIE:",
+      "UP/DN  STRONA",
+      "*  HEX/TEKST",
+      "0-9  SKOK CO 10%",
+      "EXIT  WRÓĆ/WYJDŹ"
+    ]
+  },
+  "FM RADIO": {
+    "title": "RADIO FM",
+    "helpKey": "2d6a2dab",
+    "help": [
+      "UP/DN  STROJENIE",
+      "0-9  CZĘSTOTLIWOŚĆ",
+      "=  SZUKANIE WŁ./WYŁ.",
+      "* F+DN  CISZEJ",
+      "F+UP  GŁOŚNIEJ",
+      "A/B  STRONA RDS",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "FREQ COPY": {
+    "title": "KOPIA CZĘST.",
+    "helpKey": "b672f871",
+    "help": [
+      "ZBLIŻ DRUGIE RADIO",
+      "NACIŚNIJ W NIM PTT",
+      "MENU  ZAPISZ",
+      "UP/DN  KANAŁ",
+      "0-9  NR KANAŁU",
+      "*  ZACZNIJ OD NOWA",
+      "EXIT  WRÓĆ"
+    ]
+  },
+  "FREQ LIST": {
+    "title": "LISTA CZĘST.",
+    "helpKey": "bfd5b436",
+    "help": [
+      "UP/DN  WYBIERZ",
+      "MENU  USTAW VFO",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "GLASS": {
+    "title": "PRZEGLĄD PASMA",
+    "helpKey": "7f9b5a27",
+    "help": [
+      "1-7  PASMO",
+      "UP/DN  KURSOR",
+      "*  NAJSILNIEJSZY",
+      "MENU  USTAW CZĘST.",
+      "#  ZACZNIJ OD NOWA",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "HAM REF": {
+    "title": "ŚCIĄGA RADIOWA",
+    "helpKey": "57718a60",
+    "help": [
+      "UP/DN  PRZEWIŃ",
+      "* #  SEKCJA",
+      "1-4  NR SEKCJI",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "HEARD": {
+    "title": "ODEBRANE",
+    "helpKey": "64a3220c",
+    "help": [
+      "ODEBRANE SYGNAŁY",
+      "NAJPIERW NAJNOWSZE",
+      "CZAS I WIEK ODBIORU",
+      "UP/DN  WYBIERZ",
+      "MENU  USTAW CZĘST.",
+      "0  WYCZYŚĆ",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "LEVEL": {
+    "title": "POZIOM SYGNAŁU",
+    "helpKey": "129090f7",
+    "help": [
+      "1-4  ZAPISZ ŚREDNIĄ",
+      "0  WYCZYŚĆ ZAPISY",
+      "MENU #  ZMIERZ PONOWNIE",
+      "UP/DN  STROJENIE",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "MARINE": {
+    "title": "KANAŁY MORSKIE",
+    "helpKey": "8236ab0e",
+    "help": [
+      "0-9  NR KANAŁU",
+      "UP/DN  KANAŁ",
+      "*  KANAŁ 16",
+      "=  STATEK/BRZEG",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "MDC ID": {
+    "title": "MDC ID",
+    "helpKey": "f4bfe1ef",
+    "help": [
+      "ODEBRANE IDENTYFIKATORY",
+      "MDC1200",
+      "UP/DN  STROJENIE",
+      "#  WYCZYŚĆ",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "METRONOME": {
+    "title": "METRONOM",
+    "helpKey": "7d299d2d",
+    "help": [
+      "MENU  START/STOP",
+      "UP  SZYBCIEJ O 1",
+      "DOWN  WOLNIEJ O 1",
+      "*  WOLNIEJ O 10",
+      "#  SZYBCIEJ O 10",
+      "1-9  UDERZENIA W TAKCIE",
+      "0  WYSTUKAJ TEMPO",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "MINES": {
+    "title": "SAPER",
+    "helpKey": "6612fb4e",
+    "help": [
+      "2 4 6 8  RUCH",
+      "UP/DN  RUCH",
+      "5  ODKRYJ",
+      "0 # *  FLAGA",
+      "MENU  ODKRYJ/NOWA",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "MORSE": {
+    "title": "MORSE",
+    "helpKey": "a661b569",
+    "help": [
+      "PTT A I B TO MANIPULATOR",
+      "UP/DN  STROJENIE",
+      "4 6  TEMPO KLUCZA",
+      "1 2 3  QSK/LOKALNY/RX",
+      "7 8  TRYB I ZAMIANA",
+      "*  WODOSPAD",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "MPT 1327": {
+    "title": "MPT 1327",
+    "helpKey": "5c8c8362",
+    "help": [
+      "NAJPIERW USTAW KANAŁ",
+      "KONTROLNY SYSTEMU",
+      "MENU  NASŁUCH/STOP",
+      "MODEM W RADIU",
+      "BEZ DODATKOWEGO PRZEWODU",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "NXDN": {
+    "title": "NXDN",
+    "helpKey": "18cd8b45",
+    "help": [
+      "MENU  NASŁUCH/STOP",
+      "UP/DN  STROJENIE",
+      "1  SKAN KANAŁÓW",
+      "2  PRZEGLĄD 450-470",
+      "3  ŚLEDŹ ROZMOWY",
+      "9  96/48",
+      "*  ODWRÓĆ POZIOMY",
+      "EXIT  STOP/WYJDŹ"
+    ]
+  },
+  "P25": {
+    "title": "P25",
+    "helpKey": "5f55c36b",
+    "help": [
+      "MENU  NASŁUCH TUTAJ",
+      "UP/DN  STROJENIE",
+      "1  SKAN I STACJE",
+      "2  PRZEGLĄD 5 MHz W GÓRĘ",
+      "3  ŚLEDŹ ROZMOWY",
+      "*  ODWRÓĆ POZIOMY",
+      "EXIT  STOP/WYJDŹ",
+      "WYMAGA PRZEWODU RX"
+    ]
+  },
+  "PAGER": {
+    "title": "PAGER",
+    "helpKey": "966b2f72",
+    "help": [
+      "POCSAG I FLEX",
+      "MENU  NASŁUCH/STOP",
+      "UP/DN  STROJENIE/STRONA",
+      "4 6  STRONA",
+      "1  OBA",
+      "2  POCSAG",
+      "3  FLEX",
+      "7  SZYBKOŚĆ MODEMU",
+      "#  WYCZYŚĆ",
+      "EXIT  STOP/WYJDŹ",
+      "FLEX WYMAGA PRZEWODU"
+    ]
+  },
+  "RADIO ID": {
+    "title": "ID RADIA",
+    "helpKey": "a50d69f0",
+    "help": [
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "REFLEX": {
+    "title": "REFLEKS",
+    "helpKey": "6b5a2bbc",
+    "help": [
+      "NACIŚNIJ CYFRĘ",
+      "POCZEKAJ NA ZIELONE",
+      "NACIŚNIJ CYFRĘ PONOWNIE",
+      "MENU  NOWA RUNDA",
+      "*  WYCZYŚĆ",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "RICKROLL": {
+    "title": "RICKROLL",
+    "helpKey": "7f907dfb",
+    "help": [
+      "MENU  WYŚLIJ/STOP",
+      "UP/DN  TEMPO O 1",
+      "*  SZYBCIEJ O 10",
+      "#  WOLNIEJ O 10",
+      "4 6  TRANSPONUJ",
+      "5  HARMONIA",
+      "0  ZERUJ OBA",
+      "4 6 0 PO ZATRZYMANIU",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "SAT": {
+    "title": "SATELITY FM",
+    "helpKey": "5b9734fa",
+    "help": [
+      "UP/DN  SATELITA",
+      "* #  NAJWYŻSZY KĄT",
+      "MENU  WSCHODZI TERAZ",
+      "1  5 S WCZEŚNIEJ",
+      "3  5 S PÓŹNIEJ",
+      "EXIT  STOP/WYJDŹ"
+    ]
+  },
+  "SEA BATTLE": {
+    "title": "STATKI",
+    "helpKey": "54352577",
+    "help": [
+      "2 8  KURSOR GÓRA/DÓŁ",
+      "4 6  KURSOR LEWO/PRAWO",
+      "5 MENU  STRZAŁ/NOWA",
+      "0  RADAR/FLOTA",
+      "*  NOWA GRA",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "SIGNAL METER": {
+    "title": "MIERNIK S",
+    "helpKey": "b8749f58",
+    "help": [
+      "UP/DN  KANAŁ LUB KROK",
+      "0-9  CZĘST. LUB KANAŁ",
+      "MENU  USTAW CZĘST.",
+      "V/M  VFO/PAMIĘĆ",
+      "*  DŹWIĘK MIERNIKA",
+      "#  ZERUJ SZCZYT",
+      "PTT  NADAWANIE",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "SNAKE": {
+    "title": "WĄŻ",
+    "helpKey": "ebc221b2",
+    "help": [
+      "2 4 6 8  STERUJ",
+      "UP/DN  GÓRA/DÓŁ",
+      "MENU  ZAGRAJ PONOWNIE",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "SPECTRUM": {
+    "title": "WIDMO",
+    "helpKey": "8041f440",
+    "help": [
+      "UP/DN  PRZESUŃ",
+      "0-9  CZĘSTOTLIWOŚĆ",
+      "*  ZMNIEJSZ KROK",
+      "#  ZWIĘKSZ KROK",
+      "=  ZATRZYMAJ OBRAZ",
+      "MENU  USTAW CZĘST.",
+      "PTT  TX NA ŚRODKU",
+      "EXIT  WYJDŹ/PRZEGLĄD"
+    ]
+  },
+  "SUB-GHZ": {
+    "title": "ODBIÓR SUB-GHz",
+    "helpKey": "e04256be",
+    "help": [
+      "TYLKO ODBIÓR",
+      "1  PRZECHWYĆ 3 S",
+      "5  ZNAJDŹ PILOT",
+      "0  NAST. PROFIL",
+      "UP/DN  KROK 25 kHz",
+      "EXIT  WRÓĆ",
+      "KODY PT2262 I EV1527",
+      "NARZĘDZIE SUBGET.PY"
+    ]
+  },
+  "SYSTEM INFO": {
+    "title": "DANE SYSTEMU",
+    "helpKey": "a50d69f0",
+    "help": [
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "TASK MANAGER": {
+    "title": "MENEDŻER ZADAŃ",
+    "helpKey": "a92204a5",
+    "help": [
+      "UP/DN  STRONA LUB APLIKACJA",
+      "=  NASTĘPNA STRONA",
+      "MENU  OTWÓRZ APLIKACJĘ",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "TEXT": {
+    "title": "WIADOMOŚCI",
+    "helpKey": "fd996801",
+    "help": [
+      "1  NAPISZ",
+      "2  GOTOWE WIADOMOŚCI",
+      "3  NAZWA WŁ./WYŁ.",
+      "4  AUTOOTWIERANIE",
+      "UP/DN  WYBIERZ",
+      "MENU  CZYTAJ",
+      "*  5RM/UV-K5",
+      "0  WYCZYŚĆ LISTĘ",
+      "EXIT  STOP/WYJDŹ",
+      "PISANIE",
+      "*  USUŃ",
+      "F  123/ABC",
+      "MENU  WYŚLIJ",
+      "= OZNACZA DORĘCZENIE",
+      "! BRAK DORĘCZENIA"
+    ]
+  },
+  "THEME": {
+    "title": "MOTYW",
+    "helpKey": "d142e848",
+    "help": [
+      "UP/DN  WYBIERZ ELEMENT",
+      "MENU  WYBIERZ KOLOR",
+      "1  PREDEFINIOWANE",
+      "2  ZASTOSUJ",
+      "3  DOMYŚLNE",
+      "4  CZCIONKI: NAZWA/MENU",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "TIMER": {
+    "title": "MINUTNIK",
+    "helpKey": "9359ed63",
+    "help": [
+      "MENU  START/STOP",
+      "*  ZERUJ",
+      "=  STOPER/MINUTNIK",
+      "0-9  MINUTY, SEKUNDY",
+      "#  POWTARZAJ",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "TONECALL": {
+    "title": "TON WYWOŁANIA",
+    "helpKey": "7b7fedca",
+    "help": [
+      "1-4  WYBIERZ TON",
+      "MENU  NADAJ PRZEZ 1 S",
+      "UP/DN  STROJENIE",
+      "DOWOLNY KLAWISZ STOP",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "WATERFALL": {
+    "title": "WODOSPAD",
+    "helpKey": "a5cdff05",
+    "help": [
+      "4 6  ZNACZNIK",
+      "UP/DN  PRZESUŃ",
+      "* #  KROK",
+      "MENU  USTAW CZĘST.",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "WEATHER": {
+    "title": "POGODA",
+    "helpKey": "08521486",
+    "help": [
+      "POGODA NOAA I KANADY",
+      "1-7  KANAŁ",
+      "UP/DN  KANAŁ",
+      "*  NAJSILNIEJSZY",
+      "EXIT  WYJDŹ"
+    ]
+  },
+  "ZONES": {
+    "title": "STREFY",
+    "helpKey": "c9125743",
+    "help": [
+      "UP/DN  PRZEWIŃ",
+      "0-9  NR STREFY",
+      "V/M  KANAŁY STREFY",
+      "MENU  UŻYJ STREFY",
+      "EXIT  WYJDŹ"
+    ]
+  }
+}

@@ -3,6 +3,7 @@
 #include "driver/st7735s.h"
 #include "ui/helper.h"
 #include "ui/icons.h"
+#include "ui/lang.h"
 #include "ui/theme.h"
 
 UiStatus_t gUiStatus = { .battery = -1 };
@@ -114,6 +115,7 @@ static void draw_call(const UiStatus_t *v, bool full)
 
 void UI_TitleRight(const char *right, uint16_t color)
 {
+	right = UI_AppText(right);
 	unsigned n = text_len(right), room;
 	char b[16];
 
@@ -138,6 +140,8 @@ void UI_TitleRight(const char *right, uint16_t color)
 
 void UI_TitleBar(const char *title, const char *right)
 {
+	title = UI_AppText(title);
+	right = UI_AppText(right);
 	unsigned n = text_len(title);
 
 	if (n > 14u)

@@ -16,6 +16,7 @@ Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini 
 
 ### Polski interfejs
 
+- **Menu i pomoc aplikacji na radiu.** Dodano polskie nazwy i instrukcje klawiszy dla 50 dodatkowych modułów oraz tłumaczenia ich rozpoznanych stałych etykiet. Identyfikatory aplikacji nadal są używane przez instalator i protokół.
 - **Strona SQ3A Edition.** Polski interfejs strony projektu, katalogu aplikacji, zdalnego sterowania, programatora kanałów i kreatora aplikacji. Wyszukiwarka przyjmuje polskie i oryginalne nazwy aplikacji. Ustawienie języka jest wspólne z instalatorem w przeglądarce.
 - **Radiotelefon.** Polskie menu, w tym **KANAŁY**, pomoc klawiszy, lista skanu i komunikaty z polskimi znakami. Język wybiera się w **MENU → SYSTEM → LANGUAGE → POLSKI**. **ODSTĘP DIODY** pozwala ustawić odstęp błysków zielonej diody czuwania od 1 do 60 sekund.
 - **Instalatory.** Instalator w przeglądarce ma wybór **Language / Język**, a instalator na komputerze można uruchomić przez `python tools/uv5r_flasher.py --lang pl`. Wybrany język radia, ustawienie DTMF i czas pauzy Dual Watch są zapamiętywane w kompilacjach z włączonym zapisem.
@@ -29,6 +30,7 @@ Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini 
 - **Przygotowanie TNC KISS.** Firmware udostępnia Androidowi ostatnią poprawną ramkę AX.25, a aplikacja pokazuje odebrane pakiety APRS. Dodano kodek KISS i testy obu kierunków transportu z symulowanym TNC oraz testy reguł przekazywania pakietów APRS-IS.
 - **Android i diagnostyka APRS.** Dodano natywny projekt SQ3A Radio z obsługą BLE i USB, podglądem ekranu, klawiaturą i ustawieniami. Zgodny firmware udostępnia zapis pary współrzędnych GPS oraz odczyt liczników synchronizacji, danych, poprawnych ramek AX.25 i błędów FCS.
 - **APRS SQ3A 1.6.** Dodano domyślny profil **PL/EU 144,800 MHz**, tryb automatyczny zależny od regionu i ręczne ustawienie. Częstotliwość można zmienić w aplikacji APRS lub na stronie w **Narzędzia → Radiotelefon → Częstotliwość APRS**. W trybie modulacji APRS na ekranie głównym odbiornik pracuje na częstotliwości wybranej strony lub kanału.
+- **APRS SQ3A 1.7.** Polskie etykiety listy stacji, wiadomości i ustawień wynikają z języka systemu radia.
 - **YSF / C4FM.** Prototyp komputerowy dekoduje nagłówki FICH z próbek WAV po demodulacji. Służy do prób z plikami audio. Uruchomienie dekodera w radiotelefonie pozostaje w przygotowaniu.
 
 ### Stan testów

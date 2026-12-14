@@ -243,7 +243,9 @@ flashimg: ufw
 # Host syntax check with any GCC/Clang (no pi32v2 toolchain needed).
 check:
 	$(PYTHON) tools/mkassets.py --check
+	$(PYTHON) tools/mkapplocale.py --check
 	$(PYTHON) tools/mkapi.py --check
+	$(PYTHON) tests/app_locale_host.py
 	$(PYTHON) tests/help_host.py
 	$(PYTHON) tests/api_baseline_host.py
 	$(PYTHON) tests/abi_host.py

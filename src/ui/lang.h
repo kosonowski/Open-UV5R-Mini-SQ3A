@@ -2,6 +2,8 @@
 #ifndef UI_LANG_H
 #define UI_LANG_H
 
+#include <stdint.h>
+
 #define PL_A "\200"
 #define PL_C "\201"
 #define PL_E "\202"
@@ -13,5 +15,14 @@
 #define PL_Z_DOT "\210"
 
 const char *UI_Local(const char *text);
+const char *UI_AppName(const char *id);
+const char *UI_AppHelp(const char *id, const char *help);
+void UI_AppTextScope(const char *id, uintptr_t base, unsigned size);
+
+#if defined(SPLIT_IMAGE) && SPLIT_IMAGE && !CORE_BUILD
+const char *UI_AppText(const char *text);
+#else
+static inline const char *UI_AppText(const char *text) { return text; }
+#endif
 
 #endif

@@ -675,5 +675,6 @@ Do wykonania na stanowisku po ustaleniu wariantu fabrycznego i zakresu prób:
 - [ ] Uruchomić Multiwatch z kanałem przypisanym do B. Sprawdzić pierwszy sprawdzany kanał, widok przed pierwszym odbiorem i efekt wyłączenia **SKANUJ KANAŁ** dla przypisanego kanału.
 - [ ] Sprawdzić komunikaty Multiwatch i czas wznowienia po odbiorze oraz po PTT, cztery tryby S-metru, przekreślone TX po prawej i częstotliwość błysku zielonej diody czuwania.
 - [ ] Na Androidzie sprawdzić polskie nazwy i błędy ustawień, edycję częstotliwości z przecinkiem i **# / F → MENU** na podłączonym radiu.
+- [ ] W radiu przełączyć język w obie strony i sprawdzić nazwy aplikacji, pomoc skrótów oraz czytelność etykiet na kilku ekranach, m.in. APRS, ZONES, CALC i TIMER. Sprawdzić również wiadomość użytkownika z treścią równą jednej z etykiet, np. „MENU START”.
 - [ ] Zweryfikować faktyczną częstotliwość odbioru APRS, przywracanie VFO oraz współpracę APRS i Active Scan.
 - [ ] Zebrać referencyjny sygnał YSF z dyskryminatora, sprawdzić tor i obciążenie CPU przed uruchomieniem modułu w radiu.

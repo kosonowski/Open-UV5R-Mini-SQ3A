@@ -4,6 +4,7 @@
 #include "driver/st7735s.h"
 #include "board.h"
 #include "ui/font.h"
+#include "ui/lang.h"
 #if !CORE_BUILD
 #include "ui/userfont.h"          /* the system font: the core image has the built-in one only */
 #endif
@@ -75,6 +76,7 @@ static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, ui
 
 uint8_t UI_PrintString(const char *str, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale)
 {
+	str = UI_AppText(str);
 	while (*str && x + 6 * scale <= LCD_WIDTH) {
 		draw_char(*str++, x, y, fg, bg, scale);
 		x += 6 * scale;
@@ -97,6 +99,7 @@ void UI_DrawIcon(const Icon_t *icon, uint8_t x, uint8_t y, uint16_t fg, uint16_t
 
 uint8_t UI_PrintPadded(const char *str, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t width)
 {
+	str = UI_AppText(str);
 	char p[22];
 	uint8_t i = 0;
 

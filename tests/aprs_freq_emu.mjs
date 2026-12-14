@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 class Emu extends LineLink {
   constructor(ext) {
     super();
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--ext', ext]);
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--lcd', '--ext', ext]);
     createInterface({ input: this.p.stdout }).on('line', l => {
       assert(!l.startsWith('EXT WRITE OUTSIDE'), l);
       if (l.startsWith('#tuned ')) this.tuned = Number(l.split(' ')[1]);
@@ -55,12 +55,12 @@ class Emu extends LineLink {
   end() { this.p.stdin.write('QUIT\n'); this.p.kill(); }
 }
 
-const catalog = JSON.parse(readFileSync('build/site/apps/index.json', 'utf8'));
+const catalog = JSON.parse(readFileSync(process.env.UV5R_TEST_APP_CATALOG || 'build/site/apps/index.json', 'utf8'));
 const entry = catalog.apps.find(item => item.path === 'aprs/aprs.c');
-assert(entry?.pinned && entry.manifest.version === '1.6', 'SQ3A 1.6 comes from the site catalog');
+assert(entry?.pinned && entry.manifest.version === '1.7', 'SQ3A 1.7 comes from the site catalog');
 const code = codeOf(entry), sq3a = await buildCode(code);
-assert(sq3a.name === 'APRS' && sq3a.ver === 0x0106);
-console.log(`APRS SQ3A 1.6 built from the site's sources (${sq3a.size} bytes)`);
+assert(sq3a.name === 'APRS' && sq3a.ver === 0x0107);
+console.log(`APRS SQ3A 1.7 built from the site's sources (${sq3a.size} bytes)`);
 
 let r = new Emu(extImage([sq3a], 'build/tmp/aprs_sq3a_empty.bin', null, true));
 try {
@@ -77,9 +77,14 @@ try {
   await r.select('WATCH MODE', 'SINGLE WATCH');
   assert.equal(await r.put('FREQUENCY', '145.525'), '145.525 MHZ');
   await r.select('LAMP PRESS', 'APRS');
+  await r.select('LANGUAGE', 'POLSKI');
   await r.rx('145.525');
   await r.key('LAMP');
   await r.rx('144.800', true);
+  assert.match((await r.cmd('screen')).join('\n'), /NASLUCH/);
+  await r.key('*');
+  assert.match((await r.cmd('screen')).join('\n'), /SYMBOL/);
+  await r.key('EXIT');
   assert.match((await r.cmd('fsk'))[0], / active=1 mode=0 /);
   assert.deepEqual(await r.cmd('tnc rx'), ['tnc none']);
   await assert.rejects(() => r.put('APRS POSITION', '12,45'), /an app is open/i);
@@ -147,7 +152,7 @@ try {
 }
 r = new Emu('build/tmp/aprs_migration.bin');
 try {
-  assert.equal((await radioInfo(r)).ext.find(m => m.name === 'APRS').ver, 0x0106);
+  assert.equal((await radioInfo(r)).ext.find(m => m.name === 'APRS').ver, 0x0107);
   await r.select('LAMP PRESS', 'APRS');
   await r.key('LAMP');
   await r.rx('144.812', true);

@@ -4,6 +4,7 @@
 // released binaries are not in the tree. An app that no longer builds or no longer runs shows up as a FAIL here.
 //   node tests/oldapps_emu.mjs            all of them
 //   node tests/oldapps_emu.mjs --only NAME  one, by directory name
+//   node tests/oldapps_emu.mjs --polish     the Polish LCD and key help on representative modules
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync } from 'node:fs';
@@ -14,13 +15,16 @@ import { appNames, buildExtra, extImage } from './userbuild.mjs';
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
 const BATCH = 10;                        // ids 30-39: the shelf range BUTTON MAP can always address
+const polish = process.argv.includes('--polish');
+const lcdTexts = { calc: ['KALKULATOR', 'KROPKA'], timer: ['MINUTNIK', 'ZERUJ'] };
 mkdirSync('build/tmp', { recursive: true });
 
 class Emu extends LineLink {
   constructor(ext) {
     super();
     this.texts = [];                 // what the radio draws, as --texts prints it
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--texts', '--ble-link', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--texts', '--ble-link',
+      ...(polish ? ['--lcd'] : []), ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
       else if (l.startsWith('#text ')) this.texts.push(l.slice(6).split(' ').slice(2).join(' '));
@@ -35,12 +39,12 @@ class Emu extends LineLink {
   async wait(ms) { const t = await this.up(); while (await this.up() - t < ms) await this.idle(30); }
   async key(k, ms = 70) { await this.cmd(`key ${k} ${ms}`); await this.wait(ms + 200); }
   async home() { for (let i = 0; i < 5 && !(await this.state()).includes('screen MAIN'); i++) await this.key('EXIT'); }
-  async rows() {
-    const s = (await readConf(this)).sections.find(x => x.name === 'BUTTON MAP');
+  async rows(section) {
+    const s = (await readConf(this)).sections.find(x => x.name === section);
     return s ? readSection(this, s.id) : [];
   }
-  async set(n, what) {                   // the row n of BUTTON MAP: the app or action called what
-    const r = (await this.rows()).find(x => x.name === n), o = await readOptions(this, r);
+  async set(n, what, section = 'BUTTON MAP') {
+    const r = (await this.rows(section)).find(x => x.name === n), o = await readOptions(this, r);
     const got = await putSetting(this, r.id, o.indexOf(what));
     return got.value === what;
   }
@@ -49,7 +53,8 @@ class Emu extends LineLink {
 
 const dirs = appNames().sort();
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
-const pick = only ? dirs.filter(d => d === only || d.toUpperCase() === only.toUpperCase()) : dirs;
+const pick = only ? dirs.filter(d => d === only || d.toUpperCase() === only.toUpperCase())
+  : polish ? dirs.filter(d => Object.hasOwn(lcdTexts, d)) : dirs;
 if (only && !pick.length) {
   console.log(`FAIL  --only ${only}: no such app (${dirs.length} in the repo)`);
   process.exit(1);
@@ -73,9 +78,10 @@ for (let b = 0; b < built.length; b += BATCH) {
     data[32] = 30 + i;                   // the shelf id (the page picks a free one the same way)
     return { ...x, mod: { data, name: x.m.name, id: 30 + i, ver: x.m.ver } };
   });
-  const r = new Emu(extImage(batch.map(x => x.mod), `build/tmp/oldapps_${b / BATCH}.bin`));
+  const r = new Emu(extImage(batch.map(x => x.mod), `build/tmp/oldapps${polish ? '_pl' : ''}_${b / BATCH}.bin`));
   await r.cmd('ping');
   await r.home();
+  if (polish) check(await r.set('LANGUAGE', 'POLSKI', 'SYSTEM'), 'Polish selected through the unmodified radio protocol');
   for (const x of batch) {
     let mapped = false;
     try {
@@ -90,6 +96,13 @@ for (let b = 0; b < built.length; b += BATCH) {
     let s = await r.state();
     check(s.includes(`app ${x.m.name.replace(/ /g, '_')}`), `${x.m.name} ${x.m.ver >> 8}.${x.m.ver & 255} opens: ${s}`);
     check(r.texts.length > 0, `${x.m.name} draws its first frame (${r.texts.length} lines)`);
+    if (polish && lcdTexts[x.dir]) {
+      const [title, help] = lcdTexts[x.dir];
+      check((await r.cmd('screen')).join('\n').includes(title), `${x.m.name}: title is translated on the LCD`);
+      await r.key('LAMP', 900);
+      check((await r.cmd('screen')).join('\n').includes(help), `${x.m.name}: Help shows Polish key actions`);
+      await r.key('EXIT');
+    }
     await r.key('EXIT');
     s = await r.state();
     check(s.includes('screen MAIN') && !s.includes(' mode '), `${x.m.name} leaves on EXIT: ${s}`);

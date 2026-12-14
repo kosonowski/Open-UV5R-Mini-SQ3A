@@ -2,6 +2,85 @@
 #include "ui/lang.h"
 #include "store/sq3a.h"
 
+typedef struct {
+	const char *id, *title;
+	uint32_t help_key;
+	const char *help;
+} AppLocale_t;
+typedef struct { const char *id, *pl; } AppPhrase_t;
+#include "ui/apps_pl.inc"
+
+static int text_cmp(const char *a, const char *b)
+{
+	while (*a && *a == *b) {
+		a++;
+		b++;
+	}
+	return (unsigned char)*a - (unsigned char)*b;
+}
+
+static const AppLocale_t *app_locale(const char *id)
+{
+	if (!id)
+		return 0;
+	for (unsigned i = 0; i < sizeof app_labels / sizeof app_labels[0]; i++)
+		if (text_cmp(id, app_labels[i].id) == 0)
+			return &app_labels[i];
+	return 0;
+}
+
+const char *UI_AppName(const char *id)
+{
+	const AppLocale_t *app = gSq3a.language ? app_locale(id) : 0;
+	return app ? app->title : id;
+}
+
+const char *UI_AppHelp(const char *id, const char *help)
+{
+	const AppLocale_t *app = gSq3a.language && help ? app_locale(id) : 0;
+	if (app) {
+		uint32_t key = 2166136261u;
+		for (const char *p = help; *p; p++)
+			key = (key ^ (uint8_t)*p) * 16777619u;
+		if (key == app->help_key)
+			return app->help;
+	}
+	return help;
+}
+
+#if defined(SPLIT_IMAGE) && SPLIT_IMAGE && !CORE_BUILD
+static uintptr_t s_app_start, s_app_end;
+
+void UI_AppTextScope(const char *id, uintptr_t base, unsigned size)
+{
+	s_app_start = app_locale(id) ? base : 0;
+	s_app_end = s_app_start ? base + size : 0;
+}
+
+const char *UI_AppText(const char *text)
+{
+	uintptr_t p = (uintptr_t)text;
+	/* Only literals in a known running module. User content and formatted buffers are outside this image. */
+	if (!gSq3a.language || p < s_app_start || p >= s_app_end || !*text)
+		return text;
+	unsigned lo = 0, hi = sizeof app_phrases / sizeof app_phrases[0];
+	while (lo < hi) {
+		unsigned i = lo + (hi - lo) / 2u;
+		int cmp = text_cmp(text, app_phrases[i].id);
+		if (!cmp)
+			return app_phrases[i].pl;
+		if (cmp < 0)
+			hi = i;
+		else
+			lo = i + 1u;
+	}
+	const char *title = UI_AppName(text);
+	return title == text ? UI_Local(text) : title;
+}
+#else
+void UI_AppTextScope(const char *id, uintptr_t base, unsigned size) { (void)id; (void)base; (void)size; }
+#endif
+
 static const struct {
 	const char *id, *pl;
 } labels[] = {
@@ -112,6 +191,9 @@ static const struct {
 	{ "FREQ", "CZ" PL_E "ST." },
 	{ "NUMBER", "NUMER" },
 	{ "KEYS", "KLAWISZE" },
+	{ "HELP", "POMOC" },
+	{ "UP/DN MORE  EXIT BACK", "UP/DN DALEJ  EXIT" },
+	{ "EXIT: BACK", "EXIT: WR" PL_O PL_C },
 	{ "NONE", "BRAK" },
 	{ "POWER", "MOC" },
 	{ "LAMP", "LATARKA" },
@@ -174,6 +256,14 @@ static const struct {
 	{ "USED", "ZAJ" PL_E "TY" },
 	{ "SURE?", "NA PEWNO?" },
 	{ "APP NOT INSTALLED", "BRAK APLIKACJI" },
+	{ "OPENING...", "OTWIERANIE..." },
+	{ "APP IS DAMAGED", "USZKODZONA APLIKACJA" },
+	{ "APP TOO OLD", "ZBYT STARA APLIKACJA" },
+	{ "NO ROOM TO RUN", "BRAK MIEJSCA" },
+	{ "UPDATE THE SYSTEM", "ZAKTUALIZUJ SYSTEM" },
+	{ "FLASH MAP", "MAPA FLASH" },
+	{ "FLASH WRITE", "B" PL_L PL_A "D ZAPISU FLASH" },
+	{ "NOT IN THIS BUILD", "BRAK W TEJ WERSJI" },
 	{ "BATTERY LOW", "S" PL_L "ABY AKUMULATOR" },
 	{ "CHANNEL DELETED", "USUNI" PL_E "TO KANA" PL_L },
 	{ "CHANNEL SAVE FAILED", "B" PL_L PL_A "D ZAPISU KANA" PL_L "U" },

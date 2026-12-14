@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Check the LCD locale dispatch without radio hardware."""
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+
+ROOT = Path(__file__).resolve().parents[1]
+TEST = r'''
+#include <assert.h>
+#include <string.h>
+#include "store/sq3a.h"
+#include "ui/lang.h"
+
+Sq3aPrefs_t gSq3a;
+
+int main(void)
+{
+    static const char help[] = "UP  +\nDOWN  -\nV/M  X\nA/B  /\n*  POINT\nMENU  =\n#  CLEAR\nEXIT  BACK/LEAVE";
+    static const char other_help[] = "OTHER HELP";
+    static const char firmware_text[] = "MENU START";
+    char user_text[] = "MENU START";
+
+    assert(!strcmp(UI_AppName("CALC"), "CALC"));
+    UI_AppTextScope("CALC", (uintptr_t)firmware_text, sizeof firmware_text);
+    assert(UI_AppText(firmware_text) == firmware_text);
+
+    gSq3a.language = 1;
+    assert(!strcmp(UI_AppName("CALC"), "KALKULATOR"));
+    assert(!strcmp(UI_AppName("OFF"), "OFF"));   /* a custom app name, even if it matches a normal UI label */
+    assert(strstr(UI_AppHelp("CALC", help), "KROPKA"));
+    assert(UI_AppHelp("CALC", other_help) == other_help);
+    assert(UI_AppText(user_text) == user_text);
+    assert(!strcmp(UI_AppText(firmware_text), "MENU URUCHOM"));
+
+    UI_AppTextScope("MY OWN APP", (uintptr_t)firmware_text, sizeof firmware_text);
+    assert(UI_AppText(firmware_text) == firmware_text);
+    UI_AppTextScope(0, 0, 0);
+    assert(UI_AppText(firmware_text) == firmware_text);
+    return 0;
+}
+'''
+
+
+with TemporaryDirectory() as work:
+    source = Path(work) / 'test.c'
+    exe = Path(work) / 'test-app-locale.exe'
+    source.write_text(TEST, encoding='ascii')
+    subprocess.run(['gcc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-DSPLIT_IMAGE=1',
+                    '-Isrc', str(source), 'src/ui/lang.c', '-o', str(exe)], cwd=ROOT, check=True)
+    subprocess.run([exe], check=True)
+print('app_locale_host: verified Polish and English, legacy help and user data')

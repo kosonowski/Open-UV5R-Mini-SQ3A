@@ -1,7 +1,7 @@
 {
   "name": "APRS",
   "title": "APRS SQ3A",
-  "version": "1.6",
+  "version": "1.7",
   "category": "Digital",
   "description": "Sends your position, lists the stations it hears, and sends and reads messages. Or set MODULATION to APRS: the main screen then shows each station it hears, takes messages and sends your beacon.",
   "system": "1.0.22",
@@ -10,7 +10,7 @@
     "aprs.c",
     "aprs_pkt.c"
   ],
-  "news": "PL/EU 144.800 MHz by default, with regional and manual profiles shared with Remote Tools.",
+  "news": "Separate labels and values for Polish APRS screens. The language follows the radio's system.",
   "warning": "Experimental.",
   "needs": "APP_SetAprsFrequency",
   "picture": "aprs.png"

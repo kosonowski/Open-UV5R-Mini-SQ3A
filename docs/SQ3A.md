@@ -9,7 +9,7 @@ Autorzy projektu bazowego i jego aplikacji. [Open UV-5R Mini](https://github.com
 - **Strona w przeglądarce**. Polski jest domyślnym językiem strony projektu, instalatora, katalogu aplikacji, sterowania i narzędzi. Pole **Język / Language** pozwala przełączyć się na angielski i zapamiętuje wybór w przeglądarce. Na małym ekranie wybór języka katalogu jest dostępny w menu **Więcej**. Wyszukiwarka katalogu działa także po oryginalnych nazwach aplikacji i przyjmuje polskie hasła bez znaków diakrytycznych. Podstawowe identyfikatory protokołu, wpisy katalogów zewnętrznych i dane wczytane z radia zachowują oryginalną treść.
 - **Instalator w przeglądarce**. Po przełączeniu języka instalator otwiera stronę od nowa i resetuje wybrane pliki oraz potwierdzenia ryzyka. Domyślnie wybiera aktualną wersję gałęzi `sq3a`, gdy znajduje ją w katalogu wersji.
 - **Instalator na komputerze**. Polecenie `python tools/uv5r_flasher.py --lang pl` otwiera polskie okno. Bez parametru wybiera język z ustawień systemowych. Dzienniki protokołu, interfejs CLI i szczegóły błędów bibliotek pozostają po angielsku.
-- **Radiotelefon**. W angielskim menu wybierz **MENU → SYSTEM → LANGUAGE → POLSKI**. Powrót przez **MENU → SYSTEM → JĘZYK → ENGLISH**. W kompilacjach z zapisem i sprawną pamięcią flash język jest zapamiętywany w osobnym rekordzie SQ3A. Obsługę polskich znaków mają menu systemowe, pomoc, lista skanowania i polskie komunikaty na ekranie głównym. Tryb odzyskiwania i niezależne aplikacje korzystają z własnych tekstów. Strona projektu ma odrębne ustawienie języka.
+- **Radiotelefon**. W angielskim menu wybierz **MENU → SYSTEM → LANGUAGE → POLSKI**. Powrót przez **MENU → SYSTEM → JĘZYK → ENGLISH**. Tryby menu, lista skanowania i aplikacje korzystają z polskich znaków. System tłumaczy nazwy i pomoc klawiszy 50 dodatkowych modułów oraz ich rozpoznane stałe etykiety. Zakres weryfikacji i pozostałe teksty opisuje [audyt lokalizacji](SQ3A-LOCALIZATION.md).
 
 ## Ekran startowy
 
@@ -68,7 +68,7 @@ Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A
 
 ## APRS dla Polski
 
-APRS SQ3A 1.6 to osobny moduł budowany przez ten sam kompilator WebAssembly co pozostałe aplikacje. Źródła, manifest i licencja są w [apps/sq3a/aprs](../apps/sq3a/aprs/). Katalog Apps przygotowany przez SQ3A zawiera tę wersję pod nazwą radiową **APRS**. Wymaga systemu SQ3A z nowymi funkcjami API.
+APRS SQ3A 1.7 to osobny moduł budowany przez ten sam kompilator WebAssembly co pozostałe aplikacje. Źródła, manifest i licencja są w [apps/sq3a/aprs](../apps/sq3a/aprs/). Katalog Apps przygotowany przez SQ3A zawiera tę wersję pod nazwą radiową **APRS**. Wersja 1.7 udostępnia systemowi osobno etykiety i wartości, żeby ustawienia i wiadomości mogły korzystać z języka radia.
 
 - W samodzielnej aplikacji **APRS → `*` → FREQ → MENU** wybierz **PL/EU 144.800** albo **AUTO REGION** klawiszami góra/dół, lub wpisz częstotliwość w MHz. Zatwierdź przez MENU, a następnie wyjdź z ustawień, aby przestroić odbiornik.
 - W **Remote → Tools → APRS FREQUENCY** przy zamkniętej aplikacji wpisz `PL/EU`, `AUTO` lub częstotliwość od 130 do 520 MHz. Ustawienie jest wspólne z aplikacją APRS 1.6. Pola regionu i blokady nadawania zachowują własne znaczenie.

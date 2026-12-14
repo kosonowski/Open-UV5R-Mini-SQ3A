@@ -71,6 +71,7 @@ static uint8_t    s_n, s_sel, s_view, s_row, s_mode;
 static bool       s_redraw;
 static uint8_t    s_drawn = 0xFF;        /* the view drawn last: another one needs the whole screen */
 static char       s_say[22];
+static const char *s_say_lcd;    /* immutable status text for the radio's display locale */
 static uint16_t   s_say_ms, s_stat_ms;
 static uint32_t   s_beacon_ms;           /* until the next timed beacon */
 static uint32_t s_last;                  /* gAppsUptimeMs when the timers last ran */
@@ -161,13 +162,12 @@ static void say(const char *t)
 		i++;
 	}
 	s_say[i] = 0;
+	s_say_lcd = t;
 	s_say_ms = SAY_MS;
 	s_redraw = true;
 }
 
 static char *put(char *o, const char *s) { while (*s) *o++ = *s++; *o = 0; return o; }
-
-static char *pad(char *o, char *start, unsigned w) { while ((unsigned)(o - start) < w) *o++ = ' '; *o = 0; return o; }
 
 /* "12.3" / "123" tenths of km or mi */
 static char *dist_text(char *o, uint32_t d)
@@ -200,7 +200,7 @@ static void line(uint8_t y, const char *t, uint16_t fg)
 
 static void bottom(const char *hint)
 {
-	line(118, s_say_ms ? s_say : hint, s_say_ms ? COLOR_WARN : COLOR_DIM);
+	line(118, s_say_ms ? s_say_lcd : hint, s_say_ms ? COLOR_WARN : COLOR_DIM);
 }
 
 static void title(void)
@@ -220,10 +220,12 @@ static void draw_list(void)
 	char b[24], *o;
 
 	if (!s_n)
-		put(b, "LISTENING");
-	else
-		put(APPS_PutInt(b, s_n), s_n == 1u ? " STATION" : " STATIONS");
-	UI_PrintPadded(b, 4, 16, COLOR_RX, COLOR_BG, 20);
+		UI_PrintPadded("LISTENING", 4, 16, COLOR_RX, COLOR_BG, 20);
+	else {
+		APPS_PutInt(b, s_n);
+		UI_PrintPadded("STATIONS:", 4, 16, COLOR_RX, COLOR_BG, 10);
+		UI_PrintPadded(b, 64, 16, COLOR_RX, COLOR_BG, 10);
+	}
 	ST7735S_FillRect(0, 27, LCD_WIDTH, 1, COLOR_FAINT);
 	for (unsigned r = 0; r < HEARD_N; r++) {
 		bool on = r < s_n && r == s_sel;
@@ -257,9 +259,10 @@ static void draw_list(void)
 		               on ? COLOR_TEXT : r < s_n && for_me(&e->h) ? COLOR_WARN : COLOR_TEXT, bg, 21);
 		ST7735S_FillRect(0, (uint8_t)(LIST_Y(r) + 9u), LCD_WIDTH, 2, bg);
 	}
-	if (unread()) {
-		put(APPS_PutInt(put(b, "2: "), (int)unread()), " NEW MESSAGE");
-		bottom(b);
+	if (unread() && !s_say_ms) {
+		APPS_PutInt(b, (int)unread());
+		UI_PrintPadded("2: NEW MESSAGES", 2, 118, COLOR_DIM, COLOR_BG, 17);
+		UI_PrintPadded(b, 104, 118, COLOR_DIM, COLOR_BG, 4);
 	} else {
 		APRS_CallText(b, &s_c);
 		bottom(b);
@@ -331,25 +334,27 @@ static void text_rows(const char *t, unsigned r, uint16_t fg)
 static void draw_msg(void)
 {
 	static const char *const STATE[4] = { "", "SENT, NO ANSWER YET", "IT WAS RECEIVED", "IT WAS REFUSED" };
-	char b[24], *o;
+	char b[24];
 
 	line(15, STATE[s_m_acked], s_m_acked == 2u ? COLOR_INFO : COLOR_DIM);
-	o = put(b, "TO   ");
+	uint16_t fg = s_mrow == 0 ? (s_view == V_TYPE ? COLOR_WARN : COLOR_ACCENT) : COLOR_TEXT;
+	UI_PrintPadded("TO", 2, ROW_Y(0), fg, COLOR_BG, 5);
 	if (s_view == V_TYPE && s_mrow == 0)
-		TEXT_Line(&s_te, o, 12);
+		TEXT_Line(&s_te, b, 12);
 	else
-		put(o, s_to[0] ? s_to : "-");
-	line(ROW_Y(0), b, s_mrow == 0 ? (s_view == V_TYPE ? COLOR_WARN : COLOR_ACCENT) : COLOR_TEXT);
-	o = put(b, "TEXT ");
+		put(b, s_to[0] ? s_to : "-");
+	UI_PrintPadded(b, 32, ROW_Y(0), fg, COLOR_BG, 16);
+	fg = s_mrow == 1 ? (s_view == V_TYPE ? COLOR_WARN : COLOR_ACCENT) : COLOR_TEXT;
+	UI_PrintPadded("TEXT", 2, ROW_Y(1), fg, COLOR_BG, 5);
 	if (s_view == V_TYPE && s_mrow == 1)
-		TEXT_Line(&s_te, o, 16);
+		TEXT_Line(&s_te, b, 16);
 	else {
 		unsigned n = 0;
 		while (s_text[n])
 			n++;
-		put(o, n ? s_text + (n > 16u ? n - 16u : 0u) : "-");
+		put(b, n ? s_text + (n > 16u ? n - 16u : 0u) : "-");
 	}
-	line(ROW_Y(1), b, s_mrow == 1 ? (s_view == V_TYPE ? COLOR_WARN : COLOR_ACCENT) : COLOR_TEXT);
+	UI_PrintPadded(b, 32, ROW_Y(1), fg, COLOR_BG, 16);
 	line(ROW_Y(2), "SEND", s_mrow == 2 ? COLOR_ACCENT : COLOR_TEXT);
 	line(ROW_Y(3), s_in_n ? "RECEIVED" : "NOTHING RECEIVED", COLOR_DIM);
 	for (unsigned i = 0; i < 4u; i++) {
@@ -357,7 +362,7 @@ static void draw_msg(void)
 		if (i < s_in_n) {
 			unsigned k;
 			const char *t = s_in[i].text;
-			o = put(b, s_in[i].from);
+			char *o = put(b, s_in[i].from);
 			*o++ = ' ';
 			for (k = (unsigned)(o - b); k < 21u && *t; k++)
 				b[k] = *t++;
@@ -366,9 +371,12 @@ static void draw_msg(void)
 		line(ROW_Y(4u + i), b, s_mrow == 3u + i && i < s_in_n ? COLOR_ACCENT : i < s_in_n && !s_in[i].read ? COLOR_WARN : COLOR_TEXT);
 	}
 	if (s_view == V_TYPE) {
-		o = put(b, TEXT_ModeName(&s_te));
-		put(o, " F  * DEL  MENU OK");
-		bottom(b);
+		if (s_say_ms)
+			bottom("");
+		else {
+			UI_PrintPadded(TEXT_ModeName(&s_te), 2, 118, COLOR_DIM, COLOR_BG, 4);
+			UI_PrintPadded("F * DEL MENU OK", 26, 118, COLOR_DIM, COLOR_BG, 17);
+		}
 	} else
 		bottom(s_mrow == 2 ? "MENU SEND  EXIT BACK" : s_mrow > 2 ? "MENU READ  EXIT BACK" : "MENU EDIT  EXIT BACK");
 }
@@ -456,18 +464,18 @@ static void draw_set(void)
 	static const char *const LABEL[S_N] = { "FREQ", "CALL", "SSID", "ICON", "LAT", "LON", "BEACON", "RX MODE" };
 
 	for (unsigned r = 0; r < S_N; r++) {
-		char b[24], *o = put(b, LABEL[r]);
+		char b[24];
 		uint16_t bg = r != s_row ? COLOR_BG : s_view == V_EDIT ? COLOR_WARN : COLOR_ACCENT;
 		uint16_t fg = r == s_row && s_view == V_EDIT ? COLOR_BG : COLOR_TEXT;
 		uint8_t y = (uint8_t)(15u + 12u * r);
 
-		o = pad(o, b, 8);
 		if (s_view == V_EDIT && r == s_row)
-			edit_value(o, r);
+			edit_value(b, r);
 		else
-			set_value(o, r);
+			set_value(b, r);
 		ST7735S_FillRect(0, y, LCD_WIDTH, 12, bg);
-		UI_PrintString(b, 2, (uint8_t)(y + 2u), fg, bg, 1);
+		UI_PrintPadded(LABEL[r], 2, (uint8_t)(y + 2u), fg, bg, 8);
+		UI_PrintPadded(b, 50, (uint8_t)(y + 2u), fg, bg, 13);
 	}
 	if (s_view != V_EDIT)
 		bottom("MENU PICK  EXIT DONE");
