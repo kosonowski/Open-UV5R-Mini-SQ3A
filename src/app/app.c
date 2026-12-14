@@ -928,6 +928,7 @@ static void main_view(UiMain_t *v)
 	v->dual_watch = s_dw_runs;           /* gone while it is paused (Sean, 2026-11-28) */
 	v->dual_wait_s = (uint8_t)((DW_ManualRemaining() + 999u) / 1000u);
 	v->single = s_one && !gStock.raw[SET_DUAL_WATCH];
+	v->signal_readout = gSq3a.signal_readout != 0;
 	v->scan = SCAN_Active() || SCAN_Holding() || (s_asc.running && !s_asc.empty);
 	v->scan_hold = SCAN_Holding() || (s_asc.running && s_peek_held);
 	v->lamp = s_lamp_mode != 0;
@@ -1153,6 +1154,7 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("PTT-B REPLY", &gSq3a.multiwatch_reply, 2, L_ONOFF),      /* row 37 */
 	CHOICES("SHOW SCAN CH", &gSq3a.scan_preview, 2, L_ONOFF),         /* row 38 */
 	CHOICES("BOOT SCREEN", &gSq3a.boot_picture, 2, L_BOOT_SCREEN),    /* row 39 */
+	CHOICES("S-METER", &gSq3a.signal_readout, 2, L_ONOFF),            /* row 40 */
 };
 #undef NUMBER
 #undef BUTTON
@@ -1204,7 +1206,7 @@ static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(15), SI(16), 
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
 #endif
-                                   SI(34), SI(35), M_BATCAL, M_REGION, M_TXLOCK, M_PCINST };
+                                   SI(34), SI(35), M_BATCAL, SI(40), M_REGION, M_TXLOCK, M_PCINST };
 #define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 
@@ -1519,7 +1521,8 @@ static bool set_setting(const SetItem_t *it, int at)
 	uint8_t was = *it->var;
 	set_to(it, at);
 	if (it->var == &gSq3a.language || it->var == &gSq3a.dtmf_rx || it->var == &gSq3a.dw_resume_s ||
-	    it->var == &gSq3a.multiwatch_reply || it->var == &gSq3a.scan_preview || it->var == &gSq3a.boot_picture) {
+	    it->var == &gSq3a.multiwatch_reply || it->var == &gSq3a.scan_preview || it->var == &gSq3a.boot_picture ||
+	    it->var == &gSq3a.signal_readout) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {

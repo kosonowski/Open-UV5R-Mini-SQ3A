@@ -152,9 +152,9 @@ static void draw_meter(uint8_t y, int8_t lit, uint8_t state)
 
 
 /* The time since the last reception goes where the icon and the meter are, while the channel is quiet. */
-static bool ago(const UiSide_t *s)
+static bool ago(const UiSide_t *s, bool readout)
 {
-	return s->since[0] && s->state == UI_STATE_IDLE && s->meter <= 0 && s->signal_dbm == UI_SIGNAL_NONE;
+	return s->since[0] && s->state == UI_STATE_IDLE && s->meter <= 0 && (!readout || s->signal_dbm == UI_SIGNAL_NONE);
 }
 
 static void draw_signal(const UiSide_t *s, uint8_t y)
@@ -297,7 +297,8 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	bool active = v->active == n, was = s_shown.active == n;
 	bool typing = active && v->entry[0], typed = was && s_shown.entry[0];
 	uint8_t y = v->single ? SINGLE_Y : panel_y(n);
-	uint8_t big = v->single ? SINGLE_BIG : PANEL_BIG, tags = v->single ? SINGLE_TAGS : PANEL_TAGS;
+	uint8_t big = v->single ? SINGLE_BIG : v->signal_readout ? PANEL_BIG : 14u;
+	uint8_t tags = v->single ? SINGLE_TAGS : v->signal_readout ? PANEL_TAGS : 35u;
 	char b[12];
 
 	if (full || active != was || s->multiwatch != o->multiwatch) {
@@ -308,7 +309,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	}
 	if (full || active != was || differ(s->label, o->label))
 		UI_PrintPadded(s->label[0] ? s->label : "VFO", 14, (uint8_t)(y + 2), active ? COLOR_TEXT : COLOR_DIM, COLOR_BG, 12);
-	bool a = ago(s), changed = full || a != ago(o);
+	bool a = ago(s, v->signal_readout), changed = full || a != ago(o, s_shown.signal_readout);
 	if (changed)
 		ST7735S_FillRect(91, (uint8_t)(y + 1), 37, 9, COLOR_BG);
 	if (a && (changed || differ(s->since, o->since) || s->since_new != o->since_new))
@@ -322,7 +323,8 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	}
 	if (!a && (changed || s->meter != o->meter || s->state != o->state))
 		draw_meter((uint8_t)(y + 1), s->meter, s->state);
-	if (s->signal_dbm != o->signal_dbm || (s->signal_dbm != UI_SIGNAL_NONE && (full || s->freq != o->freq)))
+	if (v->signal_readout &&
+	    (s->signal_dbm != o->signal_dbm || (s->signal_dbm != UI_SIGNAL_NONE && (full || s->freq != o->freq))))
 		draw_signal(s, (uint8_t)(y + SIGNAL_Y));
 	if (typing) {
 		if (!full && !typed && o->rx_only)
@@ -408,7 +410,8 @@ static void draw_mic(int8_t lit, uint8_t x0)
 void UI_MainDraw(const UiMain_t *v, bool full)
 {
 	/* the one side shown has changed, or the layout has: everything again */
-	if (v->single != s_shown.single || (v->single && v->active != s_shown.active))
+	if (v->single != s_shown.single || v->signal_readout != s_shown.signal_readout ||
+	    (v->single && v->active != s_shown.active))
 		full = true;
 	if (full)
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);

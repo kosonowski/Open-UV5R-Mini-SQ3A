@@ -6,7 +6,7 @@ Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini 
 
 ### Skanowanie i nasłuch
 
-- **Odczyt siły sygnału.** Pod słupkami odbioru widać wartość S i szacowany poziom w dBm, np. **S9+10 −83 dBm**.
+- **Odczyt siły sygnału.** Pod słupkami odbioru widać wartość S i szacowany poziom w dBm, np. **S9+10 −83 dBm**. Odczyt można wyłączyć w **SYSTEM → S-METR**.
 - **Multiwatch VFO-B**, wcześniej Active Scan. A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie. Panel B ma własną ikonę i zapamiętuje nazwę ostatniego odebranego kanału. Opcjonalna **ODPOWIEDŹ PTT-B** używa częstotliwości TX zaprogramowanej dla tego kanału, z zachowaniem blokad radia.
 - **Lista kanałów pod skrótem.** Na ekranie głównym naciśnij krótko **# (F)**, a potem **MENU**, aby otworzyć **LISTĘ SKANU**. Z listy uruchomisz skan klawiszem **MENU**. Na ekranie głównym przytrzymanie **#** uruchamia lub zatrzymuje zwykły skan albo wstrzymuje i wznawia Active Scan. Listę i skan można też przypisać do klawisza w **MAPIE KLAWISZY**.
 - **Odliczanie Dual Watch po zmianie A/B.** Pasek u góry pokazuje sekundy do wznowienia nasłuchu. W **SKANOWANIE → POWRÓT DUAL WATCH** ustawisz od 1 do 15 sekund, domyślnie **5 sekund bezczynności**. Klawisz, nadawanie i sygnał na wybranej stronie zaczynają odliczanie od nowa.

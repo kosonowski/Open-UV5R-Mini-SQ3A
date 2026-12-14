@@ -20,6 +20,8 @@ Dotychczasowy obraz można wyświetlić po wybraniu **MENU → SYSTEM → EKRAN 
 
 Pod słupkami aktywnego odbioru BK4819 ekran pokazuje wartość S i przybliżony poziom w dBm, np. **S9+10 −83 dBm**. Odczyt pojawia się przy odbierającej stronie A albo B, także w trybach Dual Watch i Multiwatch VFO-B. Powyżej S9 wartość S jest podawana co 10 dB, jak w aplikacji SIGNAL METER. Na VHF/UHF **S9 odpowiada −93 dBm**. [IARU Region 1, zalecenie R.1](https://www.iaru-r1.org/wp-content/uploads/2024/11/VHF_Handbook_V10_02.pdf#page=107)
 
+Odczyt liczbowy jest domyślnie włączony. W **MENU → SYSTEM → S-METR** wybierz **WŁ.** lub **WYŁ.** i zatwierdź klawiszem **MENU**. Opcja jest też dostępna w **Remote → Tools → SYSTEM → S-METER**. Słupki sygnału są dostępne w obu trybach. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
+
 ## Multiwatch VFO-B
 
 Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIWATCH VFO-B**. To nowa nazwa Active Scan. Opcja jest też dostępna w Remote → Tools i w dotychczasowym skrócie WATCH MODE. A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie lub całej pamięci. Skan pomija puste wpisy, częstotliwości spoza odbiornika, kanały z modulacją aplikacji, FM radio i pozycje pomijane przez zwykły skan. Squelch 0 na skanowanym kanale B staje się na czas podglądu squelchem 1.

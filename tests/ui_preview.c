@@ -135,6 +135,7 @@ int main(int argc, char **argv)
 	UiMain_t v;
 
 	memset(&v, 0, sizeof v);
+	v.signal_readout = true;
 	side(&v.side[0], 14652000u, "", UI_TONE_NONE, "");
 	side(&v.side[1], 44600625u, "CH-003 PMR3", UI_TONE_CTCSS, "88.5");
 	v.side[0].high_power = true;
@@ -151,6 +152,7 @@ int main(int argc, char **argv)
 		UiMain_t n;
 
 		memset(&n, 0, sizeof n);
+		n.signal_readout = true;
 		side(&n.side[0], 14655000u, "005 146.550", UI_TONE_NONE, "");
 		strcpy(n.side[0].big, "SIMPLEX");
 		n.side[0].high_power = true;
@@ -213,6 +215,24 @@ int main(int argc, char **argv)
 	{
 		UiMain_t m = v;
 		static uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
+
+		memcpy(keep, fb, sizeof fb);
+		m.signal_readout = false;
+		UI_MainDraw(&m, false);
+		for (unsigned y = 14; y < 23; y++) {
+			if (memcmp(&keep[y][104], &fb[y][104], 22 * sizeof fb[y][0])) {
+				printf("FAIL: turning off the S-meter changed the receive bars\n");
+				return 1;
+			}
+		}
+		snprintf(path, sizeof path, "%s/main_rx_smeter_off.ppm", dir);
+		dump(path);
+		m.signal_readout = true;
+		UI_MainDraw(&m, false);
+		if (memcmp(keep, fb, sizeof fb)) {
+			printf("FAIL: turning the S-meter back on did not restore the receive screen\n");
+			return 1;
+		}
 
 		m.single = true;
 		UI_MainDraw(&m, false);
@@ -788,6 +808,7 @@ int main(int argc, char **argv)
 		{
 			static UiMain_t m;
 			memset(&m, 0, sizeof m);
+			m.signal_readout = true;
 			side(&m.side[0], 14405000u, "", UI_TONE_NONE, "");
 			side(&m.side[1], 44600625u, "CH-003 PMR3", UI_TONE_CTCSS, "88.5");
 			m.side[0].state = UI_STATE_RX;

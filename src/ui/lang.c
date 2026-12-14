@@ -22,6 +22,7 @@ static const struct {
 	{ "RESET SCALE", "PRZYWR" PL_O PL_C " SKAL" PL_E },
 	{ "FACTORY SCALE", "SKALA FABRYCZNA" },
 	{ "BOOT SCREEN", "EKRAN STARTOWY" },
+	{ "S-METER", "S-METR" },
 	{ "TEXT", "TEKST" },
 	{ "PICTURE", "OBRAZ" },
 	{ "BATTERY BELOW 80%", "AKUMULATOR < 80%" },
