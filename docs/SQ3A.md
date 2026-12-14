@@ -33,7 +33,13 @@ Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIW
 2. Na ekranie głównym przytrzymaj **#**, aby uruchomić lub zatrzymać zwykły skan bądź wstrzymać lub wznowić Multiwatch. W trybie pamięci domyślne **SKANOWANIE → POKAŻ KAN. SKANU** pokazuje nazwę i numer każdego kanału w kolejności strojenia. Wyłączenie tej opcji pozwala korzystać z szybkiego skanu. Skan VFO przebiega po częstotliwościach.
 3. W **SYSTEM → MAPA KLAWISZY** wybierz akcję **LISTA SKANU** albo **SKANOWANIE** dla wybranego skrótu, np. podwójnego naciśnięcia **=**. Zaznaczenie kanału do skanu zmienia się z zaprogramowanego kanału przez **KANAŁY → SKANUJ KANAŁ**.
 
-Aby wykluczyć kanał, wybierz stronę B przez **A/B**, przejdź do pamięci kanałów przez **V/M** i wybierz numer kanału. W **MENU → KANAŁY → SKANUJ KANAŁ** ustaw **WYŁ.** Ta flaga dotyczy także zwykłej listy skanowania. W zwykłym skanie pustej listy w strefie radio może przeglądać wszystkie kanały tej strefy. Aby ograniczyć tylko skład listy Multiwatch, przygotuj strefę z kanałami przeznaczonymi do Multiwatch i wybierz ją na B przez **MENU → SKANOWANIE → STREFA**.
+### Własna lista stref i kanałów
+
+1. W trybie **MULTIWATCH VFO-B** otwórz **LISTĘ SKANU** przez **# (F) → MENU**. Krótko naciśnij **\***, aby otworzyć **SKŁAD MW**. Najpierw są strefy z oznaczeniem **Z**, potem kanały z numerami.
+2. Za pomocą strzałek wybieraj pozycje i naciskaj **MENU**, aby je zaznaczyć lub odznaczyć. Możesz wybrać kilka stref oraz pojedyncze kanały spoza nich. Znak **+** oznacza pozycję zaznaczoną bezpośrednio. Kanał należący do kilku wybranych stref lub dodany również osobno zajmuje jedno miejsce na liście skanu.
+3. Naciśnij **#**, aby zapisać skład i wrócić do listy, a potem **MENU**, aby wznowić Multiwatch. **EXIT** w edytorze anuluje zmiany. **0 → #** przywraca automatyczny dobór według strefy wybranej na VFO-B. Automatyczny dobór obowiązuje do czasu zapisania własnego składu.
+
+Własna lista jest osobnym ustawieniem Multiwatch, zapamiętywanym po restarcie. Kanał musi mieć włączone **MENU → KANAŁY → SKANUJ KANAŁ**, także gdy należy do wybranej strefy. Możesz użyć tego ustawienia, aby pominąć konkretny kanał w każdej strefie. Flaga działa również w zwykłym skanowaniu, które przy pustej liście w strefie może przeglądać wszystkie jej kanały.
 
 - **PRIORYTET A** w menu **SKANOWANIE** określa, ile kanałów B odbiornik sprawdza między wizytami na A. Zakres to 1–5, a domyślna wartość 1 zachowuje dotychczasową kolejność. Przy 3 kolejność to **A → B1 → B2 → B3 → A** i następna trójka.
 - **INTELIGENTNY MW** przeplata normalny obieg dodatkowymi odsłuchami do ośmiu kanałów, na których w ciągu ostatnich dwóch minut wykryto nośną. Dodatkowy odsłuch zajmuje miejsce w tej samej grupie B. Kanały bez ostatniej aktywności nadal przechodzą przez normalny obieg.

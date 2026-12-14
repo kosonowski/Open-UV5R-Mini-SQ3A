@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "store/channels.h"
 
 #define SQ3A_DW_RESUME_MAX 15u
 #define SQ3A_MW_RESUME_MAX 30u
@@ -31,5 +32,15 @@ typedef struct {
 extern Sq3aPrefs_t gSq3a;
 void SQ3A_Load(void);
 bool SQ3A_Save(void);
+
+#define SQ3A_MW_BYTES ((CHANNEL_COUNT + 7u) / 8u)
+typedef struct {
+	uint32_t zones;                   /* selected zone slots; bits 0..23 */
+	uint8_t channels[SQ3A_MW_BYTES];   /* individually selected memory slots */
+	bool custom;                      /* false follows the zone selected on B */
+} Sq3aMw_t;
+
+void SQ3A_MwLoad(Sq3aMw_t *selection);
+bool SQ3A_MwSave(const Sq3aMw_t *selection);
 
 #endif

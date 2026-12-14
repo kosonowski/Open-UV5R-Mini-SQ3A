@@ -416,5 +416,96 @@ check((await groupRestart.row('MW A PRIORITY')).value === '3' && (await groupRes
 check(freqs(await groupRestart.samples(2400)).includes('145.500'), 'a temporary frequency exclusion clears on restart');
 groupRestart.end();
 
+const zonesFlash = Buffer.alloc(0x200000, 0xFF);
+const zoneMemories = ['ZONE A ONLY', 'OVERLAP', 'ZONE B ONLY', 'LOOSE', 'SCAN OFF', 'OUTSIDE'];
+zoneMemories.forEach((name, slot) => zonesFlash.set(encodeChannel(newChannel({ name,
+  rx: 14531000 + slot * 10000, tx: 14531000 + slot * 10000, scan: slot !== 4 })), slot * 32));
+zonesFlash.set(encodeZones([
+  { name: 'ALFA', members: [0, 1, 4] }, { name: 'BRAVO', members: [1, 2] }, { name: 'CHARLIE', members: [5] },
+]), 0xC000);
+const zonesFile = 'build/tmp/watch_mw_zones.bin';
+writeFileSync(zonesFile, zonesFlash);
+const mixed = new Emu(zonesFile, true);
+await mixed.cmd('ping');
+await mixed.setting('FREQUENCY', '145.2');
+await mixed.mode(3);
+
+async function openScanList(radio) {
+  await radio.key('#');
+  await radio.key('MENU');
+}
+
+async function showsAutoZone(radio) {
+  return (await radio.cmd('screen')).some(line => /MW AUTO B|M W\s+A U T O\s+B/.test(line));
+}
+
+await openScanList(mixed);
+check(await showsAutoZone(mixed), 'a radio without a saved selection starts in automatic B-zone mode');
+await mixed.key('*');
+const choices = (await mixed.cmd('screen')).join('\n');
+check(/ALFA[^]*BRAVO[^]*CHARLIE[^]*ZONE A ONLY[^]*OVERLAP[^]*ZONE B ONLY[^]*LOOSE/.test(choices),
+  'the Multiwatch selector shows all zones first and channels next');
+await mixed.key('MENU'); // ALFA
+await mixed.key('DOWN');
+await mixed.key('MENU'); // BRAVO
+for (let i = 0; i < 5; i++) await mixed.key('DOWN');
+await mixed.key('MENU'); // LOOSE, in no zone
+await mixed.key('#');
+const mixedList = (await mixed.cmd('screen')).join('\n');
+check(/ALFA[^]*BRAVO[^]*ZONE A ONLY[^]*OVERLAP[^]*ZONE B ONLY[^]*LOOSE/.test(mixedList) &&
+  mixedList.split('OVERLAP').length === 2 && !/CHARLIE|SCAN OFF|OUTSIDE/.test(mixedList),
+  'the saved list combines both zones and the individual channel once, respecting SCAN ADD');
+await mixed.key('MENU');
+const mixedSamples = freqs(await mixed.samples(3500)).filter(f => f !== '145.200');
+const scanOrder = ['145.310', '145.410', '145.510', '145.610'];
+const firstMixed = scanOrder.indexOf(mixedSamples[0]);
+check(mixedSamples.length >= 5 && firstMixed >= 0 && mixedSamples.every((f, i) => f === scanOrder[(firstMixed + i) % scanOrder.length]),
+  `scanning follows that same set (${mixedSamples})`);
+
+await mixed.control('RX 14551000');
+await mixed.wait(2800);
+const zoneReception = (await mixed.cmd('screen')).join('\n');
+check(zoneReception.includes('LAST RX'), `a received channel from a selected zone becomes the last reply target (${zoneReception.replace(/\n/g, ' ')})`);
+await mixed.control('RX 0');
+await openScanList(mixed);
+await mixed.key('*');
+await mixed.key('DOWN');
+await mixed.key('MENU'); // remove BRAVO, the only selected source for ZONE B ONLY
+await mixed.key('#');
+await mixed.key('MENU');
+check(!(await mixed.cmd('screen')).join('\n').includes('LAST RX'), 'removing the zone also clears its obsolete reply target');
+await openScanList(mixed);
+await mixed.key('*');
+await mixed.key('DOWN');
+await mixed.key('MENU'); // restore BRAVO before checking persistence
+await mixed.key('#');
+await mixed.key('MENU');
+
+const mixedSaved = 'build/tmp/watch_mw_zones_restart.bin';
+await mixed.save(mixedSaved);
+mixed.end();
+const mixedRestart = new Emu(mixedSaved, true);
+await mixedRestart.cmd('ping');
+await openScanList(mixedRestart);
+check(/ALFA[^]*BRAVO[^]*LOOSE/.test((await mixedRestart.cmd('screen')).join('\n')), 'the independent channel and zone list survives power-off');
+await mixedRestart.key('*');
+await mixedRestart.key('MENU'); // leave without saving a change to ALFA
+await mixedRestart.key('EXIT');
+check((await mixedRestart.cmd('screen')).join('\n').includes('ALFA'), 'EXIT cancels an unsaved change to the list');
+await mixedRestart.key('*');
+await mixedRestart.key('0');
+await mixedRestart.key('#');
+check(await showsAutoZone(mixedRestart), '0 then # restores automatic B-zone mode');
+await mixedRestart.key('MENU');
+check(freqs(await mixedRestart.samples(4600)).includes('145.810'), 'automatic mode again scans the available channels on B');
+await mixedRestart.setting('LANGUAGE', 1);
+await openScanList(mixedRestart);
+check((await mixedRestart.cmd('screen')).join('\n').includes('EDYTUJ'), 'the Polish scan list shows the edit shortcut');
+await mixedRestart.key('*');
+const polishEditor = (await mixedRestart.cmd('screen')).join('\n');
+check(polishEditor.includes('AD MW') && polishEditor.includes('ZAPISZ') && /ALFA[^]*BRAVO[^]*ZONE A ONLY/.test(polishEditor),
+  'the Polish editor title and save shortcut fit with the zones and channels');
+mixedRestart.end();
+
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);

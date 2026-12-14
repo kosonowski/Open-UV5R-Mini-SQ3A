@@ -27,6 +27,8 @@ unsigned ZONES_Check(void);
 void ZONES_Name(unsigned z, char name[ZONES_NAME_LEN + 1u]);
 /* Is channel n (0-based) in zone z? */
 bool ZONES_Has(unsigned z, unsigned n);
+/* Read all of a validated zone's channel membership bits. */
+void ZONES_ReadMap(unsigned z, uint8_t map[ZONES_BITS_LEN]);
 /* The next / previous filled channel of zone z from n (wrapping; n may be -1 or outside the zone), or -1 if the zone
  * has none. */
 int  ZONES_Next(unsigned z, int n, int dir);

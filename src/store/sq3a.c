@@ -4,6 +4,8 @@
 #include "store/settings.h"
 
 #define SQ3A_REC (STORE_LO + 9u * CHANNEL_SIZE)
+#define MW_REC   (STORE_LO + 10u * CHANNEL_SIZE)
+#define MW_PAYLOAD (8u + SQ3A_MW_BYTES)
 
 Sq3aPrefs_t gSq3a = {
 	.dtmf_rx = 1, .dw_resume_s = 5, .battery_full = 100, .multiwatch_reply = 1, .scan_preview = 1,
@@ -50,5 +52,37 @@ bool SQ3A_Save(void)
 	return STORE_Put(SQ3A_REC, r) == 0;
 #else
 	return true;
+#endif
+}
+
+/* Separate from SQL1. The CRC covers the mode, selected zones and channel bits. */
+void SQ3A_MwLoad(Sq3aMw_t *selection)
+{
+	uint8_t r[MW_PAYLOAD + 2u];
+	*selection = (Sq3aMw_t){ 0 };
+	EXTFLASH_Read(MW_REC, r, sizeof r);
+	if (r[0] != 'S' || r[1] != 'M' || r[2] != 'W' || r[3] != '1' || r[4] != 1 ||
+	    SETTINGS_Crc16(r, MW_PAYLOAD) != (uint16_t)(r[MW_PAYLOAD] | r[MW_PAYLOAD + 1u] << 8))
+		return;
+	selection->custom = true;
+	selection->zones = r[5] | (uint32_t)r[6] << 8 | (uint32_t)r[7] << 16;
+	for (unsigned i = 0; i < SQ3A_MW_BYTES; i++)
+		selection->channels[i] = r[8u + i];
+}
+
+bool SQ3A_MwSave(const Sq3aMw_t *selection)
+{
+#if SETTINGS_ENABLE_SAVE
+	uint8_t r[MW_PAYLOAD + 2u] = { 'S', 'M', 'W', '1', selection->custom, (uint8_t)selection->zones,
+	                               (uint8_t)(selection->zones >> 8), (uint8_t)(selection->zones >> 16) };
+	for (unsigned i = 0; i < SQ3A_MW_BYTES; i++)
+		r[8u + i] = selection->channels[i];
+	uint16_t crc = SETTINGS_Crc16(r, MW_PAYLOAD);
+	r[MW_PAYLOAD] = (uint8_t)crc;
+	r[MW_PAYLOAD + 1u] = (uint8_t)(crc >> 8);
+	return STORE_PutSettings(MW_REC, r, sizeof r) == 0;
+#else
+	(void)selection;
+	return false;
 #endif
 }

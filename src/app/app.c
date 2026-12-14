@@ -2610,11 +2610,61 @@ static bool active_scan_channel(unsigned n, Channel_t *ch, Vfo_t *vfo)
 	return !bc_mode(vfo);
 }
 
-static bool active_scan_pick(unsigned n, unsigned zone, uint32_t learned_freq)
+static uint32_t mw_zones(const Sq3aMw_t *selection)
+{
+	if (selection->custom)
+		return selection->zones & ((1u << s_zones) - 1u);
+	unsigned z = zone_of(1);
+	return z ? 1u << (z - 1u) : 0u;
+}
+
+/* A set union avoids probing the same channel twice when zones overlap. Keep the existing SCAN ADD and RX filters. */
+static unsigned mw_scan_map(const Sq3aMw_t *selection, uint32_t zones, bool edit)
+{
+	uint8_t members[ZONES_BITS_LEN];
+	bool all = edit || (!selection->custom && !zones);
+	for (unsigned i = 0; i < sizeof s_scan_map; i++)
+		s_scan_map[i] = all ? 0xFFu : selection->channels[i];
+	for (unsigned z = 0; !all && z < s_zones; z++) {
+		if (!(zones & (1u << z)))
+			continue;
+		ZONES_ReadMap(z, members);
+		for (unsigned i = 0; i < sizeof s_scan_map; i++)
+			s_scan_map[i] |= members[i];
+	}
+	unsigned count = 0;
+	for (unsigned n = 0; n < CHANNEL_COUNT; n++) {
+		Channel_t ch;
+		Vfo_t vfo;
+		uint8_t *p = &s_scan_map[n >> 3], bit = (uint8_t)(1u << (n & 7u));
+		if ((*p & bit) && s_xf_ok && scan_member(n, 0) && active_scan_channel(n, &ch, &vfo))
+			count++;
+		else
+			*p &= (uint8_t)~bit;
+	}
+	return count;
+}
+
+static bool mw_channel_selected(unsigned n)
+{
+	if (s_asc.map_ready)
+		return s_scan_map[n >> 3] & (1u << (n & 7u));
+	Sq3aMw_t selection;
+	SQ3A_MwLoad(&selection);
+	uint32_t zones = mw_zones(&selection);
+	if ((!selection.custom && !zones) || (selection.channels[n >> 3] & (1u << (n & 7u))))
+		return true;
+	for (unsigned z = 0; z < s_zones; z++)
+		if ((zones & (1u << z)) && ZONES_Has(z, n))
+			return true;
+	return false;
+}
+
+static bool active_scan_pick(unsigned n, uint32_t learned_freq)
 {
 	Side_t *b = &s_asc.candidate;
 	Channel_t ch;
-	if (!(s_scan_map[n >> 3] & (1u << (n & 7u))) || !scan_member(n, zone) || !active_scan_channel(n, &ch, &b->vfo))
+	if (!(s_scan_map[n >> 3] & (1u << (n & 7u))) || !active_scan_channel(n, &ch, &b->vfo))
 		return false;
 	if (learned_freq && ch.rx != learned_freq)
 		return false;                       /* the memory slot was reprogrammed */
@@ -2630,13 +2680,13 @@ static bool active_scan_pick(unsigned n, unsigned zone, uint32_t learned_freq)
 	return true;
 }
 
-static bool active_scan_hot(unsigned zone)
+static bool active_scan_hot(void)
 {
 	for (unsigned i = 0; i < MW_HOT_MAX; i++) {
 		unsigned slot = (s_asc.hot_cursor + i) % MW_HOT_MAX, n = s_mw_hot[slot].number - 1u;
 		if (n < CHANNEL_COUNT && (int)n != s_asc.candidate.ch && n != s_asc.next_regular &&
 		    gAppsUptimeMs - s_mw_hot[slot].at < MW_HOT_MS &&
-		    active_scan_pick(n, zone, s_mw_hot[slot].freq)) {
+		    active_scan_pick(n, s_mw_hot[slot].freq)) {
 			s_asc.hot_cursor = (uint8_t)((slot + 1u) % MW_HOT_MAX);
 			return true;
 		}
@@ -2646,24 +2696,24 @@ static bool active_scan_hot(unsigned zone)
 
 static bool active_scan_next(void)
 {
-	unsigned z = zone_of(1), n = s_asc.next_regular;
+	unsigned n = s_asc.next_regular;
 	if (s_asc.saved_b_first) {
 		const Side_t *saved = &s_side[1];
 		s_asc.saved_b_first = false;
-		if (saved->mr && (unsigned)saved->ch < CHANNEL_COUNT && active_scan_pick((unsigned)saved->ch, z, 0)) {
+		if (saved->mr && (unsigned)saved->ch < CHANNEL_COUNT && active_scan_pick((unsigned)saved->ch, 0)) {
 			s_asc.next_regular = (uint16_t)(saved->ch + 1);
 			s_asc.hot_turn = true;
 			return true;
 		}
 	}
-	if (gSq3a.mw_smart && s_asc.hot_turn && active_scan_hot(z)) {
+	if (gSq3a.mw_smart && s_asc.hot_turn && active_scan_hot()) {
 		s_asc.hot_turn = false;
 		return true;
 	}
 	for (unsigned i = 0; i < CHANNEL_COUNT; i++, n++) {
 		if (n == CHANNEL_COUNT)
 			n = 0;
-		if (active_scan_pick(n, z, 0)) {
+		if (active_scan_pick(n, 0)) {
 			s_asc.next_regular = (uint16_t)(n + 1u);
 			s_asc.skip_once = 0;
 			s_asc.hot_turn = true;
@@ -2727,7 +2777,7 @@ static bool multiwatch_reply_vfo(Vfo_t *vfo)
 	Channel_t ch;
 
 	if (!gSq3a.multiwatch_reply || s_active || s_mode[0] || RADIO_OverlayOn() ||
-	    !s_asc.last_number || !last->tx || !scan_member(n, zone_of(1)) || !active_scan_channel(n, &ch, vfo))
+	    !s_asc.last_number || !last->tx || !scan_member(n, 0) || !mw_channel_selected(n) || !active_scan_channel(n, &ch, vfo))
 		return false;
 	/* A channel changed by CHIRP or an app is no longer the target the operator saw. */
 	if (ch.rx != last->rx || ch.tx != last->tx || ch.rx_tone != last->rx_tone || ch.tx_tone != last->tx_tone ||
@@ -2841,23 +2891,32 @@ static void save_soon(void);
 static void app_open(const AppDef_t *a);
 
 static uint16_t s_scan_list_count, s_scan_list_sel;
+static uint32_t s_scan_list_zones;
+static Sq3aMw_t s_mw_draft;
+static bool s_mw_edit, s_mw_dirty, s_mw_error;
 
-static void scan_list_open(void)
+static void scan_list_map(void)
 {
-	SCAN_Stop();
-	go(SCREEN_SCAN_LIST);
-	s_fkey = false;
-	s_scan_list_sel = 0;
-	unsigned z = zone_of(s_active_scan ? 1u : s_active);
-	bool fallback = z && !s_active_scan && s_mr;
+	s_asc.map_ready = false;           /* the list borrows the same bitmap as both scanners */
+	s_scan_list_zones = 0;
+	if (s_active_scan) {
+		if (s_xf_ok && !s_mw_edit)
+			SQ3A_MwLoad(&s_mw_draft);
+		uint32_t zones = mw_zones(&s_mw_draft);
+		s_scan_list_zones = s_mw_edit ? (1u << s_zones) - 1u : zones;
+		s_scan_list_count = (uint16_t)mw_scan_map(&s_mw_draft, zones, s_mw_edit);
+		for (unsigned z = 0; z < s_zones; z++)
+			if (s_scan_list_zones & (1u << z))
+				s_scan_list_count++;
+		return;
+	}
+	unsigned z = zone_of(s_active);
+	bool fallback = z && s_mr;
 	for (unsigned pass = 0; pass <= (unsigned)fallback; pass++) {
 		s_scan_list_count = 0;
 		for (unsigned n = 0; n < CHANNEL_COUNT; n++) {
 			Channel_t ch;
-			Vfo_t vfo;
-			bool use = s_xf_ok && scan_member(n, z) &&
-			           (s_active_scan ? active_scan_channel(n, &ch, &vfo)
-			                          : CHANNEL_Load((uint16_t)n, &ch) && (ch.scan || pass));
+			bool use = s_xf_ok && scan_member(n, z) && CHANNEL_Load((uint16_t)n, &ch) && (ch.scan || pass);
 			uint8_t bit = (uint8_t)(1u << (n & 7u));
 			if (use) {
 				s_scan_map[n >> 3] |= bit;
@@ -2870,33 +2929,120 @@ static void scan_list_open(void)
 	}
 }
 
+static void scan_list_open(void)
+{
+	SCAN_Stop();
+	go(SCREEN_SCAN_LIST);
+	s_fkey = false;
+	s_scan_list_sel = 0;
+	s_mw_edit = s_mw_dirty = s_mw_error = false;
+	scan_list_map();
+}
+
+static bool scan_list_has(unsigned entry)
+{
+	if (entry < ZONES_MAX)
+		return s_scan_list_zones & (1u << entry);
+	unsigned n = entry - ZONES_MAX;
+	return s_scan_map[n >> 3] & (1u << (n & 7u));
+}
+
 static void draw_scan_list(void)
 {
-	UiMenu_t m = { .title = UI_Local("SCAN LIST"), .cursor = -1 };
-	Channel_t ch[UI_MENU_ROWS];
-	char numbers[UI_MENU_ROWS][4], zone[13];
-	unsigned z = zone_of(s_active_scan ? 1u : s_active);
+	UiMenu_t m = { .title = UI_Local(s_active_scan && s_mw_edit ? "MW SELECTION" : "SCAN LIST"), .cursor = -1 };
+	char names[UI_MENU_ROWS][ZONES_NAME_LEN + 1u], numbers[UI_MENU_ROWS][6], zone[ZONES_NAME_LEN + 1u];
+	unsigned z = zone_of(s_active);
 	unsigned first = s_scan_list_sel - s_scan_list_sel % UI_MENU_ROWS;
 
 	m.sel = (uint8_t)(s_scan_list_sel - first);
-	for (unsigned n = 0, at = 0; n < CHANNEL_COUNT && m.count < UI_MENU_ROWS; n++) {
-		if (!(s_scan_map[n >> 3] & (1u << (n & 7u))) || at++ < first)
+	for (unsigned entry = 0, at = 0; entry < ZONES_MAX + CHANNEL_COUNT && m.count < UI_MENU_ROWS; entry++) {
+		if (!scan_list_has(entry) || at++ < first)
 			continue;
 		unsigned r = m.count++;
-		bool loaded = CHANNEL_Load((uint16_t)n, &ch[r]);
-		m.name[r] = loaded && ch[r].name[0] ? ch[r].name : UI_Local("NO NAME");
-		m.right[r] = UI_FormatDec(numbers[r], n + 1u, 3);
+		m.name[r] = names[r];
+		m.right[r] = numbers[r];
+		bool edit = s_active_scan && s_mw_edit;
+		if (entry < ZONES_MAX) {
+			ZONES_Name(entry, names[r]);
+			numbers[r][0] = 'Z';
+			numbers[r][1] = ' ';
+			numbers[r][2] = s_mw_draft.custom && (s_mw_draft.zones & (1u << entry)) ? '+' : '-';
+			numbers[r][edit ? 3 : 1] = 0;
+			continue;
+		}
+		unsigned n = entry - ZONES_MAX;
+		Channel_t ch;
+		if (CHANNEL_Load((uint16_t)n, &ch) && ch.name[0])
+			copy_text(names[r], ch.name, sizeof names[r]);
+		else
+			m.name[r] = UI_Local("NO NAME");
+		UI_FormatDec(numbers[r], n + 1u, 3);
+		if (edit) {
+			numbers[r][3] = ' ';
+			numbers[r][4] = s_mw_draft.channels[n >> 3] & (1u << (n & 7u)) ? '+' : '-';
+			numbers[r][5] = 0;
+		}
 	}
-	if (z)
-		ZONES_Name(z - 1u, zone);
-	m.value = !m.count ? UI_Local("SCAN: NO CHANNELS") : z ? zone : UI_Local("ALL CHANNELS");
-	m.note = UI_Local(s_active_scan || s_mr ? "MENU: START" : "MENU: VFO SCAN");
+	if (s_active_scan) {
+		m.value = s_mw_error ? UI_Local("MW SAVE FAILED") : !m.count && !s_mw_edit ? UI_Local("SCAN: NO CHANNELS")
+		        : s_mw_draft.custom ? UI_Local("MW CUSTOM LIST") : UI_Local("MW AUTO B");
+		m.note = UI_Local(s_mw_edit ? "MENU +/-  # SAVE" : SETTINGS_ENABLE_SAVE && s_xf_ok ? "MENU START  * EDIT" : "MENU: START");
+		m.warn = s_mw_error;
+	} else {
+		if (z)
+			ZONES_Name(z - 1u, zone);
+		m.value = !m.count ? UI_Local("SCAN: NO CHANNELS") : z ? zone : UI_Local("ALL CHANNELS");
+		m.note = UI_Local(s_mr ? "MENU: START" : "MENU: VFO SCAN");
+	}
 	UI_MenuDraw(&m, true);
+}
+
+static void mw_edit_toggle(void)
+{
+	for (unsigned entry = 0, at = 0; entry < ZONES_MAX + CHANNEL_COUNT; entry++) {
+		if (!scan_list_has(entry) || at++ != s_scan_list_sel)
+			continue;
+		s_mw_draft.custom = true;
+		if (entry < ZONES_MAX)
+			s_mw_draft.zones ^= 1u << entry;
+		else {
+			unsigned n = entry - ZONES_MAX;
+			s_mw_draft.channels[n >> 3] ^= (uint8_t)(1u << (n & 7u));
+		}
+		s_mw_dirty = true;
+		return;
+	}
 }
 
 static void key_scan_list(KEY_Code_t k)
 {
-	if (k == KEY_ACT_EXIT) {
+	if (s_active_scan && s_mw_edit && (k == KEY_ACT_EXIT || k == KEY_HASH)) {
+		if (k == KEY_HASH && s_mw_dirty) {
+			if (!s_xf_ok || PROGRAM_Busy() || RADIO_State() == RADIO_TX || !SQ3A_MwSave(&s_mw_draft)) {
+				s_mw_error = s_redraw = true;
+				return;
+			}
+			if (s_asc.last_number && !mw_channel_selected(s_asc.last_number - 1u))
+				s_asc.last_number = 0;
+		}
+		s_mw_edit = s_mw_dirty = s_mw_error = false;
+		s_scan_list_sel = 0;
+		scan_list_map();
+		s_redraw = true;
+	} else if (s_active_scan && s_mw_edit && (k == KEY_ACT_MENU || k == KEY_0)) {
+		if (k == KEY_0) {
+			s_mw_draft = (Sq3aMw_t){ 0 };
+			s_mw_dirty = true;
+		} else
+			mw_edit_toggle();
+		s_mw_error = false;
+		s_redraw = true;
+	} else if (s_active_scan && !s_mw_edit && k == KEY_STAR && SETTINGS_ENABLE_SAVE && s_xf_ok) {
+		s_mw_edit = true;
+		s_scan_list_sel = 0;
+		scan_list_map();
+		s_redraw = true;
+	} else if (k == KEY_ACT_EXIT) {
 		go(SCREEN_MAIN);
 	} else if (k == KEY_HASH || k == KEY_ACT_MENU) {
 		go(SCREEN_MAIN);
@@ -4397,6 +4543,15 @@ static const char HELP_SCAN_LIST_PL[] =
 
 static const char HELP_SCAN_LIST[] = "UP/DN  MOVE\nMENU  START\n#  TOGGLE SCAN\nEXIT  BACK";
 
+static const char HELP_MW_LIST[] =
+	"UP/DN  MOVE\nMENU  START\n*  EDIT SELECTION\n#  TOGGLE SCAN\nEXIT  BACK";
+static const char HELP_MW_LIST_PL[] =
+	"UP/DN  PRZEWIJAJ\nMENU  START\n*  ZMIE" PL_N " SK" PL_L "AD\n#  W" PL_L "./WY" PL_L ". SKAN\nEXIT  WR" PL_O PL_C;
+static const char HELP_MW_EDIT[] =
+	"Z  ZONE\nMENU  SELECT / CLEAR\n0  AUTO VFO-B\n#  SAVE\nEXIT  CANCEL";
+static const char HELP_MW_EDIT_PL[] =
+	"Z  STREFA\nMENU  ZAZN./ODZN.\n0  AUTO VFO-B\n#  ZAPISZ\nEXIT  ANULUJ";
+
 /* BUTTON MAP's buttons as rows of the help. app 0: every one that does something, as on the main screen; else only
  * those that open this app, which work from the main screen. */
 static void help_buttons(const AppDef_t *app)
@@ -4438,6 +4593,9 @@ static void draw_help(void)
 		title = "MENU";
 	} else if (s_help_from == SCREEN_SCAN_LIST) {
 		lines = gSq3a.language ? HELP_SCAN_LIST_PL : HELP_SCAN_LIST;
+		if (s_active_scan && SETTINGS_ENABLE_SAVE && s_xf_ok)
+			lines = s_mw_edit ? (gSq3a.language ? HELP_MW_EDIT_PL : HELP_MW_EDIT)
+			                 : (gSq3a.language ? HELP_MW_LIST_PL : HELP_MW_LIST);
 		title = UI_Local("SCAN LIST");
 	} else if (s_help_from == SCREEN_APP && s_app) {
 		title = UI_AppName(s_app->name);
@@ -4867,7 +5025,10 @@ static void active_scan_tick(bool busy)
 	}
 	if (action == AS_NEXT_B) {
 		if (!s_asc.map_ready) {
-			scan_map();
+			Sq3aMw_t selection = { 0 };
+			if (s_xf_ok)
+				SQ3A_MwLoad(&selection);
+			mw_scan_map(&selection, mw_zones(&selection), false);
 			s_asc.map_ready = true;
 			s_asc.empty = false;
 			s_asc.candidate.ch = -1;
@@ -6563,7 +6724,7 @@ void APP_Tick(void)
 		light_wake();
 	}
 #if SETTINGS_ENABLE_SAVE
-	if (k != KEY_INVALID && !mw_arrow)
+	if (k != KEY_INVALID && !mw_arrow && !(s_screen == SCREEN_SCAN_LIST && s_mw_edit))
 		save_soon();
 	if (s_fm_wait && (s_fm_wait = s_fm_wait > APP_TICK_MS ? (uint16_t)(s_fm_wait - APP_TICK_MS) : 0) == 0)
 		save_soon();                     /* the FM station has settled */

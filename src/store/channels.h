@@ -53,6 +53,8 @@ int  CHANNEL_Delete(uint16_t n);
 /* A 32 byte record of the external flash, as above: a channel, or at a multiple of 32 in our own part of the block at 0xA000,
  * which stock and CHIRP leave empty (both end at 0xA1BF): the radio's name (store/name.h) and what apps keep. */
 int  STORE_Put(uint32_t a, const uint8_t rec[CHANNEL_SIZE]);
+/* Write one block in the same private settings area, with a single sector rewrite if needed. */
+int  STORE_PutSettings(uint32_t a, const uint8_t *data, unsigned len);
 #endif
 
 #endif

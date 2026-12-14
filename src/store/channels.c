@@ -145,34 +145,54 @@ void CHANNEL_Encode(uint8_t rec[CHANNEL_SIZE], const Channel_t *ch, const uint8_
  * place; anything else reads the sector, erases it and writes it back, then reads the record back to check. */
 static uint8_t s_sec[4096];
 
-int STORE_Put(uint32_t a, const uint8_t rec[CHANNEL_SIZE])
+static int store_put(uint32_t a, const uint8_t *data, unsigned len)
 {
 	uint32_t base = a & ~0xFFFu;
-	uint8_t old[CHANNEL_SIZE], back[CHANNEL_SIZE];
-	bool clear_only = true;
-	unsigned i;
+	uint8_t part[CHANNEL_SIZE];
+	bool clear_only = true, changed = false;
 
-	if ((a & 31u) || (a >= CHANNEL_COUNT * CHANNEL_SIZE && (a < STORE_LO || a >= STORE_HI)))
-		return -1;
-	EXTFLASH_Read(a, old, sizeof old);
-	for (i = 0; i < CHANNEL_SIZE; i++)
-		if ((old[i] & rec[i]) != rec[i])
-			clear_only = false;
+	for (unsigned off = 0; off < len; off += sizeof part) {
+		unsigned n = len - off < sizeof part ? len - off : sizeof part;
+		EXTFLASH_Read(a + off, part, n);
+		for (unsigned i = 0; i < n; i++) {
+			changed |= part[i] != data[off + i];
+			clear_only &= (part[i] & data[off + i]) == data[off + i];
+		}
+	}
+	if (!changed)
+		return 0;
 	if (clear_only) {
-		if (EXTFLASH_Program(a, rec, CHANNEL_SIZE))
+		if (EXTFLASH_Program(a, data, len))
 			return -1;
 	} else {
 		EXTFLASH_Read(base, s_sec, sizeof s_sec);
-		for (i = 0; i < CHANNEL_SIZE; i++)
-			s_sec[a - base + i] = rec[i];
+		for (unsigned i = 0; i < len; i++)
+			s_sec[a - base + i] = data[i];
 		if (EXTFLASH_Erase4K(base) || EXTFLASH_Program(base, s_sec, sizeof s_sec))
 			return -1;
 	}
-	EXTFLASH_Read(a, back, sizeof back);
-	for (i = 0; i < CHANNEL_SIZE; i++)
-		if (back[i] != rec[i])
-			return -1;
+	for (unsigned off = 0; off < len; off += sizeof part) {
+		unsigned n = len - off < sizeof part ? len - off : sizeof part;
+		EXTFLASH_Read(a + off, part, n);
+		for (unsigned i = 0; i < n; i++)
+			if (part[i] != data[off + i])
+				return -1;
+	}
 	return 0;
+}
+
+int STORE_Put(uint32_t a, const uint8_t rec[CHANNEL_SIZE])
+{
+	if ((a & 31u) || (a >= CHANNEL_COUNT * CHANNEL_SIZE && (a < STORE_LO || a >= STORE_HI)))
+		return -1;
+	return store_put(a, rec, CHANNEL_SIZE);
+}
+
+int STORE_PutSettings(uint32_t a, const uint8_t *data, unsigned len)
+{
+	if (a < STORE_LO || a >= STORE_HI || !len || len > STORE_HI - a)
+		return -1;
+	return store_put(a, data, len);
 }
 
 int CHANNEL_Save(uint16_t n, const Channel_t *ch)

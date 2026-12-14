@@ -79,6 +79,11 @@ bool ZONES_Has(unsigned z, unsigned n)
 	return (b >> (n & 7u)) & 1u;
 }
 
+void ZONES_ReadMap(unsigned z, uint8_t map[ZONES_BITS_LEN])
+{
+	EXTFLASH_Read(ZONES_BITS + ZONES_BITS_LEN * z, map, ZONES_BITS_LEN);
+}
+
 int ZONES_Next(unsigned z, int n, int dir)
 {
 	if (n < 0 && dir < 0)
