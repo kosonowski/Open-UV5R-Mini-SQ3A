@@ -33,6 +33,8 @@ Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIW
 2. Na ekranie głównym przytrzymaj **#**, aby uruchomić lub zatrzymać zwykły skan bądź wstrzymać lub wznowić Multiwatch. W trybie pamięci domyślne **SKANOWANIE → POKAŻ KAN. SKANU** pokazuje nazwę i numer każdego kanału w kolejności strojenia. Wyłączenie tej opcji pozwala korzystać z szybkiego skanu. Skan VFO przebiega po częstotliwościach.
 3. W **SYSTEM → MAPA KLAWISZY** wybierz akcję **LISTA SKANU** albo **SKANOWANIE** dla wybranego skrótu, np. podwójnego naciśnięcia **=**. Zaznaczenie kanału do skanu zmienia się z zaprogramowanego kanału przez **KANAŁY → SKANUJ KANAŁ**.
 
+Aby wykluczyć kanał, wybierz stronę B przez **A/B**, przejdź do pamięci kanałów przez **V/M** i wybierz numer kanału. W **MENU → KANAŁY → SKANUJ KANAŁ** ustaw **WYŁ.** Ta flaga dotyczy także zwykłej listy skanowania. W zwykłym skanie pustej listy w strefie radio może przeglądać wszystkie kanały tej strefy. Aby ograniczyć tylko skład listy Multiwatch, przygotuj strefę z kanałami przeznaczonymi do Multiwatch i wybierz ją na B przez **MENU → SKANOWANIE → STREFA**.
+
 | Tryb | Widok i odbiór |
 | --- | --- |
 | SINGLE VFO / JEDNO VFO | Widać wybraną stronę A lub B i tylko ona jest odbierana. |
@@ -56,7 +58,7 @@ W **SYSTEM → DEKODOWANIE DTMF** (`DTMF RX`) wybierz **WYŁ.**, aby zatrzymać 
 
 ### Ostatni kanał i odpowiedź PTT-B
 
-Ikona obok strony B oznacza Multiwatch. Mała linia pokazuje kanał aktualnie sprawdzany przez skaner. Po pierwszym odebranym sygnale główna linia B zachowuje nazwę ostatniego odebranego kanału, oznaczoną tagiem **OST. RX**. Pusta lista zostawia odbiornik na A. Ręczny wybór B pozwala ustawić tę stronę i wstrzymuje skanowanie do powrotu na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
+Ikona obok strony B oznacza Multiwatch. Po włączeniu trybu główna linia B pokazuje przypisany kanał lub częstotliwość VFO. Jeśli przypisany kanał należy do listy, zostaje sprawdzony jako pierwszy. Mała linia pokazuje aktualnie sprawdzany kanał. Dopiero po odbiorze sygnału główna linia B zmienia się na ostatni odebrany kanał z tagiem **OST. RX**. Wyłączenie **SKANUJ KANAŁ** dla tej pozycji usuwa też bieżący cel odpowiedzi PTT‑B. Pusta lista zostawia odbiornik na A. Ręczny wybór B pozwala ustawić tę stronę i wstrzymuje skanowanie do powrotu na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
 
 PTT-A korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. Domyślna **SKANOWANIE → ODPOWIEDŹ PTT-B** pozwala na ekranie głównym odpowiedzieć na zaprogramowanej częstotliwości TX kanału widocznego jako **OST. RX**, także przy wstrzymanej liście. Samo przeglądanie kanału przez skaner nie wybiera go do nadawania. Po ręcznym przełączeniu na B klawiszem **A/B** przycisk PTT-B używa wybranego kanału lub VFO B. Nadal obowiązują blokady radia, również dla kanałów tylko do odbioru. Przekreślone **TX** jest po prawej stronie nazwy. Wyłączenie **ODPOWIEDZI PTT-B** dotyczy odpowiedzi na **OST. RX**. W ustawieniach starszej wersji zapis dawnego domyślnego **WYŁ.** jest taki sam jak brak wyboru, więc po aktualizacji oba przypadki przyjmują nową wartość domyślną.
 

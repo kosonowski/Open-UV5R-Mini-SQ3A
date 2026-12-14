@@ -265,6 +265,7 @@ static struct {
 	uint16_t resume_ms;               /* time before hopping again after PTT */
 	bool running, map_ready, empty, ptt_b_blocked;
 	bool replying, ptt_interlock;
+	bool saved_b_first;               /* first scan window after choosing Multiwatch or starting the radio */
 } s_asc;
 static uint16_t s_mode[2];               /* each side's mode now: the VFO's, or its channel's */
 static uint16_t s_vfo_mode[2];           /* each side's VFO mode, kept in MODE_REC */
@@ -855,13 +856,17 @@ static void main_view(UiMain_t *v)
 		UiSide_t *u = &v->side[1];
 		bool scanning = s_asc.running && s_asc.map_ready && b->ch >= 0;
 		if (scanning) {
+			char initial[sizeof u->big];
+			if (u->big[0])
+				copy_text(initial, u->big, sizeof initial);
+			else
+				UI_FormatFreq(initial, u->freq);
 			side_view(u, 1, &b->vfo, true, b->ch, b->name);
 			UI_FormatDec(u->label, (unsigned)b->ch + 1u, 3);
 			u->label[3] = ' ';
 			copy_text(u->label + 4, b->name, sizeof u->label - 4u);
-			copy_text(u->big, b->name, sizeof u->big);
-		} else
-			copy_text(u->label, "MULTIWATCH", sizeof u->label);
+			copy_text(u->big, initial, sizeof u->big);
+		}
 		if (s_asc.last_number) {
 			copy_text(u->mode, UI_Local("LAST RX"), sizeof u->mode);
 			copy_text(u->big, s_asc.last.name, sizeof u->big);
@@ -1991,6 +1996,7 @@ static void menu_change(int i, int dir)
 		s_asc.resume_ms = 0;
 		s_asc.map_ready = s_asc.running = false;
 		s_asc.clock = (ActiveScanClock_t){ 0 };
+		s_asc.saved_b_first = s_active_scan;
 		if (s_active_scan && s_active)
 			side_switch();
 		mode_save();
@@ -2548,32 +2554,54 @@ static bool active_scan_channel(unsigned n, Channel_t *ch, Vfo_t *vfo)
 	return !bc_mode(vfo);
 }
 
+static bool active_scan_pick(unsigned n, unsigned zone)
+{
+	Side_t *b = &s_asc.candidate;
+	Channel_t ch;
+	if (!(s_scan_map[n >> 3] & (1u << (n & 7u))) || !scan_member(n, zone) || !active_scan_channel(n, &ch, &b->vfo))
+		return false;
+	b->vfo.rx_only = true;
+	b->vfo.tx_freq = b->vfo.tx_tone = b->vfo.ptt_id = 0;
+	if (!b->vfo.squelch)
+		b->vfo.squelch = 1;      /* scan with the speaker closed between signals */
+	b->ch = (int)n;
+	s_asc.source = ch;
+	copy_text(b->name, ch.name, sizeof b->name);
+	return true;
+}
+
 static bool active_scan_next(void)
 {
 	unsigned z = zone_of(1), n = (unsigned)(s_asc.candidate.ch + 1);
-	Side_t *b = &s_asc.candidate;
+	if (s_asc.saved_b_first) {
+		const Side_t *saved = &s_side[1];
+		s_asc.saved_b_first = false;
+		if (saved->mr && (unsigned)saved->ch < CHANNEL_COUNT && active_scan_pick((unsigned)saved->ch, z))
+			return true;
+	}
 	for (unsigned i = 0; i < CHANNEL_COUNT; i++, n++) {
 		if (n == CHANNEL_COUNT)
 			n = 0;
-		uint8_t bit = (uint8_t)(1u << (n & 7u));
-		if (!(s_scan_map[n >> 3] & bit) || !scan_member(n, z))
-			continue;
-		Channel_t ch;
-		if (!active_scan_channel(n, &ch, &b->vfo))
-			continue;
-		b->vfo.rx_only = true;
-		b->vfo.tx_freq = b->vfo.tx_tone = b->vfo.ptt_id = 0;
-		if (!b->vfo.squelch)
-			b->vfo.squelch = 1;      /* scan with the speaker closed between signals */
-		b->ch = (int)n;
-		s_asc.source = ch;
-		copy_text(b->name, ch.name, sizeof b->name);
-		return true;
+		if (active_scan_pick(n, z))
+			return true;
 	}
 	s_asc.empty = true;                /* retry only after channels, zone or skip list could have changed */
-	b->ch = -1;
+	s_asc.candidate.ch = -1;
 	return false;
 }
+
+#if SETTINGS_ENABLE_SAVE
+static bool scan_add_set(unsigned n, Channel_t *ch, bool scan)
+{
+	ch->scan = scan;
+	if (CHANNEL_Save((uint16_t)n, ch))
+		return false;
+	s_asc.map_ready = false;
+	if (!scan && s_asc.last_number == n + 1u)
+		s_asc.last_number = 0;
+	return true;
+}
+#endif
 
 static bool multiwatch_reply_vfo(Vfo_t *vfo)
 {
@@ -3809,8 +3837,7 @@ static void menu_enter(void)
 			RADIO_Beep(400, 120);
 			return;
 		}
-		c.scan = !c.scan;
-		if (CHANNEL_Save((uint16_t)s_ch, &c))
+		if (!scan_add_set((unsigned)s_ch, &c, !c.scan))
 			note("SAVE FAILED", COLOR_TX);
 		return;
 	}
@@ -4496,6 +4523,7 @@ static void start_from_stock(void)
 {
 	s_asc.running = s_asc.map_ready = false;
 	s_asc.last_number = 0;
+	s_asc.saved_b_first = true;
 	SETTINGS_Defaults();
 	s_active = 0;
 	side_save();                            /* without stock settings both sides start as the default VFO */
@@ -6858,8 +6886,7 @@ static const char *put_list(int id, int k)
 			Channel_t c;
 			if (!CHANNEL_Load((uint16_t)s_ch, &c))
 				return "no channel there";
-			c.scan = k != 0;
-			return CHANNEL_Save((uint16_t)s_ch, &c) ? "the flash did not take it" : 0;
+			return scan_add_set((unsigned)s_ch, &c, k != 0) ? 0 : "the flash did not take it";
 		}
 #else
 		return "built without saving";

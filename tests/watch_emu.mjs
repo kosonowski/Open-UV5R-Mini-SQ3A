@@ -291,6 +291,45 @@ await reboot.key('MENU');
 check((await reboot.row('DW RESUME')).value === '8S', 'MENU confirms the new A/B delay');
 reboot.end();
 
+const startFixture = Buffer.from(fixture);
+startFixture.set(encodeChannel(newChannel({ name: 'START B', rx: 14585000 })), 5 * 32);
+const startFile = 'build/tmp/watch_start_b.bin';
+writeFileSync(startFile, startFixture);
+const seed = new Emu(startFile);
+await seed.cmd('ping');
+await seed.setting('FREQUENCY', '145.2');
+await seed.setting('A/B', 1);
+await seed.key('VM');
+for (const digit of '006') await seed.key(digit);
+check((await seed.row('FREQUENCY')).value === '145.85 MHZ', 'the operator assigned channel 006 to B');
+await seed.mode(3);
+const firstWindows = freqs(await seed.samples(1000)).filter(f => f !== '145.200');
+check(firstWindows[0] === '145.850' && firstWindows.includes('145.350'),
+  `Multiwatch checks the saved B channel before the other entries (${firstWindows.join(',')})`);
+const startBName = /^54\|\s*S T A R T {3}B/m;   // the large channel name, at 2 LCD text cells per glyph
+screen = (await seed.cmd('screen')).join('\n');
+check(startBName.test(screen) && !screen.includes('LAST RX'), 'B shows the saved channel until a reception is confirmed');
+await seed.control('RX 14585000');
+await seed.wait(1300);
+check((await seed.cmd('screen')).join('\n').includes('LAST RX'), 'the scan confirms a real reception on the assigned channel');
+await seed.control('RX 0');
+await seed.key('AB');
+await seed.key('MENU');
+await seed.key('MENU');   // CHANNEL
+for (let i = 0; i < 3; i++) await seed.key('UP');   // wrap from FREQUENCY to SCAN ADD
+await seed.key('MENU');
+await seed.key('EXIT');
+await seed.key('EXIT');
+check((await seed.row('SCAN ADD')).value === 'OFF', 'the radio menu disables scanning on the selected channel');
+await seed.key('AB');
+check(!freqs(await seed.samples(1450)).includes('145.850'), 'the saved B channel is skipped when SCAN ADD is off');
+screen = (await seed.cmd('screen')).join('\n');
+check(startBName.test(screen) && !screen.includes('LAST RX'), 'the removed channel stays assigned without being the last reply target');
+await seed.key('#');
+await seed.key('MENU');
+check(!(await seed.cmd('screen')).join('\n').includes('START B'), 'the removed channel is absent from the Multiwatch list');
+seed.end();
+
 const visible = new Emu(activeFile);
 await visible.cmd('ping');
 await visible.mode(1);
