@@ -197,7 +197,7 @@ static void info(void)
 {
 	const SysHead_t *sys = (const SysHead_t *)(uintptr_t)MAP_SYSTEM;
 	const ModHead_t *h;
-	char b[132], *o;
+	char b[144], *o;                     /* @sys fields + up to 39 build bytes + NUL */
 
 	o = phex(put(b, "@sys kind="), sys->kind, 2);
 	o = phex(put(o, " layout="), MAP_LAYOUT, 2);
@@ -209,6 +209,12 @@ static void info(void)
 	o = put(put(o, " ahead="), UPD_AHEAD);
 	put(put(o, " build="), VERSION_Build());
 	MON_Line(b);
+	/* A separate optional record keeps @sys and its 40-byte build key unchanged. */
+	if (*VERSION_Stamp()) {
+		o = put(put(b, "@sq3a "), VERSION_Show());
+		put(put(o, " "), VERSION_Stamp());
+		MON_Line(b);
+	}
 	for (int i = 0; (h = MODULES_Head(i)) != 0; i++) {
 		o = phex(put(b, "@mod "), (uint32_t)(uintptr_t)h, 8);
 		*o++ = ' ';

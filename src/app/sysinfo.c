@@ -49,7 +49,7 @@ static void fill(void)
  * 1ed9e7e-web): as the system's own screens show it (app/version.c FW_SHOW) */
 static const char *version(void)
 {
-	static char v[12];
+	static char v[13] = FW_PREFIX;
 	const char *b = VERSION_Build();
 	unsigned n = 0;
 
@@ -57,10 +57,11 @@ static const char *version(void)
 		if (p[0] == '-' && p[1] == 'g')
 			b = p + 2;
 	b += *b == 'v';
-	while (b[n] && b[n] != '-' && n < sizeof v - 1) {
-		v[n] = b[n];
+	while (b[n] && b[n] != '-' && n < sizeof v - sizeof FW_PREFIX) {
+		v[sizeof FW_PREFIX - 1 + n] = b[n];
 		n++;
 	}
+	v[sizeof FW_PREFIX - 1 + n] = 0;
 	return v;
 }
 

@@ -83,10 +83,13 @@ CFG_HEX := $(if $(CFG_BITS),$(shell v=0; for b in $(CFG_BITS); do v=$$((v*2+b));
 # always rebuilt.
 FW_BUILD := $(shell git describe --always --dirty --abbrev=7 2>/dev/null || echo dev)$(if $(CFG_HEX),-c$(CFG_HEX))
 $(BUILD)/src/app/version.o: CFLAGS += -DFW_BUILD='"$(FW_BUILD)"'
-# what the screens show (app/version.c): v1.0.21 or v1.0.21-web as 1.0.21; a commit (v1.0.20-3-g1ed9e7e, 1ed9e7e-web) as 1ed9e7e
+# The screen adds SQ3A- to the tag number or short commit. Keep FW_BUILD intact for patch lookup.
 FW_PARTS = $(subst -, ,$(FW_BUILD))
 FW_SHOW = $(patsubst v%,%,$(if $(filter g%,$(FW_PARTS)),$(patsubst g%,%,$(lastword $(filter g%,$(FW_PARTS)))),$(firstword $(FW_PARTS))))
-$(BUILD)/src/app/version.o: CFLAGS += -DFW_SHOW='"$(FW_SHOW)"'
+# UTC at build start. A release matrix can pin SOURCE_DATE_EPOCH. The browser
+# supplies FW_STAMP itself and reuses the radio's timestamp for patch bases.
+FW_STAMP := $(shell python -c "import sys,time; print(time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(int(sys.argv[1]) if sys.argv[1] else None)))" "$(SOURCE_DATE_EPOCH)")
+$(BUILD)/src/app/version.o: CFLAGS += -DFW_SHOW='"$(FW_SHOW)"' -DFW_STAMP='"$(FW_STAMP)"'
 
 # The system's files where size matters more than speed: a whole system has to fit the patch stage (tools/mkpatch.py)
 SMALL := $(addprefix $(BUILD)/src/,app/app.o app/version.o app/updater.o app/monitor.o app/remset.o app/program.o app/keytest.o \

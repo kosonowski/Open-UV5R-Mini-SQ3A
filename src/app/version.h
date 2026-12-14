@@ -5,12 +5,14 @@
 #ifndef APP_VERSION_H
 #define APP_VERSION_H
 
-#define FW_NAME    "OPEN UV5R MINI"
+#define FW_NAME    "UV-5R MINI"
+#define FW_PREFIX  "SQ3A-"
 #define FW_VERSION "1.0.29"
 #include "variant.h"
 #define FW_TARGET  (gVariant.target)     /* the only kind of radio this build is for (AGENTS.md rule 4) */
 
 const char *VERSION_Build(void);
+const char *VERSION_Stamp(void);       /* YYYY-MM-DD HH:MM:SS, UTC */
 const char *VERSION_Show(void);        /* the tag's number, or the commit: what the screens show */
 
 #endif

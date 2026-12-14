@@ -36,6 +36,8 @@ let cut = 0, cuts = 0, dead = 0, revived = 0, flying = 0, most = 0;
 lines.on('line', l => { l = l.trim(); if (l === 'READY') ready(); else if (l === 'RESTART') restarted = true; else if (l[0] === '@') { if (l[1] !== 'u') flying = Math.max(0, flying - 1); link.gotText(l + '\r\n'); } else if (l.startsWith('BAD')) { console.log(l); process.exit(1); } });
 await started;
 const have = await radioInfo(link), img = readFileSync(next);
+if (have.build !== 'host' || have.version !== 'SQ3A-1.0.30' || have.stamp !== '2026-12-14 08:09:07')
+  throw new Error('SQ3A version and UTC build time must round-trip separately from the patch key');
 const c = compare(have, new Uint8Array(img));
 if (!c.system || c.changed.length !== 1 || c.absent.length) throw new Error('compare: ' + c.system + ' ' + c.changed.map(m => m.name));
 // the shelf: the same apps with and without a radio

@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { LineLink } from '../web/lib/remote.js';
+import { radioInfo } from '../web/lib/updater.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
 import { blankCodeplug, encodeChannel, encodeZones, newChannel } from '../web/lib/cps.js';
 import { planRepeaterImport } from '../web/lib/repeaters.js';
@@ -736,6 +737,26 @@ await openScanList(again);
 await again.key('MENU');
 check(freqs(await again.samples(1200)).join() === '145.350', 'ordinary scan skips the starting carrier and only visits the enabled channel');
 again.end();
+
+// Both languages on a fresh boot. Compare the LCD with the metadata used to
+// rebuild an older system, including the complete build key across both lines.
+for (const [language, label] of [[0, 'BUILT UTC'], [1, 'KOMPILACJA UTC']]) {
+  const about = new Emu(null, true);
+  try {
+    await about.cmd('ping');
+    const info = await radioInfo(about);
+    await about.setting('LANGUAGE', language);
+    await about.key('MENU');
+    await about.key('UP');
+    await about.key('MENU');
+    const lines = await about.cmd('screen');
+    const text = lines.join('\n');
+    check(info.version?.startsWith('SQ3A-') && text.includes(info.version.toUpperCase()) &&
+      text.includes(label) && text.includes(info.stamp), 'ABOUT shows SQ3A and the exact UTC stamp, ' + label);
+    check(lines.map(s => s.split('|')[1]?.trim()).join('').includes(info.build.toUpperCase()), 'ABOUT shows the entire build key');
+    await about.shot('about_' + (language ? 'pl' : 'en'));
+  } finally { about.end(); }
+}
 
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);

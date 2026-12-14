@@ -121,5 +121,6 @@ export const updates = {
   'FM RADIO': { '2.0': 'Radio FM jest dostępne jako osobna aplikacja.' },
   WEATHER: { '1.1': 'Wybór najsilniejszego kanału na podstawie trzech odczytów.' },
   'CW BEACON': { '1.1': 'EXIT najpierw zatrzymuje nadawanie.' },
-  'SYSTEM INFO': { '1.1': 'EXIT wraca do poprzedniego widoku.', '1.2': 'Pokazuje numer wydania lub identyfikator commita.' },
+  'SYSTEM INFO': { '1.1': 'EXIT wraca do poprzedniego widoku.', '1.2': 'Pokazuje numer wydania lub identyfikator commita.',
+    '1.3': 'Wersja systemu ma teraz przedrostek SQ3A.' },
 };

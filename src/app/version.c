@@ -16,4 +16,11 @@ const char *VERSION_Build(void) { return FW_BUILD; }
 #ifndef FW_SHOW
 #define FW_SHOW FW_VERSION
 #endif
-const char *VERSION_Show(void) { return FW_SHOW; }
+const char *VERSION_Show(void) { return FW_PREFIX FW_SHOW; }
+
+#ifdef FW_STAMP
+_Static_assert(sizeof(FW_STAMP) == 20, "expected UTC build time YYYY-MM-DD HH:MM:SS");
+#else
+#define FW_STAMP ""  /* optional for other build systems */
+#endif
+const char *VERSION_Stamp(void) { return FW_STAMP; }

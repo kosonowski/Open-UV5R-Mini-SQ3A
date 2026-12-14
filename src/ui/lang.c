@@ -310,6 +310,7 @@ static const struct {
 	{ "TX BY VOX", "NADAWANIE PRZEZ VOX" },
 	{ "VERSION", "WERSJA" },
 	{ "BUILD", "KOMPIL." },
+	{ "BUILT UTC", "KOMPILACJA UTC" },
 	{ "RESCUE", "RATUNEK" },
 	{ "SYSTEM INFO", "DANE SYSTEMU" },
 	{ "MENU:DEBUG  ELSE:BACK", "MENU:DEBUG EXIT:WR" PL_O PL_C },

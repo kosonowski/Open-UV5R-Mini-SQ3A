@@ -93,6 +93,8 @@ void MON_Line(const char *s) { printf("%s\n", s); }
 uint8_t BATTERY_Percent(void) { return (uint8_t)batt; }
 uint8_t BATTERY_Raw(void) { return 100; }
 const char *VERSION_Build(void) { return "host"; }
+const char *VERSION_Show(void) { return "SQ3A-1.0.30"; }
+const char *VERSION_Stamp(void) { return "2026-12-14 08:09:07"; }
 void SYSTEM_WatchdogClear(void) {}
 void CRASH_CleanOff(void) {}
 void IRQ_GlobalOff(void) {}

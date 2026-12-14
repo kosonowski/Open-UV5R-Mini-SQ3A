@@ -1,6 +1,7 @@
 // Updates a running radio: single apps or the system (docs/PATCH-UPDATE.md). The same steps as tools/radio_update.py.
 // link: lib/remote.js's SerialRemote or BleRemote (cmd, exclusive, send, onReply).
 import { crc32, layoutOf, systemOf, headOf, modulesOf, sectorSum, makePatch, roomOf } from './patch.js';
+import { validStamp } from './versions.js';
 
 const CHUNK = 96;                        // bytes of data a line
 const hex = v => (v >>> 0).toString(16).toUpperCase();
@@ -28,6 +29,9 @@ export async function radioInfo(link) {
     if (w[0] === 'sys') for (const kv of w.slice(1)) {
       const i = kv.indexOf('='), k = kv.slice(0, i), v = kv.slice(i + 1);
       d[k] = k === 'build' ? v : parseInt(v, k === 'batt' ? 10 : 16);
+    } else if (w[0] === 'sq3a' && /^SQ3A-[\w.]+$/.test(w[1]) && validStamp(w.slice(2).join(' '))) {
+      d.version = w[1];
+      d.stamp = w.slice(2).join(' ');
     } else if (w[0] === 'mod') {
       d.mods.push({ at: parseInt(w[1], 16), id: parseInt(w[2], 16), size: parseInt(w[3], 16), crc: parseInt(w[4], 16), name: w.slice(5).join(' '), ver: 0 });
     } else if (w[0] === 'shelf') {

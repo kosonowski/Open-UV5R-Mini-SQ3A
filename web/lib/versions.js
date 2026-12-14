@@ -21,6 +21,23 @@ export function defaultSha(index) {
   return index.releases.length ? index.releases[0].sha : index.head;
 }
 
+// Keep the original Git tag for lookup. Upstream releases in the same list
+// must not inherit the fork's prefix.
+export function versionLabel(row) {
+  const ref = row.tag || row.sha.slice(0, 7);
+  return row.edition === 'SQ3A' ? 'SQ3A-' + ref.replace(/^v(?=\d)/, '') : ref;
+}
+
+export function buildStamp(date = new Date()) {
+  return date.toISOString().slice(0, 19).replace('T', ' ');
+}
+
+export function validStamp(stamp) {
+  if (!/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(stamp)) return false;
+  const d = new Date(stamp.replace(' ', 'T') + 'Z');
+  return Number.isFinite(d.getTime()) && buildStamp(d) === stamp;
+}
+
 // What the firmware calls itself (FW_BUILD; the Makefile uses git describe): a release's tag, else the short hash, then
 // "-web", the id of the compiler that built it (index.toolchain, a hash of llvm.wasm) and the settings code (cfg.js:
 // the switch values, "-c<hex>"). Two compilers, or two switch sets, give two names, so a build this site cannot
@@ -48,7 +65,7 @@ export async function loadVersion(base, index, ref, log = () => {}) {
 
 function findLocal(index, ref) {
   const r = ref.toLowerCase();
-  const rel = index.releases.find(x => x.tag === ref);
+  const rel = index.releases.find(x => x.tag === ref || versionLabel(x).toLowerCase() === r);
   if (rel) return index.commits.find(c => c.sha === rel.sha);
   const tip = index.commits.filter(c => (c.tips || []).includes(ref));
   if (tip.length === 1) return tip[0];
@@ -65,7 +82,7 @@ async function fromSite(base, c) {
   const r = await fetch(base + 'versions/' + file + '.json');
   if (!r.ok) throw new Error(`versions/${file}.json: ${r.status}`);
   const j = await r.json();
-  const v = { sha: c.sha, date: c.date, subject: c.subject, files: j.files, features: j.features, from: 'site' };
+  const v = { sha: c.sha, date: c.date, subject: c.subject, edition: c.edition, files: j.files, features: j.features, from: 'site' };
   cache.set(c.sha, v);
   return v;
 }
@@ -104,7 +121,7 @@ async function fromGitHub(repo, info, log) {
   const c = info.commit || {};
   const v = {
     sha, date: (c.committer?.date || '').slice(0, 10), subject: (c.message || '').split('\n')[0],
-    files, features: parseFeatures(files['features.mk']), from: 'github',
+    files, edition: files['src/store/sq3a.c'] ? 'SQ3A' : undefined, features: parseFeatures(files['features.mk']), from: 'github',
   };
   cache.set(sha, v);
   return v;

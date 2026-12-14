@@ -3414,6 +3414,15 @@ static void key_main(KEY_Code_t k)
 
 bool gDebug = true;                      /* app/apps.h DEBUG_ON: only used in DEBUGGING builds */
 
+/* Up to 21 cells per line on the 128 px screen. */
+static void about_line(const char *text, uint8_t y, uint16_t color)
+{
+	unsigned n = 0;
+	while (n < 21u && text[n])
+		n++;
+	UI_PrintString(text, 64u - n * 3u, y, color, COLOR_BG, 1);
+}
+
 /* MENU -> ABOUT: name, version and build; 1 opens SYSTEM INFO (ENABLE_APP_SYSINFO), any other key goes back to the
  * menu. In DEBUGGING builds MENU switches the
  * debugging aids on and off (Sean, 2026-11-27); kept with the settings (our byte 19). */
@@ -3421,13 +3430,32 @@ static void draw_about(void)
 {
 	ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
 	UI_TitleBar(UI_Local("ABOUT"), 0);
-	UI_PrintString(FW_NAME, 22, 20, COLOR_ACCENT, COLOR_BG, 1);
-	UI_PrintString(UI_Local("VERSION"), 4, 38, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString(VERSION_Show(), 58, 38, COLOR_TEXT, COLOR_BG, 1);
-	UI_PrintString(UI_Local("BUILD"), 4, 52, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString(VERSION_Build(), 58, 52, COLOR_TEXT, COLOR_BG, 1);
-	UI_PrintString("RADIO", 4, 66, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString(FW_TARGET, 4, 78, COLOR_TEXT, COLOR_BG, 1);
+	about_line("BAOFENG " FW_NAME, 15, COLOR_DIM);
+	about_line(VERSION_Show(), 26, COLOR_ACCENT);
+	const char *build = VERSION_Build();
+	char first[22];
+	unsigned len = 0;
+	while (build[len])
+		len++;
+	copy_text(first, build, sizeof first);
+	/* Keep the compiler and configuration codes together when they fit. */
+	unsigned cut = 21;
+	if (len > cut) {
+		for (unsigned i = cut; i >= len - 21; i--)
+			if (build[i] == '-') {
+				cut = i;
+				break;
+			}
+		first[cut] = 0;
+	}
+	about_line(first, 37, COLOR_TEXT);
+	if (len > cut)
+		about_line(build + cut, 47, COLOR_TEXT);
+	if (*VERSION_Stamp()) {
+		about_line(UI_Local("BUILT UTC"), 58, COLOR_DIM);
+		about_line(VERSION_Stamp(), 69, COLOR_TEXT);
+	}
+	about_line(FW_TARGET, 81, COLOR_DIM);
 #if DEBUGGING
 	UI_PrintString("DEBUG", 4, 94, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(UI_Local(gDebug ? "ON" : "OFF"), 58, 94, gDebug ? COLOR_WARN : COLOR_TEXT, COLOR_BG, 1);
@@ -3440,10 +3468,10 @@ static void draw_about(void)
 	UI_PrintString(UI_Local("MENU:DEBUG  ELSE:BACK"), 0, 118, COLOR_DIM, COLOR_BG, 1);
 #else
 	UI_PrintString(UI_Local("RESCUE"), 4, 94, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString("*", 76, 94, COLOR_TEXT, COLOR_BG, 1);
+	UI_PrintString("*", 88, 94, COLOR_TEXT, COLOR_BG, 1);
 	if (MODULES_Find(MOD_SYSINFO)) {
 		UI_PrintString(UI_Local("SYSTEM INFO"), 4, 105, COLOR_DIM, COLOR_BG, 1);
-		UI_PrintString("1", 76, 105, COLOR_TEXT, COLOR_BG, 1);
+		UI_PrintString("1", 88, 105, COLOR_TEXT, COLOR_BG, 1);
 	}
 	UI_PrintString(UI_Local("ANY KEY: BACK"), 0, 118, COLOR_DIM, COLOR_BG, 1);
 #endif
