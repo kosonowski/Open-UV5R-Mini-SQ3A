@@ -1,6 +1,7 @@
 // WATCH MODE in the built image in the emulator: SINGLE VFO draws one side, A/B switches it, dual watch brings both
 // back, and the choice is kept over power-off. The screens are written to build/ui/watch_*.hex.
-//   node tests/watch_emu.mjs
+//   node tests/watch_emu.mjs            all watch tests
+//   node tests/watch_emu.mjs --scan-display   scan and display timing only
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ mkdirSync('build/ui', { recursive: true });
 class Emu extends LineLink {
   constructor(ext, calib = false, traceText = false) {
     super();
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--lcd',
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir', process.env.SQ3A_FW_DIR || 'build/fw', '--serve', '--lcd',
       ...(ext ? ['--ext', ext] : []), ...(calib ? ['--calib'] : []), ...(traceText ? ['--texts'] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     this.pttTx = [];
     createInterface({ input: this.p.stdout }).on('line', l => {
@@ -60,6 +61,107 @@ class Emu extends LineLink {
   }
   async save(f) { await this.wait(8000); this.p.stdin.write(`EXT ${f}\n`); await this.idle(5); }
   end() { this.p.stdin.write('QUIT\n'); this.p.kill(); }
+}
+
+
+const freqs = rows => rows.map(x => /freq (\S+)/.exec(x)[1]).filter((f, i, all) => i === 0 || f !== all[i - 1]);
+
+async function checkScanDisplay() {
+  const flash = Buffer.alloc(0x200000, 0xFF);
+  const channelCount = 7;                // not a multiple of the four fast probes per tick
+  for (let i = 0; i < channelCount; i++) {
+    flash.set(encodeChannel(newChannel({
+      name: 'VIS' + (i + 1), rx: 14530000 + 10000 * i, squelch: i === 3 || i === 4 ? 0 : 1, hasExt: true,
+    })), i * 32);
+  }
+  const file = 'build/tmp/watch_scan_view.bin';
+  writeFileSync(file, flash);
+  const r = new Emu(file);
+  const focused = async () => (await r.cmd('screen')).join('\n');
+
+  async function observe(regex) {
+    const start = await r.up(), changes = [], radio = [];
+    let last = '';
+    for (let now = start; now - start < 3450; now = await r.up()) {
+      radio.push(await r.state());
+      const label = (await focused()).match(regex)?.[1];
+      if (label && label !== last) {
+        changes.push([label, now]);
+        last = label;
+      }
+    }
+    const gaps = changes.slice(2).map(([_label, at], i) => at - changes[i + 1][1]);
+    return { changes, gaps, hops: freqs(radio) };
+  }
+
+  try {
+    await r.cmd('ping');
+    await r.setting('BAT SAVE', 0);
+    await r.mode(1);
+    await r.key('VM');
+    await r.key('#', 900);
+    const ordinary = await observe(/\bSCAN (\d{3})\b/);
+    check(new Set(ordinary.hops).size === channelCount && ordinary.hops.length > 30,
+      'ordinary scan checks all channels quickly (' + ordinary.hops.length + ' frequency changes)');
+    check(ordinary.gaps.length > 0 && ordinary.gaps.every(ms => ms >= 930 && ms <= 1140),
+      'ordinary scan displays the next memory roughly every second (' + ordinary.gaps.join(', ') + ' ms)');
+    check(ordinary.changes.slice(1).every(([ch], i) => Number(ch) === Number(ordinary.changes[i][0]) % channelCount + 1),
+      'the ordinary preview keeps the channel list order (' + ordinary.changes.map(([ch]) => ch).join(', ') + ')');
+
+    // Pick a different memory from the one already shown. Carrier detection should replace the preview promptly.
+    const shown = Number((await focused()).match(/\bSCAN (\d{3})\b/)?.[1]);
+    const hit = shown === 4 ? 5 : 4;
+    const rx = 14530000 + 10000 * (hit - 1);
+    const foundAt = await r.up();
+    await r.control('RX ' + rx + ' 180');
+    let detected = false, currentScreen;
+    while (await r.up() - foundAt < 800) {
+      const screen = currentScreen = await focused();
+      if (screen.includes('SCAN 00' + hit) && screen.replace(/\s/g, '').includes('VIS' + hit) && /-70 DBM/.test(screen)) {
+        detected = true;
+        break;
+      }
+    }
+    check(detected, 'on a carrier, ordinary scan shows the actual matching channel without waiting for the preview tick' +
+      (detected ? '' : ' (expected VIS' + hit + ', ' + await r.state() + ', ' + currentScreen.replaceAll('\n', ' ') + ')'));
+    await r.control('RX 0');
+    await r.key('EXIT');
+    check(await r.setting('SHOW SCAN CH', 0) === 'OFF', 'the dedicated scan labels can be switched off');
+    await r.key('#', 900);
+    const normal = await observe(/\bSCAN (\d{3})\b/);
+    check(!normal.changes.length && new Set(normal.hops).size === channelCount &&
+      Math.abs(normal.hops.length - ordinary.hops.length) <= ordinary.hops.length * 0.15,
+      'the receiver scans at the same pace with scan labels off (' + normal.hops.length + ' frequency changes)');
+    await r.key('EXIT');
+
+    // Set B to memory and let A keep its original VFO, then start Multiwatch.
+    await r.key('VM');
+    await r.setting('FREQUENCY', '145.200');
+    await r.key('AB');
+    await r.key('VM');
+    await r.key('AB');
+    await r.mode(3);
+    const multiwatch = await observe(/\b(\d{3}) VIS[1-7]\b/);
+    check(multiwatch.hops.includes('145.200') && new Set(multiwatch.hops.filter(f => f !== '145.200')).size === channelCount,
+      'Multiwatch keeps cycling through B and checking priority A (' + multiwatch.hops.slice(0, 20).join(', ') + ')');
+    check(multiwatch.gaps.length > 0 && multiwatch.gaps.every(ms => ms >= 930 && ms <= 1260),
+      'the Multiwatch preview also updates roughly every second (' + multiwatch.gaps.join(', ') + ' ms)');
+    await r.control('RX 14560000 180');
+    const started = await r.up();
+    let received = false;
+    while (await r.up() - started < 3100) {
+      const screen = await focused();
+      if (screen.includes('LAST RX') && screen.includes('VIS4')) {
+        received = true;
+        break;
+      }
+    }
+    check(received, 'Multiwatch still shows the last received B channel as soon as reception is qualified');
+  } finally { r.end(); }
+}
+if (process.argv.includes('--scan-display')) {
+  await checkScanDisplay();
+  process.exit(bad ? 1 : 0);
 }
 
 const r = new Emu();
@@ -146,7 +248,6 @@ await a.setting('OFFSET', '0.6');
 check(await a.setting('SHIFT', 2) === '-', 'A has a negative 600 kHz repeater shift');
 await a.setting('A/B', 1);
 await a.setting('FREQUENCY', '146.1');
-const freqs = rows => rows.map(x => /freq (\S+)/.exec(x)[1]).filter((f, i, all) => i === 0 || f !== all[i - 1]);
 await a.setting('A/B', 0);
 await a.control('RX 14610000');
 for (const [mode, label] of [[0, 'SINGLE VFO'], [1, 'SINGLE WATCH']]) {
@@ -414,7 +515,7 @@ await visible.key('VM');
 await visible.key('#', 850);
 const shown = [];
 const start = await visible.up();
-while (await visible.up() - start < 1500) {
+while (await visible.up() - start < 3800) {
   const display = (await visible.cmd('screen')).join('\n');
   const number = /SCAN (\d{3})/.exec(display)?.[1];
   if (number && number !== shown.at(-1)) shown.push(number);
@@ -757,6 +858,8 @@ for (const [language, label] of [[0, 'BUILT UTC'], [1, 'KOMPILACJA UTC']]) {
     await about.shot('about_' + (language ? 'pl' : 'en'));
   } finally { about.end(); }
 }
+
+await checkScanDisplay();
 
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);

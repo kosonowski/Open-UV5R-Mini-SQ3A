@@ -574,6 +574,11 @@ static bool cw_shown(void) { return false; }
  * Both sides at once (src/ui/screen_main.h): this fills the screen's snapshot from the radio state, and the screen
  * draws what changed. */
 static UiMain_t s_view;
+#define SCAN_DISPLAY_MS 1000u
+static Side_t   s_scan_display;         /* last displayed memory in the ordinary scan */
+static uint32_t s_scan_display_at;
+static int16_t  s_mw_display_ch = -1;
+static uint32_t s_mw_display_at;
 static int8_t   s_meter_kept = -1;       /* the active side's meter while dual watch looks at the other side */
 static int16_t  s_signal_kept = UI_SIGNAL_NONE;
 static UiSignalLevel_t s_signal_level;
@@ -712,9 +717,6 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 		} else
 			copy_text(u->tone, TONE_Format(t, rk != TONE_NONE ? vf->rx_tone : vf->tx_tone), sizeof u->tone);
 	}
-	u->state = UI_STATE_IDLE;
-	u->meter = -1;
-	u->signal_dbm = UI_SIGNAL_NONE;
 	since_text(u, vf->freq, mr ? ch : -1);
 }
 
@@ -864,18 +866,32 @@ static void main_view(UiMain_t *v)
 	uint8_t b_state = v->side[1].state;
 	bool mw_a_carrier = s_active_scan && !s_active && !s_peek && !s_asc.replying && !keep_b && RADIO_Carrier();
 	bool mw_scanning = s_asc.running && !s_asc.resume_ms && !mw_a_carrier;
+	bool preview_b = s_active_scan && !s_active && mw_scanning && !s_asc.replying &&
+	                 s_asc.map_ready && s_asc.candidate.ch >= 0;
+	/* A qualified signal on B takes precedence over the preview cadence. */
+	bool refresh_b = preview_b && (s_mw_display_ch < 0 || s_asc.clock.held ||
+	                               (s_mw_display_ch != s_asc.candidate.ch && gAppsUptimeMs - s_mw_display_at >= SCAN_DISPLAY_MS));
+	bool ordinary = SCAN_Active() && s_mr && s_ch >= 0;
+	const Side_t *preview = ordinary && !SCAN_Holding() && s_scan_display.ch >= 0 ? &s_scan_display : 0;
 	char b[12];
 
 	/* while dual watch looks at the other side, gVfo is that side's; the active side is in s_side[] */
-	side_view(&v->side[s_active], s_active, s_peek ? &s_side[s_active].vfo : &gVfo, s_mr, s_ch, s_ch_name);
-	side_view(&v->side[other], other, &o->vfo, o->mr, o->ch, o->name);
+	if (preview)
+		side_view(&v->side[s_active], s_active, &preview->vfo, true, preview->ch, preview->name);
+	else
+		side_view(&v->side[s_active], s_active, s_peek ? &s_side[s_active].vfo : &gVfo, s_mr, s_ch, s_ch_name);
+	if (!preview_b || refresh_b)
+		side_view(&v->side[other], other, &o->vfo, o->mr, o->ch, o->name);
+	if (!preview_b)
+		s_mw_display_ch = -1;
 	v->side[0].multiwatch = false;
 	v->side[1].multiwatch = s_active_scan;
 	if (s_active_scan && !s_active) {
 		const Side_t *b = &s_asc.candidate;
 		UiSide_t *u = &v->side[1];
-		bool scanning = mw_scanning && s_asc.map_ready && b->ch >= 0;
-		if (scanning) {
+		if (refresh_b) {
+			s_mw_display_ch = (int16_t)b->ch;
+			s_mw_display_at = gAppsUptimeMs;
 			char initial[sizeof u->big];
 			if (u->big[0])
 				copy_text(initial, u->big, sizeof initial);
@@ -903,11 +919,16 @@ static void main_view(UiMain_t *v)
 			tuned = 1;
 		}
 	}
-	if (SCAN_Active() && s_mr && s_ch >= 0 && gSq3a.scan_preview) {
+	if (ordinary && gSq3a.scan_preview) {
 		UiSide_t *u = &v->side[s_active];
-		copy_text(u->big, s_ch_name, sizeof u->big);
+		copy_text(u->big, preview ? preview->name : s_ch_name, sizeof u->big);
 		copy_text(u->label, "SCAN ", sizeof u->label);
-		UI_FormatDec(u->label + 5, (unsigned)s_ch + 1u, 3);
+		UI_FormatDec(u->label + 5, (unsigned)(preview ? preview->ch : s_ch) + 1u, 3);
+	}
+	for (unsigned side = 0; side < 2; side++) {
+		v->side[side].state = UI_STATE_IDLE;
+		v->side[side].meter = -1;
+		v->side[side].signal_dbm = UI_SIGNAL_NONE;
 	}
 	v->active = s_active;
 	if (keep_b) {
@@ -921,7 +942,7 @@ static void main_view(UiMain_t *v)
 		if (BCAST_On()) {                /* broadcast FM playing: its own level */
 			u->state = UI_STATE_RX;
 			u->meter = BCAST_Bars(UI_METER_BARS);
-		} else if (st != RADIO_TX && RADIO_Carrier()) {
+		} else if (st != RADIO_TX && (!preview || preview->ch == s_ch) && RADIO_Carrier()) {
 			uint16_t raw = RADIO_Rssi();
 			int dbm = rssi_dbm(raw);
 			if (raw && !RADIO_OverlayOn()) {
@@ -1105,8 +1126,11 @@ static void main_view(UiMain_t *v)
 	}
 }
 
+static void scan_display_refresh(void);
+
 static void draw_main(void)
 {
+	scan_display_refresh();
 	main_view(&s_view);
 	UI_MainDraw(&s_view, s_redraw);
 }
@@ -2409,7 +2433,17 @@ static void channel_vfo(Vfo_t *v, const Channel_t *ch)
 		v->squelch = ch->squelch;
 }
 
-/* Channel n into the selected side, the receiver not tuned yet. */
+/* Apply a loaded memory to the selected side, without tuning the receiver yet. */
+static void channel_select(int n, const Channel_t *ch)
+{
+	s_ch = n;
+	s_mr_offset[s_active] = 0;
+	for (int i = 0; i < 13; i++)
+		s_ch_name[i] = ch->name[i];
+	channel_vfo(&gVfo, ch);
+	s_mode[s_active] = (uint16_t)(ch->mode | (ch->mode ? ch->mode_idx : 0u) << 8);
+}
+
 static bool channel_set(int n)
 {
 	Channel_t ch;
@@ -2418,12 +2452,7 @@ static bool channel_set(int n)
 		RADIO_Beep(400, 120);
 		return false;
 	}
-	s_ch = n;
-	s_mr_offset[s_active] = 0;
-	for (int i = 0; i < 13; i++)
-		s_ch_name[i] = ch.name[i];
-	channel_vfo(&gVfo, &ch);
-	s_mode[s_active] = (uint16_t)(ch.mode | (ch.mode ? ch.mode_idx : 0u) << 8);
+	channel_select(n, &ch);
 	return true;
 }
 
@@ -2959,16 +2988,55 @@ static const char *multiwatch_reply_vfo(Vfo_t *vfo)
 	return 0;
 }
 
+/* One order and set of exclusions for both the RF scan and the slower list preview. */
+static int scan_next_memory(int after, Channel_t *ch)
+{
+	unsigned z = zone_of(s_active);
+	int dir = SCAN_Dir();
+	int n = after;
+	for (unsigned i = 0; i < CHANNEL_COUNT; i++) {
+		n = (n + (int)CHANNEL_COUNT + dir) % (int)CHANNEL_COUNT;
+		if ((s_scan_map[n >> 3] & (1u << (n & 7u))) && scan_member((unsigned)n, z) && CHANNEL_Load((uint16_t)n, ch))
+			return n;
+	}
+	return -1;
+}
+
+static void scan_display_refresh(void)
+{
+	if (!SCAN_Active() || !s_mr || s_ch < 0)
+		return;
+	if (SCAN_Holding()) {
+		s_scan_display.ch = -1;        /* the real reception is shown while the scan is stopped */
+		return;
+	}
+	if (s_scan_display.ch < 0) {
+		s_scan_display.ch = s_ch;
+		s_scan_display.vfo = gVfo;
+		copy_text(s_scan_display.name, s_ch_name, sizeof s_scan_display.name);
+	} else if (gAppsUptimeMs - s_scan_display_at >= SCAN_DISPLAY_MS) {
+		Channel_t ch;
+		int next = scan_next_memory(s_scan_display.ch, &ch);
+		if (next < 0)
+			return;
+		s_scan_display.ch = next;
+		s_scan_display.vfo = gVfo;
+		channel_vfo(&s_scan_display.vfo, &ch);
+		copy_text(s_scan_display.name, ch.name, sizeof s_scan_display.name);
+	} else
+		return;
+	s_scan_display_at = gAppsUptimeMs;
+}
+
 /* the next frequency or channel into gVfo; false: there is none (the scan is over) */
 static bool scan_next(void)
 {
 	if (s_mr) {
-		unsigned z = zone_of(s_active);
-		int n = s_ch;
-		for (unsigned i = 0; i < CHANNEL_COUNT; i++) {
-			n = (n + (int)CHANNEL_COUNT + SCAN_Dir()) % (int)CHANNEL_COUNT;
-			if ((s_scan_map[n >> 3] & (1u << (n & 7u))) && scan_member((unsigned)n, z) && channel_set(n))
-				return true;
+		Channel_t ch;
+		int n = scan_next_memory(s_ch, &ch);
+		if (n >= 0) {
+			channel_select(n, &ch);
+			return true;
 		}
 		SCAN_Stop();                     /* no channel to scan */
 		note(NO_SCAN_CHANNELS, COLOR_WARN);
@@ -2993,14 +3061,8 @@ static bool scan_next(void)
 static void scan_hop(void)
 {
 	s_scan_wait = 0;
-	if (s_mr && gSq3a.scan_preview) {
-		if (scan_next()) {
-			RADIO_Apply();
-			SCAN_SetDwell(220u);         /* display each memory channel in the order actually scanned */
-		}
-		return;
-	}
-	if (!FAST_SCAN || !gVfo.squelch) {   /* squelch 0 is always open: nothing to look for */
+	/* MR with SQL 0 uses the SQL 1 carrier threshold in the fast probe. */
+	if (!FAST_SCAN || (!s_mr && !gVfo.squelch)) {
 		if (scan_next())
 			RADIO_Apply();
 		return;
@@ -3019,10 +3081,8 @@ static void scan_hop(void)
 
 static bool scan_open(void)
 {
-	/* A channel recorded with squelch 0 opens the speaker on retune. In the visible memory scan,
-	 * keep advancing on that channel unless the receiver actually detects a carrier. */
-	return RADIO_State() == RADIO_RX_OPEN &&
-	       (!s_mr || !gSq3a.scan_preview || gVfo.squelch || RADIO_Carrier());
+	/* In MR, an open speaker at SQL 0 is a find only after carrier detection. */
+	return RADIO_State() == RADIO_RX_OPEN && (!s_mr || gVfo.squelch || RADIO_Carrier());
 }
 
 static uint32_t s_scan_from;             /* where the scan started: frequency, and channel (-1 in VFO mode) */
@@ -3031,10 +3091,12 @@ static int      s_scan_from_ch = -1;
 static void scan_start(int dir)
 {
 	uint8_t m = gStock.raw[SET_SCAN_MODE];
+	bool starting = !SCAN_Active();
 
-	if (!SCAN_Active()) {
+	if (starting) {
 		if (s_mr)
 			scan_map();
+		s_scan_display.ch = -1;
 		s_scan_from = gVfo.freq;
 		s_scan_from_ch = s_mr ? s_ch : -1;
 	}
@@ -3043,8 +3105,12 @@ static void scan_start(int dir)
 	s_entry_len = 0;
 	/* Don't hold on an excluded starting memory if it already has a carrier. */
 	if (s_mr && ((unsigned)s_ch >= CHANNEL_COUNT || !(s_scan_map[s_ch >> 3] & (1u << (s_ch & 7u))) ||
-	             !scan_member((unsigned)s_ch, zone_of(s_active))) && scan_next())
-		RADIO_Apply();
+	             !scan_member((unsigned)s_ch, zone_of(s_active)))) {
+		if (scan_next())
+			RADIO_Apply();
+	}
+	if (starting)
+		scan_display_refresh();
 }
 
 static void key_action(uint8_t a);

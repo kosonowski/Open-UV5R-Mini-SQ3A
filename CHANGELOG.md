@@ -9,6 +9,10 @@
 - Po rozpoznaniu starszego wydania SQ3A strona proponuje obejrzenie aktualizacji. Decyzję można odłożyć. Lista wydań i opisy zmian są dostępne bez podłączania radia.
 - SQ3A potwierdził działanie wariantu **5RMINI NRFB z fabrycznym V0.05 na sprzęcie V1.7** na jednym egzemplarzu. Nadal wybieraj plik zgodny z wersją fabryczną.
 
+### Podgląd skanowania
+
+- Podgląd zwykłego skanu pamięci przechodzi do następnego kanału z listy mniej więcej co sekundę. Mały wiersz Multiwatch odświeża się w tym samym tempie. Usunięto postój 220 ms wymuszany wcześniej przez podgląd zwykłego skanu. Gdy skan zatrzyma się na sygnale, ekran od razu pokazuje odebrany kanał.
+
 ### Miernik sygnału
 
 - Odczyt dBm i wartość S na ekranie głównym oraz w aplikacji **Miernik S** nie przeskakują przy szybkich wahaniach o 1 dB. Zmiana o 1 dB pojawia się po 250 ms stabilnego odczytu. Zmiany od 2 dB widać od razu przy następnym pomiarze.

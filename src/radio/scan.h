@@ -24,7 +24,6 @@ typedef enum { SCAN_IDLE = 0, SCAN_NONE, SCAN_HOP } ScanAction_t;
 
 void         SCAN_Start(int dir, ScanResume_t mode, uint16_t tick_ms);
 void         SCAN_SetTick(uint16_t tick_ms);   /* the time since the last SCAN_Tick, when ticks vary */
-void         SCAN_SetDwell(uint16_t dwell_ms); /* the current channel's minimum dwell */
 void         SCAN_Stop(void);
 bool         SCAN_Active(void);
 bool         SCAN_Holding(void);          /* stopped on a signal */
