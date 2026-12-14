@@ -9,9 +9,13 @@ import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
+import { flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js';
+
+initFlashLocale();
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
-const state = { variant: null, stock: null, patch: null, bin: null, img: null, checks: null, building: false,
+const primaryVersion = idx => idx.commits.find(c => c.tips?.includes('sq3a'))?.sha ?? defaultSha(idx);
+const state = { pictureBusy: false, variant: null, stock: null, patch: null, bin: null, img: null, checks: null, building: false,
   flashing: false, cancel: false, trace: [], source: 'build', own: null, ownName: '', appCheck: null };
 let meta, index, version = null, feats = [];   // feats: this version's switches (features.mk)
 
@@ -49,11 +53,12 @@ function applyHw() {
     box.checked = hw === 'other';
     saveFeatures(); state.bin = null; state.img = null; state.checks = null; showChecks(); featureHints();
   }
-  msg($('hw-msg'), hw !== 'other' ? '' : 'You can still flash this radio, at your own risk, as long as you pick its own kind above, NRF or NRFB. '
-    + 'You won\'t have a way to get back: we have no file of the firmware it came with. On a V1.0 radio PTT-A and PTT-B came out swapped. '
-    + (box ? 'Swap PTT-A and PTT-B is now on, under Features. Update mode is not swapped: it is PTT-B + =.'
-      : 'This version cannot swap them back; pick a newer one. Update mode is PTT-B + =.')
-    + (movedFrom ? ' The newest version is picked, because ' + movedFrom + ' cannot swap them.' : ''), 'warn');
+  const warning = tr('hwOther', 'You can still flash this radio at your own risk if you select its kind above, NRF or NRFB. There is no stock file to revert to. Hardware V1.0 uses reversed PTT-A and PTT-B.');
+  const detail = box
+    ? tr('hwSwapOn', 'Swap PTT-A and PTT-B is now on under Features. Update mode is PTT-B + =.')
+    : tr('hwSwapMissing', 'This version cannot swap them back. Pick a newer one. Update mode is PTT-B + =.');
+  const moved = movedFrom ? ' ' + tr('hwMoved', 'The newest version is picked because {0} cannot swap them.', movedFrom) : '';
+  msg($('hw-msg'), hw !== 'other' ? '' : warning + ' ' + detail + moved, 'warn');
 }
 document.querySelectorAll('input[name=variant]').forEach(r => r.addEventListener('change', () => {
   // nothing of one kind may be left over for the other: files, build and ticks all start again
@@ -64,20 +69,20 @@ document.querySelectorAll('input[name=variant]').forEach(r => r.addEventListener
     $('ack').checked = $('confirm').checked = $('ack-nrfb').checked = false;
   }
   const k = kind();
-  msg($('variant-msg'), { nrf: 'NRF (V0.27): the kind our firmware runs on.',
-    nrfb: 'NRFB (V0.04): our firmware has been run on this kind by a few people. Only for a radio that shipped with V0.04: a V0.05 radio would not start.',
-    nrfb05: 'NRFB (V0.05): nobody has run our firmware on a V0.05 radio.' }[r.value],
+  msg($('variant-msg'), { nrf: tr('nrfa', 'NRF (V0.27): the kind our firmware runs on.'),
+    nrfb: tr('nrfb', 'NRFB (V0.04): our firmware has been run on this kind by a few people. Only for a radio that shipped with V0.04: a V0.05 radio would not start.'),
+    nrfb05: tr('nrfb05', 'NRFB (V0.05): nobody has run our firmware on a V0.05 radio.') }[r.value],
     r.value === 'nrf' ? 'good' : 'warn');
   $('files').hidden = false;
   $('nrfb-risk').hidden = k.label === 'NRF';
-  $('stock-text').textContent = `Baofeng's ${k.stockName} update file` + (SOURCES[r.value].stock ? ' (an unofficial copy on MEGA).' : ' (your own copy: load it below).');
+  $('stock-text').textContent = tr('stockUpdate', "Baofeng's {0} update file", k.stockName) + (SOURCES[r.value].stock ? tr('stockMirror', ' (an unofficial copy on MEGA).') : tr('stockOwn', ' (your own copy: load it below).'));
   $('n-stock').textContent = k.stockFile;
   $('n-patch').textContent = SOURCES[r.value].patch;
-  $('stock-sub').textContent = `back to Baofeng's ${k.stockName}`;
+  $('stock-sub').textContent = tr('backStock', "back to Baofeng's {0}", k.stockName);
   fetchBoth();
   if (version && !buildsKind(version)) {       // and back again for the other kind
     state.before = version.sha;
-    msg($('variant-msg'), $('variant-msg').textContent + ' The version you had can\'t be built for it, so the newest one is picked below.', 'warn');
+    msg($('variant-msg'), $('variant-msg').textContent + ' ' + tr('variantMoved', 'The previous version does not build for this radio. The newest one is selected below.'), 'warn');
     pickVersion(index.head);
   } else if (state.before && r.value === 'nrf') { pickVersion(state.before); state.before = null; }
   showChecks(); refresh();
@@ -90,17 +95,17 @@ async function fetchBoth() {
   const v = state.variant, still = () => state.variant === v;   // the other kind may be picked meanwhile
   $('b-fetch').disabled = true;
   const jobs = [];
-  if (!state.stock && !SOURCES[v].stock) msg($('m-stock'), `Load your own ${KINDS[v].stockFile} below.`, 'warn');
+  if (!state.stock && !SOURCES[v].stock) msg($('m-stock'), tr('loadStock', 'Load your own {0} below.', KINDS[v].stockFile), 'warn');
   else if (!state.stock) jobs.push((async () => {
-    msg($('m-stock'), 'Downloading from MEGA...');
+    msg($('m-stock'), tr('downloadMega', 'Downloading from MEGA...'));
     try {
-      const b = await fetchStock(v, (g, t) => still() && msg($('m-stock'), `Downloading from MEGA... ${Math.floor(100 * g / (t || g))} %`));
+      const b = await fetchStock(v, (g, t) => still() && msg($('m-stock'), tr('downloadMegaPct', 'Downloading from MEGA… {0} %', Math.floor(100 * g / (t || g)))));
       if (still()) await setStock(b);
-    } catch (e) { if (still()) msg($('m-stock'), 'Could not fetch it: ' + e.message + '. Load the file by hand below.', 'bad'); }
+    } catch (e) { if (still()) msg($('m-stock'), tr('fetchError', 'Could not fetch it: {0}. Load the file by hand below.', e.message), 'bad'); }
   })());
   if (!state.patch) jobs.push((async () => {
-    msg($('m-patch'), 'Downloading...');
-    try { const p = await fetchPatch(v, BASE); if (still()) setPatch(p); } catch (e) { if (still()) msg($('m-patch'), 'Could not fetch it: ' + e.message + '. Load the file by hand below.', 'bad'); }
+    msg($('m-patch'), tr('download', 'Downloading...'));
+    try { const p = await fetchPatch(v, BASE); if (still()) setPatch(p); } catch (e) { if (still()) msg($('m-patch'), tr('fetchError', 'Could not fetch it: {0}. Load the file by hand below.', e.message), 'bad'); }
   })());
   await Promise.all(jobs);
   $('b-fetch').disabled = false;
@@ -117,9 +122,9 @@ $('f-stock').addEventListener('change', async e => {
 async function setStock(b) {
   const s = await sha256(b);
   const k = kind(), o = Object.values(KINDS).find(x => x !== k && x.stockSha === s);
-  if (s === k.stockSha) { state.stock = b; msg($('m-stock'), `ok: ${k.stockFile} (SHA-256 matches)`, 'good'); }
-  else if (o) msg($('m-stock'), `This is the stock file for ${o.label} ${o.stockName} radios. You picked ${k.label} ${k.stockName}.`, 'bad');
-  else msg($('m-stock'), `Not ${k.stockFile} (SHA-256 ${s.slice(0, 16)}…). Use the unchanged stock file.`, 'bad');
+  if (s === k.stockSha) { state.stock = b; msg($('m-stock'), tr('stockOk', 'ok: {0} (SHA-256 matches)', k.stockFile), 'good'); }
+  else if (o) msg($('m-stock'), tr('stockWrongRadio', 'This file is for {0} {1}. You picked {2} {3}.', o.label, o.stockName, k.label, k.stockName), 'bad');
+  else msg($('m-stock'), tr('wrongStock', 'Not {0} (SHA-256 {1}…). Use the unchanged stock file.', k.stockFile, s.slice(0, 16)), 'bad');
 }
 
 $('f-patch').addEventListener('change', async e => {
@@ -130,12 +135,12 @@ $('f-patch').addEventListener('change', async e => {
 });
 function setPatch(p) {
   try {
-    if (p.name !== 'baofeng-uv5rmini-firmware' || p.format !== 1) throw new Error('not a baofeng-uv5rmini-firmware patch');
+    if (p.name !== 'baofeng-uv5rmini-firmware' || p.format !== 1) throw new Error(tr('invalidPatch', 'not a baofeng-uv5rmini-firmware patch'));
     const k = kind();
-    if (p.base !== k.base) throw new Error(`this patch is for base ${p.base}, not ${k.base}`);
-    if (p.stock?.['.ufw']?.sha256 !== k.stockSha) throw new Error('this patch is not made from ' + k.stockFile);
+    if (p.base !== k.base) throw new Error(tr('patchWrongRadio', 'this patch is for {0}, not {1}', p.base, k.base));
+    if (p.stock?.['.ufw']?.sha256 !== k.stockSha) throw new Error(tr('patchWrongStock', 'this patch is not made from {0}', k.stockFile));
     state.patch = p;
-    msg($("m-patch"), `ok: ${p.build?.name || p.version || "patch"} (adds the loader to ${k.base})`, "good");
+    msg($("m-patch"), tr("patchOk", "ok: {0} (adds the loader to {1})", p.build?.name || p.version || "patch", k.base), "good");
   } catch (err) {
     msg($('m-patch'), err.message, 'bad');
   }
@@ -153,27 +158,27 @@ function renderVersions(selected) {
     sel.append(g);
   };
   const bySha = Object.fromEntries(index.commits.map(c => [c.sha, c]));
-  group('Releases', index.releases.map(r => [r.sha, `${r.tag} · ${r.date}`]));
-  group('Branches', index.branches.map(b => index.commits.find(c => (c.tips || []).includes(b)))
+  group(tr('releases', 'Releases'), index.releases.map(r => [r.sha, `${r.tag} · ${r.date}`]));
+  group(tr('branches', 'Branches'), index.branches.map(b => index.commits.find(c => (c.tips || []).includes(b)))
     .filter(Boolean).map(c => [c.sha, `${c.tips.join(', ')} · ${short(c)} · ${c.date}`]));
-  group('Recent commits', index.commits.map(c => [c.sha, `${short(c)} · ${c.date} · ${trim(c.subject, 60)}`]));
-  if (selected && !bySha[selected]) group('From GitHub', [[selected, `${selected.slice(0, 7)} · ${version ? version.date + ' · ' + trim(version.subject, 60) : ''}`]]);
+  group(tr('commits', 'Recent commits'), index.commits.map(c => [c.sha, `${short(c)} · ${c.date} · ${trim(c.subject, 60)}`]));
+  if (selected && !bySha[selected]) group(tr('fromGitHub', 'From GitHub'), [[selected, `${selected.slice(0, 7)} · ${version ? version.date + ' · ' + trim(version.subject, 60) : ''}`]]);
   sel.value = selected || '';
 }
 async function pickVersion(ref) {
-  msg($('ver-msg'), 'Loading ' + ref.slice(0, 40) + '...');
-  $('st-ver').textContent = 'loading'; $('st-ver').className = 'v';
+  msg($('ver-msg'), tr('loadingRef', 'Loading {0}…', ref.slice(0, 40)));
+  $('st-ver').textContent = tr('loading', 'loading'); $('st-ver').className = 'v';
   try {
     const v = await loadVersion(BASE, index, ref, s => msg($('ver-msg'), s));
     version = v; feats = v.features;
-    try { localStorage.setItem('uv5r-version', defaultSha(index) + ' ' + v.sha); } catch { /* private window */ }
+    try { localStorage.setItem('uv5r-version', primaryVersion(index) + ' ' + v.sha); } catch { /* private window */ }
     renderVersions(v.sha);
     const rel = index.releases.find(r => r.sha === v.sha);
     const tips = (index.commits.find(c => c.sha === v.sha)?.tips || []);
-    msg($('ver-msg'), [rel ? 'Release ' + rel.tag : tips.length ? 'Newest on ' + tips.join(', ') : 'Commit',
+    msg($('ver-msg'), [rel ? tr('release', 'Release ') + rel.tag : tips.length ? tr('branchLatest', 'Newest on ') + tips.join(', ') : tr('commit', 'Commit'),
       v.sha.slice(0, 10), v.date, v.subject].filter(Boolean).join(' · ') +
-      (v.from === 'github' ? ' (fetched from GitHub)' : '') + ('src/module/map.h' in v.files ? '. Apps can be changed later without flashing.' : '') +
-      (feats.length ? '' : '. This version has no features.mk: it builds with its Makefile as it is.'), feats.length ? '' : 'warn');
+      (v.from === 'github' ? tr('gitHubFetched', ' (fetched from GitHub)') : '') + ('src/module/map.h' in v.files ? tr('appsReplace', '. Apps can be changed later without flashing.') : '') +
+      (feats.length ? '' : tr('noFeatures', '. This version has no features.mk: it builds with its Makefile as it is.')), feats.length ? '' : 'warn');
   } catch (e) {
     msg($('ver-msg'), e.message, 'bad');
     if (version) renderVersions(version.sha);
@@ -248,14 +253,14 @@ function renderFeatures() {
   for (const [title, names] of groups) {
     const items = names.filter(n => byName[n]);
     if (!items.length) continue;
-    const g = el('div', 'group'); g.append(el('h3', null, title));
+    const g = el('div', 'group'); g.append(el('h3', null, label('sectionNames', title, title)));
     for (const n of items) {
       const f = byName[n];
       const v = n in saved ? saved[n] : pageDefault(f);
       const row = el('div', 'feat' + (f.values ? ' select' : '')); row.id = 'fd-' + n;
       const lab = el('label'); lab.htmlFor = 'ft-' + n;
-      lab.append(el('span', 'name', NAMES[n] || n), el('span', 'sw', n));
-      if (EXPERIMENTAL.has(n)) lab.append(el('span', 'exp', 'experimental'));
+      lab.append(el('span', 'name', label('features', n, NAMES[n] || n)), el('span', 'sw', n));
+      if (EXPERIMENTAL.has(n)) lab.append(el('span', 'exp', tr('experimental', 'experimental')));
       if (f.values) {
         const sel = el('select'); sel.id = 'ft-' + n;
         for (const [k, t] of Object.entries(f.values)) sel.add(new Option(t, k));
@@ -267,7 +272,8 @@ function renderFeatures() {
         const ctl = el('div', 'ctl'); ctl.append(c);
         row.append(ctl, lab);
       }
-      const help = el('div', 'help', firstSentence(f.help)); help.title = f.help;
+      const helpText = label('featureHints', n, f.help);
+      const help = el('div', 'help', firstSentence(helpText)); help.title = helpText;
       row.append(help, el('div', 'needs'));
       g.append(row);
     }
@@ -283,19 +289,21 @@ function renderApps(saved, byName) {
   for (const cat of ['Tools', 'Listen', 'Digital', 'Games', 'Bluetooth', 'Other']) {
     const rows = list.filter(x => x.a.cat === cat);
     if (!rows.length) continue;
-    box.append(el('h3', 'sub-h', cat));
+    box.append(el('h3', 'sub-h', label('sectionNames', cat, cat)));
     const g = el('div', 'app-grid');
     for (const { f, a } of rows) {
       const c = el('article', 'app-card'), b = el('div', 'app-body'), head = el('div', 'app-head');
       c.id = 'fd-' + f.name;
-      head.append(el('h3', null, a.title));
-      if (EXPERIMENTAL.has(f.name)) head.append(el('span', 'exp', 'experimental'));
+      head.append(el('h3', null, label('features', f.name, a.title)));
+      if (EXPERIMENTAL.has(f.name)) head.append(el('span', 'exp', tr('experimental', 'experimental')));
       const lab = el('label', 'add'), i = el('input');
       i.type = 'checkbox'; i.id = 'ft-' + f.name; i.checked = !!+(f.name in saved ? saved[f.name] : pageDefault(f));
-      lab.append(i, document.createTextNode('In this build'));
+      lab.append(i, document.createTextNode(tr('included', 'In this build')));
       const acts = el('div', 'app-acts'); acts.append(lab);
       const m = mods[f.name];
-      b.append(head, ...(a.warn ? [el('p', 'app-warn', a.warn)] : []), el('p', 'app-text', a.text), el('p', 'app-meta', m ? `takes ${m.kb} KB` : a.builtin ? 'in the system' : ''), el('div', 'needs'), acts);
+      b.append(head, ...(a.warn ? [el('p', 'app-warn', a.warn)] : []),
+        el('p', 'app-text', label('appNotes', f.name, a.text)),
+        el('p', 'app-meta', m ? tr('appSize', 'takes {0} KB', m.kb) : a.builtin ? tr('builtin', 'in the system') : ''), el('div', 'needs'), acts);
       c.append(appPicture(a), b);
       g.append(c);
     }
@@ -307,8 +315,8 @@ function appRoom() {
   const f = features(), mods = version ? modulesOfVersion(version.files) : {};
   const on = feats.filter(x => isApp(x) && f[x.name]);
   const n = on.reduce((t, x) => t + (mods[x.name]?.kb || 0), 0);
-  $('app-room').textContent = !Object.keys(mods).length ? `${on.length} apps picked. In this version apps can't be changed after flashing.`
-    : `${on.length} apps picked, ${n} of ${roomOfVersion(version.files)} KB of the main flash. More apps are on the Apps page: they go into the external flash later, without flashing again.`;
+  $('app-room').textContent = !Object.keys(mods).length ? tr('appsFixed', 'Selected apps: {0}. In this version apps cannot be changed after flashing.', on.length)
+    : tr('appsRoom', 'Selected apps: {0}, {1} of {2} KB. More apps can go into external flash later, from the Apps page.', on.length, n, roomOfVersion(version.files));
 }
 $('app-picker').addEventListener('change', e => {
   const sw = e.target.id.replace(/^ft-/, ''), a = appBySwitch(sw);
@@ -329,9 +337,10 @@ function changed() {
 function featureHints() {
   const f = features();
   for (const x of feats) {
-    const blocked = (DEPS[x.name] || []).filter(([dep, want]) => dep in f && f[dep] !== want).map(([dep]) => NAMES[dep] || dep);
+    const blocked = (DEPS[x.name] || []).filter(([dep, want]) => dep in f && f[dep] !== want)
+      .map(([dep]) => label('features', dep, NAMES[dep] || dep));
     const needs = document.querySelector('#fd-' + x.name + ' .needs');
-    if (needs) needs.textContent = blocked.length && f[x.name] ? 'Has no effect without ' + blocked.join(' and ') + '.' : '';
+    if (needs) needs.textContent = blocked.length && f[x.name] ? tr('featureNeeds', 'Has no effect without {0}.', new Intl.ListFormat(language).format(blocked)) : '';
   }
   appRoom();
   $('make-cmd').textContent = (version ? `git checkout ${version.sha.slice(0, 7)} && ` : '') +
@@ -351,19 +360,19 @@ $('b-build').addEventListener('click', async () => {
   $('build-details').open = true;
   state.building = true; state.bin = null; state.img = null; showChecks(); refresh();
   try {
-    if (!version) throw new Error('no version loaded');
-    if (!state.variant) throw new Error('pick your radio in step 1 first: the two kinds get different builds');
+    if (!version) throw new Error(tr('needVersion', 'no version loaded'));
+    if (!state.variant) throw new Error(tr('needRadio', 'pick your radio in step 1 first: the two kinds get different builds'));
     const v = version, k = kind();
-    if (!buildsKind(v)) throw new Error('this version cannot be built for NRFB radios; pick a newer one');
+    if (!buildsKind(v)) throw new Error(tr('unavailableNrfb', 'this version cannot be built for NRFB radios; pick a newer one'));
     log(`Version ${v.sha.slice(0, 10)} (${v.date}): ${v.subject}`);
     const r = await buildFirmware(BASE, v, changed(), buildName(index, v, cfgCode(feats, features())), log, k.goal);
-    if (k !== kind()) throw new Error('the radio kind changed during the build; build again');
-    if (v !== version) throw new Error('the version changed during the build; build again');
+    if (k !== kind()) throw new Error(tr('kindChanged', 'the radio kind changed during the build; build again'));
+    if (v !== version) throw new Error(tr('versionChanged', 'the version changed during the build; build again'));
     state.bin = r.bin; state.build = r.build;
     remember(r.bin, changed(), v.sha);               // a later update then sends only what changed (remote.html)
     await combine(log);
   } catch (e) {
-    log('FAILED: ' + e.message);
+    log(tr('buildFailed', 'FAILED: ') + e.message);
   }
   state.building = false; refresh();
 });
@@ -401,12 +410,12 @@ async function combine(log = logTo($('build-log'))) {
         srcLog(`${state.ownName}: ${b.length} bytes, checked against your stock file.`);
       }
     } else {
-      msg($('src-msg'), 'Load your file above.');
+      msg($('src-msg'), tr('provideOwn', 'Load your file above.'));
     }
   } catch (e) {
     state.img = null; state.checks = null;
-    srcLog('Not flashable: ' + e.message);
-    if (state.source !== 'build') msg($('src-msg'), 'Not flashable: ' + e.message, 'bad');
+    srcLog(tr('invalidImage', 'Not flashable: ') + e.message);
+    if (state.source !== 'build') msg($('src-msg'), tr('invalidImage', 'Not flashable: ') + e.message, 'bad');
   }
   showChecks();
 }
@@ -421,9 +430,9 @@ $('f-own').addEventListener('change', async e => {
   const f = e.target.files[0];
   if (f) {
     const b = new Uint8Array(await f.arrayBuffer());
-    if (!/\.(ufw|bin)$/i.test(f.name)) msg($('m-own'), 'Pick a .ufw or a .bin file.', 'bad');
-    else if (/\.bin$/i.test(f.name) && b.length > 0x80000) msg($('m-own'), 'Too big for a firmware.bin: is this a whole flash dump? Those are not flashed from here.', 'bad');
-    else { state.own = b; state.ownName = f.name; msg($('m-own'), `${f.name}: ${b.length.toLocaleString('en')} bytes`, 'good'); }
+    if (!/\.(ufw|bin)$/i.test(f.name)) msg($('m-own'), tr('pickImage', 'Pick a .ufw or a .bin file.'), 'bad');
+    else if (/\.bin$/i.test(f.name) && b.length > 0x80000) msg($('m-own'), tr('bigImage', 'Too big for a firmware.bin: is this a whole flash dump? Those are not flashed from here.'), 'bad');
+    else { state.own = b; state.ownName = f.name; msg($('m-own'), `${f.name}: ${number.format(b.length)} bytes`, 'good'); }
   }
   await combine(); refresh();
 });
@@ -436,21 +445,21 @@ function showChecks() {
     const slot = state.slot, n = state.bin.length;
     $('slot-fill').style.width = slot ? (100 * n / slot).toFixed(1) + '%' : '0';
     $('slot-text').textContent = slot
-      ? `firmware.bin ${n.toLocaleString('en')} B of the ${slot.toLocaleString('en')} B app slot (${(100 * n / slot).toFixed(0)} %)`
-      : `firmware.bin ${n.toLocaleString('en')} B. Load your stock file to see how much of the app slot it fills.`;
+      ? `firmware.bin ${number.format(n)} B of the ${number.format(slot)} B app slot (${(100 * n / slot).toFixed(0)} %)`
+      : `firmware.bin ${number.format(n)} B. Load your stock file to see how much of the app slot it fills.`;
   }
   if (!state.checks) { $('rescue').hidden = true; return; }
   const rows = [...state.crcs.res.map(([w, ok]) => [w, ok, '']), ...state.checks];
   for (const [what, ok, detail] of rows) {
     const li = el('li');
-    li.append(el('span', 'r ' + (ok ? 'ok' : 'bad'), ok ? 'OK' : 'FAIL'));
+    li.append(el('span', 'r ' + (ok ? 'ok' : 'bad'), ok ? 'OK' : tr('fail', 'FAIL')));
     const d = el('span', null, what);
     if (detail) d.append(el('span', 'd', ' · ' + detail));
     li.append(d);
     t.append(li);
   }
   $('rescue').hidden = !needsRescueWarning(state.checks);
-  $('rescue-text').textContent = RESCUE_WARNING;
+  $('rescue-text').textContent = tr('rescue', RESCUE_WARNING);
 }
 
 const suffix = () => (kind()?.goal === 'nrfb' ? '-nrfb' : '');
@@ -483,10 +492,10 @@ $('b-flash').addEventListener('click', async () => {
       log, progress: p => { $('progress').value = p; }, cancelled: () => state.cancel,
       trace: l => state.trace.push(l),
     });
-    log((ok ? 'OK: ' : 'NOT DONE: ') + text);
+    log((ok ? 'OK: ' : tr('notFinished', 'NOT DONE: ')) + flashResult(text));
   } catch (e) {
-    log('Stopped: ' + e.message);
-    if (/open/i.test(e.message)) log('Another program probably has the cable port open (CHIRP, a serial monitor, another flasher, or this page in a second tab). Close it and press Flash again.');
+    log(tr('stopped', 'Stopped: ') + e.message);
+    if (/open/i.test(e.message)) log(tr('portBusy', 'Another program probably has the cable port open (CHIRP, a serial monitor, another flasher, or this page in a second tab). Close it and press Flash again.'));
   }
   if (link) await link.close();
   state.flashing = false; refresh();
@@ -497,7 +506,7 @@ $('b-dl-trace').addEventListener('click', () => download(state.trace.join('\n') 
 // --- 5. radio tools: the power-on picture (lib/radio.js, program.c "P"/"Q")
 let pic = null;
 async function withProgLink(job) {
-  if (!('serial' in navigator)) throw new Error('This browser has no Web Serial (use Chrome or Edge on a computer).');
+  if (!('serial' in navigator)) throw new Error(tr('noSerialTool', 'This browser has no Web Serial (use Chrome or Edge on a computer).'));
   const port = await navigator.serial.requestPort();
   const link = new WebSerialLink(port);
   await link.open(PROG_BAUD);
@@ -509,34 +518,37 @@ async function showPic() {
   if (pic) drawRgb565($('pic'), pic);
   $('b-pic-up').disabled = !pic; $('b-pic-dl').disabled = !pic;
 }
-$('f-pic').addEventListener('change', () => showPic().catch(e => msg($('pic-msg'), 'Not a picture: ' + e.message, 'bad')));
+$('f-pic').addEventListener('change', () => showPic().catch(e => msg($('pic-msg'), tr('notPicture', 'Not a picture: ') + e.message, 'bad')));
 $('pic-fit').addEventListener('change', () => showPic().catch(() => {}));
 async function picJob(what, job) {
+  state.pictureBusy = true; refresh();
   for (const b of ['b-pic-up', 'b-pic-read', 'b-pic-off']) $(b).disabled = true;
   msg($('pic-msg'), what + '...');
   try { await withProgLink(job); }
   catch (e) { msg($('pic-msg'), e.message, 'bad'); }
+  state.pictureBusy = false; refresh();
   $('b-pic-up').disabled = !pic; $('b-pic-read').disabled = false; $('b-pic-off').disabled = false;
 }
 const picProgress = p => { $('pic-progress').value = p; };
-$('b-pic-up').addEventListener('click', () => picJob('Uploading', async link => {
+$('b-pic-up').addEventListener('click', () => picJob(tr('uploading', 'Uploading'), async link => {
   await writePicture(link, pic, { progress: picProgress });
-  msg($('pic-msg'), 'Done and read back. Switch the radio off and on to see it.', 'good');
+  msg($('pic-msg'), tr('picDone', 'Done and read back. Switch the radio off and on to see it.'), 'good');
 }));
-$('b-pic-off').addEventListener('click', () => picJob('Removing the picture', async link => {
-  if (!confirm('Remove the power-on picture from the radio? Its own boot picture is gone after this unless you have a copy (Read from radio first).')) return;
+$('b-pic-off').addEventListener('click', () => picJob(tr('removingPic', 'Removing the picture'), async link => {
+  if (!confirm(tr('confirmRemove', 'Remove the power-on picture from the radio? Its own boot picture is gone after this unless you have a copy (Read from radio first).'))) return;
   await writePicture(link, BLANK_PICTURE(), { progress: picProgress });
-  msg($('pic-msg'), 'Removed: the radio starts straight on its main screen.', 'good');
+  msg($('pic-msg'), tr('picRemoved', 'Removed: the radio starts straight on its main screen.'), 'good');
 }));
-$('b-pic-read').addEventListener('click', () => picJob('Reading', async link => {
+$('b-pic-read').addEventListener('click', () => picJob(tr('picReading', 'Reading'), async link => {
   pic = await readPicture(link, { progress: picProgress });
   drawRgb565($('pic'), pic);
   $('b-pic-dl').disabled = false; $('b-pic-up').disabled = false;
-  msg($('pic-msg'), pic.every(x => x === 0xFF) ? 'The radio has no picture.' : 'Read the picture from the radio.', 'good');
+  msg($('pic-msg'), pic.every(x => x === 0xFF) ? tr('picNone', 'The radio has no picture.') : tr('picRead', 'Read the picture from the radio.'), 'good');
 }));
 $('b-pic-dl').addEventListener('click', () => download(pic, 'power-on-picture-128x128-rgb565.bin'));
 
 function refresh() {
+  $('flash-locale').disabled = state.building || state.flashing || state.pictureBusy;
   if (!meta) return;
   featureHints();
   $('b-build').disabled = state.building || !version || !state.variant;
@@ -548,10 +560,10 @@ function refresh() {
   $('b-cancel').disabled = !state.flashing;
   $('b-dl-trace').disabled = !state.trace.length;
   const s = $('serial-msg');
-  if (!('serial' in navigator)) msg(s, 'This browser has no Web Serial: flashing needs Chrome or Edge on a desktop computer. You can still build and download the .ufw.', 'bad');
-  else if (!state.img) msg(s, state.source === 'build' ? 'Flash unlocks once there is a build combined with your stock files (steps 1 and 3).'
-    : 'Flash unlocks once your stock files (step 1) and the file to flash are loaded and pass every check.');
-  else if (!state.checks.every(c => c[1])) msg(s, 'A check failed: this image will not be flashed.', 'bad');
+  if (!('serial' in navigator)) msg(s, tr('noSerial', 'This browser has no Web Serial: flashing needs Chrome or Edge on a desktop computer. You can still build and download the .ufw.'), 'bad');
+  else if (!state.img) msg(s, state.source === 'build' ? tr('missingBuild', 'Flash unlocks once there is a build combined with your stock files (steps 1 and 3).')
+    : tr('missingImage', 'Flash unlocks once your stock files (step 1) and the file to flash are loaded and pass every check.'));
+  else if (!state.checks.every(c => c[1])) msg(s, tr('failedImage', 'A check failed: this image will not be flashed.'), 'bad');
   else msg(s, '');
   status();
 }
@@ -559,17 +571,17 @@ function refresh() {
 // the strip at the top: where each step stands
 function status() {
   const set = (id, text, kind = '') => { $(id).textContent = text; $(id).className = 'v ' + kind; };
-  set('st-radio', state.variant ? `${kind().label} ${kind().stockName}` : 'not chosen', state.variant ? 'ok' : '');
-  set('st-stock', state.stock ? kind().stockName + ', checked' : 'not loaded', state.stock ? 'ok' : '');
-  set('st-patch', state.patch ? kind().loaderText : 'not loaded', state.patch ? 'ok' : '');
+  set('st-radio', state.variant ? `${kind().label} ${kind().stockName}` : tr('notChosen', 'not chosen'), state.variant ? 'ok' : '');
+  set('st-stock', state.stock ? kind().stockName + tr('checked', ', checked') : tr('notLoaded', 'not loaded'), state.stock ? 'ok' : '');
+  set('st-patch', state.patch ? kind().loaderText : tr('notLoaded', 'not loaded'), state.patch ? 'ok' : '');
   const rel = version && index.releases.find(r => r.sha === version.sha);
-  set('st-ver', version ? (rel ? rel.tag : version.sha.slice(0, 7)) : 'none', version ? 'ok' : 'bad');
-  set('st-fw', state.building ? 'building...' : state.bin ? state.bin.length.toLocaleString('en') + ' B' : 'not built',
+  set('st-ver', version ? (rel ? rel.tag : version.sha.slice(0, 7)) : tr('noneVersion', 'none'), version ? 'ok' : 'bad');
+  set('st-fw', state.building ? tr('building', 'building...') : state.bin ? number.format(state.bin.length) + ' B' : tr('notBuilt', 'not built'),
     state.bin ? 'ok' : '');
   if (!state.checks) set('st-checks', '–');
   else {
     const all = [...state.crcs.res, ...state.checks], bad = all.filter(c => !c[1]).length;
-    set('st-checks', bad ? bad + ' failed' : all.length + ' passed', bad ? 'bad' : 'ok');
+    set('st-checks', bad ? tr('checksFailed', 'Failed: {0}', bad) : tr('checksPassed', 'Passed: {0}', all.length), bad ? 'bad' : 'ok');
   }
 }
 
@@ -577,12 +589,13 @@ function status() {
   meta = await fetch(BASE + 'meta.json').then(r => r.json());
   $('build-id').textContent = meta.build;
   index = await loadIndex(BASE);
-  let start = defaultSha(index);
+  const newest = primaryVersion(index);
+  let start = newest;
   // the version chosen last time, unless a newer release came out since: then the newest
-  try { const [newest, s] = (localStorage.getItem('uv5r-version') || '').split(' '); if (s && newest === start) start = s; } catch { /* */ }
+  try { const [savedHead, s] = (localStorage.getItem('uv5r-version') || '').split(' '); if (s && savedHead === newest) start = s; } catch { /* */ }
   const asked = new URLSearchParams(location.search).get('version');   // ?version=<hash, branch or tag>
   await pickVersion(asked || start);
-  if (!version && (asked || start) !== defaultSha(index)) await pickVersion(defaultSha(index));
+  if (!version && (asked || start) !== newest) await pickVersion(newest);
 })();
 
 $('phone-note').hidden = 'serial' in navigator;

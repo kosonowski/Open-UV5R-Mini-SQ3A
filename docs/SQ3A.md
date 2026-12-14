@@ -4,13 +4,30 @@ Gałąź `sq3a` zaczyna się od tagu `v1.0.25`, commit `b0f95b543434d31e04a11fdf
 
 Autorzy projektu bazowego i jego aplikacji. [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini), [UV-5R-Mini-Apps](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps).
 
+## Język polski
+
+- **Instalator w przeglądarce**. Otwórz `flash.html` i wybierz **Polski** w polu **Language / Język**. Przy pierwszym otwarciu instalator odczytuje język przeglądarki. Wybór można zmienić później. Przełączenie języka otwiera ponownie stronę i resetuje wybrane pliki oraz potwierdzenia ryzyka. Instalator domyślnie wybiera aktualną wersję gałęzi `sq3a`, gdy znajduje ją w katalogu wersji.
+- **Instalator na komputerze**. Polecenie `python tools/uv5r_flasher.py --lang pl` otwiera polskie okno. Bez parametru wybiera język z ustawień systemowych. Dzienniki protokołu, interfejs CLI i szczegóły błędów bibliotek pozostają po angielsku.
+- **Radiotelefon**. W angielskim menu wybierz **MENU → SYSTEM → LANGUAGE → POLSKI**. Powrót przez **MENU → SYSTEM → JĘZYK → ENGLISH**. W kompilacjach z zapisem i sprawną pamięcią flash język jest zapamiętywany w osobnym rekordzie SQ3A. Obsługę polskich znaków mają menu systemowe, pomoc, lista skanowania i polskie komunikaty na ekranie głównym. Komunikaty trybu odzyskiwania, niezależnych aplikacji i angielskie identyfikatory Remote Tools nie zmieniają języka razem z menu radia.
+
 ## Active Scan
 
 Na ekranie głównym wybierz **MENU → SCAN → WATCH MODE → ACTIVE SCAN**. Opcja jest też dostępna w Remote → Tools i w dotychczasowym skrócie WATCH MODE. Ustaw strefę po stronie B, jeśli chcesz ograniczyć listę. A otrzymuje priorytet, B przegląda kanały oznaczone **SCAN ADD** z tej strefy. Skan pomija puste wpisy, częstotliwości spoza odbiornika, kanały z modulacją aplikacji, FM radio i pozycje pomijane przez zwykły skan. Squelch 0 na skanowanym kanale B staje się na czas podglądu squelchem 1.
 
+1. Na ekranie głównym krótko naciśnij **# (F)**, a potem **MENU**, aby otworzyć **LISTĘ SKANU**. Listę przewijają strzałki. **MENU** uruchamia skan, **#** przełącza go, a **EXIT** wraca do ekranu głównego bez zmiany ręcznej pauzy. W trybie Active Scan lista pokazuje kwalifikujące się kanały strefy B. W pozostałych trybach pokazuje kanały wybranej strony. Zwykły skan VFO nadal przebiega po częstotliwościach.
+2. Na ekranie głównym przytrzymaj **#**, aby uruchomić lub zatrzymać zwykły skan bądź wstrzymać lub wznowić Active Scan. Ręczna pauza Active Scan trwa do wznowienia, zmiany trybu odsłuchu lub restartu.
+3. W **SYSTEM → MAPA KLAWISZY** wybierz akcję **LISTA SKANU** albo **SKANOWANIE** dla wybranego skrótu, np. podwójnego naciśnięcia **=**. Zaznaczenie kanału do skanu zmienia się z zaprogramowanego kanału przez **KANAŁ → SKANUJ KANAŁ**.
+
+| Tryb | Widok i odbiór |
+| --- | --- |
+| SINGLE VFO / JEDNO VFO | Widać wybraną stronę A lub B i tylko ona jest odbierana. |
+| SINGLE WATCH / POJEDYNCZY ODSŁUCH | Widać obie strony. Odbierana jest wyłącznie strona wybrana przyciskiem A/B. |
+| DUAL WATCH / PODWÓJNY ODSŁUCH | Widać obie strony. Odbiornik sprawdza je na przemian. |
+| ACTIVE SCAN / AKTYWNY SKAN | A ma pierwszeństwo, a B przegląda listę kanałów, kiedy odbiornik może jej użyć. |
+
 Puste B zostawia odbiornik na A i pokazuje **SCAN: NO CHANNELS**. Przełączenie A/B na stronę B pozwala ją konfigurować i wstrzymuje skan. Powrót na A przywraca skanowanie. Menu, aplikacja, oszczędzanie energii, zwykły skan, monitor i dekoder modulacji A wstrzymują Active Scan na czas przejęcia odbiornika.
 
-PTT-A korzysta z konfiguracji A wraz z przesunięciem przemiennika. Na ekranie głównym PTT-B jest zablokowane, a VOX wstrzymany. Ustawienia zapisanych stron są oddzielone od chwilowego strojenia skanera.
+PTT-A korzysta z konfiguracji A wraz z przesunięciem przemiennika. W trybie Active Scan PTT-B jest zablokowane na ekranie głównym i na liście skanu, a VOX jest wstrzymany na ekranie głównym. Ustawienia zapisanych stron są oddzielone od chwilowego strojenia skanera.
 
 Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a B 200 ms. Test zegara stanów dał 5 s dla 10 kanałów i 15 s dla 30. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Po sygnale na A skan czeka 2 s, po PTT-A 500 ms. Podczas odbioru B powrót na A następuje co 1 s. Przy ciszy na A powrót do tego samego B jest zaplanowany po 80 ms. Dochodzi ponowne strojenie i otwarcie squelcha lub tonu, więc faktyczna przerwa w audio B może być dłuższa. Sygnał w całości pomiędzy oknami odbioru może zostać przeoczony.
 

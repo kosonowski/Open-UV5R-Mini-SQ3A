@@ -1016,24 +1016,27 @@ def cli(a):
 
 
 # ---------------------------------------------------------------------------------------------------------------- GUI
-def gui():
+def gui(language=None):
+    from flasher_locale import translator
+
+    tr = translator(language)
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
 
     root = tk.Tk()
-    root.title('Open UV-5R Mini Flasher')
-    root.minsize(720, 520)
+    root.title(tr('Open UV-5R Mini Flasher'))
+    root.minsize(850, 520)
     ev = queue.Queue()
     state = {'radio': None, 'busy': False, 'cancel': threading.Event()}
     default_stock = os.path.join(os.path.dirname(HERE), 'firmware', 'stock-nrf-v0.27.ufw')
-    EMU = 'Emulated radio (built in)'
+    EMU = tr('Emulated radio (built in)')
 
     v_stock = tk.StringVar(value=default_stock if os.path.exists(default_stock) else '')
     v_fw = tk.StringVar()
     v_port = tk.StringVar(value=EMU)
     v_cut = tk.BooleanVar(value=False)
     v_cutpct = tk.IntVar(value=40)
-    v_status = tk.StringVar(value='Choose what to flash: stock back, or a firmware file.')
+    v_status = tk.StringVar(value=tr('Choose what to flash: stock back, or a firmware file.'))
     v_what = tk.StringVar(value='stock')
     v_baud = tk.StringVar(value='19200')            # worked on a radio (2026-11-22); 38400 not yet
 
@@ -1044,27 +1047,27 @@ def gui():
     def picker(row, label, var, types):
         ttk.Label(frm, text=label).grid(row=row, column=0, sticky='w', pady=2)
         ttk.Entry(frm, textvariable=var).grid(row=row, column=1, sticky='ew', padx=6)
-        ttk.Button(frm, text='Browse...', command=lambda: var.set(
+        ttk.Button(frm, text=tr('Browse...'), command=lambda: var.set(
             filedialog.askopenfilename(filetypes=types) or var.get())).grid(row=row, column=2)
 
-    picker(0, 'Stock .ufw (V0.27, V0.04, V0.05)', v_stock, [('UFW', '*.ufw'), ('All', '*.*')])
+    picker(0, tr('Stock .ufw (V0.27, V0.04, V0.05)'), v_stock, [('UFW', '*.ufw'), (tr('All'), '*.*')])
     what = ttk.Frame(frm)
     what.grid(row=1, column=0, columnspan=3, sticky='ew', pady=2)
-    ttk.Label(what, text='Flash').pack(side='left')
-    ttk.Radiobutton(what, text='Stock (put the original back)', variable=v_what, value='stock').pack(
+    ttk.Label(what, text=tr('Flash')).pack(side='left')
+    ttk.Radiobutton(what, text=tr('Stock (put the original back)'), variable=v_what, value='stock').pack(
         side='left', padx=6)
-    ttk.Radiobutton(what, text='From file:', variable=v_what, value='file').pack(side='left')
+    ttk.Radiobutton(what, text=tr('From file:'), variable=v_what, value='file').pack(side='left')
     ttk.Entry(what, textvariable=v_fw).pack(side='left', fill='x', expand=True, padx=6)
 
     def browse_fw():
         f = filedialog.askopenfilename(initialdir=os.path.join(os.path.dirname(HERE), 'build'),
-                                       filetypes=[('Patch or UFW', '*.json *.ufw'), ('All', '*.*')])
+                                       filetypes=[(tr('Patch or UFW'), '*.json *.ufw'), (tr('All'), '*.*')])
         if f:
             v_fw.set(f)
             v_what.set('file')
-    ttk.Button(what, text='Browse...', command=browse_fw).pack(side='left')
+    ttk.Button(what, text=tr('Browse...'), command=browse_fw).pack(side='left')
 
-    ttk.Label(frm, text='Radio').grid(row=2, column=0, sticky='w', pady=2)
+    ttk.Label(frm, text=tr('Radio')).grid(row=2, column=0, sticky='w', pady=2)
     port_box = ttk.Combobox(frm, textvariable=v_port, state='readonly')
     port_box.grid(row=2, column=1, sticky='ew', padx=6)
 
@@ -1078,25 +1081,25 @@ def gui():
         port_box['values'] = ports
         if v_port.get() == EMU and len(ports) > 1:
             v_port.set(ports[1])                 # a real port if there is one
-    ttk.Button(frm, text='Refresh', command=refresh_ports).grid(row=2, column=2)
+    ttk.Button(frm, text=tr('Refresh'), command=refresh_ports).grid(row=2, column=2)
     refresh_ports()
 
     opts = ttk.Frame(frm)
     opts.grid(row=3, column=0, columnspan=3, sticky='ew', pady=6)
-    ttk.Label(opts, text='Loader speed').pack(side='left')
+    ttk.Label(opts, text=tr('Loader speed')).pack(side='left')
     ttk.Combobox(opts, textvariable=v_baud, values=('9600', '19200', '38400', '57600', '115200'), width=7, state='readonly').pack(
         side='left', padx=6)
-    ttk.Label(opts, text='(if it fails part-way, pick a lower one: 9600 is slow but safest)').pack(side='left')
-    emu = ttk.LabelFrame(opts, text='Emulated radio', padding=6)
+    ttk.Label(opts, text=tr('(if it fails part-way, pick a lower one: 9600 is slow but safest)')).pack(side='left')
+    emu = ttk.LabelFrame(opts, text=tr('Emulated radio'), padding=6)
     emu.pack(side='right')
-    ttk.Checkbutton(emu, text='Cut the power during the write at', variable=v_cut).pack(side='left')
+    ttk.Checkbutton(emu, text=tr('Cut the power during the write at'), variable=v_cut).pack(side='left')
     ttk.Spinbox(emu, from_=1, to=99, width=4, textvariable=v_cutpct).pack(side='left')
     ttk.Label(emu, text='%   ').pack(side='left')
 
     checks = ttk.Treeview(frm, columns=('ok', 'detail'), height=6)
-    checks.heading('#0', text='Check')
+    checks.heading('#0', text=tr('Check'))
     checks.heading('ok', text='')
-    checks.heading('detail', text='Detail')
+    checks.heading('detail', text=tr('Detail'))
     checks.column('#0', width=110, stretch=False)
     checks.column('ok', width=40, stretch=False, anchor='center')
     checks.grid(row=4, column=0, columnspan=3, sticky='ew')
@@ -1116,7 +1119,7 @@ def gui():
     def show_checks(res):
         checks.delete(*checks.get_children())
         for c, ok, d in res:
-            checks.insert('', 'end', text=c, values=('ok' if ok else 'BAD', d))
+            checks.insert('', 'end', text=c, values=('ok' if ok else tr('BAD'), d))
 
     def get_image():
         try:
@@ -1129,28 +1132,28 @@ def gui():
                     k = None
                 ref = os.path.join(os.path.dirname(HERE), 'build', REFERENCE.get(k, REFERENCE['nrf']))
                 if not os.path.exists(ref):
-                    raise ValueError('%s is missing. Make it once: make %s TOOLCHAIN=... (docs/BUILDING.md).'
+                    raise ValueError(tr('%s is missing. Make it once: make %s TOOLCHAIN=... (docs/BUILDING.md).')
                                      % (ref, {'nrfb': 'ufw-nrfb', 'nrfb05': 'ufw-nrfb05'}.get(k, 'ufw')))
                 fw = ref
             elif not fw:
-                raise ValueError('Pick a firmware file, or choose Stock.')
+                raise ValueError(tr('Pick a firmware file, or choose Stock.'))
             img, name, res = load_firmware(v_stock.get(), fw)
         except (OSError, ValueError, KeyError, json.JSONDecodeError) as e:
-            messagebox.showerror('Firmware', str(e))
+            messagebox.showerror(tr('Firmware'), str(e))
             return None
         show_checks(res)
         state['checks'] = res
         if not all(ok for _, ok, _ in res):
-            v_status.set('Checks FAILED: this image will not be flashed.')
+            v_status.set(tr('Checks FAILED: this image will not be flashed.'))
             return None
-        v_status.set('All checks passed for %s.' % name)
+        v_status.set(tr('All checks passed for %s.') % name)
         return img, name
 
     def emu_radio():
         if state['radio'] is None:
             state['radio'] = EmuRadio(open(v_stock.get(), 'rb').read())
             state['radio'].log = log
-            log('Emulated radio created with the stock file in its flash: %s.' % KINDS[state['radio'].kind]['label'])
+            log(tr('Emulated radio created with the stock file in its flash: %s.') % KINDS[state['radio'].kind]['label'])
         return state['radio']
 
     def run_bg(fn):
@@ -1163,9 +1166,9 @@ def gui():
             try:
                 fn()
             except Cancelled:
-                log('Stopped.')
+                log(tr('Stopped.'))
             except Exception as e:  # noqa: BLE001
-                log('Error: %s' % e)
+                log(tr('Error: %s') % e)
             finally:
                 ev.put(('done', None))
         threading.Thread(target=w, daemon=True).start()
@@ -1185,26 +1188,26 @@ def gui():
         else:
             dev = port.split()[0]
             if needs_rescue_warning(state.get('checks', [])) and not messagebox.askyesno(
-                    'Not recoverable over the cable', RESCUE_WARNING + '\n\nContinue anyway?', icon='warning',
+                    tr('Not recoverable over the cable'), tr('rescue', RESCUE_WARNING) + '\n\n' + tr('Continue anyway?'), icon='warning',
                     default='no'):
                 return
-            if not messagebox.askyesno('Flash a real radio', (
+            if not messagebox.askyesno(tr('Flash a real radio'), tr('confirm', (
                     'Flash "%s" to the radio on %s?\n\n'
                     'Charge the battery first. Put the radio in update mode: switch off, hold PTT-A and =, switch on, '
-                    'release at UPDATE..., then press Yes. Keep the cable in until it restarts.') % (name, dev),
+                    'release at UPDATE..., then press Yes. Keep the cable in until it restarts.')) % (name, dev),
                     icon='warning'):
                 return
             try:
                 link = SerialLink(dev)
             except Exception as e:  # noqa: BLE001
-                messagebox.showerror('Port', str(e))
+                messagebox.showerror(tr('Port'), str(e))
                 return
         bar['value'] = 0
 
         def job():
             trace, path = open_trace()
             if path:
-                log('Byte log: %s' % path)
+                log(tr('Byte log: %s') % path)
             try:
                 ok, msg = flash_radio(link, img, log, lambda p: ev.put(('progress', p)), state['cancel'], trace)
             finally:
@@ -1212,7 +1215,7 @@ def gui():
                 if trace:
                     trace.close()
             log(msg)
-            ev.put(('status', ('Finished: ' if ok else 'Not finished: ') + msg))
+            ev.put(('status', (tr('Finished: ') if ok else tr('Not finished: ')) + msg))
             if port == EMU:
                 time.sleep(0.3)
                 emu_boot()
@@ -1221,7 +1224,7 @@ def gui():
     def emu_boot():
         r = emu_radio()
         ok, app, bad = r.boot_check()
-        log('Emulated radio boot check: %s%s' % ('ok ' + str(boot_info(app)) if ok else 'FAILED (%s)' % ', '.join(bad),
+        log(tr('Emulated radio boot check: %s%s') % ('ok ' + str(boot_info(app)) if ok else tr('FAILED (%s)') % ', '.join(bad),
                                                 ' | update unfinished: power on with no keys to resume'
                                                 if r.record else ''))
 
@@ -1229,12 +1232,12 @@ def gui():
         state['radio'] = None
         emu_radio()
 
-    ttk.Button(btns, text='Check image', command=get_image).pack(side='left')
-    ttk.Button(btns, text='Flash', command=do_flash).pack(side='left', padx=6)
-    ttk.Button(btns, text='Stop', command=lambda: state['cancel'].set()).pack(side='left')
+    ttk.Button(btns, text=tr('Check image'), command=get_image).pack(side='left')
+    ttk.Button(btns, text=tr('Flash'), command=do_flash).pack(side='left', padx=6)
+    ttk.Button(btns, text=tr('Stop'), command=lambda: state['cancel'].set()).pack(side='left')
     ttk.Separator(btns, orient='vertical').pack(side='left', fill='y', padx=10)
-    ttk.Button(btns, text='Emu: boot check', command=emu_boot).pack(side='left')
-    ttk.Button(btns, text='Emu: back to stock', command=emu_reset).pack(side='left', padx=6)
+    ttk.Button(btns, text=tr('Emu: boot check'), command=emu_boot).pack(side='left')
+    ttk.Button(btns, text=tr('Emu: back to stock'), command=emu_reset).pack(side='left', padx=6)
 
     def pump():
         try:
@@ -1261,6 +1264,7 @@ def gui():
 def main():
     ap = argparse.ArgumentParser(description='Open UV-5R Mini flasher (GUI without --cli)')
     ap.add_argument('--cli', action='store_true')
+    ap.add_argument('--lang', choices=('pl', 'en'), help='GUI language (defaults to the system language)')
     ap.add_argument('--stock', default=os.path.join(os.path.dirname(HERE), 'firmware', 'stock-nrf-v0.27.ufw'))
     ap.add_argument('--firmware')
     ap.add_argument('--radio', choices=('nrf', 'nrfb', 'nrfb05'),
@@ -1288,7 +1292,7 @@ def main():
             ap.error('--firmware is required with --cli')
         cli(a)
     else:
-        gui()
+        gui(a.lang)
 
 
 if __name__ == '__main__':
