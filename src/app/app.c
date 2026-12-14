@@ -259,6 +259,17 @@ static uint32_t s_aprs_freq;             /* SQ3A preset or 10 Hz units (MODE_REC
 static bool     s_one;                   /* WATCH MODE SINGLE VFO: the main screen shows the active side only (MODE_REC 25) */
 static bool     s_active_scan;           /* WATCH MODE MULTIWATCH VFO-B (MODE_REC 25 has value 2) */
 static bool     s_scan_paused;           /* the current session's Multiwatch switch */
+static bool     s_tx_swapped;            /* temporary PTT swap, separate from the operator's A/B selection */
+
+static bool mw_on_a(void)
+{
+	return s_active_scan && (s_active ^ s_tx_swapped) == 0;
+}
+
+static bool dual_watch(void)
+{
+	return s_active_scan ? !mw_on_a() : gStock.raw[SET_DUAL_WATCH] != 0;
+}
 static struct {
 	ActiveScanClock_t clock;
 	Side_t candidate;                /* transient B; never copied to either saved side */
@@ -270,7 +281,9 @@ static struct {
 	uint8_t hot_cursor;
 	bool running, map_ready, empty, ptt_b_blocked;
 	bool replying, ptt_interlock;
-	bool saved_b_first;               /* first scan window after choosing Multiwatch or starting the radio */
+	uint32_t manual_b_freq;           /* selected B frequency before leaving Multiwatch for B */
+	int16_t manual_b_ch;
+	bool saved_b_first;               /* first scan window after starting or returning to Multiwatch */
 	bool initial_b;                   /* use the assigned memory only until the first qualified reception */
 	bool carrier_b, hot_turn;
 } s_asc;
@@ -858,16 +871,17 @@ static void main_view(UiMain_t *v)
 	uint8_t other = (uint8_t)(s_active ^ 1u), tuned = (uint8_t)(s_active ^ (s_peek ? 1u : 0u));
 	const Side_t *o = &s_side[other];
 	RadioState_t st = RADIO_State();
+	bool mw = mw_on_a();
 	/* A held B channel is still selected during the priority check and while B settles on return.
 	 * AS_Tick drops held as soon as A takes over. Save the last displayed sample before side_view resets it. */
-	bool keep_b = s_active_scan && !s_active && s_asc.running && s_asc.clock.held && st != RADIO_TX &&
+	bool keep_b = mw && !s_active && s_asc.running && s_asc.clock.held && st != RADIO_TX &&
 	              (s_asc.clock.phase == AS_CHECK_A || (s_asc.clock.phase == AS_B && s_asc.clock.elapsed < DW_SETTLE_MS));
 	int16_t b_dbm = v->side[1].signal_dbm;
 	int8_t b_meter = v->side[1].meter;
 	uint8_t b_state = v->side[1].state;
-	bool mw_a_carrier = s_active_scan && !s_active && !s_peek && !s_asc.replying && !keep_b && RADIO_Carrier();
-	bool mw_scanning = s_asc.running && !s_asc.resume_ms && !mw_a_carrier;
-	bool preview_b = s_active_scan && !s_active && mw_scanning && !s_asc.replying &&
+	bool mw_a_carrier = mw && !s_active && !s_peek && !s_asc.replying && !keep_b && RADIO_Carrier();
+	bool mw_scanning = mw && s_asc.running && !s_asc.resume_ms && !mw_a_carrier;
+	bool preview_b = !s_active && mw_scanning && !s_asc.replying &&
 	                 s_asc.map_ready && s_asc.candidate.ch >= 0;
 	/* A qualified signal on B takes precedence over the preview cadence. */
 	bool refresh_b = preview_b && (s_mw_display_ch < 0 || s_asc.clock.held ||
@@ -886,8 +900,8 @@ static void main_view(UiMain_t *v)
 	if (!preview_b)
 		s_mw_display_ch = -1;
 	v->side[0].multiwatch = false;
-	v->side[1].multiwatch = s_active_scan;
-	if (s_active_scan && !s_active) {
+	v->side[1].multiwatch = mw;
+	if (mw && !s_active) {
 		const Side_t *b = &s_asc.candidate;
 		UiSide_t *u = &v->side[1];
 		if (refresh_b) {
@@ -910,7 +924,8 @@ static void main_view(UiMain_t *v)
 			if (!u->big[0])
 				UI_FormatFreq(u->big, s_asc.target.rx);
 		}
-		u->rx_only = !gSq3a.multiwatch_reply || !s_asc.target_number || !s_asc.target.tx;
+		u->rx_only = !gSq3a.multiwatch_reply || !s_asc.target_number || !s_asc.target.tx ||
+		             (s_asc.initial_b && s_side[1].vfo.rx_only);
 		if (s_asc.replying) {
 			side_view(&v->side[0], 0, &s_side[0].vfo, s_mr, s_ch, s_ch_name);
 			side_view(u, 1, &gVfo, true, s_asc.target_number - 1u, s_asc.target.name);
@@ -986,11 +1001,11 @@ static void main_view(UiMain_t *v)
 	}
 
 	v->dual_watch = s_dw_runs;           /* gone while it is paused (Sean, 2026-11-28) */
-	v->dual_wait_s = (uint8_t)((DW_ManualRemaining() + 999u) / 1000u);
-	v->single = s_one && !gStock.raw[SET_DUAL_WATCH];
+	v->dual_wait_s = dual_watch() ? (uint8_t)((DW_ManualRemaining() + 999u) / 1000u) : 0;
+	v->single = s_one && !dual_watch();
 	v->signal_readout = gSq3a.signal_readout;
 	v->scan = SCAN_Active() || SCAN_Holding() || (mw_scanning && !s_asc.empty);
-	v->scan_hold = SCAN_Holding() || (s_asc.running && s_peek_held);
+	v->scan_hold = SCAN_Holding() || (mw && s_asc.running && s_peek_held);
 	v->lamp = s_lamp_mode != 0;
 	v->strobe = s_lamp_mode == 2;
 	v->warning = !CALIB_Present();
@@ -1014,7 +1029,7 @@ static void main_view(UiMain_t *v)
 	} else if (RADIO_MonitorOn() && RADIO_State() != RADIO_TX) {
 		copy_text(v->bottom, "MONITOR", sizeof v->bottom);
 		v->bottom_color = COLOR_RX;
-	} else if (gVfo.rx_tone && !s_tscan && !s_active_scan && RADIO_State() != RADIO_TX && RADIO_Carrier()) {
+	} else if (gVfo.rx_tone && !s_tscan && !mw && RADIO_State() != RADIO_TX && RADIO_Carrier()) {
 		/* a signal on a channel with a receive tone: say whether its tone matches (open) or not (stays muted) */
 		bool ok = RADIO_ToneHeard();
 		copy_text(v->bottom, ok ? "TONE OK" : "NO TONE MATCH", sizeof v->bottom);
@@ -1035,7 +1050,7 @@ static void main_view(UiMain_t *v)
 		*p++ = 'S';
 		*p = 0;
 		v->bottom_color = COLOR_TX;
-	} else if (s_active_scan && !SCAN_Active() && !s_dtmf_len && !cw_shown()) {
+	} else if (mw && !SCAN_Active() && !s_dtmf_len && !cw_shown()) {
 		unsigned wait = s_asc.resume_ms;
 		const char *status;
 		if (s_asc.replying) {
@@ -2052,7 +2067,7 @@ static void watch_set(unsigned mode)
 	s_asc.initial_b = s_active_scan;
 	if (to_a && s_active)
 		side_switch();
-	else if (s_active_scan)
+	if (s_active_scan)
 		mw_saved_target();
 	mode_save();
 	s_redraw = true;
@@ -2062,8 +2077,10 @@ static void watch_set(unsigned mode)
  * channel is not in the zone. */
 static void zone_apply(unsigned z)
 {
-	if (s_active == 1u && s_zone[1] != z)
+	if (s_active == 1u && s_zone[1] != z) {
 		s_asc.target_number = 0;
+		s_asc.initial_b = s_active_scan;
+	}
 	s_zone[s_active] = (uint8_t)z;
 	if (z && !ZONES_Has(z - 1u, (unsigned)s_ch))
 		channel_show(ZONES_Next(z - 1u, s_ch, +1));
@@ -2168,8 +2185,27 @@ static void menu_change(int i, int dir)
 	}
 	case M_AB:
 		side_switch();
-		if (gStock.raw[SET_DUAL_WATCH] && gSq3a.dw_resume_s)
+		if (dual_watch() && gSq3a.dw_resume_s)
 			DW_ManualDelay((uint16_t)(gSq3a.dw_resume_s * 1000u));
+		else
+			DW_ManualDelay(0);
+		if (s_active_scan) {
+			const Side_t *b = &s_side[1];
+			int ch = b->mr ? b->ch : -1;
+			s_asc.clock = (ActiveScanClock_t){ 0 };
+			s_asc.running = s_asc.map_ready = false;
+			s_asc.resume_ms = 0;
+			if (s_active) {
+				s_asc.manual_b_freq = gVfo.freq;
+				s_asc.manual_b_ch = (int16_t)(s_mr ? s_ch : -1);
+			} else {
+				s_asc.saved_b_first = true;
+				if (!s_asc.target_number || b->vfo.freq != s_asc.manual_b_freq || ch != s_asc.manual_b_ch)
+					s_asc.initial_b = true;
+				if (s_asc.initial_b)
+					mw_saved_target();
+			}
+		}
 		return;
 	case M_DW: {
 		unsigned m = (watch_mode() + WATCH_COUNT + (unsigned)(dir ? dir : 1)) % WATCH_COUNT;
@@ -2347,7 +2383,7 @@ static void draw_menu(void)
 		if (s_mr && s_menu_edit && (s_menu_sel == M_SHIFT || s_menu_sel == M_OFFSET))
 			m.note = UI_Local("MENU: SAVE");
 #endif
-		if (s_menu_sel == M_SCAN && s_active_scan && !s_scan_paused)
+		if (s_menu_sel == M_SCAN && mw_on_a() && !s_scan_paused)
 			m.value = "STOP";
 		if (s_menu_sel != M_NAME && (s_menu_sel != M_CHNAME || !s_mr || !s_ch_name[0]) &&
 		    (s_menu_sel != M_ZONE || !s_mr || !zone_of(s_active)) &&
@@ -2429,7 +2465,7 @@ static void go(Screen_t s)
 {
 	if (s_awake_outputs && s != SCREEN_MAIN)
 		standby_lights(false);
-	if (s_active_scan && s != SCREEN_MAIN) {
+	if (mw_on_a() && s != SCREEN_MAIN) {
 		dw_end();
 		s_asc.running = s_asc.map_ready = false;
 	}
@@ -2882,21 +2918,23 @@ static bool mw_same_name(const char *a, const char *b)
 	return *a == *b;
 }
 
-/* Before LAST RX, only a saved channel displayed on B can be a target. Snapshot its record
- * outside the draw loop and use the same membership and PTT-time checks as for a reception. */
+/* Match the visible memory and its frequency pair. Local edits to power, bandwidth or tones remain valid on B. */
+static bool mw_assigned_matches(const Side_t *b, const Channel_t *ch)
+{
+	uint32_t tx = b->vfo.tx_freq ? b->vfo.tx_freq : b->vfo.freq;
+	return ch->rx == b->vfo.freq && mw_same_name(b->name, ch->name) && (b->vfo.rx_only || ch->tx == tx);
+}
+
+/* Before LAST RX, the saved memory displayed on B is the deliberate PTT-B destination. Its eligibility for
+ * the scan is decided separately; temporary Multiwatch exclusions still block it. */
 static void mw_saved_target(void)
 {
 	const Side_t *b = &s_side[1];
 	unsigned n = (unsigned)b->ch;
 	Vfo_t v;
 	s_asc.target_number = 0;
-	if (!s_xf_ok || !b->mr || n >= CHANNEL_COUNT || s_mode[1] ||
-	    !active_scan_channel(n, &s_asc.target, &v) || !mw_channel_selected(n, s_asc.target.scan))
-		return;
-	if (v.freq == b->vfo.freq && v.tx_freq == b->vfo.tx_freq && v.rx_only == b->vfo.rx_only &&
-	    v.rx_tone == b->vfo.rx_tone && v.tx_tone == b->vfo.tx_tone && v.power == b->vfo.power &&
-	    v.narrow == b->vfo.narrow && v.ptt_id == b->vfo.ptt_id && v.mod == b->vfo.mod &&
-	    mw_same_name(b->name, s_asc.target.name))
+	if (s_xf_ok && b->mr && n < CHANNEL_COUNT && !s_mode[1] && !bc_mode(&b->vfo) &&
+	    active_scan_channel(n, &s_asc.target, &v) && mw_assigned_matches(b, &s_asc.target))
 		s_asc.target_number = (uint16_t)(n + 1u);
 }
 
@@ -2972,7 +3010,7 @@ static bool active_scan_next(void)
 static bool active_scan_arrow(KEY_Code_t key)
 {
 	return (key == KEY_ACT_UP || key == KEY_ACT_DOWN) && s_screen == SCREEN_MAIN && !s_fkey &&
-	       !s_entry_len && s_active_scan && !s_active && s_asc.running && s_asc.candidate.ch >= 0 &&
+	       !s_entry_len && mw_on_a() && !s_active && s_asc.running && s_asc.candidate.ch >= 0 &&
 	       (s_asc.clock.held || (s_peek && s_asc.carrier_b));
 }
 
@@ -3008,7 +3046,7 @@ static bool scan_add_set(unsigned n, Channel_t *ch, bool scan)
 	s_asc.map_ready = false;
 	if (s_asc.target_number == n + 1u) {
 		s_asc.target.scan = scan;
-		if (!mw_channel_selected(n, scan))
+		if (!s_asc.initial_b && !mw_channel_selected(n, scan))
 			s_asc.target_number = 0;
 	}
 	return true;
@@ -3020,6 +3058,7 @@ static const char *multiwatch_reply_vfo(Vfo_t *vfo)
 {
 	unsigned n = s_asc.target_number - 1u;
 	const Channel_t *target = &s_asc.target;
+	const Side_t *b = &s_side[1];
 	Channel_t ch;
 
 	if (!gSq3a.multiwatch_reply)
@@ -3027,16 +3066,21 @@ static const char *multiwatch_reply_vfo(Vfo_t *vfo)
 	if (s_active || s_mode[0] || RADIO_OverlayOn())
 		return "MW: NO REPLY CH";
 	if (n >= CHANNEL_COUNT)
-		return s_asc.initial_b && s_side[1].mr ? "MW: CHECK B LIST" : "MW: NO REPLY CH";
-	if (!target->tx)
+		return "MW: NO REPLY CH";
+	if (!target->tx || (s_asc.initial_b && b->vfo.rx_only))
 		return "MW: B RX ONLY";
-	if (!active_scan_channel(n, &ch, vfo) || !mw_channel_selected(n, ch.scan))
+	if (!active_scan_channel(n, &ch, vfo) || (!s_asc.initial_b && !mw_channel_selected(n, ch.scan)))
 		return "MW: CHECK B LIST";
 	/* A channel changed by CHIRP or an app is no longer the target the operator saw. */
 	if (ch.rx != target->rx || ch.tx != target->tx || ch.rx_tone != target->rx_tone || ch.tx_tone != target->tx_tone ||
 	    ch.low_power != target->low_power || ch.narrow != target->narrow || ch.ptt_id != target->ptt_id ||
 	    ch.mod != target->mod || ch.has_ext != target->has_ext || !mw_same_name(ch.name, target->name))
 		return "MW: B CHANGED";
+	if (s_asc.initial_b) {
+		if (!b->mr || b->ch != (int)n || s_mode[1] || bc_mode(&b->vfo) || !mw_assigned_matches(b, &ch))
+			return "MW: B CHANGED";
+		*vfo = b->vfo;
+	}
 	vfo->volume = gVfo.volume;
 	return 0;
 }
@@ -3178,14 +3222,13 @@ static void mw_toggle_pause(void)
 	s_scan_paused = !s_scan_paused;
 	dw_end();
 	s_asc.clock = (ActiveScanClock_t){ 0 };
+	s_asc.resume_ms = 0;
 	s_asc.running = s_asc.map_ready = false;
-	if (s_active)
-		side_switch();
 }
 
 static bool mw_pause_key(KEY_Code_t k)
 {
-	return k == KEY_ACT_EXIT && s_screen == SCREEN_MAIN && s_active_scan && !s_fkey &&
+	return k == KEY_ACT_EXIT && s_screen == SCREEN_MAIN && mw_on_a() && !s_fkey &&
 	       !s_entry_len && !s_tscan && !SCAN_Active();
 }
 
@@ -3198,7 +3241,7 @@ static void scan_list_map(void)
 {
 	s_asc.map_ready = false;           /* the list borrows the same bitmap as both scanners */
 	s_scan_list_zones = 0;
-	if (s_active_scan) {
+	if (mw_on_a()) {
 		if (s_xf_ok && !s_mw_edit)
 			SQ3A_MwLoad(&s_mw_draft);
 		uint32_t zones = mw_zones(&s_mw_draft);
@@ -3241,7 +3284,8 @@ static bool scan_list_has(unsigned entry)
 
 static void draw_scan_list(void)
 {
-	UiMenu_t m = { .title = UI_Local(s_active_scan && s_mw_edit ? "MW SELECTION" : "SCAN LIST"), .cursor = -1 };
+	bool mw = mw_on_a();
+	UiMenu_t m = { .title = UI_Local(mw && s_mw_edit ? "MW SELECTION" : "SCAN LIST"), .cursor = -1 };
 	char names[UI_MENU_ROWS][ZONES_NAME_LEN + 1u], numbers[UI_MENU_ROWS][6], zone[ZONES_NAME_LEN + 1u];
 	unsigned z = zone_of(s_active);
 	unsigned first = s_scan_list_sel - s_scan_list_sel % UI_MENU_ROWS;
@@ -3253,7 +3297,7 @@ static void draw_scan_list(void)
 		unsigned r = m.count++;
 		m.name[r] = names[r];
 		m.right[r] = numbers[r];
-		bool edit = s_active_scan && s_mw_edit;
+		bool edit = mw && s_mw_edit;
 		if (entry < ZONES_MAX) {
 			ZONES_Name(entry, names[r]);
 			numbers[r][0] = 'Z';
@@ -3275,7 +3319,7 @@ static void draw_scan_list(void)
 			numbers[r][5] = 0;
 		}
 	}
-	if (s_active_scan) {
+	if (mw) {
 		m.value = s_mw_error ? UI_Local("MW SAVE FAILED") : !m.count && !s_mw_edit ? UI_Local(NO_SCAN_CHANNELS)
 		        : s_mw_draft.custom ? UI_Local("MW CUSTOM LIST") : UI_Local("MW AUTO B");
 		m.note = UI_Local(s_mw_edit ? "MENU +/-  # SAVE" : SETTINGS_ENABLE_SAVE && s_xf_ok ? "MENU START  * EDIT" : "MENU: START");
@@ -3308,7 +3352,8 @@ static void mw_edit_toggle(void)
 
 static void key_scan_list(KEY_Code_t k)
 {
-	if (s_active_scan && s_mw_edit && (k == KEY_ACT_EXIT || k == KEY_HASH)) {
+	bool mw = mw_on_a();
+	if (mw && s_mw_edit && (k == KEY_ACT_EXIT || k == KEY_HASH)) {
 		if (k == KEY_HASH && s_mw_dirty) {
 			if (!s_xf_ok || PROGRAM_Busy() || RADIO_State() == RADIO_TX || !SQ3A_MwSave(&s_mw_draft)) {
 				s_mw_error = s_redraw = true;
@@ -3323,7 +3368,7 @@ static void key_scan_list(KEY_Code_t k)
 		s_scan_list_sel = 0;
 		scan_list_map();
 		s_redraw = true;
-	} else if (s_active_scan && s_mw_edit && (k == KEY_ACT_MENU || k == KEY_0)) {
+	} else if (mw && s_mw_edit && (k == KEY_ACT_MENU || k == KEY_0)) {
 		if (k == KEY_0) {
 			s_mw_draft = (Sq3aMw_t){ 0 };
 			s_mw_dirty = true;
@@ -3331,7 +3376,7 @@ static void key_scan_list(KEY_Code_t k)
 			mw_edit_toggle();
 		s_mw_error = false;
 		s_redraw = true;
-	} else if (s_active_scan && !s_mw_edit && k == KEY_STAR && SETTINGS_ENABLE_SAVE && s_xf_ok) {
+	} else if (mw && !s_mw_edit && k == KEY_STAR && SETTINGS_ENABLE_SAVE && s_xf_ok) {
 		s_mw_edit = true;
 		s_scan_list_sel = 0;
 		scan_list_map();
@@ -3339,13 +3384,11 @@ static void key_scan_list(KEY_Code_t k)
 	} else if (k == KEY_ACT_EXIT) {
 		go(SCREEN_MAIN);
 	} else if (k == KEY_HASH || k == KEY_ACT_MENU) {
-		if (!s_active_scan && s_mr && !s_scan_list_count)
+		if (!mw && s_mr && !s_scan_list_count)
 			return;
 		go(SCREEN_MAIN);
-		if (!s_active_scan || k == KEY_HASH || s_scan_paused)
+		if (!mw || k == KEY_HASH || s_scan_paused)
 			key_action(KA_SCAN);
-		else if (s_active)
-			side_switch();
 	} else if (s_scan_list_count && (k == KEY_ACT_UP || k == KEY_ACT_DOWN)) {
 		int dir = k == KEY_ACT_UP ? -1 : 1;
 		s_scan_list_sel = (uint16_t)((s_scan_list_sel + s_scan_list_count + dir) % s_scan_list_count);
@@ -3773,11 +3816,11 @@ static void heard_tick(void)
 {
 	static uint32_t ms, freq;
 	const Side_t *o = &s_side[s_active ^ 1u];
-	int16_t ch = (int16_t)(s_peek && s_active_scan ? s_asc.candidate.ch
+	int16_t ch = (int16_t)(s_peek && mw_on_a() ? s_asc.candidate.ch
 	                      : s_peek ? (o->mr ? o->ch : -1) : s_mr ? s_ch : -1);
 	Reception_t *h = &s_heard.h[0];
 
-	if (freq != gVfo.freq || (s_peek && s_active_scan && !s_peek_held)) {
+	if (freq != gVfo.freq || (s_peek && mw_on_a() && !s_peek_held)) {
 		ms = 0;
 		freq = gVfo.freq;
 	}
@@ -4016,7 +4059,7 @@ static void mode_tick(void)
 
 	if (s_mode_run && (!ok || want != s_mode_run || gVfo.freq != s_mode_freq || !s_bg))
 		mode_stop();
-	if (want && gStock.raw[SET_DUAL_WATCH] && s_dw_said != want && s_screen == SCREEN_MAIN && mode_name(want)) {
+	if (want && dual_watch() && s_dw_said != want && s_screen == SCREEN_MAIN && mode_name(want)) {
 		static char t[22];               /* a mode keeps its side: dual watch waits, and the bottom line says so */
 		char *o = t;
 		for (const char *q = "DW PAUSED: "; *q; ) *o++ = *q++;
@@ -4024,7 +4067,7 @@ static void mode_tick(void)
 		*o = 0;
 		APP_ModeSay(t, COLOR_WARN);
 		s_dw_said = want;
-	} else if (!want || !gStock.raw[SET_DUAL_WATCH])
+	} else if (!want || !dual_watch())
 		s_dw_said = 0;
 	if (!want)
 		s_mode_why = 0;
@@ -4970,7 +5013,7 @@ static void draw_help(void)
 		title = "MENU";
 	} else if (s_help_from == SCREEN_SCAN_LIST) {
 		lines = gSq3a.language ? HELP_SCAN_LIST_PL : HELP_SCAN_LIST;
-		if (s_active_scan && SETTINGS_ENABLE_SAVE && s_xf_ok)
+		if (mw_on_a() && SETTINGS_ENABLE_SAVE && s_xf_ok)
 			lines = s_mw_edit ? (gSq3a.language ? HELP_MW_EDIT_PL : HELP_MW_EDIT)
 			                 : (gSq3a.language ? HELP_MW_LIST_PL : HELP_MW_LIST);
 		title = UI_Local("SCAN LIST");
@@ -5334,8 +5377,6 @@ static void side_switch(void)
 	dw_end();
 	side_save();
 	side_load(s_active ^ 1u);
-	if (s_active_scan && !s_active && s_asc.initial_b)
-		mw_saved_target();
 }
 
 /* Tune the other side for a moment. Only the radio settings are swapped in; the screen keeps the active side
@@ -5466,7 +5507,7 @@ static void dw_tick(bool busy)
 {
 	if (RADIO_State() == RADIO_TX)
 		DW_Pause();                      /* a reply comes on the same side */
-	switch (DW_Tick(gStock.raw[SET_DUAL_WATCH] != 0, busy, RADIO_Carrier(), APP_TICK_MS)) {
+	switch (DW_Tick(dual_watch(), busy, RADIO_Carrier(), APP_TICK_MS)) {
 	case DW_BEGIN:
 		dw_begin();
 		break;
@@ -5752,7 +5793,7 @@ static void key_action(uint8_t a)
 	switch (a) {
 	case KA_MONITOR: RADIO_Monitor(!RADIO_MonitorOn()); break;
 	case KA_SCAN:
-		if (s_active_scan)
+		if (mw_on_a())
 			mw_toggle_pause();
 		else if (SCAN_Active())
 			SCAN_Stop();
@@ -6009,7 +6050,7 @@ static void duty_tick(uint16_t off_ms, uint16_t listen_ms)
 		if (s_phase_ms >= off_ms) {          /* listen: the next side in turn with dual watch on, else this one */
 			s_phase_ms = 0;
 			s_listening = true;
-			s_listen_other = !s_active_scan && gStock.raw[SET_DUAL_WATCH] && !DW_ManualActive() && !s_listen_other;
+			s_listen_other = dual_watch() && !DW_ManualActive() && !s_listen_other;
 			if (s_listen_other)
 				dw_begin();              /* the other side's settings, receiver awake (RADIO_Apply) */
 			else
@@ -6192,7 +6233,7 @@ static void sleep_tick(bool busy)
 			return;
 		}
 	}
-	bool multiwatch = s_active_scan && !s_active && !s_scan_paused && !(s_asc.map_ready && s_asc.empty);
+	bool multiwatch = mw_on_a() && !s_scan_paused && !(s_asc.map_ready && s_asc.empty);
 	if (bs && s_screen == SCREEN_MAIN && !BCAST_On() && !s_mode_run && !DW_ManualActive() && !multiwatch &&
 	    s_idle_sleep_ms >= BSAVE_IDLE_MS) {
 		duty_start();
@@ -6209,7 +6250,6 @@ static void sleep_tick(bool busy)
 #define PTT_CABLE_MS  150u
 #define PTT_READ_MS   5u
 #define PTT_ARM_MS    1000u        /* both PTTs released this long after power-on before either works */
-static bool     s_tx_swapped;      /* the side a PTT transmits on was swapped in; swapped back when TX ends */
 static uint16_t s_ptt_arm_ms;
 static bool ptt_debounced(bool raw, unsigned i)
 {
@@ -6454,7 +6494,7 @@ static bool fm_watch(void)
 {
 	static uint8_t at, ms10;
 	const Vfo_t *o = &s_side[s_active ^ 1u].vfo;
-	bool dw = gStock.raw[SET_DUAL_WATCH] != 0, hit;
+	bool dw = dual_watch(), hit;
 
 	if (!dw)
 		at = 0;
@@ -6482,7 +6522,7 @@ static bool incoming(void)
 	static uint8_t  hits[2];
 	static bool     other;
 	uint8_t i;
-	bool dw = gStock.raw[SET_DUAL_WATCH] != 0, hit;
+	bool dw = dual_watch(), hit;
 	const Vfo_t *o = &s_side[s_active ^ 1u].vfo;
 
 	if (!RX_PRIORITY || RADIO_State() == RADIO_TX || s_ptt_here || (hears() && !s_peek_held)) {
@@ -6776,7 +6816,7 @@ void APP_Tick(void)
 		said = ptt_a || ptt_b;
 		ptt_a = ptt_b = false;
 	}
-	bool mw_a_press = s_active_scan && s_ptt_armed && raw_a && !paddle && !ptt_locked;
+	bool mw_a_press = mw_on_a() && s_ptt_armed && raw_a && !paddle && !ptt_locked;
 #if INPUT_ENABLE
 	uint32_t app_ptt = INPUT_PttShown(raw_ptt, INPUT_PttMask(ptt_a, ptt_b), paddle, s_ptt_armed, ptt_locked);
 	/* An app that claimed one reads it through the feature's down() and edges() instead: it does not key the radio,
@@ -6788,7 +6828,7 @@ void APP_Tick(void)
 #endif
 	Vfo_t reply;
 	bool reply_b = false;
-	bool mw_tx_b = s_asc.replying || (s_active_scan && s_active && RADIO_State() == RADIO_TX &&
+	bool mw_tx_b = s_asc.replying || (mw_on_a() && s_active && RADIO_State() == RADIO_TX &&
 	                                  (s_ptt_down || s_tail_ms || s_eot));
 	if (mw_tx_b && ptt_a && (ptt_b || raw_b))
 		s_asc.ptt_interlock = true;       /* release both switches before keying a different frequency */
@@ -6799,7 +6839,7 @@ void APP_Tick(void)
 	bool mw_a_handoff = ptt_a && mw_tx_b;         /* B was released, but its tail or end code may still be on air */
 	if (!ptt_b)
 		s_asc.ptt_b_blocked = false;
-	else if (s_active_scan && ((s_screen == SCREEN_MAIN && !s_active) || s_screen == SCREEN_SCAN_LIST ||
+	else if (mw_on_a() && ((s_screen == SCREEN_MAIN && !s_active) || s_screen == SCREEN_SCAN_LIST ||
 	         (s_screen == SCREEN_HELP && (s_help_from == SCREEN_MAIN || s_help_from == SCREEN_SCAN_LIST)))) {
 		const char *why = "MW: NO REPLY CH";
 		reply_b = !ptt_a && s_asc.replying;
@@ -6878,8 +6918,6 @@ void APP_Tick(void)
 		if (gTotTx.tx_refused)
 			RADIO_Beep(400, 150);
 		else {
-			if (s_active_scan && ptt_a && want == 0u)
-				s_tx_swapped = false;   /* receive the reply on A even if B was selected before PTT-A */
 			ptt_id_start(1);
 			if (DEBUG_ON)                    /* what keyed it (Sean, 2026-11-27: TX on EXIT and on blowing into the mic) */
 				note(ptt_a && ptt_b ? "TX BY PTT-A+B" : ptt_a ? "TX BY PTT-A" : "TX BY PTT-B", COLOR_WARN);
@@ -6913,7 +6951,7 @@ void APP_Tick(void)
 	if (s_tx_swapped && !ptt && !s_tail_ms && !s_eot && RADIO_State() != RADIO_TX) {
 		side_switch();                     /* the transmission on the other side is over: back to the selected one */
 		s_tx_swapped = false;
-		if (!s_active_scan && gStock.raw[SET_DUAL_WATCH] && !DW_ManualActive() && (s_screen == SCREEN_MAIN || s_ptt_call)) {
+		if (dual_watch() && !DW_ManualActive() && (s_screen == SCREEN_MAIN || s_ptt_call)) {
 			/* The reply comes there: listen a moment more. */
 			dw_begin();
 			s_peek_held = true;
@@ -6968,7 +7006,7 @@ void APP_Tick(void)
 	}
 #if RADIO_ENABLE_TX
 	/* VOX (stock setting 0x3A), not while PTT is held, scanning or in a menu, nor before PTT is armed at start-up */
-	if (gStock.raw[0x3A] == 1u && s_ptt_armed && !ptt && !SCAN_Active() && !s_active_scan && !s_tscan && s_screen == SCREEN_MAIN) {
+	if (gStock.raw[0x3A] == 1u && s_ptt_armed && !ptt && !SCAN_Active() && !mw_on_a() && !s_tscan && s_screen == SCREEN_MAIN) {
 		uint16_t a = ADC_Read(ADC_CH_PA1, 1);
 		VoxAction_t v = VOX_Tick(a == 0xFFFFu ? 0 : (uint8_t)(a >> 2), gStock.raw[0x02], gStock.raw[0x20],
 		                         RADIO_State() == RADIO_TX, APP_TICK_MS);
@@ -7002,10 +7040,10 @@ void APP_Tick(void)
 	bc_tick();
 	/* shown on the main screen: paused by a key entry, a scan, a signal, the 2 s after one... (battery save looks at both
 	 * sides in turn by itself) */
-		s_dw_runs = gStock.raw[SET_DUAL_WATCH] && !RADIO_OverlayOn() && !(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]
+		s_dw_runs = dual_watch() && !RADIO_OverlayOn() && !(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]
 	            || RADIO_State() == RADIO_TX || s_tail_ms || s_peek_held || DW_Waiting() || (!s_peek && RADIO_Carrier())
 	            || cw_shown() || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
-	if (s_active_scan)
+	if (mw_on_a())
 		active_scan_tick(s_scan_paused || s_active || s_screen != SCREEN_MAIN || s_app || s_duty_on || RADIO_OverlayOn()
 		                 || mw_a_press || ptt || s_asc.ptt_b_blocked || s_tail_ms || s_eot || UPD_Busy() || RADIO_MonitorOn()
 		                 || RADIO_State() == RADIO_TX || SCAN_Active() || s_tscan || s_entry_len || s_mode[0]
@@ -7822,6 +7860,8 @@ const char *SETLIST_Put(int id, const char *v)
 		why = put_other(id, v);
 	if (!why) {
 		s_asc.map_ready = false;
+		if (s_screen == SCREEN_SCAN_LIST && (id == M_AB || id == M_DW))
+			scan_list_open();
 		s_redraw = true;
 #if SETTINGS_ENABLE_SAVE
 		save_soon();

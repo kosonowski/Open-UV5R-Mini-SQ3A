@@ -2,6 +2,11 @@
 
 ## Niewydane
 
+### Przełączanie Multiwatch i nadawanie na B
+
+- Po wybraniu A działa Multiwatch. Na B znika jego ikona i działa zwykły Dual Watch. Klawisz **EXIT** na A wstrzymuje i wznawia listę. Ręczna pauza zostaje zachowana po przejściu na B i z powrotem.
+- Przed pierwszym odbiorem PTT-B może nadać na przypisanym kanale B wykluczonym z listy skanu. Ustawienie mocy na B nie powoduje już przekreślenia TX na poprawnie przypisanym przemienniku.
+
 ### Puls czuwania i alarm baterii
 
 - W Systemie można wybrać puls zielonej diody, podświetlenia, obu naraz lub go wyłączyć. Ustawienie **Odstęp błysków** określa ich częstotliwość od 1 do 60 sekund.

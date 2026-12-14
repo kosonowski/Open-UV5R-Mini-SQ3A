@@ -65,7 +65,7 @@ try {
   const first = await radio.screen('MENU V2', 'TRYB ODS', 'MENU OK');
   await radio.keys('UP');
   const second = await radio.screen('MENU V2', 'TRYB ODS', 'MENU OK');
-  const help = text => text.match(/DAJEPIERWSZE|SPRAWDZANAPRZEMIENNIE|POKAZUJEOBA|POKAZUJEINAS/)?.[0];
+  const help = text => text.match(/NAASKANUJE|SPRAWDZANAPRZEMIENNIE|POKAZUJEOBA|POKAZUJEINAS/)?.[0];
   assert(help(first) && help(second) && help(first) !== help(second), 'the description follows the watch mode');
   await radio.keys('EXIT', 'EXIT', 'EXIT', 'VM', 'MENU', '1', '2', 'MENU');
   await radio.screen('MENU V2', 'DO ZWYK', 'SKANOWANIA');

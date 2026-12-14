@@ -589,6 +589,7 @@ export default {
   "Hardware mod": "Wymaga modyfikacji radia",
   "SQ3A: show or hide S-units and dBm from SYSTEM": "SQ3A · przełącznik odczytu S-metru i dBm w menu System",
   "SQ3A: radio name, battery percent and volts at startup": "SQ3A · nazwa radia, procent naładowania i napięcie na ekranie startowym",
+  "SQ3A: Multiwatch on A, Dual Watch on B, PTT-B fixes": "SQ3A · Multiwatch na A, Dual Watch na B i poprawki PTT-B",
   "SQ3A: standby lights and a red low-battery alert": "SQ3A · puls czuwania i czerwony alarm baterii",
   "SQ3A: Menu v2 shows help for each setting": "SQ3A · Menu v2 z opisami ustawień",
   "SQ3A: fast scan with a once-a-second display": "SQ3A · szybki skan z podglądem kanału co sekundę",

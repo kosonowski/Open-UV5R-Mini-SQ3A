@@ -99,7 +99,9 @@ Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIW
 2. Na ekranie głównym przytrzymaj **#**, aby uruchomić lub zatrzymać zwykły skan bądź wstrzymać lub wznowić Multiwatch. W trybie pamięci domyślne **SKANOWANIE → POKAŻ KAN. SKANU** pokazuje nazwę i numer następnego kanału z listy mniej więcej co sekundę. Odbiornik skanuje wszystkie pozycje z pełną szybkością przy obu ustawieniach. Gdy skan zatrzyma się na sygnale, ekran od razu pokaże jego kanał. Skan VFO przebiega po częstotliwościach.
 3. W **SYSTEM → MAPA KLAWISZY** wybierz akcję **LISTA SKANU** albo **SKANOWANIE** dla wybranego skrótu, np. podwójnego naciśnięcia **=**. Udział w zwykłym skanie ustawisz w trybie MR przez **KANAŁY → SKANUJ KANAŁ**.
 
-Na ekranie głównym **EXIT** wstrzymuje Multiwatch na A. Kolejne naciśnięcie wznawia skan. **# (F) → EXIT** przełącza na **POJEDYNCZY ODSŁUCH** z widocznymi A i B oraz aktywnym A. **# (F) → 8** w trybie Multiwatch przełącza bezpośrednio na **JEDNO VFO** z aktywnym A. Dalsze użycie skrótu **F → 8** przechodzi przez kolejne tryby odsłuchu.
+Gdy wybrane jest **A**, działa Multiwatch. Po przełączeniu klawiszem **A/B** na **B** znika jego ikona, panel pokazuje przypisane VFO lub kanał B, a zwykły Dual Watch sprawdza obie strony. Obowiązuje ustawione opóźnienie **POWRÓT DUAL WATCH**. **A/B** z powrotem na **A** przywraca Multiwatch. Lista skanu na B dotyczy zwykłego skanowania.
+
+Na ekranie głównym **EXIT** wstrzymuje Multiwatch na A. Kolejne naciśnięcie wznawia skan. Ręczna pauza pozostaje po przejściu na B i z powrotem. **# (F) → EXIT** przełącza na **POJEDYNCZY ODSŁUCH** z widocznymi A i B oraz aktywnym A. **# (F) → 8** w trybie Multiwatch przełącza bezpośrednio na **JEDNO VFO** z aktywnym A. Dalsze użycie skrótu **F → 8** przechodzi przez kolejne tryby odsłuchu.
 
 ### Własna lista stref i kanałów
 
@@ -138,15 +140,15 @@ W **SYSTEM → DEKODOWANIE DTMF** (`DTMF RX`) wybierz **WYŁ.**, aby zatrzymać 
 
 ### Ostatni kanał i odpowiedź PTT-B
 
-Ikona obok strony B oznacza Multiwatch. Po włączeniu trybu główna linia B pokazuje przypisany kanał lub częstotliwość VFO. Jeśli przypisany kanał należy do listy, zostaje sprawdzony jako pierwszy. Mała linia odświeża podgląd odwiedzonych kanałów mniej więcej co sekundę, bez wydłużania okien odbioru. Dopiero po odbiorze sygnału główna linia B zmienia się na ostatni odebrany kanał z tagiem **OST. RX**. Usunięcie kanału z listy Multiwatch usuwa go również jako cel odpowiedzi PTT‑B. Pusta lista zostawia odbiornik na A. Ręczny wybór B pozwala ustawić tę stronę i wstrzymuje skanowanie do powrotu na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
+Ikona obok strony B oznacza Multiwatch podczas pracy na A. Po włączeniu trybu główna linia B pokazuje przypisany kanał lub częstotliwość VFO. Jeśli przypisany kanał należy do listy, zostaje sprawdzony jako pierwszy. Mała linia odświeża podgląd odwiedzonych kanałów mniej więcej co sekundę, bez wydłużania okien odbioru. Po odbiorze sygnału główna linia B pokazuje ostatni odebrany kanał z tagiem **OST. RX**. Usunięcie go z listy Multiwatch usuwa go także jako cel odpowiedzi. Jeśli podczas pracy na B zmienisz przypisany kanał lub częstotliwość, po powrocie na A jako pierwszy cel pojawi się nowy przypisany kanał. Pusta lista zostawia odbiornik na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
 
-PTT-A przerywa skan B i korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. Po nadaniu odbiornik przechodzi na częstotliwość odbiorczą A, również gdy przed nadawaniem ręcznie wybrano B. W normalnej pracy Multiwatch odliczanie do wznowienia skanu zaczyna się po ustaniu nośnej na A. Jeśli nośna powróci, odliczanie zaczyna się od nowa po jej zaniku.
+PTT-A przerywa skan B i korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. Przy wybranym B w zwykłym Dual Watch PTT-A również nadaje na A, a po zwolnieniu przycisku wybór B pozostaje. W pracy Multiwatch odliczanie do wznowienia skanu zaczyna się po ustaniu nośnej na A. Jeśli nośna powróci, odliczanie zaczyna się od nowa po jej zaniku.
 
 ### Odpowiedź PTT-B
 
 Przy włączonej opcji **SKANOWANIE → ODPOWIEDŹ PTT-B** na ekranie głównym obowiązują następujące zasady.
 
-- **Przed pierwszym odbiorem** od wersji 1.0.28 można użyć kanału pamięci przypisanego do B, np. SR3XX. Musi mieć zapisaną częstotliwość nadawania i należeć do bieżącej listy Multiwatch. Sama częstotliwość VFO nie jest takim kanałem.
+- **Przed pierwszym odbiorem** PTT-B używa widocznego kanału pamięci przypisanego do B, np. SR3XX, jeśli ma dopuszczoną częstotliwość nadawania. Wykluczenie z listy skanowania nie blokuje nadawania z tego przypisania. Jeśli na B jest częstotliwość VFO bez kanału pamięci, wybierz B ręcznie, aby z niej nadawać.
 - **Po odbiorze** PTT-B korzysta z kanału oznaczonego **OST. RX**. Ta sama zasada działa po wstrzymaniu listy. Gdy ostatni kanał jest tylko do odbioru albo został odrzucony, radio nie nadaje na poprzednim kanale.
 - **Duża nazwa na B** wskazuje kanał do odpowiedzi, o ile nie ma przekreślonego TX. Mały wiersz podglądu nie wybiera kanału do nadawania. Po ręcznym przełączeniu na B klawiszem **A/B** przycisk PTT-B używa wybranego kanału lub VFO B.
 - **B: TYLKO ODBIÓR** oznacza brak TX w pamięci. Przy **MW: SPRAWDŹ LISTĘ B** sprawdź skład listy, indywidualne zaznaczenie kanału i tymczasowe pominięcia. **MW: ZMIANA KANAŁU B** oznacza, że ustawienia kanału zmieniły się od wyboru. Nadal obowiązują blokady nadawania radia.

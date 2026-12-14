@@ -2,6 +2,7 @@
 // back, and the choice is kept over power-off. The screens are written to build/ui/watch_*.hex.
 //   node tests/watch_emu.mjs            all watch tests
 //   node tests/watch_emu.mjs --scan-display   scan and display timing only
+//   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -161,6 +162,64 @@ async function checkScanDisplay() {
 }
 if (process.argv.includes('--scan-display')) {
   await checkScanDisplay();
+  process.exit(bad ? 1 : 0);
+}
+
+async function checkMultiwatchSwitch() {
+  const repeater = JSON.parse(readFileSync('web/data/repeaters.json')).repeaters.find(r => r.name === 'SR3XX');
+  const b = planRepeaterImport(blankCodeplug(), [repeater], false).additions[0].ch;
+  const image = Buffer.alloc(0x200000, 0xFF);
+  image.set(encodeChannel(newChannel({ name: 'SCAN RX', rx: 14535000, tx: 14475000 })));
+  image.set(encodeChannel({ ...b, scan: false }), 32);
+  const path = 'build/tmp/watch_mw_switch.bin';
+  writeFileSync(path, image);
+  const r = new Emu(path, true);
+  async function mwBadge(shot) {
+    await r.shot(shot);
+    // At B's top left, SIDE_MULTI paints its frame and SIDE_B leaves the corner blank.
+    const row = 65 * 128 * 4;
+    return r.last.slice(row, row + 4) !== r.last.slice(row + 8, row + 12);
+  }
+  try {
+    await r.cmd('ping');
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('DW RESUME', 0);
+    await r.key('AB');
+    await r.key('VM');
+    for (const digit of '002') await r.key(digit);
+    await r.mode(3);
+    const start = freqs(await r.samples(1250));
+    check(start.includes('145.350') && !start.includes((b.rx / 100000).toFixed(3)), 'on A, Multiwatch skips the assigned B channel marked SCAN ADD off');
+    check(await mwBadge('mw_switch_a'), 'B has the Multiwatch badge while A is selected');
+    check(!(await crossedTx(r, 'mw_switch_tx')), 'the assigned B channel still has TX while it is excluded from scanning');
+    await pressB(r);
+    check(r.pttTx.join() === String(b.tx), 'PTT-B uses the assigned B repeater input, not a transient scan hop');
+
+    await r.key('EXIT');
+    check(freqs(await r.samples(700)).join() === '145.200', 'EXIT pauses Multiwatch on A');
+    await r.key('AB');
+    const dw = freqs(await r.samples(1400));
+    check(dw.includes('145.200') && dw.includes((b.rx / 100000).toFixed(3)) && !dw.includes('145.350'),
+      'B uses ordinary Dual Watch on the two selected frequencies');
+    check(!(await mwBadge('mw_switch_b')), 'B displays the normal B badge');
+    check(!(await r.cmd('screen')).join('\n').includes('MULTIWATCH'), 'B hides Multiwatch status');
+    await r.key('EXIT');
+    check((await r.row('A/B')).value === 'B', 'EXIT on B keeps the selected side');
+    const power = await r.row('TX POWER');
+    await r.setting('TX POWER', power.value === 'HIGH' ? 1 : 0);
+    await r.key('AB');
+    await r.wait(1050); // let the save confirmation clear from the bottom line
+    check((await r.cmd('screen')).join('\n').includes('MULTIWATCH PAUSED'), 'returning to A restores the intentional pause');
+    check(!(await crossedTx(r, 'mw_switch_power')), 'working B power changes do not incorrectly block TX on the saved repeater');
+    await pressB(r);
+    check(r.pttTx.join() === [b.tx, b.tx].join(), 'PTT-B can reply from the paused display after editing power on B');
+    await r.key('EXIT');
+    await r.wait(1500);
+    check(freqs(await r.samples(1300)).includes('145.350'), 'another EXIT resumes scanning on A');
+  } finally { r.end(); }
+}
+if (process.argv.includes('--mw-switch')) {
+  await checkMultiwatchSwitch();
   process.exit(bad ? 1 : 0);
 }
 
@@ -504,10 +563,9 @@ writeFileSync(noScanFile, srNoScan);
 const excludedB = new Emu(noScanFile, true);
 await excludedB.cmd('ping');
 await excludedB.wait(1200);  // PTT_ARM_MS requires both switches released for one second after boot
-check(await crossedTx(excludedB, 'sr3xx_excluded'), 'SCAN ADD off keeps the assigned B channel blocked');
+check(!(await crossedTx(excludedB, 'sr3xx_excluded')), 'SCAN ADD off keeps the assigned B memory available for PTT');
 await pressB(excludedB);
-check(!excludedB.pttTx.length && (await excludedB.cmd('screen')).join('\n').includes('MW: CHECK B LIST'),
-  'an excluded B memory reports the scan list instead of using a transient hop');
+check(excludedB.pttTx.join() === String(sr.tx), 'an excluded B memory uses its own transmit frequency');
 excludedB.end();
 
 const visible = new Emu(activeFile);
@@ -647,6 +705,7 @@ await priority.wait(1900);
 check(priority.pttTx.slice(beforeOverlap).join(',') === '14475000', 'overlapping PTT switches do not transmit on a different frequency');
 
 await priority.setting('MW RESUME', 0);
+await priority.setting('DW RESUME', 0);
 await priority.key('AB');
 check((await priority.state()).includes('freq 146.100'), 'B is manually selected before keying PTT-A');
 const beforeManual = priority.pttTx.length;
@@ -654,8 +713,10 @@ await priority.control('PTT a 150');
 await priority.control('RX 14520000');
 await priority.wait(900);
 check(priority.pttTx.slice(beforeManual).join(',') === '14460000' && (await priority.state()).includes('freq 145.200 RX') &&
-  (await priority.cmd('screen')).join('\n').includes('MW: A RECEIVING'), 'PTT-A returns to A reception even when B was selected and the extra delay is off');
+  (await priority.row('A/B')).value === 'B' && !(await priority.cmd('screen')).join('\n').includes('MW:'),
+  'when B is selected, PTT-A receives the reply on A in ordinary Dual Watch and keeps B selected');
 await priority.control('RX 0');
+await priority.key('AB');
 await priority.key('EXIT');
 check(freqs(await priority.samples(1200)).join(',') === '145.200' && (await priority.cmd('screen')).join('\n').includes('MULTIWATCH PAUSED'),
   'short EXIT pauses the B scan and leaves the receiver on A');
@@ -862,6 +923,7 @@ for (const [language, label] of [[0, 'BUILT UTC'], [1, 'KOMPILACJA UTC']]) {
 }
 
 await checkScanDisplay();
+await checkMultiwatchSwitch();
 
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);
