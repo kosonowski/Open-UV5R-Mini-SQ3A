@@ -8,7 +8,10 @@ import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattDescriptor;
 import android.bluetooth.BluetoothProfile;
 import android.bluetooth.BluetoothStatusCodes;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Build;
 import android.os.SystemClock;
 
@@ -66,6 +69,23 @@ final class BleRadio extends BluetoothGattCallback implements RadioSession.Link 
     }
 
     void open(Context context, BluetoothDevice device, boolean pair, Consumer<Stage> progress) throws IOException {
+        var pairing = new BondEvents(device);
+        var filter = new IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Bluetooth runs in a privileged app outside the system UID.
+            context.registerReceiver(pairing, filter, Context.RECEIVER_EXPORTED);
+        } else {
+            context.registerReceiver(pairing, filter);
+        }
+        try {
+            openGatt(context, device, pair, pairing, progress);
+        } finally {
+            context.unregisterReceiver(pairing);
+        }
+    }
+
+    private void openGatt(Context context, BluetoothDevice device, boolean pair, BondEvents pairing,
+                          Consumer<Stage> progress) throws IOException {
         BluetoothGatt current;
         synchronized (this) {
             ensureOpen();
@@ -75,10 +95,10 @@ final class BleRadio extends BluetoothGattCallback implements RadioSession.Link 
         if (current == null) throw new Failure(Stage.LINK, NOT_STARTED);
         await(connected, 18);
 
-        if (pair || device.getBondState() == BluetoothDevice.BOND_BONDING) {
+        if (pair || pairing.observed || device.getBondState() == BluetoothDevice.BOND_BONDING) {
             stage = Stage.PAIRING;
             progress.accept(stage);
-            awaitBond(device);
+            awaitBond(device, pairing, pair);
         }
 
         stage = Stage.SERVICES;
@@ -103,7 +123,7 @@ final class BleRadio extends BluetoothGattCallback implements RadioSession.Link 
             if (device.getBondState() == BluetoothDevice.BOND_BONDING) {
                 stage = Stage.PAIRING;
                 progress.accept(stage);
-                awaitBond(device);
+                awaitBond(device, pairing, false);
                 stage = Stage.NOTIFICATIONS;
                 progress.accept(stage);
             }
@@ -115,33 +135,45 @@ final class BleRadio extends BluetoothGattCallback implements RadioSession.Link 
         ready = true;
     }
 
-    private void awaitBond(BluetoothDevice device) throws IOException {
+    private void awaitBond(BluetoothDevice device, BondEvents pairing, boolean mayStart) throws IOException {
         long start = SystemClock.elapsedRealtime();
-        int state = device.getBondState();
-        // The private SQ3A service asks the central to encrypt with MITM. Let that request arrive first.
-        while (state == BluetoothDevice.BOND_NONE && SystemClock.elapsedRealtime() - start < 1200) {
-            ensureOpen();
-            SystemClock.sleep(150);
-            state = device.getBondState();
-        }
-        if (state == BluetoothDevice.BOND_BONDED) return;
-        boolean observedPairing = state == BluetoothDevice.BOND_BONDING;
-        // Use the system pairing API when Android has not started pairing on the radio's request.
-        if (!observedPairing) device.createBond();
-        // Poll only during an explicit pairing attempt. Existing bonds take the fast path above.
+        boolean observedPairing = false;
         while (true) {
             ensureOpen();
-            state = device.getBondState();
+            int state = device.getBondState();
+            observedPairing |= pairing.observed || state == BluetoothDevice.BOND_BONDING;
             long elapsed = SystemClock.elapsedRealtime() - start;
-            switch (BleHandshake.bondResult(state, observedPairing, elapsed)) {
+            switch (BleHandshake.bondResult(state, observedPairing, mayStart, elapsed)) {
                 case READY -> { return; }
+                case START -> {
+                    // Private mode sends its own request for an authenticated bond with PIN.
+                    // Fall back once when the radio did not start a system pairing attempt.
+                    mayStart = false;
+                    if (!pairing.observed && !device.createBond() && device.getBondState() == BluetoothDevice.BOND_NONE) {
+                        throw new Failure(Stage.PAIRING, NOT_STARTED);
+                    }
+                }
                 case REFUSED -> throw new Failure(Stage.PAIRING, NOT_STARTED);
                 case TIMED_OUT -> throw new Failure(Stage.PAIRING, TIMEOUT);
-                case WAIT -> {
-                    observedPairing |= state == BluetoothDevice.BOND_BONDING;
-                    SystemClock.sleep(250);
-                }
+                case WAIT -> SystemClock.sleep(200);
             }
+        }
+    }
+
+    private static final class BondEvents extends BroadcastReceiver {
+        private final BluetoothDevice device;
+        private volatile boolean observed;
+
+        BondEvents(BluetoothDevice device) { this.device = device; }
+
+        @Override public void onReceive(Context context, Intent intent) {
+            if (!BluetoothDevice.ACTION_BOND_STATE_CHANGED.equals(intent.getAction())) return;
+            BluetoothDevice changed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    ? intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class)
+                    : intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+            if (!device.equals(changed)) return;
+            observed |= intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, BluetoothDevice.ERROR) == BluetoothDevice.BOND_BONDING
+                    || intent.getIntExtra(BluetoothDevice.EXTRA_PREVIOUS_BOND_STATE, BluetoothDevice.ERROR) == BluetoothDevice.BOND_BONDING;
         }
     }
 

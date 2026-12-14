@@ -124,11 +124,15 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
         AppLanguage.initialize(this);
-        radioLabels = new RadioLabels(this);
         layout = getPreferences(MODE_PRIVATE).getInt("layout", 0);
         connectionStatus = getString(R.string.disconnected);
         screen.eraseColor(Color.BLACK);
         render();
+    }
+
+    private RadioLabels radioLabels() {
+        if (radioLabels == null) radioLabels = new RadioLabels(this);
+        return radioLabels;
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
@@ -636,7 +640,7 @@ public final class MainActivity extends Activity {
             case "the radio is transmitting" -> R.string.radio_tx;
             default -> 0;
         };
-        if (known == 0) Toast.makeText(this, radioLabels.refusal(reason, this), Toast.LENGTH_LONG).show();
+        if (known == 0) Toast.makeText(this, radioLabels().refusal(reason, this), Toast.LENGTH_LONG).show();
         else notice(known);
     }
 
@@ -688,13 +692,14 @@ public final class MainActivity extends Activity {
     private void readSettings() {
         request(RadioSettings::read, rows -> {
             if (rows.isEmpty()) { notice(R.string.no_settings); return; }
-            var labels = rows.stream().map(radioLabels::display).toArray(String[]::new);
+            var labels = rows.stream().map(radioLabels()::display).toArray(String[]::new);
             new AlertDialog.Builder(this).setTitle(R.string.settings).setItems(labels, (dialog, i) -> edit(rows.get(i)))
                     .setNegativeButton(android.R.string.cancel, null).show();
         });
     }
 
     private void edit(RadioSettings.Row row) {
+        var radioLabels = radioLabels();
         var dialog = new AlertDialog.Builder(this).setTitle(radioLabels.get(row.name())).setNegativeButton(android.R.string.cancel, null);
         switch (row.kind()) {
             case "list" -> request(link -> RadioSettings.options(link, row), values -> dialog.setSingleChoiceItems(

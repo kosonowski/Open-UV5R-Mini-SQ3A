@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.LocaleList;
+import android.util.Log;
 
 final class AppLanguage {
     private static final String PREFERENCES = "appearance";
@@ -13,7 +14,7 @@ final class AppLanguage {
     static final String POLISH = "pl", ENGLISH = "en", SYSTEM = "";
 
     static Context attach(Context base) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && base.getSystemService(LocaleManager.class) != null) return base;
         String language = base.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getString(LANGUAGE, POLISH);
         if (language.isEmpty()) return base;
         var config = new Configuration(base.getResources().getConfiguration());
@@ -25,17 +26,25 @@ final class AppLanguage {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
         var preferences = activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
         if (preferences.getBoolean("migrated", false)) return;
-        preferences.edit().putBoolean("migrated", true).apply();
         var manager = activity.getSystemService(LocaleManager.class);
-        if (manager.getApplicationLocales().isEmpty()) {
-            manager.setApplicationLocales(LocaleList.forLanguageTags(preferences.getString(LANGUAGE, POLISH)));
+        if (manager == null) return;
+        try {
+            if (manager.getApplicationLocales().isEmpty()) {
+                manager.setApplicationLocales(LocaleList.forLanguageTags(preferences.getString(LANGUAGE, POLISH)));
+            }
+            preferences.edit().putBoolean("migrated", true).apply();
+        } catch (IllegalStateException | SecurityException ex) {
+            Log.w("Baofeng UV5R", "Could not migrate application language", ex);
         }
     }
 
     static String selected(Activity activity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            var locales = activity.getSystemService(LocaleManager.class).getApplicationLocales();
-            return locales.isEmpty() ? SYSTEM : locales.get(0).getLanguage();
+            var manager = activity.getSystemService(LocaleManager.class);
+            if (manager != null) {
+                var locales = manager.getApplicationLocales();
+                return locales.isEmpty() ? SYSTEM : locales.get(0).getLanguage();
+            }
         }
         return activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getString(LANGUAGE, POLISH);
     }
@@ -44,7 +53,12 @@ final class AppLanguage {
         if (language.equals(selected(activity))) return;
         activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit().putString(LANGUAGE, language).apply();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            activity.getSystemService(LocaleManager.class).setApplicationLocales(LocaleList.forLanguageTags(language));
-        } else activity.recreate();
+            var manager = activity.getSystemService(LocaleManager.class);
+            if (manager != null) {
+                manager.setApplicationLocales(LocaleList.forLanguageTags(language));
+                return;
+            }
+        }
+        activity.recreate();
     }
 }

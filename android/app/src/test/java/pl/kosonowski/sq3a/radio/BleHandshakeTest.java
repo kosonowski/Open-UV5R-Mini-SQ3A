@@ -12,12 +12,18 @@ import static org.junit.Assert.*;
 
 public final class BleHandshakeTest {
     @Test public void waitsForPairingAndDistinguishesRejectionFromTimeout() {
-        assertEquals(BleHandshake.BondResult.WAIT, BleHandshake.bondResult(BluetoothDevice.BOND_NONE, false, 500));
-        assertEquals(BleHandshake.BondResult.WAIT, BleHandshake.bondResult(BluetoothDevice.BOND_BONDING, true, 30_000));
-        assertEquals(BleHandshake.BondResult.READY, BleHandshake.bondResult(BluetoothDevice.BOND_BONDED, true, 90_000));
-        assertEquals(BleHandshake.BondResult.REFUSED, BleHandshake.bondResult(BluetoothDevice.BOND_NONE, true, 12_000));
-        assertEquals(BleHandshake.BondResult.REFUSED, BleHandshake.bondResult(BluetoothDevice.BOND_NONE, false, 8000));
-        assertEquals(BleHandshake.BondResult.TIMED_OUT, BleHandshake.bondResult(BluetoothDevice.BOND_BONDING, true, 110_000));
+        assertEquals(BleHandshake.BondResult.WAIT, BleHandshake.bondResult(BluetoothDevice.BOND_BONDING, true, true, 30_000));
+        assertEquals(BleHandshake.BondResult.READY, BleHandshake.bondResult(BluetoothDevice.BOND_BONDED, true, false, 90_000));
+        assertEquals(BleHandshake.BondResult.REFUSED, BleHandshake.bondResult(BluetoothDevice.BOND_NONE, false, false, 8000));
+        assertEquals(BleHandshake.BondResult.TIMED_OUT, BleHandshake.bondResult(BluetoothDevice.BOND_BONDING, true, false, 110_000));
+    }
+
+    @Test public void fallsBackOnceOnlyIfTheRadioDidNotStartPairing() {
+        assertEquals(BleHandshake.BondResult.WAIT, BleHandshake.bondResult(BluetoothDevice.BOND_NONE, false, true, 2999));
+        assertEquals(BleHandshake.BondResult.START, BleHandshake.bondResult(BluetoothDevice.BOND_NONE, false, true, 3000));
+        assertEquals(BleHandshake.BondResult.WAIT, BleHandshake.bondResult(BluetoothDevice.BOND_NONE, false, false, 3000));
+        // A system failure received between two polls must take precedence over a fresh request.
+        assertEquals(BleHandshake.BondResult.REFUSED, BleHandshake.bondResult(BluetoothDevice.BOND_NONE, true, true, 3000));
     }
 
     @Test public void radioWritePathMatchesNordicUartProperties() {

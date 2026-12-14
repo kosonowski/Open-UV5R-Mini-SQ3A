@@ -1,4 +1,4 @@
-# SQ3A Radio na Androida
+# Baofeng UV5R na Androida
 
 Natywna aplikacja dla Baofenga UV-5R Mini z otwartym firmware. Wymaga Androida 12 lub nowszego. Domyślny język to polski. W menu **Język aplikacji** można wybrać **Polski**, **English** lub **Język systemu**. Od Androida 13 wybór można też zmienić w systemowych ustawieniach aplikacji. Motyw jasny lub ciemny wynika z ustawień systemu.
 
@@ -20,7 +20,7 @@ APK powstaje w `app/build/outputs/apk/debug/app-debug.apk`. Kompilacja debug sł
 2. Odczytaj ekran, użyj klawiszy albo otwórz listę ustawień zwróconych przez radio. Przytrzymanie przycisku na ekranie odpowiada długiemu naciśnięciu klawisza na radiu.
 3. W radiu ustaw znak wywoławczy w APRS, wróć na ekran główny i zatrzymaj skanowanie. W Androidzie wybierz **GPS dla APRS → Odczytaj pozycję z GPS**, przyznaj dokładną lokalizację i potwierdź **Zapisz pozycję w radiu**. Po potwierdzeniu z radia możesz ponownie otworzyć APRS.
 
-Jeśli radio odrzuca połączenie, rozłącz inne urządzenie sterujące tym radiem i ponownie otwórz jego okno parowania. Jeśli Android zgłasza błąd szyfrowania pomimo zapisanej pary, użyj **Jak sparować radio? → Ustawienia Bluetooth**, usuń parę dla tego radia i połącz się jeszcze raz. Aplikacja zapamiętuje identyfikator ostatniego radia Bluetooth lokalnie, aby ułatwić ponowne połączenie z zapisaną parą. System wyświetla monit o uprawnienie **Urządzenia w pobliżu**. Do połączenia Bluetooth aplikacja nie wymaga udostępnienia pozycji GPS.
+Jeśli Android pokaże powiadomienie o parowaniu, otwórz je od razu z panelu powiadomień. Jeśli radio odrzuca połączenie, rozłącz inne urządzenie sterujące tym radiem i ponownie otwórz jego okno parowania. Jeśli Android zgłasza błąd szyfrowania pomimo zapisanej pary, użyj **Jak sparować radio? → Ustawienia Bluetooth**, usuń parę dla tego radia i połącz się jeszcze raz. Aplikacja zapamiętuje identyfikator ostatniego radia Bluetooth lokalnie, aby ułatwić ponowne połączenie z zapisaną parą. System wyświetla monit o uprawnienie **Urządzenia w pobliżu**. Do połączenia Bluetooth aplikacja nie wymaga udostępnienia pozycji GPS.
 
 Telefon pobiera pozycję tylko na żądanie z widocznego ekranu i nie zapisuje jej w plikach. GPS przyjmuje bieżący odczyt oraz dokładność zgłaszaną przez Androida do 150 m. Wysyłka odbywa się przez wybrane połączenie z radiem. Zapis do ustawień radia jest trwały w kompilacjach z obsługą zapisu. Późniejsze beacony radia mogą przekazać tę pozycję w eter. Automatyczna synchronizacja ruchu wymaga oddzielnej integracji z bieżącą pozycją w pamięci, żeby nie zapisywać jej wielokrotnie do flash.
 

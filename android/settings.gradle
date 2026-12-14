@@ -16,5 +16,5 @@ dependencyResolutionManagement {
         }
     }
 }
-rootProject.name = 'SQ3A Radio'
+rootProject.name = 'Baofeng UV5R'
 include ':app'

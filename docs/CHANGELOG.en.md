@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Android 0.2.6 is named **Baofeng UV5R**. Fixed Polish labels on phones with an English system language. The app loads radio setting translations on demand and waits for Android to finish pairing before opening the radio control channel.
 - Corrected the AM audio selector and brightened the default inactive VFO color. Removed a compiler warning from the update marker.
 - The channel editor distinguishes squelch 0 from using the active VFO setting. Importing the CHIRP tuning step leaves squelch inherited.
 - The installer explains when to try PTT-B to enter update mode and links to the NRFB V0.05 report for error 0x88.
