@@ -32,7 +32,7 @@ SHIFT. This gives 439.200 MHz RX and 431.600 MHz TX. Existing memories need no c
 | MODULATION | AUTO, FM, AM, USB, and modes from apps | AUTO is AM on airband and FM everywhere else. USB is receive only |
 | STEP | 2.5 to 100 kHz | In USB the steps are a 25th of that, 0.1 to 4 kHz |
 | SQUELCH | 0 to 9 | Each side has its own, kept with that side |
-| SCAN ADD | on, off | Marks the channel for the channel scan |
+| SCAN ADD | on, off | Ordinary scan skips channels marked off, even in an empty scan zone. Multiwatch skips them by default. To include one, press `F`, `MENU`, `*` in Multiwatch, mark the individual channel with `MENU` and save with `#`. |
 | SAVE CH | | Writes the VFO's settings to the channel |
 | DEL CH | | Deletes the channel |
 

@@ -1,5 +1,15 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Niewydane
+
+### Przesunięcie i skanowanie
+
+- **Odstęp przemiennika.** Po zmianie kanału lub strony radio nie przejmuje odstępu z poprzedniego wpisu. Przy zmianie częstotliwości kanału simplex nadawanie podąża za odbiorem. Jeśli w pamięci jest już błędna częstotliwość TX, popraw ją raz po sprawdzeniu RX i TX.
+- **Programator.** Zmiana RX w tabeli i zapis przez Enter w edytorze zachowują znak i wartość przesunięcia. Samo otwarcie pola TX na kanale tylko do odbioru nie włącza nadawania.
+- **Kanał tylko w Multiwatch.** Wyłącz **SKANUJ KANAŁ**. Krótko naciśnij **# (F) → MENU → \***, zaznacz numer kanału przez **MENU** i zapisz przez **#**. Kanał pozostanie poza zwykłym skanowaniem. Sam wybór strefy go nie doda.
+- **Pusta strefa.** Zwykły skan wyświetla **BRAK KANAŁÓW**, gdy wszystkie kanały są wyłączone. Tymczasowe pominięcia zwykłego skanera są niezależne od Multiwatch.
+- **Powrót Multiwatch.** Po sprawdzeniu A radio nie dolicza kolejnego minimalnego czasu nasłuchu do ustawionej pauzy, gdy na B nie ma nośnej.
+
 ## SQ3A Edition 1.0.29 · 14 grudnia 2026
 
 ### Przesunięcie przemiennika w trybie MR

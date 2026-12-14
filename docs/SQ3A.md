@@ -55,13 +55,17 @@ Jeśli SR3PO ma już prawidłowe ustawienia, pozostaw je bez zmian. Jeśli wróc
 
 Nie trzeba używać **ZAPISZ KANAŁ**. Aktualizacja zachowuje dotychczasowe wpisy. Własne ustawienia VFO pozostają oddzielne.
 
+Radio zapisuje w kanale dwie częstotliwości. Jeśli widzisz nietypowy odstęp, odczytaj kanał w programatorze i sprawdź obie wartości. Przykładowo RX 144,800 MHz i TX 431,600 MHz dają **+286,800 MHz**, a RX 439,200 MHz i TX 152,400 MHz dają **−286,800 MHz**. Jeśli RX i TX są jednakowe, kanał pracuje bez przesunięcia.
+
+Programator zachowuje dotychczasowe przesunięcie przy edycji RX w tabeli i w pełnym edytorze. Gdy błędne jest już samo przesunięcie, ustaw obie częstotliwości lub popraw kierunek i odstęp. Sprawdź wynik przed zapisem do radia. Firmware oddziela oczekujące odstępy dla A, B i pamięci kanałów. Aktualizacja nie przelicza automatycznie zapisanych par RX i TX.
+
 ## Multiwatch VFO-B
 
-Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIWATCH VFO-B**. To nowa nazwa Active Scan. Opcja jest też dostępna w Remote → Tools i w dotychczasowym skrócie WATCH MODE. A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie lub całej pamięci. Skan pomija puste wpisy, częstotliwości spoza odbiornika, kanały z modulacją aplikacji, FM radio i pozycje pomijane przez zwykły skan. Squelch 0 na skanowanym kanale B staje się na czas podglądu squelchem 1.
+Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIWATCH VFO-B**. To nowa nazwa Active Scan. Opcja jest też dostępna w Remote → Tools i w dotychczasowym skrócie WATCH MODE. A ma pierwszeństwo, a B domyślnie przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie lub całej pamięci. Multiwatch pomija puste wpisy, częstotliwości spoza odbiornika, kanały z modulacją aplikacji i radiofoniczne FM. Squelch 0 na skanowanym kanale B staje się na czas podglądu squelchem 1.
 
 1. Na ekranie głównym krótko naciśnij **# (F)**, poczekaj na symbol **F** i naciśnij **MENU**. Listę otworzysz też przez **MENU → SKANOWANIE → LISTA SKANU**. Listę przewijają strzałki. **MENU** uruchamia skan, **#** przełącza go, a **EXIT** wraca do ekranu głównego. W Multiwatch lista pokazuje kanały B, a w pozostałych trybach kanały wybranej strony. Gdy trwa zwykłe skanowanie, najpierw je zatrzymaj.
 2. Na ekranie głównym przytrzymaj **#**, aby uruchomić lub zatrzymać zwykły skan bądź wstrzymać lub wznowić Multiwatch. W trybie pamięci domyślne **SKANOWANIE → POKAŻ KAN. SKANU** pokazuje nazwę i numer każdego kanału w kolejności strojenia. Wyłączenie tej opcji pozwala korzystać z szybkiego skanu. Skan VFO przebiega po częstotliwościach.
-3. W **SYSTEM → MAPA KLAWISZY** wybierz akcję **LISTA SKANU** albo **SKANOWANIE** dla wybranego skrótu, np. podwójnego naciśnięcia **=**. Zaznaczenie kanału do skanu zmienia się z zaprogramowanego kanału przez **KANAŁY → SKANUJ KANAŁ**.
+3. W **SYSTEM → MAPA KLAWISZY** wybierz akcję **LISTA SKANU** albo **SKANOWANIE** dla wybranego skrótu, np. podwójnego naciśnięcia **=**. Udział w zwykłym skanie ustawisz w trybie MR przez **KANAŁY → SKANUJ KANAŁ**.
 
 Na ekranie głównym **EXIT** wstrzymuje Multiwatch na A. Kolejne naciśnięcie wznawia skan. **# (F) → EXIT** przełącza na **POJEDYNCZY ODSŁUCH** z widocznymi A i B oraz aktywnym A. **# (F) → 8** w trybie Multiwatch przełącza bezpośrednio na **JEDNO VFO** z aktywnym A. Dalsze użycie skrótu **F → 8** przechodzi przez kolejne tryby odsłuchu.
 
@@ -71,7 +75,9 @@ Na ekranie głównym **EXIT** wstrzymuje Multiwatch na A. Kolejne naciśnięcie 
 2. Za pomocą strzałek wybieraj pozycje i naciskaj **MENU**, aby je zaznaczyć lub odznaczyć. Możesz wybrać kilka stref oraz pojedyncze kanały spoza nich. Znak **+** oznacza pozycję zaznaczoną bezpośrednio. Kanał należący do kilku wybranych stref lub dodany również osobno zajmuje jedno miejsce na liście skanu.
 3. Naciśnij **#**, aby zapisać skład i wrócić do listy, a potem **MENU**, aby wznowić Multiwatch. **EXIT** w edytorze anuluje zmiany. **0 → #** przywraca automatyczny dobór według strefy wybranej na VFO-B. Automatyczny dobór obowiązuje do czasu zapisania własnego składu.
 
-Własna lista jest osobnym ustawieniem Multiwatch, zapamiętywanym po restarcie. Kanał musi mieć włączone **MENU → KANAŁY → SKANUJ KANAŁ**, także gdy należy do wybranej strefy. Możesz użyć tego ustawienia, aby pominąć konkretny kanał w każdej strefie. Flaga działa również w zwykłym skanowaniu, które przy pustej liście w strefie może przeglądać wszystkie jej kanały.
+**Kanał tylko w Multiwatch.** Wyłącz **KANAŁY → SKANUJ KANAŁ**. W **SKŁAD MW** znajdź numer kanału pod strefami, ustaw **+** przez **MENU** i zapisz przez **#**. Jeśli przechodzisz z automatycznego wyboru na własną listę i chcesz nadal słuchać całej dotychczasowej strefy B, zaznacz również jej nazwę. Sam wybór strefy nie włącza wykluczonych kanałów. Aby usunąć taki kanał, zmień **+** na **−** i zapisz.
+
+Radio zachowuje własną listę po restarcie. Ręczne zaznaczenie kanału w Multiwatch nie zmienia jego ustawień w zwykłym skanie. Gdy w strefie nie ma żadnego kanału do zwykłego skanowania, radio wyświetla **BRAK KANAŁÓW**. Tymczasowe pominięcia w obu trybach są niezależne.
 
 - **PRIORYTET A** w menu **SKANOWANIE** określa, ile kanałów B odbiornik sprawdza między wizytami na A. Zakres to 1–5, a domyślna wartość 1 zachowuje dotychczasową kolejność. Przy 3 kolejność to **A → B1 → B2 → B3 → A** i następna trójka.
 - **INTELIGENTNY MW** przeplata normalny obieg dodatkowymi odsłuchami do ośmiu kanałów, na których w ciągu ostatnich dwóch minut wykryto nośną. Dodatkowy odsłuch zajmuje miejsce w tej samej grupie B. Kanały bez ostatniej aktywności nadal przechodzą przez normalny obieg.
@@ -100,7 +106,7 @@ W **SYSTEM → DEKODOWANIE DTMF** (`DTMF RX`) wybierz **WYŁ.**, aby zatrzymać 
 
 ### Ostatni kanał i odpowiedź PTT-B
 
-Ikona obok strony B oznacza Multiwatch. Po włączeniu trybu główna linia B pokazuje przypisany kanał lub częstotliwość VFO. Jeśli przypisany kanał należy do listy, zostaje sprawdzony jako pierwszy. Mała linia pokazuje aktualnie sprawdzany kanał. Dopiero po odbiorze sygnału główna linia B zmienia się na ostatni odebrany kanał z tagiem **OST. RX**. Wyłączenie **SKANUJ KANAŁ** dla tej pozycji usuwa też bieżący cel odpowiedzi PTT‑B. Pusta lista zostawia odbiornik na A. Ręczny wybór B pozwala ustawić tę stronę i wstrzymuje skanowanie do powrotu na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
+Ikona obok strony B oznacza Multiwatch. Po włączeniu trybu główna linia B pokazuje przypisany kanał lub częstotliwość VFO. Jeśli przypisany kanał należy do listy, zostaje sprawdzony jako pierwszy. Mała linia pokazuje aktualnie sprawdzany kanał. Dopiero po odbiorze sygnału główna linia B zmienia się na ostatni odebrany kanał z tagiem **OST. RX**. Usunięcie kanału z listy Multiwatch usuwa go również jako cel odpowiedzi PTT‑B. Pusta lista zostawia odbiornik na A. Ręczny wybór B pozwala ustawić tę stronę i wstrzymuje skanowanie do powrotu na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
 
 PTT-A przerywa skan B i korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. Po nadaniu odbiornik przechodzi na częstotliwość odbiorczą A, również gdy przed nadawaniem ręcznie wybrano B. W normalnej pracy Multiwatch odliczanie do wznowienia skanu zaczyna się po ustaniu nośnej na A. Jeśli nośna powróci, odliczanie zaczyna się od nowa po jej zaniku.
 
@@ -108,10 +114,10 @@ PTT-A przerywa skan B i korzysta z konfiguracji A, łącznie z przesunięciem pr
 
 Przy włączonej opcji **SKANOWANIE → ODPOWIEDŹ PTT-B** na ekranie głównym obowiązują następujące zasady.
 
-- **Przed pierwszym odbiorem** od wersji 1.0.28 można użyć kanału pamięci przypisanego do B, np. SR3XX. Musi mieć zapisaną częstotliwość nadawania, włączone **SKANUJ KANAŁ** i należeć do bieżącej listy Multiwatch. Sama częstotliwość VFO nie jest takim kanałem.
+- **Przed pierwszym odbiorem** od wersji 1.0.28 można użyć kanału pamięci przypisanego do B, np. SR3XX. Musi mieć zapisaną częstotliwość nadawania i należeć do bieżącej listy Multiwatch. Sama częstotliwość VFO nie jest takim kanałem.
 - **Po odbiorze** PTT-B korzysta z kanału oznaczonego **OST. RX**. Ta sama zasada działa po wstrzymaniu listy. Gdy ostatni kanał jest tylko do odbioru albo został odrzucony, radio nie nadaje na poprzednim kanale.
 - **Duża nazwa na B** wskazuje kanał do odpowiedzi, o ile nie ma przekreślonego TX. Mały wiersz podglądu nie wybiera kanału do nadawania. Po ręcznym przełączeniu na B klawiszem **A/B** przycisk PTT-B używa wybranego kanału lub VFO B.
-- **B: TYLKO ODBIÓR** oznacza brak TX w pamięci. Przy **MW: SPRAWDŹ LISTĘ B** sprawdź skład listy, pominięcia i **SKANUJ KANAŁ**. **MW: ZMIANA KANAŁU B** oznacza, że ustawienia kanału zmieniły się od wyboru. Nadal obowiązują blokady nadawania radia.
+- **B: TYLKO ODBIÓR** oznacza brak TX w pamięci. Przy **MW: SPRAWDŹ LISTĘ B** sprawdź skład listy, indywidualne zaznaczenie kanału i tymczasowe pominięcia. **MW: ZMIANA KANAŁU B** oznacza, że ustawienia kanału zmieniły się od wyboru. Nadal obowiązują blokady nadawania radia.
 
 Wyłączenie **ODPOWIEDZI PTT-B** blokuje odpowiedź z A zarówno na przypisanym kanale B, jak i na **OST. RX**. W ustawieniach starszej wersji zapis dawnego domyślnego **WYŁ.** jest taki sam jak brak wyboru, więc po aktualizacji oba przypadki przyjmują nową wartość domyślną.
 

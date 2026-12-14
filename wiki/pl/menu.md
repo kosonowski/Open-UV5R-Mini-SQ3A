@@ -15,10 +15,12 @@
 | `MODULATION` | `AUTO`, FM, AM, USB i tryby modułów. `AUTO` wybiera AM w paśmie lotniczym i FM gdzie indziej. USB służy do odbioru. |
 | `STEP` | Krok od 2,5 do 100 kHz. Dla USB od 0,1 do 4 kHz. |
 | `SQUELCH` | Blokada szumów 0–9 ustawiana osobno dla stron. |
-| `SCAN ADD` | **SKANUJ KANAŁ** oznacza wpis do listy skanowania. |
+| `SCAN ADD` | Gdy **SKANUJ KANAŁ** jest wyłączone, zwykły skan pomija kanał, nawet jeśli w strefie nie ma innych kanałów do skanowania. W Multiwatch możesz dodać go ręcznie. |
 | `SAVE CH`, `DEL CH` | Zapis ustawień VFO do pamięci lub usunięcie kanału. |
 
 Od SQ3A 1.0.29 w trybie **MR** zatwierdź każdą zmianę przesunięcia przez {{MENU}}. Klawisz {{EXIT}} anuluje edycję. Jeśli na SR3PO pozostał błędny odstęp, w **ODSTĘP TX/RX** wpisz `7600` (kHz) i naciśnij {{MENU}}. W **KIERUNEK SHIFTU** wybierz **−** i naciśnij {{MENU}}. Po powrocie na kanał powinno zostać 439,200 MHz RX i 431,600 MHz TX. Poprawnie zapisane kanały nie wymagają zmian.
+
+W programatorze zmiana RX zachowuje dotychczasowy odstęp. Jeśli widzisz np. **286,800 MHz**, sprawdź obie częstotliwości i popraw błędną parę w edytorze kanału. Aktualizacja nie zmienia automatycznie istniejących wpisów.
 
 Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotliwości VFO. Możliwości innych modułów zależą od wersji i sprzętu. [Katalog aplikacji](apps.md) podaje wymagania.
 
@@ -35,6 +37,14 @@ Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotli
 | `ZONE` | Wybiera strefę kanałów niezależnie dla A i B. Numer wpisany ręcznie pozwala wybrać kanał spoza strefy. |
 
 W SQ3A **POKAŻ KAN. SKANU** pokazuje kolejne sprawdzane kanały. **POWRÓT DUAL WATCH** ustala pauzę po ręcznej zmianie A/B, domyślnie 5 s. Multiwatch ma własne ustawienia **PRIORYTET A**, **POWRÓT MW**, **INTELIGENTNY MW** i **ODPOWIEDŹ PTT-B**. W **LIŚCIE SKANU** klawisz {{*}} otwiera skład Multiwatch, w którym zaznaczysz strefy i pojedyncze kanały. Szczegóły są w [instrukcji Multiwatch](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/SQ3A.md#multiwatch-vfo-b).
+
+### Jak dodać kanał tylko do Multiwatch
+
+1. Pozostaw **KANAŁY → SKANUJ KANAŁ** wyłączone. W trybie **MULTIWATCH VFO-B** naciśnij krótko {{#}} (F), potem {{MENU}} i {{*}}.
+2. W **SKŁAD MW** wybierz strzałkami numer kanału pod listą stref. Naciśnij {{MENU}}, żeby zmienić **−** na **+**. Jeśli nadal chcesz słuchać całej dotychczasowej strefy B, zaznacz też jej nazwę.
+3. Zapisz listę przez {{#}}. Naciśnij {{MENU}}, aby wznowić Multiwatch.
+
+Sam wybór strefy pomija kanały z wyłączonym **SKANUJ KANAŁ**. Po odznaczeniu pojedynczego kanału i zapisaniu listy znowu będzie pomijany. {{0}} i {{#}} przywracają automatyczny wybór według strefy B.
 
 ## Nadawanie {#transmit}
 

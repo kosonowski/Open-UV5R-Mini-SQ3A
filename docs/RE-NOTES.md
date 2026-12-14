@@ -448,6 +448,23 @@ CHANNEL_SaveTx checks the stored RX and previous TX and changes only the four BC
 the existing sector writer and readback. A receive-only channel stays receive-only. The record
 format and the two VFO logs are unchanged. See tests/chset_emu.mjs and tests/settings_host.c.
 
+In the 1.0.29 emulator, switching SHIFT off on a 144.800/431.600 MHz split left 286.800 MHz in a
+shared variable. Selecting minus on a subsequent 439.200 MHz simplex channel could then write
+152.400 MHz as TX. Retuning a simplex memory could also leave TX at the previous RX. These are
+synthetic cases. The fix scopes pending offsets to a side and clears the MR value on channel load.
+Imported splits remain readable and can be corrected explicitly. There is no automatic migration.
+
+In the 1.0.29 browser programmer, changing only the RX cell from 439.200 to 144.800 MHz left
+TX at 431.600 MHz, creating a +286.800 MHz split. Inline RX edits now retain the signed offset,
+including simplex, and keep receive-only records at TX zero. Enter in the full editor applies
+the current RX and offset before saving, even if the change event has not fired yet.
+
+The Multiwatch editor shows eligible memories independently of SCAN ADD. The existing SMW1
+individual bits take precedence over the default when building the scan map and checking PTT-B.
+The ordinary scanner and its list no longer fall back to all zone members. Only the Multiwatch
+DOWN action excludes a frequency from Multiwatch until restart. A priority visit to A preserves
+the configured B silence count. The 200 ms minimum probe still applies with zero delay or a carrier.
+
 Internal flash `0x93000` (the sector before `VM`) is 4 KB of high-entropy data, not this table, and the app
 never reads it directly. It may be JieLi's own factory data; its last 32 bytes (`0x93FE0` NRF, `0x94FE0` NRFB) are
 the per-radio record at the end of `PRCT`. `VM` itself holds only a few short JieLi records
