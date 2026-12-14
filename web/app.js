@@ -14,7 +14,7 @@ import { flashResult, initFlashLocale, label, language, number, tr } from './lib
 initFlashLocale();
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
-const primaryVersion = idx => idx.commits.find(c => c.tips?.includes('sq3a'))?.sha ?? defaultSha(idx);
+const primaryVersion = idx => idx.installer ?? idx.commits.find(c => c.tips?.includes('sq3a'))?.sha ?? defaultSha(idx);
 const state = { pictureBusy: false, variant: null, stock: null, patch: null, bin: null, img: null, checks: null, building: false,
   flashing: false, cancel: false, trace: [], source: 'build', own: null, ownName: '', appCheck: null };
 let meta, index, version = null, feats = [];   // feats: this version's switches (features.mk)

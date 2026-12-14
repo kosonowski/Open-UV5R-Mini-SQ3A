@@ -125,7 +125,7 @@ def toolchain_id(wasm):
     return h.hexdigest()[:8]
 
 
-def make_versions(out, recent, toolchain='', toolchains=()):
+def make_versions(out, recent, toolchain='', toolchains=(), installer_head=False):
     """versions/index.json and versions/<sha>.json for every tag, the newest `recent` commits that changed the build
     on any branch, and HEAD. -> the index"""
     vd = os.path.join(out, 'versions')
@@ -184,6 +184,8 @@ def make_versions(out, recent, toolchain='', toolchains=()):
     index = {'repo': repo_name(), 'head': head, 'built': fw_build(), 'toolchain': toolchain, 'toolchains': list(toolchains),
              'releases': releases,
              'branches': sorted(branches), 'commits': sorted(commits.values(), key=lambda c: c['time'], reverse=True)}
+    if installer_head:
+        index['installer'] = head
     with open(os.path.join(vd, 'index.json'), 'w', encoding='utf-8') as f:
         json.dump(index, f, indent=1)
     print('versions: %d commits, %d releases, %.1f MB' % (len(commits), len(releases), total / 1e6))
@@ -241,6 +243,7 @@ def main():
     ap.add_argument('--toolchain-wasm', default=os.path.expanduser('~/wasm/out'),
                     help='folder with llvm.wasm and clang-include/ (web/toolchain/build-wasm.sh)')
     ap.add_argument('--recent', type=int, default=40, help='recent commits to include, besides every tag and HEAD')
+    ap.add_argument('--installer-head', action='store_true', help='select this checkout as the installer default')
     ap.add_argument('--sdk', default=os.path.join(ROOT, 'build', 'sdk'))
     ap.add_argument('--builtins', help='pi32v2 libclang_rt.builtins.a (default: from --llvm-release)')
     ap.add_argument('--llvm-release', default='E:/toolchains/pi32v2-llvm',
@@ -285,7 +288,8 @@ def main():
         keep_tc.append((toolchain_id(w), w))
 
     # the firmware sources of each version (from git: commits, not uncommitted changes)
-    index = make_versions(out, a.recent, tc_id, [tc_id] + [k for k, _ in keep_tc if k != tc_id])
+    index = make_versions(out, a.recent, tc_id, [tc_id] + [k for k, _ in keep_tc if k != tc_id],
+                          installer_head=a.installer_head)
     meta = {'build': index['built'], 'repo': index['repo'], 'head': index['head']}
     json.dump(meta, open(os.path.join(out, 'meta.json'), 'w', encoding='utf-8'), indent=1)
 
