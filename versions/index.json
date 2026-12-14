@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "902f3a4ebf5b9028c956b42c2f2fccf6f137c5ec",
- "built": "v1.0.30",
+ "head": "2508417841142690f6c7622e88d16bd8a134755a",
+ "built": "v1.0.31",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.31",
+   "sha": "2508417841142690f6c7622e88d16bd8a134755a",
+   "date": "2026-12-14",
+   "time": 1797286737,
+   "subject": "Localize SQ3A update messages in Polish",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.30",
    "sha": "902f3a4ebf5b9028c956b42c2f2fccf6f137c5ec",
@@ -231,14 +239,40 @@
  ],
  "commits": [
   {
+   "sha": "2508417841142690f6c7622e88d16bd8a134755a",
+   "date": "2026-12-14",
+   "time": 1797286737,
+   "subject": "Localize SQ3A update messages in Polish",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "tips": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "3dd68d7803fb83e7"
+  },
+  {
+   "sha": "c5e84dcb4fdab310cf6a40ade3b4937ae58d431d",
+   "date": "2026-12-14",
+   "time": 1797285812,
+   "subject": "Publish SQ3A Edition website for 902f3a4",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
    "sha": "902f3a4ebf5b9028c956b42c2f2fccf6f137c5ec",
    "date": "2026-12-14",
    "time": 1797285543,
    "subject": "Release SQ3A 1.0.30 with accessible navigation and full changelog",
    "branches": [
-    "codex/android-sq3a"
-   ],
-   "tips": [
     "codex/android-sq3a"
    ],
    "edition": "SQ3A",
@@ -304,32 +338,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "1b6cc08d43b229fe"
-  },
-  {
-   "sha": "2f6f2bbb909dc3c5bd2291894fea9c153ca37552",
-   "date": "2026-12-14",
-   "time": 1797281161,
-   "subject": "Publish SQ3A Edition website for 73bbb18",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
-  },
-  {
-   "sha": "793b81388772ac14a72e2b8f64a2ccbc034bdc22",
-   "date": "2026-12-14",
-   "time": 1797279996,
-   "subject": "ui: add a bilingual Menu v2 editor for radio settings",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "cb5839f39169ce6d"
   },
   {
    "sha": "31bf50feef1e0803402ba54e2b35720de0dffc89",
@@ -735,5 +743,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "902f3a4ebf5b9028c956b42c2f2fccf6f137c5ec"
+ "installer": "2508417841142690f6c7622e88d16bd8a134755a"
 }

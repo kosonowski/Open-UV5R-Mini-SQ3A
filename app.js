@@ -9,7 +9,8 @@ import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
-import { flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js';
+import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js';
+import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 
 initFlashLocale();
 const $ = id => document.getElementById(id);
@@ -100,15 +101,19 @@ async function fetchBoth() {
     try {
       const b = await fetchStock(v, (g, t) => still() && msg($('m-stock'), tr('downloadMegaPct', 'Downloading from MEGA… {0} %', Math.floor(100 * g / (t || g)))));
       if (still()) await setStock(b);
-    } catch (e) { if (still()) msg($('m-stock'), tr('fetchError', 'Could not fetch it: {0}. Load the file by hand below.', e.message), 'bad'); }
+    } catch (e) { if (still()) fetchFailed($('m-stock'), e); }
   })());
   if (!state.patch) jobs.push((async () => {
     msg($('m-patch'), tr('download', 'Downloading...'));
-    try { const p = await fetchPatch(v, BASE); if (still()) setPatch(p); } catch (e) { if (still()) msg($('m-patch'), tr('fetchError', 'Could not fetch it: {0}. Load the file by hand below.', e.message), 'bad'); }
+    try { const p = await fetchPatch(v, BASE); if (still()) setPatch(p); } catch (e) { if (still()) fetchFailed($('m-patch'), e); }
   })());
   await Promise.all(jobs);
   $('b-fetch').disabled = false;
   await combine(); refresh();
+}
+function fetchFailed(el, error) {
+  const detail = transferProblem(error, 'Could not download the file. Check your connection and try again.');
+  msg(el, tr('fetchError', '{0} Load the file by hand below.', detail), 'bad');
 }
 $('b-fetch').addEventListener('click', () => { state.stock = null; state.patch = null; state.img = null; fetchBoth(); });
 
@@ -129,19 +134,19 @@ async function setStock(b) {
 $('f-patch').addEventListener('change', async e => {
   state.patch = null; state.img = null;
   const f = e.target.files[0]; if (!f) return refresh();
-  try { setPatch(JSON.parse(await f.text())); } catch (err) { msg($('m-patch'), err.message, 'bad'); }
+  try { setPatch(JSON.parse(await f.text())); } catch (err) { msg($('m-patch'), transferProblem(err, 'Could not read the file. Check its format and try again.'), 'bad'); }
   await combine(); refresh();
 });
 function setPatch(p) {
   try {
-    if (p.name !== 'baofeng-uv5rmini-firmware' || p.format !== 1) throw new Error(tr('invalidPatch', 'not a baofeng-uv5rmini-firmware patch'));
+    if (p.name !== 'baofeng-uv5rmini-firmware' || p.format !== 1) throw new TransferMessage(tr('invalidPatch', 'not a baofeng-uv5rmini-firmware patch'));
     const k = kind();
-    if (p.base !== k.base) throw new Error(tr('patchWrongRadio', 'this patch is for {0}, not {1}', p.base, k.base));
-    if (p.stock?.['.ufw']?.sha256 !== k.stockSha) throw new Error(tr('patchWrongStock', 'this patch is not made from {0}', k.stockFile));
+    if (p.base !== k.base) throw new TransferMessage(tr('patchWrongRadio', 'this patch is for {0}, not {1}', p.base, k.base));
+    if (p.stock?.['.ufw']?.sha256 !== k.stockSha) throw new TransferMessage(tr('patchWrongStock', 'this patch is not made from {0}', k.stockFile));
     state.patch = p;
     msg($("m-patch"), tr("patchOk", "ok: {0} (adds the loader to {1})", p.build?.name || p.version || "patch", k.base), "good");
   } catch (err) {
-    msg($('m-patch'), err.message, 'bad');
+    msg($('m-patch'), transferProblem(err, 'Could not read the file. Check its format and try again.'), 'bad');
   }
 }
 
@@ -168,7 +173,7 @@ async function pickVersion(ref) {
   msg($('ver-msg'), tr('loadingRef', 'Loading {0}…', ref.slice(0, 40)));
   $('st-ver').textContent = tr('loading', 'loading'); $('st-ver').className = 'v';
   try {
-    const v = await loadVersion(BASE, index, ref, s => msg($('ver-msg'), s));
+    const v = await loadVersion(BASE, index, ref, s => msg($('ver-msg'), preparationProgress(s)));
     version = v; feats = v.features;
     try { localStorage.setItem('uv5r-version', installerSha(index) + ' ' + v.sha); } catch { /* private window */ }
     renderVersions(v.sha);
@@ -179,7 +184,7 @@ async function pickVersion(ref) {
       (v.from === 'github' ? tr('gitHubFetched', ' (fetched from GitHub)') : '') + ('src/module/map.h' in v.files ? tr('appsReplace', '. Apps can be changed later without flashing.') : '') +
       (feats.length ? '' : tr('noFeatures', '. This version has no features.mk: it builds with its Makefile as it is.')), feats.length ? '' : 'warn');
   } catch (e) {
-    msg($('ver-msg'), e.message, 'bad');
+    msg($('ver-msg'), transferProblem(e, 'The firmware version could not be loaded. Check the version and your connection.'), 'bad');
     if (version) renderVersions(version.sha);
   }
   state.bin = null; state.img = null; state.checks = null;
@@ -359,19 +364,19 @@ $('b-build').addEventListener('click', async () => {
   $('build-details').open = true;
   state.building = true; state.bin = null; state.img = null; showChecks(); refresh();
   try {
-    if (!version) throw new Error(tr('needVersion', 'no version loaded'));
-    if (!state.variant) throw new Error(tr('needRadio', 'pick your radio in step 1 first: the two kinds get different builds'));
+    if (!version) throw new TransferMessage(tr('needVersion', 'no version loaded'));
+    if (!state.variant) throw new TransferMessage(tr('needRadio', 'pick your radio in step 1 first: the two kinds get different builds'));
     const v = version, k = kind();
-    if (!buildsKind(v)) throw new Error(tr('unavailableNrfb', 'this version cannot be built for NRFB radios; pick a newer one'));
-    log(`Version ${v.sha.slice(0, 10)} (${v.date}): ${v.subject}`);
-    const r = await buildFirmware(BASE, v, changed(), buildName(index, v, cfgCode(feats, features())), log, k.goal);
-    if (k !== kind()) throw new Error(tr('kindChanged', 'the radio kind changed during the build; build again'));
-    if (v !== version) throw new Error(tr('versionChanged', 'the version changed during the build; build again'));
+    if (!buildsKind(v)) throw new TransferMessage(tr('unavailableNrfb', 'this version cannot be built for NRFB radios; pick a newer one'));
+    log(tr('buildVersion', 'Version {0} ({1}): {2}', v.sha.slice(0, 10), v.date, v.subject));
+    const r = await buildFirmware(BASE, v, changed(), buildName(index, v, cfgCode(feats, features())), s => log(preparationProgress(s)), k.goal);
+    if (k !== kind()) throw new TransferMessage(tr('kindChanged', 'the radio kind changed during the build; build again'));
+    if (v !== version) throw new TransferMessage(tr('versionChanged', 'the version changed during the build; build again'));
     state.bin = r.bin; state.build = r.build; state.stamp = r.stamp;
     remember(r.bin, changed(), v.sha);               // a later update then sends only what changed (remote.html)
     await combine(log);
   } catch (e) {
-    log(tr('buildFailed', 'FAILED: ') + e.message);
+    log(tr('buildFailed', 'FAILED: ') + transferProblem(e, 'Build details are available in the browser console.'));
   }
   state.building = false; refresh();
 });
@@ -388,7 +393,7 @@ async function combine(log = logTo($('build-log'))) {
       if (!state.bin) { showChecks(); return; }
       const { img, crcs, checks, slot } = await prepareImage(state.stock, state.patch, state.bin, state.variant);
       state.img = img; state.checks = checks; state.crcs = crcs; state.slot = slot; state.appCheck = state.bin;
-      log(`Combined with your stock file and loader: ${img.length} bytes, every CRC checked.`);
+      log(tr('combinedImage', 'Combined with your stock file and loader: {0} bytes, every CRC checked.', number.format(img.length)));
       msg($('src-msg'), '');
     } else if (state.source === 'stock') {
       const img = await applyPatch(state.patch, state.stock);
@@ -413,8 +418,9 @@ async function combine(log = logTo($('build-log'))) {
     }
   } catch (e) {
     state.img = null; state.checks = null;
-    srcLog(tr('invalidImage', 'Not flashable: ') + e.message);
-    if (state.source !== 'build') msg($('src-msg'), tr('invalidImage', 'Not flashable: ') + e.message, 'bad');
+    const message = tr('invalidImage', 'Not flashable: ') + transferProblem(e, 'Could not read the file. Check its format and try again.');
+    srcLog(message);
+    if (state.source !== 'build') msg($('src-msg'), message, 'bad');
   }
   showChecks();
 }
@@ -431,7 +437,7 @@ $('f-own').addEventListener('change', async e => {
     const b = new Uint8Array(await f.arrayBuffer());
     if (!/\.(ufw|bin)$/i.test(f.name)) msg($('m-own'), tr('pickImage', 'Pick a .ufw or a .bin file.'), 'bad');
     else if (/\.bin$/i.test(f.name) && b.length > 0x80000) msg($('m-own'), tr('bigImage', 'Too big for a firmware.bin: is this a whole flash dump? Those are not flashed from here.'), 'bad');
-    else { state.own = b; state.ownName = f.name; msg($('m-own'), `${f.name}: ${number.format(b.length)} bytes`, 'good'); }
+    else { state.own = b; state.ownName = f.name; msg($('m-own'), tr('imageBytes', '{0}: {1} bytes', f.name, number.format(b.length)), 'good'); }
   }
   await combine(); refresh();
 });
@@ -488,12 +494,12 @@ $('b-flash').addEventListener('click', async () => {
     link = new WebSerialLink(port);
     await link.open(APP_BAUD);
     const [ok, text] = await flashRadio(link, state.img, {
-      log, progress: p => { $('progress').value = p; }, cancelled: () => state.cancel,
+      log: s => log(cableProgress(s)), progress: p => { $('progress').value = p; }, cancelled: () => state.cancel,
       trace: l => state.trace.push(l),
     });
     log((ok ? 'OK: ' : tr('notFinished', 'NOT DONE: ')) + flashResult(text));
   } catch (e) {
-    log(tr('stopped', 'Stopped: ') + e.message);
+    log(tr('stopped', 'Stopped: ') + transferProblem(e));
     if (/open/i.test(e.message)) log(tr('portBusy', 'Another program probably has the cable port open (CHIRP, a serial monitor, another flasher, or this page in a second tab). Close it and press Flash again.'));
   }
   if (link) await link.close();
@@ -506,7 +512,7 @@ $('b-dl-trace').addEventListener('click', () => download(state.trace.join('\n') 
 let pic = null;
 let picPreview = 0;
 async function withProgLink(job) {
-  if (!('serial' in navigator)) throw new Error(tr('noSerialTool', 'This browser has no Web Serial (use Chrome or Edge on a computer).'));
+  if (!('serial' in navigator)) throw new TransferMessage(tr('noSerialTool', 'This browser has no Web Serial (use Chrome or Edge on a computer).'));
   const port = await navigator.serial.requestPort();
   const link = new WebSerialLink(port);
   await link.open(PROG_BAUD);
@@ -525,7 +531,7 @@ async function showPic() {
   try {
     const raw = /\.bin$/i.test(f.name);
     if (raw && f.size !== PIC_BYTES)
-      throw new Error(tr('picRawSize', 'A boot picture .bin must contain exactly 32,768 bytes.'));
+      throw new TransferMessage(tr('picRawSize', 'A boot picture .bin must contain exactly 32,768 bytes.'));
     const next = raw ? new Uint8Array(await f.arrayBuffer()) : await pictureFrom(f, fit ? 'contain' : 'cover');
     if (preview !== picPreview) return;
     pic = next;
@@ -533,7 +539,7 @@ async function showPic() {
     $('b-pic-up').disabled = $('b-pic-dl').disabled = false;
   } catch (e) {
     if (preview === picPreview)
-      msg($('pic-msg'), tr('notPicture', 'Not a picture: ') + e.message, 'bad');
+      msg($('pic-msg'), tr('notPicture', 'Not a picture: ') + transferProblem(e, 'Could not read the file. Check its format and try again.'), 'bad');
   }
 }
 $('f-pic').addEventListener('change', showPic);
@@ -545,7 +551,7 @@ async function picJob(what, job) {
   for (const id of controls) $(id).disabled = true;
   msg($('pic-msg'), what + '...');
   try { await withProgLink(job); }
-  catch (e) { msg($('pic-msg'), e.message, 'bad'); }
+  catch (e) { msg($('pic-msg'), transferProblem(e, 'The radio did not respond. Check its power and connection.'), 'bad'); }
   state.pictureBusy = false; refresh();
   for (const id of controls) $(id).disabled = false;
   $('b-pic-up').disabled = !pic;
