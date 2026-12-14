@@ -203,6 +203,7 @@ export default {
   "built without saving": "Ta wersja radia nie obsługuje zapisu ustawień.",
   "not one of its values": "Wybierz jedną z dostępnych wartości.",
   "no channel there": "Pod tym numerem nie ma kanału.",
+  "the flash did not take it": "Nie udało się zapisać ustawienia w pamięci radia.",
   "12 letters at most": "Wpisz maksymalnie 12 znaków.",
   "outside the receiver": "Częstotliwość jest poza zakresem odbiornika.",
   "0 to 99 MHz": "Wpisz wartość od 0 do 99 MHz.",

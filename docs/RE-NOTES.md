@@ -440,6 +440,14 @@ replaces it, including an RX-only reception. The scan probe stays receive-only. 
 the channel record again at key-down. The emulator reproduced the initial refusal with SR3XX imported by
 the programmer and then recorded the programmed input (431.425 MHz) on the corrected build.
 
+In 1.0.28 a SHIFT or OFFSET change in MR updated the working VFO only. Switching channels or
+restarting reloaded the old absolute TX frequency from bytes 4–7 of the channel. The emulator
+reproduced this with SR3PO at 439.200 MHz and an old 434.200 MHz TX, without running the updater.
+Since SQ3A 1.0.29, MENU commits the edit and EXIT drops it. A remote setting commits immediately.
+CHANNEL_SaveTx checks the stored RX and previous TX and changes only the four BCD bytes, using
+the existing sector writer and readback. A receive-only channel stays receive-only. The record
+format and the two VFO logs are unchanged. See tests/chset_emu.mjs and tests/settings_host.c.
+
 Internal flash `0x93000` (the sector before `VM`) is 4 KB of high-entropy data, not this table, and the app
 never reads it directly. It may be JieLi's own factory data; its last 32 bytes (`0x93FE0` NRF, `0x94FE0` NRFB) are
 the per-radio record at the end of `PRCT`. `VM` itself holds only a few short JieLi records

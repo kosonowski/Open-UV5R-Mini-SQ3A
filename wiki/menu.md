@@ -15,6 +15,10 @@ the menu's keys do; `EXIT` goes back. [Keys and shortcuts](keys.md) has that pag
 
 What a channel keeps. SAVE CH writes the current VFO settings into the memory channel.
 
+Since SQ3A 1.0.29, in MR mode press `MENU` to save each SHIFT or OFFSET edit to that channel.
+`EXIT` cancels the current edit. For SR3PO enter `7600` (kHz) for OFFSET and select minus for
+SHIFT. This gives 439.200 MHz RX and 431.600 MHz TX. Existing memories need no change if correct.
+
 | Item | Values | What it does |
 | --- | --- | --- |
 | FREQUENCY | a frequency | `UP` and `DOWN` step, or type six digits. `MENU` accepts |

@@ -42,6 +42,19 @@ W **Narzędzia → Przemienniki** znajdziesz analogowe wpisy FM 2 m i 70 cm ozna
 
 Na stronie jest widoczna data danych z [Przemienniki.eu](https://przemienniki.eu/eksport-danych/). Plik katalogu odświeża się poleceniem `node web/tools/mkrepeaters.mjs YYYY-MM-DD`, podając datę pobrania. Przeglądarka pobiera mały katalog z GitHub Pages.
 
+## Przesunięcie przemiennika w pamięci kanałów
+
+Od wersji 1.0.29 w trybie **MR** klawisz **MENU** zapisuje zmianę odstępu lub kierunku w wybranym kanale. **EXIT** anuluje bieżącą edycję. Zmiany ze zdalnych ustawień zapisują się od razu. Kanał tylko do odbioru pozostaje zablokowany dla TX.
+
+Jeśli SR3PO ma już prawidłowe ustawienia, pozostaw je bez zmian. Jeśli wrócił błędny odstęp, popraw go raz po aktualizacji.
+
+1. Wybierz **SR3PO** w trybie **MR** i otwórz **MENU → KANAŁY**.
+2. W **ODSTĘP TX/RX** wpisz `7600` (kHz) i zatwierdź przez **MENU**.
+3. W **KIERUNEK SHIFTU** wybierz **−** i zatwierdź przez **MENU**.
+4. Przełącz kanał i wróć na SR3PO. Dla odbioru 439,200 MHz i przesunięcia −7,600 MHz częstotliwość nadawania wynosi 431,600 MHz.
+
+Nie trzeba używać **ZAPISZ KANAŁ**. Aktualizacja zachowuje dotychczasowe wpisy. Własne ustawienia VFO pozostają oddzielne.
+
 ## Multiwatch VFO-B
 
 Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIWATCH VFO-B**. To nowa nazwa Active Scan. Opcja jest też dostępna w Remote → Tools i w dotychczasowym skrócie WATCH MODE. A ma pierwszeństwo, a B przegląda kanały oznaczone **SKANUJ KANAŁ** (`SCAN ADD`) w swojej strefie lub całej pamięci. Skan pomija puste wpisy, częstotliwości spoza odbiornika, kanały z modulacją aplikacji, FM radio i pozycje pomijane przez zwykły skan. Squelch 0 na skanowanym kanale B staje się na czas podglądu squelchem 1.

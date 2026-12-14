@@ -1627,6 +1627,8 @@ static bool set_setting(const SetItem_t *it, int at)
 /* Repeater shift: the TX frequency follows the RX one at a fixed offset. s_offset keeps the offset while the shift
  * is off, so turning it back on finds it again. */
 static uint32_t s_offset;                /* 10 Hz */
+static uint32_t s_edit_offset;           /* pending MR edit, never used for PTT */
+static int8_t   s_edit_shift;
 static int      s_ch_pick = -1;          /* SAVE CH: the slot being chosen, 0-based */
 static bool     s_ch_typed;              /* a digit was typed in SAVE CH or OFFSET since the row was opened */
 
@@ -1643,10 +1645,15 @@ static uint32_t vfo_offset(void)
 	return sh > 0 ? gVfo.tx_freq - gVfo.freq : sh < 0 ? gVfo.freq - gVfo.tx_freq : s_offset;
 }
 
+static uint32_t default_offset(void)
+{
+	return gVfo.freq < 30000000u ? 60000u : 500000u;    /* 600 kHz on 2 m, 5 MHz on 70 cm */
+}
+
 static void shift_set(int dir)
 {
 	if (!s_offset)
-		s_offset = gVfo.freq < 30000000u ? 60000u : 500000u;    /* 600 kHz on 2 m, 5 MHz on 70 cm */
+		s_offset = default_offset();
 	gVfo.rx_only = false;
 	if (dir > 0)
 		gVfo.tx_freq = gVfo.freq + s_offset;
@@ -1654,6 +1661,41 @@ static void shift_set(int dir)
 		gVfo.tx_freq = gVfo.freq - s_offset;
 	else
 		gVfo.tx_freq = 0;
+}
+
+/* MR stores an absolute TX, separate from both VFO logs. Commit once on MENU or a remote
+ * setting, after checking that the channel still matches the working copy. */
+static const char *channel_shift(int dir, uint32_t offset)
+{
+	if (gVfo.rx_only)
+		return "RX ONLY";
+	if ((unsigned)s_ch >= CHANNEL_COUNT)
+		return "no channel there";
+	if (dir < 0 && offset >= gVfo.freq)
+		return "outside the receiver";
+	uint32_t tx = dir < 0 ? gVfo.freq - offset : dir > 0 ? gVfo.freq + offset : gVfo.freq;
+	if (!FREQ_OK(tx) || tx > FREQ_SAVED_MAX)
+		return "outside the receiver";
+#if SETTINGS_ENABLE_SAVE
+	uint32_t previous = gVfo.tx_freq ? gVfo.tx_freq : gVfo.freq;
+	if (!s_xf_ok || CHANNEL_SaveTx((uint16_t)s_ch, gVfo.freq, previous, tx))
+		return "the flash did not take it";
+	Side_t *other = &s_side[s_active ^ 1u];
+	if (other->mr && other->ch == s_ch && other->vfo.freq == gVfo.freq && !other->vfo.rx_only &&
+	    other->vfo.tx_freq == previous)
+		other->vfo.tx_freq = tx;
+	if (s_asc.target_number == (unsigned)s_ch + 1u && s_asc.target.rx == gVfo.freq && s_asc.target.tx == previous)
+		s_asc.target.tx = tx;
+#endif
+	s_offset = offset;
+	gVfo.tx_freq = tx;
+	RADIO_Apply();
+	return 0;
+}
+
+static bool channel_shift_edit(int id)
+{
+	return s_screen == SCREEN_MENU && s_mr && s_menu_edit && s_menu_sel == id;
 }
 
 /* a new RX frequency keeps the shift */
@@ -1737,9 +1779,12 @@ static const char *menu_value(int i, char *b)
 	case M_MOD:     return mode_name(s_mode[s_active]) ? mode_name(s_mode[s_active]) : L_MOD[gVfo.mod];
 	case M_RXTONE:  return TONE_Format(b, gVfo.rx_tone);
 	case M_TXTONE:  return TONE_Format(b, gVfo.tx_tone);
-	case M_SHIFT:   return gVfo.rx_only ? "RX ONLY" : vfo_shift() > 0 ? "+" : vfo_shift() < 0 ? "-" : "OFF";
+	case M_SHIFT: {
+		int sh = channel_shift_edit(i) ? s_edit_shift : vfo_shift();
+		return gVfo.rx_only ? "RX ONLY" : sh > 0 ? "+" : sh < 0 ? "-" : "OFF";
+	}
 	case M_OFFSET: {                     /* MHz.kHz */
-		uint32_t o = vfo_offset();
+		uint32_t o = channel_shift_edit(i) ? s_edit_offset : vfo_offset();
 		char *p = put_num(b, (unsigned)(o / 100000u));
 		o = (o / 100u) % 1000u;
 		*p++ = '.';
@@ -2094,8 +2139,14 @@ static void menu_change(int i, int dir)
 	case M_RXTONE: gVfo.rx_tone = TONE_Step(gVfo.rx_tone, dir); break;
 	case M_TXTONE: gVfo.tx_tone = TONE_Step(gVfo.tx_tone, dir); break;
 	case M_SHIFT: {                      /* OFF, +, - */
-		int sh = vfo_shift();
+		int sh = channel_shift_edit(i) ? s_edit_shift : vfo_shift();
 		int next = dir > 0 ? (sh == 0 ? 1 : sh == 1 ? -1 : 0) : (sh == 0 ? -1 : sh == -1 ? 1 : 0);
+		if (channel_shift_edit(i)) {
+			s_edit_shift = (int8_t)next;
+			if (next && !s_edit_offset)
+				s_edit_offset = default_offset();
+			return;
+		}
 		s_offset = vfo_offset();
 		gVfo.rx_only = false;
 		if (next)
@@ -2105,12 +2156,17 @@ static void menu_change(int i, int dir)
 		break;
 	}
 	case M_OFFSET: {                     /* 100 kHz a step */
-		int sh = vfo_shift();
-		s_offset = vfo_offset();
-		if (dir > 0 && s_offset < 10000000u - 10000u)
-			s_offset += 10000u;
+		uint32_t o = channel_shift_edit(i) ? s_edit_offset : vfo_offset();
+		if (dir > 0 && o < 10000000u - 10000u)
+			o += 10000u;
 		else if (dir < 0)
-			s_offset = s_offset > 10000u ? s_offset - 10000u : 0;
+			o = o > 10000u ? o - 10000u : 0;
+		if (channel_shift_edit(i)) {
+			s_edit_offset = o;
+			return;
+		}
+		int sh = vfo_shift();
+		s_offset = o;
 		if (sh)
 			shift_set(sh);
 		break;
@@ -2194,6 +2250,10 @@ static void draw_menu(void)
 		m.value = menu_value(s_menu_sel, b);
 		if (s_menu_sel == M_BATCAL)
 			m.note = UI_Local(s_menu_edit ? "MENU: SAVE" : "PRESS MENU");
+#if SETTINGS_ENABLE_SAVE
+		if (s_mr && s_menu_edit && (s_menu_sel == M_SHIFT || s_menu_sel == M_OFFSET))
+			m.note = UI_Local("MENU: SAVE");
+#endif
 		if (s_menu_sel == M_SCAN && s_active_scan && !s_scan_paused)
 			m.value = "STOP";
 		if (s_menu_sel != M_NAME && (s_menu_sel != M_CHNAME || !s_mr || !s_ch_name[0]) &&
@@ -4032,6 +4092,20 @@ static void menu_open(int sec, int id);
 /* MENU on a row: rows that act at once, rows that ask first (SAVE CH, DEL CH), or edit with UP/DOWN. */
 static void menu_enter(void)
 {
+	if (s_mr && (s_menu_sel == M_SHIFT || s_menu_sel == M_OFFSET)) {
+		if (gVfo.rx_only)
+			s_menu_say = "RX ONLY";
+		else if (!s_menu_edit) {
+			s_edit_shift = (int8_t)vfo_shift();
+			s_edit_offset = vfo_offset();
+			s_ch_typed = false;
+			s_menu_edit = 1;
+		} else if (!channel_shift(s_edit_shift, s_edit_offset))
+			s_menu_edit = 0;
+		else
+			s_menu_say = "CHANNEL SAVE FAILED";
+		return;
+	}
 	if (s_menu_sel >= M_APP0) {
 		app_open(menu_app(s_menu_sel));
 		return;
@@ -4361,16 +4435,20 @@ static void key_menu(KEY_Code_t k)
 		}
 	} else if (d >= 0 && s_menu_edit && s_menu_sel == M_OFFSET) {
 		/* typed in kHz: 6 0 0 = 600 kHz, 5 0 0 0 = 5 MHz */
-		int sh = vfo_shift();
-		uint32_t khz = s_ch_typed ? vfo_offset() / 100u : 0;
+		uint32_t khz = s_ch_typed ? (s_mr ? s_edit_offset : vfo_offset()) / 100u : 0;
 		khz = khz * 10u + (uint32_t)d;
 		if (khz > 99999u)
 			khz = (uint32_t)d;
-		s_offset = khz * 100u;
 		s_ch_typed = true;
-		if (sh)
-			shift_set(sh);
-		RADIO_Apply();
+		if (s_mr)
+			s_edit_offset = khz * 100u;
+		else {
+			int sh = vfo_shift();
+			s_offset = khz * 100u;
+			if (sh)
+				shift_set(sh);
+			RADIO_Apply();
+		}
 	}
 #if SETTINGS_ENABLE_SAVE
 	else if (d >= 0 && s_menu_edit && s_menu_sel == M_CHSAVE) {
@@ -7311,6 +7389,12 @@ static const char *put_list(int id, int k)
 
 	if (k < 0 || k >= n)
 		return "not one of its values";
+	if (s_mr && id == M_SHIFT) {
+		uint32_t offset = vfo_offset();
+		if (k && !offset)
+			offset = default_offset();
+		return channel_shift(k == 2 ? -1 : k, offset);
+	}
 	if (id >= M_SET0 && id < M_SETEND)
 		return set_setting(&SET_ITEMS[id - M_SET0], k) ? 0 : "the flash did not take it";
 	switch (id) {
@@ -7380,6 +7464,8 @@ static const char *put_other(int id, const char *v)
 		if (!get_dec(v, &d) || d < 0 || d >= 10000000)
 			return "0 to 99 MHz";
 		n = vfo_shift();
+		if (s_mr)
+			return channel_shift(n, (uint32_t)d);
 		s_offset = (uint32_t)d;
 		if (n)
 			shift_set(n);

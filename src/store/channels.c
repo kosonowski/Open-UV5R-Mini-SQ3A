@@ -206,6 +206,18 @@ int CHANNEL_Save(uint16_t n, const Channel_t *ch)
 	return STORE_Put((uint32_t)n * CHANNEL_SIZE, rec);
 }
 
+int CHANNEL_SaveTx(uint16_t n, uint32_t rx, uint32_t previous, uint32_t tx)
+{
+	Channel_t ch;
+	uint8_t b[4];
+	if (!tx || tx > 99999999u || !previous || !CHANNEL_Load(n, &ch) || ch.rx != rx || ch.tx != previous)
+		return -1;
+	if (tx == previous)
+		return 0;
+	put_bcd32(b, tx);
+	return store_put((uint32_t)n * CHANNEL_SIZE + 4u, b, sizeof b);
+}
+
 int CHANNEL_Delete(uint16_t n)
 {
 	uint8_t rec[CHANNEL_SIZE];

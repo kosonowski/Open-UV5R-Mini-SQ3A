@@ -278,6 +278,26 @@ int main(int argc, char **argv)
 		CHECK(CHANNEL_Load(5, &r) && r.rx == 43500000u && !r.narrow && !r.scan && !r.low_power && !strcmp(r.name, "B"),
 		      "changed channel read back");
 		CHECK(!memcmp(keep, flash + 6 * 32, 32), "the neighbour slot kept");
+		/* Editing a shift must keep even unmodelled and non-canonical CHIRP bytes intact. */
+		uint8_t before[32];
+		flash[5 * 32 + 12] = 0x37;
+		flash[5 * 32 + 31] = 0xFF;
+		memcpy(before, flash + 5 * 32, 32);
+		int writes = programs;
+		CHECK(CHANNEL_SaveTx(5, c.rx, c.tx, c.tx) == 0 && programs == writes, "same TX skips the write");
+		CHECK(CHANNEL_SaveTx(5, c.rx + 1, c.tx, 43160000u) != 0 &&
+		      CHANNEL_SaveTx(5, c.rx, c.tx + 1, 43160000u) != 0 &&
+		      CHANNEL_SaveTx(5, c.rx, c.tx, 100000000u) != 0 &&
+		      CHANNEL_SaveTx(6, 14552000u, 0, 14552000u) != 0 &&
+		      CHANNEL_SaveTx(999, c.rx, c.tx, 43160000u) != 0 && programs == writes,
+		      "reject a stale, unrepresentable or receive-only target");
+		fail_next = 1;
+		CHECK(CHANNEL_SaveTx(5, c.rx, c.tx, 43000000u) != 0 && !memcmp(before, flash + 5 * 32, 32),
+		      "a failed in-place TX program is reported");
+		CHECK(CHANNEL_SaveTx(5, c.rx, c.tx, 43160000u) == 0 && CHANNEL_Load(5, &r) && r.tx == 43160000u,
+		      "save the new TX in BCD");
+		CHECK(!memcmp(before, flash + 5 * 32, 4) && !memcmp(before + 8, flash + 5 * 32 + 8, 24) &&
+		      !memcmp(keep, flash + 6 * 32, 32), "only four TX bytes can change");
 		CHECK(CHANNEL_Delete(5) == 0 && !CHANNEL_Load(5, &r) && CHANNEL_Next(4, +1) == 6, "deleted");
 		CHECK(CHANNEL_Save(998, &c) == 0 && CHANNEL_Next(997, +1) == 998, "last slot");
 		CHECK(CHANNEL_Save(999, &c) != 0, "slot 999 refused");

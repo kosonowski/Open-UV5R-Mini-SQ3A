@@ -1,18 +1,21 @@
 // Squelch, step and power follow the channel, not the side (app.c channel_keep), in the built image in the emulator: two channels
 // saved with SAVE CH, the squelch changed on the first in channel mode; the second keeps its own, the first its new one, the
-// VFO its own.
+// VFO its own. Also check the MR repeater shift against the stored channel across a reboot.
 //   make ufw ...; node tests/chset_emu.mjs
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { crc16, decodeChannel, encodeChannel, encodeVfo, newChannel } from '../web/lib/cps.js';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, putSetting } from '../web/lib/settings.js';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); return ok; };
 class Emu extends LineLink {
-  constructor() {
+  constructor(ext) {
     super();
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--calib'], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--calib',
+      ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (/OUTSIDE/.test(l)) check(false, l);
       else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');
@@ -27,6 +30,13 @@ class Emu extends LineLink {
   async row(n) { for (const s of (await readConf(this)).sections) { const r = (await readSection(this, s.id)).find(x => x.name === n); if (r) return r; } return null; }
   async sql() { return (await this.row('SQUELCH')).value; }
   async setSql(v) { await putSetting(this, (await this.row('SQUELCH')).id, v); }
+  async set(n, v) { await putSetting(this, (await this.row(n)).id, v); }
+  async keys(...keys) { for (const k of keys) await this.key(k); }
+  async dump(file) {
+    this.p.stdin.write('EXT ' + file + '\n');
+    await this.cmd('ping');
+    return readFileSync(file);
+  }
   end() { this.p.stdin.write('QUIT\n'); this.p.kill(); }
 }
 
@@ -79,5 +89,56 @@ await r.key('DOWN');
 await r.key('UP');
 check((await pw()) === 'LOW', 'LOW kept too: ' + await pw());
 r.end();
+
+// Model a previously misconfigured memory, with a different offset in the VFO log.
+mkdirSync('build/tmp', { recursive: true });
+const initial = 'build/tmp/shift_initial.bin', saved = 'build/tmp/shift_saved.bin';
+const sr = JSON.parse(readFileSync('web/data/repeaters.json')).repeaters.find(s => s.name === 'SR3PO');
+const img = Buffer.alloc(0x200000, 255);
+const oldTx = sr.rx - 500000;
+img.set(encodeChannel(newChannel({ ...sr, tx: oldTx, hasExt: true, mod: 1, squelch: 2 })), 0);
+img.set(encodeChannel(newChannel({ name: 'OTHER', rx: 14560000, tx: 14500000 })), 32);
+img[12] = 0x37;
+img[31] = 0xff;
+for (let n = 0; n < 2; n++)
+  img.set(encodeVfo(new Uint8Array(32), { freq: 14520000 + n * 10000, shift: -1, offset: 60000, squelch: 3, step: 4 }), 0x8010 + n * 32);
+img.writeUInt16LE(crc16(img.subarray(0x8010, 0x8050)), 0x8050);
+writeFileSync(initial, img);
+const tx = flash => decodeChannel(flash.subarray(0, 32)).tx;
+const mr = new Emu(initial);
+await mr.cmd('ping');
+await mr.set('WATCH MODE', 1);
+await mr.set('A/B', 0);
+check((await mr.state()).includes('freq 439.200') && (await mr.row('OFFSET')).value === '5.0 MHZ', 'SR3PO starts at -5 MHz');
+await mr.keys('MENU', 'MENU', 'DOWN', 'DOWN', 'DOWN', 'DOWN', 'DOWN', 'MENU', '7', '6', '0', '0');
+check(tx(await mr.dump(saved)) === oldTx, 'typing digits does not write the channel');
+await mr.keys('EXIT', 'EXIT', 'EXIT');
+check((await mr.row('OFFSET')).value === '5.0 MHZ' && tx(await mr.dump(saved)) === oldTx, 'EXIT cancels the MR edit');
+await mr.keys('MENU', '0', '6', 'MENU', '7', '6', '0', '0', 'MENU', 'EXIT', 'EXIT');
+const flash = await mr.dump(saved);
+check(tx(flash) === 43160000 && sr.tx === 43160000, 'MENU saves the SR3PO input, 431.600 MHz');
+check(img.subarray(0, 4).equals(flash.subarray(0, 4)) && img.subarray(8, 4096).equals(flash.subarray(8, 4096)),
+  'only TX changed in the sector, including the other channel and unknown bytes');
+await mr.keys('UP', 'DOWN');
+check((await mr.row('OFFSET')).value === '7.6 MHZ', 'MR keeps the new offset after changing channels');
+mr.end();
+
+const boot = new Emu(saved);
+await boot.cmd('ping');
+check((await boot.row('SHIFT')).value === '-' && (await boot.row('OFFSET')).value === '7.6 MHZ', 'MR keeps -7.6 MHz after reboot');
+await boot.set('SHIFT', 0);
+check(tx(await boot.dump(saved)) === sr.rx, 'remote SHIFT OFF stores simplex');
+await boot.set('OFFSET', '5.0');
+await boot.set('SHIFT', 2);
+check(tx(await boot.dump(saved)) === oldTx, 'remote SHIFT minus applies the selected offset');
+await boot.set('OFFSET', '7.6');
+check(tx(await boot.dump(saved)) === sr.tx, 'remote OFFSET updates the channel');
+await boot.keys('MENU', '0', '5', 'MENU', 'UP', 'MENU', 'EXIT', 'EXIT');
+check(tx(await boot.dump(saved)) === sr.rx, 'keypad SHIFT OFF stores simplex');
+await boot.keys('MENU', '0', '6', 'MENU', '7', '6', '0', '0', 'MENU', 'UP', 'MENU', 'DOWN', 'MENU', 'EXIT', 'EXIT');
+check(tx(await boot.dump(saved)) === sr.tx, 'keypad OFFSET then SHIFT minus restores the programmed input');
+await boot.key('VM');
+check((await boot.state()).includes(' VFO ') && (await boot.row('OFFSET')).value === '0.6 MHZ', 'the VFO kept its separate offset');
+boot.end();
 console.log(bad ? bad + ' FAILED' : 'chset_emu: all passed');
 process.exit(bad ? 1 : 0);

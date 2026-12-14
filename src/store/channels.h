@@ -49,6 +49,8 @@ void CHANNEL_Encode(uint8_t rec[CHANNEL_SIZE], const Channel_t *ch, const uint8_
 #if SETTINGS_ENABLE_SAVE
 /* Write slot n (0-based) / make it empty, then read it back. 0 = done, -1 = failed. Only 0x0000-0x7CFF is touched. */
 int  CHANNEL_Save(uint16_t n, const Channel_t *ch);
+/* Change only the four TX bytes of a matching, transmit-capable memory. */
+int  CHANNEL_SaveTx(uint16_t n, uint32_t rx, uint32_t previous, uint32_t tx);
 int  CHANNEL_Delete(uint16_t n);
 /* A 32 byte record of the external flash, as above: a channel, or at a multiple of 32 in our own part of the block at 0xA000,
  * which stock and CHIRP leave empty (both end at 0xA1BF): the radio's name (store/name.h) and what apps keep. */

@@ -18,6 +18,8 @@
 | `SCAN ADD` | **SKANUJ KANAŁ** oznacza wpis do listy skanowania. |
 | `SAVE CH`, `DEL CH` | Zapis ustawień VFO do pamięci lub usunięcie kanału. |
 
+Od SQ3A 1.0.29 w trybie **MR** zatwierdź każdą zmianę przesunięcia przez {{MENU}}. Klawisz {{EXIT}} anuluje edycję. Jeśli na SR3PO pozostał błędny odstęp, w **ODSTĘP TX/RX** wpisz `7600` (kHz) i naciśnij {{MENU}}. W **KIERUNEK SHIFTU** wybierz **−** i naciśnij {{MENU}}. Po powrocie na kanał powinno zostać 439,200 MHz RX i 431,600 MHz TX. Poprawnie zapisane kanały nie wymagają zmian.
+
 Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotliwości VFO. Możliwości innych modułów zależą od wersji i sprzętu. [Katalog aplikacji](apps.md) podaje wymagania.
 
 ## Skanowanie {#scan}
