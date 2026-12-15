@@ -41,7 +41,7 @@ DwAction_t DW_Tick(bool enabled, bool busy, bool open, uint16_t tick_ms);
 #define AS_CHECK_MS 160u
 #define AS_RECHECK_MS 1000u
 #define AS_TONE_MS 400u
-#define AS_FAST_SETTLE_US 8000u
+#define AS_FAST_SETTLE_US 10000u
 
 typedef enum { AS_A, AS_B, AS_CHECK_A } ActiveScanPhase_t;
 typedef enum { AS_STAY, AS_NEXT_B, AS_RESUME_B, AS_RETURN_A } ActiveScanAction_t;
