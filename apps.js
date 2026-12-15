@@ -2,7 +2,7 @@
 // update, adding and removing, and the system's own update. remote.js owns the link and calls connected() and
 // disconnected(). See docs/PATCH-UPDATE.md.
 import { buildFirmware } from './lib/build.js';
-import { loadIndex, loadVersion, buildName, versionLabel, radioVersionLabel, isSq3aRelease, recentVersionOptions } from './lib/versions.js';
+import { loadIndex, loadVersion, buildName, versionLabel, radioVersionLabel, isSq3aRelease, latestSq3a, recentVersionOptions } from './lib/versions.js';
 import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
 import { loadMarket, fetchApp, shelf } from './lib/market.js';
@@ -655,6 +655,17 @@ for (const [id, toggleId, refresh] of [['a-version', 'a-app-archive', renderAppV
 }
 
 // --- start, link up, link down
+const defaultSystem = catalogue => catalogue && (catalogue.installer || latestSq3a(catalogue)?.sha || catalogue.head);
+const defaultApps = () => market?.versions.find(v => v.sha === index?.installer) || market?.versions.find(v => v.release) || market?.versions[0] || null;
+
+function showCatalogue(appSha, systemSha) {
+  version = market?.versions.find(v => v.sha === appSha) || defaultApps();
+  renderAppVersions(version?.sha);
+  $('a-verrow').hidden = (market?.versions.length || 0) < 2;
+  renderSystemVersions(commit(systemSha)?.sha || defaultSystem(index));
+  render();
+}
+
 const ready = (async () => {
   try { index = await loadIndex(BASE); } catch { /* a bare copy of the site */ }
   try { market = await loadMarket(BASE); market.versions = market.versions.filter(v => v.layout >= GOOD_LAYOUT); } catch (e) {
@@ -672,13 +683,41 @@ const ready = (async () => {
     });
     document.dispatchEvent(new Event('our-apps'));
   } catch { /* a bare copy of the site */ }
-  const pick = market?.versions.find(v => v.sha === index?.installer) || market?.versions.find(v => v.release) || market?.versions[0] || null;
-  version = pick;
-  renderAppVersions(version?.sha);
-  $('a-verrow').hidden = (market?.versions.length || 0) < 2;
-  renderSystemVersions(version?.sha || index?.head);
-  render();
+  showCatalogue();
 })();
+
+let checkingReleases = false;
+const catalogueInUse = () => busy || restart || own || picked.size;
+async function refreshReleases() {
+  await ready;
+  if (checkingReleases || catalogueInUse()) return;
+  checkingReleases = true;
+  try {
+    const next = await loadIndex(BASE);
+    const target = defaultSystem(next);
+    if (index && next.head === index.head && target === defaultSystem(index)
+        && latestSq3a(next)?.tag === latestSq3a(index)?.tag
+        && market?.versions.some(v => v.sha === target)) return;
+
+    const nextMarket = await loadMarket(BASE);
+    nextMarket.versions = nextMarket.versions.filter(v => v.layout >= GOOD_LAYOUT);
+    // Keep the current catalogue if the two published indexes are out of step or a transfer began while checking.
+    if (catalogueInUse() || !nextMarket.versions.some(v => v.sha === target)) return;
+    const appSha = version !== defaultApps() ? version?.sha : null;
+    const selected = $('a-sysver').value;
+    const systemSha = selected !== defaultSystem(index) ? selected : null;
+    index = next;
+    market = nextMarket;
+    showCatalogue(appSha, systemSha);
+  } catch { /* Leave the last successful list visible while offline. */ }
+  finally { checkingReleases = false; }
+}
+
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#updates' || location.hash === '#apps') refreshReleases();
+});
+window.addEventListener('pageshow', event => { if (event.persisted) refreshReleases(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshReleases(); });
 
 // Only show the browser prompt for a known upgrade. Don't open a simultaneous
 // request on the radio or start writing when the user asks to see its details.
