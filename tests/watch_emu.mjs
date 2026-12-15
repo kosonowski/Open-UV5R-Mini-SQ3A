@@ -9,6 +9,7 @@
 //   node tests/watch_emu.mjs --mw-tags        stable channel tags during Multiwatch scanning
 //   node tests/watch_emu.mjs --mw-a-label     B scan label and status-bar RX timer
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
+//   node tests/watch_emu.mjs --rx-volume      channel volume on manual RX, Dual Watch and Multiwatch
 //   node tests/watch_emu.mjs --mw-meter       signal view follows the heard Multiwatch channel
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
 //   node tests/watch_emu.mjs --tx-display     repeater input on the transmitting side
@@ -93,6 +94,74 @@ class Emu extends LineLink {
 
 
 const freqs = rows => rows.map(x => /freq (\S+)/.exec(x)[1]).filter((f, i, all) => i === 0 || f !== all[i - 1]);
+
+async function checkRxVolume() {
+  const flash = Buffer.alloc(0x200000, 0xFF);
+  const a = 14520000, b = 14535000, legacy = 14560000;
+  [
+    { name: 'LOUDER', rx: a, rxCorrection: 3 },
+    { name: 'QUIETER', rx: b, rxCorrection: -5 },
+    { name: 'LEGACY', rx: legacy },
+  ].forEach((ch, n) => flash.set(encodeChannel(newChannel({ ...ch, tx: ch.rx })), n * 32));
+  const file = 'build/tmp/watch_rx_volume.bin';
+  writeFileSync(file, flash);
+  const r = new Emu(file, true, false, true);
+  const memory = async n => {
+    if ((await r.state()).includes(' VFO ')) await r.key('VM');
+    for (const key of String(n).padStart(3, '0')) await r.key(key);
+  };
+  const volume = async () => parseInt((await r.cmd('bk 48'))[0].split('=').at(-1), 16);
+  const checkVolume = async (rx, level, what) => {
+    const reg = 0xB00F | ((level ? 4 * level + 3 : 0) << 4);
+    await r.control('RX 0');
+    await r.wait(350);
+    await r.control(`RX ${rx} 180`);
+    const at = await r.up(), freq = `freq ${(rx / 1e5).toFixed(3)} `;
+    let state, actual;
+    do {
+      state = await r.state();
+      if (r.rxOpen && state.includes(freq)) {
+        actual = await volume();
+        if (actual === reg) break;
+      }
+    } while (await r.up() - at < 3000);
+    check(actual === reg, `${what} (level ${level}, register ${actual?.toString(16)}, ${state})`);
+  };
+  try {
+    await r.cmd('ping');
+    await r.mode(1);
+    await r.setting('BAT SAVE', 0);
+    await r.setting('A/B', 0);
+    await r.setting('VOLUME', 10);
+    await memory(1);
+    await checkVolume(a, 13, 'manual RX adds the memory correction');
+    await r.setting('VOLUME', 15);
+    await checkVolume(a, 15, 'positive correction clips at the top');
+    await r.setting('VOLUME', 10);
+    await r.setting('SQUELCH', 3);
+    await checkVolume(a, 13, 'editing squelch on the radio keeps the memory correction');
+    await memory(3);
+    await checkVolume(legacy, 10, 'an older channel uses the standard volume');
+    await memory(1);
+    await r.setting('A/B', 1);
+    await memory(2);
+    await r.setting('A/B', 0);
+    await r.mode(2);
+    await checkVolume(b, 5, 'Dual Watch uses the correction of the B channel being heard');
+    await r.mode(3);
+    await checkVolume(b, 5, 'Multiwatch uses the correction of the B memory being scanned');
+    await checkVolume(a, 13, 'Multiwatch restores the A memory correction for an A call');
+    await r.mode(1);
+    await r.setting('A/B', 1);
+    await r.setting('VOLUME', 2);
+    await checkVolume(b, 0, 'negative correction clips at the bottom');
+    check(Number((await r.row('VOLUME')).value) === 2, 'the setting still holds the uncorrected volume');
+  } finally { r.end(); }
+}
+if (process.argv.includes('--rx-volume')) {
+  await checkRxVolume();
+  process.exit(bad ? 1 : 0);
+}
 
 async function checkScanDisplay() {
   const flash = Buffer.alloc(0x200000, 0xFF);

@@ -207,6 +207,32 @@ test('opening squelch and using the VFO are distinct in an extended channel', ()
   assert.equal(stored.step, 5);
   assert.deepEqual(Cps.validateChannel(stored).errors, []);
 });
+test('RX volume correction is signed, independent of squelch and follows its memory', () => {
+  const cp = memoryCodeplug();
+  const old = Cps.getChannel(cp, 0);
+  assert.equal(old.rxCorrection, 0);
+  for (const rxCorrection of [-7, -5, 0, 3, 7]) {
+    const raw = Cps.encodeChannel({ ...old, rxCorrection, squelch: 4, hasExt: true }, old.raw);
+    const saved = Cps.decodeChannel(raw);
+    assert.equal(saved.rxCorrection, rxCorrection);
+    assert.equal(saved.squelch, 4);
+    assert.equal(saved.tx, old.tx);
+  }
+  Cps.setChannel(cp, 0, { ...old, rxCorrection: -5 });
+  assert.deepEqual(Cps.reorderChannels(cp, [0], { start: 2 }), [2]);
+  const saved = Cps.fromBackup(Cps.toBackup(cp, 'volume test'));
+  assert.equal(Cps.getChannel(saved, 2).rxCorrection, -5);
+  assert.equal(Cps.getChannel(saved, 2).squelch, Cps.CHANNEL_USE_VFO);
+  const erase = { ...Cps.getChannel(saved, 2), rxCorrection: 0 };
+  Cps.setChannel(saved, 2, erase);
+  assert.equal(Cps.getChannel(saved, 2).rxCorrection, 0);
+  const rec = Cps.encodeChannel({ ...old, rxCorrection: 3 });
+  rec[19] ^= 1;
+  assert.equal(Cps.decodeChannel(rec).rxCorrection, 0, 'a broken extension is ignored');
+  for (const rxCorrection of [-8, 8, 1.5])
+    assert(Cps.validateChannel({ ...old, rxCorrection }).errors.some(s => s.startsWith('RX volume correction')));
+});
+
 test('editing RX keeps the signed shift, simplex and receive-only after a channel round trip', () => {
   for (const [tx, expected] of [[43160000, 13720000], [43920000, 14480000], [43980000, 14540000], [0, 0]]) {
     const old = Cps.newChannel({ rx: 43920000, tx, name: 'TEST', scan: false, txTone: 885 });

@@ -8,7 +8,8 @@
  *   14 bits 0-1: 0 = High power, else Low
  *   15 bit 6: 1 = narrow; bit 2: scan
  *   16-19 ours (CHIRP and stock leave them as they are): 16 the app mode's id (0 none), 17 bits 0-1 modulation
- *     (Modulation_t), 2-3 which of the app's modes (map.h ModHead_t modes), 4-7 step, 18 squelch, 19 = 0x5A ^ (16 + 17 + 18). Without that check byte (00 or FF from stock or
+ *     (Modulation_t), 2-3 which of the app's modes (map.h ModHead_t modes), 4-7 step, 18 squelch (low nibble) and
+ *     signed RX volume correction (high nibble, -8 reserved), 19 = 0x5A ^ (16 + 17 + 18). Without that check byte (00 or FF from stock or
  *     CHIRP) the channel has none of them: AUTO, no mode, the side's step and squelch.
  *   20-31 name, ASCII, ends at 0x00 or 0xFF
  *   empty: first byte 0xFF
@@ -38,6 +39,8 @@ typedef struct {
 bool CHANNEL_Decode(const uint8_t rec[CHANNEL_SIZE], Channel_t *ch);
 /* Read and decode slot n (0-based) from the external flash. */
 bool CHANNEL_Load(uint16_t n, Channel_t *ch);
+/* RX volume adjustment in steps, for a memory being heard on rx. */
+int8_t CHANNEL_RxCorrection(uint16_t n, uint32_t rx);
 /* Check whether slot n has a valid RX frequency by reading only its first four bytes. */
 bool CHANNEL_Filled(uint16_t n);
 /* Next / previous occupied slot from n (wrapping), or -1 if none. */

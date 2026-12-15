@@ -3226,6 +3226,21 @@ static unsigned mw_target_slot(void)
 	return s_side[1].mr && !s_mode[1] ? (unsigned)s_side[1].ch : CHANNEL_COUNT;
 }
 
+int8_t APP_RxCorrection(void)
+{
+	int ch = s_mr ? s_ch : -1;
+
+	if (!s_xf_ok || PROGRAM_Busy())
+		return 0;
+	if (s_asc.replying)
+		ch = (int)mw_target_slot();
+	else if (s_peek) {
+		const Side_t *other = &s_side[s_active ^ 1u];
+		ch = mw_on_a() ? s_asc.candidate.ch : other->mr ? other->ch : -1;
+	}
+	return ch >= 0 ? CHANNEL_RxCorrection((uint16_t)ch, gVfo.freq) : 0;
+}
+
 /* A manual return checks the chosen memory first. An automatic return keeps the scan order. */
 static void mw_return_target(bool first)
 {
@@ -6382,9 +6397,9 @@ static void dw_begin(void)
 	side_save();
 	gVfo = s_side[s_active ^ 1u].vfo;
 	gVfo.volume = keep.volume;            /* one volume for both, as stock; the squelch is the other side's own */
-	RADIO_Apply();
 	s_peek = true;
 	s_peek_held = false;
+	RADIO_Apply();
 }
 
 static void peek_end(void)
@@ -6522,9 +6537,9 @@ static void active_scan_tick(bool busy)
 			side_save();                  /* consecutive B windows must keep the original A */
 		gVfo = s_asc.candidate.vfo;
 		gVfo.volume = s_side[0].vfo.volume;
-		RADIO_Apply();
 		s_peek = true;
 		s_asc.carrier_b = false;
+		RADIO_Apply();
 	}
 	if (s_peek && s_asc.clock.held && !s_peek_held) {
 		s_asc.use_heard = true;
@@ -7458,7 +7473,7 @@ static void bc_tick(void)
 		find_free(0);
 		dw_end();
 		RADIO_Monitor(false);
-		if (!BCAST_Start(gVfo.freq, gVfo.volume)) {
+		if (!BCAST_Start(gVfo.freq, RADIO_RxVolume())) {
 			s_bc_fail = gVfo.freq;
 			note("FM RECEIVER FAILED", COLOR_TX);
 			return;
@@ -7467,13 +7482,14 @@ static void bc_tick(void)
 		s_bc_vol = gVfo.volume;
 		s_redraw = true;                 /* the start took about a second */
 	}
-	if (gVfo.freq != s_bc_freq) {
+	bool retuned = gVfo.freq != s_bc_freq;
+	if (retuned) {
 		s_bc_freq = gVfo.freq;
 		BCAST_Tune(s_bc_freq);
 	}
-	if (gVfo.volume != s_bc_vol) {
+	if (retuned || gVfo.volume != s_bc_vol) {
 		s_bc_vol = gVfo.volume;
-		BCAST_Volume(s_bc_vol);
+		BCAST_Volume(RADIO_RxVolume());
 	}
 	BCAST_Tick();
 }

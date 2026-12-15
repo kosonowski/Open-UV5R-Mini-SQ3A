@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The channel editor offers an RX volume correction from −7 to +7 steps. The radio applies it to the memory being heard in Dual Watch and Multiwatch too.
+
 - Button Map and the on-radio shortcut editor use the radio language for recognised app names and actions.
 
 - Polish now covers cable and Bluetooth programming, more menu and pairing messages, the empty battery screen, core and in-app updates, FM radio, system information, Task Manager and more APRS messages.

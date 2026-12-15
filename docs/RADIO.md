@@ -81,6 +81,11 @@ every app in the radio. A key held with nothing set works as a press. MONITOR on
 With an action on the flashlight key, the keys locked lock it too. An app that was deleted shows as NO SUCH APP.
 App names and known app actions are shown in the selected radio language. Changing the language keeps the assigned app and action.
 
+The programmer's Channels table offers RX volume correction from −7 to +7 steps. The radio adds it to
+the system volume and clips the result to 0–15. The tuned memory's correction applies to manual receive,
+memory scan, Dual Watch and Multiwatch. Older memories use zero. Use a codeplug backup to keep the correction
+when exporting. The standard CHIRP CSV has no column for it.
+
 The receiver tunes 18–660 and 840–1300 MHz, which is what the BK4819 covers; UP / DOWN step over the gap. The UV-K5's wide
 firmwares do the same thing in software only: they lift the limits. Above 660 MHz the 400–520 MHz front end is all there is, so
 only strong signals are heard, and the radio never transmits there, whatever the TX LOCK says. Frequencies from 1000 MHz on

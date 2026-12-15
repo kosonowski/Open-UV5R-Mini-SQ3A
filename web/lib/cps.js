@@ -41,6 +41,7 @@ export const HAM_BANDS = [[14400000, 14800000], [42000000, 45000000]];
 
 export const STEPS = [250, 500, 625, 1000, 1250, 2000, 2500, 5000, 10000];   // src/radio/radio.c RADIO_Steps
 export const CHANNEL_USE_VFO = 0xF;   // outside the radio's explicit step and squelch ranges
+export const RX_CORRECTION_MIN = -7, RX_CORRECTION_MAX = 7;
 export const MODULATION = ['Auto', 'FM', 'AM', 'USB'];
 export const PTT_ID = ['Off', 'At start', 'At end', 'Both'];
 
@@ -167,6 +168,7 @@ export function decodeChannel(rec) {
   else if (tx === 0) tx = rx;
   const hasExt = ((0x5A ^ sum8(rec, 16)) & 0xFF) === rec[19];
   const step = rec[17] >> 4, squelch = rec[18] & 15;
+  const correction = rec[18] >> 4;
   let name = '';
   for (let i = 0; i < 12 && rec[20 + i] && rec[20 + i] !== 0xFF; i++) {
     const c = rec[20 + i];
@@ -189,12 +191,13 @@ export function decodeChannel(rec) {
     modeIdx: hasExt ? (rec[17] >> 2) & 3 : 0,
     step: hasExt && step < STEPS.length ? step : CHANNEL_USE_VFO,
     squelch: hasExt && squelch <= 9 ? squelch : CHANNEL_USE_VFO,
+    rxCorrection: hasExt && correction !== 8 ? (correction > 8 ? correction - 16 : correction) : 0,
     name,
   };
 }
 
 // ch over old, as src/store/channels.c CHANNEL_Encode: a byte it does not model keeps its old value, and bytes
-// 16-19 stay as they were unless the channel holds our own fields (hasExt).
+// 16-19 stay as they were until the channel has an extended setting.
 export function encodeChannel(ch, old) {
   const rec = new Uint8Array(CHANNEL_SIZE);
   if (old && old.length >= CHANNEL_SIZE && old[0] !== 0xFF) rec.set(old.slice(0, CHANNEL_SIZE));
@@ -206,10 +209,11 @@ export function encodeChannel(ch, old) {
   rec[13] = (rec[13] & ~3) | (ch.pttId & 3);
   rec[14] = (rec[14] & ~3) | (ch.lowPower ? 1 : 0);
   rec[15] = (rec[15] & ~0x44) | (ch.narrow ? 0x40 : 0) | (ch.scan ? 0x04 : 0);
-  if (ch.hasExt) {
+  const correction = ch.rxCorrection ?? 0;
+  if (ch.hasExt || correction) {
     rec[16] = ch.mode & 0xFF;
     rec[17] = ((ch.mod & 3) | ((ch.modeIdx & 3) << 2) | ((ch.step & 15) << 4)) & 0xFF;
-    rec[18] = ch.squelch & 15;
+    rec[18] = ((correction & 15) << 4) | (ch.squelch & 15);
     rec[19] = (0x5A ^ sum8(rec, 16)) & 0xFF;
   }
   for (let i = 0; i < 12; i++) {
@@ -227,7 +231,7 @@ export function newChannel(over = {}) {
   return {
     rx: 0, tx: 0, rxTone: 0, txTone: 0, lowPower: false, pttId: 0, narrow: false, scan: true,
     signal: 0, hasExt: false, mode: 0, mod: 0, modeIdx: 0,
-    step: CHANNEL_USE_VFO, squelch: CHANNEL_USE_VFO, name: '', ...over,
+    step: CHANNEL_USE_VFO, squelch: CHANNEL_USE_VFO, rxCorrection: 0, name: '', ...over,
   };
 }
 
@@ -543,6 +547,9 @@ export function validateChannel(ch, lock) {
   if (toneKind(ch.txTone) === TONE_NONE && ch.txTone) errors.push('The transmit tone is not one the radio has.');
   if (ch.step >= STEPS.length && ch.step !== CHANNEL_USE_VFO) errors.push('The step is not one the radio has.');
   if (ch.squelch > 9 && ch.squelch !== CHANNEL_USE_VFO) errors.push('The squelch is 0 to 9.');
+  const correction = ch.rxCorrection ?? 0;
+  if (!Number.isInteger(correction) || correction < RX_CORRECTION_MIN || correction > RX_CORRECTION_MAX)
+    errors.push('RX volume correction must be a whole number from −7 to +7.');
   return { errors, warnings };
 }
 

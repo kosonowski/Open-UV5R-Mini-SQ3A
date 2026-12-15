@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Lista kanałów programatora ma korektę głośności RX od −7 do +7. Radio stosuje ją też przy odbiorze w Dual Watch i Multiwatch.
+
 - Mapa klawiszy i edytor skrótów na radiu wyświetlają polskie nazwy aplikacji i znanych akcji, np. SKÓRKI SQ3A, KALKULATOR i RICKROLL ODTWÓRZ.
 
 - Uzupełniono polskie komunikaty programatora przez Bluetooth i przewód, menu, parowania, rozładowanego akumulatora, aktualizacji oraz wbudowanych aplikacji FM, informacyjnych i menedżera zadań. Przetłumaczono też kolejne komunikaty dodatku APRS i ekrany aktualizacji w rdzeniu.

@@ -24,6 +24,8 @@ Jeśli Android pokaże powiadomienie o parowaniu, otwórz je od razu z panelu po
 
 Telefon pobiera pozycję tylko na żądanie z widocznego ekranu i nie zapisuje jej w plikach. GPS przyjmuje bieżący odczyt oraz dokładność zgłaszaną przez Androida do 150 m. Wysyłka odbywa się przez wybrane połączenie z radiem. Zapis do ustawień radia jest trwały w kompilacjach z obsługą zapisu. Późniejsze beacony radia mogą przekazać tę pozycję w eter. Automatyczna synchronizacja ruchu wymaga oddzielnej integracji z bieżącą pozycją w pamięci, żeby nie zapisywać jej wielokrotnie do flash.
 
+W **Kanałach** kolumna **Głośność RX** pozwala przypisać korektę od −7 do +7 kroków. Radio stosuje ją podczas odbioru z firmware obsługującym tę funkcję.
+
 ## Układy do oceny
 
 - **Pulpit** pokazuje ekran radia i klawiaturę, a niżej ustawienia i GPS.

@@ -48,6 +48,7 @@ Transmit tests: into a dummy load or on a band you may use, lowest power.
 - [ ] Hold the flashlight key on the main screen. Edit a numbered shortcut, check that EXIT discards the choice, then confirm a change with MENU and check it after a reboot. In help, press UP or DOWN once to move a full page and use MENU to open Button Map.
 - [ ] In Polish, set a key to Kalkulator or to Rickroll's Odtwórz action in the shortcut editor. Check the selection and run it. Change the radio to English and check the same assignment.
 - [ ] Hold MENU to open Quick Menu. Assign a setting and an installed app to number keys. Check both shortcuts and persistence across a restart.
+- [ ] In Channels, set +3 on one memory and −5 on another with the radio volume at 10. Write and reread the channel list. Check the two levels in manual receive, Dual Watch and Multiwatch, and verify that an old channel still uses the standard volume.
 - [ ] In Multiwatch, check both return channel settings after switching from B to A and after resuming with EXIT. Check the inactive S-meter scale and the shared antenna icon during RX and TX.
 - [ ] Enter a known partial battery percentage and check the displayed calibration after a restart. Repeat with a fully charged battery.
 - [ ] Open BT Pairing and pair Android 0.2.7. Reconnect from Android, disconnect it and pair the web programmer over BLE. Check that the saved Android pairing still works after restarting the radio.

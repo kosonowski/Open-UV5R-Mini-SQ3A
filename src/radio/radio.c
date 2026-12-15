@@ -153,10 +153,20 @@ static void rx_squelch_reset(void)
 	s_cut = false;
 }
 
+__attribute__((weak)) int8_t APP_RxCorrection(void) { return 0; }
+
+uint8_t RADIO_RxVolume(void)
+{
+	int level = (int)gVfo.volume + APP_RxCorrection();
+	return (uint8_t)(level < 0 ? 0 : level > 15 ? 15 : level);
+}
+
 static void audio(bool open)
 {
 	if (s_mute_ms || s_parked)
 		open = false;
+	if (open && !s_cut)
+		BK4819_SetVolume(RADIO_RxVolume());
 	BK4819_SetAF(open && !s_cut ?
 		(s_overlay || gVfo.mod == MOD_USB ? BK4819_AF_BB2 : RADIO_IsAm() ? BK4819_AF_AM : BK4819_AF_FM) :
 		BK4819_AF_MUTE);

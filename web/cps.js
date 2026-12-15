@@ -282,6 +282,7 @@ function buildChannelsPane() {
               <th class="c-select" scope="col" aria-label="${esc(t("Selection"))}"></th>
               <th class="c-num">${esc(t("No."))}</th><th class="c-nm">${esc(t("Name"))}</th><th class="c-rx">RX · MHz</th>
               <th class="c-off" scope="col" title="${esc(t("Offset (MHz)"))}">${esc(t("Offset"))}</th>
+              <th class="c-rv" scope="col" title="${esc(t("RX volume correction"))}">${esc(t("RX volume"))}</th>
               <th class="c-tx">TX · MHz</th><th class="c-rt">${esc(t("RX tone"))}</th><th class="c-tt">${esc(t("TX tone"))}</th>
               <th class="c-pw">${esc(t("Pwr"))}</th><th class="c-bw">${esc(t("Width"))}</th><th class="c-sc">${esc(t("Scan"))}</th>
               <th class="c-zn">${esc(t("Zones"))}</th>
@@ -336,11 +337,15 @@ function buildChannelsPane() {
 
   bindChannelDrag();
   $('cps-rows').addEventListener('click', e => {
-    if (e.target.closest('.c-select, .c-off, .c-grip')) return;
+    if (e.target.closest('.c-select, .c-off, .c-rv, .c-grip')) return;
     const tr = e.target.closest('tr.cps-tr');
     if (tr) selectRow(+tr.dataset.slot, e);
   });
   $('cps-rows').addEventListener('change', e => {
+    if (e.target.matches('select.cps-rx-correction')) {
+      commitCell(+e.target.closest('tr').dataset.slot, 'rv', e.target.value);
+      return;
+    }
     if (e.target.matches('select.cps-offset')) {
       const row = e.target.closest('tr');
       if (!state.busy && e.target.value === 'custom') startCellEdit(row, 'off');
@@ -352,7 +357,7 @@ function buildChannelsPane() {
     selectRow(slot, { ctrlKey: true }, false);
   });
   $('cps-rows').addEventListener('dblclick', e => {
-    if (e.target.closest('.c-select, .c-off, .c-grip')) return;
+    if (e.target.closest('.c-select, .c-off, .c-rv, .c-grip')) return;
     const tr = e.target.closest('tr.cps-tr');
     if (!tr) return;
     const k = e.target.closest('td')?.dataset.k;
@@ -623,6 +628,12 @@ function moveCursor(slot, e) {
 const offsets = [-760000, -60000, 0, 60000, 760000];
 const freqNumber = new Intl.NumberFormat(language, { minimumFractionDigits: 3, maximumFractionDigits: 5 });
 const offsetNumber = new Intl.NumberFormat(language, { minimumFractionDigits: 3, maximumFractionDigits: 5, signDisplay: 'exceptZero' });
+const stepNumber = new Intl.NumberFormat(language, { signDisplay: 'exceptZero' });
+
+function rxCorrectionOptions(control, selected) {
+  for (let n = Cps.RX_CORRECTION_MIN; n <= Cps.RX_CORRECTION_MAX; n++)
+    control.add(new Option(stepNumber.format(n), n, false, n === selected));
+}
 
 function offsetSelect(ch, slot) {
   const control = el('select', 'cps-offset');
@@ -663,7 +674,7 @@ function channelRow({ slot, ch }) {
   const zones = ch ? (state.zidx.get(slot) || []).map(i => state.zoneNames[i] || t("Zone {0}", i + 1)).join(', ') : '';
   const cells = [
     ['num', String(slot + 1)], ['nm', ch ? (ch.name || t("(no name)")) : ''],
-    ['rx', ch ? freqNumber.format(ch.rx / 1e5) : ''], ['off', ch && !ch.tx ? 'RX' : ''],
+    ['rx', ch ? freqNumber.format(ch.rx / 1e5) : ''], ['off', ch && !ch.tx ? 'RX' : ''], ['rv', ''],
     ['tx', ch?.tx ? freqNumber.format(ch.tx / 1e5) : ''],
     ['rt', ch && ch.rxTone ? Cps.toneText(ch.rxTone) : ''], ['tt', ch && ch.txTone ? Cps.toneText(ch.txTone) : ''],
     ['pw', ch ? (ch.lowPower ? 'L' : 'H') : ''], ['bw', ch ? (ch.narrow ? 'N' : 'W') : ''],
@@ -672,6 +683,12 @@ function channelRow({ slot, ch }) {
   for (const [k, text] of cells) {
     const td = el('td', 'c-' + k, text);
     if (k === 'off' && ch?.tx) td.append(offsetSelect(ch, slot));
+    if (k === 'rv' && ch) {
+      const control = el('select', 'cps-rx-correction');
+      control.setAttribute('aria-label', t("RX volume correction for channel {0}", slot + 1));
+      rxCorrectionOptions(control, ch.rxCorrection);
+      td.append(control);
+    }
     if (k === 'sc' && ch && !ch.scan) td.title = t("Skip in ordinary scan");
     td.dataset.k = k;
     tr.append(td);
@@ -763,6 +780,11 @@ function commitCell(slot, key, text) {
   let ch = { ...old };
   let problem = '';
   if (key === 'nm') ch.name = text.trim().slice(0, 12);
+  else if (key === 'rv') {
+    ch.rxCorrection = Number(text);
+    if (!/^(?:-[1-7]|[0-7])$/.test(text)) problem = t("RX volume correction must be a whole number from −7 to +7.");
+    else if (ch.rxCorrection === old.rxCorrection) return;
+  }
   else if (key === 'off') {
     ch = Cps.withOffset(old, text);
     if (!ch || Cps.validateChannel(ch, txLock).errors.length) problem = t("Check the offset and transmit frequency.");
@@ -785,7 +807,8 @@ function commitCell(slot, key, text) {
   if (problem) { paneMsg(problem, 'bad'); paintRows(); return; }
   edit(() => Cps.setChannel(state.cp, slot, ch));
   paneMsg(t("Saved."), 'good');
-  if (key === 'off') $('cps-rows').querySelector(`tr[data-slot="${slot}"] select`)?.focus({ preventScroll: true });
+  if (key === 'off' || key === 'rv')
+    $('cps-rows').querySelector(`tr[data-slot="${slot}"] .c-${key} select`)?.focus({ preventScroll: true });
 }
 
 function buildSettingsPane() {
@@ -1147,6 +1170,8 @@ function renderEditor() {
           <option value="off">${esc(t("Receive only"))}</option></select></label>
         <label class="cps-field"><span>${esc(t("Offset (MHz)"))}</span><input id="ce-off" inputmode="decimal" autocomplete="off"></label>
         <label class="cps-field"><span>${esc(t("Receive tone"))}</span><select id="ce-rt"></select></label>
+        <label class="cps-field"><span>${esc(t("RX volume correction"))}</span><select id="ce-rv" aria-describedby="ce-rv-help"></select>
+          <small id="ce-rv-help">${esc(t("Added to the radio's receive volume in steps. At 0, the channel uses the standard volume."))}</small></label>
         <label class="cps-field"><span>${esc(t("Transmit tone"))}</span><select id="ce-tt"></select></label>
         <label class="cps-field"><span>${esc(t("Power"))}</span><select id="ce-power">
           <option value="0">${esc(t("High"))}</option><option value="1">${esc(t("Low"))}</option></select></label>
@@ -1160,7 +1185,6 @@ function renderEditor() {
           <label class="cps-field"><span>${esc(t("Step"))}</span><select id="ce-step"></select></label>
           <label class="cps-field"><span>${esc(t("Squelch"))}</span><select id="ce-sql" aria-describedby="ce-sql-help"></select></label>
           <p class="small" id="ce-sql-help">${esc(t("Use VFO keeps the side's current squelch. At 0, the speaker stays open even without a signal."))}</p>
-          <p class="small">${esc(t("These three live in bytes 16 to 19, which CHIRP leaves alone. On a channel that has none of them the page keeps those bytes as they are until you change one."))}</p>
         </details>
       </div>
       <p id="ce-msg" class="msg" aria-live="polite"></p>
@@ -1176,6 +1200,7 @@ function renderEditor() {
     Cps.STEPS.forEach((s, i) => $('ce-step').append(new Option((s / 100).toFixed(2) + ' kHz', i)));
     $('ce-sql').append(new Option(t("Use VFO"), Cps.CHANNEL_USE_VFO), new Option(t("0 · Squelch off"), 0));
     for (let i = 1; i <= 9; i++) $('ce-sql').append(new Option(String(i), i));
+    rxCorrectionOptions($('ce-rv'), 0);
     Cps.PTT_ID.forEach((label, i) => $('ce-ptt').append(new Option(t(label), i)));
 
     $('ce-close').addEventListener('click', closeEditor);
@@ -1215,6 +1240,7 @@ function renderEditor() {
   $('ce-mod').value = ch.mod;
   $('ce-step').value = ch.step;
   $('ce-sql').value = ch.squelch;
+  $('ce-rv').value = ch.rxCorrection;
   const zones = Cps.zonesOf(state.cp), sig = zones.map(z => z.name).join('|');
   const zbox = $('ce-zones');
   zbox.hidden = !zones.length;
@@ -1274,6 +1300,7 @@ function readEditor() {
     mod: +$('ce-mod').value,
     step: +$('ce-step').value,
     squelch: +$('ce-sql').value,
+    rxCorrection: +$('ce-rv').value,
     hasExt: old.hasExt || touchedExt,
   };
 }
@@ -1698,6 +1725,7 @@ function renderBulk() {
         <label class="cps-field"><span>${esc(t("Scan"))}</span><select id="cb-scan">
           <option value="">${esc(t("Keep"))}</option><option value="1">${esc(t("In the scan"))}</option><option value="0">${esc(t("Not in the scan"))}</option></select></label>
         <label class="cps-field"><span>${esc(t("Step"))}</span><select id="cb-step"></select></label>
+        <label class="cps-field"><span>${esc(t("RX volume correction"))}</span><select id="cb-rv"><option value="">${esc(t("Keep"))}</option></select></label>
         <label class="cps-field"><span>${esc(t("Zone"))}</span><select id="cb-zone"></select></label>
       </div>
       <div class="actions">
@@ -1713,9 +1741,10 @@ function renderBulk() {
     for (const sel of ['cb-rt', 'cb-tt', 'cb-step']) $(sel).append(new Option(t("Keep"), ''));
     for (const o of Cps.toneOptions()) { $('cb-rt').append(new Option(t(o.label), o.value)); $('cb-tt').append(new Option(t(o.label), o.value)); }
     Cps.STEPS.forEach((s, i) => $('cb-step').append(new Option((s / 100).toFixed(2) + ' kHz', i)));
+    rxCorrectionOptions($('cb-rv'));
     $('cb-apply').addEventListener('click', () => {
       const power = $('cb-power').value, bw = $('cb-bw').value, rt = $('cb-rt').value, tt = $('cb-tt').value;
-      const scan = $('cb-scan').value, step = $('cb-step').value;
+      const scan = $('cb-scan').value, step = $('cb-step').value, correction = $('cb-rv').value;
       const list = selectedSlots();
       edit(() => {
         for (const slot of list) {
@@ -1727,6 +1756,7 @@ function renderBulk() {
           if (tt !== '') ch.txTone = +tt;
           if (scan !== '') ch.scan = scan === '1';
           if (step !== '') { ch.step = +step; ch.hasExt = true; }
+          if (correction !== '') ch.rxCorrection = +correction;
           Cps.setChannel(state.cp, slot, ch);
         }
       });

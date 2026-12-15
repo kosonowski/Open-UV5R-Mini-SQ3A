@@ -54,6 +54,8 @@ uint8_t  RADIO_StepN(void);
 
 void         RADIO_Init(void);
 void         RADIO_Apply(void);            /* after any change to gVfo */
+uint8_t      RADIO_RxVolume(void);         /* software volume with the tuned memory's correction */
+int8_t       APP_RxCorrection(void);       /* app.c supplies the channel of the live receiver */
 void         RADIO_Tick(void);             /* every 10 ms: squelch */
 bool         RADIO_ToneHeard(void);        /* the receive tone is heard (true with no receive tone) */
 bool         RADIO_Carrier(void);          /* a signal is there (squelch or RSSI), whether or not its tone matches */

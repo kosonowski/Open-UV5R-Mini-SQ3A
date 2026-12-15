@@ -31,6 +31,11 @@ static uint16_t tone(const uint8_t *p)
 
 _Static_assert(sizeof(Channel_t) == 36, "Channel_t: apps built before have this size");
 
+static bool has_extension(const uint8_t *rec)
+{
+	return (uint8_t)(0x5Au ^ (uint8_t)(rec[16] + rec[17] + rec[18])) == rec[19];
+}
+
 bool CHANNEL_Decode(const uint8_t rec[CHANNEL_SIZE], Channel_t *ch)
 {
 	int i;
@@ -47,7 +52,7 @@ bool CHANNEL_Decode(const uint8_t rec[CHANNEL_SIZE], Channel_t *ch)
 	ch->ptt_id = rec[13] & 3u;
 	ch->narrow = (rec[15] & 0x40u) != 0;
 	ch->scan = (rec[15] & 0x04u) != 0;
-	ch->has_ext = (uint8_t)(0x5Au ^ (uint8_t)(rec[16] + rec[17] + rec[18])) == rec[19];
+	ch->has_ext = has_extension(rec);
 	ch->mode = ch->has_ext ? rec[16] : 0;
 	ch->mod = ch->has_ext ? rec[17] & 3u : 0;
 	ch->mode_idx = ch->has_ext ? rec[17] >> 2 & 3u : 0;
@@ -69,6 +74,20 @@ bool CHANNEL_Load(uint16_t n, Channel_t *ch)
 		return false;
 	EXTFLASH_Read((uint32_t)n * CHANNEL_SIZE, rec, sizeof rec);
 	return CHANNEL_Decode(rec, ch);
+}
+
+int8_t CHANNEL_RxCorrection(uint16_t n, uint32_t rx)
+{
+	uint8_t rec[20];
+	uint32_t saved;
+
+	if (n >= CHANNEL_COUNT)
+		return 0;
+	EXTFLASH_Read((uint32_t)n * CHANNEL_SIZE, rec, sizeof rec);
+	if (!has_extension(rec) || !bcd32(rec, &saved) || saved != rx)
+		return 0;
+	int value = rec[18] >> 4;
+	return (int8_t)(value > 8 ? value - 16 : value == 8 ? 0 : value);
 }
 
 bool CHANNEL_Filled(uint16_t n)
@@ -124,9 +143,10 @@ void CHANNEL_Encode(uint8_t rec[CHANNEL_SIZE], const Channel_t *ch, const uint8_
 	rec[14] = (uint8_t)((rec[14] & ~3u) | (ch->low_power ? 1u : 0u));
 	rec[15] = (uint8_t)((rec[15] & ~0x44u) | (ch->narrow ? 0x40u : 0u) | (ch->scan ? 0x04u : 0u));
 	if (ch->has_ext) {
+		uint8_t correction = has_extension(rec) ? rec[18] & 0xF0u : 0;
 		rec[16] = ch->mode;
 		rec[17] = (uint8_t)((ch->mod & 3u) | (ch->mode_idx & 3u) << 2 | (ch->step & 15u) << 4);
-		rec[18] = ch->squelch & 15u;
+		rec[18] = (uint8_t)(correction | (ch->squelch & 15u));
 		rec[19] = (uint8_t)(0x5Au ^ (uint8_t)(rec[16] + rec[17] + rec[18]));
 	}
 	for (i = 0; i < 12; i++) {

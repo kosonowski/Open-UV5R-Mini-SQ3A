@@ -6,6 +6,8 @@ SQ3A's configurable status pulse drives the green RX indicator on PB9. The LCD b
 
 App shortcuts store the module ID and the action index from `APP_SHORTCUTS`. The Polish LCD catalogue translates app titles and known actions when drawing the menu. The programmer keeps the original module labels.
 
+The high nibble of channel byte 18 holds the signed RX volume correction. The existing channel extension checksum covers it. The audio path reads it from the tuned memory when the speaker opens. Silent probes use the ordinary volume path.
+
 ## RF chip: Beken BK4819 (same family as the UV-K5)
 
 Evidence:
