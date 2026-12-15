@@ -50,7 +50,7 @@ Jeśli przytrzymanie **MENU** ma inną funkcję, szybkie menu otworzysz przez **
 
 ## Klawisze podczas skanowania {#what-the-keys-do-while-scanning}
 
-W zwykłym skanie strzałki zmieniają kierunek. {{0}} pomija częstotliwość do wyłączenia radia, {{1}} przywraca pominięcia, a {{EXIT}} kończy skan i wraca do pozycji początkowej. W Multiwatch przy zatrzymanym B **GÓRA** przechodzi dalej, **DÓŁ** pomija częstotliwość do wyłączenia radia. Na ekranie głównym {{EXIT}} wstrzymuje i wznawia Multiwatch. **F → EXIT** przełącza na pojedynczy odsłuch A/B. **F → 8** przechodzi z Multiwatch do jednego VFO.
+W zwykłym skanie strzałki zmieniają kierunek. {{0}} pomija częstotliwość do wyłączenia radia, {{1}} przywraca pominięcia, a {{EXIT}} kończy skan i wraca do pozycji początkowej. Gdy Multiwatch zatrzyma się na sygnale B, **GÓRA** pomija częstotliwość na czas ustawiony w **Skanowanie → Czas pominięcia MW** (domyślnie 3 minuty). **DÓŁ** pomija ją do restartu. Na ekranie głównym {{EXIT}} wstrzymuje i wznawia Multiwatch. **F → EXIT** przełącza na pojedynczy odsłuch A/B. **F → 8** przechodzi z Multiwatch do jednego VFO.
 
 ## Pomoc klawiszy {#the-key-help-page}
 

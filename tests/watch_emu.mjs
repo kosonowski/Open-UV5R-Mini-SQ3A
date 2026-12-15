@@ -1373,13 +1373,14 @@ async function waitForGroupReception() {
   return false;
 }
 check(await waitForGroupReception(), 'the interference is received on B');
-await group.cmd('key UP 70');
-const afterUp = freqs(await group.samples(900));
+await group.key('UP');
 const nextScreen = (await group.cmd('screen')).join('\n');
-check(nextScreen.includes('MW: NEXT CHANNEL'), `UP shows the next-channel notice (${nextScreen.replace(/.*\n/g, '')})`);
-check(afterUp.includes('145.200') && afterUp.some(f => f !== '145.200' && f !== '145.500'),
+check(nextScreen.includes('MW: TIMED SKIP'), `UP shows the timed-skip notice (${nextScreen.replace(/.*\n/g, '')})`);
+const afterUp = freqs(await group.samples(900));
+check(afterUp.includes('145.200') && afterUp.some(f => f !== '145.200') && !afterUp.includes('145.500'),
   `UP resumes the scan with A still on its original frequency (${afterUp})`);
-check(await waitForGroupReception(), 'a channel remains eligible after UP');
+await group.control('ELAPSE 181000');
+check(await waitForGroupReception(), 'the frequency is eligible again when the timed skip expires');
 await group.key('DOWN');
 const ignoredScreen = (await group.cmd('screen')).join('\n');
 check(ignoredScreen.includes('MW: FREQ SKIPPED'), `DOWN shows the frequency exclusion notice (${ignoredScreen.replace(/.*\n/g, '')})`);
