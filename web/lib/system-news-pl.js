@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Multiwatch listens on B after PTT-B": "Multiwatch nasłuchuje na B po PTT-B",
   "LCD sleeps when the backlight times out": "LCD zasypia po wygaszeniu podświetlenia",
   "Menu help explains battery save and sleep": "Opisy oszczędzania baterii i uśpienia w menu",
   "Standby backlight flashes keep the LCD blank": "Ekran wygaszony podczas błysku czuwania",

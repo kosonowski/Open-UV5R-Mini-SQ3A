@@ -32,7 +32,7 @@ const guide = {
     'DW RESUME': ['Czas do wznowienia Dual Watch po ręcznym przełączeniu A/B.', 'Delay before Dual Watch resumes after a manual A/B switch.'],
     'MW A PRIORITY': ['Określa, po ilu kanałach z listy B Multiwatch ponownie sprawdza VFO A.', 'Sets how many B channels Multiwatch checks before revisiting VFO A.'],
     'MW SMART': ['Częściej sprawdza częstotliwości, na których wykryto ostatnio aktywność.', 'Rechecks recently active frequencies more often.'],
-    'MW RESUME': ['Czas oczekiwania po zaniku sygnału, zanim Multiwatch wróci do skanowania.', 'Delay after a signal ends before Multiwatch starts scanning again.'],
+    'MW RESUME': ['Czas ciszy przed wznowieniem skanowania. Po nadaniu radio czeka na odpowiedź na użytym kanale.', 'Quiet interval before scanning resumes. After transmitting, the radio waits for a reply on the channel used.'],
     'PTT-B REPLY': ['Wybiera, czy PTT-B odpowiada na ostatnim kanale odebranym przez Multiwatch, czy na kanale przypisanym do B.', 'Chooses whether PTT-B replies on the last channel heard by Multiwatch or uses the memory assigned to B.'],
     'SHOW SCAN CH': ['Pokazuje na ekranie sprawdzane kanały podczas skanowania.', 'Shows the channels being checked during scanning.'],
     'SCAN MODE': ['Po wykryciu sygnału skan może ruszyć po czasie, po zaniku sygnału albo zakończyć się na kanale.', 'After detecting a signal, scanning can resume after a delay, resume when the signal ends, or stop on the channel.'],

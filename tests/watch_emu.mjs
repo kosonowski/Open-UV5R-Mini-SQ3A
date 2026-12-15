@@ -3,6 +3,7 @@
 //   node tests/watch_emu.mjs            all watch tests
 //   node tests/watch_emu.mjs --scan-display   scan and display timing only
 //   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
+//   node tests/watch_emu.mjs --mw-ptt-b       listen on the repeater output after PTT-B
 //   node tests/watch_emu.mjs --mw-tags        stable channel tags during Multiwatch scanning
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
@@ -327,6 +328,73 @@ async function checkMultiwatchSwitch() {
 }
 if (process.argv.includes('--mw-switch')) {
   await checkMultiwatchSwitch();
+  process.exit(bad ? 1 : 0);
+}
+
+async function checkMultiwatchPttB() {
+  const image = Buffer.alloc(0x200000, 0xFF);
+  image.set(encodeChannel(newChannel({ name: 'MANUAL B', rx: 43902500, tx: 43142500, scan: false })));
+  image.set(encodeChannel(newChannel({ name: 'SCAN B', rx: 14535000, tx: 14475000 })), 32);
+  const file = 'build/tmp/watch_mw_ptt_b.bin';
+  writeFileSync(file, image);
+  const r = new Emu(file, true);
+  const receiveB = state => /freq 439\.0250* RX/.test(state);
+  const ptt = async side => { await r.control(`PTT ${side} 100`); await r.wait(150); };
+  try {
+    await r.cmd('ping');
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('BAT SAVE', 0);
+    await r.setting('A/B', 1);
+    await r.key('VM');
+    for (const digit of '001') await r.key(digit);
+    await r.setting('MW RESUME', 1);
+    await r.mode(3);
+    await r.wait(1500); // Clear the settings confirmation before checking the bottom line.
+
+    await ptt('b');
+    check(r.pttTx.join() === '43142500' && receiveB(await r.state()),
+      'PTT-B transmits on the repeater input and immediately listens on its output');
+    const quiet = (await r.cmd('screen')).join('\n');
+    check(quiet.includes('MW: RESUME IN'), 'the return timer shows while B is quiet' +
+      (quiet.includes('MW: RESUME IN') ? '' : ` (${quiet.replaceAll('\n', ' ')})`));
+    await r.control('RX 43902500');
+    const reply = await r.samples(1400);
+    check(reply.length > 0 && reply.every(receiveB) && reply.some(s => s.includes(' carrier ')),
+      'a reply on B keeps the receiver there beyond the one-second timeout');
+    check((await r.cmd('screen')).join('\n').includes('MW: B RECEIVING'), 'the B panel shows reception during the reply');
+    await r.control('RX 0');
+    const silence = await r.samples(650);
+    check(silence.length > 0 && silence.every(receiveB), 'the quiet delay starts after the B carrier drops');
+    const resumed = freqs(await r.samples(1450));
+    check(resumed.includes('145.200') && resumed.includes('145.350') && (await r.row('A/B')).value === 'A',
+      'the receiver resumes scanning with A still selected');
+
+    await ptt('b');
+    await ptt('a');
+    check(r.pttTx.join() === '43142500,43142500,14520000' && (await r.state()).includes('freq 145.200 RX'),
+      'PTT-A interrupts the B reply window and restores the A receive frequency');
+
+    await r.key('EXIT');
+    await r.setting('MW RESUME', 0);
+    await ptt('b');
+    check(receiveB(await r.state()), 'a paused Multiwatch listens briefly on B even with MW RESUME off');
+    await r.wait(650);
+    check((await r.state()).includes('freq 145.200 RX') && (await r.cmd('screen')).join('\n').includes('MULTIWATCH PAUSED'),
+      'the short reply window ends on A without resuming the paused scan');
+
+    await r.setting('MW RESUME', 1);
+    await r.key('EXIT');
+    await r.control('RX 14535000');
+    await r.wait(1500);
+    check((await r.cmd('screen')).join('\n').includes('LAST RX'), 'the scanned B memory becomes the last received channel');
+    await r.control('RX 0');
+    await ptt('b');
+    check(r.pttTx.at(-1) === 14475000 && (await r.state()).includes('freq 145.350 RX'),
+      'replying to the last received station also returns to its output, not the assigned B memory');
+  } finally { r.end(); }
+}
+if (process.argv.includes('--mw-ptt-b')) {
+  await checkMultiwatchPttB();
   process.exit(bad ? 1 : 0);
 }
 
@@ -851,8 +919,8 @@ check(!(await crossedTx(srRadio, 'sr3xx_start')), 'assigned SR3XX has no crossed
 const srStart = (await srRadio.cmd('screen')).join('\n');
 check(srStart.includes('S R 3 X X') && !srStart.includes('LAST RX'), 'the selected B memory is not marked as a reception');
 await pressB(srRadio);
-check(srRadio.pttTx.join() === String(sr.tx) && (await srRadio.state()).includes('freq 145.200 RX'),
-  'PTT-B before the first reception uses the imported SR3XX input and returns to A');
+check(srRadio.pttTx.join() === String(sr.tx) && (await srRadio.state()).includes(`freq ${(sr.rx / 100000).toFixed(3)} RX`),
+  'PTT-B before the first reception uses the imported SR3XX input and listens on its output');
 await srRadio.key('EXIT');
 await pressB(srRadio);
 check(srRadio.pttTx.join() === [sr.tx, sr.tx].join(), 'the same B target works with Multiwatch paused');
@@ -1231,6 +1299,7 @@ again.end();
 await checkAbout();
 await checkScanDisplay();
 await checkMultiwatchSwitch();
+await checkMultiwatchPttB();
 await checkMultiwatchExcludeA();
 await checkMultiwatchTags();
 await checkTxDisplay();

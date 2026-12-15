@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Po puszczeniu PTT-B Multiwatch nasłuchuje odpowiedzi na częstotliwości odbioru tego samego kanału. Skan wraca po czasie ciszy ustawionym w **Powrót MW**.
 - Po wygaszeniu podświetlenia sterownik LCD zasypia i przestaje odświeżać panel. Po klawiszu lub sygnale obraz wraca po około 120 ms. Ekran pozostaje czarny podczas błysków czuwania.
 - **Aktualizacje** służą do aktualizacji systemu i sprawdzenia nowszych dodatków. Instalowanie, aktualizowanie i usuwanie modułów odbywa się w **Dodatkach**.
 - Wersje SQ3A mają krótkie oznaczenia, np. **S.10.35**. Listy pokazują pięć najnowszych wydań, a starsze można rozwinąć.

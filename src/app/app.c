@@ -276,13 +276,13 @@ static struct {
 	Side_t candidate;                /* transient B; never copied to either saved side */
 	Channel_t source, target;         /* separate the temporary probe from the displayed PTT-B memory */
 	uint16_t target_number;           /* 1..999, 0 if no reply target */
-	uint16_t resume_ms;               /* time before hopping again after PTT */
+	uint16_t resume_ms;               /* time before hopping again after PTT, on the transmitting side */
 	uint16_t next_regular;
 	uint32_t map_a_freq;              /* A's receive frequency when the B scan map was built */
 	uint32_t skip_once;
 	uint8_t hot_cursor;
 	bool running, map_ready, empty, ptt_b_blocked;
-	bool replying, ptt_interlock;
+	bool replying, reply_listen, ptt_interlock;
 	uint32_t manual_b_freq;           /* selected B frequency before leaving Multiwatch for B */
 	int16_t manual_b_ch;
 	bool saved_b_first;               /* first scan window after starting or returning to Multiwatch */
@@ -1079,7 +1079,11 @@ static void main_view(UiMain_t *v)
 			status = "MW: A TRANSMIT";
 			v->bottom_color = COLOR_TX;
 			wait = 0;
-		} else if (s_scan_paused || s_active || (!s_asc.running && !wait)) {
+		} else if (s_asc.reply_listen && s_asc.carrier_b) {
+			status = st == RADIO_RX_OPEN ? "MW: B RECEIVING" : "MW: B CARRIER";
+			v->bottom_color = COLOR_RX;
+			wait = 0;
+		} else if (!s_asc.reply_listen && (s_scan_paused || s_active || (!s_asc.running && !wait))) {
 			status = "MULTIWATCH PAUSED";
 			wait = 0;
 		} else if (mw_a_carrier) {
@@ -5502,17 +5506,31 @@ static void dw_end(void)
 {
 	if (s_peek)
 		DW_Reset();
+	if (s_asc.reply_listen) {
+		s_asc.reply_listen = false;
+		s_asc.resume_ms = 0;
+		s_asc.candidate.ch = -1;
+	}
 	if (s_asc.clock.phase != AS_A)
 		s_asc.clock = (ActiveScanClock_t){ 0 };
 	s_asc.carrier_b = false;
 	peek_end();
 }
 
-static void multiwatch_reply_end(void)
+static void multiwatch_reply_end(bool listen)
 {
 	if (!s_asc.replying)
 		return;
 	s_asc.replying = false;
+	if (listen && s_asc.resume_ms) {
+		/* RADIO_EndTx already restored receive on this memory. Use the same temporary B path as the scan. */
+		s_asc.reply_listen = true;
+		s_asc.candidate.ch = (int)s_asc.target_number - 1;
+		s_asc.source = s_asc.target;
+		s_peek = s_peek_held = true;
+		return;
+	}
+	s_asc.resume_ms = 0;
 	gVfo = s_side[s_active].vfo;
 	RADIO_Apply();
 }
@@ -5533,8 +5551,8 @@ static void active_scan_tick(bool busy)
 	if (s_asc.target_number && !s_asc.initial_b && !s_asc.replying && s_asc.target.rx == a_freq)
 		s_asc.target_number = 0;
 
-	s_asc.running = !busy;
-	if (busy) {
+	s_asc.running = !busy && !s_scan_paused;
+	if (busy || (s_scan_paused && !s_asc.reply_listen)) {
 		dw_end();
 		if (RADIO_State() == RADIO_TX) {
 			s_asc.clock = (ActiveScanClock_t){ 0 };
@@ -5544,13 +5562,19 @@ static void active_scan_tick(bool busy)
 	}
 	bool carrier = RADIO_Carrier();
 	if (s_asc.resume_ms) {
-		/* The first reply can arrive well after PTT release. Count this interval on A only while it is quiet. */
+		/* Count from the end of the last carrier on the side used to transmit. */
+		if (s_asc.reply_listen)
+			s_asc.carrier_b = carrier;
 		if (carrier) {
 			s_asc.resume_ms = mw_tx_quiet_ms();
 			return;
 		}
 		if (s_asc.resume_ms > APP_TICK_MS) {
 			s_asc.resume_ms = (uint16_t)(s_asc.resume_ms - APP_TICK_MS);
+			return;
+		}
+		if (s_asc.reply_listen) {
+			dw_end();
 			return;
 		}
 		s_asc.resume_ms = 0;
@@ -6344,7 +6368,7 @@ static void sleep_tick(bool busy)
 			return;
 		}
 	}
-	bool multiwatch = mw_on_a() && !s_scan_paused && !(s_asc.map_ready && s_asc.empty);
+	bool multiwatch = mw_on_a() && (s_asc.reply_listen || (!s_scan_paused && !(s_asc.map_ready && s_asc.empty)));
 	if (bs && s_screen == SCREEN_MAIN && !BCAST_On() && !s_mode_run && !DW_ManualActive() && !multiwatch &&
 	    s_idle_sleep_ms >= BSAVE_IDLE_MS) {
 		duty_start();
@@ -6876,7 +6900,7 @@ void APP_Tick(void)
 	if (POWER_SWITCH_OFF()) {             /* the FM transmitter drives PB11: read it as an input for a moment */
 		if ((s_off_ticks = (uint16_t)(s_off_ticks + APP_TICK_MS)) >= 200u) {
 			RADIO_EndTx();
-			multiwatch_reply_end();
+			multiwatch_reply_end(false);
 			if (s_app) {                 /* its leave puts back what it changed (the APRS app's VFO) */
 				const AppDef_t *a = s_app;
 				s_app = 0;
@@ -7001,7 +7025,7 @@ void APP_Tick(void)
 		DTMFSEQ_Stop();
 		RADIO_EndTx();
 		if (mw_a_handoff) {
-			multiwatch_reply_end();          /* restore A before checking whether it can transmit */
+			multiwatch_reply_end(false);     /* restore A before checking whether it can transmit */
 			s_ptt_down = false;
 		}
 	}
@@ -7013,6 +7037,7 @@ void APP_Tick(void)
 		if (reply_b) {
 			if (!s_asc.replying) {
 				side_save();
+				s_asc.resume_ms = 0;     /* armed only once the radio actually transmits */
 				gVfo = reply;
 				s_asc.replying = true;
 				RADIO_Apply();
@@ -7058,7 +7083,7 @@ void APP_Tick(void)
 		RADIO_MuteRx((uint16_t)((gStock.raw[SET_RPT_CLEAR] < 30 ? gStock.raw[SET_RPT_CLEAR] : 30) * 100u));
 	}
 	if (!ptt && !s_tail_ms && !s_eot && RADIO_State() != RADIO_TX)
-		multiwatch_reply_end();
+		multiwatch_reply_end(true);
 	if (s_tx_swapped && !ptt && !s_tail_ms && !s_eot && RADIO_State() != RADIO_TX) {
 		side_switch();                     /* the transmission on the other side is over: back to the selected one */
 		s_tx_swapped = false;
@@ -7155,7 +7180,7 @@ void APP_Tick(void)
 	            || RADIO_State() == RADIO_TX || s_tail_ms || s_peek_held || DW_Waiting() || (!s_peek && RADIO_Carrier())
 	            || cw_shown() || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
 	if (mw_on_a())
-		active_scan_tick(s_scan_paused || s_active || s_screen != SCREEN_MAIN || s_app || s_duty_on || RADIO_OverlayOn()
+		active_scan_tick(s_active || s_screen != SCREEN_MAIN || s_app || s_duty_on || RADIO_OverlayOn()
 		                 || mw_a_press || ptt || s_asc.ptt_b_blocked || s_tail_ms || s_eot || UPD_Busy() || RADIO_MonitorOn()
 		                 || RADIO_State() == RADIO_TX || SCAN_Active() || s_tscan || s_entry_len || s_mode[0]
 		                 || cw_shown() || bc_mode(&gVfo));
