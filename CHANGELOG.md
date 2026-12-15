@@ -2,6 +2,11 @@
 
 ## Niewydane
 
+## SQ3A Edition 1.0.33 · 15 grudnia 2026
+
+### Ciągły odsłuch Multiwatch na VFO-B
+
+- Multiwatch pozostaje na odbieranym kanale B z otwartą bramką szumów. Odbiornik sprawdza priorytetowe VFO-A podczas skanowania i po ustaniu sygnału na B. Klawisz PTT-A nadal pozwala od razu odpowiedzieć na A.
 - Strona główna i polska instrukcja pokazują zrzuty z polskojęzycznego firmware’u SQ3A. Kliknięcie powiększa zrzut na stronie.
 
 ## SQ3A Edition 1.0.32 · 15 grudnia 2026

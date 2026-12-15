@@ -37,7 +37,7 @@ uint16_t   DW_ManualRemaining(void);      /* milliseconds of quiet still needed 
 /* Every tick. busy: something needs the active side (PTT, scan, entry, menu). open: a carrier now. */
 DwAction_t DW_Tick(bool enabled, bool busy, bool open, uint16_t tick_ms);
 
-/* Active Scan uses one receiver. A gets a short priority check during a qualified B reception. */
+/* Active Scan uses one receiver. A gets priority checks between B windows and during the quiet hold after B. */
 #define AS_CHECK_MS 160u
 #define AS_RECHECK_MS 1000u
 #define AS_TONE_MS 400u

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## SQ3A Edition 1.0.33 · 15 December 2026
+
+### Continuous Multiwatch reception on VFO B
+
+- Multiwatch stays on the received B channel while squelch is open. It checks priority VFO A while scanning and after B falls quiet. PTT-A can still reply immediately on A.
 - The Polish home page and guide show screenshots captured with the firmware set to Polish. Click a screenshot to enlarge it in place.
 
 ## SQ3A Edition 1.0.32 · 15 December 2026

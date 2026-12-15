@@ -179,12 +179,25 @@ static void active_scan_timing(void)
 		CHECK(!s.held && action == (ms == AS_TONE_MS ? AS_RETURN_A : AS_STAY),
 		      "carrier with the wrong tone does not hold B (%u ms)", ms);
 	}
+	s = (ActiveScanClock_t){ .phase = AS_B };
+	for (unsigned ms = 10; ms <= 70000u; ms += 10) {
+		ActiveScanAction_t action = AS_Tick(&s, true, true, true, 10, 5000, 3);
+		CHECK(action == AS_STAY && (ms < DW_SETTLE_MS || s.held),
+		      "continuous qualified B reception never retunes to A (%u ms)", ms);
+	}
+	for (unsigned ms = 10; ms < AS_RECHECK_MS; ms += 10) {
+		ActiveScanAction_t action = AS_Tick(&s, false, false, true, 10, 5000, 3);
+		CHECK(action == AS_STAY && s.held, "a short B gap cannot cause an A check (%u ms)", ms);
+	}
+	CHECK(AS_Tick(&s, true, true, true, 10, 5000, 3) == AS_STAY && !s.silence,
+	      "resuming B restarts the quiet interval before an A check");
+	ActiveScanClock_t receiving_b = s;
 	for (bool hit_a = false; ; hit_a = true) {
-		s = (ActiveScanClock_t){ .phase = AS_B };
+		s = receiving_b;
 		for (unsigned ms = 10; ms <= AS_RECHECK_MS; ms += 10) {
-			ActiveScanAction_t action = AS_Tick(&s, true, true, true, 10, 5000, 3);
+			ActiveScanAction_t action = AS_Tick(&s, false, false, true, 10, 5000, 3);
 			CHECK(action == (ms == AS_RECHECK_MS ? AS_RETURN_A : AS_STAY),
-			      "a qualified signal holds B until A recheck (%u ms)", ms);
+			      "A is checked after B has been quiet for a second (%u ms)", ms);
 		}
 		for (unsigned ms = 10; ms <= AS_CHECK_MS; ms += 10) {
 			bool carrier = hit_a && ms >= 120;

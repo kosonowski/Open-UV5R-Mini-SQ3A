@@ -60,7 +60,7 @@ Pod słupkami aktywnego odbioru BK4819 ekran pokazuje wartość S i przybliżony
 
 W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S**, **TYLKO dBm** lub **WYŁ.** Poziom w dBm jest po lewej, a wartość S po prawej. Słupki zostają w każdym trybie. Opcja jest też dostępna w aplikacji Android i **Remote → Tools → SYSTEM → S-METER**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
 
-Od wersji **1.0.26** radio odświeża tylko zmienione znaki i słupki. Podczas krótkiej kontroli A w Multiwatch na B pozostaje ostatni pomiar z tego kanału. Po powrocie odbiornika na B wskazanie pochodzi znów z bieżącego pomiaru. Jeśli A przejmie odbiór, wskazanie B znika.
+Od wersji **1.0.26** radio odświeża tylko zmienione znaki i słupki. Podczas krótkiej kontroli A po ustaniu sygnału na B w Multiwatch na B pozostaje ostatni pomiar z tego kanału. Po powrocie odbiornika na B wskazanie pochodzi znów z bieżącego pomiaru. Jeśli A przejmie odbiór, wskazanie B znika.
 
 Na ekranie głównym i w aplikacji **Miernik S** zmiana poziomu o 1 dB pojawia się po 250 ms stabilnego odczytu. Większa zmiana jest widoczna przy następnym pomiarze. Wygładzanie dotyczy cyfr i bieżącego paska. Wykres i maksimum w aplikacji zachowują odpowiedź na krótkie skoki sygnału.
 
@@ -124,6 +124,7 @@ Na ekranie głównym **EXIT** wstrzymuje Multiwatch na A. Kolejne naciśnięcie 
 Radio zachowuje własną listę po restarcie. Ręczne zaznaczenie kanału w Multiwatch nie zmienia jego ustawień w zwykłym skanie. Gdy w strefie nie ma żadnego kanału do zwykłego skanowania, radio wyświetla **BRAK KANAŁÓW**. Tymczasowe pominięcia w obu trybach są niezależne.
 
 - **PRIORYTET A** w menu **SKANOWANIE** określa, ile kanałów B odbiornik sprawdza między wizytami na A. Zakres to 1–5, a domyślna wartość 1 zachowuje dotychczasową kolejność. Przy 3 kolejność to **A → B1 → B2 → B3 → A** i następna trójka.
+- Od **1.0.33** po otwarciu bramki szumów na B radio pozostaje na tym kanale przez całą transmisję. W przerwie trwającej co najmniej sekundę A może przejąć odbiór podczas oczekiwania na wznowienie skanu. Przy krótszym czasie **POWRÓT MW** kontrola A przypada na wznowienie skanu.
 - **INTELIGENTNY MW** przeplata normalny obieg dodatkowymi odsłuchami do ośmiu kanałów, na których w ciągu ostatnich dwóch minut wykryto nośną. Dodatkowy odsłuch zajmuje miejsce w tej samej grupie B. Kanały bez ostatniej aktywności nadal przechodzą przez normalny obieg.
 - Gdy B zatrzyma się na sygnale, **GÓRA** wznawia skan od kolejnej pozycji, a **DÓŁ** wyklucza tę samą częstotliwość we wszystkich kanałach Multiwatch do wyłączenia radia. Lista pominięć mieści 192 częstotliwości. Oba klawisze usuwają odrzucony sygnał jako cel odpowiedzi PTT‑B, jeśli był oznaczony jako **OST. RX**.
 
@@ -132,7 +133,7 @@ Radio zachowuje własną listę po restarcie. Ręczne zaznaczenie kanału w Mult
 | SINGLE VFO / JEDNO VFO | Widać wybraną stronę A lub B i tylko ona jest odbierana. |
 | SINGLE WATCH / POJEDYNCZY ODSŁUCH | Widać obie strony. Odbierana jest wyłącznie strona wybrana przyciskiem A/B. |
 | DUAL WATCH / PODWÓJNY ODSŁUCH | Widać obie strony. Odbiornik sprawdza je na przemian. |
-| MULTIWATCH VFO-B | A ma pierwszeństwo. B przegląda listę kanałów, kiedy odbiornik może jej użyć, i pamięta ostatni odebrany kanał. |
+| MULTIWATCH VFO-B | A ma pierwszeństwo w skanie. Gdy bramka szumów na B jest otwarta, radio kontynuuje odbiór tego kanału i zapamiętuje go jako ostatni odebrany. |
 
 ### Pauza po ręcznym A/B
 

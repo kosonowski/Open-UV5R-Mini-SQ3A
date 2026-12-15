@@ -7,7 +7,7 @@
 
 #define FW_NAME    "UV-5R MINI"
 #define FW_PREFIX  "SQ3A-"
-#define FW_VERSION "1.0.32"
+#define FW_VERSION "1.0.33"
 #define FW_UPSTREAM_BASE "v1.0.25"       /* starting release of the SQ3A fork */
 #include "variant.h"
 #define FW_TARGET  (gVariant.target)     /* the only kind of radio this build is for (AGENTS.md rule 4) */

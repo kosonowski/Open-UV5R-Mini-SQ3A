@@ -3,6 +3,7 @@
 //   node tests/watch_emu.mjs            all watch tests
 //   node tests/watch_emu.mjs --scan-display   scan and display timing only
 //   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
+//   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --about          About pages and build information
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
@@ -259,6 +260,36 @@ if (process.argv.includes('--mw-switch')) {
   process.exit(bad ? 1 : 0);
 }
 
+async function checkMultiwatchAudio() {
+  const flash = Buffer.alloc(0x200000, 0xff);
+  flash.set(encodeChannel(newChannel({ name: 'SCAN RX', rx: 14535000, tx: 14475000, squelch: 2, hasExt: true })));
+  const file = 'build/tmp/watch_mw_audio.bin';
+  writeFileSync(file, flash);
+  const r = new Emu(file, true);
+  try {
+    await r.cmd('ping');
+    await r.setting('BAT SAVE', 0);
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('MW RESUME', 3);
+    await r.mode(3);
+    await r.control('RX 14535000');
+    await r.wait(690);
+    const reception = await r.samples(3600);
+    const heardB = reception.filter(row => /freq 145\.350 RX .* carrier /.test(row));
+    check(heardB.length === reception.length && heardB.length > 10,
+      'qualified B audio stays open through several A priority periods (tuned: ' + freqs(reception).join(',') + ')');
+    check((await r.row('A/B')).value === 'A', 'continuous B reception keeps A selected');
+    await r.control('RX 14520000 180 120');
+    await r.wait(1500);
+    check((await r.state()).includes('freq 145.200 RX') && (await r.cmd('screen')).join('\n').includes('MW: A RECEIVING'),
+      'A can take over during the B hold once the B signal ends');
+  } finally { r.end(); }
+}
+if (process.argv.includes('--mw-audio')) {
+  await checkMultiwatchAudio();
+  process.exit(bad ? 1 : 0);
+}
+
 async function checkAbout() {
   for (const [language, radioTitle, softwareTitle, stampLabel, baseLabel] of [
     [0, 'ABOUT', 'SOFTWARE', 'BUILT UTC', 'UPSTREAM BASE'],
@@ -461,11 +492,12 @@ check(freqs(await a.samples(1300)).includes('145.350'), 'Multiwatch keeps scanni
 await a.control('RX 14535000');
 await a.wait(650);
 await a.shot('active_receive');
-const held = freqs(await a.samples(1400));
-check(held.join(',').includes('145.350,145.200,145.350'), 'a held B reception checks A and returns to the same B');
+const held = await a.samples(2400);
+check(held.length > 0 && held.every(row => /freq 145\.350 RX .* carrier /.test(row)),
+  'B reception keeps its audio and frequency through successive priority intervals');
 await a.control('RX 14520000');
-await a.wait(1100);
-check(freqs(await a.samples(550)).join(',') === '145.200', 'a signal found on A preempts B');
+await a.wait(1450);
+check(freqs(await a.samples(550)).join(',') === '145.200', 'an A signal takes over after B falls quiet');
 const last = (await a.cmd('screen')).join('\n');
 check(last.includes('FIRST') && last.includes('LAST RX'), 'the last B station stays shown while A is received');
 await a.control('RX 14535000');

@@ -110,13 +110,17 @@ ActiveScanAction_t AS_Tick(ActiveScanClock_t *s, bool carrier, bool open, bool t
 	if (open) {
 		s->held = true;
 		s->silence = 0;
-	} else if (s->held) {
-		s->silence += tick_ms;
+		/* The single receiver would mute B to check A. Keep it on B until the audio closes. */
+		if (s->elapsed > AS_RECHECK_MS)
+			s->elapsed = AS_RECHECK_MS;       /* keep the timer from wrapping during a long reception */
+		return AS_STAY;
 	}
+	if (s->held)
+		s->silence += tick_ms;
 	/* A priority check resets elapsed, but the configured quiet period on B
 	 * continues. Keep the minimum probe for no delay or a returning carrier. */
-	if (s->held && (open || s->silence < hang_ms || ((!hang_ms || carrier) && s->elapsed < DW_PEEK_MS))) {
-		if (s->elapsed < AS_RECHECK_MS)
+	if (s->held && (s->silence < hang_ms || ((!hang_ms || carrier) && s->elapsed < DW_PEEK_MS))) {
+		if (s->silence < AS_RECHECK_MS || s->elapsed < AS_RECHECK_MS)
 			return AS_STAY;
 		s->phase = AS_CHECK_A;
 		s->elapsed = 0;
