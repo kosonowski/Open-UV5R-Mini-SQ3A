@@ -12,6 +12,8 @@
 #define SQ3A_AWAKE_LED_MAX 60u
 #define SQ3A_BAT_FULL_MIN 80u
 #define SQ3A_SIGNAL_WINDOW_MAX 10u
+#define SQ3A_BACKLIGHT_EXT_MIN 5u
+#define SQ3A_BACKLIGHT_COUNT 9u
 
 enum { SQ3A_SIGNAL_OFF, SQ3A_SIGNAL_BOTH, SQ3A_SIGNAL_S, SQ3A_SIGNAL_DBM };
 enum { SQ3A_PULSE_OFF, SQ3A_PULSE_LED, SQ3A_PULSE_LIGHT, SQ3A_PULSE_BOTH, SQ3A_PULSE_LEGACY };
@@ -39,6 +41,7 @@ typedef struct {
 	uint8_t battery_ref;              /* factory percentage at the manual point, 0 when unset */
 	uint8_t battery_ref_percent;      /* displayed percentage at the manual point */
 	uint8_t mw_skip;                  /* minutes minus one */
+	uint8_t backlight_extended;       /* 0 uses the stock setting, 5..8 are longer timeout choices */
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

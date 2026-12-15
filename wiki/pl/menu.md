@@ -83,7 +83,7 @@ Pierwsze ustawienie włącza łącze Bluetooth. Dalej są moduły BLE. [Bluetoot
 | `BEEP`, `KEY SOUND` | Klawisze mogą wydawać cichy klik lub zwykły ton. Można je wyciszyć. |
 | `AM FIX` | Stabilizacja wzmocnienia odbioru AM. |
 | `DTMF RX` | Przełącza dekodowanie DTMF i wywołania aplikacji odebranym kodem. |
-| `BACKLIGHT` | Stałe lub z limitem czasu. Po upływie limitu LCD zasypia albo pokazuje czarną planszę, jeśli oczekuje na błysk podświetlenia. Wybudzenie uśpionego LCD trwa około 120 ms. Pierwszy klawisz przy wygaszonym ekranie może tylko go obudzić. |
+| `BACKLIGHT` | **Podświetlenie** ustawisz na **Zawsze**, **5, 10, 15, 20 lub 30 s**, **1, 2 lub 3 min**. Czas liczy się od ostatniej aktywności. Uśpienie radia może zgasić ekran wcześniej. Po upływie limitu LCD zasypia albo pokazuje czarną planszę, jeśli oczekuje na błysk podświetlenia. Pierwszy klawisz przy wygaszonym ekranie może tylko go obudzić. |
 | `SHOW A AS`, `SHOW B AS` | Nazwa, częstotliwość lub numer. |
 | **S-METR**, **ODŚWIEŻANIE S-METRU** | Widok S, dBm, obu wartości lub klasycznych słupków oraz odczyt bieżący albo przedział uśredniania 100–1000 ms. |
 | `BATTERY`, **KALIBR. BATERII** | Ikona, procent lub napięcie. Po ładowaniu wybierz **USTAW OBECNE 100%**. Przy częściowym naładowaniu wybierz **WPISZ PROCENT**, wpisz wartość i zatwierdź przez **MENU**. **PRZYWRÓĆ SKALĘ** usuwa własne punkty. |

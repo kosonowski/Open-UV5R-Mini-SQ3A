@@ -106,7 +106,7 @@ start. Then the Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
 | KEY SOUND | TONE, CLICK | The sound used for key presses when BEEP is on |
 | AM FIX | ON, OFF | Holds the gain where AM does not distort, as airband does |
 | DTMF RX | ON, OFF | Decoding of received DTMF tones |
-| BACKLIGHT | ALWAYS, 5S, 10S, 15S, 20S | The first key press only lights the screen |
+| BACKLIGHT | ALWAYS, 5S, 10S, 15S, 20S, 30S, 1 MIN, 2 MIN, 3 MIN | Time the screen stays lit after activity. Sleep can blank it sooner. The first key press can wake the screen. |
 | SHOW A AS | NAME, FREQ, NUMBER | What side A shows for a channel |
 | SHOW B AS | NAME, FREQ, NUMBER | The same for side B |
 | S-METER, S-METER RATE | S and/or dBm, live or 100–1000 ms | The signal reading and averaging window |

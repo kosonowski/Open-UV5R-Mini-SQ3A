@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-15T16:39:49Z', text: 'Backlight timeout can be set to three minutes' },
   { at: '2026-12-15T16:31:20Z', text: 'Flashlight has 5, 3 and 1 second pulse modes' },
   { at: '2026-12-15T16:25:01Z', text: 'Bluetooth confirms disconnection before pairing' },
   { at: '2026-12-15T16:03:30Z', text: 'Multiwatch PTT-B follows the channel shown on VFO-B' },

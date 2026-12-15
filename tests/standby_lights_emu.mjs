@@ -1,16 +1,19 @@
 // SQ3A_FW_DIR=build/fw node tests/standby_lights_emu.mjs
 // Add --screen to verify the LCD panel and its backlight independently.
 // Add --lamp to verify the flashlight key and the timing on its own pin.
+// Add --backlight to verify the extended timeout, including after a restart.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { LineLink } from '../web/lib/remote.js';
-import { readConf, readSection, putSetting } from '../web/lib/settings.js';
+import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
 
 const screenTest = process.argv.includes('--screen');
 const lampTest = process.argv.includes('--lamp');
-const file = lampTest ? 'build/tmp/standby-lamp.bin' : screenTest ? 'build/tmp/standby-screen.bin' : 'build/tmp/standby-lights.bin';
+const backlightTest = process.argv.includes('--backlight');
+const fixture = backlightTest ? 'backlight' : lampTest ? 'lamp' : screenTest ? 'screen' : 'lights';
+const file = `build/tmp/standby-${fixture}.bin`;
 const saved = 'build/tmp/standby-lights-saved.bin';
 const image = Buffer.alloc(0x200000, 255);
 const settings = Buffer.alloc(0x60);
@@ -86,6 +89,53 @@ class Radio extends LineLink {
   async set(name, value) { return (await putSetting(this, this.row(name).id, value)).value; }
   rises(name) { return this.events.filter(event => event.name === name && event.on); }
   stop() { this.proc.kill(); }
+}
+
+if (backlightTest) {
+  const savedBacklight = 'build/tmp/standby-backlight-saved.bin';
+  const radio = new Radio(file);
+  try {
+    await radio.settings();
+    const row = radio.row('BACKLIGHT');
+    const choices = await readOptions(radio, row);
+    assert.deepEqual(choices, ['ALWAYS', '5S', '10S', '15S', '20S', '30S', '1 MIN', '2 MIN', '3 MIN']);
+    assert.equal(row.value, '5S', 'a pre-existing 5 s setting still has the same value');
+    await radio.set('BAT SAVE', 0);
+    await radio.set('SLEEP', 0);
+    await radio.set('AWAKE LED', 0);
+    assert.equal(await radio.set('BACKLIGHT', choices.indexOf('3 MIN')), '3 MIN');
+    await radio.wait(200);
+    await radio.control(`EXT ${savedBacklight}`);
+  } finally { radio.stop(); }
+
+  const reboot = new Radio(savedBacklight);
+  try {
+    await reboot.settings();
+    assert.equal(reboot.row('BACKLIGHT').value, '3 MIN', 'the longer timeout survives a restart');
+    await reboot.cmd('key EXIT 70');
+    await reboot.wait(220);
+    await reboot.control('ELAPSE 179000');
+    await reboot.wait(120);
+    assert(reboot.level.backlight, 'the screen remains lit just before three minutes');
+    await reboot.control('ELAPSE 1200');
+    await reboot.wait(120);
+    assert(!reboot.level.backlight, 'the screen goes dark after three minutes');
+    await reboot.cmd('key EXIT 70');
+    await reboot.wait(220);
+    assert(reboot.level.backlight, 'a key wakes the screen and restarts the timer');
+    await reboot.control('ELAPSE 30000');
+    await reboot.wait(120);
+    assert(reboot.level.backlight, 'the restarted timer lasts past 20 seconds');
+    assert.equal(await reboot.set('BACKLIGHT', 1), '5S');
+    await reboot.wait(5200);
+    assert(!reboot.level.backlight, 'selecting an old timeout restores its duration');
+    assert.equal(await reboot.set('BACKLIGHT', 0), 'ALWAYS');
+    await reboot.control('ELAPSE 185000');
+    await reboot.wait(120);
+    assert(reboot.level.backlight, 'always-on still keeps the screen lit');
+    console.log('Backlight: old values, 3-minute timeout, restart, wake, and always-on verified.');
+  } finally { reboot.stop(); }
+  process.exit();
 }
 
 if (lampTest) {

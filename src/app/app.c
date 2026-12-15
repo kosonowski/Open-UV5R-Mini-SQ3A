@@ -135,7 +135,7 @@ static uint8_t  s_entry_dot;             /* * typed: how many of them are the MH
 static uint8_t  s_menu_sel, s_menu_edit;
 uint16_t gAppTickMs = 10;               /* app/app.h APP_TICK_MS */
 static uint16_t s_off_ticks, s_batt_ticks;   /* in ms */
-static uint32_t s_light_ms, s_tx_ms;     /* backlight on for, transmitting for */
+static uint32_t s_light_at, s_tx_ms;     /* last backlight activity, time spent transmitting */
 static uint32_t s_idle_ms;                /* main screen with no key, for auto lock */
 static uint32_t s_menu_ms;                /* menu with no key, for the menu time-out */
 static bool     s_light_on = true;
@@ -1207,7 +1207,18 @@ static const char *const L_SIGNAL_RATE[] = {
  * programmer that turns dual watch on shows both again: nothing is ever heard from a side that is not on the screen. */
 static const char *const L_WATCH[] = { "SINGLE VFO", "SINGLE WATCH", "DUAL WATCH", "MULTIWATCH VFO-B" };
 #define WATCH_COUNT (sizeof L_WATCH / sizeof L_WATCH[0])
-static const char *const L_BACKLIGHT[] = { "ALWAYS", "5S", "10S", "15S", "20S" };
+static const char *const L_BACKLIGHT[] = { "ALWAYS", "5S", "10S", "15S", "20S", "30S", "1 MIN", "2 MIN", "3 MIN" };
+static const uint8_t BACKLIGHT_S[] = { 0, 5, 10, 15, 20, 30, 60, 120, 180 };
+_Static_assert(sizeof L_BACKLIGHT / sizeof L_BACKLIGHT[0] == SQ3A_BACKLIGHT_COUNT &&
+               sizeof BACKLIGHT_S == SQ3A_BACKLIGHT_COUNT, "backlight choices and durations differ");
+
+static uint8_t backlight_index(void)
+{
+	if (gSq3a.backlight_extended)
+		return gSq3a.backlight_extended;
+	uint8_t stock = gStock.raw[SET_BACKLIGHT];
+	return stock < SQ3A_BACKLIGHT_EXT_MIN ? stock : 0u;
+}
 static const char *const L_PTTID[] = { "OFF", "BOT", "EOT", "BOTH" };
 static const char *const L_DISP[] = { "NAME", "FREQ", "NUMBER" };
 static const char *const L_SIDETONE[] = { "OFF", "KEYS", "ID", "BOTH" };
@@ -1258,7 +1269,7 @@ static uint8_t s_bt_on;                  /* the remote control's link, for paire
 #define NUMBER(label, value, n, factor, base, suffix, format) \
 	{ .name = label, .var = value, .unit = suffix, .mul = factor, .add = base, .count = n, .style = format }
 static const SetItem_t SET_ITEMS[] = {
-	CHOICES("BACKLIGHT",  RAW(SET_BACKLIGHT), 5, L_BACKLIGHT),
+	CHOICES("BACKLIGHT",  &gSq3a.backlight_extended, SQ3A_BACKLIGHT_COUNT, L_BACKLIGHT),
 	CHOICES("BEEP",       RAW(SET_BEEP),      2, L_ONOFF),
 	NUMBER("TX TIMEOUT",  RAW(SET_TOT),     13,  15,   0, "S",  SET_NUMBER_OFF),
 	CHOICES("BUSY LOCK",  RAW(SET_BCL),       2, L_ONOFF),
@@ -1673,6 +1684,8 @@ static const char *set_label(const SetItem_t *it, uint8_t v, char *b)
 
 static int set_index(const SetItem_t *it)        /* -1: an app that is not in the radio (now) */
 {
+	if (it->var == &gSq3a.backlight_extended)
+		return backlight_index();
 	if (it->style == SET_KEYS) {
 		if (*it->var == KA_MENU_NONE)
 			return 0;                    /* explicit NONE for MENU HOLD */
@@ -1720,6 +1733,18 @@ static void bt_switch(void);
 static bool set_setting(const SetItem_t *it, int at)
 {
 	uint8_t was = *it->var;
+	if (it->var == &gSq3a.backlight_extended) {
+		/* Keep the stock byte readable by older firmware and codeplug editors. */
+		gSq3a.backlight_extended = at >= (int)SQ3A_BACKLIGHT_EXT_MIN ? (uint8_t)at : 0u;
+		if (gSq3a.backlight_extended != was && gAppsFlashOk && !SQ3A_Save()) {
+			gSq3a.backlight_extended = was;
+			return false;
+		}
+		if (!gSq3a.backlight_extended)
+			gStock.raw[SET_BACKLIGHT] = (uint8_t)at;
+		light_wake();
+		return true;
+	}
 	set_to(it, at);
 	if (it->var == &gSq3a.language || it->var == &gSq3a.dtmf_rx || it->var == &gSq3a.dw_resume_s ||
 	    it->var == &gSq3a.scan_preview || it->var == &gSq3a.boot_picture ||
@@ -5874,6 +5899,8 @@ static void start_from_stock(void)
 	for (int i = 0; i < SET_COUNT; i++)
 		if (SET_ITEMS[i].var && *SET_ITEMS[i].var >= SET_ITEMS[i].count)
 			*SET_ITEMS[i].var = 0;
+	if (gStock.raw[SET_BACKLIGHT] >= SQ3A_BACKLIGHT_EXT_MIN)
+		gStock.raw[SET_BACKLIGHT] = 0;
 	if (gStock.raw[SET_SQUELCH] <= 9)
 		gVfo.squelch = gStock.raw[SET_SQUELCH];
 	if (ext_ok() && gStock.ext[EXT_VOLUME] <= 15)
@@ -6404,10 +6431,10 @@ void APP_Init(void)
 #endif
 }
 
-/* Backlight as the stock setting 0x03: 0 always on, 1-4 = 5/10/15/20 s after the last key, PTT or signal. */
+/* Backlight time is measured from the last key, PTT or reception. A zero duration keeps it on. */
 static void light_wake(void)
 {
-	s_light_ms = 0;
+	s_light_at = gAppsUptimeMs;
 	if (!s_light_on) {
 		s_light_on = true;
 		ST7735S_SetBacklight(true);
@@ -6416,11 +6443,8 @@ static void light_wake(void)
 
 static void light_tick(void)
 {
-	uint8_t bl = gStock.raw[SET_BACKLIGHT];
-
-	if (!bl || bl > 4 || !s_light_on)
-		return;
-	if ((s_light_ms += APP_TICK_MS) >= 5000u * bl) {
+	uint32_t seconds = BACKLIGHT_S[backlight_index()];
+	if (s_light_on && seconds && gAppsUptimeMs - s_light_at >= seconds * 1000u) {
 		s_light_on = false;
 		ST7735S_SetBacklight(false);
 	}

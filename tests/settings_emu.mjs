@@ -50,6 +50,8 @@ for (const group of [
   const first = system.indexOf(group[0]);
   check(first >= 0 && group.every((name, i) => system[first + i] === name), `SYSTEM keeps ${group.join(', ')} together`);
 }
+check((await readOptions(link, row('BACKLIGHT'))).join(',') === 'ALWAYS,5S,10S,15S,20S,30S,1 MIN,2 MIN,3 MIN',
+  'the live programmer reads the old and extended backlight choices');
 if (process.argv.includes('--no-aprs')) {
   check(!all().some(r => r.name.startsWith('APRS')) && !!row('FM RADIO STATION'), 'without the APRS app its settings are not listed, the others are');
   p.kill();

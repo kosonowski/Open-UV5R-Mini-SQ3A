@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **System → Backlight** adds timeouts of 30 seconds, 1, 2 and 3 minutes. Saved shorter timeouts retain their values.
 - The flashlight key cycles through steady light, short flashes at intervals of 5 s, 3 s or 1 s, then off.
 - **BT Pairing** asks before disconnecting an active device and starts discovery after that link closes. The pairing screen and Chrome programmer wait for the active PIN exchange on Windows.
 - Multiwatch applies the return target after the automatic resume delay. PTT-B uses the channel shown on B. The separate **PTT-B Reply** switch was removed.

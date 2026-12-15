@@ -72,7 +72,7 @@ const guide = {
   },
   display: {
     LANGUAGE: ['Zmienia język menu, objaśnień i komunikatów samego radia.', 'Changes the language of menus, help and messages on the radio.'],
-    BACKLIGHT: ['Czas podświetlenia po ostatniej aktywności.', 'Sets how long the backlight stays on after activity.'],
+    BACKLIGHT: ['Czas podświetlenia po ostatniej aktywności. Uśpienie radia może wygasić ekran wcześniej.', 'Sets how long the backlight stays on after activity. Radio sleep can turn off the screen sooner.'],
     'SHOW A AS': ['Wybiera, czy ekran pokazuje nazwę, częstotliwość lub numer kanału na stronie A.', 'Shows the name, frequency or memory number on side A.'],
     'SHOW B AS': ['Wybiera, czy ekran pokazuje nazwę, częstotliwość lub numer kanału na stronie B.', 'Shows the name, frequency or memory number on side B.'],
     'S-METER': ['Pokazuje jednostki S, poziom w dBm, oba wskazania lub sam pasek sygnału.', 'Shows S-units, dBm, both values or just the signal bar.'],

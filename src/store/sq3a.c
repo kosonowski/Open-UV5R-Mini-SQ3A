@@ -19,7 +19,7 @@ Sq3aPrefs_t gSq3a = {
 
 void SQ3A_Load(void)
 {
-	uint8_t r[27];
+	uint8_t r[28];
 	EXTFLASH_Read(SQ3A_REC, r, sizeof r);
 	if (r[0] != 'S' || r[1] != 'Q' || r[2] != 'L' || r[3] != '1')
 		return;
@@ -55,6 +55,7 @@ void SQ3A_Load(void)
 	}
 	if (r[26] && r[26] <= SQ3A_MW_SKIP_MAX)
 		gSq3a.mw_skip = (uint8_t)(r[26] - 1u);
+	gSq3a.backlight_extended = r[27] >= SQ3A_BACKLIGHT_EXT_MIN && r[27] < SQ3A_BACKLIGHT_COUNT ? r[27] : 0;
 }
 
 bool SQ3A_Save(void)
@@ -69,7 +70,7 @@ bool SQ3A_Save(void)
 	                                 gSq3a.mw_a_interval, gSq3a.mw_smart, (uint8_t)(gSq3a.menu_details + 1u),
 	                                 (uint8_t)(gSq3a.awake_pulse + 1u), gSq3a.low_battery_led, gSq3a.signal_window,
 	                                 gSq3a.daylight, gSq3a.mw_return, gSq3a.battery_ref, gSq3a.battery_ref_percent,
-	                                 (uint8_t)(gSq3a.mw_skip + 1u) };
+	                                 (uint8_t)(gSq3a.mw_skip + 1u), gSq3a.backlight_extended };
 	return STORE_Put(SQ3A_REC, r) == 0;
 #else
 	return true;
