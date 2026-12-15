@@ -1,14 +1,15 @@
-// Apps put into the running firmware image in the emulator (emu/boot_chain.py --serve): the page's own lib/updater.js on
-// one end, the compiled updater and the modelled flash on the other. Small apps (which share a flash sector) and a big one.
-//   node tests/update_emu.mjs
+// A system patch and two apps sent through the web updater to the compiled firmware and modelled flash.
+//   SQ3A_FW_DIR=build/fw node tests/update_emu.mjs
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { LineLink } from '../web/lib/remote.js';
 import { radioInfo, askRadio, waitMenu, install } from '../web/lib/updater.js';
-import { modulesOf, crc32 } from '../web/lib/patch.js';
+import { modulesOf, crc32, headOf, systemOf, SYSTEM } from '../web/lib/patch.js';
 
-const p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve'], { stdio: ['pipe', 'pipe', 'inherit'] });
+const fwDir = process.env.SQ3A_FW_DIR || 'build/fw';
+const p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir', fwDir, '--serve', '--update-draw'],
+  { stdio: ['pipe', 'pipe', 'inherit'] });
 let bad = 0, ended = false;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
 p.on('exit', () => { ended = true; });
@@ -20,14 +21,16 @@ class Emu extends LineLink {
   }
   async write(b) {
     const t = new TextDecoder().decode(b).replace(/\r\n/, '\n');
-    p.stdin.write(t + '\n\n' + (t.startsWith('!up state') ? 'KEY 5\n' + '\n'.repeat(30) : ''));
+    // Let more than one redraw tick pass with no new bytes after each chunk.
+    p.stdin.write(t + '\n\n' + (t.startsWith('!up state') ? 'KEY 5\n' + '\n'.repeat(30) :
+      /^!up (sys|mod|d) /.test(t) ? '\n'.repeat(120) : ''));
   }
 }
 const link = new Emu();
 const cmd0 = link.cmd.bind(link);
 link.cmd = c => cmd0(c, 300000);
 
-const image = new Uint8Array(readFileSync('build/fw/firmware.bin'));
+const image = new Uint8Array(readFileSync(fwDir + '/firmware.bin'));
 const want = ['HEARD', 'SYSTEM INFO'];   // the system's own apps (SPECTRUM, APRS and the others are apps of the apps repo since 1.0.18)
 const mods = modulesOf(image).filter(m => want.includes(m.name)).map(m => {
   const data = m.data.slice();
@@ -40,7 +43,15 @@ const seen = await link.cmd('up look');
 check(seen[0]?.startsWith('flash id=') && seen.filter(l => l.startsWith('try ')).length === 2 && !seen.some(l => /^(diff|unit)/.test(l)), 'look: the flash and the memory window agree: ' + seen.join('; '));
 // the menu on the radio: the version under OPEN, EXIT held asks, only the radio's own MENU deletes, no restart
 let menu = '';
-link.onEvent = e => { if (e.startsWith('menu ')) menu = e.slice(5); };
+const bars = [];
+link.onEvent = e => {
+  if (e.startsWith('menu ')) menu = e.slice(5);
+  if (e.startsWith('update-bar ')) {
+    const [x, w] = e.slice(11).split(' ').map(Number);
+    if (x === 2 && w === 126) bars.push([]);
+    else bars.at(-1)?.push([x, w]);
+  }
+};
 const idle = async n => { for (let i = 0; i < n; i++) await link.cmd('ping'); };
 const key = async (k, ms = 70) => { await link.cmd(`key ${k} ${ms}`); await idle(ms > 100 ? 160 : 40); };
 await key('MENU');
@@ -74,13 +85,25 @@ await key('EXIT');
 check(!menu.startsWith('OPEN'), 'a short EXIT goes back');
 await key('EXIT');
 
-await askRadio(link, false, mods.length, 'TEST', ['One line of what is new']);
+const old = systemOf(image), sys = old.slice(), endOfCode = headOf(old).end - SYSTEM;
+for (let i = 0; i < 512; i++) sys[endOfCode + i] = i * (i >> 3) & 255;  // change padding, not the running code
+await askRadio(link, true, mods.length, 'TEST', ['One line of what is new']);
 check(await waitMenu(link) === 'go', 'MENU on the radio');
 const line = link.cmd;
 link.cmd = async c => { if (c === 'up done') return []; return line(c); };      // look before the restart
-await install(link, have, null, { system: false, mods, log: t => console.log('  ' + t) });
+await install(link, have, { sys, head: headOf(sys) }, { system: true, old, mods, log: t => console.log('  ' + t) });
 link.cmd = line;
 const now = await radioInfo(link);
+check(bars.length === mods.length + 1, 'one empty progress track per system/app transfer');
+for (const [i, bar] of bars.entries()) {
+  let end = 2;
+  const steady = bar.every(([x, w]) => {
+    if (x !== end || w <= 0) return false;
+    end += w;
+    return true;
+  });
+  check(steady && bar.length > 1 && end === 128, `transfer ${i + 1}: ${bar.length} incremental draws, no writes while idle`);
+}
 for (const m of mods) check(now.mods.find(x => x.at === m.at)?.crc === m.crc, `${m.name} is the new one in the flash`);
 for (const x of left) if (!want.includes(x.name) && now.mods.find(y => y.at === x.at)?.crc !== x.crc) check(false, x.name + ' changed');
 // delete one, as the radio still can (the page no longer offers it for the system's own)

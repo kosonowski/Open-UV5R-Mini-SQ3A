@@ -66,19 +66,27 @@ static int fl_stage(uint32_t off, uint8_t *b, uint32_t n)
 
 static void progress(uint32_t done, uint32_t of)
 {
-	char b[8];
+	static uint8_t shown = UINT8_MAX;
+	char b[4];
+	uint8_t pc;
 
 	SYSTEM_WatchdogClear();
 	if (!of)
 		return;
-	lcd_on();
-	UI_PrintString("INSTALLING UPDATE", 13, 40, 0xFFFF, 0x0000, 1);
-	UI_PrintString("DO NOT SWITCH OFF", 13, 84, 0xFFE0, 0x0000, 1);
-	ST7735S_FillRect(14, 58, 100, 8, 0x2104);
-	if (done)
-		ST7735S_FillRect(14, 58, (uint8_t)(done * 100u / of), 8, 0x07E0);
-	UI_PrintString(UI_FormatDec(b, done * 100u / of, 3), 49, 70, 0xFFFF, 0x0000, 1);
-	UI_PrintString("%", 67, 70, 0xFFFF, 0x0000, 1);
+	pc = (uint8_t)(done * 100u / of);
+	if (shown == UINT8_MAX) {
+		lcd_on();
+		UI_PrintString("INSTALLING UPDATE", 13, 40, 0xFFFF, 0x0000, 1);
+		UI_PrintString("DO NOT SWITCH OFF", 13, 84, 0xFFE0, 0x0000, 1);
+		ST7735S_FillRect(14, 58, 100, 8, 0x2104);
+		UI_PrintString("%", 67, 70, 0xFFFF, 0x0000, 1);
+		shown = 0;
+	} else if (pc <= shown)
+		return;
+	if (pc > shown)
+		ST7735S_FillRect(14 + shown, 58, pc - shown, 8, 0x07E0);
+	UI_PrintString(UI_FormatDec(b, pc, 3), 49, 70, 0xFFFF, 0x0000, 1);
+	shown = pc;
 }
 
 static void installer(const char *why)

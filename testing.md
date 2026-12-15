@@ -53,6 +53,8 @@ By cable:
 - [ ] Pressing MENU on the **page's** keypad does not start it
 - [ ] The radio's screen stays on from the question to the restart, with BACKLIGHT at 5S and SLEEP on, also if the radio was asleep; a phone's screen too
 - [ ] Updates over the cable no longer end with FAILED and `crc` (Sean saw it on every app): one small app, APRS, then the system
+- [ ] During a slow transfer, the bar on the radio stays steady between chunks and fills without flashing. A second app starts a fresh bar.
+- [ ] On a radio with the updated core, the bar after restart keeps filling through verification and copying, including at the halfway point.
 - [ ] Delete one app from the page (Sean: it failed on the build before this): the radio says DELETE THIS APP? and MENU DELETE, and it is gone after the restart
 - [ ] Delete several from the page: DELETE THESE APPS? with their names
 - [ ] Menu: hold EXIT on an app: DELETE?; EXIT keeps it; MENU deletes it, the radio carries on, the app sharing its flash sector still opens

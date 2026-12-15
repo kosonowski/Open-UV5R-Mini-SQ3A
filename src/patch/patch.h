@@ -40,7 +40,8 @@ typedef struct {
 	int  (*read)(uint32_t addr, uint8_t *buf, uint32_t len);
 	int  (*erase)(uint32_t addr);
 	int  (*program)(uint32_t addr, const uint8_t *buf, uint32_t len);
-	void (*progress)(uint32_t done, uint32_t of);   /* also keeps the watchdog quiet */
+	/* of == 0: service the watchdog only. Checking and copying each account for half the progress. */
+	void (*progress)(uint32_t done, uint32_t of);
 	int  (*stage)(uint32_t off, uint8_t *buf, uint32_t len);   /* the patch as received, from its start */
 } PATCH_Port;
 

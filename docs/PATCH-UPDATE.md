@@ -173,7 +173,8 @@ the slot's bytes may change; flash `0x3000` (the head) is never rewritten.
    Apps that need the new system may come in the same go: they wait for it, and the loader looks at each again at
    power-on. So the system and every app are one MENU press and one restart.
 5. The core checks it all again, then makes one 4 KB sector at a time: into the spare sector, mark, into place, mark.
-   A power cut anywhere goes on at the next power-on.
+   The progress bar fills through verification and copying, reaching 100% after the final checksum. A power cut
+   anywhere goes on at the next power-on. This screen lives in the core, which a full cable update replaces.
 
 If a patch can't be finished (flash worn out), the radio shows UPDATE FAILED and starts the cable update mode.
 

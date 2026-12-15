@@ -440,13 +440,15 @@ int PATCH_Check(const PATCH_Port *port, const PatchHead_t *h, uint8_t *scratch)
 	}
 	if (sum != h->old_sum)
 		return 3;                           /* made for another system */
+	/* The dry run is the first half of the same progress bar as the copy. */
+	port->progress(0, 2u * h->steps);
 	for (uint32_t k = 0; k < h->steps; k++) {
 		int s = step(w, 1);
 		if (s < 0)
 			return 4;
 		crcs[s] = PATCH_Crc32(0, w->out, MAP_SECTOR);
 		mark(w, (uint32_t)s);
-		port->progress(k + 1u, h->steps);
+		port->progress(k + 1u, 2u * h->steps);
 	}
 	sum = 0;
 	for (uint32_t s = 0; s < PATCH_SECTORS; s++)
@@ -530,7 +532,7 @@ PatchResult_t PATCH_Boot(const PATCH_Port *port, uint32_t kind, uint8_t *scratch
 
 		if (j_byte(w, PATCH_J_STEP + 2u * k, &in_spare) || j_byte(w, PATCH_J_STEP + 2u * k + 1u, &in_place))
 			return PATCH_BROKEN;
-		port->progress(k, h.steps);
+		port->progress(h.steps + k, 2u * h.steps);
 		if (in_place == 0u || in_spare != 0xFFu) {
 			s = step(w, 0);
 			if (s < 0)
@@ -562,5 +564,6 @@ PatchResult_t PATCH_Boot(const PATCH_Port *port, uint32_t kind, uint8_t *scratch
 	if (PATCH_Sum(port, w->tmp) != h.new_sum)
 		return PATCH_BROKEN;
 	j_mark(w, PATCH_J_DONE);
+	port->progress(2u * h.steps, 2u * h.steps);
 	return PATCH_APPLIED;
 }

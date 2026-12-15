@@ -958,6 +958,9 @@ const char *UPD_Delete(const AppDef_t *app) { (void)app; return "NOT IN THIS BUI
 
 /* ------------------------------------------------------------------ the screen */
 #define NOTE_SHOWN 5u
+#define TRACK_WIDTH (LCD_WIDTH - 2u)
+
+enum { PAGE_ASK, PAGE_WAIT, PAGE_SYSTEM, PAGE_APP, PAGE_RESULT };
 
 /* the PC wants to take apps out, and nothing else: its label says so ("DELETE SNAKE", "DELETE APPS") */
 static bool deleting(void)
@@ -972,36 +975,64 @@ static bool deleting(void)
 
 static void draw(bool full)
 {
+	static uint8_t shown_page, shown_pc;
 	char b[24], *o;
 	bool del = deleting();
+	uint8_t page = s_state == GO ? PAGE_WAIT : PAGE_ASK;
 
+	if (s_kind && s_len)
+		page = s_kind == T_SYS ? PAGE_SYSTEM : PAGE_APP;
+	else if (UPD_Busy() || s_msg)
+		page = PAGE_RESULT;
+	full |= page != shown_page;
 	if (full) {
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
 		UI_TitleBar(UI_Local(del ? "DELETE" : "UPDATE"), "");
+		shown_page = page;
 	}
-	if (UPD_Busy() || s_msg) {
-		UI_PrintPadded(s_kind ? UI_Local("RECEIVING") : "", 2, 24, COLOR_TEXT, COLOR_BG, 21);
-		UI_PrintPadded(s_msg ? UI_Local(s_msg) : "", 2, 38, COLOR_INFO, COLOR_BG, 21);
-		if (s_kind && s_len) {
-			uint32_t pc = s_off * 100u / s_len;
-			o = APPS_PutInt(b, (int)pc);
+	if (page == PAGE_SYSTEM || page == PAGE_APP) {
+		uint8_t pc = (uint8_t)(s_off * 100u / s_len);
+
+		if (full) {
+			UI_PrintPadded(UI_Local("RECEIVING"), 2, 24, COLOR_TEXT, COLOR_BG, 21);
+			UI_PrintPadded(UI_Local(page == PAGE_SYSTEM ? "SYSTEM" : "APP"), 2, 38, COLOR_INFO, COLOR_BG, 21);
+			UI_PrintPadded(UI_Local("KEEP THE LINK AND"), 2, 96, COLOR_DIM, COLOR_BG, 21);
+			UI_PrintPadded(UI_Local("THE RADIO ON"), 2, 106, COLOR_DIM, COLOR_BG, 21);
+			ST7735S_FillRect(2, 66, TRACK_WIDTH, 6, COLOR_FAINT);
+			shown_pc = 0;
+		}
+		if (full || pc != shown_pc) {
+			uint8_t old_width = (uint8_t)(shown_pc * TRACK_WIDTH / 100u);
+			uint8_t width = (uint8_t)(pc * TRACK_WIDTH / 100u);
+
+			if (width > old_width)
+				ST7735S_FillRect(2 + old_width, 66, width - old_width, 6, COLOR_ACCENT);
+			else if (width < old_width)
+				ST7735S_FillRect(2 + width, 66, old_width - width, 6, COLOR_FAINT);
+			o = APPS_PutInt(b, pc);
 			*o++ = '%';
 			*o = 0;
 			UI_PrintPadded(b, 2, 52, COLOR_TEXT, COLOR_BG, 6);
-			ST7735S_FillRect(2, 66, (uint8_t)(pc * 124u / 100u + 1u), 6, COLOR_ACCENT);
-			ST7735S_FillRect((uint8_t)(3u + pc * 124u / 100u), 66, (uint8_t)(125u - pc * 124u / 100u), 6, COLOR_FAINT);
+			shown_pc = pc;
 		}
-		if (s_reason && !s_kind) {
+		return;
+	}
+	if (page == PAGE_RESULT) {
+		UI_PrintPadded(s_msg ? UI_Local(s_msg) : "", 2, 38, COLOR_INFO, COLOR_BG, 21);
+		if (s_reason) {
 			const char *reason = UI_Local(s_reason);
 			if (gSq3a.language && reason == s_reason)
 				reason = UI_Local("WRITE FAILED");
 			UI_PrintPadded(reason, 2, 80, COLOR_WARN, COLOR_BG, 21);
+		} else
+			UI_PrintPadded("", 2, 80, COLOR_WARN, COLOR_BG, 21);
+		if (full) {
+			UI_PrintPadded(UI_Local("KEEP THE LINK AND"), 2, 96, COLOR_DIM, COLOR_BG, 21);
+			UI_PrintPadded(UI_Local("THE RADIO ON"), 2, 106, COLOR_DIM, COLOR_BG, 21);
 		}
-		UI_PrintPadded(UI_Local("KEEP THE LINK AND"), 2, 96, COLOR_DIM, COLOR_BG, 21);
-		UI_PrintPadded(UI_Local("THE RADIO ON"), 2, 106, COLOR_DIM, COLOR_BG, 21);
 		return;
 	}
-	if (s_state == GO) {
+	if (page == PAGE_WAIT) {
 		UI_PrintPadded(UI_Local("WAITING FOR THE PC"), 2, 24, COLOR_TEXT, COLOR_BG, 21);
 		UI_PrintPadded(UI_Local("EXIT   CANCEL"), 2, 118, COLOR_DIM, COLOR_BG, 21);
 		return;
@@ -1073,7 +1104,7 @@ static AppsResult_t tick(bool full)
 	static uint16_t ms;
 
 	if (s_restart_ms && gAppsUptimeMs - s_restart_ms > 500u) {   /* the answer is out */
-		draw(true);
+		draw(full);
 		restart();
 	}
 	if (s_kind != T_NONE && gAppsUptimeMs - s_last_ms > SILENT_MS) {

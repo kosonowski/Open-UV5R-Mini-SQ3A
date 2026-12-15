@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Pasek na radiu podczas przesyłania systemu i dodatków odrysowuje tylko zmieniony fragment. Po restarcie sprawdzanie i zapis aktualizacji korzystają z jednego paska, który dochodzi do 100% po kontroli zapisu. Zmiana ekranu po restarcie jest dostępna po pełnej aktualizacji przewodowej.
 - Włączony S-metr stale pokazuje skalę na obu VFO. Skala na stronie bez bieżącego pomiaru jest przyciemniona.
 - Ekran parowania Bluetooth zachowuje stabilny obraz i korzysta z osobnego czasu na wpisanie PIN-u. Po przerwaniu lub upływie czasu radio zwalnia nieukończone połączenie. **MENU** ponawia próbę, a **EXIT** wraca do ustawień Bluetooth.
 

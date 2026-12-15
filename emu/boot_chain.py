@@ -50,6 +50,7 @@ def main():
     ap.add_argument('--calib', action='store_true', help='with --serve: a made-up transmit calibration, so that it transmits')
     ap.add_argument('--ptt-no-pulls', action='store_true', help='model lost paddle pull-ups at startup and trace CW sidetone')
     ap.add_argument('--texts', action='store_true', help='with --serve: what is printed, and the power-hold latch (PB10), as event lines')
+    ap.add_argument('--update-draw', action='store_true', help='trace and check the patch progress bar, or trace the live bar with --serve')
     ap.add_argument('--lcd', action='store_true', help='with --serve: the display is drawn, and LCD prints the screen')
     ap.add_argument('--boot-lcd', action='store_true', help='with --serve: capture the LCD before the first main loop tick')
     ap.add_argument('--boot-adc', type=int, choices=range(1024), metavar='0-1023', help='initial battery ADC reading')
@@ -106,6 +107,21 @@ def main():
     def ret(v=0):
         cpu.R[0] = v
         cpu.pc = cpu.rets
+
+    core_bar, core_pc = [], []
+
+    def core_fill(c):
+        x, y, w, h = (c.R[i] & 255 for i in range(4))
+        if y == 58 and h == 8:
+            core_bar.append((x, w))
+
+    def core_text(c):
+        if c.R[1] & 255 == 49 and c.R[2] & 255 == 70:
+            core_pc.append(int(bus.read(c.R[0], 3)))
+
+    if a.patch and a.update_draw:
+        m.observe[core['ST7735S_FillRect']] = core_fill
+        m.observe[core['UI_PrintString']] = core_text
 
     # The flash is read by driving pins: until its chip select, the clock, the data line and the LCD's chip select are
     # outputs (DIR bit clear; inputs at reset), nothing is sent and the pulled-up MISO reads 0xFF. On a radio the
@@ -552,6 +568,16 @@ def main():
         for n in sysm if not a.lcd else ():      # skip drawing, but run the power state machine and its pin writes
             if n in skip_lcd or n in ('UI_PrintString', 'UI_MainDraw', 'UI_PrintPadded'):
                 m.observe[sysm[n]] = lambda c: ret()
+        if a.texts or a.update_draw:
+            def fill(c):
+                x, y, w, h = (c.R[i] & 255 for i in range(4))
+                if a.texts and w == 128 and h == 128:
+                    print('#cls', flush=True)
+                if a.update_draw and y == 66 and h == 6:
+                    print('#update-bar', x, w, flush=True)
+                if not a.lcd:
+                    ret()
+            m.observe[sysm['ST7735S_FillRect']] = fill
         if a.texts:
             def text(c):
                 if sw[0] < 0 and bus.read(c.R[0], 7) == b'OFF NOW':
@@ -560,18 +586,11 @@ def main():
                 if not a.lcd:
                     ret()
 
-            def fill(c):
-                if c.R[2] & 255 == 128 and c.R[3] & 255 == 128:
-                    print('#cls', flush=True)
-                if not a.lcd:
-                    ret()
-
             def latch(base, v):
                 if v >> 10 & 1 != pb10[0]:
                     pb10[0] = v >> 10 & 1
                     print('#latch %d' % pb10[0], flush=True)
             m.observe[sysm['UI_PrintString']] = m.observe[sysm['UI_PrintPadded']] = text
-            m.observe[sysm['ST7735S_FillRect']] = fill
             p.write_hooks[0x1E5040] = latch
         ak, ad = [], []                          # the AES block (src/driver/aes.c)
 
@@ -674,6 +693,14 @@ def main():
         have = bytes(xip[0x6000:0x52000])
         print('the system in flash is the %s one' % ('new' if have == want else 'old' if have == old else 'DAMAGED'))
         ok &= have == want
+        if a.update_draw:
+            tail = core_bar[1:]
+            painted = [x + w - 14 for x, w in tail]
+            steady = (core_bar[:1] == [(14, 100)] and core_pc[:1] == [0] and core_pc[-1:] == [100]
+                      and 50 in core_pc and core_pc[1:] == painted and all(w > 0 for _, w in tail)
+                      and [x - 14 for x, _ in tail] == [0] + painted[:-1])
+            print('patch LCD: %s (%s%%)' % ('adds columns through verification and copy' if steady else 'FAIL', core_pc))
+            ok &= steady
     ok &= bytes(xip[0x100:0x6000]) == image[:0x5F00]
     ok &= state['what'] == ('the update mode' if a.held else 'the main loop ran %d times' % a.ticks)
     print('ok' if ok else 'FAIL')
