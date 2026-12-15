@@ -246,6 +246,7 @@ def main():
 
         pb10, sw, later = [1], [0], [-1]
         lcd_last = [None]
+        bt_peer = [0, -1, False]
         if a.lcd:                                # MADCTL 0xA8 (row/column exchange) addresses columns 32..159
             m.lcd.W = m.lcd.H = 162
             m.lcd.ram = [[0] * 162 for _ in range(162)]
@@ -314,6 +315,16 @@ def main():
                 at = sysm['gAppsUptimeMs']
                 now, = struct.unpack('<I', bus.read(at, 4))
                 bus.write(at, struct.pack('<I', (now + int(line[7:])) & 0xFFFFFFFF))
+                line = ''
+            if a.bt and line.startswith('BTPAIR '):
+                phase, *pin = line[7:].split()
+                connected = phase != 'drop'
+                if connected and bus.read(sysm['s_conn'], 1) == b'\0':
+                    bus.write(sysm['s_unpaired_closing'], b'\0')
+                    bus.write(sysm['s_handle'], b'\x40\0')
+                bus.write(sysm['s_conn'], bytes([connected]))
+                bt_peer[:] = [{'drop': 0, 'pin': 1, 'done': 2, 'failed': 3}[phase],
+                              int(pin[0]) if pin else -1, phase == 'done']
                 line = ''
             if line.startswith('SWITCH '):
                 sw[0] = int(line[7:])
@@ -437,11 +448,20 @@ def main():
                 print('#bt %d' % bool(c.R[0]), flush=True)
             bt[0] = c.R[0]
             ret()
+
+        def bt_disconnect(c):
+            print('#bt-disconnect %04x' % c.R[0], flush=True)
+            ret(0)
         if a.bt:                                 # no controller: on and off only
             for n, f in (('BT_Init', bt_init), ('BT_Raw', lambda c: (bt_init(c), ret(1))), ('BTLE_IsOn', lambda c: ret(int(bool(bt[0])))), ('BT_LeScanStart', lambda c: ret(1)), ('BT_LeScanStop', lambda c: ret()),
                          ('BT_LePoll', lambda c: ret(0)), ('BTLE_Tick', lambda c: ret()), ('malloc', lambda c: ret(0x4000)),
                          ('free', lambda c: ret())):
                 m.observe[sysm[n]] = f
+            for n, f in (('SMP_State', lambda c: ret(bt_peer[0])), ('SMP_Passkey', lambda c: ret(bt_peer[1] & 0xFFFFFFFF)),
+                         ('SMP_IsEncrypted', lambda c: ret(bt_peer[2])), ('SMP_NewBond', lambda c: ret(bt_peer[2])),
+                         ('ll_hci_disconnect', bt_disconnect)):
+                if n in sysm:
+                    m.observe[sysm[n]] = f
         bk = {}
         slept = [0]                              # ms waited with the transmitter on (REG_30) since the last packet
         if 'SYSTEM_DelayMs' in sysm:

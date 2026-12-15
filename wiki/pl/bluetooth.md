@@ -9,7 +9,7 @@ Sterowanie radiem z aplikacji Android i programatora WWW korzysta z Bluetooth LE
 | Pozycja | Przeznaczenie |
 | --- | --- |
 | `BLUETOOTH` | Włącza łącze BLE i przywraca je przy rozruchu, jeśli zapis ustawień jest aktywny. |
-| **PAROWANIE BT** | Pokazuje nazwę Bluetooth radia, odlicza dwie minuty i wyświetla sześciocyfrowy PIN. |
+| **PAROWANIE BT** | Pokazuje nazwę radia i sześciocyfrowy PIN. Wyszukiwanie trwa do dwóch minut. Gdy zacznie się parowanie, radio uruchamia osobne odliczanie. **MENU** ponawia próbę, a **EXIT** zamyka ekran. |
 | `BLE SCAN` | Ustawia urządzenia według siły sygnału. {{MENU}} pokazuje szczegóły, {{1}} zmienia tryb skanowania, {{0}} czyści widok. |
 | `BT BEACON` | Rozgłasza nazwę, iBeacon lub adres. {{MENU}} przełącza rozgłaszanie, strzałki ustawiają odstęp. |
 | `BT SERIAL` | Terminal szeregowy BLE. {{MENU}} pozwala wpisać wiersz tekstu. |

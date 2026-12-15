@@ -1,5 +1,9 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Unreleased
+
+- The Bluetooth pairing screen keeps a steady image and gives PIN entry its own timeout. An abandoned or expired attempt releases its unfinished connection. **MENU** retries and **EXIT** returns to the Bluetooth settings.
+
 ## S.1.38 · 15 December 2026
 
 ### Timed Multiwatch skips and GitHub bug reports

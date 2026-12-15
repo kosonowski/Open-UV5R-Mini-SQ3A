@@ -99,6 +99,7 @@ static uint8_t s_er[16];                 /* the radio's pairing secret (made onc
 static bool    s_er_ok;
 static volatile uint8_t s_ltk_due, s_enc_due, s_sec_due;
 static uint8_t s_guard;                  /* this link is for a paired phone: one that isn't has to go */
+static bool s_unpaired_closing;
 static uint32_t s_conn_ms;
 static uint8_t s_key_at = 4;             /* the next key to hand out, of 4 */
 static uint8_t s_irk[16];                /* the identity key: paired phones know the radio by it under any address */
@@ -398,6 +399,7 @@ int hci_packet_handler(uint8_t type, const uint8_t *packet, uint16_t size)
 			}
 			s_ltk_due = s_enc_due = 0;
 			s_sec_due = s_guard = BT_PAIRED_ONLY || s_private;
+			s_unpaired_closing = false;
 			s_conn_ms = SYSTEM_Ms();
 			s_upd_due = 1;
 			s_upd_n = 0;
@@ -764,12 +766,25 @@ static void rate(void)
 }
 
 /* ------------------------------------------------------------------ the main loop's part */
+static void close_unpaired(void)
+{
+	s_unpaired_closing = true;
+	s_conn_ms = SYSTEM_Ms();
+	ll_hci_disconnect(s_handle, 0x13);
+}
+
 void BTLE_Tick(void)
 {
 	if (!s_on)
 		return;
 	BTGLUE_TimersRun(SYSTEM_Ms());
 	pump();
+	if (s_conn && s_unpaired_closing) {
+		/* Keep the old link out of pairing and retry if the controller was busy. Wait for its disconnect event. */
+		if (SYSTEM_Ms() - s_conn_ms >= 500u)
+			close_unpaired();
+		return;
+	}
 	if (s_conn && s_ltk_due) {           /* the key for this link: the pairing's, or a paired phone's */
 		uint8_t ltk[16];
 		s_ltk_due = 0;
@@ -786,8 +801,8 @@ void BTLE_Tick(void)
 	if (s_conn && s_guard && SMP_IsEncrypted())
 		s_guard = 0;
 	if (s_conn && s_guard && SYSTEM_Ms() - s_conn_ms > (SMP_Pairable() ? 120000u : 20000u)) {
-		s_guard = 0;
-		ll_hci_disconnect(s_handle, 0x13);
+		close_unpaired();
+		return;
 	}
 	if (s_conn && s_enc_due) {           /* encrypted: hand out our keys if a pairing asked for them */
 		s_enc_due = 0;
@@ -827,18 +842,19 @@ void BTLE_Tick(void)
 /* ------------------------------------------------------------------ pairing (bt/bt.h) */
 void BT_SetPairable(bool on)
 {
+	bool was = SMP_Pairable();
 	SMP_SetPairable(on);
-	/* A client that reached the radio before pairing was opened can still be holding the slot. */
-	if (on && s_conn && !SMP_IsEncrypted())
-		ll_hci_disconnect(s_handle, 0x13);
+	/* Cancel an unfinished link on exit or restart. Already encrypted clients can keep their link. */
+	if (s_conn && !s_unpaired_closing && !SMP_IsEncrypted() && (on || was))
+		close_unpaired();
 }
 void BT_Quiet(bool on) { s_quiet = on; }
 bool BT_Pairable(void) { return SMP_Pairable(); }
-bool BT_NewBond(void) { return s_conn && s_key_at >= 4u && SMP_NewBond(); }
+bool BT_NewBond(void) { return s_conn && !s_unpaired_closing && s_key_at >= 4u && SMP_NewBond(); }
 
 BT_PairState_t BT_PairState(void)
 {
-	if (!s_conn)
+	if (!s_conn || s_unpaired_closing)
 		return BT_PAIR_NONE;
 	switch (SMP_State()) {
 	case SMP_PAIRING: return BT_PAIR_PAIRING;
@@ -848,7 +864,7 @@ BT_PairState_t BT_PairState(void)
 	}
 }
 
-int32_t BT_Passkey(void) { return s_conn ? SMP_Passkey() : -1; }
+int32_t BT_Passkey(void) { return s_conn && !s_unpaired_closing ? SMP_Passkey() : -1; }
 
 /* ------------------------------------------------------------------ bt/bt.h */
 uint8_t     BT_Caps(void) { return BT_CAP_LE_SCAN | BT_CAP_LE_ADV | BT_CAP_LE_DATA; }

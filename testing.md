@@ -4,6 +4,10 @@ What is written but nobody has tried on a radio yet, as of 2026-11-30. Tick a bo
 
 Transmit tests: into a dummy load or on a band you may use, lowest power.
 
+## SQ3A Bluetooth pairing screen
+
+- [ ] With short menu and backlight timeouts, open **BT Pairing** and wait for both timeouts. Check that the display and PIN stay visible without flashing. Start the phone's attempt near the end of discovery, let a PIN expire, then repeat with **MENU** and complete pairing without restarting the radio. Verify that **EXIT** cancels an incomplete link and preserves an already paired link.
+
 ## SQ3A S.1.38
 
 - [ ] In Multiwatch, reject a B carrier with UP and check that all matching memories return after the configured time. Repeat with DOWN, then power cycle the radio and check that the channel returns and the timer setting is retained.
