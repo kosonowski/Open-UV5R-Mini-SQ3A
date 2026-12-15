@@ -22,7 +22,7 @@ Od wersji **1.0.26** zmieniają się tylko te cyfry i słupki, które pokazują 
 
 ## PTT-B w Multiwatch {#multiwatch-ptt-b}
 
-Przy włączonej **ODPOWIEDZI PTT-B** przed pierwszym odbiorem możesz nadać na kanale pamięci przypisanym do B, również wtedy, gdy jest poza listą Multiwatch. Duży napis wskazuje kanał do odpowiedzi. Mały wiersz pokazuje, co sprawdza skaner. Po ręcznym wybraniu B pojawia się jego zwykły widok i działa Dual Watch. Ikona Multiwatch wraca po przejściu na A.
+Przy włączonej **ODPOWIEDZI PTT-B** przed pierwszym odbiorem możesz nadać na kanale pamięci przypisanym do B, również wtedy, gdy jest poza listą Multiwatch. Duży napis wskazuje kanał do odpowiedzi, a ikony pod nim pokazują ustawienia tego kanału. Mały wiersz nad nazwą pokazuje, co sprawdza skaner. Po ręcznym wybraniu B pojawia się jego zwykły widok i działa Dual Watch. Ikona Multiwatch wraca po przejściu na A.
 
 Po odbiorze pierwszeństwo ma kanał oznaczony **OST. RX**. Komunikat **B: TYLKO ODBIÓR** oznacza, że kanał nie ma częstotliwości TX. Przy **MW: SPRAWDŹ LISTĘ B** sprawdź skład listy pod {{#}} (F) → {{MENU}} → {{*}}. Radio nie przełącza nadawania na inny kanał po odmowie.
 

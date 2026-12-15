@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-15T10:09:24Z', text: 'Multiwatch B tags follow the displayed channel' },
   { at: '2026-12-15T10:06:29Z', text: 'Green antenna icon during reception' },
   { at: '2026-12-15T08:19:13Z', text: 'S-meter scale and adjustable refresh interval' },
   { at: '2026-12-15T07:09:33Z', text: 'SQ3A: Multiwatch skips the VFO A frequency on B' },

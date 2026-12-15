@@ -22,6 +22,8 @@ A channel name too long for one line goes on two.
 
 During a repeater transmission, the transmitting side shows the repeater input frequency. In channel name or number view, the small row shows that frequency with a `TX` label. The receive frequency returns when transmission ends.
 
+In Multiwatch, the tags under the large B channel name describe that channel. The small row above it shows the memory being scanned.
+
 ![A long channel name on B](img/main_names_rx.png)
 
 ## The LEDs

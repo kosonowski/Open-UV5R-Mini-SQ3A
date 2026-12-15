@@ -632,6 +632,7 @@ static bool bc_mode(const Vfo_t *v)
 }
 
 static uint32_t since_heard(uint32_t freq, int ch);
+static void channel_vfo(Vfo_t *v, const Channel_t *ch);
 
 /* "42S" under a minute, then "5M", from 100 minutes "2H"; "" = not heard since power-on */
 static void since_text(UiSide_t *u, uint32_t freq, int ch)
@@ -898,45 +899,52 @@ static void main_view(UiMain_t *v)
 		side_view(&v->side[s_active], s_active, &preview->vfo, true, preview->ch, preview->name);
 	else
 		side_view(&v->side[s_active], s_active, s_peek ? &s_side[s_active].vfo : &gVfo, s_mr, s_ch, s_ch_name);
-	if (!preview_b || refresh_b)
-		side_view(&v->side[other], other, &o->vfo, o->mr, o->ch, o->name);
 	if (!preview_b)
 		s_mw_display_ch = -1;
 	v->side[0].multiwatch = false;
 	v->side[1].multiwatch = mw;
 	if (mw && !s_active) {
 		const Side_t *b = &s_asc.candidate;
+		const Channel_t *target = &s_asc.target;
 		UiSide_t *u = &v->side[1];
-		if (refresh_b) {
-			s_mw_display_ch = (int16_t)b->ch;
-			s_mw_display_at = gAppsUptimeMs;
-			char initial[sizeof u->big];
-			if (u->big[0])
-				copy_text(initial, u->big, sizeof initial);
-			else
-				UI_FormatFreq(initial, u->freq);
-			side_view(u, 1, &b->vfo, true, b->ch, b->name);
-			UI_FormatDec(u->label, (unsigned)b->ch + 1u, 3);
-			u->label[3] = ' ';
-			copy_text(u->label + 4, b->name, sizeof u->label - 4u);
-			copy_text(u->big, initial, sizeof u->big);
-		}
-		if (s_asc.target_number && !s_asc.initial_b) {
-			copy_text(u->mode, UI_Local("LAST RX"), sizeof u->mode);
-			copy_text(u->big, s_asc.target.name, sizeof u->big);
-			if (!u->big[0])
-				UI_FormatFreq(u->big, s_asc.target.rx);
-		}
-		u->rx_only = !gSq3a.multiwatch_reply || !s_asc.target_number || !s_asc.target.tx ||
-		             (s_asc.initial_b && s_side[1].vfo.rx_only);
 		if (s_asc.replying) {
 			side_view(&v->side[0], 0, &s_side[0].vfo, s_mr, s_ch, s_ch_name);
-			side_view(u, 1, &gVfo, true, s_asc.target_number - 1u, s_asc.target.name);
+			side_view(u, 1, &gVfo, true, s_asc.target_number - 1u, target->name);
 			if (!s_asc.initial_b)
-				copy_text(u->big, s_asc.target.name, sizeof u->big);
+				copy_text(u->big, target->name, sizeof u->big);
 			copy_text(u->mode, UI_Local("REPLY"), sizeof u->mode);
 			tuned = 1;
+		} else {
+			char label[sizeof u->label];
+			bool last = s_asc.target_number && !s_asc.initial_b;
+			if (preview_b && !refresh_b)
+				copy_text(label, u->label, sizeof label);
+			if (last) {
+				Vfo_t vfo = o->vfo;
+				channel_vfo(&vfo, target);
+				side_view(u, 1, &vfo, true, s_asc.target_number - 1u, target->name);
+				copy_text(u->mode, UI_Local("LAST RX"), sizeof u->mode);
+				copy_text(u->big, target->name, sizeof u->big);
+			} else {
+				side_view(u, 1, &o->vfo, o->mr, o->ch, o->name);
+			}
+			if (!u->big[0] && (preview_b || last))
+				UI_FormatFreq(u->big, u->freq);
+			/* The scan preview owns only the small label. The rest describes the channel shown below it. */
+			if (refresh_b) {
+				s_mw_display_ch = (int16_t)b->ch;
+				s_mw_display_at = gAppsUptimeMs;
+				UI_FormatDec(u->label, (unsigned)b->ch + 1u, 3);
+				u->label[3] = ' ';
+				copy_text(u->label + 4, b->name, sizeof u->label - 4u);
+			} else if (preview_b) {
+				copy_text(u->label, label, sizeof u->label);
+			}
+			u->rx_only = !gSq3a.multiwatch_reply || !s_asc.target_number || !target->tx ||
+			             (s_asc.initial_b && o->vfo.rx_only);
 		}
+	} else {
+		side_view(&v->side[other], other, &o->vfo, o->mr, o->ch, o->name);
 	}
 	if (ordinary && gSq3a.scan_preview) {
 		UiSide_t *u = &v->side[s_active];

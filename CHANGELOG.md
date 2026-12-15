@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Multiwatch na VFO-B zachowuje ikony kanału wskazanego dużą nazwą. Podgląd skanowania zmienia tylko mały wiersz nad nazwą.
 - Aktywny odbiór na ekranie głównym sygnalizuje zielona antena w kształcie Y.
 - Katalog pokazuje powiększane zrzuty ekranów Skórek radia i Menedżera zadań. Domyślnym motywem strony i instrukcji jest jasny.
 - Programator może po połączeniu zapytać o import kanałów, stref, ustawień, DTMF i VFO albo pobrać je automatycznie, zachowując lokalne zmiany w kopii roboczej.

@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Multiwatch B tags follow the displayed channel": "Ikony Multiwatch B z wyświetlanego kanału",
   "Green antenna icon during reception": "Zielona ikona anteny podczas odbioru",
   "S-meter scale and adjustable refresh interval": "Nowa skala i odświeżanie S-metru",
   "SQ3A: Multiwatch skips the VFO A frequency on B": "Multiwatch pomija na B częstotliwość VFO-A",

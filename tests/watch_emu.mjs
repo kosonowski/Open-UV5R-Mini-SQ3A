@@ -3,6 +3,7 @@
 //   node tests/watch_emu.mjs            all watch tests
 //   node tests/watch_emu.mjs --scan-display   scan and display timing only
 //   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
+//   node tests/watch_emu.mjs --mw-tags        stable channel tags during Multiwatch scanning
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
 //   node tests/watch_emu.mjs --tx-display     repeater input on the transmitting side
@@ -171,6 +172,68 @@ async function checkScanDisplay() {
 }
 if (process.argv.includes('--scan-display')) {
   await checkScanDisplay();
+  process.exit(bad ? 1 : 0);
+}
+
+async function checkMultiwatchTags() {
+  const image = Buffer.alloc(0x200000, 0xFF);
+  const memories = [
+    { name: 'ASSIGNED', rx: 14535000, tx: 14475000, narrow: true, lowPower: true, squelch: 2, txTone: 885 },
+    { name: 'LASTONE', rx: 14540000, tx: 14540000, squelch: 0, txTone: 1230 },
+    { name: 'HOP3', rx: 14545000, tx: 0, squelch: 7 },
+    { name: 'HOP4', rx: 14550000, tx: 0, narrow: true, squelch: 9 },
+    { name: 'HOP5', rx: 14555000, tx: 0, lowPower: true, squelch: 8 },
+    { name: 'HOP6', rx: 14560000, tx: 0, squelch: 7 },
+    { name: 'HOP7', rx: 14565000, tx: 0, narrow: true, squelch: 9 },
+  ];
+  memories.forEach((ch, index) => image.set(encodeChannel(newChannel({ ...ch, hasExt: true })), index * 32));
+  const file = 'build/tmp/watch_mw_tags.bin';
+  writeFileSync(file, image);
+  const r = new Emu(file);
+  const screen = async () => (await r.cmd('screen')).join('\n');
+  const tags = text => [...text.matchAll(/^(?:6[0-9a-f]|70)\|([^|]+)/gmi)].map(row => row[1].replace(/\s/g, '')).join('');
+
+  async function checkHops(name, expected) {
+    const start = await r.up(), observed = new Set(), wrong = new Set();
+    while (await r.up() - start < 3600 && observed.size < 2) {
+      const text = await screen();
+      const probe = text.match(/\b00[1-7] (ASSIGNED|LASTONE|HOP[3-7])\b/)?.[1];
+      if (!probe || probe === name) continue;
+      observed.add(probe);
+      if (!text.replace(/\s/g, '').includes(name) || !expected.test(tags(text))) wrong.add(`${probe}: ${tags(text)}`);
+    }
+    check(observed.size > 1 && !wrong.size, `B keeps the name and tags for ${name} while the header shows other scan entries` +
+      (wrong.size ? ` (${[...wrong].join(', ')})` : ''));
+  }
+
+  try {
+    await r.cmd('ping');
+    await r.setting('BAT SAVE', 0);
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('SHOW B AS', 0);
+    await r.key('AB');
+    await r.key('VM');
+    for (const digit of '001') await r.key(digit);
+    await r.key('AB');
+    await r.setting('MW RESUME', 1);
+    await r.mode(3);
+    await checkHops('ASSIGNED', /^FMNL-CT88\.5SQ2$/);
+
+    const received = /^LASTRXWHCT123\.0(?:SQ)?0$/;
+    await r.control('RX 14540000 180');
+    const start = await r.up();
+    let held = await screen();
+    while (!held.includes('LAST RX') && await r.up() - start < 3600) held = await screen();
+    check(held.includes('LAST RX') && received.test(tags(held)), `a qualified B reception switches to its own tags (${tags(held)})`);
+    await r.control('RX 0');
+    await r.wait(1400);
+    await checkHops('LASTONE', received);
+    await r.key('EXIT');
+    check(received.test(tags(await screen())), 'pausing Multiwatch keeps the tags of the last received memory');
+  } finally { r.end(); }
+}
+if (process.argv.includes('--mw-tags')) {
+  await checkMultiwatchTags();
   process.exit(bad ? 1 : 0);
 }
 
@@ -1169,6 +1232,7 @@ await checkAbout();
 await checkScanDisplay();
 await checkMultiwatchSwitch();
 await checkMultiwatchExcludeA();
+await checkMultiwatchTags();
 await checkTxDisplay();
 
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');

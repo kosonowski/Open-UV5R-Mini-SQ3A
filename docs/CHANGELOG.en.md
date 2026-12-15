@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Multiwatch B tags follow the channel named on the large line. The scan preview updates only the small label above it.
 - A green Y-shaped antenna indicates reception on the main screen.
 - The app catalogue includes expandable radio screenshots for Radio skins and Task manager. The site and user guide default to the light theme.
 - The web programmer can ask or automatically read channels, zones, settings, DTMF and VFOs after connecting. Local edits are preserved.
