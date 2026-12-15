@@ -96,8 +96,56 @@
     <div class="firmware-report">
       <h3 data-i18n="firmware-status">Development status and bug reports</h3>
       <p data-i18n="firmware-status-text">The firmware is under active development. Some features may behave incorrectly on particular hardware variants or with certain settings.</p>
-      <p data-i18n="firmware-report-text">If you find a problem, email <a href="mailto:artur@kosonowski.pl">artur@kosonowski.pl</a>. Include the NRF or NRFB variant, the firmware version from About, and the steps that trigger the problem.</p>
+      <p><a href="#report" data-i18n="report-jump">Go to the bug report form</a></p>
     </div>
+  </section>
+
+  <section class="sq3a-section" id="report" aria-labelledby="report-title">
+    <h2 id="report-title" data-i18n="report-title">Report a bug</h2>
+    <p data-i18n="report-intro">Describe what happened and how to reproduce it. The form prepares a message to send from your email app.</p>
+    <form id="bug-report" class="bug-report" hidden novalidate>
+      <label class="report-field report-wide">
+        <span data-i18n="report-summary">Short title</span>
+        <input name="summary" type="text" required maxlength="100">
+      </label>
+      <label class="report-field">
+        <span data-i18n="report-component">Where did it happen?</span>
+        <select name="component">
+          <option value="firmware" data-i18n="report-firmware">Radio firmware</option>
+          <option value="web" data-i18n="report-web">Website or web programmer</option>
+          <option value="android" data-i18n="report-android">Android app</option>
+        </select>
+      </label>
+      <label class="report-field">
+        <span data-i18n="report-version">Software version (optional)</span>
+        <input name="version" type="text" maxlength="60" aria-describedby="report-version-hint">
+        <span class="small" id="report-version-hint" data-i18n="report-version-hint">For the radio, see About.</span>
+      </label>
+      <label class="report-field">
+        <span data-i18n="report-variant">Radio variant (optional)</span>
+        <select name="variant">
+          <option value="" data-i18n="report-variant-unknown">Unknown or not applicable</option>
+          <option value="NRF">NRF</option>
+          <option value="NRFB">NRFB</option>
+        </select>
+      </label>
+      <label class="report-field report-wide">
+        <span data-i18n="report-description">What happened and how can we reproduce it?</span>
+        <textarea name="description" rows="5" required maxlength="1600" aria-describedby="report-description-hint"></textarea>
+        <span class="small" id="report-description-hint" data-i18n="report-description-hint">Include the steps, the expected result and the result you saw.</span>
+      </label>
+      <div class="actions report-wide">
+        <button class="primary" type="submit" data-i18n="report-email">Prepare email</button>
+        <button id="report-copy" type="button" data-i18n="report-copy">Copy report</button>
+      </div>
+      <p class="small report-wide" id="report-status" role="status"></p>
+      <a class="report-wide" id="report-open" hidden data-i18n="report-open">Open the draft in your email app</a>
+      <label class="report-field report-wide" id="report-fallback" hidden>
+        <span data-i18n="report-ready">Report ready to copy</span>
+        <textarea readonly rows="5"></textarea>
+      </label>
+    </form>
+    <p class="small" data-i18n="report-contact">You can also write directly to <a id="report-recipient" href="mailto:artur@kosonowski.pl">artur@kosonowski.pl</a>.</p>
   </section>
 
   <section class="sq3a-section" id="changes" aria-labelledby="release-title">

@@ -179,6 +179,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .sq3a-variants { max-width: none; }
 .sq3a-variants div { border-left: .25rem solid var(--accent); }
 #firmware, #changes { scroll-margin-top: var(--head); }
+#report { scroll-margin-top: calc(var(--head) + 1rem); }
 .firmware-features {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   gap: .75rem 2rem; max-width: 76rem; margin-block: 1.15rem 1.4rem; padding-inline-start: 1.25rem;
@@ -194,6 +195,22 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .firmware-report h3 { grid-column: 1 / -1; margin: 0; font-size: 1.05rem; }
 .firmware-report p { margin: 0; }
 .firmware-report a { overflow-wrap: anywhere; }
+.bug-report {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem 1rem;
+  max-width: 59rem; padding: clamp(1rem, 3vw, 1.4rem); margin-block: 1rem;
+  border: 1px solid var(--rule); border-radius: .85rem; background: var(--surface);
+}
+.report-field { display: grid; align-content: start; gap: .35rem; min-width: 0; font-weight: 600; }
+.report-field :is(input, select, textarea) {
+  width: 100%; min-width: 0; min-height: 2.75rem; padding: .55rem .7rem; font: inherit; font-weight: 400;
+  color: var(--ink); background: var(--paper); border: 1px solid var(--control-border);
+}
+.report-field textarea { resize: vertical; }
+.report-field .small { font-weight: 400; }
+.bug-report .actions, #report-status { margin: 0; }
+#report-status:empty { position: absolute; }
+#report-open { justify-self: start; }
+.report-wide { grid-column: 1 / -1; }
 .release-list { padding: .2rem clamp(.8rem, 3vw, 1.25rem); }
 .release-list details + details { border-top: 1px solid var(--rule); }
 .release-list summary { display: grid; grid-template-columns: minmax(9rem, auto) minmax(0, 1fr) auto; align-items: center;

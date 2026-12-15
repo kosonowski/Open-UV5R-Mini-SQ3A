@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The home page can prepare or copy a bug report to send by email.
+
 - Baofeng UV5R for Android has a pixel-art radio icon in the app’s mint and dark-green palette.
 
 - Reception and transmission share a shorter antenna icon, coloured green and red respectively. In standby, the active VFO shows a muted S-meter scale.

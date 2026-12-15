@@ -1,5 +1,6 @@
 import { versionLabel } from './lib/versions.js';
 import { initLocale, language } from './lib/locale.js';
+import { initBugReport } from './lib/bug-report.js';
 import './lib/screenshot-preview.js';
 import page from './lib/home-page-pl.js';
 
@@ -7,6 +8,7 @@ initLocale(page, {
   Pages: 'Strony',
   'Radio screen showing channels on VFO A and B': 'Ekran radia pokazujący kanały na VFO A i B',
 });
+initBugReport(language === 'pl' ? page : undefined);
 
 const androidDownload = document.getElementById('android-download');
 const androidRelease = document.getElementById('android-release');
