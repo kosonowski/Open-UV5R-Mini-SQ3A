@@ -47,7 +47,7 @@ _Static_assert(sizeof gTheme == 2 * THEME_COUNT, "the colors' layout changed");
 
 uint16_t THEME_DrawColor(unsigned role)
 {
-	return (gSq3a.daylight ? s_daylight : gTheme)[role];
+	return role < THEME_COUNT ? (gSq3a.daylight ? s_daylight : gTheme)[role] : 0;
 }
 
 /* The record's two font slots: the channel name's and the system's, 0 for the built-in font. A byte each: the fonts

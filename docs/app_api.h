@@ -250,6 +250,9 @@ uint8_t BATTERY_Raw(void);                 /* the stock 8-bit value, 0 if none *
 uint16_t BATTERY_Millivolts(void);         /* smoothed, 0 if none */   /* frozen */
 uint8_t BATTERY_Percent(void);            /* 0..100 from the calibrated thresholds (battery.c) */
 
+/* ==== app/battery_stats.h ==== */
+void BATTERY_StatsRead(BatteryStats_t *out);
+
 /* ==== app/bcast.h ==== */
 void BCAST_ClockCheck(void);   /* frozen */
 
@@ -606,6 +609,10 @@ void         TEXT_Line(const TextEntry_t *t, char *out, uint8_t cols);
 /* An app is typing: app.c gives it the # key (F) instead of using it as its own F. */
 extern bool  gTextActive;
 void         TEXT_End(void);             /* the field closed (also done by TEXT_DONE and TEXT_CANCEL) */   /* frozen */
+
+/* ==== ui/theme.h ==== */
+/* The color currently used for a role, including the daylight display. */
+uint16_t THEME_DrawColor(unsigned role);
 
 /* ==== app/userapp.h ==== */
 void *memcpy(void *to, const void *from, size_t n);

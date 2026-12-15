@@ -16,6 +16,11 @@
       "EXIT  WRÓĆ/WYJDŹ"
     ]
   },
+  "BATTERY": {
+    "title": "BATERIA",
+    "helpKey": "a374f678",
+    "help": ["GÓRA/DÓŁ: WIDOK", "EXIT: WRÓĆ"]
+  },
   "ANTENNA": {
     "title": "ANTENA",
     "helpKey": "c141386c",

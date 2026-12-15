@@ -255,6 +255,9 @@ check:
 	$(PYTHON) tests/help_host.py
 	$(PYTHON) tests/api_baseline_host.py
 	$(PYTHON) tests/abi_host.py
+	@mkdir -p $(BUILD)
+	gcc -std=c11 -Wall -Wextra -Werror -Isrc tests/battery_stats_host.c src/app/battery_stats.c -o $(BUILD)/battery_stats_host
+	$(BUILD)/battery_stats_host
 	$(PYTHON) tests/stamp_host.py
 	$(PYTHON) tests/api_doc_host.py
 	$(PYTHON) tests/api_scratch_host.py

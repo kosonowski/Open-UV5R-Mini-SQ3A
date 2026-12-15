@@ -2,6 +2,10 @@
 
 ## Niewydane
 
+## S.1.40 · 15 grudnia 2026
+
+### Jedno VFO, Multiwatch, dodatki i programator
+
 - **Jedno VFO** ma widok klasyczny, historię RX/TX i historię z 60-sekundowym wykresem dBm. Widoki historii pokazują do 12 znaków nazwy kanału w jednym wysokim wierszu. W widoku siły sygnału klawisz **=** pokazuje czas ostatniego RX i TX oraz szczyt RX.
 
 - Lista kanałów programatora ma korektę głośności RX od −7 do +7. Radio stosuje ją też przy odbiorze w Dual Watch i Multiwatch.
@@ -37,6 +41,19 @@
 - Każdy dział menu i Mapa klawiszy mają własną numerację. Cyfry otwierają dział w menu głównym lub wybierają pozycję z bieżącej listy.
 - **O radiu** ma trzecią podstronę z kodami QR do strony projektu i „Postaw kawę”. Każdy kod można wyświetlić osobno na ekranie radia.
 - Dodatek **Przemienniki** przegląda bazę FM 2 m i 70 cm na radiu, wyszukuje znaki i okręgi, pozwala odsłuchać zaznaczoną pozycję oraz zapisać ustawienia na VFO A, VFO B lub w wolnym kanale pamięci.
+
+- Android, zgłaszanie błędów i historia zmian są dostępne z menu na osobnych stronach. Historia pokazuje niezależne karty wydań i doładowuje je po pięć.
+- Sekcja **Przed instalacją** w instalatorze wskazuje, gdzie wybrać wariant radia i wersję oprogramowania.
+- Zakładka **O projekcie** opisuje funkcje Open UV-5R Mini, rozszerzenia SQ3A Edition oraz stan prac nad APRS i TNC KISS. Zawiera odnośniki do polskiej i angielskiej instrukcji.
+- Zakładka **Android** pokazuje historię zmian aplikacji na rozwijanych kartach, po pięć wersji naraz.
+- Karty i komunikaty w serwisie i wiki mają jednolite obramowania.
+- Katalog dodatków pokazuje najpierw narzędzia krótkofalarskie, potem pozostałe narzędzia i gry. Dodatki wymagające modyfikacji radia trafiają do zwijanej sekcji na końcu.
+
+- Dodatek **Bateria** pokazuje napięcie, kalibrację, wykres poziomu, czas TX/RX/czuwania i szacowany czas pracy od aktualnego poziomu.
+
+- **Szybkie MW** skraca sprawdzanie cichych kanałów VFO-B. Kanały z możliwym sygnałem zachowują pełny czas sprawdzania nośnej i tonu.
+
+- **Baofeng UV5R 0.2.10** zawiera nowy widok kanałów na telefonie, korektę głośności RX i katalog dodatków pogrupowany według zastosowania.
 
 ## S.1.39 · 15 grudnia 2026
 

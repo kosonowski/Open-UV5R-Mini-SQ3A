@@ -36,6 +36,8 @@ One radio and one person is what "on a radio" means so far. Treat even those as 
 
 ## Apps and modes
 
+The **Battery** add-on shows voltage, calibration, five-minute charge history, time spent in each radio state and an estimate from the observed discharge trend.
+
 | Feature | State | Notes |
 | --- | --- | --- |
 | Apps in the external flash | [[pc]] | Installed from the web page, run from a slot of the main flash |

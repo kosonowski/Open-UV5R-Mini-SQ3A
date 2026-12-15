@@ -228,6 +228,8 @@ fn APP_SetAprsFrequency
 fn APP_Repeater
 fn UI_AppText
 fn UI_AppName
+fn BATTERY_StatsRead
+fn THEME_DrawColor
 var gAppTickMs 4 125
 var gAppsUptimeMs 4 125
 var gAppsTune 4 125

@@ -18,6 +18,8 @@ export default {
   "Each menu section starts at item 01": "Każdy dział menu zaczyna się od pozycji 01",
   "About has QR codes for the website and support": "Kody QR strony i wsparcia w menu O radiu",
   "Support for the Repeaters add-on": "Obsługa dodatku Przemienniki",
+  "Battery history and remaining time in the Battery add-on": "Dodatek Bateria pokazuje historię i szacowany czas pracy",
+  "Fast Multiwatch skips quiet B channels sooner": "Szybkie MW sprawniej pomija ciche kanały B",
   "Backlight timeout can be set to three minutes": "Podświetlenie można ustawić do 3 minut",
   "Flashlight has 5, 3 and 1 second pulse modes": "Latarka błyska co 5 s, 3 s lub 1 s",
   "Bluetooth confirms disconnection before pairing": "Bluetooth pyta o rozłączenie przed parowaniem",

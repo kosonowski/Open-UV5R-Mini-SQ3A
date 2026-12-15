@@ -47,6 +47,7 @@ typedef struct {
 	uint8_t soft_tags;                /* colored text on a quiet background */
 	uint8_t ble_compat;               /* paired BLE using the named static address */
 	uint8_t single_view;              /* SQ3A_VFO_* */
+	uint8_t mw_fast;
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

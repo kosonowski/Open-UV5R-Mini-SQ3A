@@ -9,6 +9,7 @@ const icons = {
   tools: 'M3 6h5m4 0h9M3 17h10m4 0h4M8 3h4v6H8Zm5 11h4v6h-4Z',
   android: 'M6 3h12v18H6Zm5 15h2',
   make: 'm7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
+  about: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 8v5m0-8h.01',
   changes: 'M4 5h16M4 12h16M4 19h11',
   report: 'M3 5h18v12H9l-6 4Zm4 4h10M7 13h7',
   wiki: 'M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-5-2-10 1v14',
@@ -35,9 +36,10 @@ export function mountSite(language) {
     ['apps', 'remote.html#apps', 'Dodatki', 'Add-ons'],
     ['tools', 'remote.html#tools', 'Narzędzia', 'Tools'],
     ['make', 'remote.html#make', 'Twórz aplikacje', 'App builder'],
-    ['android', page === 'home' ? '#android' : 'index.html#android', 'Android', 'Android'],
-    ['changes', page === 'home' ? '#changes' : 'index.html#changes', 'Historia zmian', 'Changelog'],
-    ['report', page === 'home' ? '#report' : 'index.html#report', 'Zgłoś błąd', 'Report a bug'],
+    ['android', 'android.html', 'Android', 'Android'],
+    ['about', 'about.html', 'O projekcie', 'About the project'],
+    ['changes', 'changelog.html', 'Historia zmian', 'Changelog'],
+    ['report', 'report.html', 'Zgłoś błąd', 'Report a bug'],
     ['wiki', embedded && language === 'en' ? 'wiki/en/index.html' : 'wiki/index.html', 'Instrukcja', 'User guide'],
     ['source', 'https://github.com/kosonowski/Open-UV5R-Mini-SQ3A', 'GitHub', 'GitHub'],
   ];
@@ -49,9 +51,11 @@ export function mountSite(language) {
   const items = sections.map(([id, url, pl, en]) => {
     let href = workspace && url.startsWith('remote.html#') ? url.slice('remote.html'.length) : url;
     if (embedded && !href.startsWith('#') && !href.startsWith('https://')) {
-      href = new URL(href, 'https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/').href;
+      const publicUrl = new URL(href, 'https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/');
+      if (['android', 'about', 'changes', 'report'].includes(id)) publicUrl.searchParams.set('lang', language);
+      href = publicUrl.href;
     }
-    return (id === 'changes' ? `<span class="nav-label">${tr('Informacje', 'Information')}</span>` : '') +
+    return (id === 'about' ? `<span class="nav-label">${tr('Informacje', 'Information')}</span>` : '') +
       `<a id="n-${id}" href="${href}"${id === 'wiki' && !embedded ? ' data-wiki-link' : ''}>${icon(id)}${tr(pl, en)}</a>`;
   });
   const support = `<a id="n-coffee" class="site-support" href="https://buycoffee.to/kosonowski" target="_blank" rel="noopener noreferrer"
@@ -64,15 +68,7 @@ export function mountSite(language) {
       ${support}
     </div>`;
   top.before(nav);
-  const mark = () => {
-    if (workspace) return;
-    const section = location.hash.slice(1);
-    const active = page === 'home' && ['android', 'changes', 'report'].includes(section) ? section : page;
-    nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    document.getElementById('n-' + active).setAttribute('aria-current', active === page ? 'page' : 'location');
-  };
-  mark();
-  window.addEventListener('hashchange', mark);
+  if (!workspace) nav.querySelector('#n-' + page)?.setAttribute('aria-current', 'page');
   const connection = top.querySelector('.conn-bar');
   top.innerHTML = `<button id="menu-trigger" type="button" aria-controls="sections" aria-expanded="false" aria-label="${tr('Menu główne', 'Main menu')}">${icon('menu')}</button>
     <div class="mini-brand brand-name">${brand}</div>

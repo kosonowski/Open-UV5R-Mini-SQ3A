@@ -43,8 +43,7 @@ def generate():
                 raise ValueError(f'Invalid LCD shortcut for {name}: {key!r}')
             shortcuts.append(f'\t{{ {json.dumps(name)}, {json.dumps(key)}, {literal(value)} }},')
     lines.extend(['};', '', 'static const AppShortcut_t app_shortcuts[] = {', *shortcuts])
-    lines.extend(['};', '', '#if defined(SPLIT_IMAGE) && SPLIT_IMAGE && !CORE_BUILD',
-                  'static const AppPhrase_t app_phrases[] = {'])
+    lines.extend(['};', '', '#if defined(SPLIT_IMAGE) && SPLIT_IMAGE && !CORE_BUILD'])
     phrases = {}
     for i, row in enumerate((DATA / 'phrases-pl.tsv').read_text(encoding='utf-8').splitlines(), 1):
         if not row or row.startswith('//'):
@@ -53,7 +52,24 @@ def generate():
         if key in phrases or not key or not value or len(value) > 21:
             raise ValueError(f'Invalid or duplicated LCD phrase at line {i}: {key!r}')
         phrases[key] = value
-    lines.extend(f'\t{{ {json.dumps(key)}, {literal(value)} }},' for key, value in sorted(phrases.items()))
+    # A phrase is one byte per LCD cell. Pool offsets keep both columns at 16 bits.
+    pool, offsets, pairs = [], {}, []
+    size = 0
+    for key, value in sorted(phrases.items()):
+        pair = []
+        for text, encoded in [(key, json.dumps(key)), (value.upper(), literal(value))]:
+            if text not in offsets:
+                offsets[text] = size
+                size += len(text) + 1
+                pool.append(encoded[:-1] + r'\000"')
+            pair.append(offsets[text])
+        pairs.append(tuple(pair))
+    if size > 65536:
+        raise ValueError('LCD phrase pool exceeds the 16-bit offsets')
+    lines.append('static const char app_phrase_text[] =')
+    lines.extend('\t' + row for row in pool[:-1])
+    lines.extend(['\t' + pool[-1] + ';', '', 'static const AppPhrase_t app_phrases[] = {'])
+    lines.extend(f'\t{{ {key}, {value} }},' for key, value in pairs)
     return '\n'.join([*lines, '};', '#endif', ''])
 
 

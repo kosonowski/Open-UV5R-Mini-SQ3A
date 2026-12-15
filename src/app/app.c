@@ -14,6 +14,7 @@ void *memcpy(void *dst, const void *src, size_t size);
 #include "app/bcast.h"
 #include "driver/crash.h"
 #include "app/battery.h"
+#include "app/battery_stats.h"
 #include "app/flat.h"
 #include "app/apps.h"
 #include "app/appdata.h"
@@ -1363,6 +1364,7 @@ static const SetItem_t CHANNEL_TAGS = CHOICES("CHANNEL TAGS", &gSq3a.soft_tags, 
 static const SetItem_t BLE_COMPAT = CHOICES("BLE COMPATIBILITY", &gSq3a.ble_compat, 2, L_ONOFF);
 static const char *const L_SINGLE_VIEW[] = { "RX/TX HISTORY", "CLASSIC", "HISTORY + GRAPH" };
 static const SetItem_t SINGLE_VIEW = CHOICES("SINGLE VFO VIEW", &gSq3a.single_view, 3, L_SINGLE_VIEW);
+static const SetItem_t MW_FAST = CHOICES("MW FAST", &gSq3a.mw_fast, 2, L_ONOFF);
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1404,7 +1406,8 @@ static const SetItem_t SINGLE_VIEW = CHOICES("SINGLE VFO VIEW", &gSq3a.single_vi
 #define M_CHANNEL_TAGS (M_MW_SKIP + 1)
 #define M_BLE_COMPAT (M_CHANNEL_TAGS + 1)
 #define M_SINGLE_VIEW (M_BLE_COMPAT + 1)
-#define M_COUNT    (M_SINGLE_VIEW + 1)
+#define M_MW_FAST  (M_SINGLE_VIEW + 1)
+#define M_COUNT    (M_MW_FAST + 1)
 
 static const SetItem_t *menu_setting(int id)
 {
@@ -1422,6 +1425,8 @@ static const SetItem_t *menu_setting(int id)
 		return &BLE_COMPAT;
 	if (id == M_SINGLE_VIEW)
 		return &SINGLE_VIEW;
+	if (id == M_MW_FAST)
+		return &MW_FAST;
 	return id == M_DAYLIGHT ? &DAYLIGHT : 0;
 }
 
@@ -1434,7 +1439,7 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
-	                                  SI(44), SI(45), M_DW_RESUME, SI(38), SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
+	                                  SI(44), SI(45), M_MW_FAST, M_DW_RESUME, SI(38), SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
 static const uint8_t SEC_SYS[] = {
 	/* Audio and receive */
@@ -1805,7 +1810,7 @@ static bool set_setting(const SetItem_t *it, int at)
 	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
 	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window ||
 	    it->var == &gSq3a.daylight || it->var == &gSq3a.soft_tags || it->var == &gSq3a.ble_compat ||
-	    it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip || it->var == &gSq3a.single_view) {
+	    it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip || it->var == &gSq3a.single_view || it->var == &gSq3a.mw_fast) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {
@@ -1821,6 +1826,8 @@ static bool set_setting(const SetItem_t *it, int at)
 			DW_ManualDelay((uint16_t)(gSq3a.dw_resume_s * 1000u));
 		else if (it->var == &gSq3a.mw_return && mw_on_a() && !s_scan_paused && !s_asc.clock.held && !s_asc.reply_listen)
 			mw_return_target(false);
+		else if (it->var == &gSq3a.mw_fast)
+			s_asc.clock.probe_quiet = false;
 		else if (it->var == &gSq3a.daylight)
 			APP_ThemeChanged();
 		/* The editor compares its own texts, including labels changed by LANGUAGE. */
@@ -3203,7 +3210,7 @@ static bool mw_channel_selected(unsigned n, bool scan)
 	return false;
 }
 
-static bool mw_same_name(const char *a, const char *b)
+static bool same_text(const char *a, const char *b)
 {
 	while (*a && *a == *b) {
 		a++;
@@ -3216,7 +3223,7 @@ static bool mw_same_name(const char *a, const char *b)
 static bool mw_assigned_matches(const Side_t *b, const Channel_t *ch)
 {
 	uint32_t tx = b->vfo.tx_freq ? b->vfo.tx_freq : b->vfo.freq;
-	return ch->rx == b->vfo.freq && mw_same_name(b->name, ch->name) && (b->vfo.rx_only || ch->tx == tx);
+	return ch->rx == b->vfo.freq && same_text(b->name, ch->name) && (b->vfo.rx_only || ch->tx == tx);
 }
 
 /* A changed or reprogrammed memory must not become a reply target without a new reception. */
@@ -3224,7 +3231,7 @@ static bool mw_heard_matches(const Channel_t *target, const Channel_t *ch)
 {
 	return ch->rx == target->rx && ch->tx == target->tx && ch->rx_tone == target->rx_tone && ch->tx_tone == target->tx_tone &&
 	       ch->low_power == target->low_power && ch->narrow == target->narrow && ch->ptt_id == target->ptt_id &&
-	       ch->mod == target->mod && ch->has_ext == target->has_ext && mw_same_name(ch->name, target->name);
+	       ch->mod == target->mod && ch->has_ext == target->has_ext && same_text(ch->name, target->name);
 }
 
 static void mw_forget_heard(void)
@@ -6694,6 +6701,10 @@ static void active_scan_tick(bool busy)
 		s_peek = true;
 		s_asc.carrier_b = false;
 		RADIO_Apply();
+		if (action == AS_NEXT_B && gSq3a.mw_fast) {
+			SYSTEM_WaitUs(AS_FAST_SETTLE_US);
+			s_asc.clock.probe_quiet = RADIO_RxClearlyQuiet();
+		}
 	}
 	if (s_peek && s_asc.clock.held && !s_peek_held) {
 		s_asc.use_heard = true;
@@ -6819,6 +6830,7 @@ static void save_soon(void)
 void APP_Init(void)
 {
 	skip_clear();                       /* .ram2 is not cleared at start-up */
+	BATTERY_StatsInit();
 	MODULES_Init();
 	APP_HeardClear();
 	BOARD_Init();
@@ -8264,6 +8276,10 @@ void APP_Tick(void)
 	{
 		static RadioState_t last;
 		RadioState_t st = RADIO_State();
+		bool receiving = BCAST_On() || (st == RADIO_RX_OPEN &&
+		                 ((gVfo.squelch && !RADIO_MonitorOn()) || RADIO_Carrier()));
+		BATTERY_StatsTick(gAppsUptimeMs, APP_TICK_MS,
+		                  st == RADIO_TX ? BATTERY_USE_TX : receiving ? BATTERY_USE_RX : BATTERY_USE_IDLE);
 		if (st != last)
 			s_trx_ms = 0;
 		else if (st != RADIO_RX && s_trx_ms < 0xFFFF0000u)
@@ -8367,15 +8383,18 @@ void APP_Tick(void)
 	    !(s_awake_outputs & (PULSE_GREEN | PULSE_RED | PULSE_LIGHT))) {
 		/* A reading holds the receive wire's sampling for about 10 ms (driver/wire.h): once a second that put a hole in every
 		 * decoder's audio (P25 lost frames, 2026-12-11). While the wire is in use, read about every 10 s, the last value between. */
-		uint32_t sum = WIRE_On() && gAppsUptimeMs % 10000u >= 1500u && BATTERY_Raw() ? (uint32_t)BATTERY_Raw() * 128u
-		             : ADC_Sum(ADC_CH_BATTERY, 32);
+		bool held_reading = WIRE_On() && gAppsUptimeMs % 10000u >= 1500u && BATTERY_Raw();
+		uint32_t sum = held_reading ? (uint32_t)BATTERY_Raw() * 128u : ADC_Sum(ADC_CH_BATTERY, 32);
 		s_batt_ticks = 0;
 		BATTERY_Set(sum == 0xFFFFFFFFu ? 0xFFFF : (uint16_t)(sum / 32u));
 		/* what draws current: while a station is heard or an app plays it changes all the time */
 		bool was = BATTERY_Charging();
-		BATTERY_Watch(sum, s_asleep || s_app || RADIO_State() == RADIO_RX_OPEN ? 0
+		bool changing_load = s_app && !same_text(s_app->name, "BATTERY");
+		BATTERY_Watch(sum, s_asleep || changing_load || RADIO_State() == RADIO_RX_OPEN ? 0
 		              : 1u | (uint32_t)RADIO_State() << 1 | (uint32_t)s_light_on << 5 | (uint32_t)IO_LampIsOn() << 6 | (uint32_t)SCAN_Active() << 8
 		                | (uint32_t)s_screen << 9);
+		if (!held_reading)
+			BATTERY_StatsSample();
 		if (BATTERY_Charging() && !was)
 			light_wake();
 		flat_tick();

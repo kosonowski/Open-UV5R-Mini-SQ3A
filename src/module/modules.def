@@ -233,6 +233,9 @@ fn APP_SetAprsFrequency
 fn APP_Repeater
 fn UI_AppText
 fn UI_AppName
+# Battery logger and calibration as a read-only snapshot for the Battery add-on.
+fn BATTERY_StatsRead
+fn THEME_DrawColor
 
 # variables the modules may use, with the room kept for each (bytes)
 var gAppTickMs 4

@@ -16,13 +16,17 @@ Pierwsze osobne wydanie SQ3A z własnym tagiem to **S.1.26**. Instalator używa 
 
 ## Strona projektu i programator
 
+[O projekcie](../web/about.html) zawiera przegląd funkcji projektu bazowego i SQ3A Edition po polsku i angielsku. Spis treści prowadzi do opisu m.in. skanowania, zasilania, programatora oraz Androida, a odnośniki przy sekcjach otwierają odpowiednie rozdziały wiki.
+
+W [Instalacji](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/flash.html?lang=pl) sekcja **Przed instalacją** wyjaśnia przygotowanie radia. Krok 1 służy do wyboru wariantu i wersji fabrycznej, a w kroku 2 wybiera się wydanie do zainstalowania.
+
 W [Aktualizacjach](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#updates) zaktualizujesz system i sprawdzisz dostępność nowszych modułów. Do instalowania, aktualizowania i usuwania modułów służą [Dodatki](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#apps). Przełączanie widoków zachowuje połączenie z radiem.
 
 Po zatwierdzeniu aktualizacji radio wyłącza odbiornik VHF/UHF i wycisza głośnik. Przewód i Bluetooth nadal przesyłają dane. Odbiór wraca po zakończeniu instalacji, w tym po ewentualnym restarcie, po anulowaniu lub po upływie czasu bez danych. Odczyt danych z radia pozostawia odbiór aktywny.
 
-[Historia zmian](../web/index.html#changes) korzysta z listy wydań SQ3A w `versions/index.json`. Przy wydaniu uzupełnij skróty w `web/lib/home-page-pl.js` i `web/home.js` oraz pełny wpis w [CHANGELOG.md](../CHANGELOG.md). Bez tagu wpis pozostaje niewidoczny. Test `node tests/firmware_notice.mjs` sprawdza porównanie opublikowanych wersji z identyfikatorem podłączonego radia. Podgląd aktualizacji nie wysyła żądania instalacji.
+[Historia zmian](../web/changelog.html) pokazuje opublikowane wydania na osobnych kartach, po pięć naraz. Narzędzie `web/tools/mksite.py` tworzy `changelog.json` z opisów oznaczonych tagami wydań w [polskiej](../CHANGELOG.md) i [angielskiej](CHANGELOG.en.md) historii zmian. Test `node tests/firmware_notice.mjs` sprawdza porównanie opublikowanych wersji z identyfikatorem podłączonego radia. Podgląd aktualizacji nie wysyła żądania instalacji.
 
-[Formularz zgłoszenia błędu](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/?lang=pl#report) wypełnia tytuł i treść na GitHubie. Po zalogowaniu możesz je sprawdzić, opublikować i śledzić odpowiedzi. Zgłoszenie jest publiczne. W [GitHub Issues](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues) właściciel odpowiada komentarzem, oznacza przyjęte zgłoszenie etykietą `status: przyjęte` i zamyka je po opisaniu wyniku jako **Completed** (`status: naprawione`) albo **Not planned** (`status: odrzucone`). W opisie naprawy warto podać wydanie albo odnośnik do poprawki.
+[Formularz zgłoszenia błędu](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/report.html?lang=pl) wypełnia tytuł i treść na GitHubie. Po zalogowaniu możesz je sprawdzić, opublikować i śledzić odpowiedzi. Zgłoszenie jest publiczne. W [GitHub Issues](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues) właściciel odpowiada komentarzem, oznacza przyjęte zgłoszenie etykietą `status: przyjęte` i zamyka je po opisaniu wyniku jako **Completed** (`status: naprawione`) albo **Not planned** (`status: odrzucone`). W opisie naprawy warto podać wydanie albo odnośnik do poprawki.
 
 [Instrukcja programatora](../wiki/pl/computer.md) opisuje przesunięcie TX względem RX oraz kolejność kanałów. Przeciągnięcie wstawia wiersze we wskazane miejsce w pełnej pamięci, również podczas filtrowania. Wybór konkretnego numeru zachowuje dotychczasową zamianę miejscami dla jednego kanału. Operacje sprawdza `node tests/cps_host.mjs`.
 
@@ -91,6 +95,17 @@ Po zakończeniu ładowania wybierz **SYSTEM → KALIBR. BATERII → USTAW OBECNE
 Aby skorygować wskazanie przy częściowym naładowaniu, wybierz **SYSTEM → KALIBR. BATERII → WPISZ PROCENT**, wpisz klawiszami aktualny poziom, np. `65`, i zatwierdź przez **MENU**. Klawisz `*` usuwa cyfrę, a **EXIT** anuluje wpis. Radio zapamiętuje ten punkt razem z wcześniej ustawionym 100%, jeśli oba pomiary mieszczą się na skali we właściwej kolejności. Wpisanie `100` działa tak samo jak **USTAW OBECNE 100%**. **PRZYWRÓĆ SKALĘ** usuwa oba punkty.
 
 Kalibracja wpływa na wskazanie procentowe ekranu głównego i tekstowego ekranu startowego. Progi ochrony i ładowanie nadal korzystają z odczytów fabrycznych.
+
+## Dodatek Bateria
+
+Zainstaluj **Baterię** przez kartę **Dodatki** po aktualizacji firmware. Na radiu otwórz **MENU → Aplikacje → Bateria**. Strzałki zmieniają widok, a **EXIT** wraca do radia.
+
+- **Stan** pokazuje napięcie, skorygowany procent i szacowany czas pracy. Prognoza pojawia się po co najmniej 30 minutach czytelnego spadku. Podczas wykrytego ładowania jest ukryta.
+- **Historia** pokazuje średnie poziomy w odstępach 5 minut do około 5 godzin. Przerwa na wykresie oznacza brak pomiaru. Próbki podczas nadawania i przez 30 sekund po nim są pomijane, by nie brać chwilowego spadku napięcia za rozładowanie.
+- **Czas pracy** pokazuje czas i udział procentowy nadawania, odbioru oraz czuwania od włączenia. Procent oznacza udział czasu w trybie. Radio nie mierzy oddzielnego poboru prądu w tych trybach.
+- **Kalibracja** pokazuje poziom bazowy i wyświetlany, źródło progów, punkt pełnego naładowania oraz ręczny punkt procentowy. Edycja jest w **MENU → System → Kalibr. baterii**.
+
+Historia powstaje także przy zamkniętym dodatku i zaczyna się od nowa po uruchomieniu radia. Prognoza korzysta z ostatniego trendu i może się zmienić przy innej intensywności nadawania, zmianie głośności lub podświetlenia.
 
 ## Siła sygnału
 
@@ -194,6 +209,7 @@ Radio zachowuje własną listę po restarcie. Ręczne zaznaczenie kanału w Mult
 - **PRIORYTET A** w menu **SKANOWANIE** określa, ile kanałów B odbiornik sprawdza między wizytami na A. Zakres to 1–5, a domyślna wartość 1 zachowuje dotychczasową kolejność. Przy 3 kolejność to **A → B1 → B2 → B3 → A** i następna trójka.
 - Od **1.0.33** po otwarciu bramki szumów na B radio pozostaje na tym kanale przez całą transmisję. W przerwie trwającej co najmniej sekundę A może przejąć odbiór podczas oczekiwania na wznowienie skanu. Przy krótszym czasie **POWRÓT MW** kontrola A przypada na wznowienie skanu.
 - **INTELIGENTNY MW** przeplata normalny obieg dodatkowymi odsłuchami do ośmiu kanałów, na których w ciągu ostatnich dwóch minut wykryto nośną. Dodatkowy odsłuch zajmuje miejsce w tej samej grupie B. Kanały bez ostatniej aktywności nadal przechodzą przez normalny obieg.
+- **SZYBKIE MW** po przestrojeniu kanału B odczekuje 10 ms i mierzy poziom sygnału. Jeśli bramka jest zamknięta, a poziom jest ponad 4 dB poniżej progu, radio może przejść do następnego kanału w kolejnym obiegu pętli. Kanały z możliwym sygnałem i niepewnym pomiarem zachowują zwykłe okna 200 ms lub do 400 ms przy oczekiwaniu na ton. Priorytet A działa według ustawionej liczby kanałów. Opcja jest domyślnie wyłączona.
 - Gdy B zatrzyma się na sygnale, **GÓRA** pomija częstotliwość na 3 minuty, a **DÓŁ** pomija ją do restartu radia. **SKANOWANIE → CZAS POMINIĘCIA MW** pozwala zmienić czas GÓRA od 1 do 30 minut. Pominięcie obejmuje wszystkie wpisy o tej samej częstotliwości i usuwa je jako cel odpowiedzi PTT‑B, jeżeli sygnał był oznaczony jako **OST. RX**. Wspólna lista ma 192 miejsca, a pominięcie czasowe zajmuje dwa miejsca.
 
 | Tryb | Widok i odbiór |

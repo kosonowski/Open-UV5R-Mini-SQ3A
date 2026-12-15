@@ -34,6 +34,7 @@ Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotli
 | --- | --- |
 | `A/B`, `MEMORY` | Wybór strony oraz VFO lub pamięci kanałów. |
 | `WATCH MODE` | **JEDNO VFO** rysuje i odbiera wybraną stronę, **POJEDYNCZY ODSŁUCH** pokazuje obie strony i odbiera wybraną, **PODWÓJNY ODSŁUCH** przełącza strony, a **MULTIWATCH VFO-B** na A przegląda listę B. Po wybraniu B działa zwykły podwójny odsłuch. **EXIT** na A wstrzymuje i wznawia Multiwatch. |
+| `MW FAST` | **SZYBKIE MW** skraca sprawdzanie cichych kanałów B. Kanały z możliwym sygnałem i tonem odbiorczym zachowują zwykły czas odsłuchu. Domyślnie wyłączone. |
 | `MW RETURN CH` | **CEL POWROTU MW** wybiera **OSTATNI ODBIÓR** lub **DOMYŚLNE VFO-B** po odliczeniu, ręcznym wznowieniu albo po powrocie na A. **PTT-B** używa kanału pokazanego na B. Przy braku ostatniego odbioru radio pokazuje kanał przypisany do VFO-B. |
 | `MW SKIP TIME` | **CZAS POMINIĘCIA MW** ustala, na ile minut GÓRA pomija częstotliwość wykrytą na B. Domyślnie 3 minuty, zakres 1–30 minut. DÓŁ pomija częstotliwość do restartu. |
 | `SCAN`, `SCAN LIST` | Skan zakresu VFO lub pamięci. Lista skanu pozwala zobaczyć wybór kanałów. Skrót **F → MENU** otwiera listę. |

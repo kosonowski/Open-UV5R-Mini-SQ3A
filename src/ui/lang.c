@@ -10,7 +10,7 @@ typedef struct {
 	bool native_text;
 } AppLocale_t;
 typedef struct { const char *id, *key, *title; } AppShortcut_t;
-typedef struct { const char *id, *pl; } AppPhrase_t;
+typedef struct { uint16_t id, pl; } AppPhrase_t;
 #include "ui/apps_pl.inc"
 
 static int text_cmp(const char *a, const char *b)
@@ -79,9 +79,9 @@ const char *UI_AppText(const char *text)
 	unsigned lo = 0, hi = sizeof app_phrases / sizeof app_phrases[0];
 	while (lo < hi) {
 		unsigned i = lo + (hi - lo) / 2u;
-		int cmp = text_cmp(text, app_phrases[i].id);
+		int cmp = text_cmp(text, app_phrase_text + app_phrases[i].id);
 		if (!cmp)
-			return app_phrases[i].pl;
+			return app_phrase_text + app_phrases[i].pl;
 		if (cmp < 0)
 			hi = i;
 		else
@@ -226,6 +226,7 @@ static const struct {
 	{ "ASSIGNED VFO-B", "DOMY" PL_S "LNE VFO-B" },
 	{ "MW A PRIORITY", "PRIORYTET A" },
 	{ "MW SMART", "INTELIGENTNY MW" },
+	{ "MW FAST", "SZYBKIE MW" },
 	{ "MW: A TRANSMIT", "MW: NADAWANIE NA A" },
 	{ "MW: RX ON VFO-A", "MW: ODBI" PL_O "R NA VFO-A" },
 	{ "MW: CARRIER VFO-A", "MW: NO" PL_S "NA NA VFO-A" },

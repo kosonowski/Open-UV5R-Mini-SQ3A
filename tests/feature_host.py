@@ -44,7 +44,8 @@ def main():
            if ln.startswith('fn ')]
     rc |= ok(fns[208:209] == ['SYS_Feature'], 'modules.def: SYS_Feature keeps its place (entry 208)')
     base = [ln.split()[1] for ln in read('tools', 'api.baseline').splitlines() if ln.startswith('fn ')]
-    rc |= ok(base == fns, 'api.baseline: the release with SYS_Feature is written (%d functions)' % len(fns))
+    rc |= ok('SYS_Feature' in base and base == fns[:len(base)],
+             'api.baseline: the released functions, including SYS_Feature, are kept in order (%d)' % len(base))
 
     # an app can see the feature, and the table it reads cannot change silently
     ua = read('src', 'app', 'userapp.h')

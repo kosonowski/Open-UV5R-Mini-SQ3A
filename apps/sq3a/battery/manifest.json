@@ -1,0 +1,9 @@
+{
+  "name": "BATTERY",
+  "title": "Battery",
+  "version": "1.0",
+  "category": "Tools",
+  "description": "Battery voltage, calibration, charge history, time spent receiving, transmitting and on standby, and a remaining-time estimate based on discharge history.",
+  "source": "battery.c",
+  "needs": "BATTERY_StatsRead"
+}

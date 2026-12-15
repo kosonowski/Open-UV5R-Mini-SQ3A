@@ -82,7 +82,7 @@ void BK4819_RxOn(void) { reg30 = 0xBFF1; }
 void BK4819_Sleep(void) { reg30 = 0; }
 void SYSTEM_DelayUs(uint32_t us) { (void)us; }
 void SYSTEM_WaitUs(uint32_t us) { (void)us; }
-uint16_t BK4819_ReadRegister(uint8_t r) { return r == 0x63 ? 0 : (uint16_t)(regs[r & 127] | (r == BK4819_REG_0C ? 1u << 9 : 0)); }   /* the PLL locks */
+uint16_t BK4819_ReadRegister(uint8_t r) { return (uint16_t)(regs[r & 127] | (r == BK4819_REG_0C ? 1u << 9 : 0)); }   /* the PLL locks */
 void BK4819_TxOn(void) { reg30 = 0xC1FE; }
 void BK4819_TxPrepare(bool pll_only)
 {
@@ -251,6 +251,21 @@ static void active_scan_timing(void)
 			want = AS_RETURN_A;
 		CHECK(action == want, "A then exactly three B windows (%u ms)", ms);
 	}
+	s = (ActiveScanClock_t){ .phase = AS_B, .b_count = 1, .probe_quiet = true };
+	CHECK(AS_Tick(&s, false, false, false, 10, 5000, 3) == AS_NEXT_B &&
+	      s.b_count == 2 && !s.probe_quiet, "fast Multiwatch skips a quiet B visit on the next tick");
+	CHECK(AS_Tick(&s, false, false, false, 10, 5000, 3) == AS_STAY,
+	      "the next B visit needs its own quiet sample");
+	s.probe_quiet = true;
+	CHECK(AS_Tick(&s, true, false, true, 10, 5000, 3) == AS_STAY,
+	      "a carrier arriving just after the quiet sample gets a full visit");
+	for (unsigned ms = 30; ms < AS_TONE_MS; ms += 10)
+		CHECK(AS_Tick(&s, true, false, true, 10, 5000, 3) == AS_STAY, "keep time for the receive tone");
+	CHECK(AS_Tick(&s, true, false, true, 10, 5000, 3) == AS_NEXT_B, "unmatched tone leaves at the normal timeout");
+	s.probe_quiet = true;
+	CHECK(AS_Tick(&s, false, false, false, 10, 5000, 3) == AS_RETURN_A,
+	      "quiet B visits still count towards A priority");
+
 	s = (ActiveScanClock_t){ .phase = AS_B, .b_count = 1 };
 	for (unsigned ms = 10; ms <= AS_RECHECK_MS; ms += 10) {
 		ActiveScanAction_t action = AS_Tick(&s, true, false, true, 10, 5000, 5);
@@ -1388,6 +1403,26 @@ int main(void)
 		RADIO_TransferPark(false);
 		CHECK(RADIO_Parked() && RADIO_RxAsleep() && !amp, "the broadcast park survives the end of a transfer");
 		RADIO_Park(false);
+	}
+
+	{
+		gVfo.squelch = 3;
+		at(14552000u);
+		noise = true;
+		uint16_t threshold = reg78 >> 8;
+		rssi = threshold - 12u;
+		CHECK(RADIO_RxClearlyQuiet(), "fast Multiwatch: a settled channel below the margin is quiet");
+		rssi = threshold - 8u;
+		CHECK(!RADIO_RxClearlyQuiet(), "fast Multiwatch: keep a weak sample near the squelch threshold");
+		rssi = threshold - 12u;
+		regs[0x63] = 200;
+		CHECK(!RADIO_RxClearlyQuiet(), "fast Multiwatch: a transient sample needs a full visit");
+		regs[0x63] = 0;
+		rssi = 0;
+		CHECK(!RADIO_RxClearlyQuiet(), "fast Multiwatch: an invalid RSSI needs a full visit");
+		noise = false;
+		rssi = threshold;
+		CHECK(!RADIO_RxClearlyQuiet(), "fast Multiwatch: preserve an open hardware squelch");
 	}
 
 	printf(fails ? "radio_host (TX %d): %d FAILED\n" : "radio_host (TX %d): all passed\n", RADIO_ENABLE_TX, fails);

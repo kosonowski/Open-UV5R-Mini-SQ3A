@@ -5,6 +5,7 @@ export const catalogue = {
   ANTENNA: ['Długość anteny', 'Oblicza długość anteny dla wybranej częstotliwości, z uwzględnieniem przewodu, kabla koncentrycznego lub wolnej przestrzeni.'],
   APRS: ['APRS', 'Odbiera i wysyła pozycje oraz wiadomości APRS. Tryb modulacji APRS wyświetla odebrane stacje i wiadomości na ekranie radia.'],
   'AUDIO LINK': ['Odsłuch przez Bluetooth', 'Przesyła dźwięk z radia do telefonu. Odsłuch uruchomisz w zakładce Sterowanie. Analogowy dźwięk wymaga przewodu audio odbiornika. W modulacji cyfrowej przesyłany jest zdekodowany głos. MENU przełącza odsłuch w radiu.'],
+  BATTERY: ['Bateria', 'Napięcie, kalibracja, wykres poziomu akumulatora, czas nadawania, odbioru i czuwania oraz szacowany czas pracy. Dane są zbierane od włączenia radia.'],
   BITCHAT: ['Bitchat', 'Sieć komunikatorów Bitchat przez Bluetooth. Radia i telefony mogą prowadzić rozmowy publiczne i prywatne oraz przekazywać wiadomości dalej.'],
   'BLE SPAM': ['BLE Spam', 'Test komunikatów parowania Bluetooth na własnych urządzeniach.'],
   BREAKOUT: ['Breakout', 'Rozbijaj cegły piłką odbijaną paletką. Radio nadal odbiera rozmowy.'],

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="page-title">About the project · UV-5R Mini</title>
+<meta name="description" content="Poznaj funkcje oprogramowania UV-5R Mini. Zobacz, co zapewnia projekt bazowy, co rozwija SQ3A Edition i które funkcje są w przygotowaniu.">
+<link rel="canonical" href="https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/about.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UV-5R Mini · SQ3A Edition">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="O projekcie · UV-5R Mini">
+<meta property="og:description" content="Poznaj funkcje oprogramowania UV-5R Mini. Zobacz, co zapewnia projekt bazowy, co rozwija SQ3A Edition i które funkcje są w przygotowaniu.">
+<meta property="og:url" content="https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/about.html">
+<meta property="og:image" content="https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/img/sq3a-og-v1.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ilustracja radiotelefonu na granatowym tle z podpisem UV-5R Mini, SQ3A Edition.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="img/app-180.png">
+<meta name="apple-mobile-web-app-title" content="SQ3A Edition">
+<meta name="theme-color" content="#f4f7fb">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="top" data-site="about"></header>
+
+<main class="wrap about-page">
+  <h1 data-i18n="heading">About the project</h1>
+  <p class="intro" data-i18n="summary">SQ3A Edition is open-source firmware for the Baofeng UV-5R Mini. Maintained by Artur Kosonowski (SQ3A), the fork builds on Open UV-5R Mini v1.0.25 and extends radio controls, the web programmer and phone connectivity.</p>
+  <div class="about-links">
+    <a href="https://sq3a.pl/">SQ3A.pl</a>
+    <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A" data-i18n="project-source">Fork source code</a>
+  </div>
+
+  <nav class="about-toc" aria-labelledby="about-toc">
+    <h2 id="about-toc" data-i18n="about-toc">On this page</h2>
+    <ul>
+      <li><a href="#foundation" data-i18n="foundation-heading">Open UV-5R Mini</a></li>
+      <li><a href="#watch" data-i18n="watch-heading">Scanning and Multiwatch</a></li>
+      <li><a href="#controls" data-i18n="controls-heading">Menus, shortcuts and display</a></li>
+      <li><a href="#power" data-i18n="power-heading">Battery and standby</a></li>
+      <li><a href="#programmer" data-i18n="programmer-heading">Programmer and updates</a></li>
+      <li><a href="#addons" data-i18n="addons-heading">Add-ons and APRS</a></li>
+      <li><a href="#phone" data-i18n="phone-heading">Baofeng UV5R for Android</a></li>
+      <li><a href="#status" data-i18n="status-heading">Project status and upcoming work</a></li>
+    </ul>
+  </nav>
+
+  <section class="about-panel" id="foundation" aria-labelledby="foundation-heading">
+    <h2 id="foundation-heading" data-i18n="foundation-heading">Open UV-5R Mini</h2>
+    <ul class="about-features">
+      <li><strong data-i18n="foundation-analog-label">Analogue reception and transmit</strong>
+        <span data-i18n="foundation-analog-detail">FM operation with selectable bandwidth and separate squelch settings for A and B. The radio also receives AM with AM FIX, USB for SSB listening, and FM broadcasts with RDS in the FM Radio app.</span></li>
+      <li><strong data-i18n="foundation-memory-label">Memories and tones</strong>
+        <span data-i18n="foundation-memory-detail">VFO mode for manual tuning and MR mode with up to 999 channels, names and zones. CTCSS and DCS can be set independently for receive and transmit. Tone scanning helps identify signalling on a frequency.</span></li>
+      <li><strong data-i18n="foundation-controls-label">Operating controls</strong>
+        <span data-i18n="foundation-controls-detail">Separate PTT-A and PTT-B buttons, Dual Watch, voice-operated transmit (VOX), DTMF PTT ID, roger beep, a transmit time limit and busy-channel lockout.</span></li>
+      <li><strong data-i18n="foundation-platform-label">Add-ons and computer access</strong>
+        <span data-i18n="foundation-platform-detail">The upstream project provides installable radio apps, cable and Bluetooth LE links for control and programming, CHIRP support and an installer that builds firmware in the browser.</span></li>
+    </ul>
+    <div class="about-links">
+      <a href="wiki/en/features.html" data-wiki-page="features" data-i18n="base-wiki">Features and test status</a>
+      <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/tree/v1.0.25" data-i18n="base-repo">Upstream release v1.0.25</a>
+    </div>
+  </section>
+
+  <h2 class="about-group" data-i18n="feature-heading">SQ3A Edition additions</h2>
+
+  <section class="about-panel" id="watch" aria-labelledby="watch-heading">
+    <h3 id="watch-heading" data-i18n="watch-heading">Scanning and Multiwatch</h3>
+    <ul class="about-features">
+      <li><strong data-i18n="watch-modes-label">Watch modes</strong>
+        <span data-i18n="watch-modes-detail">Single VFO shows and receives on the selected side. Single Watch shows both A and B while receiving on the selected side. Dual Watch alternates between A and B. After a manual switch, a countdown shows when Dual Watch will resume.</span></li>
+      <li><strong data-i18n="watch-multiwatch-label">Multiwatch VFO-B</strong>
+        <span data-i18n="watch-multiwatch-detail">With A selected, the radio checks its frequency between entries on the B list. The A check interval is configurable, and recently active channels can be checked more often. Switching to B restores Dual Watch. On A, EXIT pauses and resumes Multiwatch.</span></li>
+      <li><strong data-i18n="watch-selection-label">Channel selection and skipping</strong>
+        <span data-i18n="watch-selection-detail">The Multiwatch list combines entire zones and individually selected channels, including channels marked to skip in ordinary scanning. B entries matching A's receive frequency are skipped. UP skips the active frequency for a configurable time, and DOWN skips it until restart.</span></li>
+      <li><strong data-i18n="watch-response-label">Replying on B</strong>
+        <span data-i18n="watch-response-detail">PTT-B transmits on the channel shown on B. The pause after reception gives you time to reply. Once scanning resumes, B can keep showing the last heard channel or return to its assigned channel.</span></li>
+      <li><strong data-i18n="watch-scan-list-label">Ordinary scanning and shortcuts</strong>
+        <span data-i18n="watch-scan-list-detail">VFO and memory scanning can resume after a delay or after the carrier drops, or stop when a signal is found. The scan preview shows which channels are being checked. F → MENU opens the scan list.</span></li>
+    </ul>
+    <div class="about-links">
+      <a href="wiki/en/menu.html#scan" data-wiki-page="menu" data-i18n="scan-wiki">Scanning and Multiwatch guide</a>
+    </div>
+  </section>
+
+  <section class="about-panel" id="controls" aria-labelledby="controls-heading">
+    <h3 id="controls-heading" data-i18n="controls-heading">Menus, shortcuts and display</h3>
+    <ul class="about-features">
+      <li><strong data-i18n="controls-language-label">Polish and English interfaces</strong>
+        <span data-i18n="controls-language-detail">Menus, messages, key help and setting descriptions are available in Polish and English. Choose a classic menu list or a setting page with an explanation. Receive-side DTMF decoding can be turned off in System.</span></li>
+      <li><strong data-i18n="controls-shortcuts-label">Quick Menu and button map</strong>
+        <span data-i18n="controls-shortcuts-detail">Hold MENU to open ten configurable shortcuts to settings and apps on keys 0–9. The button map can assign actions including scanning, the scan list, VFO mode selection and daylight display.</span></li>
+      <li><strong data-i18n="controls-meter-label">Signal and microphone meters</strong>
+        <span data-i18n="controls-meter-detail">Both VFOs can display signal strength in S units, dBm or both. The scale dims when there is no current reading. Choose live readings or an averaging interval from 100 to 1000 ms. During transmit, the meter shows the microphone level and the display shows the TX frequency.</span></li>
+      <li><strong data-i18n="controls-appearance-label">Skins and start-up screen</strong>
+        <span data-i18n="controls-appearance-detail">Daylight Display uses a white background and dark text. The Radio Skins add-on lets you edit and save colour palettes. The start-up screen can show the radio name, battery percentage and voltage, firmware version and build date, or a custom image.</span></li>
+    </ul>
+    <div class="about-links">
+      <a href="wiki/en/keys.html" data-wiki-page="keys" data-i18n="keys-wiki">Keys and shortcuts</a>
+      <a href="wiki/en/screen.html" data-wiki-page="screen" data-i18n="screen-wiki">Radio display</a>
+    </div>
+  </section>
+
+  <section class="about-panel" id="power" aria-labelledby="power-heading">
+    <h3 id="power-heading" data-i18n="power-heading">Battery and standby</h3>
+    <ul class="about-features">
+      <li><strong data-i18n="power-calibration-label">Readout and calibration</strong>
+        <span data-i18n="power-calibration-detail">The radio can show an icon, percentage or voltage. Set the current level as 100%, enter a known percentage at partial charge, or restore the default scale. Calibration changes the percentage readout.</span></li>
+      <li><strong data-i18n="power-standby-label">Battery saving and sleep</strong>
+        <span data-i18n="power-standby-detail">Battery saving alternates short receive windows with pauses on standby. Sleep after a longer idle period extends those pauses, so some short calls can be missed. Set the display timeout separately, up to three minutes or always on.</span></li>
+      <li><strong data-i18n="power-light-label">Indicators and flashlight</strong>
+        <span data-i18n="power-light-detail">The standby pulse can use the green LED, the backlight or both at intervals from 1 to 60 seconds. The LCD stays black during a backlight pulse. Low charge can trigger a separate red alert. The flashlight has steady and 5-, 3- or 1-second pulse modes.</span></li>
+    </ul>
+    <div class="about-links">
+      <a href="wiki/en/menu.html#battery-save-and-sleep" data-wiki-page="menu" data-i18n="power-wiki">Battery saving and sleep settings</a>
+    </div>
+  </section>
+
+  <section class="about-panel" id="programmer" aria-labelledby="programmer-heading">
+    <h3 id="programmer-heading" data-i18n="programmer-heading">Programmer and updates</h3>
+    <ul class="about-features">
+      <li><strong data-i18n="programmer-cps-label">Channels, zones and backups</strong>
+        <span data-i18n="programmer-cps-detail">Edit individual channels or a selection, drag them by the handle, move them to a chosen position and undo changes. The programmer supports zones, CPS backups, and import and export of CHIRP-compatible CSV.</span></li>
+      <li><strong data-i18n="programmer-repeaters-label">FM repeater directory</strong>
+        <span data-i18n="programmer-repeaters-detail">Find Polish repeaters by call sign, town, band or frequency and add several at once. In the channel table, choose a standard ±0.6 or ±7.6 MHz offset, enter a custom offset or make a channel receive-only.</span></li>
+      <li><strong data-i18n="programmer-radio-tools-label">Remote control and radio settings</strong>
+        <span data-i18n="programmer-radio-tools-detail">View the display, operate the keypad and change radio settings over a K1 cable or Bluetooth LE. After connecting, the programmer can ask before reading channels, zones, settings, DTMF and VFOs, or import them automatically.</span></li>
+      <li><strong data-i18n="programmer-install-label">Installation and newer releases</strong>
+        <span data-i18n="programmer-install-detail">The cable installer lets you choose the NRF or NRFB variant and a firmware release before building in the browser. After connecting, the programmer flags a newer release, shows update progress and attempts to reconnect to the same device.</span></li>
+    </ul>
+    <div class="about-links">
+      <a href="wiki/en/computer.html" data-wiki-page="computer" data-i18n="program-wiki">Programmer guide</a>
+      <a href="flash.html" data-i18n="install-link">Installer</a>
+      <a href="remote.html?cps=repeaters#tools" data-i18n="repeaters-link">Repeater directory</a>
+    </div>
+  </section>
+
+  <section class="about-panel" id="addons" aria-labelledby="addons-heading">
+    <h3 id="addons-heading" data-i18n="addons-heading">Add-ons and APRS</h3>
+    <ul class="about-features">
+      <li><strong data-i18n="addons-radio-apps-label">Radio apps</strong>
+        <span data-i18n="addons-radio-apps-detail">The catalogue includes Spectrum, Waterfall, Signal Meter, FM Radio, FREQ COPY, Morse and Task Manager. The selection depends on the build and modules available for the installed system. Add-ons can be installed, updated and removed over cable or Bluetooth.</span></li>
+      <li><strong data-i18n="addons-aprs-label">APRS SQ3A</strong>
+        <span data-i18n="addons-aprs-detail">The module provides a PL/EU profile at 144.800 MHz, custom frequency settings, a station list, a message view and a position beacon. Open it from the menu or select APRS modulation on a VFO. AX.25 frame and message reception were verified in the emulator. On-air reception still needs testing.</span></li>
+      <li><strong data-i18n="addons-digital-label">Decoders and custom modules</strong>
+        <span data-i18n="addons-digital-detail">The catalogue lists requirements for digital add-ons. For example, P25 or NXDN voice reception can require an internal audio wire. Use the app builder to compile your own radio modules.</span></li>
+    </ul>
+    <div class="about-links">
+      <a href="wiki/en/apps.html" data-wiki-page="apps" data-i18n="apps-wiki">Add-on guide</a>
+      <a href="remote.html#apps" data-i18n="apps-link">Add-on catalogue</a>
+      <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/RX-WIRE.md" data-i18n="rx-wire">RX-WIRE.md</a>
+    </div>
+  </section>
+
+  <section class="about-panel" id="phone" aria-labelledby="phone-heading">
+    <h3 id="phone-heading" data-i18n="phone-heading">Baofeng UV5R for Android</h3>
+    <ul class="about-features">
+      <li><strong data-i18n="phone-connection-label">Radio connection</strong>
+        <span data-i18n="phone-connection-detail">The app for Android 12 or later connects through Bluetooth LE with PIN pairing or a K1 cable with a USB OTG adapter. It shows the radio display and provides keypad controls, including long presses.</span></li>
+      <li><strong data-i18n="phone-phone-cps-label">Programming and updates</strong>
+        <span data-i18n="phone-phone-cps-detail">The built-in programmer uses the app's radio connection to edit channels, zones and settings, manage add-ons and check for firmware updates. The app can also check for a newer APK.</span></li>
+      <li><strong data-i18n="phone-gps-label">GPS and APRS packets</strong>
+        <span data-i18n="phone-gps-detail">Read the phone's GPS position on demand and confirm saving it to the radio. Compatible firmware exposes decoder counters and a view of the latest frames read from the radio.</span></li>
+    </ul>
+    <div class="about-links">
+      <a href="android.html" data-i18n="android-link">Get the Android app</a>
+    </div>
+  </section>
+
+  <section class="about-panel" id="status" aria-labelledby="status-heading">
+    <h2 id="status-heading" data-i18n="status-heading">Project status and upcoming work</h2>
+    <ul class="about-features">
+      <li><strong data-i18n="status-test-status-label">How to check test coverage</strong>
+        <span data-i18n="status-test-status-detail">The firmware is under active development. Test coverage varies by feature, release and radio variant. The wiki identifies hardware, desktop and emulator tests and marks experimental features.</span></li>
+      <li><strong data-i18n="status-unreleased-label">Changes prepared for a future release</strong>
+        <span data-i18n="status-unreleased-detail">Changes marked as unreleased include the Battery add-on with a charge graph, time spent in TX, RX and standby, and a remaining-time estimate. They also include MW Fast for quiet channels and QR codes in About.</span></li>
+      <li><strong data-i18n="status-kiss-label">APRS and TNC KISS plans</strong>
+        <span data-i18n="status-kiss-detail">Background APRS reception, message integration and a bidirectional TNC KISS connection are in development. The current monitor reads the last valid frame from the radio. Transmit through KISS and an APRS-IS connection still require integration and testing.</span></li>
+    </ul>
+    <div class="about-links">
+      <a href="wiki/en/features.html" data-wiki-page="features" data-i18n="test-matrix">Features and test results</a>
+      <a href="changelog.html" data-i18n="release-history">Changelog</a>
+      <a href="report.html" data-i18n="report-link">Report a bug</a>
+      <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/KISS-APRS-SQ3A.md" data-i18n="kiss-plan">APRS and TNC KISS plan</a>
+    </div>
+  </section>
+</main>
+<script type="module" src="about.js"></script>
+<script type="module" src="lib/pwa.js"></script>
+</body>
+</html>

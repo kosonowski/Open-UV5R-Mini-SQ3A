@@ -11,6 +11,7 @@
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --rx-volume      channel volume on manual RX, Dual Watch and Multiwatch
 //   node tests/watch_emu.mjs --mw-meter       signal view follows the heard Multiwatch channel
+//   node tests/watch_emu.mjs --mw-fast        quiet channels, full reception, priority and the saved setting
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
 //   node tests/watch_emu.mjs --tx-display     repeater input on the transmitting side
 //   node tests/watch_emu.mjs --about          About pages and build information
@@ -1052,6 +1053,66 @@ if (process.argv.includes('--mw-meter')) {
   process.exit(bad ? 1 : 0);
 }
 
+async function checkMultiwatchFast() {
+  const image = Buffer.alloc(0x200000, 0xFF);
+  const target = 14555000;
+  for (let i = 0; i < 6; i++)
+    image.set(encodeChannel(newChannel({
+      name: 'FAST ' + (i + 1), rx: 14530000 + 5000 * i, squelch: 3, hasExt: true,
+    })), i * 32);
+  const file = 'build/tmp/watch_mw_fast.bin';
+  writeFileSync(file, image);
+
+  async function findB(fast) {
+    const r = new Emu(file, true);
+    try {
+      await r.setting('FREQUENCY', '145.200');
+      await r.setting('MW A PRIORITY', 2);
+      check((await r.row('MW FAST')).value === 'OFF', 'older settings use standard Multiwatch by default');
+      if (fast) check(await r.setting('MW FAST', 1) === 'ON', 'fast Multiwatch can be enabled in the programmer');
+      await r.control(`RX ${target}`);
+      const start = await r.up();
+      await r.mode(3);
+      let found, elapsed;
+      do {
+        const row = await r.state();
+        elapsed = Number(/up_ms (\d+)/.exec(row)[1]) - start;
+        found = row.includes('freq 145.550 RX');
+      } while (!found && elapsed < 3000);
+      check(found, 'the scan opens audio on B after the quiet channels');
+      if (fast) {
+        check((await r.samples(800)).every(row => row.includes('freq 145.550 RX')), 'fast Multiwatch stays on the received signal');
+        await r.control('RX 14520000');
+        await r.wait(1500);
+        check((await r.state()).includes('freq 145.200 RX'), 'A still takes priority when the B carrier goes away');
+        await r.save(file);
+      }
+      return elapsed;
+    } finally { r.end(); }
+  }
+  const standard = await findB(false);
+  const fast = await findB(true);
+  check(fast < standard * 0.7, `fast Multiwatch reaches B sooner (${fast} ms vs ${standard} ms, emulated)`);
+
+  const reboot = new Emu(file, true);
+  try {
+    check((await reboot.row('MW FAST')).value === 'ON', 'the fast setting survives restart');
+    await reboot.setting('LANGUAGE', 1);
+    await reboot.key('MENU');
+    await reboot.key('DOWN');
+    await reboot.key('MENU');
+    for (let i = 0; i < 7; i++) await reboot.key('UP');
+    await reboot.key('MENU');
+    const help = (await reboot.cmd('screen')).join('\n');
+    check(help.includes('SZYBKIE MW') && help.includes('CICHE KANALY'), 'Polish menu shows the fast scan setting and help');
+    await reboot.shot('mw_fast_pl');
+  } finally { reboot.end(); }
+}
+if (process.argv.includes('--mw-fast')) {
+  await checkMultiwatchFast();
+  process.exit(bad ? 1 : 0);
+}
+
 async function checkMultiwatchExcludeA() {
   const sharedRx = 14535000;
   const flash = Buffer.alloc(0x200000, 0xff);
@@ -2022,6 +2083,7 @@ await checkMultiwatchPttB();
 await checkPttMatrix();
 await checkMultiwatchExcludeA();
 await checkMultiwatchTags();
+await checkMultiwatchFast();
 await checkTxDisplay();
 
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## S.1.40 · 15 December 2026
+
+### Single VFO, Multiwatch, add-ons and programmer
+
 - **Single VFO** offers Classic, RX/TX History and History + Graph. The history layouts fit up to 12 characters in a single tall row and show the last completed RX and TX. The signal view's **=** key opens the duration and peak readings.
 
 - The channel editor offers an RX volume correction from −7 to +7 steps. The radio applies it to the memory being heard in Dual Watch and Multiwatch too.
@@ -37,6 +41,19 @@
 - Each menu section and Button Map have their own numbering. Digits open a section from the main menu or select an item in the current list.
 - **About** adds a third page with QR codes for the project website and the Buy Me a Coffee link. Each code can be displayed on its own.
 - The **Repeaters** add-on browses the Polish 2 m and 70 cm FM catalogue on the radio. Search by callsign or district, listen to the highlighted entry, and assign it to VFO A, VFO B or a free memory.
+
+- Android, bug reporting and the changelog are available as separate pages from the menu. The changelog gives each release its own card and loads five at a time.
+- **Before installation** in the installer explains where to select the radio variant and firmware version.
+- **About the project** covers Open UV-5R Mini features, SQ3A Edition additions, and the status of APRS and TNC KISS, with links to the Polish and English guides.
+- The **Android** page shows app release notes on expandable cards, five versions at a time.
+- Cards and notices use consistent borders across the website and wiki.
+- The add-on catalogue starts with amateur radio tools, followed by other tools and games. Add-ons requiring hardware changes appear in a collapsed section at the end.
+
+- The **Battery** add-on shows voltage, calibration, charge history, time spent transmitting, receiving and on standby, and a remaining-time estimate.
+
+- **MW Fast** skips quiet VFO-B channels sooner. Channels with a possible signal keep the full carrier and tone check.
+
+- **Baofeng UV5R 0.2.10** includes the new mobile channel editor, RX volume correction and add-ons grouped by purpose.
 
 ## S.1.39 · 15 December 2026
 

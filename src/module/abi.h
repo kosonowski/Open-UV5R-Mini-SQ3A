@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include "app/appdata.h"
 #include "app/apps.h"
+#include "app/battery_stats.h"
 #include "app/input.h"
 #include "app/io.h"
 #include "app/launch.h"
@@ -39,6 +40,8 @@ _Static_assert(sizeof(void *) != 4 || (sizeof(Reception_t) == 16 && offsetof(Rec
                "Reception_t changed: an app built against the old one reads it wrong");
 _Static_assert(sizeof(void *) != 4 || (sizeof(AppTimer_t) == 16 && offsetof(AppTimer_t, from) == 0 && offsetof(AppTimer_t, sum) == 4 && offsetof(AppTimer_t, total) == 8 && offsetof(AppTimer_t, on) == 12 && offsetof(AppTimer_t, again) == 13),
                "AppTimer_t changed: an app built against the old one reads it wrong");
+_Static_assert(sizeof(void *) != 4 || (sizeof(BatteryStats_t) == 88 && offsetof(BatteryStats_t, seconds) == 0 && offsetof(BatteryStats_t, remaining_minutes) == 12 && offsetof(BatteryStats_t, millivolts) == 16 && offsetof(BatteryStats_t, percent) == 18 && offsetof(BatteryStats_t, base_percent) == 19 && offsetof(BatteryStats_t, full) == 20 && offsetof(BatteryStats_t, reference) == 21 && offsetof(BatteryStats_t, reference_percent) == 22 && offsetof(BatteryStats_t, count) == 23 && offsetof(BatteryStats_t, history) == 24 && offsetof(BatteryStats_t, factory) == 84 && offsetof(BatteryStats_t, charging) == 85 && offsetof(BatteryStats_t, polish) == 86),
+               "BatteryStats_t changed: an app built against the old one reads it wrong");
 _Static_assert(sizeof(void *) != 4 || (sizeof(AppDef_t) == 32 && offsetof(AppDef_t, name) == 0 && offsetof(AppDef_t, enter) == 4 && offsetof(AppDef_t, key) == 8 && offsetof(AppDef_t, tick) == 12 && offsetof(AppDef_t, leave) == 16 && offsetof(AppDef_t, ptt_tunes) == 20 && offsetof(AppDef_t, ptt_stays) == 21 && offsetof(AppDef_t, help) == 24 && offsetof(AppDef_t, busy) == 28),
                "AppDef_t changed: an app built against the old one reads it wrong");
 _Static_assert(sizeof(void *) != 4 || (sizeof(InputFeature_t) == 20 && offsetof(InputFeature_t, size) == 0 && offsetof(InputFeature_t, rev) == 2 && offsetof(InputFeature_t, down) == 4 && offsetof(InputFeature_t, edges) == 8 && offsetof(InputFeature_t, claim) == 12 && offsetof(InputFeature_t, release) == 16),

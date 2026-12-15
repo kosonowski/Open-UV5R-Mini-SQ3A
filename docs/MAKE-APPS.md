@@ -214,6 +214,8 @@ have shortcuts. A system from before this opens the app and gives 0.
 | `RADIO_Beep(hz, ms)` | a beep | `RADIO_Beep(1200, 60);` |
 | `RADIO_TxPitch(hz1, hz2)` | while the app transmits: two pitches on the channel, microphone out, heard on the speaker; 0 is silence on that one. Stays until `RADIO_EndTx` | `RADIO_TxPitch(440, 554);` |
 | `BATTERY_Percent()` | 0 to 100 | `int pct = BATTERY_Percent();` |
+| `BATTERY_StatsRead(out)` | Session history, usage, calibration and estimated minutes. Include `app/battery_stats.h`. | `BatteryStats_t s; BATTERY_StatsRead(&s);` |
+| `THEME_DrawColor(role)` | Current screen color, including the daylight palette | `THEME_DrawColor(THEME_BG)` |
 
 ### The receiver
 
@@ -769,7 +771,7 @@ The renderer translates known application literals. Use `UI_AppText(text)` befor
 ## Frozen calls
 
 These can be used by any app. What they do not have is a promise: their arguments or behaviour may change in a
-later major version of the interface. The 179 names below are frozen; the other 36 exports, named above, are kept
+later major version of the interface. The 179 names below are frozen; the other 40 exports, named above, are kept
 as they are. No function is removed, and API_MAJOR is still 1.
 
 - `APPS_PutInt`, `APP_AprsConf`, `APP_Channel`, `APP_ChannelMode`, `APP_ChannelName`, `APP_CopySave`

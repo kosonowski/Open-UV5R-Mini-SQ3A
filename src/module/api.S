@@ -434,6 +434,10 @@
 	goto UI_AppText
 	.balign 4
 	goto UI_AppName
+	.balign 4
+	goto BATTERY_StatsRead
+	.balign 4
+	goto THEME_DrawColor
 /* a function this build leaves out: a module calling it gets 0 back */
 	.section .text.api_none,"ax"
 	.weak APPS_FormatMhz
@@ -866,5 +870,9 @@ APP_Repeater:
 UI_AppText:
 	.weak UI_AppName
 UI_AppName:
+	.weak BATTERY_StatsRead
+BATTERY_StatsRead:
+	.weak THEME_DrawColor
+THEME_DrawColor:
 	r0 = 0
 	rts

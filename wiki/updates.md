@@ -6,7 +6,7 @@ The full cable update stays for the first install, for repair, and for going bac
 
 
 When a connected radio runs a recognised older SQ3A release, choose **Review update** or **Later**.
-Reviewing the update does not install it. See the [changelog](../index.html?lang=en#changes).
+Reviewing the update does not install it. See the [changelog](../changelog.html?lang=en).
 
 Open [Updates](../remote.html?lang=en#updates) to choose and install firmware. This page also lists installed add-ons with newer versions.
 
