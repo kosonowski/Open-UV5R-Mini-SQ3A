@@ -72,7 +72,7 @@ Przytrzymaj {{*}}, aby przełączyć blokadę. **SYSTEM → BLOKADA PTT** rozsze
 
 Znak krótkofalarski przyjmuje wielkie litery, cyfry i myślnik. Nazwa kanału dopuszcza także spację i dodatkowe znaki.
 
-![Wpisywanie nazwy kanału](img/menu_name.png)
+![Wpisywanie nazwy kanału w menu V2](img/pl/channel-name.png)
 
 ## Przy włączaniu radia {#at-power-on}
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Polish home page and guide show screenshots captured with the firmware set to Polish. Click a screenshot to enlarge it in place.
+
 ## SQ3A Edition 1.0.32 · 15 December 2026
 
 ### Android, AM reception and channel editor

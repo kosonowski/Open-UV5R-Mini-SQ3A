@@ -2,7 +2,7 @@
 
 Układ radia obsługuje Bluetooth LE. W standardowej konfiguracji SQ3A radio wymaga sparowania z telefonem lub komputerem. Nazwę używaną podczas wykrywania ustawisz w **SYSTEM → NAZWA RADIA**.
 
-![Menu radia z sekcją Bluetooth](img/menu.png)
+![Ustawienie Bluetooth w menu radia](img/pl/bluetooth.png)
 
 ## Menedżer Bluetooth {#the-bluetooth-section}
 

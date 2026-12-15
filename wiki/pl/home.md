@@ -2,7 +2,7 @@
 
 Instrukcja otwartego oprogramowania dla Baofenga UV-5R Mini. SQ3A Edition to fork projektu [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini), rozwijany przez [Artura Kosonowskiego SQ3A](https://sq3a.pl/). Wersja SQ3A dodaje polskie menu, Multiwatch na VFO-B, zmiany APRS i programator kanałów z wyszukiwarką przemienników.
 
-![Ekran główny z nazwami kanałów po obu stronach](img/main_names.png)
+![Ekran główny z nazwami kanałów po obu stronach i wstrzymanym Multiwatch](img/pl/main-names.png)
 
 ## Pierwsze kroki {#the-short-version}
 

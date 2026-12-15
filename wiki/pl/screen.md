@@ -2,7 +2,7 @@
 
 Ekran pokazuje stronę A, stronę B lub obie, zależnie od trybu odsłuchu. Każda strona ma własne VFO albo zapisany kanał. W Multiwatch strona A ma priorytet, a B przegląda wybrane kanały i pamięta ostatni odbiór.
 
-![Ekran VFO z częstotliwością 146,520 MHz na A](img/main_idle.png)
+![Ekran VFO z częstotliwością 145,500 MHz na stronie A](img/pl/main-vfo.png)
 
 ## Blok strony A lub B {#one-side}
 
@@ -24,7 +24,7 @@ Przy włączonej **ODPOWIEDZI PTT-B** przed pierwszym odbiorem możesz nadać na
 
 Po odbiorze pierwszeństwo ma kanał oznaczony **OST. RX**. Komunikat **B: TYLKO ODBIÓR** oznacza, że kanał nie ma częstotliwości TX. Przy **MW: SPRAWDŹ LISTĘ B** sprawdź skład listy pod {{#}} (F) → {{MENU}} → {{*}}. Radio nie przełącza nadawania na inny kanał po odmowie.
 
-![Dłuższa nazwa kanału na stronie B](img/main_names_rx.png)
+![Odbiór kanału POZNAN FM na stronie B z odczytami dBm i S](img/pl/main-receive.png)
 
 ## Miernik sygnału {#signal-meter}
 
@@ -52,14 +52,14 @@ Multiwatch używa tej linii m.in. dla komunikatów **MULTIWATCH AKTYWNE**, **MW 
 
 W zakresie 87,5–108 MHz VFO może użyć odbiornika radiofonicznego FM. Oznaczenie `WFM` i nazwa stacji RDS pojawiają się po odebraniu danych. Opuszczenie zakresu przywraca zwykły odbiornik radiotelefonu. W paśmie radiofonicznym działa wyłącznie odbiór.
 
-![Odbiór radiofonii FM na stronie A](img/main_wfm.png)
+![Odbiór radiofonii FM na stronie A](img/pl/main-fm.png)
 
 ## Menu {#the-menu-screens}
 
 {{MENU}} otwiera sekcje, a numer `NN/MM` oznacza pozycję i liczbę pozycji. Wpisanie numeru przenosi do odpowiedniego ustawienia. Więcej szczegółów podaje [Menu radia](menu.md).
 
-![Lista sekcji menu](img/menu.png)
+![Lista sekcji menu](img/pl/menu.png)
 
-![Pozycje w sekcji kanałów](img/menu_channel.png)
+![Pozycje w sekcji kanałów](img/pl/menu-channel.png)
 
-Zrzuty pochodzą z renderowania kodu firmware na komputerze przez `python tests/ui_preview.py`. Część etykiet na przykładach pochodzi z wersji angielskiej.
+Zrzuty pochodzą z emulatora SQ3A Edition 1.0.32 z włączonym polskim językiem menu. Kliknij obraz, aby go powiększyć.

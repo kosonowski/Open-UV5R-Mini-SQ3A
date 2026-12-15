@@ -244,11 +244,17 @@ def convert(text, lang='en'):
         m = re.match(r'^!\[([^\]]*)\]\(([^)\s]+)\)$', s)
         if m:
             alt, src = m.group(1), m.group(2)
+            image = '<img src="%s" alt="%s">' % (html.escape(src), html.escape(alt))
+            if src.startswith('img/'):
+                label = 'Powiększ obraz' if lang == 'pl' else 'Enlarge image'
+                if alt:
+                    label += ' – ' + alt
+                image = '<a class="screenshot-link" href="%s" data-screenshot-preview aria-label="%s">%s</a>' % (
+                    html.escape(src), html.escape(label), image)
             if alt:
-                body.append('<figure><img src="%s" alt="%s"><figcaption>%s</figcaption></figure>'
-                            % (src, alt, inline(alt, lang)))
+                body.append('<figure>%s<figcaption>%s</figcaption></figure>' % (image, inline(alt, lang)))
             else:
-                body.append('<p><img src="%s" alt=""></p>' % src)
+                body.append('<p>%s</p>' % image)
             i += 1
             continue
 
@@ -287,7 +293,7 @@ PAGE = '''<!doctype html>
 <title>{head_title}</title>
 <meta name="description" content="{desc}">
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="wiki.css">
+<link rel="stylesheet" href="wiki.css">{preview_style}
 {hreflang}
 </head>
 <body>
@@ -324,7 +330,7 @@ PAGE = '''<!doctype html>
   <p>{ui[credit]} <a href="https://sq3a.pl/">SQ3A.pl</a> · <a href="{upstream}">Open UV-5R Mini</a></p>
   <p>{ui[backup]} <a href="{up}flash.html?lang={lang}">{ui[installer]}</a></p>
 </footer>
-<script src="wiki.js"></script>
+<script src="wiki.js"></script>{preview_script}
 </body>
 </html>
 '''
@@ -731,6 +737,9 @@ def make_one(out, root, version, versions, apps, pl=None):
             options.append('<option value="%s"%s>%s</option>' % (href, ' selected' if other == version else '', label))
         picker = '<select id="ver" aria-label="%s">%s</select>' % (ui['version'], ''.join(options))
         body = page['body'].replace('href="../', 'href="' + up)
+        has_preview = ' data-screenshot-preview' in body
+        preview_style = '\n<link rel="stylesheet" href="screenshot-preview.css">' if has_preview else ''
+        preview_script = '\n<script type="module" src="screenshot-preview.js"></script>' if has_preview else ''
 
         desc = pl['descriptions'][name] if pl else nav.get('descriptions', {}).get(name, nav.get('about', 'The Open UV-5R Mini wiki.'))
         other_lang = 'en' if pl else 'pl'
@@ -744,10 +753,13 @@ def make_one(out, root, version, versions, apps, pl=None):
                                 crumb=html.escape(page['group']), nav='\n'.join(navhtml),
                                 tocbox=tocb, body=body, pager=pager, repo=FORK, upstream=REPO, up=up, picker=picker,
                                 lang=lang, ui=ui, alternate=alternate, other_lang=other_lang, hreflang=hreflang,
+                                preview_style=preview_style, preview_script=preview_script,
                                 edit_url=FORK + '/blob/codex/android-sq3a/wiki/README.md'))
 
     for f in ('wiki.css', 'wiki.js'):
         shutil.copy(os.path.join(ROOT, 'wiki', f), os.path.join(out, f))    # today's: they go with the template
+    shutil.copy(os.path.join(ROOT, 'web', 'screenshot-preview.css'), out)
+    shutil.copy(os.path.join(ROOT, 'web', 'lib', 'screenshot-preview.js'), out)
     img = os.path.join(src, 'img')
     if os.path.isdir(img):
         shutil.copytree(img, os.path.join(out, 'img'))

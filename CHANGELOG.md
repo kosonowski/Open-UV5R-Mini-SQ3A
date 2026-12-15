@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Strona główna i polska instrukcja pokazują zrzuty z polskojęzycznego firmware’u SQ3A. Kliknięcie powiększa zrzut na stronie.
+
 ## SQ3A Edition 1.0.32 · 15 grudnia 2026
 
 ### Android, odbiór AM i edytor kanałów

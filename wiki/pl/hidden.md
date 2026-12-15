@@ -8,7 +8,7 @@ Menu ukryte zawiera `REGION`, `TX LOCK` i `PC INSTALL`. Dwie pierwsze opcje okre
 2. Przytrzymaj boczny klawisz `=`, włącz radio i poczekaj na otwarcie **SYSTEM** z wybraną pozycją `REGION`.
 3. Zwolnij `=`. Żółte numery wyróżniają trzy dodatkowe pozycje. Zakończ przez {{EXIT}}. Po wyjściu na ekran główny te pozycje ponownie są ukryte.
 
-![Ukryte pozycje System z wybranym regionem](img/menu_hidden.png)
+![Ukryte ustawienia systemu z wybraną pozycją Region](img/pl/hidden.png)
 
 **PTT-A + `=`** uruchamia przewodową aktualizację, więc jest innym skrótem rozruchowym. Projekt bazowy dokumentuje też, że rozruch z samym `=` umożliwia nadawanie przy wskazaniu baterii poniżej 5% do kolejnego uruchomienia. Zwykły rozruch pozostawia tę blokadę aktywną.
 

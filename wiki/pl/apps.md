@@ -22,6 +22,6 @@ Przejdź do kategorii [Odbiór](apps-listen.md), [Narzędzia](apps-tools.md), [T
 | `SYSTEM INFO` | Bateria, kalibracja, pamięć, kanały, ograniczenia TX, czas pracy i kompilacja. |
 | `TASK MANAGER` | Pamięć, zadania i aplikacje w sekcji systemu. |
 
-![Lista kanałów w radiu](img/app_channels.png)
+![Lista zainstalowanych aplikacji w polskim menu radia](img/pl/apps-menu.png)
 
 Katalog pokazuje faktyczną dostępność modułów dla wybranego systemu. APRS SQ3A pojawia się na radiu pod nazwą **APRS**. Gdy moduł jest zainstalowany, możesz go uruchomić z menu albo wybrać **MODULACJA → APRS** na częstotliwości VFO.
