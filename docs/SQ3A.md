@@ -16,6 +16,8 @@ Pierwsze osobne wydanie SQ3A z własnym tagiem to **S.1.26**. Instalator używa 
 
 ## Strona projektu i programator
 
+[O projekcie](../web/about.html) zawiera przegląd funkcji projektu bazowego i SQ3A Edition po polsku i angielsku. Spis treści prowadzi do opisu m.in. skanowania, zasilania, programatora oraz Androida, a odnośniki przy sekcjach otwierają odpowiednie rozdziały wiki.
+
 W [Instalacji](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/flash.html?lang=pl) sekcja **Przed instalacją** wyjaśnia przygotowanie radia. Krok 1 służy do wyboru wariantu i wersji fabrycznej, a w kroku 2 wybiera się wydanie do zainstalowania.
 
 W [Aktualizacjach](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#updates) zaktualizujesz system i sprawdzisz dostępność nowszych modułów. Do instalowania, aktualizowania i usuwania modułów służą [Dodatki](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#apps). Przełączanie widoków zachowuje połączenie z radiem.

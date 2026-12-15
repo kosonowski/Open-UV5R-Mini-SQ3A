@@ -40,6 +40,7 @@ export default {
   'firmware-remote-text': 'Podgląd ekranu i obsługa klawiatury radia w przeglądarce przez Bluetooth lub przewód.',
   'firmware-aprs': 'APRS i aplikacje radia.',
   'firmware-aprs-text': 'Moduł APRS z profilem częstotliwości dla Polski.',
+  'firmware-details': 'Zobacz pełny opis funkcji',
   'firmware-status': 'Stan rozwoju',
   'firmware-status-text': 'Oprogramowanie jest w trakcie rozwoju. Część funkcji może działać nieprawidłowo na niektórych wariantach sprzętu lub przy określonych ustawieniach.',
   'report-title': 'Zgłoś błąd',
