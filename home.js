@@ -1,5 +1,6 @@
 import { versionLabel } from './lib/versions.js';
 import { initLocale, language } from './lib/locale.js';
+import { initBugReport } from './lib/bug-report.js';
 import './lib/screenshot-preview.js';
 import page from './lib/home-page-pl.js';
 
@@ -7,11 +8,26 @@ initLocale(page, {
   Pages: 'Strony',
   'Radio screen showing channels on VFO A and B': 'Ekran radia pokazujący kanały na VFO A i B',
 });
+initBugReport(language === 'pl' ? page : undefined);
 
 const androidDownload = document.getElementById('android-download');
-fetch(androidDownload.href, { method: 'HEAD' }).then(response => {
-  if (response.ok) androidDownload.hidden = false;
-}).catch(() => { /* The APK is added when publishing the SQ3A Pages bundle. */ });
+const androidRelease = document.getElementById('android-release');
+async function showAndroidDownload() {
+  // The APK is added when publishing the Pages bundle.
+  const { href, pathname } = new URL(androidDownload.href);
+  const response = await fetch(href, { method: 'HEAD' });
+  if (!response.ok || response.headers.get('content-type')?.startsWith('text/html')) throw new Error('APK unavailable');
+  const version = pathname.match(/-(\d+\.\d+\.\d+)-debug\.apk$/)?.[1];
+  if (version) {
+    document.getElementById('android-version').textContent = version;
+    androidRelease.hidden = false;
+  }
+  document.getElementById('android-build').hidden = false;
+  androidDownload.hidden = false;
+}
+if (androidDownload && androidRelease) showAndroidDownload().catch(() => {
+  document.getElementById('android-unavailable').hidden = false;
+});
 
 if (language === 'pl') {
   const screenshot = document.getElementById('radio-screenshot');

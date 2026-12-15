@@ -194,16 +194,25 @@ async function connect(kind, port = null) {       // port: one this page had ope
   connecting = true;
   $('b-cable').disabled = $('b-ble').disabled = true;
   let l = null;
+  let chosen = port;
   try {
-    if (link || (want && !port)) await disconnect();
     if (kind === 'ble' && !navigator.bluetooth) throw new TransferMessage(t("this browser has no Web Bluetooth"));
     if (kind === 'cable' && !navigator.serial) throw new TransferMessage(t("this browser has no Web Serial"));
+    if (kind === 'ble' && !port) {
+      msg(t("Open Bluetooth pairing on the radio and choose its name."));
+      chosen = await BleRemote.choose();
+    }
+    if (link || (want && !port)) await disconnect();
     l = kind === 'ble' ? new BleRemote() : new SerialRemote();
-    await l.open(port);
+    if (kind === 'ble') {
+      if (!port) msg(t("Connecting to the radio via Bluetooth…"));
+      await l.open(chosen, () => { if (!port) msg(t("Waiting. The code is on the radio’s screen.")); }, !!port);
+    } else await l.open(port);
     l.onEvent = e => log('# ' + e);
     l.onPic = gotPic;
-    if (!port) msg(kind === 'ble' ? t("Waiting. The code is on the radio’s screen.") : t("Waiting…"));
-    const pong = await l.cmd('ping', kind === 'ble' && !port ? 30000 : 3000);   // the first time there is a code to type
+    if (!port) msg(kind === 'ble' ? t("Checking the radio’s response…") : t("Waiting…"));
+    if (kind === 'ble') l.stage = 'radio';
+    const pong = await l.cmd('ping', kind === 'ble' && !port ? 10000 : 3000);
     link = l;
     if (kind === 'ble') {
       l.onClosed = () => { if (link === l) lost(l.dev); };
@@ -223,9 +232,19 @@ async function connect(kind, port = null) {       // port: one this page had ope
     });
   } catch (e) {
     if (l) await l.close();
-    link = null;
-    if (!port) msg(t("Not connected: ") + (e.message === 'no reply' ? t("no answer. Turn the radio on and check the cable.")
-      : transferProblem(e, 'Could not connect to the radio. Check its connection and try again.')), 'bad');
+    if (!port) {
+      const bleProblems = {
+        link: 'Could not open the Bluetooth link. Disconnect the other phone or computer and try again.',
+        service: 'This device does not offer the radio control service.',
+        pairing: 'Bluetooth security setup failed. Open Bluetooth pairing on the radio and enter its PIN if asked.',
+        radio: 'Bluetooth connected but the radio did not respond. Close any Bluetooth app open on the radio and try again.',
+      };
+      const problem = kind === 'ble' && l ? t(bleProblems[l.stage]) : e.message === 'no reply'
+        ? t("no answer. Turn the radio on and check the cable.")
+        : transferProblem(e, 'Could not connect to the radio. Check its connection and try again.');
+      if (kind === 'ble' && l) console.warn('[SQ3A] Bluetooth', l.stage, e);
+      msg(t("Not connected: ") + problem, 'bad');
+    }
   }
   connecting = false;
   $('b-cable').disabled = $('b-ble').disabled = false;
