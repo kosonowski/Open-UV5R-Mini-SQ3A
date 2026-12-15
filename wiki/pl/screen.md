@@ -11,7 +11,7 @@ Ekran pokazuje stronę A, stronę B lub obie, zależnie od trybu odsłuchu. Każ
 | `A` lub `B` | Strona i oznaczenie bieżącego wyboru. |
 | Główny wiersz | Nazwa, częstotliwość lub numer kanału zgodnie z ustawieniem widoku. Dłuższa nazwa może zająć dwa wiersze. |
 | Mały wiersz | Częstotliwość odbioru albo aktualnie sprawdzany wpis skanu. |
-| `RX` i `TX` | Odbiór i nadawanie. Przekreślone `TX` po prawej od nazwy oznacza blokadę nadawania. |
+| Antena | Zielona antena w kształcie Y sygnalizuje odbiór. Czerwona antena z falami oznacza nadawanie. Przekreślone `TX` po prawej od nazwy oznacza blokadę nadawania. |
 | Skala sygnału | **SYSTEM → S-METR** pozwala pokazać wartość S i poziom w dBm po prawej. Przy włączonym dBm skala zwęża się, aby zrobić miejsce pod wartością S. **ODŚWIEŻANIE S-METRU** ustala wspólny przedział uśredniania cyfr i skali. |
 | Znaczniki | Modulacja, szerokość (`W`, `N`, `WFM`), moc, przesunięcie przemiennikowe i ton `CTC` lub `DCS`. |
 | Znacznik Multiwatch | Tryb B i **OST. RX** dla ostatniego odebranego kanału. |

@@ -21,7 +21,7 @@ extern const Icon_t ICON_SHIFT_PLUS;   /* 7x9: "+" tag */
 extern const Icon_t ICON_SIDE_A;   /* 9x9: side A badge */
 extern const Icon_t ICON_SIDE_B;   /* 9x9: side B badge */
 extern const Icon_t ICON_SIDE_MULTI;   /* 9x9: Multiwatch badge: three scanned channels and a moving cursor */
-extern const Icon_t ICON_STATE_RX;   /* 9x9: speaker with sound: receiving */
+extern const Icon_t ICON_STATE_RX;   /* 9x9: Y-shaped antenna: receiving */
 extern const Icon_t ICON_STATE_TX;   /* 9x9: antenna with waves: transmitting */
 extern const Icon_t ICON_STATUS_BATTERY;   /* 17x9: battery frame; the level is drawn inside by code */
 extern const Icon_t ICON_STATUS_BT;   /* 5x9: Bluetooth's sign */

@@ -14,7 +14,7 @@ Each side is drawn as a block. From the top:
 | Badge | `A` or `B`, and which one is selected |
 | Channel label | the channel name if the channel has one, or the frequency |
 | Frequency | the receive frequency, small under the name |
-| Receive and transmit icon | `RX` and `TX` while either is happening |
+| Receive and transmit icons | A green Y-shaped antenna during reception and a red antenna with waves during transmission |
 | S-meter | the signal strength as bars |
 | Tags | `FM` or `AM`, `W` or `N` or `WFM`, the power bars, the repeater shift, and `CTC` or `DCS` when a tone is set |
 
