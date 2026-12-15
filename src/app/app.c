@@ -1050,7 +1050,7 @@ static void main_view(UiMain_t *v)
 	if (v->single && v->single_view != SQ3A_VFO_CLASSIC)
 		single_activity(v, preview ? preview->vfo.freq : gVfo.freq, s_mr ? (preview ? preview->ch : s_ch) : -1);
 	v->signal_readout = gSq3a.signal_readout;
-	v->soft_tags = gSq3a.soft_tags != 0;
+	v->channel_tags = gSq3a.channel_tags;
 	v->mic = 0;
 	if (st == RADIO_TX && s_mic_on) {
 		unsigned lit = s_mic / 4u;
@@ -1359,8 +1359,8 @@ static const SetItem_t DAYLIGHT = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2
 static const char *const L_MW_RETURN[] = { "LAST HEARD", "ASSIGNED VFO-B" };
 static const SetItem_t MW_RETURN = CHOICES("MW RETURN CH", &gSq3a.mw_return, 2, L_MW_RETURN);
 static const SetItem_t MW_SKIP_TIME = NUMBER("MW SKIP TIME", &gSq3a.mw_skip, SQ3A_MW_SKIP_MAX, 1, 1, "MIN", SET_NUMBER);
-static const char *const L_CHANNEL_TAGS[] = { "CLASSIC", "SUBTLE" };
-static const SetItem_t CHANNEL_TAGS = CHOICES("CHANNEL TAGS", &gSq3a.soft_tags, 2, L_CHANNEL_TAGS);
+static const char *const L_CHANNEL_TAGS[] = { "CLASSIC", "SUBTLE", "OFF" };
+static const SetItem_t CHANNEL_TAGS = CHOICES("CHANNEL TAGS", &gSq3a.channel_tags, 3, L_CHANNEL_TAGS);
 static const SetItem_t BLE_COMPAT = CHOICES("BLE COMPATIBILITY", &gSq3a.ble_compat, 2, L_ONOFF);
 static const char *const L_SINGLE_VIEW[] = { "RX/TX HISTORY", "CLASSIC", "HISTORY + GRAPH" };
 static const SetItem_t SINGLE_VIEW = CHOICES("SINGLE VFO VIEW", &gSq3a.single_view, 3, L_SINGLE_VIEW);
@@ -1809,7 +1809,7 @@ static bool set_setting(const SetItem_t *it, int at)
 	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s ||
 	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
 	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window ||
-	    it->var == &gSq3a.daylight || it->var == &gSq3a.soft_tags || it->var == &gSq3a.ble_compat ||
+	    it->var == &gSq3a.daylight || it->var == &gSq3a.channel_tags || it->var == &gSq3a.ble_compat ||
 	    it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip || it->var == &gSq3a.single_view || it->var == &gSq3a.mw_fast) {
 		if (*it->var == was)
 			return true;

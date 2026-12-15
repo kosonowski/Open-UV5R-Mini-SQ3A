@@ -5,9 +5,12 @@
 #include <stdint.h>
 #include "ui/icons.h"
 
-/* Keep the original width scale, but stretch to 32 pixel rows. With width scale 0, use a 9 pixel cell. */
+/* Use the low bits for width. A width scale of zero gives a 9-pixel cell. */
+#define UI_SCALE_WIDTH_MASK 0x3fu
+#define UI_SCALE_Y3 0x40u
 #define UI_SCALE_TALL 0x80u
-/* Draw `str` at pixel (x, y), using `scale` for both axes unless UI_SCALE_TALL is set; returns the next x. */
+#define UI_SCALE_Y5 0xc0u
+/* Draw `str` at pixel (x, y), using `scale` for both axes unless a height is set; returns the next x. */
 uint8_t UI_PrintString(const char *str, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale);
 /* `str` at scale 1, then spaces to `width` characters, so older, longer text is covered without a clear. */
 uint8_t UI_PrintPadded(const char *str, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t width);

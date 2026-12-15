@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **System → Styl oznaczeń → Wył.** ukrywa oznaczenia pod kanałem, zwiększa wysokość nazwy lub częstotliwości i pogrubia skalę S-metru.
+
 - Programator odświeża listę wydań po wejściu w Aktualizacje i po powrocie do karty. Pamięć podręczna przeglądarki nie opóźnia sprawdzenia, czy pojawiła się nowsza wersja.
 
 ## S.1.40 · 15 grudnia 2026

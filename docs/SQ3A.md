@@ -48,7 +48,7 @@ W **MENU → SYSTEM → WERSJA MENU** wybierz domyślne **V2 Z OPISEM** albo **V
 
 W sekcji **SYSTEM** ustawienia dźwięku i odbioru są na początku. Dalej znajdziesz ekran i S-metr, zasilanie i czuwanie, klawisze i menu, język i start radia oraz diagnostykę. Numery skrótów odpowiadają aktualnej kolejności na liście.
 
-W **MENU → SYSTEM → STYL OZNACZEŃ** wybierz **DELIKATNY**, aby pod nazwą lub częstotliwością kanału pokazać kolorowe napisy na stonowanym tle. **KLASYCZNY** zachowuje pełne kolorowe tła. Wybór działa w trybach z jednym i dwoma VFO, korzysta z kolorów bieżącej skórki lub jasnego ekranu i zapisuje się po wyłączeniu radia.
+W **MENU → SYSTEM → STYL OZNACZEŃ** tryb **KLASYCZNY** pokazuje pełne kolorowe tła, a **DELIKATNY** kolorowe napisy na stonowanym tle. **WYŁ.** ukrywa oznaczenia pod nazwą lub częstotliwością i wykorzystuje odzyskane miejsce na wyższy tekst oraz grubszy pasek S-metru. Wybór działa w trybach z jednym i dwoma VFO i zapisuje się po wyłączeniu radia.
 
 **MENU → SYSTEM → JASNY EKRAN** włącza białe tło i ciemne napisy na ekranie głównym i w menu. Radio zapamiętuje tryb po wyłączeniu. Aby przełączać go skrótem, otwórz **MENU → SYSTEM → MAPA KLAWISZY**, wybierz gest, np. **= KRÓTKO**, i przypisz **JASNY EKRAN**. Po wyłączeniu trybu wraca aktualna skórka. Osobno instalowane aplikacje korzystają z własnych palet.
 

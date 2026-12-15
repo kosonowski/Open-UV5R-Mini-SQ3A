@@ -41,8 +41,9 @@ static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, ui
 	if (custom)
 		glyph = custom;
 #endif
-	uint8_t column_scale = scale & (UI_SCALE_TALL - 1u);
-	uint8_t row_scale = scale & UI_SCALE_TALL ? 4u : column_scale;
+	uint8_t column_scale = scale & UI_SCALE_WIDTH_MASK;
+	uint8_t row_scale = scale >> 6;
+	row_scale = row_scale ? row_scale + 2u : column_scale;
 #if MON_ENABLE
 	MON_Char(c, x, y, column_scale ? column_scale : 1u);
 #endif
@@ -61,7 +62,7 @@ static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, ui
 
 uint8_t UI_PrintString(const char *str, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale)
 {
-	uint8_t column_scale = scale & (UI_SCALE_TALL - 1u);
+	uint8_t column_scale = scale & UI_SCALE_WIDTH_MASK;
 	uint8_t width = column_scale ? 6u * column_scale : 9u;
 	str = UI_AppText(str);
 	while (*str && x + width <= LCD_WIDTH) {

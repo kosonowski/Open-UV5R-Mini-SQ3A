@@ -127,14 +127,14 @@ if (tagStyle) {
     await radio.keys('VM', '0', '0', '1');
     const style = await tagRow();
     assert.equal(style.value, 'CLASSIC');
-    assert.deepEqual(await readOptions(radio, style), ['CLASSIC', 'SUBTLE']);
+    assert.deepEqual(await readOptions(radio, style), ['CLASSIC', 'SUBTLE', 'OFF']);
     const darkClassic = await snapshot();
     assert.equal(pixel(darkClassic, 3, labelY), darkInk);
     capture('dark_classic', darkClassic);
     await radio.keys('MENU', '6', '1', '3', 'MENU');
     await radio.screen('STYL OZNACZEN', 'KLASYCZNY');
     await radio.keys('UP');
-    await radio.screen('DELIKATNY', 'STONOWANYM TLE');
+    await radio.screen('DELIKATNY', 'STONOWANE TLO');
     await radio.keys('MENU', 'EXIT', 'EXIT');
     const darkSubtle = await snapshot();
     assert.equal((await tagRow()).value, 'SUBTLE');
@@ -158,15 +158,19 @@ if (tagStyle) {
     await putSetting(radio, style.id, 1);
     const dualSubtle = await radio.frame();
     for (const y of [50, 102]) assert.notEqual(pixel(dualClassic, 3, y), pixel(dualSubtle, 3, y));
+    assert.equal((await putSetting(radio, style.id, 2)).value, 'OFF');
+    const dualOff = await radio.frame();
+    for (const y of [50, 102]) assert.equal(pixel(dualOff, 3, y), 0xffff, 'Off clears the tag area on both VFOs');
+    capture('light_off', dualOff);
     await radio.save(saved);
-    assert.equal(readFileSync(saved)[sq3aOffset + 28], 1, 'the selected style is stored in SQL1');
-    console.log('ok: the programmer previews both styles in Daylight and updates both VFOs');
+    assert.equal(readFileSync(saved)[sq3aOffset + 28], 2, 'the selected style is stored in SQL1');
+    console.log('ok: the programmer previews all styles in Daylight and Off clears both VFOs');
   } finally { radio.stop(); }
   radio = new Radio(saved);
   try {
-    assert.equal((await tagRow()).value, 'SUBTLE');
+    assert.equal((await tagRow()).value, 'OFF');
     assert.equal(await radio.background(), 0xffff);
-    console.log('ok: the subtle style and daylight palette survive a restart');
+    console.log('ok: Off and the daylight palette survive a restart');
   } finally { radio.stop(); }
   process.exit(0);
 }

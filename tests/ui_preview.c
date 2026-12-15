@@ -178,6 +178,53 @@ int main(int argc, char **argv)
 	snprintf(path, sizeof path, "%s/main_idle.ppm", dir);
 	dump(path);
 	{
+		static const char *const styles[] = { "classic", "subtle", "off" };
+		static uint16_t incremental[LCD_HEIGHT][LCD_WIDTH];
+		UiMain_t m = { 0 };
+		gSq3a.language = 1;
+		m.battery = 3;
+		strcpy(m.battery_text, "75%");
+		m.dual_watch = true;
+		m.signal_readout = SQ3A_SIGNAL_BOTH;
+		strcpy(m.bottom, "ODBIOR NA VFO-A");
+		m.bottom_color = COLOR_RX;
+		side(&m.side[0], 43920000u, "020 439.200", UI_TONE_CTCSS, "123.0");
+		strcpy(m.side[0].big, "SR3PO");
+		m.side[0].state = UI_STATE_RX;
+		m.side[0].signal_dbm = -83;
+		m.side[0].meter = 6;
+		m.side[0].shift = -1;
+		m.side[0].squelch = 3;
+		side(&m.side[1], 14555000u, "", UI_TONE_NONE, "");
+		m.side[1].squelch = 3;
+		m.single_view = SQ3A_VFO_HISTORY;
+		m.activity.rx_age = 24;
+		m.activity.tx_age = 180;
+		for (unsigned single = 0; single < 2; single++) {
+			m.single = single;
+			m.dual_watch = !single;
+			for (unsigned style = 0; style < sizeof styles / sizeof styles[0]; style++) {
+				m.channel_tags = (uint8_t)style;
+				UI_MainDraw(&m, false);
+				memcpy(incremental, fb, sizeof fb);
+				UI_MainDraw(&m, true);
+				if (memcmp(incremental, fb, sizeof fb)) {
+					puts("FAIL: switching the channel tag style left stale pixels");
+					return 1;
+				}
+				unsigned track_bottom = single ? 27 : 26;
+				if (fb[track_bottom][4] != (style == SQ3A_TAGS_OFF ? COLOR_RX : COLOR_BG)) {
+					puts("FAIL: the channel tag style uses the wrong meter height");
+					return 1;
+				}
+				snprintf(path, sizeof path, "%s/tags_%s_%s.ppm", dir, single ? "single" : "dual", styles[style]);
+				dump(path);
+			}
+		}
+		gSq3a.language = 0;
+		UI_MainDraw(&v, true);
+	}
+	{
 		/* channel mode with names (DISPLAY: NAME), as app.c side_view fills it: the name large, number and frequency small */
 		UiMain_t n;
 

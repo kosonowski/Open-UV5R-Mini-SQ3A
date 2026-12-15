@@ -55,7 +55,7 @@ void SQ3A_Load(void)
 	if (r[26] && r[26] <= SQ3A_MW_SKIP_MAX)
 		gSq3a.mw_skip = (uint8_t)(r[26] - 1u);
 	gSq3a.backlight_extended = r[27] >= SQ3A_BACKLIGHT_EXT_MIN && r[27] < SQ3A_BACKLIGHT_COUNT ? r[27] : 0;
-	gSq3a.soft_tags = r[28] == 1;
+	gSq3a.channel_tags = r[28] <= SQ3A_TAGS_OFF ? r[28] : SQ3A_TAGS_CLASSIC;
 	gSq3a.ble_compat = r[29] == 1;
 	gSq3a.single_view = r[30] <= SQ3A_VFO_GRAPH ? r[30] : SQ3A_VFO_HISTORY;
 	gSq3a.mw_fast = r[31] == 1;
@@ -73,7 +73,7 @@ bool SQ3A_Save(void)
 	                                 gSq3a.mw_a_interval, gSq3a.mw_smart, (uint8_t)(gSq3a.menu_details + 1u),
 	                                 (uint8_t)(gSq3a.awake_pulse + 1u), gSq3a.low_battery_led, gSq3a.signal_window,
 	                                 gSq3a.daylight, gSq3a.mw_return, gSq3a.battery_ref, gSq3a.battery_ref_percent,
-	                                 (uint8_t)(gSq3a.mw_skip + 1u), gSq3a.backlight_extended, gSq3a.soft_tags, gSq3a.ble_compat,
+	                                 (uint8_t)(gSq3a.mw_skip + 1u), gSq3a.backlight_extended, gSq3a.channel_tags, gSq3a.ble_compat,
 	                                 gSq3a.single_view, gSq3a.mw_fast };
 	return STORE_Put(SQ3A_PREFS_ADDR, r) == 0;
 #else

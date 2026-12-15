@@ -71,7 +71,7 @@ typedef struct {
 	uint16_t mw_elapsed_s;  /* RX or TX time plus one, 0 when idle */
 	int8_t   battery;       /* 0..4 bars, -1 unknown */
 	bool     battery_low, battery_hide;
-	bool     soft_tags;     /* colored text on a quiet background */
+	uint8_t  channel_tags;  /* SQ3A_TAGS_* */
 	uint16_t timer;         /* as in UiStatus_t */
 	char     battery_text[6];   /* "84%" or "4.1V" shown instead of the battery icon; "" = the icon */
 	uint8_t  mic;           /* TX side's microphone level: 0 = hidden, else 1 + the number of segments lit */
