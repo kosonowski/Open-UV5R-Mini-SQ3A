@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Programator może po połączeniu zapytać o import kanałów, stref, ustawień, DTMF i VFO albo pobrać je automatycznie, zachowując lokalne zmiany w kopii roboczej.
 - Podczas nadawania przez przemiennik ekran pokazuje częstotliwość nadawania. Po zakończeniu nadawania wraca do częstotliwości odbioru.
 - Sekcja **System** grupuje ustawienia dźwięku i odbioru, ekranu i S-metru, zasilania i czuwania, klawiszy i menu oraz języka i startu radia.
 - Skala S-metru ma pionowe znaczniki +30 i +50 dB oraz cyfry 20, 40 i 60 powyżej S9, także w widoku z dBm.

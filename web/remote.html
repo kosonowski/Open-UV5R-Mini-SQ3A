@@ -160,6 +160,17 @@
     <button id="fw-review" type="button" class="primary" data-i18n="fw-review">Review update</button>
   </div>
 </dialog>
+<dialog id="cps-connect-dialog" class="cps-dialog" aria-labelledby="cps-connect-title" aria-describedby="cps-connect-detail">
+  <form method="dialog">
+    <h2 id="cps-connect-title" data-i18n="cps-connect-title">Import data from the radio?</h2>
+    <p id="cps-connect-detail" data-i18n="cps-connect-detail">Read channels, zones, settings, DTMF and VFOs into the editor. Your local edits are kept.</p>
+    <label class="ack" data-i18n="cps-connect-always"><input id="cps-connect-always" type="checkbox"> Import automatically next time</label>
+    <div class="actions">
+      <button value="skip" autofocus data-i18n="cps-connect-skip">Skip</button>
+      <button value="read" class="primary" data-i18n="cps-connect-read">Import data</button>
+    </div>
+  </form>
+</dialog>
 <main class="wrap">
 <aside id="install" class="install" hidden>
   <p id="i-text"></p>
@@ -172,6 +183,10 @@
     <button id="b-listen" type="button" disabled hidden title="What the radio hears (AUDIO LINK, needs the receive-audio wire for analog)" data-i18n="b-listen">Listen</button>
   </div>
   <p id="rmsg" class="msg"></p>
+  <div id="cps-connect-state" hidden>
+    <p id="cps-connect-msg" class="msg" role="status"></p>
+    <progress id="cps-connect-progress" max="1" value="0" aria-label="Radio import progress" hidden></progress>
+  </div>
 
   <h1 id="page-h" data-i18n="page-h">Apps</h1>
   <section id="p-apps" role="region" aria-labelledby="n-apps">
@@ -299,6 +314,14 @@
         <label class="ack" id="cps-backup-row" data-i18n="cps-backup-row"><input type="checkbox" id="cps-backup" checked> Back up first</label>
       </div>
     </div>
+    <label class="cps-field" id="cps-connect-setting">
+      <span data-i18n="cps-connect-setting">After connecting to the radio</span>
+      <select id="cps-connect-mode">
+        <option value="ask" data-i18n="cps-connect-ask">Ask about importing</option>
+        <option value="auto" data-i18n="cps-connect-auto">Import automatically</option>
+        <option value="manual" data-i18n="cps-connect-manual">Manual read only</option>
+      </select>
+    </label>
     <dialog id="cps-open-dialog" class="cps-dialog" aria-labelledby="open-title">
       <form method="dialog">
         <h2 id="open-title" data-i18n="cps-open">Open file</h2>

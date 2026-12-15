@@ -71,6 +71,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .cps-dialog { padding: 1.5rem; border-radius: .9rem; box-shadow: 0 1rem 4rem #0d1d3733; }
 .cps-dialog h2 { font-size: 1.3rem; margin: 0; }
 .cps-dialog .actions { justify-content: end; margin: 1.25rem 0 0; }
+#cps-connect-setting { width: fit-content; max-width: 100%; margin-block: .6rem 1rem; }
 #fw-summary { font-weight: 600; color: var(--accent); }
 #fw-action { color: var(--muted); }
 
