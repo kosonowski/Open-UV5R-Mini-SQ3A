@@ -1,6 +1,6 @@
 // Run with node tests/firmware_notice.mjs. No radio or network needed.
 import assert from 'node:assert/strict';
-import { installerSha, loadVersion, radioVersionLabel, recentVersionOptions, versionLabel } from '../web/lib/versions.js';
+import { installerSha, loadIndex, loadVersion, radioVersionLabel, recentVersionOptions, versionLabel } from '../web/lib/versions.js';
 import { firmwareUpgrade } from '../web/lib/updater.js';
 import { LineLink } from '../web/lib/remote.js';
 
@@ -38,6 +38,12 @@ assert.deepEqual(recentVersionOptions(rows).map(([id]) => id), ['0', '1', '2', '
 assert.deepEqual(recentVersionOptions(rows, '7').map(([id]) => id), ['0', '1', '2', '3', '7']);
 const realFetch = globalThis.fetch;
 try {
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, 'https://radio.example/versions/index.json');
+    assert.equal(options?.cache, 'no-cache', 'revalidate the release list even when the browser has a fresh copy');
+    return { ok: true, json: async () => index };
+  };
+  assert.equal(await loadIndex('https://radio.example/'), index);
   globalThis.fetch = async () => ({ ok: true, json: async () => ({ files: {}, features: [] }) });
   for (const ref of ['S.1.29', 'S.10.29', 'SQ3A-1.0.29', 'v1.0.29']) assert.equal((await loadVersion('', index, ref)).sha, releases[1].sha);
   const future = { tag: 'v10.0.29', edition: 'SQ3A', sha: 'b'.repeat(40) };

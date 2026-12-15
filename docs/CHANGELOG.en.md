@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The programmer rechecks the release list when opening Updates or returning to the tab, including when the browser already has a cached copy.
+
 ## S.1.40 · 15 December 2026
 
 ### Single VFO, Multiwatch, add-ons and programmer

@@ -1,14 +1,14 @@
 // The pages without a network: always the newest from the server, and the last seen ones when there is none. Only the
 // pages themselves: what builds firmware (versions, market, toolchain, sdk) is never answered from here.
-const KEEP = 'pages-14';
-const SHELL = ['remote.html', 'remote.js', 'apps.js', 'style.css', 'site.css', 'theme.js', 'lib/site.js', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'lib/repeaters.js',
+const KEEP = 'pages-15';
+const SHELL = ['remote.html', 'remote.js', 'apps.js', 'style.css', 'site.css', 'theme.js', 'lib/site.js', 'lib/versions.js', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'lib/repeaters.js',
   'lib/remote-locale.js', 'lib/remote-page-pl.js', 'lib/remote-messages-pl.js', 'lib/android-link.js',
   'tools.js', 'lib/radio-settings-guide.js', 'data/repeaters.json', 'img/app-192.png',
   'img/app_skins_pl.png', 'img/app_skins_en.png', 'img/app_taskman_pl.png', 'img/app_taskman_en.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(KEEP).then(c => c.addAll(SHELL)).catch(() => {}));
+  e.waitUntil(caches.open(KEEP).then(c => c.addAll(SHELL.map(path => new Request(path, { cache: 'reload' })))).catch(() => {}));
 });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('pages-') && k !== KEEP) await caches.delete(k);
@@ -17,11 +17,16 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url), path = u.pathname.slice(new URL(self.registration.scope).pathname.length);
   if (e.request.method !== 'GET' || u.origin !== location.origin || e.request.headers.has('range')) return;
+  // An open page may still be running a client that fetches this index with the default cache mode.
+  if (path === 'versions/index.json') {
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }));
+    return;
+  }
   if (!['changelog.json', 'data/repeaters.json', 'wiki/img/pl/main-names.png'].includes(path) && !/^([\w-]+\.(html|js|css|webmanifest))?$|^(lib|img)\/[\w./-]+\.(js|png)$/.test(path)) return;
   e.respondWith((async () => {
     const c = await caches.open(KEEP);
     try {
-      const r = await fetch(e.request.mode === 'navigate' ? e.request : new Request(e.request, { cache: 'no-cache' }));
+      const r = await fetch(e.request, { cache: 'no-cache' });
       if (r.ok && r.type === 'basic') e.waitUntil(c.put(u.origin + u.pathname, r.clone()));
       return r;
     } catch (err) {
