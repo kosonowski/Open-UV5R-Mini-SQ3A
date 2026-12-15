@@ -38,7 +38,7 @@ Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotli
 | `TONE SCAN`, `TSCAN SAVE` | Wykrywa CTCSS lub DCS. Ustaw, czy wynik ma trafić do RX, TX albo do obu. |
 | `ZONE` | Wybiera strefę kanałów niezależnie dla A i B. Numer wpisany ręcznie pozwala wybrać kanał spoza strefy. |
 
-W SQ3A **POKAŻ KAN. SKANU** pokazuje kolejne sprawdzane kanały. **POWRÓT DUAL WATCH** ustala pauzę po ręcznej zmianie A/B, domyślnie 5 s. Multiwatch ma własne ustawienia **PRIORYTET A**, **POWRÓT MW**, **INTELIGENTNY MW** i **ODPOWIEDŹ PTT-B**. W **LIŚCIE SKANU** klawisz {{*}} otwiera skład Multiwatch, w którym zaznaczysz strefy i pojedyncze kanały. Szczegóły są w [instrukcji Multiwatch](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/SQ3A.md#multiwatch-vfo-b).
+W SQ3A **POKAŻ KAN. SKANU** pokazuje kolejne sprawdzane kanały. **POWRÓT DUAL WATCH** ustala pauzę po ręcznej zmianie A/B, domyślnie 5 s. Multiwatch ma własne ustawienia **PRIORYTET A**, **POWRÓT MW**, **INTELIGENTNY MW** i **ODPOWIEDŹ PTT-B**. W **LIŚCIE SKANU** klawisz {{*}} otwiera skład Multiwatch, w którym zaznaczysz strefy i pojedyncze kanały. Lista skanu B automatycznie pomija kanały na częstotliwości odbioru A. Szczegóły są w [instrukcji Multiwatch](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/SQ3A.md#multiwatch-vfo-b).
 
 ### Jak dodać kanał tylko do Multiwatch
 

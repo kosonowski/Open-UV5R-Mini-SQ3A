@@ -278,6 +278,7 @@ static struct {
 	uint16_t target_number;           /* 1..999, 0 if no reply target */
 	uint16_t resume_ms;               /* time before hopping again after PTT */
 	uint16_t next_regular;
+	uint32_t map_a_freq;              /* A's receive frequency when the B scan map was built */
 	uint32_t skip_once;
 	uint8_t hot_cursor;
 	bool running, map_ready, empty, ptt_b_blocked;
@@ -2849,9 +2850,15 @@ static bool mw_memory(unsigned n, Channel_t *ch, Vfo_t *vfo)
 	return !bc_mode(vfo);
 }
 
-static bool active_scan_channel(unsigned n, Channel_t *ch, Vfo_t *vfo)
+static uint32_t mw_a_frequency(void)
 {
-	return mw_memory(n, ch, vfo) && !mw_ignored(ch->rx);
+	/* While probing or replying on B, the live tuner no longer holds A. */
+	return s_active || s_peek || s_asc.replying ? s_side[0].vfo.freq : gVfo.freq;
+}
+
+static bool active_scan_channel(unsigned n, Channel_t *ch, Vfo_t *vfo, bool edit)
+{
+	return mw_memory(n, ch, vfo) && !mw_ignored(ch->rx) && (edit || ch->rx != mw_a_frequency());
 }
 
 static uint32_t mw_zones(const Sq3aMw_t *selection)
@@ -2888,7 +2895,7 @@ static unsigned mw_scan_map(const Sq3aMw_t *selection, uint32_t zones, bool edit
 		Channel_t ch;
 		Vfo_t vfo;
 		uint8_t *p = &s_scan_map[n >> 3], bit = (uint8_t)(1u << (n & 7u));
-		if ((*p & bit) && s_xf_ok && active_scan_channel(n, &ch, &vfo) &&
+		if ((*p & bit) && s_xf_ok && active_scan_channel(n, &ch, &vfo, edit) &&
 		    (edit || ch.scan || mw_explicit(selection, n)))
 			count++;
 		else
@@ -2948,7 +2955,7 @@ static bool active_scan_pick(unsigned n, uint32_t learned_freq)
 {
 	Side_t *b = &s_asc.candidate;
 	Channel_t ch;
-	if (!(s_scan_map[n >> 3] & (1u << (n & 7u))) || !active_scan_channel(n, &ch, &b->vfo))
+	if (!(s_scan_map[n >> 3] & (1u << (n & 7u))) || !active_scan_channel(n, &ch, &b->vfo, false))
 		return false;
 	if (learned_freq && ch.rx != learned_freq)
 		return false;                       /* the memory slot was reprogrammed */
@@ -3075,8 +3082,8 @@ static const char *multiwatch_reply_vfo(Vfo_t *vfo)
 		return "MW: NO REPLY CH";
 	if (!target->tx || (s_asc.initial_b && b->vfo.rx_only))
 		return "MW: B RX ONLY";
-	if (!mw_memory(n, &ch, vfo) ||
-	    (!s_asc.initial_b && (mw_ignored(ch.rx) || !mw_channel_selected(n, ch.scan))))
+	if (!mw_memory(n, &ch, vfo) || (!s_asc.initial_b &&
+	    (ch.rx == mw_a_frequency() || mw_ignored(ch.rx) || !mw_channel_selected(n, ch.scan))))
 		return "MW: CHECK B LIST";
 	/* A channel changed by CHIRP or an app is no longer the target the operator saw. */
 	if (ch.rx != target->rx || ch.tx != target->tx || ch.rx_tone != target->rx_tone || ch.tx_tone != target->tx_tone ||
@@ -5466,6 +5473,14 @@ static uint16_t mw_tx_quiet_ms(void)
 
 static void active_scan_tick(bool busy)
 {
+	uint32_t a_freq = mw_a_frequency();
+	if (s_asc.map_ready && s_asc.map_a_freq != a_freq) {
+		s_asc.map_ready = false;
+		dw_end();
+	}
+	if (s_asc.target_number && !s_asc.initial_b && !s_asc.replying && s_asc.target.rx == a_freq)
+		s_asc.target_number = 0;
+
 	s_asc.running = !busy;
 	if (busy) {
 		dw_end();
@@ -5511,6 +5526,7 @@ static void active_scan_tick(bool busy)
 			if (s_xf_ok)
 				SQ3A_MwLoad(&selection);
 			mw_scan_map(&selection, mw_zones(&selection), false);
+			s_asc.map_a_freq = a_freq;
 			s_asc.map_ready = true;
 			s_asc.empty = false;
 			s_asc.candidate.ch = -1;
@@ -7905,7 +7921,8 @@ const char *SETLIST_Put(int id, const char *v)
 		why = put_other(id, v);
 	if (!why) {
 		s_asc.map_ready = false;
-		if (s_screen == SCREEN_SCAN_LIST && (id == M_AB || id == M_DW))
+		if (s_screen == SCREEN_SCAN_LIST && (id == M_AB || id == M_DW ||
+		    ((id == M_FREQ || id == M_MEM) && mw_on_a() && !s_mw_edit)))
 			scan_list_open();
 		s_redraw = true;
 #if SETTINGS_ENABLE_SAVE

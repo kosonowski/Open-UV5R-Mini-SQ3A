@@ -4,6 +4,7 @@
 //   node tests/watch_emu.mjs --scan-display   scan and display timing only
 //   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
+//   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
 //   node tests/watch_emu.mjs --about          About pages and build information
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
@@ -287,6 +288,68 @@ async function checkMultiwatchAudio() {
 }
 if (process.argv.includes('--mw-audio')) {
   await checkMultiwatchAudio();
+  process.exit(bad ? 1 : 0);
+}
+
+async function checkMultiwatchExcludeA() {
+  const sharedRx = 14535000;
+  const flash = Buffer.alloc(0x200000, 0xff);
+  flash.set(encodeChannel(newChannel({ name: 'SAME RX', rx: sharedRx, tx: 14475000 })));
+  flash.set(encodeChannel(newChannel({ name: 'ALIAS', rx: sharedRx, tx: 14535000 })), 32);
+  const file = 'build/tmp/watch_mw_exclude_a.bin';
+  writeFileSync(file, flash);
+  const r = new Emu(file, true);
+  const screen = async () => (await r.cmd('screen')).join('\n');
+
+  try {
+    await r.cmd('ping');
+    await r.setting('BAT SAVE', 0);
+    await r.setting('FREQUENCY', '145.350');
+    await r.setting('MW RESUME', 0);
+    await r.mode(3);
+    await r.wait(1500);
+    check((await screen()).includes('MW: NO CHANNELS'), 'both aliases on A are excluded from the B scan');
+
+    await r.control('RX ' + sharedRx);
+    await r.wait(750);
+    const vfoReception = await screen();
+    check(vfoReception.includes('MW: A RECEIVING') && !vfoReception.includes('LAST RX'),
+      "with A in VFO mode, a signal on A does not become B's LAST RX");
+    await r.control('RX 0');
+    await r.key('UP');
+    const restored = freqs(await r.samples(1500));
+    check(restored.includes('145.350') && new Set(restored).size > 1,
+      'retuning A rebuilds an empty B scan and restores the former frequency');
+
+    await r.control('RX ' + sharedRx);
+    await r.wait(1800);
+    check((await screen()).includes('LAST RX'), 'B can receive and remember the restored frequency');
+    await r.control('RX 0');
+    await r.key('VM');
+    await r.wait(1400);
+    const onMemory = await screen();
+    check(onMemory.includes('MW: NO CHANNELS') && !onMemory.includes('LAST RX'),
+      'selecting the frequency on A in memory mode invalidates its previous B reception');
+    await r.control('RX ' + sharedRx);
+    await r.wait(750);
+    const memoryReception = await screen();
+    check(memoryReception.includes('MW: A RECEIVING') && !memoryReception.includes('LAST RX'),
+      'a signal on the shared memory is received on A only');
+    await r.control('RX 0');
+    await openScanList(r);
+    const available = await screen();
+    check(!available.includes('SAME RX') && !available.includes('ALIAS'), 'the active scan list hides both aliases');
+    await r.setting('FREQUENCY', '145.200');
+    const refreshed = await screen();
+    check(refreshed.includes('SAME RX') && refreshed.includes('ALIAS'), 'retuning A remotely refreshes the open scan list');
+    await r.setting('FREQUENCY', '145.350');
+    await r.key('*');
+    const editor = await screen();
+    check(editor.includes('SAME RX') && editor.includes('ALIAS'), 'the saved selection can still include either alias');
+  } finally { r.end(); }
+}
+if (process.argv.includes('--mw-exclude-a')) {
+  await checkMultiwatchExcludeA();
   process.exit(bad ? 1 : 0);
 }
 
@@ -1034,6 +1097,7 @@ again.end();
 await checkAbout();
 await checkScanDisplay();
 await checkMultiwatchSwitch();
+await checkMultiwatchExcludeA();
 
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);

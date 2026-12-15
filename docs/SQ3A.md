@@ -109,7 +109,9 @@ Na ekranie głównym wybierz **MENU → SKANOWANIE → TRYB ODSŁUCHU → MULTIW
 2. Na ekranie głównym przytrzymaj **#**, aby uruchomić lub zatrzymać zwykły skan bądź wstrzymać lub wznowić Multiwatch. W trybie pamięci domyślne **SKANOWANIE → POKAŻ KAN. SKANU** pokazuje nazwę i numer następnego kanału z listy mniej więcej co sekundę. Odbiornik skanuje wszystkie pozycje z pełną szybkością przy obu ustawieniach. Gdy skan zatrzyma się na sygnale, ekran od razu pokaże jego kanał. Skan VFO przebiega po częstotliwościach.
 3. W **SYSTEM → MAPA KLAWISZY** wybierz akcję **LISTA SKANU** albo **SKANOWANIE** dla wybranego skrótu, np. podwójnego naciśnięcia **=**. Udział w zwykłym skanie ustawisz w trybie MR przez **KANAŁY → SKANUJ KANAŁ**.
 
-Gdy wybrane jest **A**, działa Multiwatch. Po przełączeniu klawiszem **A/B** na **B** znika jego ikona, panel pokazuje przypisane VFO lub kanał B, a zwykły Dual Watch sprawdza obie strony. Obowiązuje ustawione opóźnienie **POWRÓT DUAL WATCH**. **A/B** z powrotem na **A** przywraca Multiwatch. Lista skanu na B dotyczy zwykłego skanowania.
+Gdy wybrane jest **A**, działa Multiwatch. Lista skanu B pomija wszystkie kanały o tej samej częstotliwości odbioru co A, zarówno gdy A pracuje w trybie VFO, jak i MR. Sygnał na tej częstotliwości jest odbierany na A. Po zmianie częstotliwości A poprzednia wraca do skanu zgodnie z zapisanym składem Multiwatch.
+
+Po przełączeniu klawiszem **A/B** na **B** znika ikona Multiwatch, panel pokazuje przypisane VFO lub kanał B, a zwykły Dual Watch sprawdza obie strony. Obowiązuje ustawione opóźnienie **POWRÓT DUAL WATCH**. **A/B** z powrotem na **A** przywraca Multiwatch. Lista skanu na B dotyczy zwykłego skanowania.
 
 Na ekranie głównym **EXIT** wstrzymuje Multiwatch na A. Kolejne naciśnięcie wznawia skan. Ręczna pauza pozostaje po przejściu na B i z powrotem. **# (F) → EXIT** przełącza na **POJEDYNCZY ODSŁUCH** z widocznymi A i B oraz aktywnym A. **# (F) → 8** w trybie Multiwatch przełącza bezpośrednio na **JEDNO VFO** z aktywnym A. Dalsze użycie skrótu **F → 8** przechodzi przez kolejne tryby odsłuchu.
 

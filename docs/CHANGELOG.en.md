@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Multiwatch omits every B scan entry that shares VFO A's receive frequency. Retuning A restores eligible entries from the saved list.
+
 ## SQ3A Edition 1.0.33 · 15 December 2026
 
 ### Continuous Multiwatch reception on VFO B
