@@ -16,6 +16,8 @@ Ekran pokazuje stronę A, stronę B lub obie, zależnie od trybu odsłuchu. Każ
 | Znaczniki | Modulacja, szerokość (`W`, `N`, `WFM`), moc, przesunięcie przemiennikowe i ton `CTC` lub `DCS`. |
 | Znacznik Multiwatch | Tryb B i **OST. RX** dla ostatniego odebranego kanału. |
 
+Podczas nadawania przez przemiennik strona nadająca pokazuje częstotliwość jego wejścia. W widoku nazwy lub numeru kanału częstotliwość pojawia się w małym wierszu z oznaczeniem `TX`. Po zakończeniu nadawania wraca wskazanie częstotliwości odbioru.
+
 Od wersji **1.0.26** zmieniają się tylko te cyfry i słupki, które pokazują nową wartość. Od **1.0.33** Multiwatch czeka z kontrolą A, aż sygnał na B ustanie. W trakcie kontroli na B widać ostatni odczyt. Gdy A przejmie odbiór, odczyt przenosi się na A.
 
 ## PTT-B w Multiwatch {#multiwatch-ptt-b}

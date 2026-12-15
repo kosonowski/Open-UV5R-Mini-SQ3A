@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The main screen shows the transmit frequency while transmitting through a repeater and restores the receive frequency afterward.
 - The **System** menu keeps related audio, display, power, key, language and startup settings together.
 - The main-screen S-meter adds +30 and +50 dB ticks above S9. Only 20, 40 and 60 are labelled, including in the view with dBm.
 

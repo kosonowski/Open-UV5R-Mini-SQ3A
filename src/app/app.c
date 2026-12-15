@@ -873,6 +873,7 @@ static void main_view(UiMain_t *v)
 	uint8_t other = (uint8_t)(s_active ^ 1u), tuned = (uint8_t)(s_active ^ (s_peek ? 1u : 0u));
 	const Side_t *o = &s_side[other];
 	RadioState_t st = RADIO_State();
+	bool split_tx = st == RADIO_TX && gVfo.tx_freq && gVfo.tx_freq != gVfo.freq;
 	bool mw = mw_on_a();
 	/* A held B channel is still selected during the priority check and while B settles on return.
 	 * AS_Tick drops held as soon as A takes over. Save the last displayed sample before side_view resets it. */
@@ -957,6 +958,14 @@ static void main_view(UiMain_t *v)
 		UiSide_t *u = &v->side[tuned];
 		u->state = st == RADIO_TX ? UI_STATE_TX : st == RADIO_RX_OPEN ? UI_STATE_RX : UI_STATE_IDLE;
 		u->meter = st == RADIO_TX ? UI_METER_BARS : 0;
+		if (split_tx) {
+			u->freq = gVfo.tx_freq;
+			if (u->big[0] || (uint8_t)s_mode[tuned] == MOD_APRS) {
+				/* Keep the channel name or number and replace its receive label for TX. */
+				copy_text(u->label, "TX ", sizeof u->label);
+				UI_FormatFreq(u->label + 3, u->freq);
+			}
+		}
 		if (BCAST_On()) {                /* broadcast FM playing: its own level */
 			u->state = UI_STATE_RX;
 			u->meter = BCAST_Bars(UI_METER_BARS);
@@ -985,7 +994,7 @@ static void main_view(UiMain_t *v)
 	}
 
 	v->entry[0] = 0;
-	if (s_entry_len) {
+	if (s_entry_len && !split_tx) {
 		unsigned i = 0;
 		if (s_mr) {
 			v->entry[i++] = 'C'; v->entry[i++] = 'H'; v->entry[i++] = ' ';

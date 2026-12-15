@@ -5,6 +5,7 @@
 //   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
+//   node tests/watch_emu.mjs --tx-display     repeater input on the transmitting side
 //   node tests/watch_emu.mjs --about          About pages and build information
 //   node tests/watch_emu.mjs --system-menu    System navigation and battery calibration
 import { spawn } from 'node:child_process';
@@ -33,7 +34,10 @@ class Emu extends LineLink {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
       else if (l.startsWith('#lcd ')) { const x = l.split(' ')[2]; if (x !== 'same') this.lcd = x; }
       else if (l.startsWith('#ptt-tx ')) this.pttTx.push(Number(l.split(' ')[1]));
-      else if (l.startsWith('#text ') && l.includes('MW: A TRANSMIT')) this.sawTxA = true;
+      else if (l.startsWith('#text ')) {
+        if (l.includes('MW: A TRANSMIT')) this.sawTxA = true;
+        this.displayEvents?.push(l);
+      }
       else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');
     });
   }
@@ -352,6 +356,61 @@ async function checkMultiwatchExcludeA() {
 }
 if (process.argv.includes('--mw-exclude-a')) {
   await checkMultiwatchExcludeA();
+  process.exit(bad ? 1 : 0);
+}
+
+async function checkTxDisplay() {
+  const image = Buffer.alloc(0x200000, 0xFF);
+  image.set(encodeChannel(newChannel({ name: 'SR3PO', rx: 43920000, tx: 43160000 })));
+  image.set(encodeChannel(newChannel({ name: 'SR3XX', rx: 43902500, tx: 43142500, scan: false })), 32);
+  const path = 'build/tmp/watch_tx_display.bin';
+  writeFileSync(path, image);
+  const r = new Emu(path, true, true);
+  const screen = async () => (await r.cmd('screen')).join('\n').replace(/[ \t]/g, '');
+  const transmit = async side => {
+    // The cable cannot read the screen during TX. Listen for LCD writes until the timed PTT release.
+    r.displayEvents = [];
+    await r.control(`PTT ${side} 100`);
+    await r.wait(650);
+    return r.displayEvents.join('\n');
+  };
+  try {
+    await r.cmd('ping');
+    await r.control('BATT 696');
+    await r.mode(1);
+    await r.setting('FREQUENCY', '439.200');
+    await r.setting('OFFSET', '7.6');
+    await r.setting('SHIFT', 2);
+    await r.wait(1100); // Keep both PTT switches released through the startup interlock.
+    check((await screen()).includes('439.20000'), 'A VFO shows the repeater output in receive');
+    let lines = await transmit('a');
+    check(lines.includes('431.60000'), 'A VFO shows the repeater input during PTT-A');
+    check((await screen()).includes('439.20000'), 'A VFO restores the repeater output after PTT-A');
+
+    await r.setting('SHOW A AS', 0);
+    await r.key('VM');
+    for (const digit of '001') await r.key(digit);
+    lines = await screen();
+    check(lines.includes('SR3PO') && lines.includes('001439.200'), 'the named A memory shows its receive frequency');
+    lines = await transmit('a');
+    check(lines.includes('SR3PO') && lines.includes('TX 431.60000'), 'the named A memory preserves the name and shows its TX frequency');
+    check((await screen()).includes('001439.200'), 'the named A memory restores its receive label');
+
+    await r.setting('A/B', 1);
+    await r.setting('SHOW B AS', 2);
+    await r.key('VM');
+    for (const digit of '002') await r.key(digit);
+    await r.setting('PTT-B REPLY', 1);
+    await r.mode(3);
+    lines = await transmit('b');
+    check(/#text (?:6\d|7\d) 14 TX 431\.42500/.test(lines) && !lines.includes('TX 431.60000'),
+      'replying on B in Multiwatch draws the B input on the B panel');
+    check(!(await screen()).includes('TX431.42500'), 'Multiwatch B discards its temporary TX label on return');
+    check(r.pttTx.join() === '43160000,43160000,43142500', `the displayed frequencies match the programmed RF transmit frequencies (${r.pttTx.join(', ')})`);
+  } finally { r.end(); }
+}
+if (process.argv.includes('--tx-display')) {
+  await checkTxDisplay();
   process.exit(bad ? 1 : 0);
 }
 
@@ -1110,6 +1169,7 @@ await checkAbout();
 await checkScanDisplay();
 await checkMultiwatchSwitch();
 await checkMultiwatchExcludeA();
+await checkTxDisplay();
 
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);

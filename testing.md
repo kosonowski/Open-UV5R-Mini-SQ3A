@@ -147,6 +147,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] Scan: skip a channel while scanning
 - [ ] Scan from / scan to in the menu
 - [ ] Reverse (listen on the repeater's input)
+- [ ] Repeater display on NRF and NRFB: verify that PTT shows the input frequency on the transmitting side and that the output frequency returns afterward. Check VFO, a named memory and PTT-B in Multiwatch.
 - [ ] Channel to VFO
 - [ ] SHOW A / SHOW B in the menu
 - [ ] A call while an app is open leaves the app open, with its state (see the green bar boxes in section 3)
