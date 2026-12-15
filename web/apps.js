@@ -223,7 +223,17 @@ function card(app) {
     if (n.length) head.after(el('p', 'app-new', t("New: ") + n.join('. ')));
   }
   c.append(cardPicture(x), b);
-  if (x.warn) c.append(el('p', 'app-warn', x.warn));
+  if (x.warn) {
+    const warning = el('p', 'app-warn');
+    const filename = 'RX-WIRE.md', start = x.warn.indexOf(filename);
+    if (start < 0) warning.textContent = x.warn;
+    else {
+      const doc = el('a', null, filename);
+      doc.href = 'https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/RX-WIRE.md';
+      warning.append(x.warn.slice(0, start), doc, x.warn.slice(start + filename.length));
+    }
+    c.append(warning);
+  }
   if (acts.childNodes.length) (x.warn ? c : b).append(acts);
   return c;
 }
