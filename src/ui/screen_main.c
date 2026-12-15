@@ -132,15 +132,16 @@ static void draw_status(const UiMain_t *v, bool full)
 		} else if (v->dual_watch)
 			pill_on(12, 1, "DW", COLOR_INFO, COLOR_BG, COLOR_BAR);
 	}
-	if (mw && (watch_changed || v->mw_rx_s != o->mw_rx_s)) {
+	if (mw && (watch_changed || v->mw_elapsed_s != o->mw_elapsed_s ||
+	           v->mw_transmitting != o->mw_transmitting)) {
 		char text[6] = "";
-		if (v->mw_rx_s) {
-			unsigned elapsed = v->mw_rx_s - 1u;
+		if (v->mw_elapsed_s) {
+			unsigned elapsed = v->mw_elapsed_s - 1u;
 			UI_FormatDec(text, elapsed / 60u, 2);
 			text[2] = ':';
 			UI_FormatDec(text + 3, elapsed % 60u, 2);
 		}
-		UI_PrintPadded(text, 28, 2, COLOR_RX, COLOR_BAR, 5);
+		UI_PrintPadded(text, 28, 2, v->mw_transmitting ? COLOR_TX : COLOR_RX, COLOR_BAR, 5);
 	}
 	/* the icons sit left of x 102 so a battery percentage ("100%", from x 103) has room */
 	if (full || v->scan != o->scan || v->scan_hold != o->scan_hold)

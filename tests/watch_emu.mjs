@@ -1066,10 +1066,10 @@ async function checkTxDisplay() {
   writeFileSync(path, image);
   const r = new Emu(path, true, true);
   const screen = async () => (await r.cmd('screen')).join('\n').replace(/[ \t]/g, '');
-  const transmit = async side => {
+  const transmit = async (side, ticks = 100) => {
     // The cable cannot read the screen during TX. Listen for LCD writes until the timed PTT release.
     r.displayEvents = [];
-    await r.control(`PTT ${side} 100`);
+    await r.control(`PTT ${side} ${ticks}`);
     await r.wait(650);
     return r.displayEvents.join('\n');
   };
@@ -1112,6 +1112,14 @@ async function checkTxDisplay() {
     check(/^#text 66 104 MIKR/m.test(await transmit('b')), 'the radio uses the Polish mic label when Polish is selected');
     await r.setting('MIC METER', 0);
     check(!/^#text 66 104 MIKR/m.test(await transmit('b')), 'turning off MIC METER hides the meter during PTT-B');
+    for (const side of ['a', 'b']) {
+      lines = await transmit(side, 300);
+      check(/^#text 2 28 00:00$/m.test(lines) && /^#text 2 28 00:01$/m.test(lines),
+        `Multiwatch counts transmission on ${side.toUpperCase()} from 00:00`);
+      const lastTimer = lines.split('\n').findLast(line => line.startsWith('#text 2 28 '));
+      check(lastTimer?.trimEnd() === '#text 2 28',
+        `the transmit timer clears after PTT-${side.toUpperCase()}`);
+    }
   } finally { r.end(); }
 }
 if (process.argv.includes('--tx-display')) {

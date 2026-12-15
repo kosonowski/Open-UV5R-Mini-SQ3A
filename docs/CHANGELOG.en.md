@@ -12,7 +12,7 @@
 
 - On phones, the edit and move controls fit in two columns. Wide channel tables scroll horizontally inside the list.
 
-- The top bar shows **MW** and the elapsed receive time on either VFO in **MM:SS**. Pausing Multiwatch dims the badge.
+- The top bar shows **MW** and elapsed time in **MM:SS**. The Multiwatch timer is green during receive and red during transmit on either VFO. Pausing Multiwatch dims the badge.
 
 - The radio wakes its display for programmer reads and writes, image and font transfers, and system or add-on updates. Transfer progress is visible on the radio.
 

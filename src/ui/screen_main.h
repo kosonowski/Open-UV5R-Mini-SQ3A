@@ -1,6 +1,6 @@
 /* Open-UV5R-Mini: the main screen. Both sides, A and B, are shown at once, each in its own panel.
  *
- *   y 0-10    status bar: F, DW/MW, Multiwatch RX time, scan, lamp, warning, battery (ui/status.h)
+ *   y 0-10    status bar: F, DW/MW, Multiwatch RX/TX time, scan, lamp, warning, battery (ui/status.h)
  *   y 13-60   side A: badge, channel label, RX/TX icon; receive signal or microphone level; frequency and tags
  *   y 64-111  side B: the same
  *   y 116-127 bottom line: DTMF heard and notifications (TX refused, saved, tone match); blank otherwise
@@ -56,8 +56,8 @@ typedef struct {
 	uint8_t  fkey;          /* UI_F_ (ui/status.h) */
 	uint8_t  dual_wait_s;   /* visible countdown while Dual Watch waits after A/B */
 	bool     dual_watch : 1, scan : 1, scan_hold : 1, lamp : 1, strobe : 1, warning : 1, locked : 1;
-	bool     mw_paused : 1;
-	uint16_t mw_rx_s;       /* RX time plus one, 0 when closed */
+	bool     mw_paused : 1, mw_transmitting : 1;
+	uint16_t mw_elapsed_s;  /* RX or TX time plus one, 0 when idle */
 	int8_t   battery;       /* 0..4 bars, -1 unknown */
 	bool     battery_low, battery_hide;
 	bool     soft_tags;     /* colored text on a quiet background */

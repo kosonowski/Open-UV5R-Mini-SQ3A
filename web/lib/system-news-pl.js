@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Multiwatch timer is green on receive and red on transmit": "Licznik MW jest zielony przy odbiorze i czerwony przy TX",
   "RX volume correction for each memory channel": "Korekta głośności RX dla każdego kanału pamięci",
   "Polish names and actions in the app shortcut editor": "Polskie nazwy i akcje w edytorze skrótów",
   "Polish covers more programming, recovery and app screens": "Polskie komunikaty programatora, aktualizacji i aplikacji",

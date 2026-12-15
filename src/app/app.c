@@ -1033,10 +1033,11 @@ static void main_view(UiMain_t *v)
 	v->dual_watch = s_dw_runs;           /* gone while it is paused (Sean, 2026-11-28) */
 	v->dual_wait_s = dual_watch() ? (uint8_t)((DW_ManualRemaining() + 999u) / 1000u) : 0;
 	v->mw_paused = mw && (s_scan_paused || SCAN_Active());
-	v->mw_rx_s = 0;
-	if (mw && st == RADIO_RX_OPEN) {
+	v->mw_elapsed_s = 0;
+	v->mw_transmitting = mw && st == RADIO_TX;
+	if (mw && (st == RADIO_RX_OPEN || st == RADIO_TX)) {
 		unsigned seconds = s_trx_ms / 1000u;
-		v->mw_rx_s = (uint16_t)(1u + (seconds <= 5999u ? seconds : 5999u));   /* MM:SS up to 99:59 */
+		v->mw_elapsed_s = (uint16_t)(1u + (seconds <= 5999u ? seconds : 5999u));   /* MM:SS up to 99:59 */
 	}
 	v->single = s_one && !dual_watch();
 	v->signal_readout = gSq3a.signal_readout;

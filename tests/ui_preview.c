@@ -245,11 +245,11 @@ int main(int argc, char **argv)
 		UiMain_t m = v;
 		m.dual_watch = false;
 		m.side[1].multiwatch = true;
-		m.mw_rx_s = 18;
+		m.mw_elapsed_s = 18;
 		strcpy(m.bottom, "MW: RX ON VFO-A");
 		m.bottom_color = COLOR_RX;
 		UI_MainDraw(&m, false);
-		m.mw_rx_s++;
+		m.mw_elapsed_s++;
 		drawn = 0;
 		UI_MainDraw(&m, false);
 		if (drawn != 5u * 6u * 8u) {
@@ -258,6 +258,24 @@ int main(int argc, char **argv)
 		}
 		snprintf(path, sizeof path, "%s/main_mw_rx.ppm", dir);
 		dump(path);
+
+		unsigned rx_ink = 0;
+		for (unsigned y = 2; y < 10; y++)
+			for (unsigned x = 28; x < 58; x++)
+				rx_ink += fb[y][x] == COLOR_RX;
+		m.mw_transmitting = true;
+		drawn = 0;
+		UI_MainDraw(&m, false);
+		unsigned tx_ink = 0, stale_rx_ink = 0;
+		for (unsigned y = 2; y < 10; y++)
+			for (unsigned x = 28; x < 58; x++) {
+				tx_ink += fb[y][x] == COLOR_TX;
+				stale_rx_ink += fb[y][x] == COLOR_RX;
+			}
+		if (drawn != 5u * 6u * 8u || !rx_ink || tx_ink != rx_ink || stale_rx_ink) {
+			puts("FAIL: the MW counter did not change from RX to TX color at the same second");
+			return 1;
+		}
 		UI_MainDraw(&v, true);
 	}
 
