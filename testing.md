@@ -4,6 +4,10 @@ What is written but nobody has tried on a radio yet, as of 2026-11-30. Tick a bo
 
 Transmit tests: into a dummy load or on a band you may use, lowest power.
 
+## SQ3A receive during updates
+
+- [ ] With a carrier audible on the current VFO, accept a system or add-on update. Check that the speaker goes quiet and a new carrier stays silent. Check receive after completion, then repeat with cancellation and after disconnecting the cable or Bluetooth during the transfer. Also check a startup image or font upload and a read-only operation.
+
 ## SQ3A Multiwatch return channel
 
 - [ ] Assign one repeater to B and receive a different repeater through Multiwatch. During the quiet countdown, confirm that PTT-B uses the input of the received repeater and listens on its output. After the countdown, check the panel and PTT-B with both **LAST HEARD** and **ASSIGNED VFO-B**. Repeat with a receive-only memory and hold PTT-B through the automatic return to confirm that the next channel requires a new press.

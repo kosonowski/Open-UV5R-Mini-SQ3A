@@ -148,6 +148,7 @@ void BK4819_TailTone(bool dcs, uint8_t level) { (void)level; tail_mode = dcs; }
 void BK4819_Beep(uint16_t hz) { if (hz) { reg30 = 0x0302; beeps++; } }
 void IO_Init(void) {}
 void IO_Amp(uint8_t who, bool on) { (void)who; amp = on; }
+void IO_AmpMute(bool on) { (void)on; }
 void IO_LedRx(bool on) { led_rx = on; }
 void IO_LedTx(bool on) { led_tx = on; }
 

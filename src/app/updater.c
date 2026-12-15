@@ -45,6 +45,10 @@ static uint8_t  s_page[256] __attribute__((aligned(4)));
 static const char *s_msg, *s_reason;
 
 bool UPD_Busy(void) { return s_kind != T_NONE || s_restart_ms; }
+bool UPD_Quiet(void)
+{
+	return UPD_Busy() || (s_open && s_show && s_state == GO && gAppsUptimeMs - s_last_ms <= SILENT_MS);
+}
 /* until 2 minutes after the last word from the PC, so a question nobody answers doesn't stay lit for ever */
 bool UPD_KeepsLight(void) { return s_open && (UPD_Busy() || gAppsUptimeMs - s_last_ms < 120000u); }
 bool UPD_WantsScreen(void) { return s_show && !s_open; }
@@ -773,9 +777,6 @@ bool UPD_Command(const char *s)
 	uint32_t v[7];
 	const char *why;
 
-	s_last_ms = gAppsUptimeMs;
-	if (is(s, "d"))
-		return data(s + 1);
 	if (is(s, "info")) {
 		info();
 		return true;
@@ -789,6 +790,9 @@ bool UPD_Command(const char *s)
 		MON_Line(UPD_Busy() ? "@up busy" : s_state == ASK || (s_auto && s_state == GO && !s_open) ? "@up ask" : s_state == GO ? "@up go" : s_state == NO ? "@up no" : "@up idle");
 		return true;
 	}
+	s_last_ms = gAppsUptimeMs;
+	if (is(s, "d"))
+		return data(s + 1);
 	if (is(s, "ask")) {
 		unsigned n = 0;
 		s += 3;
@@ -826,6 +830,8 @@ bool UPD_Command(const char *s)
 	}
 	if (is(s, "done")) {
 		if (s_changed) {
+			if (!APP_QuietTransfer())
+				return fail("transmitting");
 			if (s_patch) {
 				uint8_t h[256] __attribute__((aligned(4)));
 				for (unsigned i = 0; i < 256u; i++)
@@ -845,6 +851,8 @@ bool UPD_Command(const char *s)
 		return false;
 	if (!auto_ok(s))
 		return fail("press MENU");
+	if (!APP_QuietTransfer())
+		return fail("transmitting");
 	if (is(s, "try")) {
 		try_write();
 		return true;
@@ -1062,6 +1070,8 @@ static void enter(void)
 {
 	s_open = true;
 	s_last_ms = gAppsUptimeMs;
+	if (UPD_Quiet())
+		(void)APP_QuietTransfer();
 }
 
 static void leave(void)                      /* a transfer under way is dropped: what is running is untouched */
@@ -1085,6 +1095,7 @@ static AppsResult_t key(KEY_Code_t k)
 		s_state = GO;
 		s_auto = false;
 		s_go_ms = s_last_ms = gAppsUptimeMs;
+		(void)APP_QuietTransfer();
 		draw(true);
 		return APPS_STAY;
 	}

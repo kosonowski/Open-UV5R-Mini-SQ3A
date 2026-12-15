@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Receiver sleeps and speaker stays quiet during updates": "Odbiór i głośnik wyłączone podczas aktualizacji",
   "Key help has page navigation and shortcut editing": "Pomoc klawiszy z przewijaniem stron i edycją skrótów",
   "Signal view shows half-dB steps and a zoom ruler": "Miernik sygnału z krokiem 0,5 dB i zoomem skali",
   "Default holds for signal level, VFO modes and Quick Menu": "Domyślne skróty do pomiaru, trybów VFO i Szybkiego menu",

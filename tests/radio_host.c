@@ -128,7 +128,9 @@ static int tail_mode = -1;     /* -1 none, 0 55 Hz, 1 DCS */
 void BK4819_TailTone(bool dcs, uint8_t level) { (void)level; tail_mode = dcs; }
 void BK4819_Beep(uint16_t hz) { if (hz) { reg30 = 0x0302; beeps++; } }
 void IO_Init(void) {}
-void IO_Amp(uint8_t who, bool on) { (void)who; amp = on; }
+static bool amp_muted, amp_wanted;
+void IO_Amp(uint8_t who, bool on) { (void)who; amp_wanted = on; amp = on && !amp_muted; }
+void IO_AmpMute(bool on) { amp_muted = on; amp = amp_wanted && !on; }
 void IO_LedRx(bool on) { led_rx = on; }
 void IO_LedTx(bool on) { led_tx = on; }
 
@@ -1359,6 +1361,33 @@ int main(void)
 		}
 		CHECK(RADIO_ProbeHit(), "fast scan: a signal far over the squelch level is a hit whatever came before");
 		RADIO_ProbeEnd();
+	}
+
+	{
+		at(14552000u);
+		gVfo.squelch = 0;
+		RADIO_Apply();
+		CHECK(amp, "open receiver before a transfer");
+		RADIO_TransferPark(true);
+		CHECK(RADIO_TransferParked() && RADIO_RxAsleep() && !reg30 && !amp, "transfer sleeps the chip and mutes the speaker");
+		CHECK(!RADIO_Carrier() && !RADIO_StartTx(), "no RX carrier or TX while transferring");
+		RADIO_Apply();
+		RADIO_Monitor(false);
+		RADIO_ProbeBegin();
+		RADIO_ProbeRssi(gVfo.freq, 3200);
+		RADIO_Beep(800, 200);
+		ticks(5);
+		CHECK(RADIO_RxAsleep() && !reg30 && !amp, "retune, probes and beeps cannot wake the parked receiver");
+		RADIO_Park(true);
+		RADIO_Park(false);
+		CHECK(RADIO_TransferParked() && !reg30, "releasing the broadcast park keeps the transfer park");
+		RADIO_TransferPark(false);
+		CHECK(!RADIO_Parked() && !RADIO_RxAsleep() && reg30 && amp, "transfer ends, original VFO and audio return");
+		RADIO_Park(true);
+		RADIO_TransferPark(true);
+		RADIO_TransferPark(false);
+		CHECK(RADIO_Parked() && RADIO_RxAsleep() && !amp, "the broadcast park survives the end of a transfer");
+		RADIO_Park(false);
 	}
 
 	printf(fails ? "radio_host (TX %d): %d FAILED\n" : "radio_host (TX %d): all passed\n", RADIO_ENABLE_TX, fails);

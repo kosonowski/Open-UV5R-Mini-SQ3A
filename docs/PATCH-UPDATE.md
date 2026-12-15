@@ -166,6 +166,8 @@ the slot's bytes may change; flash `0x3000` (the head) is never rewritten.
    (a bad system can need the full cable update; the core and its update mode are never written). Deleting and
    Bluetooth are always asked; with APPS so are the system and the chip's apps. Only the radio's own keys change the setting; it is not in the Tools tab.
    The radio's screen stays on from the question to the restart (a question nobody answers: 2 minutes).
+   Once the update is accepted, the BK4819 sleeps and the speaker is muted while the cable or Bluetooth transfers data.
+   The radio resumes reception after completion (including a restart when required), cancellation or 20 seconds without transfer data.
 3. An app: received whole in RAM, CRC and header checked, then it is written and read back, the header page
    last. A power cut leaves at worst no such app (nor its neighbour in the same sector).
 4. The system: the patch goes to the stage; the radio unpacks it once without writing and checks that the result is

@@ -61,6 +61,8 @@ static int          s_redraws;
 
 RadioState_t RADIO_State(void) { return s_state; }
 bool UPD_Busy(void) { return s_upd; }
+bool UPD_Quiet(void) { return s_upd; }
+bool APP_QuietTransfer(void) { return true; }
 void APP_ThemeChanged(void) { s_redraws++; }
 void program_test_screen(const char *what) { (void)what; }
 void program_test_wait_ms(uint32_t ms) { (void)ms; }

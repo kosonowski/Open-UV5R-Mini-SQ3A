@@ -134,7 +134,8 @@ static uint16_t s_mute_ms;     /* receive audio held off after transmit (repeate
 static bool     s_monitor;     /* squelch held open (RADIO_Monitor) */
 static bool     s_overlay __attribute__((section(".ram2.overlay")));  /* APP_RF: USB, 700 Hz beat, monitor held */
 static bool     s_overlay_monitor __attribute__((section(".ram2.overlay")));  /* monitor before the overlay */
-static bool     s_parked;      /* RADIO_Park: the BK4819 asleep while the MCU's FM receiver has the VFO */
+enum { PARK_BROADCAST = 1u, PARK_TRANSFER = 2u };
+static uint8_t  s_parked;      /* independent reasons to hold the BK4819 asleep */
 static bool     s_rx_asleep;   /* the BK4819 is asleep (RADIO_RxSleep) until RADIO_Apply or transmit */
 static uint16_t s_cw_wait_ms;            /* just retuned or woken: the level is still settling */
 static uint16_t s_cw_sig_ms;             /* left of the time the chip's squelch counts as open */
@@ -335,25 +336,40 @@ void RADIO_Overlay(bool on)
 
 bool RADIO_OverlayOn(void) { return s_overlay; }
 
-/* Parked (broadcast FM in the VFO, app.c): the BK4819 asleep with its audio off, as RADIO_RxSleep, and kept so:
- * RADIO_Apply only clamps gVfo, the squelch and monitor don't open, no beeps, no transmit (RADIO_TxRefusal).
- * RADIO_Park(false) wakes it on gVfo again. */
-void RADIO_Park(bool on)
+/* Unlike a battery-save nap, a park holds the receiver off across retunes and refuses transmit. */
+static void park(uint8_t reason, bool on)
 {
-	if (on == s_parked || (on && s_state == RADIO_TX))
+	uint8_t next = on ? s_parked | reason : s_parked & (uint8_t)~reason;
+	if (next == s_parked || (on && s_state == RADIO_TX))
 		return;
-	if (on) {
-		RADIO_ProbeListen(0);            /* only acts while the spectrum is parked listening */
+	if (next) {
+		RADIO_ProbeListen(0);
 		RADIO_RxSleep();
-		front_end(band_of(gVfo.freq), false);   /* as before: broadcast FM may come through it */
-		s_parked = true;
-	} else {
-		s_parked = false;
-		RADIO_Apply();
+		if (next == PARK_BROADCAST)
+			front_end(band_of(gVfo.freq), false);   /* broadcast FM may come through it */
+		else
+			front_end_off();
 	}
+	s_parked = next;
+	if (!next)
+		RADIO_Apply();
 }
 
-bool RADIO_Parked(void) { return s_parked; }
+void RADIO_Park(bool on) { park(PARK_BROADCAST, on); }
+bool RADIO_Parked(void) { return s_parked != 0; }
+
+bool RADIO_TransferParked(void) { return (s_parked & PARK_TRANSFER) != 0; }
+
+void RADIO_TransferPark(bool on)
+{
+	if (on == RADIO_TransferParked() || (on && s_state == RADIO_TX))
+		return;
+	if (on)
+		IO_AmpMute(true);
+	park(PARK_TRANSFER, on);
+	if (!on)
+		IO_AmpMute(false);
+}
 
 /* The receiver asleep, for the radio's sleep mode: audio off, then the BK4819 off as stock's power saving and
  * F4HWN's sleep do (REG_30 = 0, REG_37 = 0x1D00: BK4819_Sleep). Nothing is heard until RADIO_Apply wakes it. */
@@ -384,7 +400,7 @@ static uint32_t s_watch_f;                     /* RADIO_ProbeWatch: what it is t
 
 void RADIO_ProbeBegin(void)
 {
-	if (s_state == RADIO_TX)
+	if (s_state == RADIO_TX || RADIO_TransferParked())
 		return;
 	if (s_beep_ms)
 		beep_end();
@@ -427,7 +443,7 @@ uint16_t RADIO_ProbeRssi(uint32_t f, uint16_t settle_us)
 {
 	Band_t b = band_of(f);
 
-	if (!s_probe)
+	if (!s_probe || RADIO_TransferParked())
 		return 0;
 	if (s_listen)
 		RADIO_ProbeListen(0);
@@ -454,7 +470,7 @@ void RADIO_ProbeListen(uint32_t f)
 {
 	bool am;
 
-	if (!s_probe)
+	if (!s_probe || (f && RADIO_TransferParked()))
 		return;
 	s_probe_preview = false;
 	if (f == 0) {
@@ -596,7 +612,7 @@ static bool peek_new(uint16_t r)         /* over the floor of this frequency? */
 
 bool RADIO_ProbePeek(void)
 {
-	if (!s_probe || !gVfo.squelch || s_state == RADIO_TX)
+	if (!s_probe || !gVfo.squelch || s_state == RADIO_TX || RADIO_TransferParked())
 		return false;                    /* squelch 0 (always open) would always take over */
 	if (s_listen)
 		return false;                    /* an app's station is playing (WEATHER, MARINE): each look was a gap in it (Sean, 2026-11-28) */
@@ -622,7 +638,7 @@ bool RADIO_ProbeWatch(void)
 	uint16_t r, tone = TONE_Normalise(gVfo.rx_tone);
 	uint8_t o, c;
 
-	if (!s_probe || s_listen || !gVfo.squelch || s_state == RADIO_TX)
+	if (!s_probe || s_listen || !gVfo.squelch || s_state == RADIO_TX || RADIO_TransferParked())
 		return false;
 	if (s_watch_f != gVfo.freq) {
 		front_end(band_of(gVfo.freq), false);
@@ -930,6 +946,8 @@ static const char *tx_refusal(uint32_t f, bool low, bool narrow, bool cw)
 
 	if (!RADIO_ENABLE_TX)
 		return "TX OFF IN BUILD";
+	if (RADIO_TransferParked())
+		return "NO TX: UPDATING";
 	if (s_parked)
 		return "NO TX ON BROADCAST";
 	if (gVfo.rx_only)
@@ -1453,7 +1471,7 @@ void RADIO_Beep(uint16_t hz, uint16_t ms)
 	}
 	/* not while transmitting; not while the spectrum probes either: each step turns the receive path on again,
 	 * which with the beep's audio routing played receiver noise (radio, 2026-11-24: "white noise" on UP/DOWN) */
-	if (s_state == RADIO_TX || s_overlay)
+	if (s_state == RADIO_TX || s_overlay || RADIO_TransferParked())
 		return;
 	if (gRadioBeepHook && gRadioBeepHook(hz, ms))
 		return;                          /* the MCU's DAC played it (app.c): the BK4819 untouched */

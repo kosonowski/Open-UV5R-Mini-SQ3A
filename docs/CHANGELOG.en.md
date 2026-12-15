@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The radio pauses reception and mutes the speaker during firmware, add-on, startup image and font uploads. Reception resumes after completion, cancellation or a transfer timeout.
+
 - Key help moves one page at a time. From main-screen help, press a number from 1 to 7 to edit that shortcut or press **MENU** to open Button Map.
 
 - The built-in Signal Level view shows dBm in 0.5 dB steps. A 12 or 6 dB zoom ruler below the full S-meter shows changes from a held reference.

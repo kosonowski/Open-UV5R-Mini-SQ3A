@@ -31,7 +31,8 @@
 const char *REMSET_Command(const char *args);
 const char *REMSET_Boot(const char *args);
 const char *REMSET_Font(const char *args);
-bool        REMSET_Busy(void);           /* a picture is coming in: read the link faster */
+bool        REMSET_Busy(void);           /* bulk traffic: read the link faster */
+bool        REMSET_Writing(void);        /* a picture or font is being uploaded */
 
 /* ---- what the radio has (app.c) */
 enum { SETK_LIST, SETK_TEXT, SETK_NUM, SETK_DEC, SETK_STEP };

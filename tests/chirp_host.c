@@ -69,6 +69,7 @@ void UART_PauseRx(int pause) { (void)pause; }
 
 void IO_LinkTaken(void) { }
 void RF_LinkTaken(void) { }
+bool APP_QuietTransfer(void) { return true; }
 uint32_t SYSTEM_Ms(void) { return 0; }         /* for the cable guard (app/serialguard.c) */
 bool UPD_Busy(void) { return false; }          /* no update is coming in: the serial session of app/serial.c */
 bool REMSET_Busy(void) { return false; }       /* nor a picture */

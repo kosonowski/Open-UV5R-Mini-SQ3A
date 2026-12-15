@@ -4,6 +4,7 @@
 #include "bsp/ac695n.h"
 #include "driver/gpio.h"
 
+#define AMP_MUTED 0x80u
 static uint8_t s_amp;
 static bool s_lamp;
 
@@ -17,13 +18,28 @@ void IO_Init(void)
 	s_lamp = false;
 }
 
+static void amp_apply(void)
+{
+	GPIO_Write(PIN_SPEAKER_AMP, s_amp && !(s_amp & AMP_MUTED));
+}
+
 void IO_Amp(uint8_t who, bool on)
 {
+	who &= (uint8_t)~AMP_MUTED;
 	if (on)
 		s_amp |= who;
 	else
 		s_amp &= (uint8_t)~who;
-	GPIO_Write(PIN_SPEAKER_AMP, s_amp != 0);
+	amp_apply();
+}
+
+void IO_AmpMute(bool on)
+{
+	if (on)
+		s_amp |= AMP_MUTED;
+	else
+		s_amp &= (uint8_t)~AMP_MUTED;
+	amp_apply();
 }
 
 void IO_LedRx(bool on) { GPIO_Write(PIN_LED_RX, on); }

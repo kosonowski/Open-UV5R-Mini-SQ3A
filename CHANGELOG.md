@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Podczas wgrywania systemu, dodatków, obrazu startowego lub czcionki radio wstrzymuje nasłuch i wycisza głośnik. Odbiór wraca automatycznie po zakończeniu, anulowaniu lub przekroczeniu czasu bez danych.
+
 - Pomoc klawiszy przewija się całymi stronami. Z ekranu głównego można wybrać numer od 1 do 7, aby edytować przypisany skrót, albo otworzyć Mapę klawiszy przez **MENU**.
 
 - Wbudowany miernik **Siła sygnału** pokazuje dBm z krokiem 0,5 dB. Pod pełnym S-metrem można włączyć dodatkową skalę o szerokości 12 lub 6 dB i mierzyć zmiany względem wybranego poziomu.

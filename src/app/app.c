@@ -7362,7 +7362,7 @@ static void bc_tick(void)
 			s_bc_wait = 0;
 		s_bc_last[s_active] = f;
 	}
-	want = bc_mode(&gVfo) && !s_peek && s_screen != SCREEN_APP && !SCAN_Active() && !s_tscan
+	want = bc_mode(&gVfo) && !s_peek && s_screen != SCREEN_APP && !SCAN_Active() && !s_tscan && !RADIO_TransferParked()
 	       && RADIO_State() != RADIO_TX && gVfo.freq != s_bc_fail;
 	if (!want) {
 		if (BCAST_On())
@@ -7659,6 +7659,23 @@ static void app_result(AppsResult_t r)
 	}
 }
 
+bool APP_QuietTransfer(void)
+{
+	RADIO_TransferPark(true);
+	if (!RADIO_TransferParked())
+		return false;
+	BCAST_Stop();
+	return true;
+}
+
+static void transfer_quiet_tick(void)
+{
+	if (UPD_Quiet() || (MON_ENABLE && REMSET_Writing()))
+		(void)APP_QuietTransfer();
+	else
+		RADIO_TransferPark(false);
+}
+
 void APP_Tick(void)
 {
 	KEY_Code_t k;
@@ -7725,6 +7742,7 @@ void APP_Tick(void)
 		if (p == PROGRAM_DONE_WRITTEN)
 			start_from_stock();          /* new channels and settings */
 		if (p != PROGRAM_IDLE) {
+			transfer_quiet_tick();
 			if (s_paused) {              /* left for a call already */
 				s_app = 0;
 				s_paused = false;
@@ -7733,6 +7751,9 @@ void APP_Tick(void)
 			return;
 		}
 	}
+
+	transfer_quiet_tick();
+	bool transfer = RADIO_TransferParked();
 
 	/* power switch: PB11 high = off (stock sub_01E4C978); act after 0.2 s */
 	if (POWER_SWITCH_OFF()) {             /* the FM transmitter drives PB11: read it as an input for a moment */
@@ -7804,7 +7825,7 @@ void APP_Tick(void)
 	bool mw_tx_b = s_asc.replying || (mw_on_a() && s_active && RADIO_State() == RADIO_TX &&
 	                                  (s_ptt_down || s_tail_ms || s_eot));
 	bool other_only = s_ptt_owner_b ? ptt_a && !ptt_b : ptt_b && !ptt_a;
-	if ((s_ptt_down && other_only) || (mw_tx_b && ptt_a && (ptt_b || raw_b)))
+	if ((transfer && (ptt_a || ptt_b)) || (s_ptt_down && other_only) || (mw_tx_b && ptt_a && (ptt_b || raw_b)))
 		s_ptt_interlock = true;           /* release both before a different PTT can take over */
 	if (s_ptt_interlock) {
 		s_ptt_interlock = ptt_a || ptt_b;
@@ -8029,15 +8050,15 @@ void APP_Tick(void)
 	bc_tick();
 	/* shown on the main screen: paused by a key entry, a scan, a signal, the 2 s after one... (battery save looks at both
 	 * sides in turn by itself) */
-		s_dw_runs = dual_watch() && !RADIO_OverlayOn() && !(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]
+		s_dw_runs = dual_watch() && !transfer && !RADIO_OverlayOn() && !(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]
 	            || RADIO_State() == RADIO_TX || s_tail_ms || s_peek_held || DW_Waiting() || (!s_peek && RADIO_Carrier())
 	            || cw_shown() || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
 	if (mw_on_a())
 		active_scan_tick(s_active || s_screen != SCREEN_MAIN || s_app || s_duty_on || RADIO_OverlayOn()
-		                 || mw_a_press || ptt || s_tail_ms || s_eot || UPD_Busy() || RADIO_MonitorOn()
+		                 || mw_a_press || ptt || s_tail_ms || s_eot || transfer || RADIO_MonitorOn()
 		                 || RADIO_State() == RADIO_TX || SCAN_Active() || s_tscan || s_entry_len || s_mode[0]
 		                 || cw_shown() || bc_mode(&gVfo));
-	else if (!s_duty_on && !RADIO_OverlayOn()) /* not while broadcast FM or the APP_RF overlay owns receive */
+	else if (!s_duty_on && !RADIO_OverlayOn() && !transfer)
 		dw_tick(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]   /* a mode keeps its side */
 		        || !(s_screen == SCREEN_MAIN || (s_screen == SCREEN_APP && dw_in_app()))
 		        || (DW_ManualActive() && (s_key_held != KEY_INVALID || s_tail_ms || s_eot))
@@ -8050,12 +8071,12 @@ void APP_Tick(void)
 		light_wake();
 	if (ptt)
 		SCAN_Stop();
-	else if (!RADIO_OverlayOn() && SCAN_Active() && s_sweep)
+	else if (!transfer && !RADIO_OverlayOn() && SCAN_Active() && s_sweep)
 		scan_hop();
-	else if (!RADIO_OverlayOn() && SCAN_Active() && !SCAN_Holding() && RADIO_State() == RADIO_RX && gVfo.rx_tone && s_scan_wait < 400u
+	else if (!transfer && !RADIO_OverlayOn() && SCAN_Active() && !SCAN_Holding() && RADIO_State() == RADIO_RX && gVfo.rx_tone && s_scan_wait < 400u
 	         && RADIO_Carrier())
 		s_scan_wait = (uint16_t)(s_scan_wait + APP_TICK_MS);   /* a carrier: time for its tone to be heard */
-	else if (!RADIO_OverlayOn() && (SCAN_SetTick(APP_TICK_MS), SCAN_Tick(scan_open())) == SCAN_HOP)
+	else if (!transfer && !RADIO_OverlayOn() && (SCAN_SetTick(APP_TICK_MS), SCAN_Tick(scan_open())) == SCAN_HOP)
 		scan_hop();
 	if (!SCAN_Active())
 		sweep_end();
@@ -8300,7 +8321,7 @@ void APP_Tick(void)
 		saving = s_save_due;             /* a change still to be written: stay awake until it is */
 #endif
 		/* every screen sleeps the same way (Sean, 2026-11-27); an app keeps running with its screen off */
-		sleep_tick(RF_SessionActive() || UPD_KeepsLight() || ptt || s_key_held != KEY_INVALID || RADIO_State() != RADIO_RX || SCAN_Active() || s_tscan
+		sleep_tick(RF_SessionActive() || transfer || UPD_KeepsLight() || ptt || s_key_held != KEY_INVALID || RADIO_State() != RADIO_RX || SCAN_Active() || s_tscan
 		           || s_entry_len || s_eot || s_tail_ms || saving);
 	}
 	if (s_news_ms) {

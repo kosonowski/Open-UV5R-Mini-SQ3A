@@ -36,6 +36,7 @@
  */
 #include <stdbool.h>
 #include "app/program.h"
+#include "app/app.h"
 #include "app/io.h"
 #include "app/monitor.h"
 #include "app/rf.h"
@@ -620,10 +621,10 @@ static bool command(void)
 		break;
 	case 'W':
 		scramble(s_in + 4, n);
-		ack(!s_failed && write_block(a, s_in + 4, n));
+		ack(!s_failed && APP_QuietTransfer() && write_block(a, s_in + 4, n));
 		break;
 	case 'P':
-		ack(!s_failed && write_picture(a, s_in + 4, n));
+		ack(!s_failed && APP_QuietTransfer() && write_picture(a, s_in + 4, n));
 		break;
 	case 'Q':
 		if (n > 0x80u)

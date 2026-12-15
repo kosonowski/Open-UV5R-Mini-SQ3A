@@ -17,6 +17,7 @@ enum {
 
 void IO_Init(void);
 void IO_Amp(uint8_t who, bool on);
+void IO_AmpMute(bool on);           /* hold the speaker off without dropping its owners */
 void IO_LedRx(bool on);
 void IO_LedTx(bool on);
 void IO_Lamp(bool on);

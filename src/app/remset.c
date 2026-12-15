@@ -2,6 +2,7 @@
 #include "app/remset.h"
 #include "app/monitor.h"
 #if MON_ENABLE
+#include "app/app.h"
 #include "app/program.h"
 #include "app/updater.h"
 #include "radio/radio.h"
@@ -16,10 +17,13 @@
 #define FONT_LINE     96u
 #define HAVE_FONT (HAVE_BOOT && SETTINGS_ENABLE_SAVE)
 
+enum { FILE_BUSY = 1u, FILE_WRITING = 2u };
+#define FILE_SILENT_MS 5000u
+
 static uint32_t s_boot_ms;
-static bool     s_boot;
+static uint8_t  s_boot;
 static uint32_t s_font_ms;
-static bool     s_font;
+static uint8_t  s_font;
 
 static char *put(char *o, const char *s) { while (*s) *o++ = *s++; *o = 0; return o; }
 
@@ -172,6 +176,13 @@ bool REMSET_Busy(void)
 	return (s_boot && gAppsUptimeMs - s_boot_ms < 1000u) || (s_font && gAppsUptimeMs - s_font_ms < 1000u);
 }
 
+/* Reads keep the faster polling but do not interrupt receive. */
+bool REMSET_Writing(void)
+{
+	return ((s_boot & FILE_WRITING) && gAppsUptimeMs - s_boot_ms < FILE_SILENT_MS) ||
+	       ((s_font & FILE_WRITING) && gAppsUptimeMs - s_font_ms < FILE_SILENT_MS);
+}
+
 #if HAVE_BOOT
 static const char B64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -228,10 +239,18 @@ const char *REMSET_Boot(const char *s)
 	char b[148];
 	int off, lines = 1;
 
-	s_boot = true;
+	if (gAppsUptimeMs - s_boot_ms >= FILE_SILENT_MS)
+		s_boot = 0;
+	s_boot |= FILE_BUSY;
 	s_boot_ms = gAppsUptimeMs;
-	if (word(&s, "end"))
+	if (word(&s, "end")) {
+		if (UPD_Quiet())
+			return "an update is coming in";
+		if (!APP_QuietTransfer())
+			return "transmitting";
+		s_boot &= (uint8_t)~FILE_WRITING;
 		return PROGRAM_PictureEnd() ? 0 : "the flash did not take it";
+	}
 	if (word(&s, "r")) {
 		if (!dec(&s, &off))
 			return "boot r OFF";
@@ -253,7 +272,16 @@ const char *REMSET_Boot(const char *s)
 			return "damaged line";
 		if (!n || (uint32_t)off + n > BOOT_LEN)
 			return "outside the picture";
-		return PROGRAM_PictureWrite((uint32_t)off, d, n) ? 0 : "the flash did not take it";
+		if (UPD_Quiet())
+			return "an update is coming in";
+		if (!APP_QuietTransfer())
+			return "transmitting";
+		if (!PROGRAM_PictureWrite((uint32_t)off, d, n)) {
+			s_boot &= (uint8_t)~FILE_WRITING;
+			return "the flash did not take it";
+		}
+		s_boot |= FILE_WRITING;
+		return 0;
 	}
 	return "boot r OFF, boot w OFF base64, boot end";
 #else
@@ -290,16 +318,22 @@ const char *REMSET_Font(const char *s)
 	char b[148];
 	int slot, off, lines = 1;
 
-	s_font = true;
+	if (gAppsUptimeMs - s_font_ms >= FILE_SILENT_MS)
+		s_font = 0;
+	s_font |= FILE_BUSY;
 	s_font_ms = gAppsUptimeMs;
 	if (RADIO_State() == RADIO_TX)
 		return "transmitting";
-	if (UPD_Busy())
+	if (UPD_Quiet())
 		return "an update is coming in";
 	if (PROGRAM_Busy())
 		return "programming";
-	if (word(&s, "end"))
+	if (word(&s, "end")) {
+		if (!APP_QuietTransfer())
+			return "transmitting";
+		s_font &= (uint8_t)~FILE_WRITING;
 		return font_end();
+	}
 	if (word(&s, "r")) {
 		if (!dec(&s, &slot) || !dec(&s, &off))
 			return "font r SLOT OFF [LINES]";
@@ -325,13 +359,23 @@ const char *REMSET_Font(const char *s)
 			return "damaged line";
 		if (!n || off < 0 || (uint32_t)off + n > FONT_SLOT_LEN)
 			return "outside the font slot";
-		return PROGRAM_FontWrite((unsigned)slot, (uint32_t)off, d, n) ? 0 : "the flash did not take it";
+		if (!APP_QuietTransfer())
+			return "transmitting";
+		if (!PROGRAM_FontWrite((unsigned)slot, (uint32_t)off, d, n)) {
+			s_font &= (uint8_t)~FILE_WRITING;
+			return "the flash did not take it";
+		}
+		s_font |= FILE_WRITING;
+		return 0;
 	}
 	if (word(&s, "x")) {
 		if (!dec(&s, &slot) || slot < 1 || slot > 2)
 			return "no such font slot";
+		if (!APP_QuietTransfer())
+			return "transmitting";
 		if (!PROGRAM_FontBlank((unsigned)slot))
 			return "the flash did not take it";
+		s_font &= (uint8_t)~FILE_WRITING;
 		return font_end();
 	}
 	if (word(&s, "use")) {

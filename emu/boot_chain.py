@@ -607,7 +607,7 @@ def main():
         p.write_hooks[0x1E4300] = aes_con
         p.write_hooks[0x1E4308] = lambda base, v: ak.append(v.to_bytes(4, 'little'))
         p.write_hooks[0x1E4304] = lambda base, v: ad.append(v.to_bytes(4, 'little'))
-        if a.pins:                               # the lights an app drives: PB6 lamp, PB7 backlight, PB9 green; PR0 red
+        if a.pins:                               # PB6 lamp, PB7 backlight, PB8 speaker, PB9 green; PR0 red
             if a.lcd:
                 m.lcd.on_display = lambda on: print('#panel %d' % on, flush=True)
                 m.lcd.on_power_command = lambda cmd, frames: print('#lcd-power %02x %d %d' % (cmd, clock[0], frames), flush=True)
@@ -617,7 +617,7 @@ def main():
             def pb_watch(base, v):
                 if pb_old:
                     pb_old(base, v)
-                mask = (1 << 6) | (1 << 7) | (1 << 9)
+                mask = (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9)
                 if pb_last[0] is None or (v ^ pb_last[0]) & mask:
                     pb_last[0] = v
                     print('#pb %04x' % (v & 0xFFFF), flush=True)

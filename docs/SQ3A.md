@@ -18,6 +18,8 @@ Pierwsze osobne wydanie SQ3A z własnym tagiem to **S.1.26**. Instalator używa 
 
 W [Aktualizacjach](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#updates) zaktualizujesz system i sprawdzisz dostępność nowszych modułów. Do instalowania, aktualizowania i usuwania modułów służą [Dodatki](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#apps). Przełączanie widoków zachowuje połączenie z radiem.
 
+Po zatwierdzeniu aktualizacji radio wyłącza odbiornik VHF/UHF i wycisza głośnik. Przewód i Bluetooth nadal przesyłają dane. Odbiór wraca po zakończeniu instalacji, w tym po ewentualnym restarcie, po anulowaniu lub po upływie czasu bez danych. Odczyt danych z radia pozostawia odbiór aktywny.
+
 [Historia zmian](../web/index.html#changes) korzysta z listy wydań SQ3A w `versions/index.json`. Przy wydaniu uzupełnij skróty w `web/lib/home-page-pl.js` i `web/home.js` oraz pełny wpis w [CHANGELOG.md](../CHANGELOG.md). Bez tagu wpis pozostaje niewidoczny. Test `node tests/firmware_notice.mjs` sprawdza porównanie opublikowanych wersji z identyfikatorem podłączonego radia. Podgląd aktualizacji nie wysyła żądania instalacji.
 
 [Formularz zgłoszenia błędu](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/?lang=pl#report) wypełnia tytuł i treść na GitHubie. Po zalogowaniu możesz je sprawdzić, opublikować i śledzić odpowiedzi. Zgłoszenie jest publiczne. W [GitHub Issues](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues) właściciel odpowiada komentarzem, oznacza przyjęte zgłoszenie etykietą `status: przyjęte` i zamyka je po opisaniu wyniku jako **Completed** (`status: naprawione`) albo **Not planned** (`status: odrzucone`). W opisie naprawy warto podać wydanie albo odnośnik do poprawki.

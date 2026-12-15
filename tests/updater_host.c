@@ -27,6 +27,7 @@ static uint8_t flash[0x100000], ext[0x200000], *xip;
 static int no_ext, ext_cut = -1;         /* ext_cut: so many erases and programs of it still work, then the power is gone */
 static unsigned erases;
 static int bad_erase, batt = 90, key_down, restarted;
+bool APP_QuietTransfer(void) { return true; }
 uint16_t gAppTickMs = 10;
 uint32_t gAppsUptimeMs = 5000;
 uint32_t gAppsTune; int gAppsChannel; bool gAppsFlashOk;
