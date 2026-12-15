@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The app catalogue includes expandable radio screenshots for Radio skins and Task manager. The site and user guide default to the light theme.
 - The web programmer can ask or automatically read channels, zones, settings, DTMF and VFOs after connecting. Local edits are preserved.
 - The main screen shows the transmit frequency while transmitting through a repeater and restores the receive frequency afterward.
 - The **System** menu keeps related audio, display, power, key, language and startup settings together.

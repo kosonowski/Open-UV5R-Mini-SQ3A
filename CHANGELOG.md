@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Katalog pokazuje powiększane zrzuty ekranów Skórek radia i Menedżera zadań. Domyślnym motywem strony i instrukcji jest jasny.
 - Programator może po połączeniu zapytać o import kanałów, stref, ustawień, DTMF i VFO albo pobrać je automatycznie, zachowując lokalne zmiany w kopii roboczej.
 - Podczas nadawania przez przemiennik ekran pokazuje częstotliwość nadawania. Po zakończeniu nadawania wraca do częstotliwości odbioru.
 - Sekcja **System** grupuje ustawienia dźwięku i odbioru, ekranu i S-metru, zasilania i czuwania, klawiszy i menu oraz języka i startu radia.

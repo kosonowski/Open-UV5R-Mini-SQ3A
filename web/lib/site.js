@@ -64,9 +64,9 @@ export function mountSite(language) {
     <div class="site-options">
       <label class="theme-pick">${icon('theme')}
         <select id="theme" aria-label="${tr('Motyw', 'Theme')}">
-          <option value="auto">${tr('Według systemu', 'Follow system')}</option>
           <option value="light">${tr('Jasny', 'Light')}</option>
           <option value="dark">${tr('Ciemny OLED', 'Dark OLED')}</option>
+          <option value="auto">${tr('Według systemu', 'Follow system')}</option>
         </select>
       </label>
       <select id="flash-locale" data-site-language aria-label="${tr('Język', 'Language')}">
@@ -76,7 +76,7 @@ export function mountSite(language) {
   if (connection) top.insertBefore(connection, top.querySelector('.site-options'));
   const theme = document.getElementById('theme');
   const appearance = globalThis.SQ3A_THEME;
-  theme.value = document.documentElement.dataset.theme || 'auto';
+  theme.value = document.documentElement.dataset.theme || 'light';
   theme.addEventListener('change', () => appearance?.apply(theme.value));
   // Move the existing controls into the same drawer as the links on small screens.
   const options = top.querySelector('.site-options');

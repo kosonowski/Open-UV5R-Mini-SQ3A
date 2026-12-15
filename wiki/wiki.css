@@ -1,7 +1,37 @@
-/* The wiki: dark only, the radio's own palette. A narrow sidebar of pages, a reading column, and a
-   top bar back into the project site. No webfonts and nothing from other sites. */
+/* A narrow sidebar, a reading column and a top bar back into the project site. */
 
 :root {
+  --bg: #f4f7fb;
+  --panel: #fff;
+  --panel-2: #e8eff6;
+  --line: #d7e2ee;
+  --line-2: #a4b8cd;
+  --ink: #162a45;
+  --muted: #435b76;
+  --dim: #526984;
+  --green: #266d47;
+  --green-dim: #729f86;
+  --blue: #1458be;
+  --amber: #805100;
+  --red: #ab2d28;
+  --link-hover: #123d7d;
+  --note-ink: #624d26;
+  --note-bg: #f9f0d7;
+  --stripe: #edf2f8;
+  --have-ink: #225d38;
+  --have-line: #9dc2ad;
+  --have-bg: #e9f4ed;
+  --todo-line: #d8c194;
+  --exp-ink: #624281;
+  --exp-line: #c3afd9;
+  --exp-bg: #f2eaf8;
+  --f-label: "Bahnschrift SemiCondensed", Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "Cascadia Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  color-scheme: light;
+}
+
+:root[data-color-mode="dark"] {
   --bg: #0e1211;
   --panel: #151a18;
   --panel-2: #1b211e;
@@ -15,9 +45,17 @@
   --blue: #8ec6e8;
   --amber: #e0b268;
   --red: #ef8d82;
-  --f-label: "Bahnschrift SemiCondensed", Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
-  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-mono: "Cascadia Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --link-hover: #b6dcf3;
+  --note-ink: #d8cdb6;
+  --note-bg: #1d1a13;
+  --stripe: #121715;
+  --have-ink: #9fe0b2;
+  --have-line: #2f5b3d;
+  --have-bg: #14211a;
+  --todo-line: #4a3a1c;
+  --exp-ink: #d8b6ea;
+  --exp-line: #46315a;
+  --exp-bg: #1b1521;
   color-scheme: dark;
 }
 
@@ -29,7 +67,7 @@ body {
   font: 15.5px/1.65 var(--f-body);
 }
 a { color: var(--blue); text-underline-offset: 2px; }
-a:hover { color: #b6dcf3; }
+a:hover { color: var(--link-hover); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 code, kbd, pre { font-family: var(--f-mono); font-size: .88em; }
 code { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: .06em .3em; }
@@ -90,13 +128,13 @@ p { margin: 0 0 .85rem; max-width: 70ch; }
 ul, ol { margin: 0 0 .95rem; padding-left: 1.35rem; }
 li { margin: .2rem 0; }
 li > ul, li > ol { margin: .2rem 0; }
-strong { color: #f2f6f3; }
+strong { color: var(--ink); }
 em { color: var(--muted); }
 
 blockquote { margin: 1.1rem 0; padding: .7rem 1rem; border-left: 3px solid var(--line-2);
   background: var(--panel); color: var(--muted); border-radius: 0 6px 6px 0; }
 blockquote p:last-child { margin-bottom: 0; }
-blockquote.note { border-left-color: var(--amber); color: #d8cdb6; background: #1d1a13; }
+blockquote.note { border-left-color: var(--amber); color: var(--note-ink); background: var(--note-bg); }
 
 kbd { display: inline-block; min-width: 1.7em; text-align: center; padding: .08em .35em; margin: 0 .05em;
   border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px;
@@ -110,7 +148,7 @@ th, td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--
 thead th { font: 600 .66rem/1.3 var(--f-label); letter-spacing: .12em; text-transform: uppercase;
   color: var(--dim); background: var(--panel); white-space: nowrap; }
 tbody tr:last-child td { border-bottom: 0; }
-tbody tr:nth-child(even) { background: #121715; }
+tbody tr:nth-child(even) { background: var(--stripe); }
 td:first-child { white-space: normal; }
 
 /* screenshots: the firmware's own 4x screens, side by side */
@@ -121,10 +159,10 @@ figcaption { margin-top: .3rem; font-size: .78rem; line-height: 1.4; color: var(
 /* status badges */
 .b { display: inline-block; padding: .05em .45em; border-radius: 999px; font: 600 .7rem/1.5 var(--f-label);
   letter-spacing: .04em; white-space: nowrap; border: 1px solid; }
-.b.have { color: #9fe0b2; border-color: #2f5b3d; background: #14211a; }
-.b.pc { color: #a9b6b0; border-color: var(--line-2); background: var(--panel-2); }
-.b.todo { color: var(--amber); border-color: #4a3a1c; background: #1d1a13; }
-.b.exp { color: #d8b6ea; border-color: #46315a; background: #1b1521; }
+.b.have { color: var(--have-ink); border-color: var(--have-line); background: var(--have-bg); }
+.b.pc { color: var(--muted); border-color: var(--line-2); background: var(--panel-2); }
+.b.todo { color: var(--amber); border-color: var(--todo-line); background: var(--note-bg); }
+.b.exp { color: var(--exp-ink); border-color: var(--exp-line); background: var(--exp-bg); }
 
 /* table of contents */
 .page-toc { margin: 0 0 2rem; padding: .8rem 1rem .9rem; background: var(--panel);
@@ -172,8 +210,8 @@ figcaption { margin-top: .3rem; font-size: .78rem; line-height: 1.4; color: var(
 }
 
 /* the version menu, beside the name */
-.bar #ver { margin-right: auto; margin-left: 12px; background: transparent; color: inherit; border: 1px solid #333; border-radius: 4px; padding: 2px 6px; font: inherit; font-size: 0.85rem; }
-.bar #ver option { background: #101411; }
+.bar #ver { margin-right: auto; margin-left: 12px; background: transparent; color: inherit; border: 1px solid var(--line-2); border-radius: 4px; padding: 2px 6px; font: inherit; font-size: 0.85rem; }
+.bar #ver option { background: var(--panel); }
 
 .tabs .tab-name { font-weight: 600; }
 .tabs.on .tab-name { display: none; }

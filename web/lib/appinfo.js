@@ -113,11 +113,15 @@ export function appAuthor(author) {
   return [language === 'pl' ? ' · autor ' : ' · by ', a];
 }
 
+const localizedScreens = new Map([['SKINS', 'app_skins'], ['TASK MANAGER', 'app_taskman']]);
+
 // an app's picture, or a tile with its first letters (the radio's own screen colours)
 export function appPicture(a) {
-  if (a.img || a.pic) {
+  const localized = localizedScreens.get(a.name);
+  const src = localized ? `img/${localized}_${language}.png` : a.pic || (a.img && `img/${a.img}.png`);
+  if (src) {
     const i = document.createElement('img');
-    i.src = a.pic || `img/${a.img}.png`; i.width = i.height = 96; i.alt = ''; i.loading = 'lazy';
+    i.src = src; i.width = i.height = 96; i.alt = ''; i.loading = 'lazy';
     i.className = 'app-pic';
     return i;
   }

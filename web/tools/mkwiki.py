@@ -292,7 +292,8 @@ PAGE = '''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{head_title}</title>
 <meta name="description" content="{desc}">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f4f7fb">
+<script src="{up}theme.js"></script>
 <link rel="stylesheet" href="wiki.css">{preview_style}
 {hreflang}
 </head>
