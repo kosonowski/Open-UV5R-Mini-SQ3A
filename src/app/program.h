@@ -26,6 +26,9 @@
 
 enum { PROGRAM_IDLE, PROGRAM_DONE_READ, PROGRAM_DONE_WRITTEN };
 
+/* Draw a transfer counter. A nonzero total also draws a determinate bar. */
+void PROGRAM_DrawProgress(const char *title, const char *phase, uint32_t done, uint16_t total, bool full);
+
 #if PROGRAM_BT
 /* Bytes received over Bluetooth SPP. Give this to BT_Init; it only queues them (any task), PROGRAM_Poll reads them. */
 void PROGRAM_BtReceive(const uint8_t *data, uint16_t len);

@@ -30,6 +30,8 @@ from the radio, by cable or Bluetooth. Write sends back only what differs, shows
 back. The radio's calibration is never written. It reads and writes CHIRP's CSV and a backup file of its
 own.
 
+Programmer reads and writes wake the radio's display and show the transfer direction and byte count. Startup image and font transfers also show a progress bar.
+
 After connecting by cable or Bluetooth, the page asks whether to import the complete codeplug. Select **Import automatically next time** to start the read on future connections. To change it later, use **Tools → After connecting to the radio**. The browser remembers the choice, and connection-time imports preserve local edits.
 
 During a connection-time import, a card at the bottom of the window shows the current step and the percentage read. It stays in view while scrolling. The success message appears after the editor finishes processing the downloaded data, then disappears after a short delay. Error and disconnection messages can be dismissed manually.

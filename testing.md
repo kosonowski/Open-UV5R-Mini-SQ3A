@@ -7,6 +7,11 @@ Transmit tests: into a dummy load or on a band you may use, lowest power.
 ## SQ3A receive during updates
 
 - [ ] With a carrier audible on the current VFO, accept a system or add-on update. Check that the speaker goes quiet and a new carrier stays silent. Check receive after completion, then repeat with cancellation and after disconnecting the cable or Bluetooth during the transfer. Also check a startup image or font upload and a read-only operation.
+- [ ] With the LCD asleep, start a programmer read or write, a startup image or font transfer, and a system or add-on update. On cable and Bluetooth, check that the radio wakes on its own, shows progress, and returns to the normal backlight timeout after leaving the transfer screen. Repeat the programmer read with standby screen pulses enabled.
+
+## SQ3A Multiwatch status bar
+
+- [ ] On A in Multiwatch mode, check the **MW** badge and its dimmed state after **EXIT**. Resume, receive a call on A and a scanned call on B, and check that the top bar counts each call separately while the bottom line identifies the receiving side. Check that switching to B shows **DW** and leaves room for the battery and scan icons.
 
 ## SQ3A Signal Level in Multiwatch
 

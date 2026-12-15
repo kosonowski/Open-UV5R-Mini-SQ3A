@@ -5,6 +5,8 @@ need while listening is on this one screen.
 
 ![The main screen in VFO mode, with A on 146.520 MHz](img/main_idle.png)
 
+The top bar shows **MW** when A is selected in Multiwatch mode. Pausing manually dims the badge. The elapsed receive time for either VFO appears beside it in **MM:SS**. The bottom line still shows which side is receiving or the countdown to resuming the scan. Selecting B shows **DW** during Dual Watch.
+
 ## One side
 
 Each side is drawn as a block. From the top:

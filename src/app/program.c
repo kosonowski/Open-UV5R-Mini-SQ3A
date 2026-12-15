@@ -69,6 +69,7 @@ static void bt_wait_ms(uint32_t ms)
 #include "driver/system.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/theme.h"
 #define WATCHDOG()  SYSTEM_WatchdogClear()
 /* Waiting for Bluetooth bytes: the BLE build keeps its controller running (above); otherwise BT_WaitMs (bt.h), the
@@ -86,6 +87,49 @@ static void screen(const char *what)
 	UI_PrintString("PROGRAMMING", 31, 52, COLOR_TEXT, COLOR_BG, 1);
 	UI_PrintString(what, 40, 68, COLOR_ACCENT, COLOR_BG, 1);
 }
+
+static char *put_count(char *out, uint32_t n)
+{
+	char digits[10];
+	unsigned pos = sizeof digits;
+	do {
+		digits[--pos] = (char)('0' + n % 10u);
+	} while ((n /= 10u) != 0);
+	while (pos < sizeof digits)
+		*out++ = digits[pos++];
+	return out;
+}
+
+void PROGRAM_DrawProgress(const char *title, const char *phase, uint32_t done, uint16_t total, bool full)
+{
+	if (full) {
+		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
+		UI_PrintPadded(UI_Local(title), 2, 21, COLOR_TEXT, COLOR_BG, 21);
+		UI_PrintPadded(UI_Local("KEEP THE LINK AND"), 2, 96, COLOR_DIM, COLOR_BG, 21);
+		UI_PrintPadded(UI_Local("THE RADIO ON"), 2, 106, COLOR_DIM, COLOR_BG, 21);
+	}
+	UI_PrintPadded(UI_Local(phase), 2, 42, COLOR_INFO, COLOR_BG, 21);
+	char count[25];
+	char *end = put_count(count, done);
+	if (total) {
+		*end++ = ' ';
+		*end++ = '/';
+		*end++ = ' ';
+		end = put_count(end, total);
+	}
+	*end++ = ' ';
+	*end++ = 'B';
+	*end = 0;
+	UI_PrintPadded(count, 2, 56, COLOR_TEXT, COLOR_BG, 21);
+	if (total) {
+		const unsigned track = LCD_WIDTH - 4u;
+		unsigned width = (done < total ? done : total) * track / total;
+		if (width)
+			ST7735S_FillRect(2, 72, width, 6, COLOR_ACCENT);
+		if (width < track)
+			ST7735S_FillRect(2 + width, 72, track - width, 6, COLOR_FAINT);
+	}
+}
 #else
 void program_test_screen(const char *what);
 void program_test_wait_ms(uint32_t ms);
@@ -95,6 +139,7 @@ void program_test_wait_ms(uint32_t ms);
 #endif
 
 #define IDLE_END_MS 3000u
+#define PROGRESS_REFRESH_MS 150u
 #define SECTOR      0x1000u
 #define CH_END      0x8000u          /* channels, written in place */
 #define VFO_ADDR    0x8000u          /* 64 bytes: VFO A, B (the VFO log's current slot) */
@@ -589,7 +634,7 @@ static uint32_t needed(void)
 }
 
 /* Act on one whole command. false = the session is over. */
-static bool command(void)
+static bool command(uint8_t *phase, uint32_t *done)
 {
 	uint8_t out[4 + 0x80];
 	uint32_t a = (uint32_t)s_in[1] << 8 | s_in[2], n = s_in[3];
@@ -621,10 +666,20 @@ static bool command(void)
 		break;
 	case 'W':
 		scramble(s_in + 4, n);
-		ack(!s_failed && APP_QuietTransfer() && write_block(a, s_in + 4, n));
+		if (!s_failed && APP_QuietTransfer() && write_block(a, s_in + 4, n))
+			ack(true);
+		else {
+			ack(false);
+			n = 0;
+		}
 		break;
 	case 'P':
-		ack(!s_failed && APP_QuietTransfer() && write_picture(a, s_in + 4, n));
+		if (!s_failed && APP_QuietTransfer() && write_picture(a, s_in + 4, n))
+			ack(true);
+		else {
+			ack(false);
+			n = 0;
+		}
 		break;
 	case 'Q':
 		if (n > 0x80u)
@@ -644,18 +699,50 @@ static bool command(void)
 	case 'E':
 		return false;
 	}
+	if (n && (s_in[0] == 'R' || s_in[0] == 'W' || s_in[0] == 'Q' || s_in[0] == 'P')) {
+		uint8_t direction = s_in[0] == 'W' || s_in[0] == 'P' ? 'W' : 'R';
+		if (*phase != direction) {
+			*done = 0;
+			*phase = direction;
+		}
+		*done += n;
+	}
 	return true;
 }
 
 static int session(void)
 {
 	uint32_t idle = 0;
+	uint32_t done = 0;
+	uint8_t phase = 0;
 
+#ifndef PROGRAM_HOST_TEST
+	uint32_t shown = 0, rendered_at = 0;
+	uint8_t shown_phase = 0;
+	bool frame = false;
+	APP_WakeForTransfer();
+#else
 	screen(s_link == LINK_BT ? "CPS BT" : "CPS");
+#endif
 	s_failed = s_written = s_sec_dirty = false;
 	s_sec_addr = -1;
 	s_in_n = 0;
 	for (;;) {
+#ifndef PROGRAM_HOST_TEST
+		/* Poll power alongside the link: the main loop cannot wake or present a frame during this session. */
+		uint32_t now = SYSTEM_Ms();
+		LCD_Power_t power = ST7735S_UpdatePower(false, false, false);
+		if (power != LCD_DARK && (!frame || power == LCD_NEEDS_FRAME ||
+		    ((phase != shown_phase || done != shown) && now - rendered_at >= PROGRESS_REFRESH_MS))) {
+			PROGRAM_DrawProgress("PROGRAMMING", phase == 'W' ? "WRITING DATA" : phase == 'R' ?
+			                     "READING DATA" : "WAITING FOR THE PC", done, 0, !frame || power == LCD_NEEDS_FRAME);
+			ST7735S_Present();
+			frame = true;
+			shown = done;
+			shown_phase = phase;
+			rendered_at = now;
+		}
+#endif
 		uint8_t b[64];
 		int got = link_receive(b, sizeof b, 50);
 
@@ -686,7 +773,7 @@ static int session(void)
 			}
 			if (s_in_n >= need) {
 				s_in_n = 0;
-				if (!command())
+				if (!command(&phase, &done))
 					goto end;
 			}
 		}

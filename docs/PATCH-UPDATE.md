@@ -157,7 +157,7 @@ the slot's bytes may change; flash `0x3000` (the head) is never rewritten.
 1. The page or tool asks what is in the radio (`!up info`) and compares.
 2. `!up ask` puts **UPDATE AVAILABLE** on the radio's screen. Nothing is written until MENU is pressed **on the radio**
    (the key matrix is read; keys sent over the link don't count) with the battery at 20 % or more. No transmitting
-   during it.
+   during it. The confirmation wakes a sleeping screen, which stays lit while the update receives data.
    The page sends what is new with it: `web/lib/news.js` for the system (by date), `news` in `web/lib/appinfo.js` for an app
    (by version).
    PC INSTALL (hidden menu, power on with `=` held; ASK unless changed) set to APPS: over the cable, an app for the

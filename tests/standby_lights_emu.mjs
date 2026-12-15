@@ -2,18 +2,22 @@
 // Add --screen to verify the LCD panel and its backlight independently.
 // Add --lamp to verify the flashlight key and the timing on its own pin.
 // Add --backlight to verify the extended timeout, including after a restart.
+// Add --transfer [--ble] to verify LCD wake and progress during radio transfers.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
+import { askRadio, bye } from '../web/lib/updater.js';
 
-const screenTest = process.argv.includes('--screen');
+const transferTest = process.argv.includes('--transfer');
+const ble = transferTest && process.argv.includes('--ble');
+const screenTest = transferTest || process.argv.includes('--screen');
 const lampTest = process.argv.includes('--lamp');
 const backlightTest = process.argv.includes('--backlight');
-const fixture = backlightTest ? 'backlight' : lampTest ? 'lamp' : screenTest ? 'screen' : 'lights';
-const file = `build/tmp/standby-${fixture}.bin`;
+const fixture = transferTest ? 'transfer' : backlightTest ? 'backlight' : lampTest ? 'lamp' : screenTest ? 'screen' : 'lights';
+const file = `build/tmp/standby-${fixture}${transferTest ? '-' + process.pid : ''}.bin`;
 const saved = 'build/tmp/standby-lights-saved.bin';
 const image = Buffer.alloc(0x200000, 255);
 const settings = Buffer.alloc(0x60);
@@ -39,12 +43,15 @@ class Radio extends LineLink {
     this.level = { red: false, green: false, lamp: false, backlight: false, panel: false };
     this.events = [];
     this.panelPower = [];
+    this.texts = [];
     this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir',
       process.env.SQ3A_FW_DIR || 'build/fw', '--serve', '--pins', '--calib', '--boot-adc', '690', '--ext', flash,
-      ...(screenTest ? ['--lcd'] : [])],
+      ...(screenTest ? ['--lcd'] : []), ...(transferTest ? ['--texts'] : []), ...(ble ? ['--ble-link'] : [])],
     { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.proc.stdout }).on('line', line => {
       assert(!line.startsWith('EXT WRITE OUTSIDE'), line);
+      // The unframed CPS ACK can share a line with the first LCD command trace.
+      const lcdPower = line.match(/#lcd-power ([0-9a-f]{2}) (\d+) (\d+)$/);
       if (line.startsWith('#pb ')) {
         const pins = parseInt(line.slice(4), 16);
         this.pin('green', !!(pins & 0x0200));
@@ -52,10 +59,11 @@ class Radio extends LineLink {
         this.pin('lamp', !!(pins & 0x0040));
       } else if (line.startsWith('#pr ')) this.pin('red', !!(parseInt(line.slice(4), 16) & 1));
       else if (line.startsWith('#panel ')) this.pin('panel', line === '#panel 1');
-      else if (line.startsWith('#lcd-power ')) {
-        const [, command, time, frames] = line.split(' ');
+      else if (lcdPower) {
+        const [, command, time, frames] = lcdPower;
         this.panelPower.push({ command, time: Number(time), frames: Number(frames), backlight: this.level.backlight });
       } else if (line.startsWith('#lcdstate ')) this.lcdFrames = Number(line.slice(10));
+      else if (line.startsWith('#text ')) this.texts.push(line.replace(/^#text \d+ \d+ /, '').trimEnd());
       else if (line.startsWith('#lcd ')) {
         const pixels = line.split(' ')[2];
         if (pixels !== 'same') this.pixels = pixels;
@@ -80,6 +88,7 @@ class Radio extends LineLink {
     this.proc.stdin.write(line + '\n');
     await this.cmd('ping');
   }
+  raw(line) { this.proc.stdin.write(line + '\n'); }
   async settings() {
     const conf = await readConf(this);
     this.rows = [];
@@ -178,6 +187,75 @@ if (lampTest) {
     console.log('Flashlight: steady light, 5 s, 3 s, 1 s, off, and long-press help verified.');
   } finally { radio.stop(); }
   process.exit();
+}
+
+if (transferTest) {
+  const radio = new Radio(file);
+  async function darken() {
+    await radio.control('ELAPSE 5500');
+    await radio.wait(360);
+    assert(!radio.level.panel && !radio.level.backlight, 'LCD and backlight are off before the transfer');
+    assert.equal(radio.panelPower.at(-1)?.command, '10', 'the panel actually entered Sleep In');
+    radio.panelPower.length = 0;
+    radio.texts.length = 0;
+  }
+  function verifyWake(message) {
+    assert(radio.level.panel && radio.level.backlight, message);
+    const [wake, restored] = radio.panelPower;
+    assert.equal(wake.command, '11');
+    assert.equal(restored.command, '29');
+    assert(restored.time - wake.time >= 120);
+    assert(!restored.backlight && restored.frames > wake.frames, 'the transfer frame goes to the panel before the lamp lights');
+  }
+  try {
+    await radio.settings();
+    await radio.set('AWAKE LED', 0);
+    await radio.set('BAT SAVE', 0);
+    if (ble) assert.equal(await radio.set('BLUETOOTH', 1), 'ON');
+    await darken();
+    radio.raw('PROGRAMCOLORPROU');
+    // Keep the session open with reads. Simulated SYSTEM_Ms advances with clock queries, and each block is 64 B.
+    for (let i = 0; i < 180; i++) radio.raw('R$$@');
+    const waitForReads = Date.now() + 45_000;
+    while ((!radio.level.backlight || !radio.texts.some(t => /^\d{3,} B$/.test(t))) && Date.now() < waitForReads)
+      await new Promise(resolve => setTimeout(resolve, 50));
+    verifyWake('a running CPS read wakes the display');
+    assert(radio.texts.includes('PROGRAMMING') && radio.texts.includes('READING DATA'));
+    assert(radio.texts.some(t => /^\d{3,} B$/.test(t)), 'the radio counts the bytes read before the session ends');
+    for (let i = 0; i < 80; i++) radio.raw('W$$!' + 'U'.repeat(33));
+    const waitForWrites = Date.now() + 45_000;
+    while (!radio.texts.includes('WRITING DATA') && Date.now() < waitForWrites)
+      await new Promise(resolve => setTimeout(resolve, 50));
+    assert(radio.texts.includes('WRITING DATA') && radio.level.backlight, 'the display stays lit and identifies the write phase');
+    radio.raw('E');
+    if (ble) radio.raw('\n'.repeat(12)); // let the emulator's BLE service finish its wait
+    await radio.cmd('ping');
+    await darken();
+
+    await radio.cmd('boot w 0 AAAA');
+    await radio.wait(380);
+    verifyWake('a startup image upload wakes the display');
+    assert(radio.texts.includes('STARTUP IMAGE') && radio.texts.includes('3 / 32768 B'));
+    await radio.cmd('boot end');
+    await darken();
+
+    await radio.cmd('font w 1 0 AAAA');
+    await radio.wait(380);
+    verifyWake('a font upload wakes the display');
+    assert(radio.texts.includes('FONT TRANSFER') && radio.texts.includes('3 / 2048 B'));
+    // Let an incomplete upload time out and the screen go dark again.
+    await radio.control('ELAPSE 6000');
+    await radio.wait(200);
+    await darken();
+
+    await askRadio(radio, false, 1, 'TEST UPDATE');
+    await radio.wait(420);
+    verifyWake('the update confirmation wakes the display');
+    assert(radio.texts.includes('UPDATE AVAILABLE'));
+    await bye(radio);
+    console.log(`ok: CPS counter, picture, font and updater wake the sleeping display over ${ble ? 'BLE' : 'the cable'}`);
+  } finally { radio.stop(); }
+  process.exit(0);
 }
 
 if (screenTest) {

@@ -34,6 +34,10 @@ const char *REMSET_Font(const char *args);
 bool        REMSET_Busy(void);           /* bulk traffic: read the link faster */
 bool        REMSET_Writing(void);        /* a picture or font is being uploaded */
 
+enum { REMSET_NO_FILE, REMSET_BOOT_READ, REMSET_BOOT_WRITE, REMSET_FONT_READ, REMSET_FONT_WRITE };
+void        REMSET_ProgressInit(void);
+uint8_t     REMSET_Progress(uint16_t *done, uint16_t *total);
+
 /* ---- what the radio has (app.c) */
 enum { SETK_LIST, SETK_TEXT, SETK_NUM, SETK_DEC, SETK_STEP };
 typedef struct {

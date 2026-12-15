@@ -7,7 +7,7 @@
 //   node tests/watch_emu.mjs --mw-ptt-b       listen on the repeater output after PTT-B
 //   node tests/watch_emu.mjs --ptt-matrix     A/B receive and PTT across watch modes
 //   node tests/watch_emu.mjs --mw-tags        stable channel tags during Multiwatch scanning
-//   node tests/watch_emu.mjs --mw-a-label     B scan label while A is receiving
+//   node tests/watch_emu.mjs --mw-a-label     B scan label and status-bar RX timer
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --mw-meter       signal view follows the heard Multiwatch channel
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
@@ -264,7 +264,9 @@ if (process.argv.includes('--mw-a-label')) {
   memories.forEach((ch, n) => flash.set(encodeChannel(newChannel({ ...ch, squelch: 2, hasExt: true })), n * 32));
   const file = `build/tmp/watch_mw_a_label_${process.pid}.bin`;
   writeFileSync(file, flash);
-  const r = new Emu(file, true);
+  const r = new Emu(file, true, true);
+  r.displayEvents = [];
+  const statusText = x => r.displayEvents.findLast(line => line.startsWith('#text 2 ' + x + ' '));
   const screen = async () => (await r.cmd('screen')).join('\n');
   const label = text => text.match(/^44\|([^|]+)/m)?.[1].slice(2, 14).trim() || '';
   const large = text => text.match(/^58\|([^|]+)/m)?.[1].replace(/\s/g, '') || '';
@@ -309,11 +311,16 @@ if (process.argv.includes('--mw-a-label')) {
     await r.wait(1300);
     displayed = await screen();
     check(label(displayed) === frozen && large(displayed) === 'BASEB', 'B holds its scan label and assigned name for the duration of the A call');
+    check(statusText(14)?.endsWith(' MW') && /^#text 2 28 00:0[1-9]$/.test(statusText(28) || ''),
+      'the top bar shows MW and counts an A call while the bottom line identifies A');
     if (process.argv.includes('--capture')) await r.shot('mw_a_scan_label');
 
     await r.control('RX 14540000 180');
     displayed = await until(text => text.includes('LAST RX'));
     check(label(displayed) === '002 SCAN TWO' && large(displayed) === 'SCANTWO', 'an actual B call updates both the scan label and the last received name');
+    await r.wait(1300);
+    check(/^#text 2 28 00:0[1-9]$/.test(statusText(28) || '') && (await screen()).includes('MW: RX ON VFO-B'),
+      'the top bar counts a B call while the bottom line identifies B');
     await r.control('RX 14520000 180');
     displayed = await until(rxA);
     check(rxA(displayed) && label(displayed) === '002 SCAN TWO' && large(displayed) === 'SCANTWO',
@@ -326,6 +333,14 @@ if (process.argv.includes('--mw-a-label')) {
     const rxPolish = text => text.includes('MW: ODBIOR NA VFO-A');
     displayed = await until(rxPolish);
     check(rxPolish(displayed) && label(displayed) === 'SKAN CZEKA', 'the waiting label is localized for Polish');
+    await r.control('RX 0');
+    await r.wait(500);
+    check(statusText(28)?.trimEnd() === '#text 2 28' && statusText(14)?.endsWith(' MW'),
+      'the RX time clears after the call and MW remains on the bar');
+    await r.setting('DW RESUME', 0);
+    await r.key('AB');
+    await r.wait(500);
+    check(statusText(14)?.endsWith(' DW'), 'selecting B replaces the MW tag with DW');
   } finally { r.end(); }
   process.exit(bad ? 1 : 0);
 }

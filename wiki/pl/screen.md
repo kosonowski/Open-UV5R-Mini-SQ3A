@@ -4,6 +4,8 @@ Ekran pokazuje stronę A, stronę B lub obie, zależnie od trybu odsłuchu. Każ
 
 ![Ekran VFO z częstotliwością 145,500 MHz na stronie A](img/pl/main-vfo.png)
 
+Górna belka pokazuje **MW** na VFO-A i przygasza oznaczenie po ręcznym wstrzymaniu Multiwatch. Obok **MW** pojawia się czas trwającego odbioru na A lub B w formacie **MM:SS**. Dolny wiersz wskazuje stronę odbioru lub odlicza powrót do skanowania. Po wybraniu VFO-B aktywny podwójny odsłuch oznacza **DW**.
+
 ## Blok strony A lub B {#one-side}
 
 | Element | Znaczenie |

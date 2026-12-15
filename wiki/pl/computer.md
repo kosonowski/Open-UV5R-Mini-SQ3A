@@ -20,6 +20,8 @@ Połącz radio przez przewód lub BLE. Katalog pokazuje moduły obecne, dostępn
 
 Przycisk **Odczytaj z radia** pobiera zawartość pamięci radia do roboczej listy. Możesz też otworzyć lokalną kopię lub wczytać plik CSV zgodny z CHIRP. **Zapisz w radiu** pokazuje planowane zmiany, przesyła zmienione bloki i odczytuje je do porównania. Dane kalibracji są poza obszarem zapisu CPS.
 
+Odczyt lub zapis automatycznie wybudza ekran radia i pokazuje kierunek transferu oraz liczbę przesłanych bajtów. Wgrywanie obrazu startowego i czcionki pokazuje również pasek postępu.
+
 Po połączeniu przez przewód lub Bluetooth strona domyślnie pyta o pobranie kanałów, stref, ustawień, DTMF i VFO. Zaznacz **Następnym razem importuj automatycznie**, aby odczyt uruchamiał się bez pytania. W **Narzędzia → Po połączeniu z radiem** możesz wrócić do pytania albo wybrać odczyt ręczny. Wybór jest zapisywany w przeglądarce. Odczyt po połączeniu zachowuje lokalne zmiany w kopii roboczej.
 
 W trakcie pobierania karta przy dolnej krawędzi pokazuje etap i procent odczytu. Widać ją także podczas przewijania. Potwierdzenie pojawia się po przygotowaniu danych w edytorze i znika po chwili. Komunikat o błędzie lub rozłączeniu możesz zamknąć samodzielnie.

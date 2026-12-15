@@ -243,6 +243,26 @@ int main(int argc, char **argv)
 
 	{
 		UiMain_t m = v;
+		m.dual_watch = false;
+		m.side[1].multiwatch = true;
+		m.mw_rx_s = 18;
+		strcpy(m.bottom, "MW: RX ON VFO-A");
+		m.bottom_color = COLOR_RX;
+		UI_MainDraw(&m, false);
+		m.mw_rx_s++;
+		drawn = 0;
+		UI_MainDraw(&m, false);
+		if (drawn != 5u * 6u * 8u) {
+			printf("FAIL: the MW RX timer wrote outside its five cells (%u pixels)\n", drawn);
+			return 1;
+		}
+		snprintf(path, sizeof path, "%s/main_mw_rx.ppm", dir);
+		dump(path);
+		UI_MainDraw(&v, true);
+	}
+
+	{
+		UiMain_t m = v;
 		static uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
 
 		memcpy(keep, fb, sizeof fb);

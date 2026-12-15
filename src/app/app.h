@@ -12,6 +12,7 @@ extern uint16_t gAppTickMs;
 #define APP_TICK_MIN_MS 2u
 
 bool APP_QuietTransfer(void);          /* stop listening before a write; false while on air */
+void APP_WakeForTransfer(void);        /* reset the radio and backlight idle timers */
 void APP_Init(void);
 void APP_Tick(void); /* call every APP_TICK_MS */
 

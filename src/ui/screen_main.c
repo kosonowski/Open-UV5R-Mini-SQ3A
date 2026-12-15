@@ -114,10 +114,15 @@ static void draw_status(const UiMain_t *v, bool full)
 	/* F at the far left, as on every screen (ui/status.h) */
 	if (full || v->fkey != o->fkey)
 		UI_DrawFKey(v->fkey);
-	/* no volume: the radio has a knob; squelch is each side's, in its tags. Dual watch as a tag */
-	if (full || v->dual_watch != o->dual_watch || v->dual_wait_s != o->dual_wait_s) {
-		ST7735S_FillRect(12, 1, 39, 9, COLOR_BAR);
-		if (v->dual_wait_s) {
+	bool mw = v->side[1].multiwatch;
+	bool watch_changed = full || mw != o->side[1].multiwatch || v->mw_paused != o->mw_paused ||
+	                     v->dual_watch != o->dual_watch || v->dual_wait_s != o->dual_wait_s;
+	if (watch_changed) {
+		ST7735S_FillRect(12, 1, 46, 9, COLOR_BAR);
+		if (mw)
+			pill_on(12, 1, "MW", v->mw_paused ? COLOR_FAINT : COLOR_INFO,
+			        v->mw_paused ? COLOR_TEXT : COLOR_BG, COLOR_BAR);
+		else if (v->dual_wait_s) {
 			char text[7] = "DW ";
 			uint8_t digits = v->dual_wait_s < 10u ? 1u : 2u;
 			UI_FormatDec(text + 3, v->dual_wait_s, digits);
@@ -126,6 +131,16 @@ static void draw_status(const UiMain_t *v, bool full)
 			pill_on(12, 1, text, COLOR_WARN, COLOR_BG, COLOR_BAR);
 		} else if (v->dual_watch)
 			pill_on(12, 1, "DW", COLOR_INFO, COLOR_BG, COLOR_BAR);
+	}
+	if (mw && (watch_changed || v->mw_rx_s != o->mw_rx_s)) {
+		char text[6] = "";
+		if (v->mw_rx_s) {
+			unsigned elapsed = v->mw_rx_s - 1u;
+			UI_FormatDec(text, elapsed / 60u, 2);
+			text[2] = ':';
+			UI_FormatDec(text + 3, elapsed % 60u, 2);
+		}
+		UI_PrintPadded(text, 28, 2, COLOR_RX, COLOR_BAR, 5);
 	}
 	/* the icons sit left of x 102 so a battery percentage ("100%", from x 103) has room */
 	if (full || v->scan != o->scan || v->scan_hold != o->scan_hold)

@@ -1032,6 +1032,12 @@ static void main_view(UiMain_t *v)
 
 	v->dual_watch = s_dw_runs;           /* gone while it is paused (Sean, 2026-11-28) */
 	v->dual_wait_s = dual_watch() ? (uint8_t)((DW_ManualRemaining() + 999u) / 1000u) : 0;
+	v->mw_paused = mw && (s_scan_paused || SCAN_Active());
+	v->mw_rx_s = 0;
+	if (mw && st == RADIO_RX_OPEN) {
+		unsigned seconds = s_trx_ms / 1000u;
+		v->mw_rx_s = (uint16_t)(1u + (seconds <= 5999u ? seconds : 5999u));   /* MM:SS up to 99:59 */
+	}
 	v->single = s_one && !dual_watch();
 	v->signal_readout = gSq3a.signal_readout;
 	v->soft_tags = gSq3a.soft_tags != 0;
@@ -1271,6 +1277,10 @@ static const char *const L_BSAVE[] = { "OFF", "1:1", "1:2", "1:4" };
 static const uint8_t BSAVE_OFF[] = { 0, 1, 2, 4 };       /* off time in 100 ms */
 static uint8_t s_bsave = 3;              /* 1:4; from the stock byte when ours is not set */
 static bool    s_sleep_now;              /* SLEEP NOW chosen: sleep once the keys are let go */
+static struct {
+	uint16_t done, at;
+	uint8_t phase;
+} s_file_display __attribute__((section(".ram2.filedisplay")));   /* .bss has no space */
 static uint8_t s_sleep_set = SLEEP_DEFAULT;
 static uint8_t s_chg_sleep = 1;          /* CHG SLEEP: off, no sleep by itself while it is charged */
 
@@ -6631,6 +6641,9 @@ void APP_Init(void)
 #endif
 	CRASH_Init();               /* exception handlers, the restart record, a safe start after restarts in a row */
 	RF_Init();                  /* .ram2 is not cleared: no stale session at power-on */
+	s_file_display.phase = REMSET_NO_FILE;
+	if (MON_ENABLE)
+		REMSET_ProgressInit();
 	APPDATA_Init();             /* nor a stale record owner (app/appdata.c) */
 	SERIALGUARD_Reset();        /* no cable session at power-on (app/serialguard.c) */
 #if APP_FM_ENABLE
@@ -7718,6 +7731,14 @@ bool APP_QuietTransfer(void)
 	return true;
 }
 
+void APP_WakeForTransfer(void)
+{
+	sleep_tick(true);
+	if (!ST7735S_BacklightRequested())
+		s_light_on = false;
+	light_wake();
+}
+
 static void transfer_quiet_tick(void)
 {
 	if (UPD_Quiet() || (MON_ENABLE && REMSET_Writing()))
@@ -7740,7 +7761,7 @@ void APP_Tick(void)
 		if (s_app != &APP_UPDATE) {
 			app_open(&APP_UPDATE);
 			s_app_from = SCREEN_MAIN;
-			light_wake();
+			APP_WakeForTransfer();
 		}
 	}
 #if BT_LE_ENABLE
@@ -7793,6 +7814,7 @@ void APP_Tick(void)
 			start_from_stock();          /* new channels and settings */
 		if (p != PROGRAM_IDLE) {
 			transfer_quiet_tick();
+			light_wake();
 			if (s_paused) {              /* left for a call already */
 				s_app = 0;
 				s_paused = false;
@@ -7804,6 +7826,12 @@ void APP_Tick(void)
 
 	transfer_quiet_tick();
 	bool transfer = RADIO_TransferParked();
+	uint16_t file_done = 0, file_total = 0;
+	uint8_t file_phase = MON_ENABLE && RADIO_State() != RADIO_TX &&
+	                     !UPD_WantsScreen() && s_app != &APP_UPDATE ?
+	                     REMSET_Progress(&file_done, &file_total) : REMSET_NO_FILE;
+	if (file_phase)
+		APP_WakeForTransfer();
 
 	/* power switch: PB11 high = off (stock sub_01E4C978); act after 0.2 s */
 	if (POWER_SWITCH_OFF()) {             /* the FM transmitter drives PB11: read it as an input for a moment */
@@ -8373,7 +8401,7 @@ void APP_Tick(void)
 		saving = s_save_due;             /* a change still to be written: stay awake until it is */
 #endif
 		/* every screen sleeps the same way (Sean, 2026-11-27); an app keeps running with its screen off */
-		sleep_tick(RF_SessionActive() || transfer || UPD_KeepsLight() || ptt || s_key_held != KEY_INVALID || RADIO_State() != RADIO_RX || SCAN_Active() || s_tscan
+		sleep_tick(RF_SessionActive() || transfer || file_phase || UPD_KeepsLight() || ptt || s_key_held != KEY_INVALID || RADIO_State() != RADIO_RX || SCAN_Active() || s_tscan
 		           || s_entry_len || s_eot || s_tail_ms || saving);
 	}
 	if (s_news_ms) {
@@ -8404,6 +8432,24 @@ void APP_Tick(void)
 	                                      (s_awake_outputs & PULSE_LIGHT) != 0);
 	if (lcd == LCD_NEEDS_FRAME)
 		s_redraw = true;
+	if (file_phase) {
+		bool font = file_phase >= REMSET_FONT_READ;
+		bool first = !s_file_display.phase || font != (s_file_display.phase >= REMSET_FONT_READ) || lcd == LCD_NEEDS_FRAME;
+		if (lcd != LCD_DARK && (first || file_phase != s_file_display.phase || (file_done != s_file_display.done &&
+		    (uint16_t)(gAppsUptimeMs - s_file_display.at) >= 150u))) {
+			bool write = file_phase == REMSET_BOOT_WRITE || file_phase == REMSET_FONT_WRITE;
+			UI_StatusHide();
+			PROGRAM_DrawProgress(font ? "FONT TRANSFER" : "STARTUP IMAGE",
+			                     write ? "WRITING DATA" : "READING DATA", file_done, file_total, first);
+			ST7735S_Present();
+			s_file_display.phase = file_phase;
+			s_file_display.done = file_done;
+			s_file_display.at = (uint16_t)gAppsUptimeMs;
+		}
+		s_redraw = true;                /* restore the underlying screen when the transfer ends */
+		return;
+	}
+	s_file_display.phase = REMSET_NO_FILE;
 	bool render = !s_asleep && (lcd != LCD_DARK
 #if MON_ENABLE
 	              || MON_ViewActive()

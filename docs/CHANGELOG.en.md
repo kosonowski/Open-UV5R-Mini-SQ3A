@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The top bar shows **MW** and the elapsed receive time on either VFO in **MM:SS**. Pausing Multiwatch dims the badge.
+
+- The radio wakes its display for programmer reads and writes, image and font transfers, and system or add-on updates. Transfer progress is visible on the radio.
+
 - The web programmer shows a floating download card with the current step, progress percentage and final result when importing radio data after connecting.
 
 - **System → Channel Tags** adds a **Subtle** style with colored text on faint backgrounds below the channel name or frequency.

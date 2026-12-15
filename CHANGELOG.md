@@ -2,6 +2,10 @@
 
 ## Niewydane
 
+- Multiwatch pokazuje **MW** na górnej belce i czas trwającego odbioru na A lub B w formacie **MM:SS**. Ręczna pauza przygasza oznaczenie.
+
+- Ekran radia wybudza się automatycznie przy odczycie lub zapisie programatora, transferze obrazu i czcionek oraz rozpoczęciu aktualizacji systemu lub dodatków. Postęp jest widoczny na radiu.
+
 - Programator pokazuje po połączeniu pływającą kartę pobierania danych z radia, z etapem odczytu, procentem i komunikatem o wyniku.
 
 - **System → Styl oznaczeń** dodaje wariant **Delikatny** z kolorowymi napisami na stonowanym tle pod nazwą lub częstotliwością kanału.
