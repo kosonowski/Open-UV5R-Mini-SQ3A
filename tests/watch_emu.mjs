@@ -894,13 +894,14 @@ async function checkAbout() {
       await r.cmd('ping');
       const info = await radioInfo(r);
       await r.setting('LANGUAGE', language);
+      if (language) await r.setting('DAYLIGHT DISPLAY', 1);
       await r.key('MENU');
       await r.key('UP');
       await r.key('MENU');
       await r.key('UP', 700);   // even a held UP at the first page stays in ABOUT
       const lines = await r.cmd('screen');
       const text = lines.join('\n');
-      expect(text.includes(radioTitle) && text.includes('1/2') && /\bNRFB?\b/.test(text),
+      expect(text.includes(radioTitle) && text.includes('1/3') && /\bNRFB?\b/.test(text),
         'ABOUT starts at the radio page');
       expect(info.version?.startsWith('SQ3A-') && text.includes(radioVersionLabel(info.version).toUpperCase()) &&
         text.includes(stampLabel) && text.includes(info.stamp), 'ABOUT shows the short version and the exact UTC stamp');
@@ -908,10 +909,9 @@ async function checkAbout() {
         'ABOUT shows the entire build key');
       await r.shot('about_' + locale);
 
-      await r.key('DOWN', language ? 70 : 700);
-      await r.key('DOWN');   // DOWN at the last page must stay here
+      await r.key('DOWN');
       const software = await screen();
-      expect(software.includes(softwareTitle) && software.includes('2/2') && software.includes('SQ3A EDITION'),
+      expect(software.includes(softwareTitle) && software.includes('2/3') && software.includes('SQ3A EDITION'),
         'DOWN shows the software page');
       expect(software.includes('ARTUR KOSONOWSKI') && software.includes('SQ3A.PL') &&
         software.includes('ARTUR@KOSONOWSKI.PL'), 'software shows the full SQ3A contact');
@@ -922,19 +922,39 @@ async function checkAbout() {
       await r.key('LAMP', 700);
       expect((await r.state()).includes('screen HELP'), 'the second page opens contextual help');
       await r.key('EXIT');
-      expect((await screen()).includes('2/2'), 'closing help restores SOFTWARE');
+      expect((await screen()).includes('2/3'), 'closing help restores SOFTWARE');
       await r.key('1');
       expect((await r.state()).includes('app SYSTEM_INFO'), '1 still opens SYSTEM INFO from SOFTWARE');
       expect((await screen()).includes(radioVersionLabel(info.version).toUpperCase()), 'SYSTEM INFO uses the same release label as ABOUT');
       await r.key('EXIT');
-      expect((await screen()).includes('2/2'), 'SYSTEM INFO returns to the previous page');
-      await r.key('UP');
-      expect((await screen()).includes('1/2'), 'UP returns to the radio page');
+      expect((await screen()).includes('2/3'), 'SYSTEM INFO returns to the previous page');
       await r.key('DOWN');
+      await r.key('DOWN', 700);   // even held DOWN stops at the QR page
+      let links = await screen();
+      expect(links.includes('3/3') && links.includes(language ? 'STRONA WWW' : 'WEBSITE'),
+        'the last page shows the project website first');
+      const website = await r.shot('about_qr_website_' + locale);
+      await r.key('2');
+      links = await screen();
+      expect(links.includes('3/3') && links.includes(language ? 'POSTAW KAW' : 'BUY A COFFEE'),
+        '2 shows the coffee code');
+      const coffee = await r.shot('about_qr_coffee_' + locale);
+      expect(website !== coffee, 'the two codes draw different pixel patterns');
+      await r.key('LAMP', 700);
+      expect((await r.state()).includes('screen HELP'), 'the QR page opens contextual help');
+      await r.key('EXIT');
+      expect((await screen()).includes(language ? 'POSTAW KAW' : 'BUY A COFFEE'), 'help keeps the selected code');
+      await r.key('1');
+      expect((await r.state()).includes('screen ABOUT') && (await r.shot('about_qr_return_' + locale)) === website,
+        '1 restores the website code on the QR page');
+      await r.key('UP');
+      expect((await screen()).includes('2/3'), 'UP returns from QR to software');
+      await r.key('UP');
+      expect((await screen()).includes('1/3'), 'UP returns to the radio page');
       await r.key('EXIT');
       expect((await r.state()).includes('screen MENU'), 'EXIT returns to the menu');
       await r.key('MENU');
-      expect((await screen()).includes('1/2'), 'reopening ABOUT starts at the radio page');
+      expect((await screen()).includes('1/3'), 'reopening ABOUT starts at the radio page');
     } finally { r.end(); }
   }
 }

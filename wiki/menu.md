@@ -155,12 +155,14 @@ actions and every app in the radio. [Keys and shortcuts](keys.md) lists them.
 The first page has ABOUT at the bottom. Look for **SQ3A-** followed by the release number or short
 commit ID. The same page shows the full build ID, UTC build date and time, and radio variant. The
 SOFTWARE page shows the SQ3A contact and the Open-UV5R-Mini release the fork started from.
+The third page displays one QR code at a time for the project website or Buy Me a Coffee.
 
 | Key | What it does |
 | --- | --- |
-| DOWN / UP | Go to SOFTWARE or return to ABOUT |
+| DOWN / UP | Move between the radio, software and QR pages |
 | EXIT | Return to the menu |
-| `1` | SYSTEM INFO: battery, calibration, flash, channels, TX lock, uptime, build |
+| `1` | On pages 1–2 opens SYSTEM INFO. On page 3 shows the project website QR code |
+| `2` | On page 3 shows the Buy Me a Coffee QR code |
 | `*` | Restarts into the processor's ROM USB mode, for a flash backup or recovery |
 
 The ROM mode needs the three pads inside the radio; the K1 plug carries only one of the two data lines.

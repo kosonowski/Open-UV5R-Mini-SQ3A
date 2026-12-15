@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- **O radiu** ma trzecią podstronę z kodami QR do strony projektu i „Postaw kawę”. Każdy kod można wyświetlić osobno na ekranie radia.
 - Dodatek **Przemienniki** przegląda bazę FM 2 m i 70 cm na radiu, wyszukuje znaki i okręgi, pozwala odsłuchać zaznaczoną pozycję oraz zapisać ustawienia na VFO A, VFO B lub w wolnym kanale pamięci.
 
 ## S.1.39 · 15 grudnia 2026
