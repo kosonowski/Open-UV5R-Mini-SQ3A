@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "LCD sleeps when the backlight times out": "LCD zasypia po wygaszeniu podświetlenia",
   "Menu help explains battery save and sleep": "Opisy oszczędzania baterii i uśpienia w menu",
   "Standby backlight flashes keep the LCD blank": "Ekran wygaszony podczas błysku czuwania",
   "Multiwatch B tags follow the displayed channel": "Ikony Multiwatch B z wyświetlanego kanału",

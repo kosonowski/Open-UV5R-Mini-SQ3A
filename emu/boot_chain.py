@@ -331,6 +331,9 @@ def main():
             if line.startswith('DTMF '):     # DTMF D123D: heard, while there is a signal
                 dtmf[:] = ['0123456789ABCD*#'.index(x) for x in line[5:].strip()]
                 line = ''
+            if line.startswith('LCDSTATE'):   # count LCD pixel windows without dumping the framebuffer
+                print('#lcdstate %d' % m.lcd.frames, flush=True)
+                line = ''
             if line.startswith('LCD'):        # LCD: #lcd, SYSTEM_Ms's count, and 128x128 RGB565 hex, or same
                 px = lcd_pixels()
                 print('#lcd %d %s' % (clock[0], 'same' if px == lcd_last[0] else px.hex()), flush=True)
@@ -516,8 +519,9 @@ def main():
         if a.calib:
             for n, v in (('CALIB_Present', lambda c: 1), ('CALIB_PaBias', lambda c: 40 if c.R[1] & 255 else 100), ('CALIB_PaGain', lambda c: 0x80)):
                 m.observe[sysm[n]] = lambda c, v=v: ret(v(c))
-        for n in sysm if not a.lcd else ():      # not drawn: it takes most of the time. The backlight is a pin: keep it real when pins are watched
-            if (n.startswith('ST7735S_') and not (a.pins and n == 'ST7735S_SetBacklight')) or n in ('UI_PrintString', 'UI_MainDraw', 'UI_PrintPadded'):
+        skip_lcd = {'ST7735S_Init', 'ST7735S_SetWindow', 'ST7735S_PushPixel', 'ST7735S_End', 'ST7735S_FillRect'}
+        for n in sysm if not a.lcd else ():      # skip drawing, but run the power state machine and its pin writes
+            if n in skip_lcd or n in ('UI_PrintString', 'UI_MainDraw', 'UI_PrintPadded'):
                 m.observe[sysm[n]] = lambda c: ret()
         if a.texts:
             def text(c):
@@ -558,6 +562,7 @@ def main():
         if a.pins:                               # the lights an app drives: PB6 lamp, PB7 backlight, PB9 green; PR0 red
             if a.lcd:
                 m.lcd.on_display = lambda on: print('#panel %d' % on, flush=True)
+                m.lcd.on_power_command = lambda cmd, frames: print('#lcd-power %02x %d %d' % (cmd, clock[0], frames), flush=True)
             pb_last = [None]
             pb_old = p.write_hooks.get(0x1E5040)
 

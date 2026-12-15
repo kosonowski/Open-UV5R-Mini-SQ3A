@@ -276,11 +276,14 @@ class ST7735S:
         self.madctl = 0
         self.display_on = False
         self.on_display = None
+        self.on_power_command = None
 
     def byte(self, b):
         if self.dc == 0:
             self.cmd, self.args = b, []
             self.cmds['%02X' % b] += 1
+            if self.on_power_command and b in (0x10, 0x11, 0x28, 0x29):
+                self.on_power_command(b, self.frames)
             if b == 0x2C:
                 self.x, self.y, self.pix = self.x0, self.y0, []
                 self.frames += 1

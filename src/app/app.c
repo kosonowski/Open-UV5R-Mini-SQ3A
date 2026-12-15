@@ -143,7 +143,7 @@ static bool     s_ptt_armed;             /* both PTTs released since power-on be
 static uint32_t s_ptt_filtered;         /* voice debounce state, also used to keep handoffs muted during CW waits */
 #endif
 static KEY_Code_t s_key_held;           /* the key down now (key_event; defined there) */
-enum { PULSE_GREEN = 1, PULSE_RED = 2, PULSE_LIGHT = 4, PULSE_STARTED = 8, PULSE_ALERT = 16, PULSE_BLANK = 32 };
+enum { PULSE_GREEN = 1, PULSE_RED = 2, PULSE_LIGHT = 4, PULSE_STARTED = 8, PULSE_ALERT = 16 };
 static uint8_t  s_awake_outputs;
 static uint8_t  s_mic_on = 1;            /* MIC METER: 1 shows the bar and reads the chip for it, 0 neither; saved in bit 7 of EXT_SLEEP (inverted) */
 static uint8_t  s_mic;                   /* the microphone level while transmitting after the gain, in quarter segments (0..48), falling slowly */
@@ -5845,10 +5845,6 @@ static void light_wake(void)
 {
 	s_light_ms = 0;
 	if (!s_light_on) {
-		if (s_awake_outputs & PULSE_BLANK) {
-			s_awake_outputs &= (uint8_t)~PULSE_BLANK;
-			ST7735S_SetDisplay(true);
-		}
 		s_light_on = true;
 		ST7735S_SetBacklight(true);
 	}
@@ -6189,8 +6185,6 @@ static void standby_lights(bool idle)
 	uint8_t next = 0, mode = gSq3a.awake_pulse;
 
 	if (idle && (mode || gSq3a.low_battery_led)) {
-		if ((mode & SQ3A_PULSE_LIGHT) && !s_light_on)
-			next |= PULSE_BLANK;
 		s_blink_ms = (uint16_t)(s_blink_ms + APP_TICK_MS);
 		if (s_blink_ms >= (gSq3a.awake_led_period + 1u) * 1000u) {
 			s_blink_ms = 0;
@@ -6206,8 +6200,7 @@ static void standby_lights(bool idle)
 					next |= PULSE_RED;
 			} else if ((mode & SQ3A_PULSE_LED) && s_blink_ms < 50u)
 				next |= PULSE_GREEN;
-			/* If the backlight timed out on this tick, give the panel time to blank before pulsing it. */
-			if ((next & s_awake_outputs & PULSE_BLANK) && s_blink_ms < 80u)
+			if ((mode & SQ3A_PULSE_LIGHT) && !s_light_on && s_blink_ms < 80u)
 				next |= PULSE_LIGHT;
 		}
 	} else
@@ -6218,12 +6211,6 @@ static void standby_lights(bool idle)
 		IO_LedRx((next & PULSE_GREEN) != 0);
 	if ((changed & PULSE_RED) && RADIO_State() != RADIO_TX)
 		IO_LedTx((next & PULSE_RED) != 0);
-	if ((changed & PULSE_LIGHT) && !(next & PULSE_LIGHT) && !s_light_on)
-		ST7735S_SetBacklight(false);
-	if (changed & PULSE_BLANK)
-		ST7735S_SetDisplay(!(next & PULSE_BLANK));
-	if ((changed & PULSE_LIGHT) && (next & PULSE_LIGHT))
-		ST7735S_SetBacklight(true);
 	s_awake_outputs = next;
 }
 
@@ -6249,7 +6236,6 @@ static void sleep_enter(void)
 	BATTERY_Slept();
 	ST7735S_SetBacklight(false);
 	s_light_on = false;
-	ST7735S_Sleep(true);
 #if APP_FM_ENABLE
 	FMRX_BeepOff();                      /* no DAC current while asleep (an open FM radio keeps it) */
 #endif
@@ -6270,11 +6256,10 @@ static void sleep_wake(void)
 	if (RADIO_State() != RADIO_RX_OPEN)
 		IO_LedRx(false);
 	IO_LedTx(false);
-	ST7735S_Sleep(false);
 #if APP_FM_ENABLE
 	FMRX_BeepPrepare();                  /* the beeps' DAC again */
 #endif
-	s_redraw = true;                     /* the panel kept its picture, but draw it all again anyway */
+	s_redraw = true;
 	s_light_on = false;
 	light_wake();
 }
@@ -6348,8 +6333,11 @@ static void sleep_tick(bool busy)
 	if (limit) {
 		if (sleep_warning) {
 			/* the last 10 s: the backlight on for 0.5 s every 2 s (as F4HWN) */
-			ST7735S_SetBacklight((limit - s_idle_sleep_ms) % 2000u >= 1500u);
+			if (ST7735S_BacklightRequested())
+				ST7735S_SetBacklight(false);
 			s_light_on = false;          /* a key then lights it again (light_wake) */
+			if ((limit - s_idle_sleep_ms) % 2000u >= 1500u)
+				s_awake_outputs |= PULSE_LIGHT;
 		}
 		if (s_idle_sleep_ms >= limit) {
 			sleep_enter();
@@ -7433,8 +7421,6 @@ void APP_Tick(void)
 		IO_LedRx(s_news_ms % 200u >= 100u || RADIO_State() == RADIO_RX_OPEN);
 	}
 	status_fill();
-	if (s_redraw)
-		UI_StatusHide();                   /* the screen draws its bar again, or has none */
 	if (s_screen == SCREEN_APP && s_app && RADIO_Probing() && incoming()) {   /* a call: the receiver goes to it */
 		TEXT_End();
 		s_app->leave();
@@ -7452,24 +7438,41 @@ void APP_Tick(void)
 			sleep_tick(true);            /* wake the screen for it */
 		light_wake();
 	}
+	LCD_Power_t lcd = ST7735S_UpdatePower(s_asleep || !ST7735S_BacklightRequested(),
+	                                      (s_awake_outputs & PULSE_LIGHT) != 0);
+	if (lcd == LCD_NEEDS_FRAME)
+		s_redraw = true;
+	bool render = !s_asleep && (lcd != LCD_DARK
+#if MON_ENABLE
+	              || MON_ViewActive()
+#endif
+	              );
+	bool full = render && s_redraw;
+	if (full)
+		UI_StatusHide();                   /* the screen draws its bar again, or has none */
 	if (s_screen == SCREEN_APP) {          /* asleep too: the FM radio plays on */
-		if (s_app && app_frozen() && !(s_redraw && !s_paused)) {
-			if (s_redraw && !s_asleep) {     /* back from the help page or sleep with the app left: a bar and nothing else */
+		if (s_app && app_frozen() && !(full && !s_paused)) {
+			if (full) {                     /* back from the help page or sleep with the app left: a bar and nothing else */
 				ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
 				UI_TitleBar(s_app->name, "");
 				s_redraw = false;
 			}
 		} else {
-			bool full = s_redraw && !s_asleep;
 			s_redraw = false;            /* an app that closes here leaves the next screen to be drawn whole */
 			app_result(s_app ? s_app->tick(full) : APPS_EXIT);
 		}
-		if (!s_asleep && s_screen == SCREEN_APP)
+		if (render && s_screen == SCREEN_APP) {
 			UI_StatusRefresh();
+			if (full && !s_redraw)
+				ST7735S_Present();
+		}
 		return;
-	} else if (s_asleep)
-		;                                  /* the panel is off: nothing drawn */
-	else if (s_screen == SCREEN_MAIN && (!RF_SessionActive() || RF_ServiceDue(RF_SERVICE_DISPLAY))) {
+	}
+	if (!render)
+		return;
+	if (s_screen == SCREEN_MAIN) {
+		if (RF_SessionActive() && !RF_ServiceDue(RF_SERVICE_DISPLAY))
+			return;
 		static uint16_t drawn_ms;        /* while sweeping, the screen only now and then: it takes longer than a look */
 		if (!s_sweep || s_redraw || (drawn_ms = (uint16_t)(drawn_ms + APP_TICK_MS)) >= 80u) {
 			drawn_ms = 0;
@@ -7483,8 +7486,10 @@ void APP_Tick(void)
 		draw_help();
 	else if (s_redraw && s_screen != SCREEN_HELP)
 		draw_menu();
-	if (!s_asleep && s_screen != SCREEN_MAIN)
+	if (s_screen != SCREEN_MAIN)
 		UI_StatusRefresh();
+	if (full)
+		ST7735S_Present();
 	s_redraw = false;
 }
 

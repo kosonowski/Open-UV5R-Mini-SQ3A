@@ -82,6 +82,8 @@ Za ten ekran odpowiada system radia. Poprawkę zawiera **firmware 1.0.27**. Zain
 
 W **MENU → SYSTEM → PULS CZUWANIA** wybierz **WYŁ.**, **DIODA**, **PODŚWIETLENIE** lub **DIODA + PODŚW.**. Błysk podświetlenia działa po wygaszeniu ekranu przez zwykły licznik. W trakcie błysku obraz LCD pozostaje wygaszony. Jeżeli klawiatura Twojego egzemplarza jest podłączona do tej samej linii podświetlenia, rozbłyśnie razem z nim.
 
+Po zgaśnięciu podświetlenia sterownik LCD zasypia. Stan odbiornika zależy od osobnych ustawień **OSZCZĘDZANIE** i **UŚPIENIE**. Po naciśnięciu klawisza lub otwarciu blokady szumów panel potrzebuje około 120 ms na wybudzenie. Podświetlenie wraca po narysowaniu aktualnego obrazu. Gdy zasypia sam LCD, podgląd w programatorze nadal się odświeża.
+
 **ODSTĘP BŁYSKÓW** ustala wspólny odstęp od 1 do 60 sekund (domyślnie 5). **ALARM BATERII** to osobny przełącznik. Po włączeniu radio daje dwa krótkie czerwone błyski w czuwaniu, gdy fabryczna kalibracja wskazuje niski poziom baterii. Czerwony sygnał ma wtedy pierwszeństwo przed zielonym pulsem. Alarm jest wyciszony podczas wykrytego ładowania, odbioru z otwartą blokadą i nadawania. Po aktualizacji dotychczasowe ustawienie zielonej diody zostaje zachowane. Alarm domyślnie jest wyłączony.
 
 Czasy nasłuchu w trybach 1:1, 1:2 i 1:4 oraz zasady budzenia radia opisuje [instrukcja menu](../wiki/pl/menu.md).

@@ -33,6 +33,7 @@ class Radio extends LineLink {
     super();
     this.level = { red: false, green: false, backlight: false, panel: false };
     this.events = [];
+    this.panelPower = [];
     this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir',
       process.env.SQ3A_FW_DIR || 'build/fw', '--serve', '--pins', '--calib', '--boot-adc', '690', '--ext', flash,
       ...(screenTest ? ['--lcd'] : [])],
@@ -45,6 +46,10 @@ class Radio extends LineLink {
         this.pin('backlight', !!(pins & 0x0080));
       } else if (line.startsWith('#pr ')) this.pin('red', !!(parseInt(line.slice(4), 16) & 1));
       else if (line.startsWith('#panel ')) this.pin('panel', line === '#panel 1');
+      else if (line.startsWith('#lcd-power ')) {
+        const [, command, time, frames] = line.split(' ');
+        this.panelPower.push({ command, time: Number(time), frames: Number(frames), backlight: this.level.backlight });
+      } else if (line.startsWith('#lcdstate ')) this.lcdFrames = Number(line.slice(10));
       else if (line.startsWith('@')) this.gotText(line + '\n');
     });
   }
@@ -89,6 +94,8 @@ if (screenTest) {
     await radio.wait(250);
     assert(radio.level.panel && radio.level.backlight, 'the radio starts with the screen visible');
     await radio.wait(5200);
+    const sleep = radio.panelPower.at(-1);
+    assert.equal(sleep.command, '10', 'the controller receives SLPIN after the backlight timeout');
     radio.events.length = 0;
     await radio.wait(2350);
     const flashes = radio.rises('backlight');
@@ -103,13 +110,34 @@ if (screenTest) {
     await radio.wait(250);
     assert(radio.level.panel && radio.level.backlight, 'pressing a key restores the display and backlight');
     assert((await radio.cmd('state'))[0].includes('screen MENU'));
+    const [wake, show] = radio.panelPower.slice(-2);
+    assert.equal(wake.command, '11');
+    assert.equal(show.command, '29');
+    assert.equal(wake.frames, sleep.frames, 'standby pulses do not write to the LCD');
+    assert(!wake.backlight && !show.backlight, 'backlight waits until the refreshed screen is shown');
+    assert(show.time - wake.time >= 120, 'SLPOUT has time to settle before DISPON');
+    assert(show.frames > wake.frames, 'a fresh frame is sent before display-on');
+
     await radio.cmd('key EXIT 80');
+    await radio.set('AWAKE LED', 0);
     await radio.wait(5450);
-    assert(!radio.level.panel, 'the screen blanks again after its normal timeout');
+    const quiet = radio.panelPower.at(-1);
+    assert.equal(quiet.command, '10', 'the LCD sleeps even with the standby pulses disabled');
+    assert(!radio.level.panel && !radio.level.backlight);
+    assert((await radio.cmd('pic')).includes('more'), 'remote viewing starts with the physical panel asleep');
+    const picture = await radio.cmd('pic');
+    assert(picture.some(line => line.startsWith('t ')), 'the monitor still receives LCD tiles');
+    await radio.cmd('pic 0');
+    await radio.control('LCDSTATE');
+    assert.equal(radio.lcdFrames, quiet.frames, 'the remote picture does not send pixels to the physical LCD');
+    assert.equal(radio.panelPower.at(-1), quiet);
+
+    radio.events.length = 0;
     await radio.control('RX 14550000 180');
     await radio.wait(550);
     assert(radio.level.panel && radio.level.backlight && radio.level.green, 'reception restores the display and lights the RX indicator');
-    console.log('ok: panel remains blank during standby pulses and shows the screen after a key or reception');
+    assert(radio.rises('green').some(event => !event.panel), 'reception opens before the LCD finishes waking');
+    console.log('ok: LCD sleeps with and without pulses, preserves the remote picture and wakes on key or reception');
   } finally { radio.stop(); }
   process.exit(0);
 }

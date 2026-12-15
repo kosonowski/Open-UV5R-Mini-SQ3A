@@ -81,7 +81,7 @@ Pierwsze ustawienie włącza łącze Bluetooth. Dalej są moduły BLE. [Bluetoot
 | `BEEP`, `KEY SOUND` | Klawisze mogą wydawać cichy klik lub zwykły ton. Można je wyciszyć. |
 | `AM FIX` | Stabilizacja wzmocnienia odbioru AM. |
 | `DTMF RX` | Przełącza dekodowanie DTMF i wywołania aplikacji odebranym kodem. |
-| `BACKLIGHT` | Stałe lub z limitem czasu. Pierwszy klawisz przy wygaszonym ekranie może tylko zapalić podświetlenie. |
+| `BACKLIGHT` | Stałe lub z limitem czasu. Po upływie limitu zasypia także LCD. Obraz wraca po około 120 ms od wybudzenia panelu. Pierwszy klawisz przy wygaszonym ekranie może tylko go obudzić. |
 | `SHOW A AS`, `SHOW B AS` | Nazwa, częstotliwość lub numer. |
 | **S-METR**, **ODŚWIEŻANIE S-METRU** | Widok S, dBm, obu wartości lub klasycznych słupków oraz odczyt bieżący albo przedział uśredniania 100–1000 ms. |
 | `BATTERY`, **KALIBR. BATERII** | Ikona, procent lub napięcie. Możesz ustawić aktualne 100% po ładowaniu albo wrócić do skali domyślnej. |

@@ -21,6 +21,7 @@ static const char *s_why;                 /* what a refused command answers, if 
 static bool    s_on_bt;                  /* the command being run came over Bluetooth: its replies go back there */
 static bool    s_events = true;
 static uint32_t s_pic_ms;                /* when !pic last came */
+static uint32_t s_text_until;            /* keep the text shadow current between !screen requests */
 uint8_t        gMonBt;
 static uint8_t  s_stream;                /* the picture goes out by itself (!pic s): 1 cable, 2 Bluetooth */
 static uint8_t  s_audio;                 /* the sound (app/audiolink.h) asked for by !audio 1: 1 cable, 2 Bluetooth */
@@ -40,6 +41,11 @@ static uint8_t way(void) { return AUDIO_On() ? (s_audio ? s_audio : 2u) : s_stre
 #define SH_COLS 21u
 #define SH_ROWS 32u
 static char s_shadow[SH_ROWS][SH_COLS];
+
+bool MON_ViewActive(void)
+{
+	return gPicOn || (s_text_until && (int32_t)(s_text_until - gAppsUptimeMs) > 0);
+}
 
 void MON_Char(char c, uint8_t x, uint8_t y, uint8_t scale)
 {
@@ -285,6 +291,9 @@ static bool run(const char *s)
 		return false;
 	}
 	if (is(s, "screen")) {
+		if (!MON_ViewActive())
+			APP_MonRedraw();
+		s_text_until = gAppsUptimeMs + 5000u;
 		for (unsigned r = 0; r < SH_ROWS; r++) {
 			bool any = false;
 			for (unsigned c = 0; c < SH_COLS; c++)
@@ -472,6 +481,8 @@ void MON_ResetCableInput(void) { s_cable.n = 0; }
 void MON_Feed(const uint8_t *in, int got)
 {
 	feed(&s_cable, false, in, got);
+	if (s_text_until && (int32_t)(s_text_until - gAppsUptimeMs) <= 0)
+		s_text_until = 0;
 	if (gPicOn && gAppsUptimeMs - s_pic_ms > 5000u) {
 		PIC_Stop();                      /* nobody watches any more */
 		s_stream = 0;
