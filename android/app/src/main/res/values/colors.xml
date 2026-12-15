@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="launcher_bg">#111A16</color>
     <color name="page_bg">#EFF3F0</color>
     <color name="panel_bg">#FFFFFF</color>
     <color name="panel_border">#DCE5DF</color>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Antenna, dial and stepped case fit in the adaptive icon safe area. -->
+    <path android:fillColor="#8CE3BD"
+        android:pathData="M63,27H69V30H72V48H63Z" />
+    <path android:fillColor="#B6CBBF"
+        android:pathData="M39,39H48V48H39Z" />
+    <path android:fillColor="#00634B"
+        android:pathData="M36,45H72V48H75V51H78V75H75V78H72V81H36V78H33V75H30V51H33V48H36Z" />
+    <path android:fillColor="#8CE3BD"
+        android:pathData="M36,48H72V51H75V75H72V78H36V75H33V51H36Z" />
+    <!-- LCD and keypad pixels. -->
+    <path android:fillColor="#082C20"
+        android:pathData="M39,51H69V66H39Z" />
+    <path android:fillColor="#8CE3BD"
+        android:pathData="M42,54H54V57H42Z M60,54H66V57H60Z M42,60H60V63H42Z" />
+    <path android:fillColor="#EBF4EE"
+        android:pathData="M63,27H69V30H63Z M39,69H45V72H39Z M51,69H57V72H51Z M63,69H69V72H63Z M39,75H45V78H39Z M51,75H57V78H51Z M63,75H69V78H63Z" />
+</vector>

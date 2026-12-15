@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Baofeng UV5R na Androida ma pikselową ikonę radiotelefonu w miętowej i ciemnozielonej palecie aplikacji.
+
 - Odbiór i nadawanie używają tej samej, skróconej ikony anteny w zielonym i czerwonym kolorze. W czuwaniu aktywne VFO pokazuje wyszarzoną skalę S-metru.
 
 - Strona główna ma osobną sekcję aplikacji Baofeng UV5R na Androida z przyciskiem pobrania APK i instrukcją połączenia.
