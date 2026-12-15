@@ -2,7 +2,7 @@
 
 Stan na 14 grudnia 2026. Przejrzano 34 zgłoszenia i 55 pull requestów, otwartych i zamkniętych. Zgłoszenia zestawiono z kodem SQ3A i aktualnym `main` upstream (`91d9bc2`). Ostatnie wydanie oryginału to v1.0.25. [Zgłoszenia](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues) · [Pull requesty](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/pulls) · [Wydanie upstream](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/releases/tag/v1.0.25)
 
-## W kandydacie do wydania
+## W wydaniu 1.0.32
 
 | Temat | Zmiana | Źródło |
 | --- | --- | --- |

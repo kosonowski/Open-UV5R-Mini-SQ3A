@@ -2,6 +2,10 @@
 
 ## Niewydane
 
+## SQ3A Edition 1.0.32 · 15 grudnia 2026
+
+### Android, odbiór AM i edytor kanałów
+
 - Android 0.2.6 działa pod nazwą **Baofeng UV5R**. Poprawiono wybór polskich napisów przy angielskim języku systemu. Aplikacja ładuje tłumaczenia ustawień przy pierwszym użyciu i czeka na wynik parowania rozpoczętego przez Androida przed przejściem do sterowania radiem.
 - Poprawiono wybór toru audio AM w odbiorniku i rozjaśniono domyślny kolor nieaktywnego VFO. Usunięto ostrzeżenie kompilatora dotyczące znacznika aktualizacji.
 - Edytor oddziela SQL 0 od użycia bieżącej wartości VFO. Import kroku strojenia z CHIRP nie ustawia SQL na 0.
