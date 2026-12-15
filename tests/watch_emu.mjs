@@ -360,7 +360,8 @@ async function checkMultiwatchSkips() {
     check((await r.cmd('screen')).join('\n').includes('MW: TIMED SKIP'), 'UP announces the timed skip');
     await r.control('RX 14545000');
     await r.wait(1900);
-    check((await r.cmd('screen')).join('\n').includes('PERMANENT'), 'another frequency is still received');
+    check(/freq 145\.4500* RX/.test(await r.state()) && (await r.cmd('screen')).join('\n').includes('LAST RX'),
+      'another frequency is still received');
     await r.key('DOWN');
     await r.control('RX 0');
     await r.control(`ELAPSE ${start + 177000 - await r.up()}`);
