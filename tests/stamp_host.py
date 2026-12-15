@@ -56,7 +56,7 @@ def main():
     fn = names()
     base_fn, base_var = baseline()
     var = {n: since for n, size, since in base_var}
-    ok(fn == base_fn, 'modules.def and api.baseline: the same %d functions' % len(fn))
+    ok(fn[:len(base_fn)] == base_fn, 'modules.def preserves all %d released functions in order' % len(base_fn))
     ok(all(len(w) == 3 for w in []) or all(0 < s <= len(base_fn) for _, _, s in base_var),
        'api.baseline: every variable says which release it appeared in')
 

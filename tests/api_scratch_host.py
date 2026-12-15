@@ -5,7 +5,7 @@
 
 It takes the documented route only: append a `fn` at the end of modules.def, run `tools/mkapi.py --check` (the
 append passes and asks for the release step), then break the documented order by inserting it before an existing
-entry and expect the same command to fail. The real modules.def and api.baseline are never written.
+released entry and expect the same command to fail. The real modules.def and api.baseline are never written.
 """
 import os
 import subprocess
@@ -58,11 +58,14 @@ def main():
     ok(rc == 0 and 'release step' in out and 'ZZZ_SCRATCH' in out,
        'a fn appended with only the doc: passes, release step named')
 
-    # The order the doc forbids: inserting before an existing fn.
-    inserted = lines[:last] + ['fn ZZZ_SCRATCH\n'] + lines[last:]
+    # The order the doc forbids: inserting before a function promised by a release.
+    with open(BASE, encoding='utf-8') as f:
+        last_released = [row.split()[1] for row in f if row.startswith('fn ')][-1]
+    insert_at = next(i for i, row in enumerate(lines) if row.split('#')[0].strip() == 'fn ' + last_released)
+    inserted = lines[:insert_at] + ['fn ZZZ_SCRATCH\n'] + lines[insert_at:]
     rc, out = check(''.join(inserted), 'insert.def')
     ok(rc != 0 and 'moved, renamed or removed' in out,
-       'inserted before the last entry: fails, as the doc says')
+       'inserted before the last released entry: fails, as the doc says')
 
     print('FAIL: %d' % fails if fails else 'all ok')
     return 1 if fails else 0

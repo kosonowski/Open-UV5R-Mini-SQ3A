@@ -10,6 +10,7 @@
 #include "app/bcast.h"
 #include "driver/crash.h"
 #include "app/battery.h"
+#include "app/battery_stats.h"
 #include "app/flat.h"
 #include "app/apps.h"
 #include "app/appdata.h"
@@ -3080,7 +3081,7 @@ static bool mw_channel_selected(unsigned n, bool scan)
 	return false;
 }
 
-static bool mw_same_name(const char *a, const char *b)
+static bool same_text(const char *a, const char *b)
 {
 	while (*a && *a == *b) {
 		a++;
@@ -3093,7 +3094,7 @@ static bool mw_same_name(const char *a, const char *b)
 static bool mw_assigned_matches(const Side_t *b, const Channel_t *ch)
 {
 	uint32_t tx = b->vfo.tx_freq ? b->vfo.tx_freq : b->vfo.freq;
-	return ch->rx == b->vfo.freq && mw_same_name(b->name, ch->name) && (b->vfo.rx_only || ch->tx == tx);
+	return ch->rx == b->vfo.freq && same_text(b->name, ch->name) && (b->vfo.rx_only || ch->tx == tx);
 }
 
 /* A changed or reprogrammed memory must not become a reply target without a new reception. */
@@ -3101,7 +3102,7 @@ static bool mw_heard_matches(const Channel_t *target, const Channel_t *ch)
 {
 	return ch->rx == target->rx && ch->tx == target->tx && ch->rx_tone == target->rx_tone && ch->tx_tone == target->tx_tone &&
 	       ch->low_power == target->low_power && ch->narrow == target->narrow && ch->ptt_id == target->ptt_id &&
-	       ch->mod == target->mod && ch->has_ext == target->has_ext && mw_same_name(ch->name, target->name);
+	       ch->mod == target->mod && ch->has_ext == target->has_ext && same_text(ch->name, target->name);
 }
 
 static void mw_forget_heard(void)
@@ -6361,6 +6362,7 @@ static void save_soon(void)
 void APP_Init(void)
 {
 	skip_clear();                       /* .ram2 is not cleared at start-up */
+	BATTERY_StatsInit();
 	MODULES_Init();
 	APP_HeardClear();
 	BOARD_Init();
@@ -7745,6 +7747,10 @@ void APP_Tick(void)
 	{
 		static RadioState_t last;
 		RadioState_t st = RADIO_State();
+		bool receiving = BCAST_On() || (st == RADIO_RX_OPEN &&
+		                 ((gVfo.squelch && !RADIO_MonitorOn()) || RADIO_Carrier()));
+		BATTERY_StatsTick(gAppsUptimeMs, APP_TICK_MS,
+		                  st == RADIO_TX ? BATTERY_USE_TX : receiving ? BATTERY_USE_RX : BATTERY_USE_IDLE);
 		if (st != last)
 			s_trx_ms = 0;
 		else if (st != RADIO_RX && s_trx_ms < 0xFFFF0000u)
@@ -7847,15 +7853,18 @@ void APP_Tick(void)
 	    !(s_awake_outputs & (PULSE_GREEN | PULSE_RED | PULSE_LIGHT))) {
 		/* A reading holds the receive wire's sampling for about 10 ms (driver/wire.h): once a second that put a hole in every
 		 * decoder's audio (P25 lost frames, 2026-12-11). While the wire is in use, read about every 10 s, the last value between. */
-		uint32_t sum = WIRE_On() && gAppsUptimeMs % 10000u >= 1500u && BATTERY_Raw() ? (uint32_t)BATTERY_Raw() * 128u
-		             : ADC_Sum(ADC_CH_BATTERY, 32);
+		bool held_reading = WIRE_On() && gAppsUptimeMs % 10000u >= 1500u && BATTERY_Raw();
+		uint32_t sum = held_reading ? (uint32_t)BATTERY_Raw() * 128u : ADC_Sum(ADC_CH_BATTERY, 32);
 		s_batt_ticks = 0;
 		BATTERY_Set(sum == 0xFFFFFFFFu ? 0xFFFF : (uint16_t)(sum / 32u));
 		/* what draws current: while a station is heard or an app plays it changes all the time */
 		bool was = BATTERY_Charging();
-		BATTERY_Watch(sum, s_asleep || s_app || RADIO_State() == RADIO_RX_OPEN ? 0
+		bool changing_load = s_app && !same_text(s_app->name, "BATTERY");
+		BATTERY_Watch(sum, s_asleep || changing_load || RADIO_State() == RADIO_RX_OPEN ? 0
 		              : 1u | (uint32_t)RADIO_State() << 1 | (uint32_t)s_light_on << 5 | (uint32_t)IO_LampIsOn() << 6 | (uint32_t)SCAN_Active() << 8
 		                | (uint32_t)s_screen << 9);
+		if (!held_reading)
+			BATTERY_StatsSample();
 		if (BATTERY_Charging() && !was)
 			light_wake();
 		flat_tick();

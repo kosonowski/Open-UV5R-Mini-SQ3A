@@ -82,7 +82,11 @@ uint8_t BATTERY_Percent(void)
 
 uint8_t BATTERY_DisplayPercent(uint8_t full, uint8_t ref, uint8_t ref_percent)
 {
-	unsigned percent = BATTERY_Percent();
+	return BATTERY_AdjustPercent(BATTERY_Percent(), full, ref, ref_percent);
+}
+
+uint8_t BATTERY_AdjustPercent(unsigned percent, uint8_t full, uint8_t ref, uint8_t ref_percent)
+{
 	if (ref && ref < full && full <= 100u && ref_percent < 100u) {
 		if (percent <= ref)
 			return (uint8_t)(percent * ref_percent / ref);

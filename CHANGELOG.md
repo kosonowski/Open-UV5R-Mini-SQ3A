@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Dodatek **Bateria** pokazuje napięcie, kalibrację, wykres poziomu, czas TX/RX/czuwania i szacowany czas pracy od aktualnego poziomu.
+
 - **O radiu** ma trzecią podstronę z kodami QR do strony projektu i „Postaw kawę”. Każdy kod można wyświetlić osobno na ekranie radia.
 
 - **Szybkie MW** skraca sprawdzanie cichych kanałów VFO-B. Kanały z możliwym sygnałem zachowują pełny czas sprawdzania nośnej i tonu.

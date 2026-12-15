@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The **Battery** add-on shows voltage, calibration, charge history, time spent transmitting, receiving and on standby, and a remaining-time estimate.
+
 - **About** adds a third page with QR codes for the project website and the Buy Me a Coffee link. Each code can be displayed on its own.
 
 - **MW Fast** skips quiet VFO-B channels sooner. Channels with a possible signal keep the full carrier and tone check.

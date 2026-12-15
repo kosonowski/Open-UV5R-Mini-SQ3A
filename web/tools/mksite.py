@@ -275,10 +275,9 @@ def make_apps(out, src):
     pics = []
     manifests = {os.path.basename(os.path.dirname(p)): p
                  for p in glob.glob(os.path.join(src, '*', 'manifest.json'))}
-    sq3a = os.path.join(ROOT, 'apps', 'sq3a', 'aprs', 'manifest.json')
-    manifests['aprs'] = sq3a
-    skins = os.path.join(SKINS, 'manifest.json')
-    manifests['skins'] = skins
+    pinned = {name: os.path.join(ROOT, 'apps', 'sq3a', name, 'manifest.json')
+              for name in ('aprs', 'battery', 'skins')}
+    manifests.update(pinned)
     for name, p in sorted(manifests.items()):
         d = os.path.dirname(p)
         man = json.load(open(p, encoding='utf-8'))
@@ -289,7 +288,7 @@ def make_apps(out, src):
         else:
             code = os.path.join(d, os.path.basename(man['source']))
             apps.append({'path': os.path.basename(d) + '/' + os.path.basename(code), 'code': open(code, encoding='utf-8').read(), 'manifest': man})
-        if p in (sq3a, skins):
+        if name in pinned:
             apps[-1]['pinned'] = True
         pic = os.path.join(d, os.path.basename(man.get('picture', '') or 'none'))
         if pic.endswith('.png') and os.path.isfile(pic):

@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Battery history and remaining time in the Battery add-on": "Dodatek Bateria pokazuje historię i szacowany czas pracy",
   "About has QR codes for the website and support": "Kody QR strony i wsparcia w menu O radiu",
   "Fast Multiwatch skips quiet B channels sooner": "Szybkie MW sprawniej pomija ciche kanały B",
   "Backlight timeout can be set to three minutes": "Podświetlenie można ustawić do 3 minut",

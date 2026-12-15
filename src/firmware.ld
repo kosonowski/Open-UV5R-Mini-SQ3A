@@ -13,7 +13,7 @@
  * BTRAM: 0x3000..0xC000, low RAM free under our firmware (stock's RAM code ran there; ours is 0x1000..0x3000, and
  *   the main stack grows down from 0xD910). JieLi's Bluetooth controller (ENABLE_BT_LE) keeps its variables there
  *   (.btram_data, .btram_bss) with the rest as the Bluetooth heap; platform/jl_sdk/bt_le.c sets it up at every
- *   Bluetooth start (not start.S), so it costs nothing while Bluetooth is off.
+ *   Bluetooth start (not start.S). The final 96 bytes are reserved for the system's battery history.
  * RAM2 stops at 0x2A900: the app modules' RAM is from there to 0x2BDC0 (src/module/module.ld). It ends at 0x2BDC0: the mask ROM keeps its own variables at 0x2BDC0..0x2BEEC (JieLi's public BR23 SDK,
  *   maskrom_stubs.ld _MASK_MEM_BEGIN / _MASK_MEM_SIZE).
  * JieLi's FM and DAC libraries (ENABLE_APP_FM) bring sections of their own names: their code goes with .text,
@@ -31,7 +31,8 @@ MEMORY {
   ram (rwx)  : ORIGIN = 0x00014000, LENGTH = 0xE000
   ram2 (rw)  : ORIGIN = 0x00022000, LENGTH = 0x88F0
   keep (rw)  : ORIGIN = 0x0002A8F0, LENGTH = 0x10
-  btram (rw) : ORIGIN = 0x00003000, LENGTH = 0x9000
+  btram (rw) : ORIGIN = 0x00003000, LENGTH = 0x8FA0
+  sysstats (rw) : ORIGIN = 0x0000BFA0, LENGTH = 0x60
 }
 SECTIONS {
   /* the system's header (src/module/map.h SysHead_t) and, at +0x80, the modules' way in (src/module/api.S) */
@@ -60,6 +61,7 @@ SECTIONS {
   __VERSION_BEGIN = __btram_bss_end;
   __btram_heap_start = __btram_bss_end;
   __btram_heap_end = ORIGIN(btram) + LENGTH(btram);
+  .sysstats (NOLOAD) : ALIGN(8) { *(.btram.system*) } > sysstats
   .data : ALIGN(4) { __data_start = .; INCLUDE src/module/vars.ld *(.data*) *(.*.data*) *(.sdata*) . = ALIGN(4); __data_end = .; } > ram AT> flash
   __data_load = LOADADDR(.data);
   __image_end = __data_load + SIZEOF(.data);

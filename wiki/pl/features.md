@@ -28,6 +28,7 @@ Oznaczenia z projektu bazowego odnoszą się do zakresu testów poszczególnych 
 | Funkcja | Stan projektu bazowego | Zakres |
 | --- | --- | --- |
 | Odbiór rozmowy podczas pracy aplikacji | [[have]] | Priorytet odbioru i powrót do aplikacji po rozmowie. |
+| Bateria | [[pc]] | Napięcie i procent, kalibracja, wykres poziomu, czas TX/RX/czuwania i prognoza na podstawie trendu od włączenia. |
 | Bitchat w tle | [[have]] | Powiadomienia z symbolem koperty. |
 | FREQ COPY, widmo, miernik, lista kanałów, Wąż | [[have]] | Próby w projekcie bazowym, częściowo sprzed przeniesienia aplikacji do zewnętrznej flash. |
 | Aplikacje do 48 KB i MODULATION | [[pc]] | Moduły zewnętrzne oraz tryby oferowane w menu modulacji. |

@@ -106,28 +106,29 @@ def main():
     # the release step: a new variable needs a new function in the same release (the loader only counts functions)
     base2 = os.path.join(OUT, 'base_rel.txt')
 
-    def release(def_text, name):
+    def release(def_text, name, baseline):
         p = os.path.join(OUT, name)
         with open(p, 'w', encoding='utf-8', newline='\n') as f:
             f.write(def_text)
-        with open(BASE, encoding='utf-8') as f:
-            was = f.read()
         with open(base2, 'w', encoding='utf-8', newline='\n') as f:
-            f.write(was)
+            f.write(baseline)
         r = subprocess.run([sys.executable, TOOL, '--release', '--def', p, '--baseline', base2],
                            capture_output=True, text=True)
         with open(base2, encoding='utf-8') as f:
             return r.returncode, r.stdout + r.stderr, f.read()
 
+    with open(BASE, encoding='utf-8') as f:
+        rc, output, released = release(src, 'release_base.def', f.read())
+    ok(rc == 0, 'the current interface can be released under the existing baseline: ' + output.strip())
     v = list(ln)
     v.insert(at('var gSystemIdle') + 1, 'var gNewThing 4\n')
-    rc, out, _ = release(''.join(v), 'var_only.def')
+    rc, out, _ = release(''.join(v), 'var_only.def', released)
     ok(rc != 0 and 'adds no function' in out, 'a new variable with no new function is refused at the release step')
 
     v = list(ln)
     v.insert(at('var gSystemIdle') + 1, 'var gNewThing 4\n')
     v.insert(at('var gAppTickMs'), 'fn ZZZ_NEW_ONE\n')
-    rc, out, new = release(''.join(v), 'var_and_fn.def')
+    rc, out, new = release(''.join(v), 'var_and_fn.def', released)
     fns = sum(1 for ln in v if ln.startswith('fn '))
     ok(rc == 0 and 'var gNewThing 4 %d' % fns in new,
        'a new variable with a new function: the baseline says when it appeared (%d functions)' % fns)

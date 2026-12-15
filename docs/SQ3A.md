@@ -80,6 +80,17 @@ Aby skorygować wskazanie przy częściowym naładowaniu, wybierz **SYSTEM → K
 
 Kalibracja wpływa na wskazanie procentowe ekranu głównego i tekstowego ekranu startowego. Progi ochrony i ładowanie nadal korzystają z odczytów fabrycznych.
 
+## Dodatek Bateria
+
+Zainstaluj **Baterię** przez kartę **Dodatki** po aktualizacji firmware. Na radiu otwórz **MENU → Aplikacje → Bateria**. Strzałki zmieniają widok, a **EXIT** wraca do radia.
+
+- **Stan** pokazuje napięcie, skorygowany procent i szacowany czas pracy. Prognoza pojawia się po co najmniej 30 minutach czytelnego spadku. Podczas wykrytego ładowania jest ukryta.
+- **Historia** pokazuje średnie poziomy w odstępach 5 minut do około 5 godzin. Przerwa na wykresie oznacza brak pomiaru. Próbki podczas nadawania i przez 30 sekund po nim są pomijane, by nie brać chwilowego spadku napięcia za rozładowanie.
+- **Czas pracy** pokazuje czas i udział procentowy nadawania, odbioru oraz czuwania od włączenia. Procent oznacza udział czasu w trybie. Radio nie mierzy oddzielnego poboru prądu w tych trybach.
+- **Kalibracja** pokazuje poziom bazowy i wyświetlany, źródło progów, punkt pełnego naładowania oraz ręczny punkt procentowy. Edycja jest w **MENU → System → Kalibr. baterii**.
+
+Historia powstaje także przy zamkniętym dodatku i zaczyna się od nowa po uruchomieniu radia. Prognoza korzysta z ostatniego trendu i może się zmienić przy innej intensywności nadawania, zmianie głośności lub podświetlenia.
+
 ## Siła sygnału
 
 Wartość S pojawia się po prawej w wierszu kanału. Pod tym wierszem jest pozioma skala, a po włączeniu dBm także przybliżony poziom sygnału, np. **−83 dBm** pod **S9+10**. Odczyt pojawia się przy odbierającej stronie A albo B, także w trybach Dual Watch i Multiwatch VFO-B. Powyżej S9 wartość S jest podawana co 10 dB, jak w aplikacji SIGNAL METER. Na VHF/UHF **S9 odpowiada −93 dBm**. [IARU Region 1, zalecenie R.1](https://www.iaru-r1.org/wp-content/uploads/2024/11/VHF_Handbook_V10_02.pdf#page=107)

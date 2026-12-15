@@ -352,6 +352,10 @@ The three LED/lamp helpers have the same shape: 0 = off, 1 = on, anything else =
 (`sub_01E52FAE` at `0x01E53B48`) the stock code flips PB9, PB6 and PR0 once a second, PB9 and PB6 together and PR0
 the other way.
 
+### Battery history
+
+The logger reuses the voltage monitor's readings. It averages factory percentages in five-minute slots and applies the current display calibration on read. A charging transition starts a new trend, and the 30 seconds after TX do not supply samples. The 96-byte state sits outside the Bluetooth controller's clear-at-start area and its heap. History requires no flash writes.
+
 ### Band switching: BK4819 GPIOs plus PC7
 
 `sub_01E4135C(mask, on)` sets BK4819 GPIO pins through `REG_33` (read it, clear `mask << 8` to make the pin an
@@ -428,6 +432,7 @@ The ST7735S shows a row clear before the replacement text arrives. Each glyph al
 Multiwatch keeps B's last sample during the 160 ms A check and 40 ms settling time on return.
 
 With MW FAST on, each new B visit starts with a 10 ms wait after applying the full receive settings. The next tick can leave if the chip's squelch is closed, the glitch reading is settled, and RSSI is valid and more than 4 dB below the calibrated open level. A carrier reported on that tick keeps the full listening window. The fast check applies on the way through the list. Resuming a previously heard signal after an A check still uses the normal timing.
+
 If A takes over, the B hold ends immediately. This only changes the display.
 The estimated level still needs comparison against an RF signal generator on physical hardware.
 

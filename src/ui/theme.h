@@ -32,10 +32,11 @@ enum {
 };
 
 #define THEME_FEATURE_REV 3u
+/* The color currently used for a role, including the daylight display. */
+uint16_t THEME_DrawColor(unsigned role);
 
 #ifdef THEME_DYNAMIC
 extern uint16_t gTheme[THEME_COUNT];
-uint16_t THEME_DrawColor(unsigned role);
 #define COLOR_BG     THEME_DrawColor(THEME_BG)
 #define COLOR_BAR    THEME_DrawColor(THEME_BAR)
 #define COLOR_TEXT   THEME_DrawColor(THEME_TEXT)

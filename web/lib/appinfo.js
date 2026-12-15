@@ -114,7 +114,7 @@ export function appAuthor(author) {
   return [language === 'pl' ? ' · autor ' : ' · by ', a];
 }
 
-const localizedScreens = new Map([['SKINS', 'app_skins'], ['TASK MANAGER', 'app_taskman']]);
+const localizedScreens = new Map([['BATTERY', 'app_battery'], ['SKINS', 'app_skins'], ['TASK MANAGER', 'app_taskman']]);
 
 // an app's picture, or a tile with its first letters (the radio's own screen colours)
 export function appPicture(a) {

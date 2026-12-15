@@ -35,6 +35,9 @@ static const AppLocale_t app_labels[] = {
 	{ "AUDIO LINK", "ODS\203UCH BT", 0xef9945c7u,
 	  "MENU  W\203./WY\203.\n"
 	  "EXIT  ODS\203UCH TRWA" },
+	{ "BATTERY", "BATERIA", 0xa374f678u,
+	  "G\205RA/D\205\203: WIDOK\n"
+	  "EXIT: WR\205\201" },
 	{ "BITCHAT", "BITCHAT", 0xa6166fa8u,
 	  "1  NAPISZ DO WSZYSTKICH\n"
 	  "2  KTO JEST\n"
