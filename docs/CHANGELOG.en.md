@@ -1,6 +1,8 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Unreleased
+## S.1.37 · 15 December 2026
+
+### Quick Menu, Bluetooth and the Android app
 
 - The home page can prepare or copy a bug report to send by email.
 
@@ -17,6 +19,11 @@
 - **Quick Menu.** Hold **MENU** and press `1`–`9` or `0` to open one of ten shortcuts to radio settings or installed apps. Shortcuts can be reassigned on the radio.
 
 - Release labels omit a zero minor component, so the tag `v1.0.36` is shown as **S.1.36**. The installer still recognises earlier labels.
+
+- The backlight pulses before sleep and during standby keep the display black, including with **Daylight Display** enabled.
+
+- **Bluetooth LE.** The **Bluetooth → BT Pairing** screen shows the radio name, PIN and countdown. A phone and a computer can be paired in turn. One remote control session is active at a time.
+- The radio advertises its service UUID in the primary BLE advertisement and retries key distribution if the controller queue is busy. Baofeng UV5R 0.2.7 and the web programmer make device selection and connection errors clearer.
 
 ## S.1.36 · 15 December 2026
 

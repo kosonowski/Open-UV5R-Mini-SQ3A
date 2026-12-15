@@ -44,4 +44,4 @@ Przycisk **Układ ekranu** pozwala przejść między widokami na tym samym poł�
 | Kreator aplikacji i odsłuch | Edytor, kompilator modułów i strumień audio są planowane. |
 | TNC KISS | Kodek w obu kierunkach oraz podgląd danych z portu 0. Nadawanie KISS, połączenie z klientami zewnętrznymi i APRS-IS opisano w [projekcie TNC KISS i APRS](../docs/KISS-APRS-SQ3A.md). |
 
-Implementacja korzysta z protokołu [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini). Zgłoszenia przyjmuje [repozytorium SQ3A Edition](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues).
+Implementacja korzysta z protokołu [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini). Problemy z aplikacją można opisać w [formularzu zgłoszenia błędu](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/?lang=pl#report).

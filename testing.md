@@ -4,6 +4,14 @@ What is written but nobody has tried on a radio yet, as of 2026-11-30. Tick a bo
 
 Transmit tests: into a dummy load or on a band you may use, lowest power.
 
+## SQ3A S.1.37
+
+- [ ] With Daylight Display enabled, check that the display stays black during standby flashes and restores the correct colours on a key press or incoming signal.
+- [ ] Hold MENU to open Quick Menu. Assign a setting and an installed app to number keys. Check both shortcuts and persistence across a restart.
+- [ ] In Multiwatch, check both return channel settings after switching from B to A and after resuming with EXIT. Check the inactive S-meter scale and the shared antenna icon during RX and TX.
+- [ ] Enter a known partial battery percentage and check the displayed calibration after a restart. Repeat with a fully charged battery.
+- [ ] Open BT Pairing and pair Android 0.2.7. Reconnect from Android, disconnect it and pair the web programmer over BLE. Check that the saved Android pairing still works after restarting the radio.
+
 ## 1. First: the new start-up (do this before anything else)
 
 For a radio that has not run an image in parts (core, system, apps) before. It runs on one radio. **If the core doesn't start, the cable update may not work either and the only way back is the case-open rescue.** Have the rescue wires and a full backup ready. This build needs one full flash; after that updates go in parts.

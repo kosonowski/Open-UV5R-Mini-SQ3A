@@ -1,6 +1,8 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Niewydane
+## S.1.37 · 15 grudnia 2026
+
+### Szybkie menu, Bluetooth i aplikacja Android
 
 - Na stronie głównej można przygotować lub skopiować zgłoszenie błędu do wysłania e-mailem.
 
