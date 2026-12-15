@@ -19,7 +19,17 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 .site-nav a svg { flex: none; }
 .site-nav a:hover { background: var(--rail-hover, #1d3858); }
 .site-nav a[aria-current] { color: white; background: var(--rail-current, #295991); font-weight: 650; }
-.site-nav #n-coffee { margin-top: .55rem; color: #ffda92; }
+.site-nav .site-support {
+  gap: .65rem; min-height: 3rem; padding: .35rem .7rem .35rem .4rem; margin-block: .75rem .4rem;
+  border-radius: 999px; background: #007744; color: #fff; font-weight: 700; line-height: 1.2;
+  box-shadow: 0 .35rem .85rem #009b5a2e;
+}
+.site-nav .site-support:hover { background: #00814a; }
+.site-support-icon {
+  display: grid; place-items: center; flex: 0 0 2.2rem; height: 2.2rem;
+  border-radius: 50%; background: #fff; color: #008752;
+}
+.site-support-icon svg { width: 1.25rem; height: 1.25rem; }
 .site-nav :focus-visible { outline-color: var(--rail-accent, #9bd3ff); }
 #menu-trigger, .mini-brand, #tool-picker { display: none; }
 .site-options, .theme-pick { display: flex; align-items: center; gap: .4rem; }
