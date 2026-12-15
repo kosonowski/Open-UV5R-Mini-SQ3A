@@ -365,9 +365,12 @@ int main(int argc, char **argv)
 		m.side[1].meter = 4;
 		UI_MainDraw(&m, true);
 		bool compact = mode != SQ3A_SIGNAL_S;
-		uint8_t plus30 = compact ? 53u : 90u, plus50 = compact ? 66u : 112u;
+		uint8_t plus10 = compact ? 41u : 68u, plus30 = compact ? 53u : 90u, plus50 = compact ? 66u : 112u;
 		uint8_t label40 = compact ? 56u : 98u, label60 = compact ? 69u : 117u;
-		if (fb[23][plus30] != COLOR_BG || fb[23][plus30 + 1u] != COLOR_FAINT ||
+		if (fb[23][plus10] != COLOR_BG || fb[24][plus10] != COLOR_BG || fb[25][plus10] != COLOR_BG ||
+		    fb[24][plus10 - 1u] != COLOR_WARN || fb[24][plus10 + 1u] != COLOR_FAINT ||
+		    fb[76][plus10] != COLOR_BG || fb[27][plus10] != COLOR_BG ||
+		    fb[23][plus30] != COLOR_BG || fb[23][plus30 + 1u] != COLOR_FAINT ||
 		    fb[25][plus50] != COLOR_BG || fb[25][plus50 + 1u] != COLOR_FAINT ||
 		    fb[27][label40] != COLOR_DIM || fb[27][label60] != COLOR_DIM) {
 			printf("FAIL: missing or misaligned S-meter marks in mode %u\n", mode);
@@ -379,7 +382,8 @@ int main(int argc, char **argv)
 				m.side[1].freq = 2960000u;
 			drawn = 0;
 			UI_MainDraw(&m, false);
-			if (i == 3 && drawn != (mode == SQ3A_SIGNAL_S ? 3u : 48u)) {
+			/* -83 to -82 dBm crosses only the +10 gap, or rounds to the same column. */
+			if (i == 3 && drawn != (mode == SQ3A_SIGNAL_S ? 0u : 48u)) {
 				printf("FAIL: unnecessary signal redraw in mode %u (%u pixels)\n", mode, drawn);
 				return 1;
 			}

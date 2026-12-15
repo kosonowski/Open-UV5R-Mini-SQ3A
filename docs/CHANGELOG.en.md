@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The S-meter adds a tick at **S9+10 dB** on both VFOs and in every scale layout.
 - Button Map can open the VFO watch mode picker or cycle to the next mode, for example when holding **A/B**.
 - The text startup screen places **SQ3A.PL** above the radio name and battery status. The firmware version and build time appear at the bottom.
 - The programmer reconnects to the same radio after a firmware or add-on update, including when Bluetooth drops before the final reply. It checks the update after reconnecting.

@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- S-metr ma dodatkową kreskę przy **S9+10 dB** na obu VFO i w każdym widoku skali.
 - Mapa klawiszy pozwala przypisać otwieranie listy trybów VFO lub przełączanie na następny tryb, np. przez przytrzymanie **A/B**.
 - Tekstowy ekran startowy ma adres **SQ3A.PL** u góry, pod nim nazwę radia i stan akumulatora, a wersję oraz datę kompilacji u dołu.
 - Programator ponownie łączy się z tym samym radiem po aktualizacji firmware lub dodatków, także gdy Bluetooth rozłączy się przed ostatnią odpowiedzią. Po powrocie sprawdza wynik aktualizacji.

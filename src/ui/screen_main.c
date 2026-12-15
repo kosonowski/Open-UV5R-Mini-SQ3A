@@ -215,7 +215,7 @@ static void signal_cells(const char *now, const char *old, uint8_t x, uint8_t y,
 /* S1 through S9 and over S9 through +60 dB. Compact labels leave room for the dBm column. */
 static const struct { const char *label; uint8_t offset; bool compact; } SCALE_MARKS[] = {
 	{ "1", 0, true }, { "3", 12, false }, { "5", 24, true }, { "7", 36, false }, { "9", 48, true },
-	{ "20", 68, true }, { 0, 78, false }, { "40", 88, true }, { 0, 98, false }, { "60", 108, true },
+	{ 0, 58, false }, { "20", 68, true }, { 0, 78, false }, { "40", 88, true }, { 0, 98, false }, { "60", 108, true },
 };
 #define SCALE_LEFT 4u
 
