@@ -3,6 +3,7 @@
 ## Niewydane
 
 - Android, zgłaszanie błędów i historia zmian są dostępne z menu na osobnych stronach. Historia pokazuje niezależne karty wydań i doładowuje je po pięć.
+- Sekcja **Przed instalacją** w instalatorze wskazuje, gdzie wybrać wariant radia i wersję oprogramowania.
 
 - Dodatek **Bateria** pokazuje napięcie, kalibrację, wykres poziomu, czas TX/RX/czuwania i szacowany czas pracy od aktualnego poziomu.
 

@@ -16,6 +16,8 @@ Pierwsze osobne wydanie SQ3A z własnym tagiem to **S.1.26**. Instalator używa 
 
 ## Strona projektu i programator
 
+W [Instalacji](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/flash.html?lang=pl) sekcja **Przed instalacją** wyjaśnia przygotowanie radia. Krok 1 służy do wyboru wariantu i wersji fabrycznej, a w kroku 2 wybiera się wydanie do zainstalowania.
+
 W [Aktualizacjach](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#updates) zaktualizujesz system i sprawdzisz dostępność nowszych modułów. Do instalowania, aktualizowania i usuwania modułów służą [Dodatki](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#apps). Przełączanie widoków zachowuje połączenie z radiem.
 
 [Historia zmian](../web/changelog.html) pokazuje opublikowane wydania na osobnych kartach, po pięć naraz. Narzędzie `web/tools/mksite.py` tworzy `changelog.json` z opisów oznaczonych tagami wydań w [polskiej](../CHANGELOG.md) i [angielskiej](CHANGELOG.en.md) historii zmian. Test `node tests/firmware_notice.mjs` sprawdza porównanie opublikowanych wersji z identyfikatorem podłączonego radia. Podgląd aktualizacji nie wysyła żądania instalacji.

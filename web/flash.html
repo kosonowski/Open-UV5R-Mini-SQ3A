@@ -56,8 +56,9 @@
     <a data-i18n="phoneRemote" href="remote.html#remote">Remote</a> pages work over Bluetooth from an Android phone.</p>
 
   <section class="step risk" aria-labelledby="h-risk">
-    <h2 data-i18n="headingRisk" id="h-risk" class="label">Before you start</h2>
+    <h2 data-i18n="headingRisk" id="h-risk" class="label">Before installation</h2>
     <div class="body">
+      <p data-i18n="beforeInstall">Make a full backup of the radio's flash memory. In step 1 select the radio variant that matches its factory firmware. In step 2 select the firmware version you want to install.</p>
       <p data-i18n="riskFirst"><b data-i18n="riskFirstStrong">No build is known to be safe to flash.</b> This firmware is still being written, and so far it has run on
         exactly one radio.</p>
       <p data-i18n="riskRecovery">The cable update mode lives in the app: it's our code that looks for a PTT button and <kbd>=</kbd> at power-on, not a
@@ -71,7 +72,7 @@
   </section>
 
   <section class="step" aria-labelledby="h-radio">
-    <h2 data-i18n="headingRadio" id="h-radio" class="label"><span class="n">1</span> Radio</h2>
+    <h2 data-i18n="headingRadio" id="h-radio" class="label"><span class="n">1</span> Radio variant</h2>
     <div class="body">
       <p data-i18n="readRadio">Switch the radio off, hold <kbd>8</kbd> and switch it on. For a second the screen shows its kind:</p>
       <p data-i18n="readVersion" class="small">Check <b>MENU › Radio Info</b> too: it shows the firmware version. On an NRFB radio that is V0.04 or V0.05.
@@ -128,7 +129,7 @@
     <div class="body">
       <div class="version">
         <div class="ver-row">
-          <label data-i18n="labelVersion" for="ver">Version</label>
+          <label data-i18n="labelVersion" for="ver">Version to install</label>
           <select id="ver"></select>
         </div>
         <button id="ver-archive" class="link small" type="button" aria-controls="ver" aria-expanded="false" hidden>Show older versions</button>

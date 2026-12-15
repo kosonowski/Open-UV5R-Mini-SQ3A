@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Android, bug reporting and the changelog are available as separate pages from the menu. The changelog gives each release its own card and loads five at a time.
+- **Before installation** in the installer explains where to select the radio variant and firmware version.
 
 - The **Battery** add-on shows voltage, calibration, charge history, time spent transmitting, receiving and on standby, and a remaining-time estimate.
 
