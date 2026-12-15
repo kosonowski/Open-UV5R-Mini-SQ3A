@@ -50,10 +50,15 @@ const second = await r.shot('second');
 check(second !== first, 'DOWN scrolls');
 await r.key('UP');
 check(await r.shot('back') === first, 'UP scrolls back');
-for (let i = 0; i < 30; i++) await r.key('DOWN');
-const end = await r.shot('end');
+let end = first;
+for (let block = 0; block < 8; block++) {
+  for (let i = 0; i < 8; i++) await r.key('DOWN');
+  const current = await r.shot('end');
+  if (current === end) break;
+  end = current;
+}
 await r.key('DOWN');
-check(await r.shot('past') === end, 'DOWN at the end stays');
+check(end !== first && await r.shot('past') === end, 'DOWN at the end stays');
 await r.key('EXIT');
 check((await r.state()).includes('screen MAIN'), 'EXIT goes back');
 // BUTTON MAP's buttons: on the main screen's help, and on the help of the app a button opens
