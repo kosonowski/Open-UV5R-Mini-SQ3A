@@ -8,11 +8,14 @@ import { fontToGlyphs, drawPreview, drawMenuPreview, CELL_MIN, CELL_MAX, WIDTH_M
          MENU_W_MIN, MENU_W_MAX, MENU_H_MIN, MENU_H_MAX } from './lib/fontconv.js';
 import { updating, hasApp } from './apps.js';
 import { t } from './lib/remote-locale.js';
-import { language } from './lib/locale.js';
+import { language, number } from './lib/locale.js';
+import { radioGroups, radioSetting } from './lib/radio-settings-guide.js';
+import { transferProblem } from './lib/transfer-locale.js';
 import radioLabels from './lib/radio-labels-pl.js';
 
 const $ = id => document.getElementById(id);
-let link = null, conf = null, visible = false, loading = false, pic = null, job = false;
+let link = null, conf = null, visible = false, loading = null, pic = null, job = false;
+let openBeforeSearch = null;
 let ftData = null, ftFont = null, ftTimer = 0;   // the font file's bytes, and what came of drawing it
 const opts = new Map();                  // a list's choices, by its name and how many there are
 
@@ -21,174 +24,243 @@ function msg(t, kind = '') { $('smsg').textContent = t; $('smsg').className = 'm
 function pmsg(t, kind = '') { $('bmsg').textContent = t; $('bmsg').className = 'msg ' + kind; }
 function fontMsg(t, kind = '') { $('ftmsg').textContent = t; $('ftmsg').className = 'msg ' + kind; }
 
-// what is known about some of them; one not in here shows with the radio's own name
-const HELP = {
-  'FREQUENCY': t("The side in use."), 'CH NAME': t("The channel the radio is on."), 'STEP': t("What UP and DOWN move by."),
-  'SCAN ADD': t("Ordinary scan skips disabled channels. You can still select them individually in Multiwatch."), 'MODULATION': t("Auto uses AM on the airband."),
-  'A/B': t("Which side is selected."), 'DUAL WATCH': t("Listen on both sides."),
-  'WATCH MODE': t("Multiwatch checks A between channels on B. Use F, MENU, then * on the radio to edit the list."),
-  'SCAN MODE': t("What to do when a scan finds something."), 'TSCAN SAVE': t("Where a found tone goes."),
-  'TX TIMEOUT': t("Longest transmission."), 'BUSY LOCK': t("No transmitting while the channel is in use."),
-  'ROGER': t("A beep at the end of a transmission."), 'TAIL ELIM': t("Cuts the noise burst at the end of a transmission."),
-  'RPT TAIL': t("Keeps the speaker off this long after you let go of PTT."), 'PTT ID': t("Sends your DTMF code at the start, the end, or both."),
-  'VOX': t("Talking keys the radio."), 'DTMF HOLD': t("How long a received code stays on the screen."),
-  'SHOW A AS': t("How side A shows a channel."), 'SHOW B AS': t("How side B shows a channel."),
-  'BAT SAVE': t("The receiver sleeps part of the time when nothing happens."), 'SLEEP': t("Screen off after this long."), 'CHG SLEEP': t("Off: the radio stays awake while it charges, and sleeps again after you unplug it. It has to see the charger being plugged in."),
-  'LOCK PTT': t("The key lock also locks PTT."), 'MENU EXIT': t("The menu closes by itself after this long."),
-  '= PRESS': t("What the = key does on the main screen."), '= DOUBLE': t("Two quick presses of =."), '= HOLD': t("Holding =."),
-  'LAMP PRESS': t("The flashlight key on the main screen. Everywhere else it is still the flashlight."),
-  'A/B HOLD': t("Holding A/B on the main screen."), 'V/M HOLD': t("Holding V/M on the main screen."), 'MENU HOLD': t("Holding MENU on the main screen."),
-  'APRS LATITUDE': t("Degrees. South is negative."), 'APRS LONGITUDE': t("Degrees. West is negative."),
-  'APRS BEACON': t("Only while the APRS app is open."),
-  'APRS FREQUENCY': t("For the standalone APRS app. Enter PL/EU (144.800 MHz), AUTO (radio region), or a frequency in MHz."),
-};
-const ABBR = /^(A\/B|TX|RX|VOX|DTMF|PTT|ID|CH|FM|APRS|SSID|SQL|MHZ|BT|BLE|A|B|AS)$/;
+const ABBR = /^(A\/B|TX|RX|VOX|DTMF|PTT|ID|CH|FM|APRS|SSID|SQL|MHZ|BT|BLE|A|B|CTCSS|DCS|VFO|FM|AM|USB|LED|PTT-B|DBM)$/;
 function radioLabel(text) {
   return language === 'pl' && Object.hasOwn(radioLabels, text) ? radioLabels[text] : text;
 }
 
-function pretty(n) {                     // "TX TIMEOUT" -> "TX timeout"
-  const label = radioLabel(n);
-  if (label !== n) return label;
-  const t = n.split(' ').map(w => ABBR.test(w) ? (w === 'AS' ? 'as' : w) : w.toLowerCase()).join(' ');
-  return t[0].toUpperCase() + t.slice(1);
+function pretty(name) {
+  const title = radioLabel(name).split(' ').map(word =>
+    word.split('/').map(part => ABBR.test(part) ? (part === 'DBM' ? 'dBm' : part) : part.toLocaleLowerCase(language)).join('/')
+  ).join(' ').replace(/\bmultiwatch\b/g, 'Multiwatch').replace(/\bdual watch\b/g, 'Dual Watch');
+  return title.charAt(0).toLocaleUpperCase(language) + title.slice(1);
 }
 
-function rowEl(sec, r) {
-  const d = el('div', 'set'), l = el('label', 'set-name', pretty(r.name)), id = 'set-' + r.id;
-  l.htmlFor = id;
-  if (HELP[r.name]) l.append(el('span', 'set-help', HELP[r.name]));
-  const c = el('div', 'set-ctl');
-  if (r.kind === 'list' && r.a === 2 && r.value === (r.b ? 'ON' : 'OFF')) {
-    const i = el('input', 'toggle'); i.type = 'checkbox'; i.id = id; i.checked = !!r.b;
-    i.addEventListener('change', () => put(sec, r, i.checked ? 1 : 0));
-    c.append(i);
+const searchText = text => text.toLocaleLowerCase(language).normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/ł/g, 'l');
+const optionKey = row => row.name + ':' + row.a;
+const isToggle = row => row.kind === 'list' && row.a === 2 && row.value === (row.b ? 'ON' : 'OFF');
+const local = (pl, en) => language === 'pl' ? pl : en;
+
+function fillSelect(select, r, choices) {
+  const entries = choices.map((name, i) => new Option(radioLabel(name), i));
+  if (r.b < 0) entries.unshift(new Option(radioLabel(r.value), -1));
+  select.replaceChildren(...entries);
+  select.value = String(r.b);
+  select.disabled = !choices.length;
+}
+
+function rowEl(sec, r, help) {
+  const id = 'set-' + r.id;
+  const title = pretty(r.name);
+  const description = help || t("This option is provided by the connected firmware.");
+  const d = el('div', 'set');
+  d.dataset.search = searchText([r.name, title, description].join(' '));
+  const copy = el('div', 'set-copy');
+  const label = el('label', 'set-name', title);
+  label.htmlFor = id;
+  const details = el('p', 'set-help', description);
+  details.id = id + '-help';
+  copy.append(label, details);
+  const control = el('div', 'set-ctl');
+  const explain = node => node.setAttribute('aria-describedby', details.id);
+  if (isToggle(r)) {
+    const checkbox = el('input', 'toggle');
+    checkbox.type = 'checkbox'; checkbox.id = id; checkbox.checked = !!r.b;
+    explain(checkbox);
+    checkbox.addEventListener('change', () => put(sec, r, checkbox.checked ? 1 : 0));
+    control.append(checkbox);
   } else if (r.kind === 'list') {
-    const s = el('select'); s.id = id;
-    const known = opts.get(r.name + r.a);
-    if (r.b < 0) s.append(new Option(radioLabel(r.value), -1));
-    if (known) known.forEach((label, i) => s.append(new Option(radioLabel(label), i)));
-    else if (r.b >= 0) s.append(new Option(radioLabel(r.value), r.b));
-    s.value = r.b;
-    s.disabled = !known;
-    s.addEventListener('change', () => +s.value >= 0 && put(sec, r, s.value));
-    c.append(s);
+    const select = el('select');
+    select.id = id;
+    const known = opts.get(optionKey(r));
+    if (known) fillSelect(select, r, known);
+    else { select.append(new Option(radioLabel(r.value), r.b)); select.disabled = true; }
+    explain(select);
+    select.addEventListener('change', () => +select.value >= 0 && put(sec, r, select.value));
+    control.append(select);
   } else if (r.kind === 'step') {
-    const b = (t, v, label) => { const x = el('button', '', t); x.type = 'button'; x.setAttribute('aria-label', label + ' ' + pretty(r.name));
-      x.addEventListener('click', () => put(sec, r, v)); return x; };
-    const v = el('output', 'set-val', radioLabel(r.value)); v.id = id;
-    c.append(b('−', '-', t("Previous")), v, b('+', '+', t("Next")));
-  } else {                               // text, num, dec: sent when you leave the field or press Enter
-    const i = el('input'), unit = r.kind === 'text' ? '' : r.value.replace(/^-?[\d.]*\s*/, '');
-    i.type = 'text'; i.id = id; i.autocomplete = 'off'; i.spellcheck = false;
-    i.value = r.kind === 'text' ? r.value : r.value.replace(/\s.*$/, '');
-    if (r.kind === 'text') { i.maxLength = r.a; i.autocapitalize = 'characters'; } else { i.inputMode = r.a < 0 ? 'text' : r.kind === 'num' ? 'numeric' : 'decimal'; i.title = t("{0} to {1}", r.a, r.b); }
-    const was = i.value;
-    i.addEventListener('change', () => {
-      if (i.value.trim() === was) return;
-      const value = r.kind === 'text' && r.name !== 'APRS FREQUENCY' ? i.value : i.value.trim().replace(',', '.');
+    const button = (text, value, action) => {
+      const b = el('button', '', text);
+      b.type = 'button'; b.id = id + value;
+      b.setAttribute('aria-label', action + ' ' + title);
+      explain(b);
+      b.addEventListener('click', () => put(sec, r, value));
+      return b;
+    };
+    const value = el('output', 'set-val', radioLabel(r.value)); value.id = id;
+    control.append(button('−', '-', t("Previous")), value, button('+', '+', t("Next")));
+  } else {
+    const input = el('input'), unit = r.kind === 'text' ? '' : r.value.replace(/^-?[\d.]*\s*/, '');
+    input.type = 'text'; input.id = id; input.autocomplete = 'off'; input.spellcheck = false;
+    input.value = r.kind === 'text' ? r.value : r.value.replace(/\s.*$/, '');
+    explain(input);
+    if (r.kind === 'text') {
+      input.maxLength = r.a;
+      input.autocapitalize = 'characters';
+    } else {
+      input.inputMode = r.a < 0 ? 'text' : r.kind === 'num' ? 'numeric' : 'decimal';
+      input.title = t("{0} to {1}", r.a, r.b);
+    }
+    const original = input.value;
+    input.addEventListener('change', () => {
+      if (input.value.trim() === original) return;
+      const value = r.kind === 'text' && r.name !== 'APRS FREQUENCY' ? input.value : input.value.trim().replace(',', '.');
       put(sec, r, value);
     });
-    c.append(i);
-    if (unit) c.append(el('span', 'set-unit', unit === 'MHZ' ? 'MHz' : unit));
+    input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) input.blur(); });
+    control.append(input);
+    if (unit) control.append(el('span', 'set-unit', radioLabel(unit)));
   }
-  d.append(l, c);
+  d.append(copy, control);
   return d;
 }
 
-function renderSection(sec) {
-  let g = $('sec-' + sec.id);
-  if (!g) { g = el('section', 'set-group'); g.id = 'sec-' + sec.id; $('s-rows').append(g); }
+function renderSettings() {
+  const panel = $('s-rows');
   const focus = document.activeElement?.id;
-  g.textContent = '';
-  g.append(el('h3', 'sub-h', sec.name === 'APPS' ? t("Apps") : pretty(sec.name)));
-  for (const r of sec.rows) g.append(rowEl(sec, r));
-  g.hidden = !sec.rows.length;
-  if (focus?.startsWith('set-')) $(focus)?.focus({ preventScroll: true });
+  const current = new Map([...panel.children].map(card => [card.dataset.group, card]));
+  const rows = new Map(radioGroups.map(([key]) => [key, []]));
+  for (const section of conf.sections) {
+    for (const row of section.rows) {
+      const { group, help } = radioSetting(row.name, section.name, language);
+      rows.get(group).push(rowEl(section, row, help));
+    }
+  }
+  const hasSettings = [...rows.values()].some(list => list.length);
+  $('s-find').hidden = !hasSettings;
+  $('s-empty').hidden = hasSettings;
+  for (const [key, pl, en, infoPl, infoEn] of radioGroups) {
+    const list = rows.get(key);
+    let card = current.get(key);
+    if (!list.length && !card) continue;
+    if (!card) {
+      card = el('details', 'set-group');
+      card.dataset.group = key;
+      const summary = el('summary', 'set-group-summary');
+      const heading = el('span', 'set-group-label');
+      const title = local(pl, en), info = local(infoPl, infoEn);
+      card.dataset.search = searchText(title);
+      heading.append(el('strong', '', title), el('small', '', info));
+      summary.append(heading, el('span', 'set-group-count'));
+      card.append(summary, el('div', 'set-group-rows'));
+      const next = radioGroups.slice(radioGroups.findIndex(group => group[0] === key) + 1)
+        .map(([k]) => current.get(k)).find(Boolean);
+      panel.insertBefore(card, next || null);
+    }
+    card.lastElementChild.replaceChildren(...list);
+  }
+  filterSettings();
+  const previous = focus?.startsWith('set-') ? $(focus) : null;
+  if (previous?.getClientRects().length) previous.focus({ preventScroll: true });
 }
+
+function filterSettings() {
+  const words = searchText($('s-search').value.trim()).split(/\s+/).filter(Boolean);
+  const cards = [...$('s-rows').children];
+  if (words.length && !openBeforeSearch) {
+    openBeforeSearch = new Set(cards.filter(card => card.open).map(card => card.dataset.group));
+  }
+  let matches = 0;
+  for (const card of cards) {
+    let count = 0;
+    for (const row of card.lastElementChild.children) {
+      const text = card.dataset.search + ' ' + row.dataset.search;
+      row.hidden = !words.every(word => text.includes(word));
+      if (!row.hidden) count++;
+    }
+    card.hidden = !count;
+    if (words.length) card.open = !!count;
+    else if (openBeforeSearch) card.open = openBeforeSearch.has(card.dataset.group);
+    card.querySelector('.set-group-count').textContent = number.format(count);
+    matches += count;
+  }
+  if (!words.length) openBeforeSearch = null;
+  $('s-results').textContent = words.length ? t("Matching settings: {0}", number.format(matches)) : '';
+  $('s-no-match').hidden = !words.length || !!matches;
+}
+$('s-search').addEventListener('input', filterSettings);
 
 async function fillOptions(l) {
   for (const sec of conf?.sections || []) {
-    let got = false;
-    for (const r of sec.rows) {
-      if (r.kind !== 'list' || (r.a === 2 && r.value === (r.b ? 'ON' : 'OFF')) || opts.has(r.name + r.a)) continue;
-      const o = await readOptions(l, r);
+    for (const row of sec.rows) {
+      const key = optionKey(row);
+      if (row.kind !== 'list' || isToggle(row) || opts.has(key)) continue;
+      const choices = await readOptions(l, row);
       if (link !== l || !conf) return;
-      opts.set(r.name + r.a, o); got = true;
-    }
-    if (got && !$('sec-' + sec.id)?.contains(document.activeElement)) renderSection(sec);
-    else if (got) for (const r of sec.rows) {   // in use: only the lists that were waiting
-      const s = $('set-' + r.id), o = opts.get(r.name + r.a);
-      if (s?.disabled && o) {
-        s.replaceChildren(...o.map((label, i) => new Option(radioLabel(label), i)));
-        s.value = r.b;
-        s.disabled = false;
-      }
+      opts.set(key, choices);
+      const select = $('set-' + row.id);
+      if (select?.tagName === 'SELECT') fillSelect(select, row, choices);
     }
   }
 }
 
 async function load() {
-  if (!link || loading || !visible) return;
+  if (!link || loading === link || !visible) return;
   if (updating()) return msg(t("Wait for the update."));
   const l = link;
-  loading = true;
+  loading = l;
+  $('s-off').hidden = true;
+  $('s-controls').hidden = false;
   $('s-again').disabled = true;
   msg(t("Reading the settings…"));
   try {
     const c = await readConf(l);
-    for (const s of c.sections) {
-      s.rows = await readSection(l, s.id);
-      if (link !== l) throw new Error(t("the link was closed"));
+    for (const section of c.sections) {
+      if (link !== l) return;
+      section.rows = await readSection(l, section.id);
     }
+    if (link !== l) return;
     conf = c;
-    $('s-rows').textContent = '';
-    for (const s of c.sections) renderSection(s);
+    renderSettings();
     $('s-nosave').hidden = c.save;
     $('boot').hidden = !c.boot;
     $('fonts').hidden = !(c.font > 0);
     if (c.font > 0) readSlots();
     $('s-old').hidden = true;
     $('s-off').hidden = true;
-    msg('');
     await fillOptions(l);
+    if (link === l) msg('');
   } catch (e) {
     if (link === l) {
       $('s-old').hidden = !(e instanceof NoSettings);
-      msg(e instanceof NoSettings ? '' : t("Not read: ") + e.message, 'bad');
+      msg(e instanceof NoSettings ? '' : t("Not read: ") + transferProblem(e, 'The radio settings could not be read.'), 'bad');
+    }
+  } finally {
+    if (loading === l) loading = null;
+    if (link === l) {
+      $('fh').hidden = !hasApp(27);
+      $('s-again').disabled = false;
+      buttons();
     }
   }
-  loading = false;
-  $('fh').hidden = !link || !hasApp(27);  // FIND HUB
-  $('s-again').disabled = !link;
-  buttons();
 }
 
-async function reread(l, secs) {
-  const c = await readConf(l);
-  for (const s of secs) {
-    if (!c.sections.some(x => x.id === s.id)) s.rows = [];
-    else s.rows = await readSection(l, s.id);
+async function reread(l, sections) {
+  const next = await readConf(l);
+  for (const sec of sections) {
     if (link !== l) return;
-    renderSection(s);
+    sec.rows = next.sections.some(x => x.id === sec.id) ? await readSection(l, sec.id) : [];
+    if (link !== l) return;
   }
+  renderSettings();
   await fillOptions(l);
 }
 
 async function put(sec, r, value) {
   const l = link;
   if (!l || !conf) return;
-  if (updating() || job) { renderSection(sec); return msg(t("Wait for the transfer."), 'bad'); }
+  if (updating() || job || loading === l) { renderSettings(); return msg(t("Wait for the transfer."), 'bad'); }
   try {
     const now = await putSetting(l, r.id, value);
-    msg(`${pretty(r.name)} · ${radioLabel(now?.value ?? t('changed'))}`, 'good');
-    // a change can move others: the frequency moves the bandwidth choices, A/B moves the whole channel section
-    const at = conf.sections.indexOf(sec);
-    await reread(l, at <= 1 ? conf.sections.slice(0, 2) : [sec]);
+    if (link !== l || !conf) return;
+    msg([pretty(r.name), radioLabel(now?.value ?? t('changed'))].join(' · '), 'good');
+    // A/B and receiver changes can affect other values reported for the selected channel.
+    await reread(l, ['CHANNEL', 'SCAN'].includes(sec.name)
+      ? conf.sections.filter(section => ['CHANNEL', 'SCAN'].includes(section.name)) : [sec]);
   } catch (e) {
-    if (link !== l) return;
-    msg(t("{0} not changed: {1}", pretty(r.name), e.message), 'bad');
-    renderSection(sec);
+    if (link !== l || !conf) return;
+    msg(t("{0} not changed: {1}", pretty(r.name), transferProblem(e, 'Check the radio connection and try again.')), 'bad');
+    renderSettings();
   }
 }
 
@@ -484,6 +556,10 @@ export function disconnected() {
   link = conf = null;
   opts.clear();
   $('s-rows').textContent = '';
+  $('s-search').value = '';
+  $('s-controls').hidden = $('s-find').hidden = $('s-empty').hidden = $('s-no-match').hidden = true;
+  $('s-results').textContent = '';
+  openBeforeSearch = null;
   $('boot').hidden = $('fonts').hidden = $('fh').hidden = $('s-old').hidden = $('s-nosave').hidden = true;
   ftData = ftFont = null;
   $('ft-editor').hidden = true;

@@ -28,7 +28,7 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
   border: 0; width: auto; min-height: 2.5rem; padding: .3rem; }
 .theme-pick select { max-width: min(10rem, 45vw); min-width: 0; }
 .site-options option { color: var(--ink); background: var(--surface); }
-.conn-bar { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; min-width: 0; }
+.conn-bar { display: flex; align-items: center; justify-content: flex-start; gap: .75rem; min-width: 0; }
 .conn { display: flex; align-items: center; gap: .4rem; color: var(--muted); font: 500 .85rem/1.25 var(--f-body); }
 .conn.on { color: var(--ok); }
 .conn::before { content: ""; height: .48rem; width: .48rem; border-radius: 50%; background: currentColor; flex: none; }
@@ -54,7 +54,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #page-h, .page-title { margin-bottom: 1.5rem; }
 .remote-page #link-row { display: none; }
 .remote-page.choosing #link-row {
-  display: flex; position: fixed; z-index: 22; right: var(--inset); top: calc(var(--head) - .25rem); margin: 0;
+  display: flex; position: fixed; z-index: 22; left: calc(var(--rail) + var(--inset)); right: auto; top: calc(var(--head) - .25rem); margin: 0;
   background: var(--surface); padding: .75rem; border-radius: .7rem; border: 1px solid var(--rule);
   box-shadow: 0 .5rem 1.5rem #091d3d22; }
 .remote-page #b-off, .linked #link-row :is(#b-cable,#b-ble) { display: none; }
@@ -122,6 +122,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .cps-rpt-list { margin-top: 1rem; }
 .cps-form select, .cps-field input, .cps-field select { padding: .4rem; min-height: 2.4rem; }
 #cps-help { margin-top: 1rem; }
+#p-tools[data-cps-pane="radio"] :is(.working-copy, .cps-bar, #cps-link, #cps-help) { display: none; }
 
 /* Home, release history, installer, apps */
 .sq3a-hero { padding-block: 1.5rem 3rem; }
@@ -189,7 +190,16 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   .mini-brand { display: grid; }
   .mini-brand strong { font-size: 1.05rem; }
   .mini-brand span { font-size: .75rem; }
-  .conn-bar { margin-inline-start: auto; }
+  .remote-page { --head: calc(4.65rem + env(safe-area-inset-top,0px)); }
+  .remote-page .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: center;
+    column-gap: .7rem; row-gap: .12rem; }
+  .remote-page #menu-trigger { grid-column: 1; grid-row: 1 / span 2; }
+  .remote-page .mini-brand { grid-column: 2; grid-row: 1; align-self: end; }
+  .remote-page .mini-brand span { font-size: .68rem; }
+  .remote-page .conn-bar { display: contents; }
+  .remote-page .top .conn { grid-column: 2; grid-row: 2; align-self: start; font-size: .75rem; }
+  .remote-page #b-one { grid-column: 3; grid-row: 1 / span 2; }
+  .remote-page.choosing #link-row { left: 0; right: 0; }
   .top .conn { color: #d3e2f5; }
   .top .conn.on { color: #7ee0aa; }
   #menu-trigger { display: grid; place-items: center; color: white; background: transparent;
@@ -217,7 +227,6 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   .remote-page.view-remote:not(.focus) main.wrap { padding-top: .5rem; padding-bottom: .3rem; }
   .view-remote #page-h, #cps-count { display: none; }
   .top { gap: .6rem; }
-  .conn-bar { gap: .4rem; }
   .top .conn { font-size: .74rem; }
   #b-one { padding-inline: .6rem; }
   .remote-page.choosing #link-row { right: 0; left: 0; }
@@ -249,11 +258,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   #p-remote .remote-main, #p-remote .adv { box-shadow: none; border: 0; padding: 0; background: transparent; }
 }
 @media (max-width: 23rem) {
-  .remote-page { --head: calc(4.875rem + env(safe-area-inset-top,0px)); }
   .remote-page .top { gap: .42rem; }
-  .conn-bar { flex-direction: column; align-items: flex-end; justify-content: center;
-    gap: .15rem; padding-block: .3rem; }
-  .top .conn { font-size: .72rem; }
   #b-one { min-height: 2.25rem; padding: .3rem .65rem; }
   #cps-channels .cps-allbox { font-size: .74rem; margin-inline: 0; }
   #cps-q { flex-basis: 100%; }

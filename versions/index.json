@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "2508417841142690f6c7622e88d16bd8a134755a",
- "built": "v1.0.31",
+ "head": "c40ae77d43c7dfe6ec9ad022f73dc4520cf976e7",
+ "built": "v1.0.32",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.32",
+   "sha": "c40ae77d43c7dfe6ec9ad022f73dc4520cf976e7",
+   "date": "2026-12-15",
+   "time": 1797315928,
+   "subject": "Prepare SQ3A Edition 1.0.32 release",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.31",
    "sha": "2508417841142690f6c7622e88d16bd8a134755a",
@@ -239,10 +247,10 @@
  ],
  "commits": [
   {
-   "sha": "2508417841142690f6c7622e88d16bd8a134755a",
-   "date": "2026-12-14",
-   "time": 1797286737,
-   "subject": "Localize SQ3A update messages in Polish",
+   "sha": "c40ae77d43c7dfe6ec9ad022f73dc4520cf976e7",
+   "date": "2026-12-15",
+   "time": 1797315928,
+   "subject": "Prepare SQ3A Edition 1.0.32 release",
    "branches": [
     "codex/android-sq3a"
    ],
@@ -251,13 +259,45 @@
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "3dd68d7803fb83e7"
+   "fw": "5f1842aa3cdecf42"
   },
   {
-   "sha": "c5e84dcb4fdab310cf6a40ade3b4937ae58d431d",
+   "sha": "4f49088d1bae9e823bab79d1e967c992012f823f",
+   "date": "2026-12-15",
+   "time": 1797290022,
+   "subject": "Harden Android startup and Bluetooth pairing for Baofeng UV5R",
+   "same": "6802d640c90293761df4b4cd99023721c8447afb",
+   "fw": "5f1842aa3cdecf42",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "6802d640c90293761df4b4cd99023721c8447afb",
    "date": "2026-12-14",
-   "time": 1797285812,
-   "subject": "Publish SQ3A Edition website for 902f3a4",
+   "time": 1797288781,
+   "subject": "Prepare SQ3A 1.0.32 fixes from upstream review",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "5f1842aa3cdecf42"
+  },
+  {
+   "sha": "15f5d44a2730915712b3bc38e0b78d7b0a7affaa",
+   "date": "2026-12-14",
+   "time": 1797288132,
+   "subject": "Group and explain connected radio settings",
+   "same": "2508417841142690f6c7622e88d16bd8a134755a",
+   "fw": "3dd68d7803fb83e7",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "588cb0fc62dd4b5993a7c7092d25322ede05a5c9",
+   "date": "2026-12-14",
+   "time": 1797287543,
+   "subject": "Publish the revised SQ3A zone editor",
    "branches": [
     "gh-pages"
    ],
@@ -266,6 +306,28 @@
    ],
    "switches": 0,
    "fw": "44136fa355b3678a"
+  },
+  {
+   "sha": "bb86f83f8715753f6b7c8368df28753d279dc27c",
+   "date": "2026-12-14",
+   "time": 1797287445,
+   "subject": "Use a full-width editor for radio zones",
+   "same": "2508417841142690f6c7622e88d16bd8a134755a",
+   "fw": "3dd68d7803fb83e7",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "2508417841142690f6c7622e88d16bd8a134755a",
+   "date": "2026-12-14",
+   "time": 1797286737,
+   "subject": "Localize SQ3A update messages in Polish",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "3dd68d7803fb83e7"
   },
   {
    "sha": "902f3a4ebf5b9028c956b42c2f2fccf6f137c5ec",
@@ -326,18 +388,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "ff9aa6d80f524c67"
-  },
-  {
-   "sha": "43eca9922c6c91eaad173d225385528b0336392f",
-   "date": "2026-12-14",
-   "time": 1797281855,
-   "subject": "Add standby light modes and low-battery LED alert",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "1b6cc08d43b229fe"
   },
   {
    "sha": "31bf50feef1e0803402ba54e2b35720de0dffc89",
@@ -743,5 +793,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "2508417841142690f6c7622e88d16bd8a134755a"
+ "installer": "c40ae77d43c7dfe6ec9ad022f73dc4520cf976e7"
 }

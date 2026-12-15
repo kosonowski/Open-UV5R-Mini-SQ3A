@@ -47,7 +47,7 @@
     <div class="body">
       <p data-i18n="riskFirst"><b data-i18n="riskFirstStrong">No build is known to be safe to flash.</b> This firmware is still being written, and so far it has run on
         exactly one radio.</p>
-      <p data-i18n="riskRecovery">The cable update mode lives in the app: it's our code that looks for PTT-A + <kbd>=</kbd> at power-on, not a
+      <p data-i18n="riskRecovery">The cable update mode lives in the app: it's our code that looks for a PTT button and <kbd>=</kbd> at power-on, not a
         boot loader. So if a build crashes before it gets that far, you can't flash the radio over the cable any more.
         Getting it back then means opening the case and using the chip's ROM mode, with wires on the G, M and P pads,
         an ESP32 sending the keys, and a full flash backup you made beforehand
@@ -187,7 +187,7 @@
       <p id="serial-msg" class="msg"></p>
       <ol class="howto">
         <li data-i18n="flashStep1">Plug the K1 cable into the radio and the computer.</li>
-        <li data-i18n="flashStep2">Switch the radio off. Hold <b>PTT-A</b> and <kbd>=</kbd>, switch it on, and let go at <span class="lcd sm">UPDATE...</span></li>
+        <li data-i18n="flashStep2">Switch the radio off. Hold <b>PTT-A</b> and <kbd>=</kbd> at power-on and release when the screen shows <span class="lcd sm">UPDATE...</span> If that combination does not open update mode, turn the radio off and try <b>PTT-B</b> with <kbd>=</kbd>.</li>
         <li data-i18n="flashStep3">Press <b data-i18n="flashStepButton">Flash</b> and pick the cable's port.</li>
       </ol>
       <div id="rescue" class="rescue" hidden>
@@ -198,6 +198,7 @@
       <div id="nrfb-risk" class="rescue" hidden>
         <p data-i18n="nrfbRisk"><b data-i18n="nrfbRiskBold">NRFB has been tested on a small number of radios, including one V0.05 unit.</b> Match the file to the factory version. If it doesn't start on yours, or its update mode doesn't work there, the cable can't bring
           the radio back.</p>
+        <p data-i18n="nrfbTroubleshooting">An NRFB V0.05 user reported a loader stuck after error 0x88. For diagnosis, keep the byte log and note the factory version and exact error code. See <a data-i18n="nrfbIssue" href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/51">upstream issue #51</a>.</p>
         <label data-i18n="ackNrfb" class="ack"><input type="checkbox" id="ack-nrfb" autocomplete="off"> My radio shows <span class="lcd sm">5RMINI
           NRFB</span> and I accept that very few have tried this.</label>
       </div>
