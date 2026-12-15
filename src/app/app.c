@@ -5965,7 +5965,8 @@ static void key_action(uint8_t a)
 	light_wake();
 	changed();
 #if SETTINGS_ENABLE_SAVE
-	save_soon();
+	if (a != KA_DAYLIGHT)
+		save_soon();                    /* Daylight already wrote its own preference. */
 #endif
 }
 
