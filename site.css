@@ -21,12 +21,14 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 .site-nav a svg { flex: none; }
 .site-nav a:hover { background: var(--rail-hover, #1d3858); }
 .site-nav a[aria-current] { color: white; background: var(--rail-current, #295991); font-weight: 650; }
-.site-nav-footer { margin-top: auto; }
+.site-nav-footer { margin: auto -.25rem 0; padding-block-start: 1rem; }
+.site-support-copy { margin: 0 .45rem .55rem; color: #c7d8ed; font-size: .84rem; line-height: 1.4; text-wrap: pretty; }
 .site-nav .site-support {
-  gap: .65rem; min-height: 3rem; padding: .35rem .7rem .35rem .4rem; margin-block: .75rem .4rem;
-  border-radius: 999px; background: #007744; color: #fff; font-weight: 700; line-height: 1.2;
+  gap: .65rem; min-height: 3.375rem; padding: .45rem .8rem .45rem .45rem; margin-block: 0 .4rem;
+  border-radius: 999px; background: #007744; color: #fff; font-size: .95rem; font-weight: 700; line-height: 1.2;
   box-shadow: 0 .35rem .85rem #009b5a2e;
 }
+.site-support-label { min-width: 0; overflow-wrap: anywhere; }
 .site-nav .site-support:hover { background: #00814a; }
 @media (prefers-reduced-motion: no-preference) {
   .site-nav .site-support { animation: site-support-pulse 12s 4s infinite; }
@@ -55,6 +57,7 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 .conn.on { color: var(--ok); }
 .conn::before { content: ""; height: .48rem; width: .48rem; border-radius: 50%; background: currentColor; flex: none; }
 #b-one { flex: none; }
+.site-connect { flex: none; }
 .top #b-one:not(.primary) { border-color: var(--control-border); }
 button, a.button, input, select, textarea, #a-category { border-radius: .5rem; }
 button, a.button, .cps-bar button, .channel-search button { font: 600 .875rem/1.2 var(--f-body);
@@ -312,6 +315,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 @media (max-width: 62rem) {
   body { --rail: 0rem; --inset: 1rem; --head: calc(4rem + env(safe-area-inset-top,0px)); }
   .top { gap: .85rem; color: #fff; background: var(--rail-bg); padding-top: env(safe-area-inset-top,0px); }
+  .top .site-connect { margin-inline-start: auto; }
   .mini-brand { display: grid; }
   .mini-brand strong { font-size: 1.05rem; }
   .mini-brand span { font-size: .75rem; }

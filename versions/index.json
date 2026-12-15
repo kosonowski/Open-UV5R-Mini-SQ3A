@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "766074716d900259f885cc8a82b5e687f60cd87a",
- "built": "v1.0.38",
+ "head": "619dce07d404a7658546f457865a94bdb2f63ee2",
+ "built": "v1.0.39",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.39",
+   "sha": "619dce07d404a7658546f457865a94bdb2f63ee2",
+   "date": "2026-12-15",
+   "time": 1797353468,
+   "subject": "test: run real pairing ticks before the simulated PIN deadline",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.38",
    "sha": "766074716d900259f885cc8a82b5e687f60cd87a",
@@ -291,6 +299,7 @@
   "codex/android-pixel-launcher",
   "codex/android-sq3a",
   "codex/ble-pairing-reliability",
+  "codex/ble-pairing-screen",
   "codex/boot-screen-build-info",
   "codex/boot-screen-project-url",
   "codex/feature-android-download",
@@ -316,69 +325,109 @@
  ],
  "commits": [
   {
-   "sha": "766074716d900259f885cc8a82b5e687f60cd87a",
+   "sha": "619dce07d404a7658546f457865a94bdb2f63ee2",
    "date": "2026-12-15",
-   "time": 1797343979,
-   "subject": "Document the Multiwatch shortcuts and update their regression check",
+   "time": 1797353468,
+   "subject": "test: run real pairing ticks before the simulated PIN deadline",
    "branches": [
-    "codex/website-bug-report"
+    "codex/ble-pairing-screen"
    ],
    "tips": [
-    "codex/website-bug-report"
+    "codex/ble-pairing-screen"
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "d9b7af3359053ce1"
+   "fw": "7cdfa84ffef9fba8"
   },
   {
-   "sha": "9fe09d96ace5fffb51e5191c208f600d8032f6e2",
+   "sha": "4493e3f7e21771125ae38accc4047b973a1ec237",
    "date": "2026-12-15",
-   "time": 1797343456,
-   "subject": "Verify the second Multiwatch carrier by its tuned frequency",
-   "same": "5405f290d0f3e443f6f636ed619b5787176f4d99",
-   "fw": "d9b7af3359053ce1",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "5405f290d0f3e443f6f636ed619b5787176f4d99",
-   "date": "2026-12-15",
-   "time": 1797343304,
-   "subject": "Prepare S.1.38 and Android 0.2.8",
+   "time": 1797353181,
+   "subject": "release: prepare S.1.39 and Baofeng UV5R 0.2.9",
    "branches": [
-    "codex/website-bug-report"
+    "codex/ble-pairing-screen"
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "d9b7af3359053ce1"
+   "fw": "7cdfa84ffef9fba8"
   },
   {
-   "sha": "734e65c26f59907bbcbaa297bf6a5732b1da2657",
+   "sha": "f1d13bb82a65cc237e40e775357a6298e613b7e2",
    "date": "2026-12-15",
-   "time": 1797343303,
-   "subject": "Send website bug report drafts to GitHub Issues",
-   "same": "677d4e84732136a9682707283cba28ca6a62d6bc",
-   "fw": "c992cbc1d1967a54",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "677d4e84732136a9682707283cba28ca6a62d6bc",
-   "date": "2026-12-15",
-   "time": 1797343274,
-   "subject": "Multiwatch: skip a frequency for a configurable time with UP",
+   "time": 1797353074,
+   "subject": "backlight: extend the display timeout to three minutes",
    "branches": [
-    "codex/website-bug-report"
+    "codex/ble-pairing-screen"
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "c992cbc1d1967a54"
+   "fw": "64200791d55b9110"
   },
   {
-   "sha": "09e2b7d37615eaed674ef8dd67cd5f1e31e508a9",
+   "sha": "9b9ab8e0751c15c304f6c0e54737f3517eddc8d8",
    "date": "2026-12-15",
-   "time": 1797341413,
-   "subject": "Publish SQ3A Edition website for fd8785b",
+   "time": 1797352589,
+   "subject": "flashlight: cycle through steady light and three pulse intervals",
+   "branches": [
+    "codex/ble-pairing-screen"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "93f8ae7e6cc258bb"
+  },
+  {
+   "sha": "954571b95f1ba05765f9b3f8330b3311940adee1",
+   "date": "2026-12-15",
+   "time": 1797352156,
+   "subject": "bluetooth: confirm handoff and keep the active pairing PIN",
+   "branches": [
+    "codex/ble-pairing-screen"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "e1e4331614f207f0"
+  },
+  {
+   "sha": "897d721a63ad2bd46b012561e2643ea3d140ebb0",
+   "date": "2026-12-15",
+   "time": 1797351405,
+   "subject": "multiwatch: use the displayed B channel for PTT and resume",
+   "branches": [
+    "codex/ble-pairing-screen"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "6707112981b24f06"
+  },
+  {
+   "sha": "dc50b748fc2c1de8ebdef8672e1789f4d7c4a23b",
+   "date": "2026-12-15",
+   "time": 1797350157,
+   "subject": "ui: mark S9+10 dB on the S-meter scale",
+   "branches": [
+    "codex/ble-pairing-screen"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "f580287c25958d16"
+  },
+  {
+   "sha": "f74623c10a6f487ee4af12b4fede544aba3ea3bd",
+   "date": "2026-12-15",
+   "time": 1797349997,
+   "subject": "keys: choose or cycle VFO watch modes from the button map",
+   "branches": [
+    "codex/ble-pairing-screen"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "6ef5a3de1cc06d1f"
+  },
+  {
+   "sha": "d925d08b152a2dc4ee149d59edc39a022a17ebfb",
+   "date": "2026-12-15",
+   "time": 1797344195,
+   "subject": "Publish SQ3A Edition website for 7660747",
    "branches": [
     "gh-pages"
    ],
@@ -389,11 +438,28 @@
    "fw": "44136fa355b3678a"
   },
   {
+   "sha": "766074716d900259f885cc8a82b5e687f60cd87a",
+   "date": "2026-12-15",
+   "time": 1797343979,
+   "subject": "Document the Multiwatch shortcuts and update their regression check",
+   "branches": [
+    "codex/ble-pairing-screen",
+    "codex/website-bug-report"
+   ],
+   "tips": [
+    "codex/website-bug-report"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "d9b7af3359053ce1"
+  },
+  {
    "sha": "fd8785b88c97eaa7432b4cc761e4aa982c195b56",
    "date": "2026-12-15",
    "time": 1797340981,
    "subject": "Prepare the S.1.37 firmware and Android 0.2.7 release",
    "branches": [
+    "codex/ble-pairing-screen",
     "codex/website-bug-report"
    ],
    "edition": "SQ3A",
@@ -407,6 +473,7 @@
    "subject": "Give the Android app a mint pixel-art radio icon",
    "branches": [
     "codex/android-pixel-launcher",
+    "codex/ble-pairing-screen",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -423,6 +490,7 @@
    "subject": "Share a shorter antenna icon and show the idle S-meter scale",
    "branches": [
     "codex/android-pixel-launcher",
+    "codex/ble-pairing-screen",
     "codex/rx-tx-antenna-idle-scale",
     "codex/website-bug-report"
    ],
@@ -440,6 +508,7 @@
    "subject": "Feature the Android app on the project home page",
    "branches": [
     "codex/android-pixel-launcher",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/rx-tx-antenna-idle-scale",
     "codex/website-bug-report"
@@ -458,6 +527,7 @@
    "subject": "Calibrate the battery display at a manually entered percentage",
    "branches": [
     "codex/android-pixel-launcher",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
     "codex/rx-tx-antenna-idle-scale",
@@ -477,6 +547,7 @@
    "subject": "Choose the Multiwatch return channel",
    "branches": [
     "codex/android-pixel-launcher",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
     "codex/mw-return-channel",
@@ -497,6 +568,7 @@
    "subject": "Add configurable radio Quick Menu",
    "branches": [
     "codex/android-pixel-launcher",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
     "codex/mw-return-channel",
@@ -518,6 +590,7 @@
    "subject": "Use S.1.x labels for firmware releases",
    "branches": [
     "codex/android-pixel-launcher",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
     "codex/mw-return-channel",
@@ -540,6 +613,7 @@
    "subject": "Drive the LCD black during standby backlight pulses",
    "branches": [
     "codex/android-pixel-launcher",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
     "codex/mw-return-channel",
@@ -564,6 +638,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
     "codex/mw-return-channel",
@@ -588,6 +663,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
     "codex/mw-return-channel",
@@ -613,6 +689,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
     "codex/mw-return-channel",
@@ -639,6 +716,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
     "codex/mw-return-channel",
@@ -666,6 +744,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
     "codex/multiwatch-ptt-b-receive",
@@ -694,6 +773,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
@@ -723,6 +803,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
     "codex/lcd-standby-sleep",
@@ -753,6 +834,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
     "codex/lcd-standby-sleep",
@@ -784,6 +866,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
     "codex/lcd-standby-sleep",
@@ -816,6 +899,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -849,6 +933,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -883,6 +968,7 @@
    "branches": [
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -919,6 +1005,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -955,6 +1042,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -988,6 +1076,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1021,6 +1110,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1054,6 +1144,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1087,6 +1178,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1120,6 +1212,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1153,6 +1246,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1186,6 +1280,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1219,6 +1314,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1252,6 +1348,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1303,6 +1400,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1337,6 +1435,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1371,6 +1470,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1405,6 +1505,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1439,6 +1540,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1473,6 +1575,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1507,6 +1610,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1541,6 +1645,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1575,6 +1680,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1609,6 +1715,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1643,6 +1750,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1677,6 +1785,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1711,6 +1820,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1745,6 +1855,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1779,6 +1890,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1813,6 +1925,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1847,6 +1960,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1881,6 +1995,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1915,6 +2030,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1949,6 +2065,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -1983,6 +2100,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -2017,6 +2135,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -2051,6 +2170,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -2085,6 +2205,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -2119,6 +2240,7 @@
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
+    "codex/ble-pairing-screen",
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
@@ -2145,5 +2267,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "766074716d900259f885cc8a82b5e687f60cd87a"
+ "installer": "619dce07d404a7658546f457865a94bdb2f63ee2"
 }

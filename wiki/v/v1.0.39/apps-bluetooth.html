@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluetooth apps | SQ3A Edition</title>
+<meta name="description" content="Bluetooth apps: scan, beacon, serial, CHIRP, info, find hub, Bitchat, audio link and BLE spam.">
+<meta name="theme-color" content="#f4f7fb">
+<script src="../../../theme.js"></script>
+<link rel="stylesheet" href="wiki.css">
+<link rel="stylesheet" href="screenshot-preview.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">SQ3A</span> Wiki</a>
+  <select id="ver" aria-label="Wiki version"><option value="../../en/apps-bluetooth.html">Current wiki</option><option value="apps-bluetooth.html" selected>v1.0.39 (archive, English)</option><option value="../v1.0.38/apps-bluetooth.html">v1.0.38 (archive, English)</option><option value="../v1.0.37/apps-bluetooth.html">v1.0.37 (archive, English)</option><option value="../v1.0.36/apps-bluetooth.html">v1.0.36 (archive, English)</option><option value="../v1.0.35/apps-bluetooth.html">v1.0.35 (archive, English)</option><option value="../v1.0.34/apps-bluetooth.html">v1.0.34 (archive, English)</option><option value="../v1.0.33/apps-bluetooth.html">v1.0.33 (archive, English)</option><option value="../v1.0.32/apps-bluetooth.html">v1.0.32 (archive, English)</option><option value="../v1.0.31/apps-bluetooth.html">v1.0.31 (archive, English)</option><option value="../v1.0.30/apps-bluetooth.html">v1.0.30 (archive, English)</option><option value="../v1.0.29/apps-bluetooth.html">v1.0.29 (archive, English)</option><option value="../v1.0.28/apps-bluetooth.html">v1.0.28 (archive, English)</option><option value="../v1.0.27/apps-bluetooth.html">v1.0.27 (archive, English)</option><option value="../v1.0.26/apps-bluetooth.html">v1.0.26 (archive, English)</option><option value="../v1.0.25/apps-bluetooth.html">v1.0.25 (archive, English)</option><option value="../v1.0.24/apps-bluetooth.html">v1.0.24 (archive, English)</option><option value="../v1.0.23/apps-bluetooth.html">v1.0.23 (archive, English)</option><option value="../v1.0.22/apps-bluetooth.html">v1.0.22 (archive, English)</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html?lang=en">About</a>
+    <a href="../../../flash.html?lang=en">Installer</a>
+    <a href="../../../remote.html?lang=en#apps">Apps</a>
+    <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A">GitHub</a>
+    <a class="language" href="../../apps-bluetooth.html" hreflang="pl" lang="pl">Polski</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html" class="on">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot"><a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/wiki/README.md">How to edit the wiki</a></p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Apps</p>
+    <h1>Bluetooth apps</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#audio-link">AUDIO LINK</a></li><li><a href="#bitchat">BITCHAT</a></li><li><a href="#ble-scan">BLE SCAN</a></li><li><a href="#ble-spam">BLE SPAM</a></li><li><a href="#bt-beacon">BT BEACON</a></li><li><a href="#bt-cps">BT CPS</a></li><li><a href="#bt-info">BT INFO</a></li><li><a href="#bt-serial">BT SERIAL</a></li><li><a href="#find-hub">FIND HUB</a></li></ul></nav>
+<p>From <a href="https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps" rel="noopener">UV-5R-Mini-Apps</a>. For help with the keys, hold the flashlight key with the app open.</p>
+<h2 id="audio-link">AUDIO LINK</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.19</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/audiolink.png" data-screenshot-preview aria-label="Enlarge image – AUDIO LINK screen"><img src="img/apps/audiolink.png" alt="AUDIO LINK screen"></a><figcaption>AUDIO LINK screen</figcaption></figure>
+<p>Sends what the radio hears to your phone over Bluetooth; press Listen on the Remote page to hear it. Analog sound comes from the receive-audio wire while the main screen has the squelch open. While a digital mode runs (MODULATION), only the decoded voice goes out. MENU turns it on and off. About 4.4 KB/s, phone-call quality. Bluetooth headphones can't play it: the radio only has Bluetooth LE.</p>
+<p><strong>Needs a hardware change:</strong> a wire from the receiver chip's audio output to the processor's pin 34 (see the wire's page in the firmware's docs, RX-WIRE.md)</p>
+<h2 id="bitchat">BITCHAT</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>3.2</td><td>1.0.8</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/bitchat.png" data-screenshot-preview aria-label="Enlarge image – BITCHAT screen"><img src="img/apps/bitchat.png" alt="BITCHAT screen"></a><figcaption>BITCHAT screen</figcaption></figure>
+<p>The Bitchat mesh over Bluetooth. Radios with this app and phones with Bitchat find each other, share a public chat and can have private ones, and the radio passes messages on.</p>
+<h2 id="ble-scan">BLE SCAN</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/btscan.png" data-screenshot-preview aria-label="Enlarge image – BLE SCAN screen"><img src="img/apps/btscan.png" alt="BLE SCAN screen"></a><figcaption>BLE SCAN screen</figcaption></figure>
+<p>Bluetooth LE devices around you, strongest first.</p>
+<p><strong>Warning:</strong> Experimental.</p>
+<h2 id="ble-spam">BLE SPAM</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.3</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/blespam.png" data-screenshot-preview aria-label="Enlarge image – BLE SPAM screen"><img src="img/apps/blespam.png" alt="BLE SPAM screen"></a><figcaption>BLE SPAM screen</figcaption></figure>
+<p>Pairing pop-ups on phones nearby: Apple, Android, Samsung, Windows, a name flood, or all of them.</p>
+<p><strong>Warning:</strong> Interferes with other people's phones. Own devices only.</p>
+<h2 id="bt-beacon">BT BEACON</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.3</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/btbeacon.png" data-screenshot-preview aria-label="Enlarge image – BT BEACON screen"><img src="img/apps/btbeacon.png" alt="BT BEACON screen"></a><figcaption>BT BEACON screen</figcaption></figure>
+<p>Makes the radio a beacon: its name, an iBeacon or a web address.</p>
+<p><strong>Warning:</strong> Experimental.</p>
+<h2 id="bt-cps">BT CPS</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.5</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/btchirp.png" data-screenshot-preview aria-label="Enlarge image – BT CPS screen"><img src="img/apps/btchirp.png" alt="BT CPS screen"></a><figcaption>BT CPS screen</figcaption></figure>
+<p>Program the radio without the cable, from the web page's CPS or from CHIRP.</p>
+<p><strong>Warning:</strong> Experimental.</p>
+<h2 id="bt-info">BT INFO</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.3</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/btinfo.png" data-screenshot-preview aria-label="Enlarge image – BT INFO screen"><img src="img/apps/btinfo.png" alt="BT INFO screen"></a><figcaption>BT INFO screen</figcaption></figure>
+<p>The radio's Bluetooth address and what the chip can do.</p>
+<p><strong>Warning:</strong> Experimental.</p>
+<h2 id="bt-serial">BT SERIAL</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.3</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/btserial.png" data-screenshot-preview aria-label="Enlarge image – BT SERIAL screen"><img src="img/apps/btserial.png" alt="BT SERIAL screen"></a><figcaption>BT SERIAL screen</figcaption></figure>
+<p>A terminal over Bluetooth. Remote control and updates over Bluetooth need this one.</p>
+<p><strong>Warning:</strong> Experimental.</p>
+<h2 id="find-hub">FIND HUB</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/findhub.png" data-screenshot-preview aria-label="Enlarge image – FIND HUB screen"><img src="img/apps/findhub.png" alt="FIND HUB screen"></a><figcaption>FIND HUB screen</figcaption></figure>
+<p>A tracker signal that Android phones nearby report. Needs a Python tool on your PC, run every 4 days, and is not in the Google app. Not tried on a radio yet.</p>
+<p><strong>Warning:</strong> Experimental.</p>
+<nav class="pager"><a class="prev" href="apps-games.html"><span>Previous</span>Games</a><a class="next" href="bluetooth.html"><span>Next</span>Bluetooth</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>SQ3A Edition is an independent fork maintained by Artur Kosonowski. <a href="https://sq3a.pl/">SQ3A.pl</a> · <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">Open UV-5R Mini</a></p>
+  <p>Back up the radio before updating. <a href="../../../flash.html?lang=en">Installer</a></p>
+</footer>
+<script src="wiki.js"></script>
+<script type="module" src="screenshot-preview.js"></script>
+</body>
+</html>

@@ -8,6 +8,7 @@ import { applyManifest } from './lib/repos.js';
 import { verText } from './lib/patch.js';
 import { installOwn, radioApps, radioHave, ourNames, marketVersion } from './apps.js';
 import { t } from './lib/remote-locale.js';
+import { downloadFile } from './lib/android-link.js';
 
 const $ = id => document.getElementById(id);
 const STORE = 'uv5r-own-apps';                      // {draft, apps: {NAME: code}}
@@ -225,11 +226,8 @@ $('mk-file').addEventListener('change', async e => {
   list();
 });
 $('mk-save').addEventListener('click', () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([code()], { type: 'text/plain' }));
-  a.download = (nameOf(code()).toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'app') + (joinFiles(files) === files[0].text ? '.c' : '.app.txt');
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  const name = (nameOf(code()).toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'app') + (joinFiles(files) === files[0].text ? '.c' : '.app.txt');
+  downloadFile(name, new Blob([code()], { type: 'text/plain' })).catch(error => msg(t(error.message), 'bad'));
 });
 
 // --- start

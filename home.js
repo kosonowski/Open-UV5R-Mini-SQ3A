@@ -13,7 +13,14 @@ initBugReport(language === 'pl' ? page : undefined);
 const androidDownload = document.getElementById('android-download');
 const androidRelease = document.getElementById('android-release');
 async function showAndroidDownload() {
-  // The APK is added when publishing the Pages bundle.
+  // The release manifest and APK are added together when publishing the Pages bundle.
+  try {
+    const meta = await fetch(new URL('downloads/android-update.json', import.meta.url), { cache: 'no-cache' });
+    if (meta.ok) {
+      const { file } = await meta.json();
+      if (/^Baofeng-UV5R-\d+\.\d+\.\d+-debug\.apk$/.test(file)) androidDownload.href = 'downloads/' + file;
+    }
+  } catch { /* an older release can still use the link in the page */ }
   const { href, pathname } = new URL(androidDownload.href);
   const response = await fetch(href, { method: 'HEAD' });
   if (!response.ok || response.headers.get('content-type')?.startsWith('text/html')) throw new Error('APK unavailable');

@@ -11,10 +11,12 @@ import { t } from './lib/remote-locale.js';
 import { language, number } from './lib/locale.js';
 import { radioGroups, radioSetting } from './lib/radio-settings-guide.js';
 import { transferProblem } from './lib/transfer-locale.js';
+import { downloadFile } from './lib/android-link.js';
 import radioLabels from './lib/radio-labels-pl.js';
 
 const $ = id => document.getElementById(id);
 let link = null, conf = null, visible = false, loading = null, pic = null, job = false;
+let backgroundSettings = null;
 let openBeforeSearch = null;
 let ftData = null, ftFont = null, ftTimer = 0;   // the font file's bytes, and what came of drawing it
 const opts = new Map();                  // a list's choices, by its name and how many there are
@@ -195,7 +197,7 @@ async function fillOptions(l) {
 }
 
 async function load() {
-  if (!link || loading === link || !visible) return;
+  if (!link || link.lent || loading === link || !visible) return;
   if (updating()) return msg(t("Wait for the update."));
   const l = link;
   loading = l;
@@ -234,6 +236,15 @@ async function load() {
     }
   }
 }
+
+function scheduleSettings() {
+  if (loading === link && backgroundSettings) return backgroundSettings;
+  const task = load().finally(() => { if (backgroundSettings === task) backgroundSettings = null; });
+  return backgroundSettings = task;
+}
+
+export async function settingsIdle() { await backgroundSettings; }
+export function resumeSettings() { if (!conf) scheduleSettings(); }
 
 async function reread(l, sections) {
   const next = await readConf(l);
@@ -312,9 +323,7 @@ $('bt-off').addEventListener('click', () => {
   });
 });
 $('bt-dl').addEventListener('click', () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([pic])); a.download = 'boot-picture.bin'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  downloadFile('boot-picture.bin', new Blob([pic])).catch(error => pmsg(t(error.message), 'bad'));
 });
 
 // --- the fonts (src/ui/userfont.h; packed by lib/fontpack.js, drawn by lib/fontconv.js). One slot can draw the channel
@@ -497,11 +506,8 @@ $('ft-dl').addEventListener('click', () => {
   if (!ftFont) return;
   let bytes;
   try { bytes = pack(); } catch (e) { return fontMsg(e.message, 'bad'); }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([bytes]));
-  a.download = ($('ft-name').value.trim().replace(/[^A-Za-z0-9_-]+/g, '_') || 'font') + '.fnt';
-  a.click();
-  URL.revokeObjectURL(a.href);
+  const name = ($('ft-name').value.trim().replace(/[^A-Za-z0-9_-]+/g, '_') || 'font') + '.fnt';
+  downloadFile(name, new Blob([bytes])).catch(error => fontMsg(t(error.message), 'bad'));
 });
 const pack = () => packFont({ width: ftFont.width, height: ftFont.height, name: $('ft-name').value, glyphs: ftFont.glyphs });
 $('ft-up').addEventListener('click', () => fontJob(t("Uploading"), async l => {
@@ -547,11 +553,11 @@ $('fh-form').addEventListener('submit', async e => {
   } catch (err) { fmsg(t("The radio did not take it: ") + err.message, 'bad'); }
 });
 
-$('s-again').addEventListener('click', load);
+$('s-again').addEventListener('click', scheduleSettings);
 
 // --- remote.js
 export const busy = () => job;
-export function connected(l) { link = l; conf = null; load(); }
+export function connected(l) { link = l; conf = null; scheduleSettings(); }
 export function disconnected() {
   link = conf = null;
   opts.clear();
@@ -579,5 +585,5 @@ export function disconnected() {
 export function shown(on) {
   visible = on;
   $('fh').hidden = !link || !hasApp(27);
-  if (on && link && !conf) load();
+  if (on && link && !conf) scheduleSettings();
 }
