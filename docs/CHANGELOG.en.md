@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **About** adds a third page with QR codes for the project website and the Buy Me a Coffee link. Each code can be displayed on its own.
+
 - **MW Fast** skips quiet VFO-B channels sooner. Channels with a possible signal keep the full carrier and tone check.
 
 ## S.1.39 · 15 December 2026

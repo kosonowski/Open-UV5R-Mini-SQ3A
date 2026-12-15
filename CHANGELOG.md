@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **O radiu** ma trzecią podstronę z kodami QR do strony projektu i „Postaw kawę”. Każdy kod można wyświetlić osobno na ekranie radia.
+
 - **Szybkie MW** skraca sprawdzanie cichych kanałów VFO-B. Kanały z możliwym sygnałem zachowują pełny czas sprawdzania nośnej i tonu.
 
 ## S.1.39 · 15 grudnia 2026

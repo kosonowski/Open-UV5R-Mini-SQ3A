@@ -79,6 +79,7 @@
 #include "driver/wire.h"
 #include "driver/uart.h"
 #include "ui/helper.h"
+#include "ui/about_qr.inc"
 #include "ui/lang.h"
 #include "ui/textentry.h"
 #include "ui/screen_main.h"
@@ -105,7 +106,9 @@ typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, 
 static const AppDef_t *s_app;            /* the app open (SCREEN_APP) */
 
 static Screen_t s_screen;
-static bool     s_about_software;       /* page 2 of MENU -> ABOUT */
+enum { ABOUT_RADIO, ABOUT_SOFTWARE, ABOUT_LINKS };
+static uint8_t  s_about_page;
+static bool     s_about_coffee;
 static bool     s_redraw = true;         /* whole screen */
 
 /* Something shown changed. The main screen draws only what differs from what it shows (UI_MainDraw), so it needs no
@@ -2590,8 +2593,10 @@ static void go(Screen_t s)
 	s_menu_say = 0;
 	if (s != SCREEN_MENU && s != SCREEN_HELP)
 		s_quick_assign = false;
-	if (s == SCREEN_ABOUT && s_screen == SCREEN_MENU)
-		s_about_software = false;
+	if (s == SCREEN_ABOUT && (s_screen == SCREEN_MENU || s_screen == SCREEN_QUICK)) {
+		s_about_page = ABOUT_RADIO;
+		s_about_coffee = false;
+	}
 	s_screen = s;
 	app_text_scope(s == SCREEN_APP ? s_app : 0);
 	s_redraw = true;
@@ -3845,17 +3850,45 @@ static void draw_about_software(void)
 	about_line(FW_UPSTREAM_BASE, 103, COLOR_INFO);
 }
 
+static void draw_about_links(void)
+{
+	/* Keep the four-module quiet zone and use fixed colours in every radio theme. */
+	const uint8_t (*qr)[ABOUT_QR_STRIDE] = s_about_coffee ? ABOUT_QR_COFFEE : ABOUT_QR_WEBSITE;
+	const unsigned quiet = 4u, scale = 2u, pixels = (ABOUT_QR_SIZE + 2u * quiet) * scale;
+
+	ST7735S_SetWindow((LCD_WIDTH - pixels) / 2u, 15, pixels, pixels);
+	for (unsigned y = 0; y < pixels; ++y) {
+		unsigned row = y / scale;
+		for (unsigned x = 0; x < pixels; ++x) {
+			unsigned col = x / scale;
+			bool dark = row >= quiet && row < ABOUT_QR_SIZE + quiet &&
+			            col >= quiet && col < ABOUT_QR_SIZE + quiet &&
+			            (qr[row - quiet][(col - quiet) / 8u] & (0x80u >> ((col - quiet) % 8u)));
+			ST7735S_PushPixel(dark ? 0x0000u : 0xFFFFu);
+		}
+	}
+	ST7735S_End();
+	UI_PrintString(UI_Local("1  WEBSITE"), 3, 101, s_about_coffee ? COLOR_DIM : COLOR_ACCENT, COLOR_BG, 1);
+	UI_PrintString(UI_Local("2  COFFEE"), 74, 101, s_about_coffee ? COLOR_ACCENT : COLOR_DIM, COLOR_BG, 1);
+}
+
 static void draw_about(void)
 {
-	ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
-	UI_TitleBar(UI_Local(s_about_software ? "SOFTWARE" : "ABOUT"), 0);
-	if (s_about_software)
+	static const char *const pages[] = { "1/3", "2/3", "3/3" };
+	const char *title = s_about_page == ABOUT_LINKS ? (s_about_coffee ? "BUY A COFFEE" : "WEBSITE")
+	                  : s_about_page == ABOUT_SOFTWARE ? "SOFTWARE" : "ABOUT";
+
+	ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
+	UI_TitleBar(UI_Local(title), 0);
+	if (s_about_page == ABOUT_LINKS)
+		draw_about_links();
+	else if (s_about_page == ABOUT_SOFTWARE)
 		draw_about_software();
 	else
 		draw_about_radio();
 	ST7735S_FillRect(7, 112, 114, 1, COLOR_BAR);
 	UI_PrintString(UI_Local("UP/DOWN  EXIT"), 3, 117, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString(s_about_software ? "2/2" : "1/2", 108, 117, COLOR_INFO, COLOR_BG, 1);
+	UI_PrintString(pages[s_about_page], 108, 117, COLOR_INFO, COLOR_BG, 1);
 }
 
 /* Restart into the boot ROM's USB download mode (the rescue mode), without the USB key. In every build, not only
@@ -5675,9 +5708,12 @@ static void draw_help(void)
 		help_buttons(0);
 	UI_HelpAdd(lines);
 	if (s_help_from == SCREEN_ABOUT) {
-		if (MODULES_Find(MOD_SYSINFO))
+		if (s_about_page == ABOUT_LINKS) {
+			UI_HelpAdd(UI_Local("1  WEBSITE"));
+			UI_HelpAdd(UI_Local("2  COFFEE"));
+		} else if (MODULES_Find(MOD_SYSINFO))
 			UI_HelpAdd(gSq3a.language ? "1  DANE SYSTEMU" : "1  SYSTEM INFO");
-		if (DEBUGGING && !s_about_software)
+		if (DEBUGGING && s_about_page == ABOUT_RADIO)
 			UI_HelpAdd(gSq3a.language ? "MENU  PRZE" PL_L PL_A "CZ DEBUG" : "MENU  TOGGLE DEBUG");
 	}
 	UI_HelpAdd(more);
@@ -8016,14 +8052,19 @@ void APP_Tick(void)
 				reboot_to_rescue();
 			}
 			if (base == KEY_ACT_UP || base == KEY_ACT_DOWN) {
-				bool software = base == KEY_ACT_DOWN;
-				if (s_about_software != software) {
-					s_about_software = software;
+				if (base == KEY_ACT_UP && s_about_page > ABOUT_RADIO) {
+					--s_about_page;
+					s_redraw = true;
+				} else if (base == KEY_ACT_DOWN && s_about_page < ABOUT_LINKS) {
+					++s_about_page;
 					s_redraw = true;
 				}
-			} else if (k == KEY_1 && MODULES_Find(MOD_SYSINFO)) {   /* EXIT comes back to the same page */
-				app_open(MODULES_Find(MOD_SYSINFO));
-			} else if (DEBUGGING && !s_about_software && k == KEY_ACT_MENU) {
+			} else if (s_about_page == ABOUT_LINKS && (k == KEY_1 || k == KEY_2)) {
+				s_about_coffee = k == KEY_2;
+				s_redraw = true;
+			} else if (k == KEY_1 && s_about_page != ABOUT_LINKS && MODULES_Find(MOD_SYSINFO)) {
+				app_open(MODULES_Find(MOD_SYSINFO));       /* EXIT comes back to the same page */
+			} else if (DEBUGGING && s_about_page == ABOUT_RADIO && k == KEY_ACT_MENU) {
 				gDebug = !gDebug;
 				s_redraw = true;
 #if SETTINGS_ENABLE_SAVE

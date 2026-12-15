@@ -131,6 +131,6 @@ Włącz radio z przytrzymanym `=`, aby otworzyć trzy dodatkowe pozycje na końc
 
 Na ekranie **O RADIU** przedrostek **SQ3A-** poprzedza numer wydania lub skrót commitu wersji roboczej. **KOMPILACJA UTC** pokazuje datę i godzinę utworzenia pliku z dokładnością do sekundy. Czas pozostaje taki sam po instalacji i ponownym uruchomieniu radia.
 
-Na stronie **1/2** widać nazwę i wariant urządzenia, wersję systemu oraz kompilację. **DÓŁ** otwiera stronę **2/2**, **Oprogramowanie**, z danymi kontaktowymi SQ3A i informacją o wydaniu bazowym. **GÓRA** wraca do strony **1/2**, a {{EXIT}} do menu.
+Na stronie **1/3** widać nazwę i wariant urządzenia, wersję systemu oraz kompilację. **DÓŁ** otwiera stronę **2/3**, **Oprogramowanie**, z danymi kontaktowymi SQ3A i informacją o wydaniu bazowym. Na stronie **3/3** klawisz {{1}} pokazuje kod QR strony projektu, a {{2}} kod „Postaw kawę”. **GÓRA** cofa o stronę, a {{EXIT}} do menu.
 
-{{1}} otwiera informacje o baterii, kalibracji, pamięci i stanie radia. `*` przechodzi do USB ROM procesora. To tryb serwisowy korzystający z pól na płytce, opisany w [pomocy](help.md#the-radio-does-not-start-and-the-cable-cannot-reach-it).
+Na dwóch pierwszych stronach {{1}} otwiera informacje o baterii, kalibracji, pamięci i stanie radia. `*` przechodzi do USB ROM procesora. To tryb serwisowy korzystający z pól na płytce, opisany w [pomocy](help.md#the-radio-does-not-start-and-the-cable-cannot-reach-it).
