@@ -1,6 +1,11 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Unreleased
+## SQ3A Edition 1.0.35 · 15 December 2026
+
+### Daylight display and link previews
+
+- **Daylight Display** uses a white background on the main screen and menus. Toggle it in **System** or assign it to a shortcut. Switching it off restores the selected skin.
+- The home page, installer and programmer have link preview images and descriptions. **Buy me a coffee** sits at the bottom of the sidebar and pulses gently when the system allows animations.
 
 - The radio menu and web programmer explain the 1:1, 1:2 and 1:4 listen windows and how sleep differs from battery saving.
 - Standby backlight flashes keep the LCD blank. A key press or reception brings the screen back.

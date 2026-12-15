@@ -38,6 +38,8 @@ W **MENU → SYSTEM → WERSJA MENU** wybierz domyślne **V2 Z OPISEM** albo **V
 
 W sekcji **SYSTEM** ustawienia dźwięku i odbioru są na początku. Dalej znajdziesz ekran i S-metr, zasilanie i czuwanie, klawisze i menu, język i start radia oraz diagnostykę. Numery skrótów odpowiadają aktualnej kolejności na liście.
 
+**MENU → SYSTEM → JASNY EKRAN** włącza białe tło i ciemne napisy na ekranie głównym i w menu. Radio zapamiętuje tryb po wyłączeniu. Aby przełączać go skrótem, otwórz **MENU → SYSTEM → MAPA KLAWISZY**, wybierz gest, np. **= KRÓTKO**, i przypisz **JASNY EKRAN**. Po wyłączeniu trybu wraca aktualna skórka. Osobno instalowane aplikacje korzystają z własnych palet.
+
 ## Skórki SQ3A
 
 Na stronie wybierz **Jasny**, **Ciemny OLED** lub **Według systemu**, aby przeglądarka używała jednej z tych dwóch palet zgodnie z ustawieniem urządzenia. Na telefonie lista **Motyw** jest w menu bocznym. Android stosuje jasny lub ciemny tryb systemu.

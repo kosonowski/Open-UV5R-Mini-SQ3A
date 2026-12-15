@@ -1,6 +1,7 @@
 /* Open-UV5R-Mini: the screen's colors. See ui/theme.h.
  *
- * The system's screens read gTheme through the COLOR_* macros. An app changes it through SYS_FEATURE_THEME, and the
+ * The system's screens read the active palette through the COLOR_* macros. An app changes the saved theme through
+ * SYS_FEATURE_THEME, and the
  * colors are kept in the external flash at 0xB000 (EXTFLASH_THEME_LO/HI, one sector, blank in the radios read):
  *
  *   +0   'T' 'H' 'M' '1'   magic
@@ -20,6 +21,7 @@
 #include "driver/extflash.h"
 #include "radio/radio.h"
 #include "store/settings.h"
+#include "store/sq3a.h"
 #include "ui/userfont.h"
 
 enum { THEME_REC_LEN = 6 + 2 * THEME_COUNT + 4 };
@@ -29,11 +31,24 @@ static const uint16_t s_default[THEME_COUNT] = {
 	THEME_DEFAULT_ACCENT, THEME_DEFAULT_INFO, THEME_DEFAULT_RX, THEME_DEFAULT_TX, THEME_DEFAULT_WARN,
 };
 
+static const uint16_t s_daylight[THEME_COUNT] = {
+	[THEME_BG] = RGB565(255, 255, 255),     [THEME_BAR] = RGB565(231, 238, 246),
+	[THEME_TEXT] = RGB565(16, 23, 34),     [THEME_DIM] = RGB565(63, 78, 99),
+	[THEME_FAINT] = RGB565(176, 189, 205), [THEME_ACCENT] = RGB565(39, 144, 212),
+	[THEME_INFO] = RGB565(29, 76, 125),   [THEME_RX] = RGB565(0, 98, 61),
+	[THEME_TX] = RGB565(163, 30, 43),     [THEME_WARN] = RGB565(137, 67, 0),
+};
+
 /* An ordinary .bss array: at 2026-12-11 the .bss region had 1,400 bytes free (__bss_end 0x21A88, with the system
  * font's 384 bytes taken, ui/userfont.c), while .ram2 had 12 left, so the theme does not take .ram2's last bytes.
  * THEME_Init fills it at power-on all the same. */
 uint16_t gTheme[THEME_COUNT];
 _Static_assert(sizeof gTheme == 2 * THEME_COUNT, "the colors' layout changed");
+
+uint16_t THEME_DrawColor(unsigned role)
+{
+	return (gSq3a.daylight ? s_daylight : gTheme)[role];
+}
 
 /* The record's two font slots: the channel name's and the system's, 0 for the built-in font. A byte each: the fonts
  * themselves are ui/userfont.c's. */

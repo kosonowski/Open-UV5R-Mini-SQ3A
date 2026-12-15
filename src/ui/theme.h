@@ -1,8 +1,8 @@
 /* Open-UV5R-Mini: the screen's colors, in one place so every screen looks the same (RGB565).
  *
- * The system image draws with the COLOR_* macros, which read gTheme (ui/theme.c): an app changes them at run time
- * through SYS_FEATURE_THEME, and the record is kept in the external flash. A module is linked on its own and cannot
- * reach gTheme, so it is built without THEME_DYNAMIC (the Makefile passes it to the system's units only) and its
+ * The system image draws with the COLOR_* macros, which select the daylight palette or the saved theme (ui/theme.c).
+ * An app changes the saved theme through SYS_FEATURE_THEME. A module is linked on its own, so it is built without
+ * THEME_DYNAMIC (the Makefile passes it to the system's units only) and its
  * COLOR_* are the defaults below: an app keeps the colors it was written with.
  */
 #ifndef UI_THEME_H
@@ -35,16 +35,17 @@ enum {
 
 #ifdef THEME_DYNAMIC
 extern uint16_t gTheme[THEME_COUNT];
-#define COLOR_BG     gTheme[THEME_BG]
-#define COLOR_BAR    gTheme[THEME_BAR]
-#define COLOR_TEXT   gTheme[THEME_TEXT]
-#define COLOR_DIM    gTheme[THEME_DIM]
-#define COLOR_FAINT  gTheme[THEME_FAINT]
-#define COLOR_ACCENT gTheme[THEME_ACCENT]
-#define COLOR_INFO   gTheme[THEME_INFO]
-#define COLOR_RX     gTheme[THEME_RX]
-#define COLOR_TX     gTheme[THEME_TX]
-#define COLOR_WARN   gTheme[THEME_WARN]
+uint16_t THEME_DrawColor(unsigned role);
+#define COLOR_BG     THEME_DrawColor(THEME_BG)
+#define COLOR_BAR    THEME_DrawColor(THEME_BAR)
+#define COLOR_TEXT   THEME_DrawColor(THEME_TEXT)
+#define COLOR_DIM    THEME_DrawColor(THEME_DIM)
+#define COLOR_FAINT  THEME_DrawColor(THEME_FAINT)
+#define COLOR_ACCENT THEME_DrawColor(THEME_ACCENT)
+#define COLOR_INFO   THEME_DrawColor(THEME_INFO)
+#define COLOR_RX     THEME_DrawColor(THEME_RX)
+#define COLOR_TX     THEME_DrawColor(THEME_TX)
+#define COLOR_WARN   THEME_DrawColor(THEME_WARN)
 #else
 #define COLOR_BG     THEME_DEFAULT_BG
 #define COLOR_BAR    THEME_DEFAULT_BAR

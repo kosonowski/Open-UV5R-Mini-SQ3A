@@ -21,6 +21,10 @@ class Radio extends LineLink {
     { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.proc.stdout }).on('line', l => {
       assert(!l.startsWith('EXT WRITE OUTSIDE'), l);
+      if (l.startsWith('#lcd ')) {
+        const pixels = l.split(' ')[2];
+        if (pixels !== 'same') this.pixels = Buffer.from(pixels, 'hex');
+      }
       if (l !== '.' && !l.startsWith('#')) this.gotText(l + '\n');
     });
   }
@@ -44,6 +48,11 @@ class Radio extends LineLink {
     this.proc.stdin.write(`EXT ${path}\n`);
     for (let i = 0; i < 5; i++) await this.cmd('ping');
   }
+  async background() {
+    this.proc.stdin.write('LCD\n');
+    await this.cmd('ping');
+    return this.pixels.readUInt16BE((104 * 128 + 126) * 2);
+  }
   async configure(values) {
     for (const section of (await readConf(this)).sections)
       for (const row of await readSection(this, section.id))
@@ -58,6 +67,10 @@ image.fill(0, sq3aOffset, sq3aOffset + 32);
 image.write('SQL1', sq3aOffset);
 image[sq3aOffset + 4] = 1;   // Polish from an older version, with no menu preference
 writeFileSync(legacy, image);
+const english = dir + '/power-en.bin';
+const englishImage = Buffer.from(image);
+englishImage[sq3aOffset + 4] = 0;
+writeFileSync(english, englishImage);
 
 let radio = new Radio(legacy);
 try {
@@ -102,10 +115,38 @@ try {
   radio.stop();
 }
 
-const english = dir + '/power-en.bin';
-const englishImage = Buffer.from(image);
-englishImage[sq3aOffset + 4] = 0;
-writeFileSync(english, englishImage);
+const daylight = dir + '/daylight.bin';
+radio = new Radio(english);
+try {
+  await radio.keys('MENU', 'UP', 'UP', 'MENU', ...Array(11).fill('DOWN'), 'MENU');
+  await radio.screen('DAYLIGHT DISPLAY', 'WHITE BACKGROUND', 'BUTTON MAP');
+  await radio.keys('UP', 'MENU', ...Array(12).fill('DOWN'), 'MENU', 'MENU');
+  await radio.screen('= PRESS', 'NONE');
+  await radio.keys(...Array(15).fill('UP'));
+  await radio.screen('= PRESS', 'DAYLIGHT DISPLAY');
+  await radio.keys('MENU', 'EXIT', 'EXIT', 'EXIT');
+  assert.equal(await radio.background(), 0xffff, 'daylight paints the main screen white');
+  await radio.save(daylight);
+  assert.equal(readFileSync(daylight)[sq3aOffset + 22], 1, 'daylight is stored in SQL1');
+} finally {
+  radio.stop();
+}
+
+radio = new Radio(daylight);
+try {
+  await radio.cmd('ping');
+  assert.equal(await radio.background(), 0xffff, 'daylight is restored at startup');
+  await radio.keys('EQ');
+  await radio.screen('DAYLIGHT OFF');
+  assert.equal(await radio.background(), 0, 'shortcut restores the default skin');
+  await radio.keys('EQ');
+  await radio.screen('DAYLIGHT ON');
+  assert.equal(await radio.background(), 0xffff, 'the same shortcut restores daylight');
+} finally {
+  radio.stop();
+}
+console.log('ok: Daylight Display changes the LCD palette, persists and toggles from the assigned button');
+
 for (const [file, name, pause, continuous, wake] of [
   [legacy, 'OSZCZ', 'PRZERWA', 'W CZUWANIU', 'KLAWISZ, PTT LUB'],
   [english, 'BAT SAVE', 'PAUSE', 'CONTINUOUS LISTENING', 'A KEY, PTT OR A'],
@@ -113,7 +154,7 @@ for (const [file, name, pause, continuous, wake] of [
   radio = new Radio(file);
   try {
     await radio.configure({ 'BAT SAVE': 3, SLEEP: 1 });
-    await radio.keys('MENU', 'UP', 'UP', 'MENU', ...Array(13).fill('DOWN'), 'MENU'); // System → Battery save
+    await radio.keys('MENU', 'UP', 'UP', 'MENU', ...Array(14).fill('DOWN'), 'MENU'); // System → Battery save
     for (const ms of [400, 200, 100]) {
       await radio.screen('MENU V2', name, `${pause} ${ms} MS`, '100 MS');
       await radio.keys('DOWN');

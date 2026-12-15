@@ -1,6 +1,11 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Niewydane
+## SQ3A Edition 1.0.35 · 15 grudnia 2026
+
+### Jasny ekran radia i podgląd udostępnianych linków
+
+- **Jasny ekran** zmienia tło ekranu głównego i menu na białe. Tryb można włączać i wyłączać z menu **System** albo przypisanym skrótem. Po wyłączeniu wraca wybrana skórka.
+- Strona główna, instalator i programator mają opisy oraz grafikę podglądu udostępnianych linków. Przycisk **Postaw kawę** jest na dole bocznego menu i delikatnie pulsuje, gdy system zezwala na animacje.
 
 - Opisy w menu radia i programatorze wyjaśniają czasy nasłuchu dla 1:1, 1:2 i 1:4 oraz różnicę między oszczędzaniem baterii a uśpieniem.
 - Błysk podświetlenia w czuwaniu zostawia wygaszony ekran czarny. Obraz wraca po naciśnięciu klawisza lub po rozpoczęciu odbioru.

@@ -1220,12 +1220,12 @@ static const char *const L_MENU_EXIT[] = { "5S", "10S", "15S", "20S", "25S", "30
  * are SPECTRUM, SIG METER, FREQ COPY and WEATHER from before any app could be picked (start_from_stock). MONITOR on a key
  * that is held: open while it is; else on until pressed again. While transmitting, = held always sends 1750 Hz. */
 enum { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK, KA_SQL_UP = 12, KA_SQL_DOWN,
-       KA_REVERSE = 15, KA_TOVFO, KA_SCAN_LIST = 18, KA_APP0 = 23, KA_MAX = 63 };
+       KA_REVERSE = 15, KA_TOVFO, KA_SCAN_LIST = 18, KA_DAYLIGHT, KA_APP0 = 23, KA_MAX = 63 };
 static const char *const L_KEYACT[] = { "NONE", "MONITOR", "SCAN", "A/B", "VFO/MR", "W/N", "POWER",
                                         "LAMP", "WATCH MODE", "KEY LOCK",
-                                        "SQUELCH +", "SQUELCH -", "REVERSE", "CH TO VFO", "SCAN LIST" };
+                                        "SQUELCH +", "SQUELCH -", "REVERSE", "CH TO VFO", "SCAN LIST", "DAYLIGHT DISPLAY" };
 static const uint8_t KA_IDS[] = { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK,
-                                  KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO, KA_SCAN_LIST };   /* as L_KEYACT */
+                                  KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO, KA_SCAN_LIST, KA_DAYLIGHT };   /* as L_KEYACT */
 #define KA_N ((int)sizeof KA_IDS)
 enum { K_EQ, K_EQ2, K_EQHOLD, K_LAMP, K_AB, K_VM, K_MENU, K_COUNT };
 static uint8_t s_key_act[K_COUNT] = { [K_EQHOLD] = KA_MONITOR, [K_LAMP] = KA_LAMP };
@@ -1306,6 +1306,7 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("S-METER RATE", &gSq3a.signal_window, SQ3A_SIGNAL_WINDOW_MAX + 1u, L_SIGNAL_RATE),
 };
 static const SetItem_t LOW_BATT_LED = CHOICES("LOW BATTERY LED", &gSq3a.low_battery_led, 2, L_ONOFF);
+static const SetItem_t DAYLIGHT = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2, L_ONOFF);
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1339,13 +1340,16 @@ static const SetItem_t LOW_BATT_LED = CHOICES("LOW BATTERY LED", &gSq3a.low_batt
 #define M_PCINST   (M_TXLOCK + 1)        /* PC INSTALL (app/updater.h): set by the radio's own keys only */
 #define M_MENU_VERSION (M_PCINST + 1)   /* display preference on the radio */
 #define M_LOW_BATT_LED (M_MENU_VERSION + 1)
-#define M_COUNT    (M_LOW_BATT_LED + 1)
+#define M_DAYLIGHT (M_LOW_BATT_LED + 1)
+#define M_COUNT    (M_DAYLIGHT + 1)
 
 static const SetItem_t *menu_setting(int id)
 {
 	if (id >= M_SET0 && id < M_SETEND)
 		return &SET_ITEMS[id - M_SET0];
-	return id == M_LOW_BATT_LED ? &LOW_BATT_LED : 0;
+	if (id == M_LOW_BATT_LED)
+		return &LOW_BATT_LED;
+	return id == M_DAYLIGHT ? &DAYLIGHT : 0;
 }
 
 static bool s_menu_hidden;               /* the hidden items are in the list */
@@ -1364,7 +1368,7 @@ static const uint8_t SEC_SYS[] = {
 	/* Audio and receive */
 	M_VOL, SI(31), SI(1), SI(43), SI(28), SI(35),
 	/* Display and signal meter */
-	SI(0), SI(15), SI(16), SI(40), SI(46),
+	SI(0), SI(15), SI(16), SI(40), SI(46), M_DAYLIGHT,
 	/* Battery, standby and sleep */
 	M_BATT, M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
 	/* Keys and menu */
@@ -1698,7 +1702,8 @@ static bool set_setting(const SetItem_t *it, int at)
 	    it->var == &gSq3a.multiwatch_reply || it->var == &gSq3a.scan_preview || it->var == &gSq3a.boot_picture ||
 	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s ||
 	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
-	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window) {
+	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window ||
+	    it->var == &gSq3a.daylight) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {
@@ -1712,6 +1717,8 @@ static bool set_setting(const SetItem_t *it, int at)
 			s_dtmf_ms = 0;
 		} else if (it->var == &gSq3a.dw_resume_s && DW_ManualActive())
 			DW_ManualDelay((uint16_t)(gSq3a.dw_resume_s * 1000u));
+		else if (it->var == &gSq3a.daylight)
+			APP_ThemeChanged();
 		/* The editor compares its own texts, including labels changed by LANGUAGE. */
 		if (s_screen != SCREEN_MENU || !s_menu_edit || !gSq3a.menu_details)
 			s_redraw = true;
@@ -5893,6 +5900,12 @@ static void key_action(uint8_t a)
 			scan_start(+1);
 		break;
 	case KA_SCAN_LIST: scan_list_open(); break;
+	case KA_DAYLIGHT:
+		if (set_setting(&DAYLIGHT, !gSq3a.daylight))
+			note(gSq3a.daylight ? "DAYLIGHT ON" : "DAYLIGHT OFF", COLOR_INFO);
+		else
+			note("SAVE FAILED", COLOR_TX);
+		break;
 	case KA_AB:    key_main(KEY_ACT_AB); break;
 	case KA_VM:    key_main(KEY_ACT_VM); break;
 	case KA_BW:    key_main(KEY_ACT_BW); break;

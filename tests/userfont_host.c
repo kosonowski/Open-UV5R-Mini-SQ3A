@@ -31,9 +31,12 @@
 #include "driver/extflash.h"
 #include "driver/st7735s.h"
 #include "radio/radio.h"
+#include "store/sq3a.h"
 #include "ui/helper.h"
 #include "ui/theme.h"
 #include "ui/userfont.h"
+
+Sq3aPrefs_t gSq3a;
 
 uint32_t gAppsUptimeMs;                  /* the clock theme.c's write gap reads */
 

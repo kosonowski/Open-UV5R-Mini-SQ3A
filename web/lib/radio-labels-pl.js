@@ -19,6 +19,7 @@ export default {
   "BOOT SCREEN": "EKRAN STARTOWY",
   "S-METER": "S-METR",
   "S-METER RATE": "ODŚWIEŻANIE S-METRU",
+  "DAYLIGHT DISPLAY": "JASNY EKRAN",
   "LIVE": "BIEŻĄCE",
   "S + DBM": "S + dBm",
   "S ONLY": "TYLKO S",

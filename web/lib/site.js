@@ -48,7 +48,8 @@ export function mountSite(language) {
     aria-label="${tr('Postaw kawę (otwiera się w nowej karcie)', 'Buy me a coffee (opens in a new tab)')}">
     <span class="site-support-icon">${icon('coffee')}</span><span>${tr('Postaw kawę', 'Buy me a coffee')}</span>
   </a>`;
-  nav.innerHTML = `<div class="wordmark">${icon('logo')}<div class="brand-name">${brand}</div></div>${items.join('')}${support}`;
+  nav.innerHTML = `<div class="wordmark">${icon('logo')}<div class="brand-name">${brand}</div></div>${items.join('')}
+    <div class="site-nav-footer">${support}</div>`;
   top.before(nav);
   const mark = () => {
     if (workspace) return;
@@ -80,6 +81,7 @@ export function mountSite(language) {
   theme.addEventListener('change', () => appearance?.apply(theme.value));
   // Move the existing controls into the same drawer as the links on small screens.
   const options = top.querySelector('.site-options');
+  const footer = nav.querySelector('.site-nav-footer');
   const menu = document.getElementById('menu-trigger');
   const narrow = matchMedia('(max-width: 62rem)');
   function toggle(open) {
@@ -89,7 +91,7 @@ export function mountSite(language) {
   }
   function resize() {
     toggle(false);
-    if (narrow.matches) nav.append(options);
+    if (narrow.matches) nav.insertBefore(options, footer);
     else top.append(options);
   }
   resize();

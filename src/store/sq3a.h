@@ -33,6 +33,7 @@ typedef struct {
 	uint8_t awake_pulse;              /* SQ3A_PULSE_*, with LED and LIGHT as bits */
 	uint8_t low_battery_led;
 	uint8_t signal_window;            /* 0 live, otherwise averaging window in 100 ms units */
+	uint8_t daylight;
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

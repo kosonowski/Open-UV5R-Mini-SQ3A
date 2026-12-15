@@ -14,10 +14,13 @@
 #include <string.h>
 #include "driver/extflash.h"
 #include "radio/radio.h"
+#include "store/sq3a.h"
+#include "ui/theme_rules.h"
 #include "ui/theme.h"
 #include "ui/userfont.h"
 
 uint32_t gAppsUptimeMs;                  /* the clock theme.c's write gap reads */
+Sq3aPrefs_t gSq3a;
 /* every call below is a new moment, a long one after the last; (THEME_Set)(...) is the call itself */
 #define THEME_Set(c, n)  (gAppsUptimeMs += 5000u, (THEME_Set)((c), (n)))
 #define THEME_Reset()    (gAppsUptimeMs += 5000u, (THEME_Reset)())
@@ -328,6 +331,15 @@ int main(void)
 	ok(s_redraws == r + 1, "the screens are asked to draw again");
 	THEME_Init(true);
 	ok(same(c), "THEME_Set then THEME_Init: the same colors (a restart)");
+	gSq3a.daylight = 1;
+	uint16_t daylight[THEME_COUNT];
+	for (unsigned i = 0; i < THEME_COUNT; ++i)
+		daylight[i] = THEME_DrawColor(i);
+	ok(COLOR_BG == 0xFFFFu && THEME_ColorsValid(daylight, THEME_COUNT), "daylight draws a readable palette on white");
+	ok(THEME_Get(THEME_ACCENT) == c[THEME_ACCENT] && memcmp(s_flash, want, sizeof want) == 0,
+	   "daylight keeps the skin visible to the app and untouched in flash");
+	gSq3a.daylight = 0;
+	ok(COLOR_BG == c[THEME_BG] && COLOR_ACCENT == c[THEME_ACCENT], "turning daylight off restores the current skin");
 
 	/* reset: the colors only, the font slot stays */
 	put_record2(c, 1);
