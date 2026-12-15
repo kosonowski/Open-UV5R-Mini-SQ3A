@@ -71,7 +71,7 @@ document.querySelectorAll('input[name=variant]').forEach(r => r.addEventListener
   const k = kind();
   msg($('variant-msg'), { nrf: tr('nrfa', 'NRF (V0.27): the kind our firmware runs on.'),
     nrfb: tr('nrfb', 'NRFB (V0.04): our firmware has been run on this kind by a few people. Only for a radio that shipped with V0.04: a V0.05 radio would not start.'),
-    nrfb05: tr('nrfb05', 'NRFB (V0.05): SQ3A confirmed operation on one V1.7 radio with factory V0.05.') }[r.value],
+    nrfb05: tr('nrfb05', 'NRFB (V0.05). Operation verified on one V1.7 radio with factory firmware V0.05.') }[r.value],
     r.value === 'nrf' ? 'good' : 'warn');
   $('files').hidden = false;
   $('nrfb-risk').hidden = k.label === 'NRF';

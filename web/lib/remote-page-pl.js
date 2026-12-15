@@ -1,5 +1,5 @@
 export default {
-  "open-uv-5r-mini-apps": "Aplikacje, sterowanie i narzędzia Open UV-5R Mini",
+  "open-uv-5r-mini-apps": "UV-5R Mini · Aplikacje, kanały i sterowanie",
   "page-h": "Aplikacje",
   "fw-title": "Dostępna aktualizacja firmware",
   "fw-later": "Później",

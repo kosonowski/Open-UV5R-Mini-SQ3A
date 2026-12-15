@@ -1,5 +1,8 @@
 // Polish display text for the radio workspace.
 export default {
+  "Enlarge": "Powiększ",
+  "Enlarge the radio screen for {0}": "Powiększ ekran aplikacji {0}",
+  "Radio screen for {0}": "Ekran radia · {0}",
   "Use VFO": "Użyj bieżącego VFO",
   "0 · Squelch off": "0 · Blokada wyłączona",
   "Use VFO keeps the side's current squelch. At 0, the speaker stays open even without a signal.": "Użyj bieżącego VFO zachowuje próg aktywnej strony A lub B. Przy 0 głośnik pozostaje otwarty także bez sygnału.",

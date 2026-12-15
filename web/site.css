@@ -190,6 +190,11 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #p-apps .filters { padding: .85rem; margin: 1rem 0; gap: .7rem; }
 #p-apps .filters :is(input,select,button) { min-height: 2.65rem; }
 #p-apps .sub-h { font-size: 1.2rem; margin-block: 1.65rem .8rem; }
+#p-apps .app-preview { align-self: start; color: var(--accent); text-align: center; font-size: .75rem; }
+#p-apps .app-preview img { display: block; margin-block-end: .25rem; }
+#p-apps .app-preview span { text-decoration: underline; text-underline-offset: .15em; }
+#p-apps .app-card > .app-warn { grid-column: 1 / -1; margin: 0; }
+#p-apps .app-card > .app-acts { grid-column: 2; }
 #p-apps :is(#a-sysver,#a-version) { max-width: min(100%,40rem); }
 #p-remote .remote { margin-top: 1.3rem; }
 #p-remote .keypad button { padding: .6rem 0; }

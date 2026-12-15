@@ -17,6 +17,7 @@ import { t, textIn } from './lib/remote-locale.js';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { language, number } from './lib/locale.js';
 import { catalogue, updates, warnings } from './lib/catalog-pl.js';
+import './lib/screenshot-preview.js';
 
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
@@ -99,13 +100,14 @@ function pending() {
   return { system, ups, sha, h, then, name: market?.versions.find(v => v.sha === (system ? sha : version?.sha))?.name || '' };
 }
 const split2 = v => v.apps.length > 0;
+const catalogueTitles = { APRS: 'APRS', SKINS: 'Radio skins' };
 function displayApp(x, locale = language) {
   const translation = locale === 'pl' ? catalogue[x.name] : null;
-  if (!translation) return x;
+  if (!translation) return Object.hasOwn(catalogueTitles, x.name) ? { ...x, title: catalogueTitles[x.name] } : x;
   const [title, text] = translation;
   const news = Object.fromEntries(Object.entries(x.news || {}).map(([ver, text]) => [ver, updates[x.name]?.[ver] ?? text]));
   const warn = x.warn && [warnings[x.name], x.rf && textIn(locale, 'RF: it can transmit; the core checks the band, power and every other refusal.')].filter(Boolean).join(' ');
-  return { ...x, title: x.title === 'APRS SQ3A' ? x.title : title, text, warn: warn || x.warn, news };
+  return { ...x, title, text, warn: warn || x.warn, news };
 }
 const newsLines = (x, locale = language) => {
   const n = appNews(displayApp(x, locale), x.mod?.ver || 0, x.app.ver || 0x100);
@@ -140,6 +142,21 @@ function wanted(x) {
   return show === 'all' || (show === 'in' && x.mod) || (show === 'up' && (x.state === 'update' || (x.state === 'old' && x.mod && !x.ours))) || (show === 'out' && !x.mod && x.state !== 'builtin');
 }
 
+function cardPicture(app) {
+  const picture = appPicture(app);
+  if (picture.tagName !== 'IMG') return picture;
+  const url = new URL(picture.src);
+  if (!['http:', 'https:'].includes(url.protocol)) return picture;
+
+  const preview = el('a', 'screenshot-link app-preview');
+  preview.href = url.href;
+  preview.dataset.screenshotPreview = t("Radio screen for {0}", app.title);
+  preview.setAttribute('aria-label', t("Enlarge the radio screen for {0}", app.title));
+  if (globalThis.HTMLDialogElement?.prototype.showModal) preview.setAttribute('aria-haspopup', 'dialog');
+  preview.append(picture, el('span', null, t("Enlarge")));
+  return preview;
+}
+
 function card(app) {
   const x = displayApp(app);
   const c = el('article', 'app-card' + (picked.has(x.id) ? ' picked' : '')), b = el('div', 'app-body');
@@ -148,7 +165,7 @@ function card(app) {
   const badge = x.move && x.mod.ver >= x.app.ver ? t("Can move") : x.moves ? t("Must move") : x.ours && x.state === 'old' ? t("Needs newer system") : BADGE[x.state];
   if (badge) head.append(el('span', 'badge ' + x.state, badge));
   if (x.exp) head.append(el('span', 'exp', t("experimental")));
-  b.append(head, ...(x.warn ? [el('p', 'app-warn', x.warn)] : []), el('p', 'app-text', x.text));
+  b.append(head, el('p', 'app-text', x.text));
   const bits = [category(x.cat)], now = verText(x.mod?.ver), then = verText(x.app.ver);
   if (x.state === 'update' && then && x.app.ver > (x.mod?.ver || 0)) bits.push(now ? `${now} → ${then}` : t("new version ") + then);
   else if (now || then) bits.push(t("version ") + (now || then));
@@ -176,12 +193,13 @@ function card(app) {
   if (x.state === 'update') btn(x.moves || (x.move && x.mod.ver >= x.app.ver) ? t("Move") : t("Update"), 'add', true);
   if (x.mod) btn(t("Delete"), 'remove');
   if (x.other) btn(t("Reinstall"), 'add', false);
-  if (acts.childNodes.length) b.append(acts);
   if (x.state === 'update') {
     const n = x.move ? [] : newsLines(app);
     if (n.length) head.after(el('p', 'app-new', t("New: ") + n.join('. ')));
   }
-  c.append(appPicture(x), b);
+  c.append(cardPicture(x), b);
+  if (x.warn) c.append(el('p', 'app-warn', x.warn));
+  if (acts.childNodes.length) (x.warn ? c : b).append(acts);
   return c;
 }
 

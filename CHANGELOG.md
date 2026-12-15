@@ -4,6 +4,7 @@
 
 - Multiwatch pomija na liście skanu B wszystkie kanały o częstotliwości odbioru ustawionej na VFO-A. Po zmianie częstotliwości A kanały wracają do skanu zgodnie z zapisanym składem listy.
 - Boczne menu strony ma zielony przycisk „Postaw kawę” w stylu SQ3A.pl, dostępny po polsku i angielsku.
+- W katalogu aplikacji można powiększać zrzuty ekranów radia. Informacje o trybie badawczym i wymaganiach są pod opisem, na całej szerokości karty.
 
 ## SQ3A Edition 1.0.33 · 15 grudnia 2026
 
