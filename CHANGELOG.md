@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Karta aktualizacji na ekranie **Aplikacje** pokazuje bieżący etap i mierzalny postęp. Wyszukiwanie i filtrowanie są przy katalogu aplikacji.
 - Strona główna opisuje funkcje oprogramowania SQ3A Edition i wskazuje, jak zgłaszać błędy.
 
 ## SQ3A Edition 1.0.35 · 15 grudnia 2026

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The firmware update card shows the current stage and measurable progress. Search and filters now sit above the app catalogue.
 - The home page describes SQ3A Edition’s firmware features and explains how to report bugs.
 
 ## SQ3A Edition 1.0.35 · 15 December 2026

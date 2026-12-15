@@ -213,41 +213,71 @@
       <p data-i18n="the-radio-asks-first-nothing">The radio asks first: nothing is written until you press MENU on it. Updates here cannot touch the part that
         starts the update mode. None of this has been tried on a radio yet.</p>
     </details>
-    <div class="filters">
-      <input id="a-search" type="search" placeholder="Search apps" aria-label="Search apps">
-      <select id="a-category" aria-label="App category"></select>
-      <div class="seg scroll" role="group" aria-label="Show">
-        <button type="button" id="f-all" data-i18n="f-all">All</button><button type="button" id="f-in" data-i18n="f-in">Installed</button><button
-          type="button" id="f-up" data-i18n="f-up">Updates</button><button type="button" id="f-out" data-i18n="f-out">Not installed</button>
+    <section id="a-system" aria-labelledby="a-system-title">
+      <h2 id="a-system-title" data-i18n="system-update">Firmware update</h2>
+      <div class="fw-versions">
+        <div>
+          <span class="fw-field-label" data-i18n="a-current-label">Installed on the radio</span>
+          <p id="a-off" class="fw-current" data-i18n="a-off">Connect the radio</p>
+          <p id="a-sysnow" class="fw-current" hidden></p>
+        </div>
+        <div>
+          <label id="a-target-label" for="a-sysver" class="fw-field-label" data-i18n="a-target-label">Version to install</label>
+          <select id="a-sysver"></select>
+          <p id="a-sysline" class="small"></p>
+        </div>
       </div>
-      <button id="a-all" type="button" hidden data-i18n="a-all">Update all</button>
-      <button id="a-every" type="button" hidden data-i18n="a-every">Install others</button>
-    </div>
-    <p id="a-off" class="small" data-i18n="a-off">Connect a radio to see its apps.</p>
-    <div id="a-on" hidden>
+      <div id="a-newsbox" class="fw-changes" hidden>
+        <h3 data-i18n="a-newsbox">What will change</h3>
+        <ul id="a-news"></ul>
+      </div>
+      <div class="fw-actions">
+        <button id="a-sys" type="button" class="primary" disabled data-i18n="a-sys">Update firmware</button>
+        <button id="a-all" type="button" hidden data-i18n="a-all">Update all</button>
+      </div>
+      <p class="small" data-i18n="the-radio-asks-first-nothing-2">Charge the battery before starting. Confirm with MENU on the radio and leave it powered on until it restarts.</p>
+      <div id="a-activity" class="fw-activity" hidden>
+        <div class="fw-stage">
+          <p id="a-stage" role="status"></p>
+          <span id="a-percent" aria-hidden="true"></span>
+        </div>
+        <progress id="abar" max="1" aria-labelledby="a-stage" hidden></progress>
+      </div>
+      <p id="amsg" class="msg" aria-live="polite"></p>
+      <details>
+        <summary data-i18n="a-local-file">Use your own firmware.bin</summary>
+        <p class="small"><label data-i18n="or-a-firmware-bin">Choose firmware.bin <input id="a-file" type="file" accept=".bin"></label></p>
+      </details>
+      <details>
+        <summary data-i18n="a-update-log">Technical details</summary>
+        <p id="a-build" class="small" hidden></p>
+        <pre id="alog" class="log"></pre>
+      </details>
+    </section>
+
+    <details id="a-on" class="app-storage" hidden>
+      <summary data-i18n="a-storage">Radio storage</summary>
       <div class="slot-bar"><span id="a-fill"></span></div>
       <p id="a-space" class="small"></p>
       <div id="a-ext"><div class="slot-bar"><span id="a-xfill"></span></div>
         <p id="a-xspace" class="small"></p></div>
-      <p id="a-sysnow" class="small"></p>
-    </div>
-    <p id="amsg" class="msg" aria-live="polite"></p>
-    <progress id="abar" hidden></progress>
-    <div id="a-newsbox" class="note" hidden data-i18n="a-newsbox">What the update brings:<ul id="a-news"></ul></div>
-    <details id="a-system">
-      <summary data-i18n="system-update">System update</summary>
-      <div class="actions">
-        <label class="pick" data-i18n="version">Version <select id="a-sysver"></select></label>
-        <button id="a-sys" type="button" disabled data-i18n="a-sys">Update system</button>
-      </div>
-      <p id="a-sysline" class="small"></p>
-      <p class="small"><label data-i18n="or-a-firmware-bin">Or a firmware.bin: <input id="a-file" type="file" accept=".bin"></label></p>
-      <p class="small" data-i18n="the-radio-asks-first-nothing-2">The radio asks first: nothing is written until you press MENU. Charge the battery before a system
-        update.</p>
-      <details><summary data-i18n="details">Details</summary><pre id="alog" class="log"></pre></details>
     </details>
-    <label id="a-verrow" class="small" hidden data-i18n="a-verrow">Apps from version <select id="a-version"></select></label>
-    <div id="a-cards"></div>
+    <section class="app-catalogue" aria-labelledby="a-catalogue">
+      <div class="app-catalogue-head">
+        <h2 id="a-catalogue" data-i18n="a-catalogue">App catalogue</h2>
+        <label id="a-verrow" class="pick small" hidden data-i18n="a-verrow">Apps from version <select id="a-version"></select></label>
+        <button id="a-every" type="button" hidden data-i18n="a-every">Install others</button>
+      </div>
+      <div class="filters">
+        <input id="a-search" type="search" placeholder="Search apps" aria-label="Search apps">
+        <select id="a-category" aria-label="App category"></select>
+        <div class="seg scroll" role="group" aria-label="Show">
+          <button type="button" id="f-all" data-i18n="f-all">All</button><button type="button" id="f-in" data-i18n="f-in">Installed</button><button
+            type="button" id="f-up" data-i18n="f-up">Updates</button><button type="button" id="f-out" data-i18n="f-out">Not installed</button>
+        </div>
+      </div>
+      <div id="a-cards"></div>
+    </section>
 
     <details class="fold" id="src-box">
       <summary><span class="sub-h" data-i18n="apps-from-other-people">Apps from other people</span></summary>

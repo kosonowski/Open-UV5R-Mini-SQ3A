@@ -24,6 +24,7 @@ const BASE = new URL('.', import.meta.url).href;
 const DAY = 24 * 3600 * 1000;
 let link = null, have = null, index = null, market = null, version = null, busy = false, own = null, ours = [];
 let after = () => {};                    // what to do when the radio restarts (remote.js)
+let restart = null;
 const params = new URLSearchParams(location.search);
 let show = 'all', search = params.get('search') || '', categoryFilter = '';
 const SHOW_MODS = params.has('mods');   // apps needing a hardware change, not tried with it yet (ours.js HW)
@@ -40,13 +41,14 @@ export const marketVersion = () => {       // the newest of the site's that the 
 // fits: async sha -> has that version what the app needs?
 export async function chooseNewer(fits) {
   const v = market?.versions[0];
-  if (busy || own || !v || !have || !(await fits(v.sha))) return '';
+  if (busy || restart || own || !v || !have || !(await fits(v.sha))) return '';
   const was = [version, $('a-sysver').value];
   const set = (ver, sys) => { version = ver; $('a-version').value = ver?.sha || ''; $('a-sysver').value = sys; render(); };
   set(v, v.sha);
   if (!pending().system) { set(...was); return ''; }     // it has that one, or the site doesn't know the radio's
-  msg(t("Version {0} is chosen: \"Update all\" puts it in.", v.name));
-  $('a-all').scrollIntoView({ block: 'center' });
+  const button = $('a-all').hidden ? $('a-sys') : $('a-all');
+  msg(t('Version {0} selected. Use “{1}” to install it.', v.name, button.textContent));
+  button.scrollIntoView({ block: 'center' });
   return v.name + (v.release ? '' : t(", which is not released yet"));
 }
 export const hasApp = id => !!have?.all.some(m => m.id === id);   // in the connected radio
@@ -55,13 +57,36 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 function msg(t, kind = '') { for (const id of ['amsg', 'upmsg']) { $(id).textContent = t; $(id).className = 'msg ' + kind; } }
 function log(t) { const l = $('alog'); l.textContent += t + '\n'; l.scrollTop = l.scrollHeight; }
 const buildLog = message => log(preparationProgress(message));
-function bar(a, b) { $('abar').hidden = false; $('abar').max = b; $('abar').value = a; }
+const percent = new Intl.NumberFormat(language, { style: 'percent' });
+function stage(text, state = 'active') {
+  const box = $('a-activity'), label = $('a-stage');
+  box.hidden = false;
+  if (label.textContent === text && box.dataset.state === state) return;
+  box.dataset.state = state;
+  label.textContent = text;
+  $('a-percent').textContent = '';
+  $('abar').removeAttribute('value');
+  $('abar').hidden = state !== 'active';
+}
+function bar(done, total) {
+  if (!(total > 0)) return;
+  const fraction = Math.min(1, done / total);
+  $('abar').value = fraction;
+  $('a-percent').textContent = percent.format(Math.floor(fraction * 100) / 100);
+}
+const buildStages = { download: 'Downloading the compiler…', compile: 'Compiling firmware…', link: 'Linking firmware…' };
+function buildProgress(step, done, total) {
+  stage(t(buildStages[step]));
+  bar(done, total);
+}
+const transferStages = { system: 'Sending firmware to the radio…', app: 'Sending app {0}…',
+  'check-system': 'Verifying the firmware transfer…', 'check-app': 'Verifying app {0}…' };
 const kb = n => number.format(Math.round(n / 102.4) / 10) + ' KB';
 const split = v => 'src/module/map.h' in v.files;
 // the radio's build and the site's newest, as commits of the site's index
 const here = () => (index && have && commitOf(index, have.build)) || null;
 const radioLocale = () => have?.locale || language;
-const transferOptions = { log, text: t, reason: transferProblem };
+const transferOptions = { log, text: t, reason: transferProblem, stage: (step, name) => stage(t(transferStages[step], name)) };
 const commit = sha => index?.commits.find(c => c.sha === sha) || null;
 function apps() {
   const h = here(), v = version && commit(version.sha);
@@ -233,7 +258,8 @@ function render() {
     b.disabled = !have && id !== 'all';
   }
   // the radio
-  $('a-off').hidden = !!have; $('a-on').hidden = !have;
+  $('a-off').hidden = !!have;
+  $('a-sysnow').hidden = $('a-on').hidden = $('a-build').hidden = !have;
   if (have) {
     const room = APP_ROOM - (have.shelf ? RUN_KB : 0), used = have.mods.filter(m => !have.shelf || !inSlot(m)).reduce((a, m) => a + roomOf(m.size) / 1024, 0);
     const taken = m => m.sectors || Math.ceil((m.size + 256) / 4096), ext0 = have.ext.reduce((a, m) => a + taken(m), 0);
@@ -250,29 +276,30 @@ function render() {
       $('a-xfill').style.width = Math.min(100, 100 * ext / have.shelf.of) + '%';
       $('a-xspace').textContent = t("External flash: {0} apps, {1} of {2} KB.", have.ext.length, ext * 4, have.shelf.of * 4);
     }
-    const identity = have.version ? `${have.version} · ${have.stamp} UTC · ${have.build}` : have.build;
-    $('a-sysnow').textContent = t("System {0} ({1})", identity, kindOf()?.toUpperCase() || t("unknown kind")) + (have.batt >= 0 ? t(", battery {0} %.", have.batt) : '.');
+    $('a-sysnow').textContent = [have.version || have.build, kindOf()?.toUpperCase(), have.batt >= 0 ? t("Battery {0}", percent.format(have.batt / 100)) : ''].filter(Boolean).join(' · ');
+    $('a-build').textContent = have.stamp ? `${have.build} · ${have.stamp} UTC` : have.build;
   }
-  $('a-all').disabled = busy || (!ups.length && !p.system);
-  $('a-all').textContent = p.system ? t("Update all (system{0})", ups.length ? ` + ${ups.length}` : '')
-    : ups.length ? t("Update all ({0})", ups.length) : t("Up to date");
-  $('a-all').hidden = !have;
+  const locked = busy || !!restart;
+  $('a-all').disabled = locked;
+  $('a-all').textContent = t(p.system ? 'Update firmware and apps ({0})' : 'Update apps ({0})', ups.length);
+  $('a-all').hidden = !have || !ups.length;
   $('a-every').hidden = !have || free.length < 2;
-  $('a-every').disabled = busy;
+  $('a-every').disabled = locked;
   $('a-every').textContent = t("Install others ({0})", free.length);
   showNews(have ? newsOf(p) : []);
   // what waits
   const n = picked.size, adds = [...picked.values()].filter(v => v === 'add').length;
   $('a-cart').hidden = !n || !have;
   $('a-cart-text').textContent = [adds && t("{0} to install or update", adds), n - adds && t("{0} to delete", n - adds)].filter(Boolean).join(', ');
-  $('a-apply').disabled = $('a-clear').disabled = busy;
-  for (const id of ['a-sys', 'a-version', 'a-file', 'a-sysver']) $(id).disabled = busy || (id === 'a-sys' && !have);
+  $('a-apply').disabled = $('a-clear').disabled = locked;
+  for (const id of ['a-sys', 'a-version', 'a-file', 'a-sysver']) $(id).disabled = locked || (id === 'a-sys' && !have);
   systemLine();
 }
 
 const canSystem = () => !!(have && version && commit(version.sha));
 function systemLine() {
-  if (!have) { $('a-sysline').textContent = t("Connect a radio to see its version."); return; }
+  $('a-target-label').textContent = own ? t('Version from the catalogue') : t('Version to install');
+  if (!have) { $('a-sysline').textContent = ''; return; }
   const h = here(), then = commit($('a-sysver').value);
   $('a-sysline').textContent = own ? t("Your own firmware.bin is chosen.") : !then ? '' : h?.sha === then.sha ? t("The radio has this version.")
     : h && h.time < then.time ? t("This version is newer than the radio's.") : h ? t("This version is older than the radio's.")
@@ -281,30 +308,47 @@ function systemLine() {
 
 // --- doing things: one at a time, buttons off, the page's other polling stopped
 async function run(fn) {
-  if (busy || !link) return;
+  if (busy || restart || !link) return;
   busy = true; render();
+  $('alog').textContent = '';
+  msg('');
+  stage(t('Preparing the update…'));
   let awake = null;                      // a phone's screen going off would stop the transfer
   try { awake = await navigator.wakeLock?.request('screen'); } catch { /* not allowed now */ }
   try { await fn(); } catch (e) {
     const message = t("Not done: ") + transferProblem(e);
+    stage(t('Update stopped'), 'bad');
     msg(message, 'bad');
     log(message);
   }
   try { await awake?.release(); } catch { /* */ }
-  busy = false; $('abar').hidden = true; render();
+  busy = false; render();
 }
 
 async function menu(system, n, label, notes = []) {
   await askRadio(link, system, n, label, notes);
+  stage(t('Waiting for confirmation on the radio…'));
   msg(t("Press MENU on the radio to go ahead."));
   const r = await waitMenu(link, () => !!link);
   if (r !== 'go') { await bye(link); throw new TransferMessage(r === 'no' ? t("Later was chosen on the radio. Nothing changed.") : t("Nobody pressed MENU on the radio. Nothing changed.")); }
+  stage(t('Preparing the transfer…'));
+  msg('');
 }
 
-function sent(system) {
-  msg(system ? t("Done. The radio restarts and installs; do not switch it off.") : t("Done. The radio restarts."), 'good');
+function sent(system, expectedSum) {
+  stage(t('Waiting for the radio to restart…'));
+  msg(t('Transfer finished. Keep the radio on until it restarts.'));
   picked.clear();
-  setTimeout(() => after(system), 1500);
+  const l = link;
+  restart = { expectedSum, timeout: setTimeout(() => {
+    restart = null;
+    stage(t('Restart could not be confirmed'), 'bad');
+    msg(t('Reconnect the radio once its main screen is visible.'), 'warn');
+    render();
+  }, system ? 125000 : 35000) };
+  setTimeout(() => {
+    if (link === l && l) Promise.resolve(after(system)).catch(e => log(transferProblem(e)));
+  }, 1500);
 }
 
 // the picked changes: deletes first, then the rest, one restart
@@ -321,6 +365,7 @@ const apply = () => run(async () => {
     return;
   }
   await menu(false, list.length, list.length === 1 ? (gone.length ? 'DELETE ' : '') + list[0].name : mods.length ? version.name : 'DELETE APPS', mods.length ? newsOf({ system: false, ups: add }, radioLocale()) : gone.length > 1 ? gone.map(m => m.name) : []);
+  stage(mods.length ? t('Preparing the transfer…') : t('Removing apps…'));
   msg(mods.length ? t("Sending. Keep the radio on.") : t("Deleting."));
   await install(link, have, null, { ...transferOptions, system: false, mods, removes: gone, progress: bar });
   remember1(add);
@@ -330,15 +375,17 @@ const apply = () => run(async () => {
 // apps of people's own (make.js, sources.js): built for this radio already
 const ownRun = async fn => {
   if (!link || !have) throw new TransferMessage(t("connect a radio first"));
-  if (busy) throw new TransferMessage(t("something else is being sent"));
+  if (busy || restart) throw new TransferMessage(t("something else is being sent"));
   let failed = null;
   await run(async () => { try { await fn(); } catch (e) { failed = e; throw e; } });
   if (failed) throw failed;
 };
 const ownMenu = async (n, label, notes) => {
   await askRadio(link, false, n, label, notes);
+  stage(t('Waiting for confirmation on the radio…'));
   const r = await waitMenu(link, () => !!link);
   if (r !== 'go') { await bye(link); throw new TransferMessage(r === 'no' ? t("Later was chosen on the radio. Nothing changed.") : t("Nobody pressed MENU on the radio. Nothing changed.")); }
+  stage(t('Preparing the transfer…'));
 };
 export const installOwn = (mods, say, progress) => ownRun(async () => {
   const one = mods.length === 1, same = have.all.some(x => x.id === mods[0].id);
@@ -374,7 +421,7 @@ async function buildSystem(sha = $('a-sysver').value) {
   if (!kind) throw new TransferMessage(t("unknown kind of radio"));
   const name = buildName(index, v, cfgCode(v.features, sw));
   msg(t("Building ") + name + t(". The first time downloads the compiler (21 MB)."));
-  const r = await buildFirmware(BASE, v, sw, name, buildLog, KINDS[kind].goal, '', name === have.build ? have.stamp : undefined);
+  const r = await buildFirmware(BASE, v, sw, name, buildLog, KINDS[kind].goal, '', name === have.build ? have.stamp : undefined, buildProgress);
   await remember(r.bin, sw, v.sha);
   return r.bin;
 }
@@ -422,7 +469,8 @@ async function runningSystem() {
       switches: sw || t("the version's own features.mk") });
     msg(t("Rebuilding the system this radio runs, to send only what changed."));
     // Reproduce the exact previous system, including the UTC time in ABOUT.
-    const r = await buildFirmware(BASE, v, sw || {}, rb, buildLog, KINDS[kind].goal, tc, have.stamp);
+    stage(t('Preparing the current firmware for comparison…'));
+    const r = await buildFirmware(BASE, v, sw || {}, rb, buildLog, KINDS[kind].goal, tc, have.stamp, buildProgress);
     const sys = systemOf(r.bin), sum = sys && sectorSum(sys);
     say(t("rebuilt:"), { system: sys ? sys.length : 0, sum: sum ? hx(sum) : null, radio: hx(have.sum),
       same: sum === have.sum, nameInImage: sys ? headOf(sys).build : null, layoutInImage: sys ? headOf(sys).layout : null });
@@ -443,9 +491,10 @@ async function runningSystem() {
 // mods: the site's own builds of the apps to send (null: what differs in the image)
 async function sendSystem(image, mods = null, removes = []) {
   const c = compare(have, image), old = c.system ? await runningSystem() : null;
-  msg(t("Sending. Keep the radio on."));
+  stage(t('Preparing the transfer…'));
+  msg(t('Keep the radio on until it restarts.'));
   await install(link, have, c, { ...transferOptions, system: c.system, mods: mods || c.changed, removes, old, progress: bar });
-  sent(c.system);
+  sent(c.system, c.system ? sectorSum(c.sys) : undefined);
 }
 
 const updateSystem = () => run(async () => {
@@ -453,7 +502,7 @@ const updateSystem = () => run(async () => {
   const site = !own && version?.sha === p.sha;          // the apps come as the site has them, so nothing is left to update after
   const ups = site ? apps().filter(x => x.mod && (x.state === 'update' || (x.state === 'old' && !x.ours))) : [];
   const n = site ? ups.length : c.changed.length;
-  if (!c.system && !n) { msg(t("The radio has exactly this already."), 'good'); return; }
+  if (!c.system && !n) { stage(t("The radio has exactly this already."), 'good'); return; }
   const mods = site ? await getApps(ups) : null;
   await menu(c.system, n, c.head.build.slice(0, 20), own ? [] : newsOf({ ...p, system: c.system, ups }, radioLocale()));
   await sendSystem(image, mods);
@@ -559,12 +608,11 @@ function showUpgrade() {
       return;
     }
     $('a-sysver').value = to.sha;
-    $('a-system').open = true;
     render();
     location.hash = 'apps';
     requestAnimationFrame(() => {
-      const area = $('a-newsbox').hidden ? $('a-system') : $('a-newsbox');
-      area.scrollIntoView({ block: 'center' });
+      const area = $('a-system');
+      area.scrollIntoView({ block: 'start' });
       area.tabIndex = -1;
       area.focus({ preventScroll: true });
     });
@@ -595,11 +643,27 @@ export async function connected(l, restarted) {
     render();
     return;
   }
+  if (restart) {
+    const { expectedSum, timeout } = restart;
+    clearTimeout(timeout);
+    restart = null;
+    msg('');
+    if (expectedSum === undefined) stage(t('Radio reconnected'), 'good');
+    else if (have.sum === expectedSum) stage(t('Firmware update confirmed'), 'good');
+    else stage(t('The radio is running a different firmware build'), 'bad');
+  }
   render();
   if (!showUpgrade()) offer().catch(e => { if (link === l) msg(transferProblem(e)); });
 }
 
-export function disconnected() { notice.close(); link = have = null; picked.clear(); msg(''); render(); }
+export function disconnected() {
+  notice.close();
+  link = have = null;
+  picked.clear();
+  if (!restart && !busy) $('a-activity').hidden = true;
+  msg('');
+  render();
+}
 
 for (const id of ['all', 'in', 'up', 'out']) $('f-' + id).addEventListener('click', () => { show = id; render(); });
 $('a-search').value = search;

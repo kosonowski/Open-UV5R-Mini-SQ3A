@@ -143,15 +143,19 @@ async function again(fn, report, reason) {
   }
 }
 
-async function putModule(link, m, progress) {
+async function putModule(link, m, progress, stage) {
+  stage('app', m.name);
   await cmd(link, m.ext ? `xmod ${hex(m.size)} ${hex(m.crc)}` : `mod ${hex(m.at)} ${hex(m.size)} ${hex(m.crc)}`);
   await sendData(link, m.data, progress);
+  stage('check-app', m.name);
   await cmd(link, 'end', 15000);
 }
 
-async function putSystem(link, p, progress) {
+async function putSystem(link, p, progress, stage) {
+  stage('system');
   await cmd(link, 'sys ' + [p.data.length, p.crc, p.old, p.new, p.steps, p.kind, p.layout].map(hex).join(' '), 30000);
   await sendData(link, p.data, progress);
+  stage('check-system');
   await cmd(link, 'end', 60000);
 }
 
@@ -186,7 +190,7 @@ export async function install(link, have, c, o) {
 }
 
 async function put(link, have, c, { system, mods, removes = [], old = null, log = () => {}, progress = () => {},
-  text = fill, reason = e => e.message }) {
+  text = fill, reason = e => e.message, stage = () => {} }) {
   const report = (key, ...values) => log(text(key, ...values));
   if (have.layout < GOOD_LAYOUT) throw new Refused('this radio needs one full cable flash first');
   const api = system ? c.head.api : have.api;
@@ -206,11 +210,11 @@ async function put(link, have, c, { system, mods, removes = [], old = null, log 
       (old ? ', and the one offered is not it' : '') + '): the whole system goes, which may not fit the stage');
     const p = makePatch(base, c.sys, !base, have.sum);
     report(base ? 'Sending the system: {0} bytes (only what changed)' : 'Sending the system: {0} bytes', p.data.length);
-    await again(() => putSystem(link, p, progress), report, reason);
+    await again(() => putSystem(link, p, progress, stage), report, reason);
   }
   for (const m of mods) {
     report('Sending {0}: {1} bytes', m.name, m.size);
-    try { await again(() => putModule(link, m, progress), report, reason); } catch (e) {
+    try { await again(() => putModule(link, m, progress, stage), report, reason); } catch (e) {
       if (!system || e.message !== 'not for this system') throw e;
       report('{0} goes in after the restart', m.name);   // a radio from before it could take the two together
     }

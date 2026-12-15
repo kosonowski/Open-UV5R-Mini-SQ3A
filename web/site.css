@@ -210,12 +210,47 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .app-intro { max-width: 72ch; color: var(--muted); }
 .app-card { align-content: start; padding: 1rem; }
 .app-grid { gap: 1rem; }
-#a-system { padding: .8rem 1rem; margin-block: 1rem; background: var(--surface);
-  border: 1px solid var(--rule); border-radius: .65rem; }
-#a-system > summary { cursor: pointer; color: var(--accent); font-weight: 600; }
-#a-system[open] > summary { margin-bottom: .85rem; }
+#a-system { padding: clamp(1rem, 3vw, 1.5rem); margin-block: 1.1rem; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: .8rem; scroll-margin-block: calc(var(--head) + 1rem); }
+#a-system h2, .app-catalogue-head h2 { margin: 0; font-size: 1.25rem; }
+.fw-versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .75rem; margin-block: 1rem; }
+.fw-versions > div { min-width: 0; padding: .8rem; background: var(--paper); border: 1px solid var(--rule);
+  border-radius: .55rem; }
+.fw-field-label { display: block; margin-block-end: .4rem; color: var(--muted); font-size: .85rem; font-weight: 650; }
+.fw-current { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+#a-off { color: var(--muted); }
+#a-sysver { width: 100%; }
+#a-sysline { margin-block: .4rem 0; }
+.fw-changes { padding: .25rem 0 .25rem .85rem; border-inline-start: .2rem solid var(--accent); }
+.fw-changes h3 { margin: 0; font-size: 1rem; }
+.fw-changes ul { margin-block: .35rem 0; padding-inline-start: 1.1rem; }
+.fw-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem .5rem; }
+.fw-actions button { min-height: 2.75rem; }
+.fw-activity { display: grid; gap: .55rem; padding: .85rem; margin-block: 1rem .5rem;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: .55rem; }
+.fw-stage { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; font-weight: 650; }
+#a-stage { margin: 0; overflow-wrap: anywhere; }
+#a-percent { font-variant-numeric: tabular-nums; color: var(--accent); }
+.fw-activity[data-state="good"] { border-color: var(--ok); }
+.fw-activity[data-state="bad"] { border-color: var(--bad); }
+#abar { display: block; height: .75rem; border-radius: 999px; overflow: hidden; }
+#abar[value] { appearance: none; border: 0; background: var(--rule); color: var(--accent); }
+#abar[value]::-webkit-progress-bar { background: var(--rule); }
+#abar[value]::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+#abar[value]::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+@media (prefers-reduced-motion: no-preference) {
+  #abar[value]::-webkit-progress-value { transition: width .16s ease-out; }
+}
+#a-system > details { margin-block-start: .65rem; }
+#a-system summary, .app-storage summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 #a-system input[type=file] { max-width: 100%; }
-#p-apps .filters { padding: .85rem; margin: 1rem 0; gap: .7rem; }
+.app-storage { padding: .6rem 0; }
+.app-storage .slot-bar { margin-block-start: .65rem; }
+.app-catalogue { margin-block-start: 1.35rem; }
+.app-catalogue-head { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; }
+.app-catalogue-head h2 { margin-inline-end: auto; }
+#p-apps .filters { padding: .85rem; margin: .65rem 0 0; gap: .7rem; }
 #p-apps .filters :is(input,select,button) { min-height: 2.65rem; }
 #p-apps .sub-h { font-size: 1.2rem; margin-block: 1.65rem .8rem; }
 #p-apps .app-preview { align-self: start; color: var(--accent); text-align: center; font-size: .75rem; }
@@ -223,7 +258,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #p-apps .app-preview span { text-decoration: underline; text-underline-offset: .15em; }
 #p-apps .app-card > .app-warn { grid-column: 1 / -1; margin: 0; }
 #p-apps .app-card > .app-acts { grid-column: 2; }
-#p-apps :is(#a-sysver,#a-version) { max-width: min(100%,40rem); }
+#a-version { max-width: min(100%,24rem); }
 #p-remote .remote { margin-top: 1.3rem; }
 #p-remote .keypad button { padding: .6rem 0; }
 
@@ -264,6 +299,8 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   .step { scroll-margin-top: 5rem; }
 }
 @media (max-width: 44rem) {
+  .fw-actions button { flex: 1 1 12rem; }
+  .app-catalogue-head h2 { flex-basis: 100%; }
   body, .remote-page { --inset: .8rem; padding-bottom: env(safe-area-inset-bottom,0px); }
   .remote-page { --top-h: var(--head); }
   main.wrap, main.wrap.wide { padding-block: 1.5rem; }
