@@ -70,7 +70,8 @@ typedef struct {
 extern BtRaw_t gBtRaw;
 /* Its links. on: others find it (gBtRaw.adv) until one connects, then on again for another. Off, after gBtRaw.evt = 0: done. */
 bool BT_Raw(bool on);
-void BT_Private(bool on);                /* the serial link for paired phones only, the radio not to be told by others */
+enum { BT_SERIAL_NAMED, BT_SERIAL_PAIRED_RPA, BT_SERIAL_PAIRED_STABLE };
+void BT_SerialMode(uint8_t mode);        /* both PAIRED modes require link encryption; RPA hides the name */
 /* one ACL packet of up to 27 bytes (first: it starts an L2CAP frame). 1: on its way, 0: no room now, -1: no link.
  * Nothing to send (len 0): only whether there is one */
 int  BT_AclSend(const uint8_t *data, uint16_t len, bool first);

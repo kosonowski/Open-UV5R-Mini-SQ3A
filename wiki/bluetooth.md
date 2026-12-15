@@ -11,6 +11,7 @@ LE, run from the main loop, so Bluetooth costs power only while an app uses it.
 | --- | --- |
 | BLUETOOTH | ON keeps a link for paired phones and PCs, and brings it up at every start |
 | BT PAIRING | Shows the radio's Bluetooth name, time left to pair and the PIN |
+| BLE COMPATIBILITY | Keeps the name and fixed address visible for Windows while Bluetooth is on. Off by default. |
 | BLE SCAN | Devices around you, strongest first. `MENU` shows details, `1` switches active and passive, `0` clears |
 | BT BEACON | Makes the radio a beacon: its name, an iBeacon or a web address. `MENU` turns it on and off, `UP` and `DOWN` set the interval |
 | BT SERIAL | A terminal on the Bluetooth serial link. `MENU` types a line |
@@ -31,6 +32,8 @@ the PIN shown for the new attempt.
 
 The radio has a name of its own, set in MENU then SYSTEM then RADIO NAME, and each radio has its own
 Bluetooth address.
+
+If Chrome loses sight of a bonded radio after the pairing window closes, turn on **MENU → BLUETOOTH → BLE COMPATIBILITY**. With this mode enabled, nearby devices can see the radio's name and fixed address. The control link still requires an encrypted connection with a bonded client.
 
 ## While transmitting
 

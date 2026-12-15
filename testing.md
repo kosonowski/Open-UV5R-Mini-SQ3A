@@ -29,6 +29,8 @@ Transmit tests: into a dummy load or on a band you may use, lowest power.
 
 ## SQ3A Bluetooth pairing screen
 
+- [ ] In Windows Chrome, pair once, close **BT PAIRING**, and disconnect. With **BLE COMPATIBILITY** on and Bluetooth still on, reconnect after reloading the page and after restarting the radio. Check that selecting the radio uses the saved bond and that a second, unpaired computer cannot use the control service.
+
 - [ ] With an already paired phone connected, open **BT Pairing**. Check **EXIT** keeps the link, then confirm **MENU** and pair Chrome on Windows. The radio starts discovery after disconnection. Check that the PIN stays visible while Windows is waiting for it and that **MENU** offers a fresh attempt after canceling the Windows prompt. Reconnect the original phone to check its saved pair.
 - [ ] With short menu and backlight timeouts, open **BT Pairing** and wait for both timeouts. Check that the display and PIN stay visible without flashing. Start the phone's attempt near the end of discovery, let a PIN expire, then repeat with **MENU** and complete pairing without restarting the radio. Verify that **EXIT** cancels an incomplete link and preserves an already paired link.
 

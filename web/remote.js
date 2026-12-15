@@ -260,14 +260,14 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
     if (kind === 'ble' && !navigator.bluetooth) throw new TransferMessage(t("this browser has no Web Bluetooth"));
     if (kind === 'cable' && !navigator.serial) throw new TransferMessage(t("this browser has no Web Serial"));
     if (kind === 'ble' && !port) {
-      msg(t("Open Bluetooth pairing on the radio and choose its name."));
+      msg(t("Choose the radio. For a first connection, open BT Pairing on the radio."));
       chosen = await BleRemote.choose();
     }
     if (link || (want && !port)) await disconnect();
     l = kind === 'ble' ? new BleRemote() : new SerialRemote();
     if (kind === 'ble') {
       if (!port) msg(t("Connecting to the radio via Bluetooth…"));
-      await l.open(chosen, () => { if (!port) msg(t("Waiting. The code is on the radio’s screen.")); }, !!port);
+      await l.open(chosen, () => { if (!port) msg(t("If Windows or your phone asks for a PIN, enter the code shown on the radio.")); }, !!port);
     } else await l.open(port);
     l.onEvent = e => log('# ' + e);
     l.onPic = gotPic;

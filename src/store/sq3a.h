@@ -43,6 +43,7 @@ typedef struct {
 	uint8_t mw_skip;                  /* minutes minus one */
 	uint8_t backlight_extended;       /* 0 uses the stock setting, 5..8 are longer timeout choices */
 	uint8_t soft_tags;                /* colored text on a quiet background */
+	uint8_t ble_compat;               /* paired BLE using the named static address */
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

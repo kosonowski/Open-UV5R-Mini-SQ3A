@@ -113,7 +113,8 @@ static uint8_t s_scan, s_adv;            /* what the apps asked for */
 static uint8_t s_ser;                    /* the serial link is wanted (BT_Init with a handler) */
 static uint8_t s_raw;                    /* an app has links of its own (BT_Raw): 1, or 2 to be found for another */
 static uint8_t s_kind;                   /* what is advertised: 0 nothing, 1 the serial link, 2 the app's */
-static bool    s_private;                /* the serial link for paired phones only, under changing addresses, without the name */
+static uint8_t s_serial_mode;            /* BT_SERIAL_*: security and advertising for the serial link */
+static bool serial_secure(void) { return BT_PAIRED_ONLY || s_serial_mode != BT_SERIAL_NAMED; }
 static uint8_t s_own[6], s_ra[6];        /* advertised now; for the serial link */
 static uint8_t s_air[2][6];              /* the addresses of the two, least significant byte first; they change every 15 minutes */
 #define AIR_MS (15u * 60000u)
@@ -384,7 +385,7 @@ int hci_packet_handler(uint8_t type, const uint8_t *packet, uint16_t size)
 			R.ir = R.iw = R.in_n = 0;
 			R.frag_want = 0;
 			GATT_Reset(gRadioName, s_rx);
-			GATT_Secure(BT_PAIRED_ONLY || s_private, false);
+			GATT_Secure(serial_secure(), false);
 			if (size >= 14) {
 				R.peer_type = packet[7] & 1u;
 				for (int i = 0; i < 6; i++)
@@ -396,10 +397,10 @@ int hci_packet_handler(uint8_t type, const uint8_t *packet, uint16_t size)
 					id[i] = R.addr[5 - i];
 				SMP_Reset(R.peer, R.peer_type, s_ra, 1, s_er, random_bytes);
 				SMP_Identity(s_irk, id);
-				SMP_NeedKey(BT_PAIRED_ONLY || s_private);
+				SMP_NeedKey(serial_secure());
 			}
 			s_ltk_due = s_enc_due = 0;
-			s_sec_due = s_guard = BT_PAIRED_ONLY || s_private;
+			s_sec_due = s_guard = serial_secure();
 			s_closing = false;
 			s_conn_ms = SYSTEM_Ms();
 			s_upd_due = 1;
@@ -676,7 +677,8 @@ static void pump(void)
 
 /* Connectable advertising: 1 for the serial link, 2 an app's own. Addresses are random and change every 15 minutes. The serial link's
  * can be resolved by paired phones (they got the identity key); without that it says nothing about which radio this is, nor the
- * name. Except in pairing mode and in BT SERIAL and BT CHIRP: there the radio has its name and its own address. With both wanted they take turns, so who connects is known by what was advertised. */
+ * name. Pairing mode, BT SERIAL, BT CHIRP and BLE compatibility advertise the radio's name and identity address.
+ * With both the serial link and an app's own link wanted they take turns, so who connects is known by what was advertised. */
 static void air_new(void)
 {
 	uint8_t in[16] = { 0 }, k[16], o[16];
@@ -697,7 +699,7 @@ static void air_new(void)
 static void adv_set(uint8_t kind)
 {
 	uint8_t rsp_len = 0, adv_len = 0;
-	bool named = !s_private || SMP_Pairable();
+	bool named = s_serial_mode != BT_SERIAL_PAIRED_RPA || SMP_Pairable();
 
 	if (kind == 1)
 		adv_len = GATT_Advertisement(named ? gRadioName : 0, R.adv, R.rsp, &rsp_len);
@@ -809,7 +811,7 @@ void BTLE_Tick(void)
 		s_enc_due = 0;
 		s_sec_due = 0;
 		SMP_Encrypted();
-		GATT_Secure(BT_PAIRED_ONLY || s_private, true);
+		GATT_Secure(serial_secure(), true);
 		s_key_at = 0;
 	}
 	if (s_conn && s_guard && SMP_IsEncrypted())
@@ -933,12 +935,12 @@ bool BT_Raw(bool on)
 	return true;
 }
 
-/* the serial link for paired phones only: who isn't can't use it, and the radio doesn't say who it is */
-void BT_Private(bool on)
+/* The pairing window is independent of which address the serial service advertises. */
+void BT_SerialMode(uint8_t mode)
 {
-	if (s_private != on && s_kind == 1)
+	if (s_serial_mode != mode && s_kind == 1)
 		s_air_ms = SYSTEM_Ms() - AIR_MS;     /* advertise anew */
-	s_private = on;
+	s_serial_mode = mode;
 }
 
 bool BT_IsConnected(void) { return s_conn && !s_closing && GATT_NotifyOn(); }

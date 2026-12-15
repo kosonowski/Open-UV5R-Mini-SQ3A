@@ -15,7 +15,7 @@ int ll_hci_disconnect(uint16_t handle, uint8_t reason) { (void)handle; (void)rea
 int le_hci_send_acl_packet(const uint8_t *packet, uint16_t size) { (void)packet; (void)size; return -1; }
 __attribute__((weak)) void *malloc(__SIZE_TYPE__ n) { (void)n; return 0; }
 bool BT_Raw(bool on) { (void)on; return false; }
-void BT_Private(bool on) { (void)on; }
+void BT_SerialMode(uint8_t mode) { (void)mode; }
 __attribute__((weak)) void free(void *p) { (void)p; }
 int  BT_AclSend(const uint8_t *data, uint16_t len, bool first) { (void)data; (void)len; (void)first; return -1; }
 bool BT_IsConnected(void) { return false; }

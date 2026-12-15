@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "BLE compatibility keeps paired Windows radios visible": "Zgodność BLE ułatwia ponowne połączenie z Windows",
   "Top bar shows MW and elapsed receive time": "Górna belka pokazuje MW i czas odbioru",
   "Transfers wake the radio display and show progress": "Transfer wybudza ekran i pokazuje postęp",
   "Subtle channel tags use colored text on a faint fill": "Delikatne oznaczenia kanału z kolorowymi napisami",

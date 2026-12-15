@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Bluetooth → BLE Compatibility** keeps the radio's name and address discoverable for bonded Windows computers after the pairing window closes. The control link still requires encryption.
+
 - On phones, the edit and move controls fit in two columns. Wide channel tables scroll horizontally inside the list.
 
 - The top bar shows **MW** and the elapsed receive time on either VFO in **MM:SS**. Pausing Multiwatch dims the badge.

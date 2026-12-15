@@ -196,7 +196,19 @@ int main(void)
 	uint8_t dropped[6] = { 0x05, 4, 0, 0x40, 0, 0x13 };
 	uint8_t encrypted[6] = { 0x08, 4, 0, 0x40, 0, 1 };
 	hci_packet_handler(4, dropped, sizeof dropped);
-	BT_Private(true);
+	const uint8_t identity[6] = { 6, 5, 4, 3, 2, 0xC1 };
+	for (int i = 0; i < 6; i++)
+		R.addr[i] = identity[5 - i];
+	BT_SerialMode(BT_SERIAL_PAIRED_RPA);
+	run(30);
+	check((s_ra[5] & 0xC0u) == 0x40u, "ordinary paired mode advertises a resolvable private address");
+	BT_SerialMode(BT_SERIAL_PAIRED_STABLE);
+	run(30);
+	check(!memcmp(s_ra, identity, sizeof identity) && R.rsp[1] == 9 && !memcmp(R.rsp + 2, "TEST", 4) && !BT_Pairable(),
+	      "compatibility advertises the name and identity address with pairing closed");
+	now += AIR_MS;
+	run(30);
+	check(!memcmp(s_ra, identity, sizeof identity) && !BT_Pairable(), "the compatibility address stays fixed past the rotation interval");
 	BT_SetPairable(true);
 	security_requests = auth_errors = disconnects = req_slow = req_fast = 0;
 	hci_packet_handler(4, e, sizeof e);
@@ -224,14 +236,23 @@ int main(void)
 	BT_SetPairable(false);
 	hci_packet_handler(4, e, sizeof e);
 	run(20);
-	check(security_requests == 1, "normal reconnection still requests security");
+	check(security_requests == 1, "reconnection in compatibility mode requests security with pairing closed");
+	phone(L2CAP_CID_ATT, notify, sizeof notify);
+	run(20);
+	check(auth_errors == 2 && !BT_IsConnected(), "the stable address still rejects unencrypted GATT subscriptions");
 	hci_packet_handler(4, encrypted, sizeof encrypted);
 	run(20);
 	check(BT_PairState() == BT_PAIR_PAIRED && BT_Passkey() < 0, "an already paired link is recognized without a PIN");
+	phone(L2CAP_CID_ATT, notify, sizeof notify);
+	run(20);
+	check(BT_IsConnected(), "the paired client subscribes with no new pairing window");
 	BT_Disconnect();
 	check(disconnects == 1 && BT_PairState() == BT_PAIR_DISCONNECTING && !BT_Pairable(), "explicit disconnect waits for the controller");
 	hci_packet_handler(4, dropped, sizeof dropped);
 	check(BT_PairState() == BT_PAIR_NONE, "only the current link's disconnect event completes the handoff");
+	BT_SerialMode(BT_SERIAL_PAIRED_RPA);
+	run(30);
+	check((s_ra[5] & 0xC0u) == 0x40u, "turning compatibility off switches back to private advertising");
 	puts(bad ? "FAILED" : "btrate_host: all passed");
 	return bad != 0;
 }

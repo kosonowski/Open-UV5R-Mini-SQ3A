@@ -1348,6 +1348,7 @@ static const SetItem_t MW_RETURN = CHOICES("MW RETURN CH", &gSq3a.mw_return, 2, 
 static const SetItem_t MW_SKIP_TIME = NUMBER("MW SKIP TIME", &gSq3a.mw_skip, SQ3A_MW_SKIP_MAX, 1, 1, "MIN", SET_NUMBER);
 static const char *const L_CHANNEL_TAGS[] = { "CLASSIC", "SUBTLE" };
 static const SetItem_t CHANNEL_TAGS = CHOICES("CHANNEL TAGS", &gSq3a.soft_tags, 2, L_CHANNEL_TAGS);
+static const SetItem_t BLE_COMPAT = CHOICES("BLE COMPATIBILITY", &gSq3a.ble_compat, 2, L_ONOFF);
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1387,7 +1388,8 @@ static const SetItem_t CHANNEL_TAGS = CHOICES("CHANNEL TAGS", &gSq3a.soft_tags, 
 #define M_MW_RETURN (M_QUICK + 1)
 #define M_MW_SKIP  (M_MW_RETURN + 1)
 #define M_CHANNEL_TAGS (M_MW_SKIP + 1)
-#define M_COUNT    (M_CHANNEL_TAGS + 1)
+#define M_BLE_COMPAT (M_CHANNEL_TAGS + 1)
+#define M_COUNT    (M_BLE_COMPAT + 1)
 
 static const SetItem_t *menu_setting(int id)
 {
@@ -1401,6 +1403,8 @@ static const SetItem_t *menu_setting(int id)
 		return &MW_SKIP_TIME;
 	if (id == M_CHANNEL_TAGS)
 		return &CHANNEL_TAGS;
+	if (id == M_BLE_COMPAT)
+		return &BLE_COMPAT;
 	return id == M_DAYLIGHT ? &DAYLIGHT : 0;
 }
 
@@ -1435,6 +1439,7 @@ static const uint8_t SEC_SYS[] = {
 };
 #define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
+static const uint8_t SEC_BT[] = { SI(29), M_BT_PAIR, M_BLE_COMPAT };
 
 /* APPS and BLUETOOTH: one row per app found in flash (module/loader.h); menu ids M_APP0 + n, the radio apps first,
  * then the Bluetooth ones, which have their own top-level section (Sean, 2026-11-27) */
@@ -1484,9 +1489,9 @@ static uint8_t sec_item(int sec, int r)
 {
 	const Section_t *t = &SECTIONS[sec];
 	if (t->bt && BT_ROW) {
-		if (r < 2)
-			return r == 0 ? SI(29) : M_BT_PAIR;
-		r -= 2;
+		if (r < (int)sizeof SEC_BT)
+			return SEC_BT[r];
+		r -= (int)sizeof SEC_BT;
 	}
 	return t->items ? t->items[r] : (uint8_t)(M_APP0 + (t->bt ? MODULES_Count(false) : 0) + r);
 }
@@ -1494,7 +1499,7 @@ static uint8_t sec_item(int sec, int r)
 static int sec_len(int sec)
 {
 	if (!SECTIONS[sec].items)
-		return MODULES_Count(SECTIONS[sec].bt) + (SECTIONS[sec].bt ? 2 * BT_ROW : 0);
+		return MODULES_Count(SECTIONS[sec].bt) + (SECTIONS[sec].bt && BT_ROW ? sizeof SEC_BT : 0);
 	return SECTIONS[sec].n - (sec == SEC_SYSTEM && !s_menu_hidden ? HIDDEN_N : 0);
 }
 
@@ -1777,7 +1782,7 @@ static bool set_setting(const SetItem_t *it, int at)
 	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s ||
 	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
 	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window ||
-	    it->var == &gSq3a.daylight || it->var == &gSq3a.soft_tags ||
+	    it->var == &gSq3a.daylight || it->var == &gSq3a.soft_tags || it->var == &gSq3a.ble_compat ||
 	    it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip) {
 		if (*it->var == was)
 			return true;
@@ -4667,7 +4672,10 @@ static void bt_pair_tick(void)
 	static char pin[12] = "CODE ";
 	static bool shown;
 	bool theirs = s_app && (s_app == MODULES_Find(MOD_BTSERIAL) || s_app == MODULES_Find(MOD_BTCHIRP));
-	BT_Private(gMonBt && !theirs);
+	uint8_t mode = BT_SERIAL_NAMED;
+	if (gMonBt && !theirs)
+		mode = gSq3a.ble_compat ? BT_SERIAL_PAIRED_STABLE : BT_SERIAL_PAIRED_RPA;
+	BT_SerialMode(mode);
 	if (theirs)
 		return;
 	BT_PairState_t state = BT_PairState();
@@ -8567,8 +8575,10 @@ int SETLIST_Row(int sec, int r)
 				return sec_item(sec, i);
 		return -1;
 	}
-	if (SECTIONS[sec].bt && BT_ROW && r-- == 0)
-		return SI(29);
+	if (SECTIONS[sec].bt && BT_ROW)
+		for (unsigned i = 0; i < sizeof SEC_BT; i++)
+			if (is_setting(SEC_BT[i]) && r-- == 0)
+				return SEC_BT[i];
 	for (const Extra_t *x = EXTRA; x->name; x++)
 		if (x->bt == SECTIONS[sec].bt && (!x->mod || MODULES_Find(x->mod)) && r-- == 0)
 			return x->id;
@@ -8589,7 +8599,7 @@ static bool listed(int id)               /* one of the rows there are now */
 
 	if (x)
 		return !x->mod || MODULES_Find(x->mod);
-	if (id == SI(29))
+	if (id == SI(29) || id == M_BLE_COMPAT)
 		return BT_ROW;
 	for (int sec = 0; sec < SEC_COUNT; sec++)
 		for (int i = 0; SECTIONS[sec].items && i < sec_len(sec); i++)

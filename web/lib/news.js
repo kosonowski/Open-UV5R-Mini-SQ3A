@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-15T19:39:14Z', text: 'BLE compatibility keeps paired Windows radios visible' },
   { at: '2026-12-15T19:21:32Z', text: 'Top bar shows MW and elapsed receive time' },
   { at: '2026-12-15T19:21:32Z', text: 'Transfers wake the radio display and show progress' },
   { at: '2026-12-15T18:59:28Z', text: 'Subtle channel tags use colored text on a faint fill' },
