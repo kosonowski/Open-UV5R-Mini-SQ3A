@@ -58,6 +58,8 @@ Na początku **6** otwiera ustawienie podświetlenia, **7** ustawienie S-metru, 
 
 Krótkie **MENU** otwiera zwykłe menu. Jeśli długie **MENU** ma już przypisaną inną funkcję, użyj **MENU → SYSTEM → SZYBKIE MENU** albo zmień przypisanie w **MAPIE KLAWISZY**.
 
+Na ekranie głównym przytrzymaj latarkę, aby wyświetlić pomoc klawiszy. Na pierwszej stronie wybierz numer od **1** do **7**, aby zmienić przypisanie. Strzałki przełączają akcje w edytorze, a w pomocy przechodzą o całą stronę. **MENU** zatwierdza zmianę, **EXIT** ją anuluje. **MENU** z widoku pomocy otwiera całą Mapę klawiszy.
+
 ## Skórki SQ3A
 
 Na stronie wybierz **Jasny**, **Ciemny OLED** lub **Według systemu**, aby przeglądarka używała jednej z tych dwóch palet zgodnie z ustawieniem urządzenia. Na telefonie lista **Motyw** jest w menu bocznym. Android stosuje jasny lub ciemny tryb systemu.

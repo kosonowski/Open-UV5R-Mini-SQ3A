@@ -61,7 +61,9 @@ W zwykłym skanie strzałki zmieniają kierunek. {{0}} pomija częstotliwość d
 
 ## Pomoc klawiszy {#the-key-help-page}
 
-Przytrzymaj przycisk latarki przez około pół sekundy. Strzałki przewijają, a {{EXIT}} wraca do poprzedniego widoku. Pomoc działa na ekranie głównym, w menu, w **O radiu** oraz w aplikacjach. Moduły mogą dostarczyć własne wiersze do 21 znaków.
+Przytrzymaj przycisk latarki przez około pół sekundy. Strzałki przechodzą o całą stronę, a {{EXIT}} wraca do poprzedniego widoku. Pomoc działa na ekranie głównym, w menu, w **O radiu** oraz w aplikacjach. Moduły mogą dostarczyć własne wiersze do 21 znaków.
+
+Na ekranie głównym pierwsza strona pomocy pokazuje siedem przypisań. Naciśnij numer od `1` do `7`, wybierz akcję strzałkami i zatwierdź przez {{MENU}}. {{EXIT}} odrzuca zmianę. {{MENU}} naciśnięte na liście pomocy otwiera całą **Mapę klawiszy**. Pozostałe strony opisują działanie klawiszy w radiu.
 
 ## Monitor i ton 1750 Hz {#monitor-and-the-1750-hz-tone}
 

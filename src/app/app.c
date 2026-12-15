@@ -1444,6 +1444,12 @@ static const char *s_menu_say;           /* what came of it, until the next key 
 static uint8_t s_menu_num, s_menu_num_len;   /* an item number being typed */
 static uint8_t s_quick_slot;
 static bool s_quick_assign;
+enum { HELP_MAP_CLOSED, HELP_MAP_LIST, HELP_MAP_DIRECT };
+static struct {
+	uint16_t top, rows, map_top;
+	int16_t choice;                    /* pending choice when Button Map was opened from help */
+	uint8_t from, map;
+} s_help;
 
 /* row r of section sec: its menu id */
 static uint8_t sec_item(int sec, int r)
@@ -1646,7 +1652,7 @@ static int set_count(const SetItem_t *it)
 }
 
 
-static const char *set_label(const SetItem_t *it, uint8_t v, char *b)
+static const char *set_label(const SetItem_t *it, unsigned v, char *b)
 {
 	char *p;
 
@@ -2458,7 +2464,11 @@ static void draw_menu(void)
 			m.num[r] = (uint8_t)(m.top + r + 1);
 			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST;
 		}
-		m.value = menu_value(s_menu_sel, b);
+		const SetItem_t *button = s_menu_sec == SEC_MAP ? menu_setting(s_menu_sel) : 0;
+		bool help_edit = button && s_help.map && s_menu_edit;
+		int button_choice = button ? (help_edit ? s_help.choice : set_index(button)) : 0;
+		m.value = help_edit ? (button_choice < 0 ? "NO SUCH APP" : set_label(button, (unsigned)button_choice, b))
+		                    : menu_value(s_menu_sel, b);
 		if (s_menu_sel == M_BATCAL)
 			m.note = UI_Local(s_menu_edit ? "MENU: SAVE" : "PRESS MENU");
 #if SETTINGS_ENABLE_SAVE
@@ -2470,7 +2480,7 @@ static void draw_menu(void)
 		if (s_menu_sel != M_NAME && (s_menu_sel != M_CHNAME || !s_mr || !s_ch_name[0]) &&
 		    (s_menu_sel != M_ZONE || !s_mr || !zone_of(s_active)) &&
 		    (s_menu_sel != M_MOD || !s_mode[s_active]) &&
-		    (s_menu_sec != SEC_MAP || set_index(&SET_ITEMS[s_menu_sel - M_SET0]) < KA_N))
+		    (!button || button_choice < KA_N))
 			m.value = UI_Local(m.value);
 		if (s_menu_sel >= M_APP0 && menu_app(s_menu_sel)) {   /* the version, small */
 			ModRow_t r;
@@ -2567,8 +2577,10 @@ static void go(Screen_t s)
 	}
 	s_menu_del = false;
 	s_menu_say = 0;
-	if (s != SCREEN_MENU && s != SCREEN_HELP)
+	if (s != SCREEN_MENU && s != SCREEN_HELP) {
 		s_quick_assign = false;
+		s_help.map = HELP_MAP_CLOSED;
+	}
 	if (s == SCREEN_ABOUT && (s_screen == SCREEN_MENU || s_screen == SCREEN_QUICK)) {
 		s_about_page = ABOUT_RADIO;
 		s_about_coffee = false;
@@ -5331,6 +5343,37 @@ static void menu_delete(void)
 	s_redraw = true;
 }
 
+static void help_return_from_map(void);
+
+static void key_help_map(KEY_Code_t key)
+{
+	const SetItem_t *it = menu_setting(s_menu_sel);
+	if (key == KEY_ACT_EXIT) {
+		s_menu_edit = 0;
+		if (s_help.map == HELP_MAP_DIRECT)
+			help_return_from_map();
+	} else if (key == KEY_ACT_MENU) {
+		int current = set_index(it);
+		if (!s_menu_edit) {
+			s_help.choice = (int16_t)current;
+			s_menu_edit = 1;
+			return;
+		}
+		if (s_help.choice >= set_count(it) ||
+		    (s_help.choice >= 0 && s_help.choice != current && !set_setting(it, s_help.choice))) {
+			s_menu_say = "SAVE FAILED";
+			return;
+		}
+		s_menu_edit = 0;
+		if (s_help.map == HELP_MAP_DIRECT)
+			help_return_from_map();
+	} else if (key == KEY_ACT_UP || key == KEY_ACT_DOWN) {
+		int count = set_count(it), dir = key == KEY_ACT_UP ? 1 : -1;
+		int at = s_help.choice < 0 ? (dir > 0 ? -1 : 0) : s_help.choice;
+		s_help.choice = (int16_t)((at + count + dir) % count);
+	}
+}
+
 static void key_menu(KEY_Code_t k)
 {
 	int d = KEY_Digit(k);
@@ -5373,6 +5416,13 @@ static void key_menu(KEY_Code_t k)
 		return;
 	}
 
+	if (s_help.map && s_menu_sec == SEC_MAP && (s_menu_edit || k == KEY_ACT_MENU)) {
+		key_help_map(k);
+		if (s_screen == SCREEN_MENU)
+			menu_show();
+		return;
+	}
+
 	if (s_menu_sec < 0) {                /* the first page */
 		if (k == KEY_ACT_EXIT)
 			go(s_quick_assign ? SCREEN_QUICK : SCREEN_MAIN);
@@ -5392,8 +5442,12 @@ static void key_menu(KEY_Code_t k)
 				TEXT_End();
 			s_menu_edit = 0;                 /* a name or typed frequency being edited is dropped */
 			s_freq_n = 0;
-		} else if (s_menu_sec == SEC_MAP)
-			menu_open(SEC_SYSTEM, M_BTNMAP);
+		} else if (s_menu_sec == SEC_MAP) {
+			if (s_help.map)
+				help_return_from_map();
+			else
+				menu_open(SEC_SYSTEM, M_BTNMAP);
+		}
 		else {
 			s_menu_page_sel = (uint8_t)s_menu_sec;
 			s_menu_sec = -1;
@@ -5601,22 +5655,50 @@ static KEY_Code_t key_event(void)
 
 /* ------------------------------------------------------------------------------------------- key help */
 /* The lamp key held, on any screen: what the keys do there (Sean, 2026-11-27). EXIT goes back. */
-static Screen_t s_help_from;
-static uint8_t  s_help_top, s_help_rows;     /* the table's first row on the screen, and how many it has */
-
 static void help_open(void)
 {
 	if (s_screen != SCREEN_HELP)
-		s_help_from = s_screen;
-	s_help_top = 0;
+		s_help.from = s_screen;
+	s_help.top = 0;
 	s_screen = SCREEN_HELP;
 	s_redraw = true;
 }
 
 static void help_close(void)
 {
-	s_screen = s_help_from;
+	s_screen = s_help.from;
 	s_redraw = true;
+}
+
+static void help_return_from_map(void)
+{
+	s_menu_num_len = 0;
+	s_help.map = HELP_MAP_CLOSED;
+	s_help.from = SCREEN_MAIN;
+	s_help.top = s_help.map_top;
+	go(SCREEN_HELP);
+}
+
+static void key_help(KEY_Code_t k)
+{
+	int digit = KEY_Digit(k);
+	if (k == KEY_ACT_EXIT)
+		help_close();
+	else if (k == KEY_ACT_UP && s_help.top) {
+		s_help.top -= UI_HELP_ROWS;
+		s_redraw = true;
+	} else if (k == KEY_ACT_DOWN && s_help.top + UI_HELP_ROWS < s_help.rows) {
+		s_help.top += UI_HELP_ROWS;
+		s_redraw = true;
+	} else if (s_help.from == SCREEN_MAIN && (k == KEY_ACT_MENU || (digit >= 1 && digit <= K_COUNT))) {
+		s_help.map_top = s_help.top;
+		s_help.map = k == KEY_ACT_MENU ? HELP_MAP_LIST : HELP_MAP_DIRECT;
+		s_menu_num_len = 0;
+		menu_open(SEC_MAP, SEC_KEYS[k == KEY_ACT_MENU ? 0 : digit - 1]);
+		go(SCREEN_MENU);
+		if (s_help.map == HELP_MAP_DIRECT)
+			key_help_map(KEY_ACT_MENU);
+	}
 }
 
 static const char HELP_MAIN[] =
@@ -5758,8 +5840,23 @@ static const char HELP_MW_EDIT[] =
 static const char HELP_MW_EDIT_PL[] =
 	"Z  STREFA\nMENU  ZAZN./ODZN.\n0  AUTO VFO-B\n#  ZAPISZ\nEXIT  ANULUJ";
 
-/* BUTTON MAP's buttons as rows of the help. app 0: every one that does something, as on the main screen; else only
- * those that open this app, which work from the main screen. */
+static void help_shortcuts(void)
+{
+	static const char *const keys[K_COUNT] = { "1 =", "2 X2 =", "3 HOLD =", "4 LAMP", "5 A/B", "6 V/M", "7 MENU" };
+	_Static_assert(K_COUNT + 2u == UI_HELP_ROWS, "the editable shortcuts fill the first help page");
+
+	UI_HelpAdd(UI_Local("YOUR BUTTONS:"));
+	for (unsigned k = 0; k < K_COUNT; k++) {
+		const SetItem_t *it = menu_setting(SEC_KEYS[k]);
+		int choice = set_index(it);
+		char b[8];
+		const char *action = choice < 0 ? "NO SUCH APP" : set_label(it, (unsigned)choice, b);
+		UI_HelpShortcut(UI_Local(keys[k]), choice < KA_N ? UI_Local(action) : action);
+	}
+	UI_HelpAdd(UI_Local("HOLD A/B V/M MENU"));
+}
+
+/* App help includes the main-screen buttons assigned to open that app. */
 static void help_buttons(const AppDef_t *app)
 {
 	static const char *const KEY[K_COUNT] = { "=  ", "X2 =  ", "HOLD =  ", "LAMP  ", "HOLD A/B  ", "HOLD V/M  ",
@@ -5768,24 +5865,24 @@ static void help_buttons(const AppDef_t *app)
 
 	for (int k = 0; k < K_COUNT; k++) {
 		uint8_t a = s_key_act[k];
-		SetItem_t it = { .var = &s_key_act[k], .list = L_KEYACT, .style = SET_KEYS };
+		const SetItem_t *it = menu_setting(SEC_KEYS[k]);
 		char line[40], b[8];
 		int i;
 
-		if (a == KA_NONE || a == KA_MENU_NONE || (app && (a < KA_APP0 || MODULES_Find((uint8_t)(a - KA_APP0)) != app)))
+		if (a < KA_APP0 || MODULES_Find((uint8_t)(a - KA_APP0)) != app)
 			continue;
-		i = set_index(&it);
+		i = set_index(it);
 		if (i < 0)                       /* an app that is not in the radio now */
 			continue;
 		if (!head)
-			UI_HelpAdd(UI_Local(app ? "FROM MAIN SCREEN:" : "YOUR BUTTONS:"));
+			UI_HelpAdd(UI_Local("FROM MAIN SCREEN:"));
 		head = true;
 		copy_text(line, KEY[k], 16);
 		unsigned n = 0;
 		while (line[n])
 			n++;
-		const char *label = set_label(&it, (uint8_t)i, b);
-		copy_text(line + n, a < KA_APP0 ? UI_Local(label) : label, sizeof line - n - 1u);
+		const char *label = set_label(it, (unsigned)i, b);
+		copy_text(line + n, label, sizeof line - n - 1u);
 		UI_HelpAdd(line);
 	}
 }
@@ -5793,38 +5890,38 @@ static void help_buttons(const AppDef_t *app)
 static void draw_help(void)
 {
 	const char *lines = gSq3a.language ? HELP_MAIN_PL : HELP_MAIN;
-	const char *more = 0, *title = UI_Local("MAIN");
+	const char *more = 0, *title = UI_Local("SHORTCUTS");
 
-	if (s_help_from == SCREEN_MENU) {
+	if (s_help.from == SCREEN_MENU) {
 		lines = gSq3a.language ? HELP_MENU_PL : HELP_MENU;
 		title = "MENU";
-	} else if (s_help_from == SCREEN_ABOUT) {
+	} else if (s_help.from == SCREEN_ABOUT) {
 		lines = gSq3a.language ? HELP_ABOUT_PL : HELP_ABOUT;
 		title = UI_Local("ABOUT");
-	} else if (s_help_from == SCREEN_QUICK) {
+	} else if (s_help.from == SCREEN_QUICK) {
 		lines = gSq3a.language ? HELP_QUICK_PL : HELP_QUICK;
 		title = UI_Local("QUICK MENU");
-	} else if (s_help_from == SCREEN_WATCH) {
+	} else if (s_help.from == SCREEN_WATCH) {
 		lines = gSq3a.language ? "* AKTYWNY TRYB\nG" PL_O "RA/D" PL_O PL_L "  WYBIERZ\nMENU OK  EXIT WR" PL_O PL_C
 		                       : "* ACTIVE MODE\nUP/DOWN  SELECT\nMENU OK  EXIT BACK";
 		title = UI_Local("WATCH MODE MENU");
-	} else if (s_help_from == SCREEN_SCAN_LIST) {
+	} else if (s_help.from == SCREEN_SCAN_LIST) {
 		lines = gSq3a.language ? HELP_SCAN_LIST_PL : HELP_SCAN_LIST;
 		if (mw_on_a() && SETTINGS_ENABLE_SAVE && s_xf_ok)
 			lines = s_mw_edit ? (gSq3a.language ? HELP_MW_EDIT_PL : HELP_MW_EDIT)
 			                 : (gSq3a.language ? HELP_MW_LIST_PL : HELP_MW_LIST);
 		title = UI_Local("SCAN LIST");
-	} else if (s_help_from == SCREEN_APP && s_app) {
+	} else if (s_help.from == SCREEN_APP && s_app) {
 		bool builtin = s_app == &APP_UPDATE || s_app == &SIGNAL_VIEW;
 		title = builtin ? UI_Local(s_app->name) : UI_AppName(s_app->name);
 		lines = builtin ? UI_Local(s_app->help) : UI_AppHelp(s_app->name, s_app->help);
 		more = gSq3a.language ? HELP_APP_PL : HELP_APP;
 	}
-	UI_HelpBegin(title, s_help_top);
-	if (s_help_from == SCREEN_MAIN)
-		help_buttons(0);
+	UI_HelpBegin(title, s_help.top);
+	if (s_help.from == SCREEN_MAIN)
+		help_shortcuts();
 	UI_HelpAdd(lines);
-	if (s_help_from == SCREEN_ABOUT) {
+	if (s_help.from == SCREEN_ABOUT) {
 		if (s_about_page == ABOUT_LINKS) {
 			UI_HelpAdd(UI_Local("1  WEBSITE"));
 			UI_HelpAdd(UI_Local("2  COFFEE"));
@@ -5836,7 +5933,7 @@ static void draw_help(void)
 	UI_HelpAdd(more);
 	if (more)
 		help_buttons(s_app);
-	s_help_rows = (uint8_t)UI_HelpEnd();
+	s_help.rows = (uint16_t)UI_HelpEnd(s_help.from == SCREEN_MAIN ? "1-7 EDIT  MENU" : 0);
 }
 
 /* ------------------------------------------------------------------------------------------- entry points */
@@ -7717,7 +7814,7 @@ void APP_Tick(void)
 	if (!ptt_b)
 		s_asc.ptt_b_blocked = false;
 	else if (mw_on_a() && ((s_screen == SCREEN_MAIN && !s_active) || s_screen == SCREEN_SCAN_LIST ||
-	         (s_screen == SCREEN_HELP && (s_help_from == SCREEN_MAIN || s_help_from == SCREEN_SCAN_LIST)))) {
+	         (s_screen == SCREEN_HELP && (s_help.from == SCREEN_MAIN || s_help.from == SCREEN_SCAN_LIST)))) {
 		const char *why = "MW: NO REPLY CH";
 		reply_b = !ptt_a && s_asc.replying;
 		if (!ptt_a && !reply_b && !s_ptt_down && !s_asc.ptt_b_blocked && s_screen == SCREEN_MAIN) {
@@ -8120,17 +8217,8 @@ void APP_Tick(void)
 				key_do(K_LAMP);
 		} else if (k == KEY_LONG(KEY_ACT_LAMP))
 			help_open();
-		else if (s_screen == SCREEN_HELP) {
-			if (k == KEY_ACT_EXIT)
-				help_close();
-			else if (k == KEY_ACT_UP && s_help_top) {
-				s_help_top--;
-				s_redraw = true;
-			} else if (k == KEY_ACT_DOWN && s_help_top + UI_HELP_ROWS < s_help_rows) {
-				s_help_top++;
-				s_redraw = true;
-			}
-		}
+		else if (s_screen == SCREEN_HELP)
+			key_help(k);
 #if BT_ROW
 		else if (s_screen == SCREEN_BT_PAIR) {
 			if (k == KEY_ACT_EXIT) {

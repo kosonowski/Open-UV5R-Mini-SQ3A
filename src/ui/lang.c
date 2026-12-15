@@ -244,7 +244,8 @@ static const struct {
 	{ "NUMBER", "NUMER" },
 	{ "KEYS", "KLAWISZE" },
 	{ "HELP", "POMOC" },
-	{ "UP/DN MORE  EXIT BACK", "UP/DN DALEJ  EXIT" },
+	{ "UP/DN PAGE EXIT", "G/D STRONA EXIT" },
+	{ "1-7 EDIT  MENU", "1-7 EDYCJA MENU" },
 	{ "EXIT: BACK", "EXIT: WR" PL_O PL_C },
 	{ "NONE", "BRAK" },
 	{ "POWER", "MOC" },
@@ -410,7 +411,12 @@ static const struct {
 	{ "DEBUG OFF", "DEBUG WY" PL_L },
 #endif
 	{ "MAIN", "EKRAN G" PL_L PL_O "WNY" },
+	{ "SHORTCUTS", "SKR" PL_O "TY" },
 	{ "YOUR BUTTONS:", "TWOJE SKR" PL_O "TY:" },
+	{ "2 X2 =", "2 2X =" },
+	{ "3 HOLD =", "3 D" PL_L "UGO =" },
+	{ "4 LAMP", "4 LAMPKA" },
+	{ "HOLD A/B V/M MENU", "D" PL_L "UGO A/B V/M MENU" },
 	{ "FROM MAIN SCREEN:", "Z EKRANU G" PL_L PL_O "WNEGO:" },
 };
 

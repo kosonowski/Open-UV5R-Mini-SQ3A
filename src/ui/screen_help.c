@@ -90,7 +90,7 @@ static bool left(const char *s, unsigned n, unsigned at)
 	return false;
 }
 
-static void table(const char *p, unsigned top, unsigned *row)
+static void table(const char *p, unsigned top, uint16_t *row)
 {
 	bool note = true;               /* what an indented line continues */
 
@@ -103,13 +103,13 @@ static void table(const char *p, unsigned top, unsigned *row)
 		k = indented ? 0u : keys_in(p, n);
 		if (!indented)
 			note = !k;
+		/* A line of key names alone is a heading without a key column. */
+		if (k && !left(p, n, k)) {
+			note = true;
+			k = 0;
+		}
 		const char *act = p + k;
 		unsigned an = n - k;
-		/* a line of key names alone ("TAP", "SCAN") is a heading */
-		bool head = k && !left(act, an, 0);
-
-		if (head)
-			note = true;
 		while (n && (first || left(p, k, kat) || left(act, an, aat))) {
 			bool on = *row >= top && *row < top + UI_HELP_ROWS;
 			uint8_t y = (uint8_t)(ROW_Y + (*row - top) * ROW_H);
@@ -142,7 +142,7 @@ static void table(const char *p, unsigned top, unsigned *row)
 	}
 }
 
-static unsigned s_top, s_rows;
+static uint16_t s_top, s_rows;
 
 void UI_HelpBegin(const char *title, unsigned top)
 {
@@ -158,15 +158,45 @@ void UI_HelpBegin(const char *title, unsigned top)
 
 void UI_HelpAdd(const char *text) { table(text, s_top, &s_rows); }
 
-unsigned UI_HelpEnd(void)
+void UI_HelpShortcut(const char *key, const char *action)
 {
-	if (s_rows > UI_HELP_ROWS) {     /* where in the list this is */
-		unsigned all = UI_HELP_ROWS * ROW_H, h = all * UI_HELP_ROWS / s_rows;
+	unsigned row = s_rows++;
+	if (row < s_top || row >= s_top + UI_HELP_ROWS)
+		return;
+	char label[ACT_COLS + 1u];
+	unsigned n = 0;
+	while (n < ACT_COLS && action[n]) {
+		label[n] = action[n];
+		n++;
+	}
+	if (n == ACT_COLS && action[n])
+		label[n - 1u] = '.';
+	label[n] = 0;
+
+	uint8_t y = (uint8_t)(ROW_Y + (row - s_top) * ROW_H);
+	ST7735S_FillRect(0, y, 124, 1, COLOR_FAINT);
+	ST7735S_FillRect(ACT_X - 3, y, 1, ROW_H, COLOR_FAINT);
+	UI_PrintString(key, 2, (uint8_t)(y + 2), COLOR_INFO, COLOR_BG, 1);
+	UI_PrintString(label, ACT_X, (uint8_t)(y + 2), COLOR_TEXT, COLOR_BG, 1);
+}
+
+unsigned UI_HelpEnd(const char *hint)
+{
+	unsigned pages = (s_rows + UI_HELP_ROWS - 1u) / UI_HELP_ROWS;
+	if (pages > 1u) {
+		unsigned all = UI_HELP_ROWS * ROW_H, page = s_top / UI_HELP_ROWS;
+		unsigned start = all * page / pages, end = all * (page + 1u) / pages;
+		char counter[8];
+		uint8_t digits = pages >= 100u ? 3u : pages >= 10u ? 2u : 1u;
 
 		ST7735S_FillRect(126, ROW_Y, 2, (uint8_t)all, COLOR_FAINT);
-		ST7735S_FillRect(126, (uint8_t)(ROW_Y + all * s_top / s_rows), 2, (uint8_t)h, COLOR_ACCENT);
+		ST7735S_FillRect(126, (uint8_t)(ROW_Y + start), 2, (uint8_t)(end - start), COLOR_ACCENT);
+		UI_FormatDec(counter, page + 1u, digits);
+		counter[digits] = '/';
+		UI_FormatDec(counter + digits + 1u, pages, digits);
+		UI_PrintString(counter, (uint8_t)(125u - 6u * (2u * digits + 1u)), 118, COLOR_DIM, COLOR_BG, 1);
 	}
-	const char *footer = s_rows > UI_HELP_ROWS ? "UP/DN MORE  EXIT BACK" : "EXIT: BACK";
+	const char *footer = hint ? hint : pages > 1u ? "UP/DN PAGE EXIT" : "EXIT: BACK";
 #if defined(SPLIT_IMAGE) && SPLIT_IMAGE && !CORE_BUILD
 	footer = UI_Local(footer);
 #endif

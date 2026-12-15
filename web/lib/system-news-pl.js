@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Key help has page navigation and shortcut editing": "Pomoc klawiszy z przewijaniem stron i edycją skrótów",
   "Signal view shows half-dB steps and a zoom ruler": "Miernik sygnału z krokiem 0,5 dB i zoomem skali",
   "Default holds for signal level, VFO modes and Quick Menu": "Domyślne skróty do pomiaru, trybów VFO i Szybkiego menu",
   "Each menu section starts at item 01": "Każdy dział menu zaczyna się od pozycji 01",

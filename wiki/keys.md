@@ -79,8 +79,10 @@ on what it found. `UP` and `DOWN` turn the scan round.
 ## The key help page
 
 Hold the flashlight key for about half a second and the screen shows a table of the keys and what they do where
-you are. `UP` and `DOWN` scroll it and `EXIT` goes back. It works on the main screen, in the menu and
+you are. `UP` and `DOWN` move by one page and `EXIT` goes back. It works on the main screen, in the menu and
 ABOUT, in any app, and while the keys are locked.
+
+The first page of main-screen help lists all seven Button Map assignments. Press its number from `1` to `7`, choose an action with the arrows and accept with **MENU**. **EXIT** cancels the edit. From the help list, **MENU** opens the full Button Map.
 
 | Where you were | What the page lists |
 | --- | --- |

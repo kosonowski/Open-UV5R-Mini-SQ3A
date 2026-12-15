@@ -9,6 +9,11 @@ C = r'''
 #include "ui/screen_help.c"
 void ST7735S_FillRect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t c) { (void)x; (void)y; (void)w; (void)h; (void)c; }
 void UI_TitleBar(const char *a, const char *b) { (void)a; (void)b; }
+char *UI_FormatDec(char *buf, uint32_t value, uint8_t digits)
+{
+	snprintf(buf, digits + 1u, "%0*u", digits, value);
+	return buf;
+}
 uint8_t UI_PrintString(const char *s, uint8_t x, uint8_t y, uint16_t f, uint16_t b, uint8_t sc)
 {
 	(void)f; (void)b; (void)sc;
@@ -22,12 +27,12 @@ int main(int argc, char **argv)
 
 	UI_HelpBegin("T", 999u);
 	UI_HelpAdd(argv[1]);
-	all = UI_HelpEnd();
+	all = UI_HelpEnd(0);
 	for (unsigned top = 0; top < all; top += UI_HELP_ROWS) {
 		printf("top %u\n", top);
 		UI_HelpBegin("T", top);
 		UI_HelpAdd(argv[1]);
-		UI_HelpEnd();
+		UI_HelpEnd(0);
 	}
 	return 0;
 }
@@ -67,6 +72,7 @@ check('BT OFF TILL EXIT', [('BT OFF TILL EXIT', '')])
 check('0  CLEAR, OR LEAVE THE\n   SERVER IN THE LIST', [('0', 'CLEAR, OR'), ('', 'LEAVE THE'), ('', 'SERVER IN'), ('', 'THE LIST')])
 check('NO WIRE NEEDED:\n THE CHIP\'S MODEM', [('NO WIRE NEEDED:', ''), ("THE CHIP'S MODEM", '')])
 check('0-9 A CHANNEL', [('0-9', 'A CHANNEL')])
+check('HOLD A/B V/M MENU', [('HOLD A/B V/M MENU', '')])
 check('X2 =  SCAN', [('X2 =', 'SCAN')])
 check('', [])
 sys.exit(1 if bad else 0)

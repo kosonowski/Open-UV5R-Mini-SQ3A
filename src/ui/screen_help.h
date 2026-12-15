@@ -15,6 +15,8 @@
  * End, which draws the scroll bar and returns how many rows there are in all. */
 void     UI_HelpBegin(const char *title, unsigned top);
 void     UI_HelpAdd(const char *text);
-unsigned UI_HelpEnd(void);
+/* A numbered shortcut fits on one row. The editor shows its full assignment. */
+void     UI_HelpShortcut(const char *key, const char *action);
+unsigned UI_HelpEnd(const char *hint);
 
 #endif
