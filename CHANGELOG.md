@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Szybkie menu.** Przytrzymaj **MENU**, aby wybrać klawiszem `1`–`9` lub `0` jedno z dziesięciu ustawień albo zainstalowanych aplikacji. Skróty można zmieniać na radiu.
+
 - Skrócone oznaczenia wydań mają format **S.1.36** dla tagu `v1.0.36`. Radio i programator pokazują ten sam numer wydania, a instalator rozpoznaje też dotychczasowe oznaczenia.
 
 - Błyski podświetlenia w czuwaniu i przed uśpieniem pokazują czarny ekran także przy włączonym **Jasnym ekranie**. Gdy błysk jest przewidziany, sterownik LCD wyświetla czarną planszę bez odświeżania treści interfejsu.

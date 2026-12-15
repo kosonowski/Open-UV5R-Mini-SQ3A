@@ -6,6 +6,10 @@
 #define SQ3A_REC (STORE_LO + 9u * CHANNEL_SIZE)
 #define MW_REC   (STORE_LO + 10u * CHANNEL_SIZE)
 #define MW_PAYLOAD (8u + SQ3A_MW_BYTES)
+#define QUICK_REC (STORE_LO + 15u * CHANNEL_SIZE)
+#define QUICK_PAYLOAD (4u + 4u * SQ3A_QUICK_SLOTS)
+_Static_assert(MW_REC + MW_PAYLOAD + 2u <= QUICK_REC, "Multiwatch overlaps quick menu");
+_Static_assert(QUICK_REC + QUICK_PAYLOAD + 2u <= STORE_HI, "quick menu outside settings");
 
 Sq3aPrefs_t gSq3a = {
 	.dtmf_rx = 1, .dw_resume_s = 5, .battery_full = 100, .multiwatch_reply = 1, .scan_preview = 1,
@@ -92,6 +96,37 @@ bool SQ3A_MwSave(const Sq3aMw_t *selection)
 	return STORE_PutSettings(MW_REC, r, sizeof r) == 0;
 #else
 	(void)selection;
+	return false;
+#endif
+}
+
+bool SQ3A_QuickLoad(uint32_t refs[SQ3A_QUICK_SLOTS])
+{
+	uint8_t r[QUICK_PAYLOAD + 2u];
+	EXTFLASH_Read(QUICK_REC, r, sizeof r);
+	if (r[0] != 'Q' || r[1] != 'M' || r[2] != 'N' || r[3] != '1' ||
+	    SETTINGS_Crc16(r, QUICK_PAYLOAD) != (uint16_t)(r[QUICK_PAYLOAD] | r[QUICK_PAYLOAD + 1u] << 8))
+		return false;
+	for (unsigned i = 0; i < SQ3A_QUICK_SLOTS; i++) {
+		const uint8_t *p = r + 4u + 4u * i;
+		refs[i] = p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+	}
+	return true;
+}
+
+bool SQ3A_QuickSave(const uint32_t refs[SQ3A_QUICK_SLOTS])
+{
+#if SETTINGS_ENABLE_SAVE
+	uint8_t r[QUICK_PAYLOAD + 2u] = { 'Q', 'M', 'N', '1' };
+	for (unsigned i = 0; i < SQ3A_QUICK_SLOTS; i++)
+		for (unsigned j = 0; j < 4u; j++)
+			r[4u + 4u * i + j] = (uint8_t)(refs[i] >> (8u * j));
+	uint16_t crc = SETTINGS_Crc16(r, QUICK_PAYLOAD);
+	r[QUICK_PAYLOAD] = (uint8_t)crc;
+	r[QUICK_PAYLOAD + 1u] = (uint8_t)(crc >> 8);
+	return STORE_PutSettings(QUICK_REC, r, sizeof r) == 0;
+#else
+	(void)refs;
 	return false;
 #endif
 }

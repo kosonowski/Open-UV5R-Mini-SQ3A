@@ -6,7 +6,7 @@ Domyślne działania klawiszy zależą od ekranu i trybu. Przycisk latarki daje 
 
 | Klawisz | Krótko | Przytrzymanie |
 | --- | --- | --- |
-| `MENU` | Otwórz menu, edytuj, zatwierdź | Akcja z mapy klawiszy |
+| `MENU` | Otwórz menu, edytuj, zatwierdź | Szybkie menu lub akcja z mapy klawiszy |
 | `GÓRA`, `DÓŁ` | Zmień pozycję lub krok strojenia | Przewijanie lub akcja danego widoku |
 | `EXIT` | Anuluj, wyjdź albo wstrzymaj Multiwatch | W katalogu modułów wybierz usunięcie |
 | `*` | Zmień szerokość lub działanie kontekstowe | Blokada klawiatury |
@@ -41,6 +41,12 @@ Krótkie {{#}} włącza symbol `F`. Następny klawisz wykonuje funkcję dodatkow
 | `0` | Radio FM |
 | `*` | Blokada klawiatury |
 | `#` | Skanowanie lub przełączenie pauzy Multiwatch |
+
+## Szybkie menu {#quick-menu}
+
+Przytrzymaj i puść **MENU** na ekranie głównym. Klawisze `1`–`9` i `0` otwierają przypisane ustawienia lub aplikacje. Aby zmienić skrót, zaznacz jego numer strzałkami, wciśnij `#`, wybierz element zwykłego menu i zatwierdź przez **MENU**. `*` czyści zaznaczony skrót. Pusty numer od razu otwiera listę wyboru.
+
+Jeśli przytrzymanie **MENU** ma inną funkcję, szybkie menu otworzysz przez **MENU → SYSTEM → SZYBKIE MENU**. W **MAPIE KLAWISZY** możesz ponownie przypisać tę akcję do przytrzymania **MENU**.
 
 ## Klawisze podczas skanowania {#what-the-keys-do-while-scanning}
 

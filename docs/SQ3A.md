@@ -42,6 +42,14 @@ W sekcji **SYSTEM** ustawienia dźwięku i odbioru są na początku. Dalej znajd
 
 **MENU → SYSTEM → JASNY EKRAN** włącza białe tło i ciemne napisy na ekranie głównym i w menu. Radio zapamiętuje tryb po wyłączeniu. Aby przełączać go skrótem, otwórz **MENU → SYSTEM → MAPA KLAWISZY**, wybierz gest, np. **= KRÓTKO**, i przypisz **JASNY EKRAN**. Po wyłączeniu trybu wraca aktualna skórka. Osobno instalowane aplikacje korzystają z własnych palet.
 
+## Szybkie menu
+
+Na ekranie głównym przytrzymaj **MENU** i puść klawisz. Naciśnij `1`–`9` lub `0`, żeby otworzyć przypisane ustawienie albo aplikację. Możesz też wybrać pozycję strzałkami i uruchomić ją przez **MENU**.
+
+Zaznacz pozycję strzałkami i naciśnij `#`, żeby wybrać nowe przypisanie. Przejdź do ustawienia albo zainstalowanej aplikacji i zatwierdź przez **MENU**. `*` usuwa zaznaczony skrót, a naciśnięcie pustego numeru od razu otwiera listę wyboru. Radio zapamiętuje skróty po wyłączeniu.
+
+Krótkie **MENU** nadal otwiera zwykłe menu. Jeśli długie **MENU** ma już przypisaną inną funkcję, użyj **MENU → SYSTEM → SZYBKIE MENU** albo zmień przypisanie w **MAPIE KLAWISZY**.
+
 ## Skórki SQ3A
 
 Na stronie wybierz **Jasny**, **Ciemny OLED** lub **Według systemu**, aby przeglądarka używała jednej z tych dwóch palet zgodnie z ustawieniem urządzenia. Na telefonie lista **Motyw** jest w menu bocznym. Android stosuje jasny lub ciemny tryb systemu.

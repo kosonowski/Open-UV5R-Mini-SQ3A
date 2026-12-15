@@ -100,7 +100,7 @@
 #endif
 
 
-typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, SCREEN_SCAN_LIST, SCREEN_BT_PAIR } Screen_t;
+typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, SCREEN_SCAN_LIST, SCREEN_BT_PAIR, SCREEN_QUICK } Screen_t;
 static const AppDef_t *s_app;            /* the app open (SCREEN_APP) */
 
 static Screen_t s_screen;
@@ -1217,15 +1217,16 @@ static const char *const L_MENU_EXIT[] = { "5S", "10S", "15S", "20S", "25S", "30
  * are SPECTRUM, SIG METER, FREQ COPY and WEATHER from before any app could be picked (start_from_stock). MONITOR on a key
  * that is held: open while it is; else on until pressed again. While transmitting, = held always sends 1750 Hz. */
 enum { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK, KA_SQL_UP = 12, KA_SQL_DOWN,
-       KA_REVERSE = 15, KA_TOVFO, KA_SCAN_LIST = 18, KA_DAYLIGHT, KA_APP0 = 23, KA_MAX = 63 };
+       KA_REVERSE = 15, KA_TOVFO, KA_SCAN_LIST = 18, KA_DAYLIGHT, KA_QUICK, KA_MENU_NONE, KA_APP0 = 23, KA_MAX = 63 };
 static const char *const L_KEYACT[] = { "NONE", "MONITOR", "SCAN", "A/B", "VFO/MR", "W/N", "POWER",
                                         "LAMP", "WATCH MODE", "KEY LOCK",
-                                        "SQUELCH +", "SQUELCH -", "REVERSE", "CH TO VFO", "SCAN LIST", "DAYLIGHT DISPLAY" };
+                                        "SQUELCH +", "SQUELCH -", "REVERSE", "CH TO VFO", "SCAN LIST", "DAYLIGHT DISPLAY",
+                                        "QUICK MENU" };
 static const uint8_t KA_IDS[] = { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK,
-                                  KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO, KA_SCAN_LIST, KA_DAYLIGHT };   /* as L_KEYACT */
+                                  KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO, KA_SCAN_LIST, KA_DAYLIGHT, KA_QUICK };   /* as L_KEYACT */
 #define KA_N ((int)sizeof KA_IDS)
 enum { K_EQ, K_EQ2, K_EQHOLD, K_LAMP, K_AB, K_VM, K_MENU, K_COUNT };
-static uint8_t s_key_act[K_COUNT] = { [K_EQHOLD] = KA_MONITOR, [K_LAMP] = KA_LAMP };
+static uint8_t s_key_act[K_COUNT] = { [K_EQHOLD] = KA_MONITOR, [K_LAMP] = KA_LAMP, [K_MENU] = KA_QUICK };
 static uint8_t s_key_sub[K_COUNT];       /* a key set to an app: 0 opens it, 1-4 its shortcut (APP_SHORTCUTS) */
 static KEY_Code_t s_mon_held = KEY_INVALID;   /* the key MONITOR is open for while held (not =) */
 static const char *const L_BATT[] = { "ICON", "PERCENT", "VOLTS" };
@@ -1339,7 +1340,8 @@ static const SetItem_t DAYLIGHT = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2
 #define M_LOW_BATT_LED (M_MENU_VERSION + 1)
 #define M_DAYLIGHT (M_LOW_BATT_LED + 1)
 #define M_BT_PAIR  (M_DAYLIGHT + 1)
-#define M_COUNT    (M_BT_PAIR + 1)
+#define M_QUICK    (M_BT_PAIR + 1)
+#define M_COUNT    (M_QUICK + 1)
 
 static const SetItem_t *menu_setting(int id)
 {
@@ -1370,7 +1372,7 @@ static const uint8_t SEC_SYS[] = {
 	/* Battery, standby and sleep */
 	M_BATT, M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
 	/* Keys and menu */
-	SI(13), M_LOCKPTT, M_BTNMAP, SI(14), M_MENU_VERSION,
+	SI(13), M_LOCKPTT, M_BTNMAP, M_QUICK, SI(14), M_MENU_VERSION,
 	/* Language and startup */
 	SI(34), M_NAME, SI(39),
 	/* Diagnostics */
@@ -1417,6 +1419,8 @@ static uint8_t s_menu_page_sel;          /* the first page's selected row (SEC_T
 static bool    s_menu_del;               /* an app is about to be deleted: MENU does it (EXIT held on it) */
 static const char *s_menu_say;           /* what came of it, until the next key */
 static uint8_t s_menu_num, s_menu_num_len;   /* an item number being typed */
+static uint8_t s_quick_slot;
+static bool s_quick_assign;
 
 /* row r of section sec: its menu id */
 static uint8_t sec_item(int sec, int r)
@@ -1487,6 +1491,7 @@ static const char *menu_name(int i)
 	case M_BTNMAP:  return "BUTTON MAP";
 	case M_SCANLIST: return "SCAN LIST";
 	case M_BT_PAIR:  return "BT PAIRING";
+	case M_QUICK:    return "QUICK MENU";
 	case M_REGION:  return "REGION";
 	case M_TXLOCK:  return "TX LOCK";
 	case M_PCINST:  return "PC INSTALL";
@@ -1657,6 +1662,8 @@ static const char *set_label(const SetItem_t *it, uint8_t v, char *b)
 static int set_index(const SetItem_t *it)        /* -1: an app that is not in the radio (now) */
 {
 	if (it->style == SET_KEYS) {
+		if (*it->var == KA_MENU_NONE)
+			return 0;                    /* explicit NONE for MENU HOLD */
 		uint8_t sub = s_key_sub[it->var - s_key_act];
 		int i = KA_N;
 
@@ -1681,6 +1688,8 @@ static void set_to(const SetItem_t *it, int i)
 			act = KA_IDS[i];
 		else
 			(void)ka_walk(i - KA_N, 0, 0, &act, &sub, 0);
+		if (it->var == &s_key_act[K_MENU] && act == KA_NONE)
+			act = KA_MENU_NONE;
 		*it->var = act;
 		s_key_sub[it->var - s_key_act] = sub;
 		return;
@@ -1960,7 +1969,7 @@ static const char *menu_value(int i, char *b)
 #else
 	case M_CHSAVE: case M_CHDEL: case M_SCANADD: return "NO SAVE";
 #endif
-	case M_SLEEPNOW: case M_BTNMAP: case M_SCANLIST: case M_BT_PAIR: return "PRESS MENU";
+	case M_SLEEPNOW: case M_BTNMAP: case M_SCANLIST: case M_BT_PAIR: case M_QUICK: return "PRESS MENU";
 	case M_NAME:
 		return s_menu_edit ? s_name_buf : gRadioName;
 	case M_ZONE:
@@ -2388,7 +2397,7 @@ static void draw_menu(void)
 	m.cursor = -1;
 	m.corner_warn = s_menu_num_len != 0;
 	if (s_menu_sec < 0) {                /* the first page: the sections with their number ranges, then ABOUT */
-		m.title = "MENU";
+		m.title = s_quick_assign ? UI_Local("SET SHORTCUT") : "MENU";
 		m.count = (uint8_t)(SEC_TOP + 1);
 		m.sel = s_menu_page_sel;
 		for (int i = 0; i < SEC_TOP; i++) {
@@ -2476,6 +2485,14 @@ static void draw_menu(void)
 		}
 		m.corner_warn |= s_menu_sel == M_REGION || s_menu_sel == M_TXLOCK || s_menu_sel == M_PCINST;
 	}
+	if (s_quick_assign) {
+		if (s_menu_say) {
+			m.value = UI_Local(s_menu_say);
+			m.note = 0;
+			m.warn = true;
+		} else
+			m.note = UI_Local(s_menu_sec < 0 && m.sel < SEC_TOP ? "SELECT ITEM" : "MENU: ASSIGN");
+	}
 	p = m.corner;
 	if (s_menu_num_len) {                /* the number being typed */
 		p = put_num(p, s_menu_num);
@@ -2525,6 +2542,8 @@ static void go(Screen_t s)
 	}
 	s_menu_del = false;
 	s_menu_say = 0;
+	if (s != SCREEN_MENU && s != SCREEN_HELP)
+		s_quick_assign = false;
 	if (s == SCREEN_ABOUT && s_screen == SCREEN_MENU)
 		s_about_software = false;
 	s_screen = s;
@@ -4430,10 +4449,12 @@ static void app_close(AppsResult_t r)
 		channel_show(gAppsChannel);
 		go(SCREEN_MAIN);
 	} else if (r == APPS_CHANNEL || r == APPS_EXIT)
-		go(a != 0 && (s_app_from == SCREEN_MENU || s_app_from == SCREEN_ABOUT) ? s_app_from : SCREEN_MAIN);
+		go(a != 0 && (s_app_from == SCREEN_MENU || s_app_from == SCREEN_ABOUT || s_app_from == SCREEN_QUICK)
+		   ? s_app_from : SCREEN_MAIN);
 }
 
 static void menu_open(int sec, int id);
+static void quick_open(void);
 
 /* MENU on a row: rows that act at once, rows that ask first (SAVE CH, DEL CH), or edit with UP/DOWN. */
 static void menu_enter(void)
@@ -4459,6 +4480,9 @@ static void menu_enter(void)
 		return;
 	}
 	switch (s_menu_sel) {
+	case M_QUICK:
+		quick_open();
+		return;
 #if BT_ROW
 	case M_BT_PAIR:
 		if (KEYBOARD_Poll() == KEY_INVALID)
@@ -4674,6 +4698,177 @@ static void menu_open(int sec, int id)
 	s_redraw = true;
 }
 
+/* Menu positions change with the build and installed modules. Use the canonical name for menu items
+ * and the same module IDs as Button Map for apps. Zero represents an explicitly empty slot. */
+#define QUICK_APP_REF 0x80000000u
+static uint32_t quick_menu_ref(int id)
+{
+	if (id == M_QUICK || id == M_REGION || id == M_TXLOCK || id == M_PCINST)
+		return 0;
+	uint32_t h = 2166136261u;
+	for (const char *p = menu_name(id); *p; p++)
+		h = (h ^ (uint8_t)*p) * 16777619u;
+	h &= ~QUICK_APP_REF;
+	return h ? h : 1u;
+}
+
+static int quick_menu_item(uint32_t ref, int *section)
+{
+	if (ref == quick_menu_ref(M_ABOUT)) {
+		*section = -1;
+		return M_ABOUT;
+	}
+	for (int sec = 0; sec < SEC_COUNT; sec++)
+		for (int row = 0; row < sec_len(sec); row++) {
+			int id = sec_item(sec, row);
+			if (id >= M_APP0)
+				break;
+			if (ref == quick_menu_ref(id)) {
+				*section = sec;
+				return id;
+			}
+		}
+	return -1;
+}
+
+static void quick_load(uint32_t refs[SQ3A_QUICK_SLOTS])
+{
+	static const uint8_t defaults[] = { M_SCANLIST, M_DW, M_SQL, M_VOL, M_DAYLIGHT };
+	if (gAppsFlashOk && SQ3A_QuickLoad(refs))
+		return;
+	for (unsigned i = 0; i < SQ3A_QUICK_SLOTS; i++)
+		refs[i] = i < sizeof defaults ? quick_menu_ref(defaults[i]) : 0;
+}
+
+static bool quick_save(uint32_t ref)
+{
+	if (!SETTINGS_ENABLE_SAVE || !gAppsFlashOk)
+		return false;
+	uint32_t refs[SQ3A_QUICK_SLOTS];
+	quick_load(refs);
+	if (refs[s_quick_slot] == ref)
+		return true;
+	refs[s_quick_slot] = ref;
+	return SQ3A_QuickSave(refs);
+}
+
+static void quick_open(void)
+{
+	s_quick_slot = 0;
+	s_fkey = false;
+	s_menu_edit = 0;
+	s_menu_hidden = false;
+	go(SCREEN_QUICK);
+}
+
+static void quick_picker(void)
+{
+	go(SCREEN_MENU);
+	s_menu_sec = -1;
+	s_menu_page_sel = 0;
+	s_menu_num_len = 0;
+	s_quick_assign = true;
+}
+
+static void quick_assign_item(int id)
+{
+	if (s_menu_sec >= 0 && !sec_len(s_menu_sec)) {
+		s_menu_say = "UNAVAILABLE";
+		s_redraw = true;
+		return;
+	}
+	const AppDef_t *app = menu_app(id);
+	uint32_t ref = id < M_APP0 ? quick_menu_ref(id) : app ? QUICK_APP_REF | MODULES_Id(app) : 0;
+	if (ref && quick_save(ref))
+		go(SCREEN_QUICK);
+	else {
+		s_menu_say = ref ? "SAVE FAILED" : "UNAVAILABLE";
+		s_redraw = true;
+	}
+}
+
+static void quick_activate(void)
+{
+	uint32_t refs[SQ3A_QUICK_SLOTS];
+	quick_load(refs);
+	uint32_t ref = refs[s_quick_slot];
+	if (!ref) {
+		quick_picker();
+		return;
+	}
+	if (ref & QUICK_APP_REF) {
+		const AppDef_t *app = MODULES_Find((uint8_t)ref);
+		if (app) {
+			app_open(app);
+			return;
+		}
+	} else {
+		int section, id = quick_menu_item(ref, &section);
+		if (id >= 0) {
+			go(SCREEN_MENU);
+			menu_open(section, id);
+			s_menu_num_len = 0;
+			if (section < 0)
+				s_menu_page_sel = SEC_TOP;
+			menu_enter();
+			return;
+		}
+	}
+	s_menu_say = "UNAVAILABLE";
+}
+
+static void key_quick(KEY_Code_t k)
+{
+	int digit = KEY_Digit(k);
+	s_menu_say = 0;
+	s_redraw = true;
+	if (digit >= 0) {
+		s_quick_slot = (uint8_t)((digit + 9) % 10);
+		quick_activate();
+	} else if (k == KEY_ACT_MENU)
+		quick_activate();
+	else if (k == KEY_HASH)
+		quick_picker();
+	else if (k == KEY_STAR) {
+		if (!quick_save(0))
+			s_menu_say = "SAVE FAILED";
+	} else if (k == KEY_ACT_EXIT)
+		go(SCREEN_MAIN);
+	else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
+		s_quick_slot = (uint8_t)((s_quick_slot + (k == KEY_ACT_UP ? 9 : 1)) % 10);
+}
+
+static void draw_quick(void)
+{
+	uint32_t refs[SQ3A_QUICK_SLOTS];
+	quick_load(refs);
+	UI_TitleBar(UI_Local("QUICK MENU"), 0);
+	for (unsigned i = 0; i < SQ3A_QUICK_SLOTS; i++) {
+		uint32_t ref = refs[i];
+		const char *name = UI_Local(ref ? "UNAVAILABLE" : "EMPTY");
+		if (ref & QUICK_APP_REF) {
+			const AppDef_t *app = MODULES_Find((uint8_t)ref);
+			if (app)
+				name = UI_AppName(app->name);
+		} else if (ref) {
+			int section, id = quick_menu_item(ref, &section);
+			if (id >= 0)
+				name = UI_Local(menu_name(id));
+		}
+		uint8_t y = (uint8_t)(12u + i * 10u);
+		uint16_t bg = i == s_quick_slot ? COLOR_ACCENT : COLOR_BG;
+		uint16_t fg = i == s_quick_slot || ref ? COLOR_TEXT : COLOR_DIM;
+		char line[21] = { (char)('0' + (i + 1u) % 10u), ' ' };
+		copy_text(line + 2, name, sizeof line - 2u);
+		ST7735S_FillRect(0, y, 128, 10, bg);
+		UI_PrintString(line, 4, y + 1u, fg, bg, 1);
+	}
+	ST7735S_FillRect(0, UI_BAR_H, 128, 12 - UI_BAR_H, COLOR_BG);
+	ST7735S_FillRect(0, 112, 128, 16, COLOR_BG);
+	ST7735S_FillRect(0, 113, 128, 1, COLOR_DIM);
+	about_line(UI_Local(s_menu_say ? s_menu_say : "# EDIT * CLEAR EXIT"), 117, COLOR_DIM);
+}
+
 /* item number n (1-based, across the sections) */
 static void menu_jump(int n)
 {
@@ -4724,7 +4919,7 @@ static void key_menu(KEY_Code_t k)
 	}
 	if (k == KEY_LONG(KEY_ACT_EXIT)) {
 		s_menu_num_len = 0;
-		s_menu_del = menu_on_app();
+		s_menu_del = !s_quick_assign && menu_on_app();
 		menu_show();
 		return;
 	}
@@ -4751,11 +4946,14 @@ static void key_menu(KEY_Code_t k)
 
 	if (s_menu_sec < 0) {                /* the first page */
 		if (k == KEY_ACT_EXIT)
-			go(SCREEN_MAIN);
+			go(s_quick_assign ? SCREEN_QUICK : SCREEN_MAIN);
 		else if (k == KEY_ACT_MENU) {
-			if (s_menu_page_sel >= SEC_TOP)
-				go(SCREEN_ABOUT);
-			else
+			if (s_menu_page_sel >= SEC_TOP) {
+				if (s_quick_assign)
+					quick_assign_item(M_ABOUT);
+				else
+					go(SCREEN_ABOUT);
+			} else
 				menu_open(s_menu_page_sel, sec_item(s_menu_page_sel, 0));
 		} else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
 			s_menu_page_sel = (uint8_t)((s_menu_page_sel + SEC_TOP + 1 + (k == KEY_ACT_UP ? -1 : 1))
@@ -4779,7 +4977,10 @@ static void key_menu(KEY_Code_t k)
 			s_redraw = true;
 		}
 	} else if (k == KEY_ACT_MENU) {
-		menu_enter();
+		if (s_quick_assign)
+			quick_assign_item(s_menu_sel);
+		else
+			menu_enter();
 		if (s_screen != SCREEN_MENU)
 			return;
 	} else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN) {
@@ -4895,7 +5096,7 @@ static bool key_holds(KEY_Code_t k)
 	if (s_screen == SCREEN_MENU && k == KEY_ACT_EXIT)
 		return menu_on_app() && !s_menu_del && !s_menu_num_len;
 	return s_screen == SCREEN_MAIN && (KEY_Digit(k) >= 0 || k == KEY_HASH || (k == KEY_ACT_AB && s_key_act[K_AB])
-	                                   || (k == KEY_ACT_VM && s_key_act[K_VM]) || (k == KEY_ACT_MENU && s_key_act[K_MENU]));
+	                                   || (k == KEY_ACT_VM && s_key_act[K_VM]) || (k == KEY_ACT_MENU && s_key_act[K_MENU] != KA_MENU_NONE));
 }
 
 static KEY_Code_t key_event(void)
@@ -5103,6 +5304,21 @@ static const char HELP_SCAN_LIST_PL[] =
 
 static const char HELP_SCAN_LIST[] = "UP/DN  MOVE\nMENU  START\n#  TOGGLE SCAN\nEXIT  BACK";
 
+static const char HELP_QUICK[] =
+	"1-9, 0  OPEN SHORTCUT\n"
+	"UP/DN  MOVE\n"
+	"MENU  OPEN SELECTED\n"
+	"#  ASSIGN SHORTCUT\n"
+	"*  CLEAR SHORTCUT\n"
+	"EXIT  BACK";
+static const char HELP_QUICK_PL[] =
+	"1-9, 0  OTW" PL_O "RZ SKR" PL_O "T\n"
+	"G" PL_O "RA/D" PL_O PL_L "  WYBIERZ\n"
+	"MENU  OTW" PL_O "RZ WYBRANY\n"
+	"#  PRZYPISZ SKR" PL_O "T\n"
+	"*  USU" PL_N " SKR" PL_O "T\n"
+	"EXIT  WR" PL_O PL_C;
+
 static const char HELP_MW_LIST[] =
 	"UP/DN  MOVE\nMENU  START\n*  EDIT SELECTION\n#  TOGGLE SCAN\nEXIT  BACK";
 static const char HELP_MW_LIST_PL[] =
@@ -5126,7 +5342,7 @@ static void help_buttons(const AppDef_t *app)
 		char line[40], b[8];
 		int i;
 
-		if (a == KA_NONE || (app && (a < KA_APP0 || MODULES_Find((uint8_t)(a - KA_APP0)) != app)))
+		if (a == KA_NONE || a == KA_MENU_NONE || (app && (a < KA_APP0 || MODULES_Find((uint8_t)(a - KA_APP0)) != app)))
 			continue;
 		i = set_index(&it);
 		if (i < 0)                       /* an app that is not in the radio now */
@@ -5138,7 +5354,8 @@ static void help_buttons(const AppDef_t *app)
 		unsigned n = 0;
 		while (line[n])
 			n++;
-		copy_text(line + n, set_label(&it, (uint8_t)i, b), sizeof line - n - 1u);
+		const char *label = set_label(&it, (uint8_t)i, b);
+		copy_text(line + n, a == KA_QUICK ? UI_Local(label) : label, sizeof line - n - 1u);
 		UI_HelpAdd(line);
 	}
 }
@@ -5154,6 +5371,9 @@ static void draw_help(void)
 	} else if (s_help_from == SCREEN_ABOUT) {
 		lines = gSq3a.language ? HELP_ABOUT_PL : HELP_ABOUT;
 		title = UI_Local("ABOUT");
+	} else if (s_help_from == SCREEN_QUICK) {
+		lines = gSq3a.language ? HELP_QUICK_PL : HELP_QUICK;
+		title = UI_Local("QUICK MENU");
 	} else if (s_help_from == SCREEN_SCAN_LIST) {
 		lines = gSq3a.language ? HELP_SCAN_LIST_PL : HELP_SCAN_LIST;
 		if (mw_on_a() && SETTINGS_ENABLE_SAVE && s_xf_ok)
@@ -5447,6 +5667,8 @@ static void start_from_stock(void)
 			}
 		keys_load(c);
 	}
+	if (s_key_act[K_MENU] == KA_NONE)      /* the old default and an unassigned MENU slot */
+		s_key_act[K_MENU] = KA_QUICK;
 	s_side[0].vfo = s_side[1].vfo = gVfo;
 	s_side[0].ch = s_side[1].ch = -1;
 	for (uint8_t side = 0; side < 2; side++) {
@@ -5989,6 +6211,7 @@ static void key_action(uint8_t a)
 			scan_start(+1);
 		break;
 	case KA_SCAN_LIST: scan_list_open(); break;
+	case KA_QUICK: quick_open(); break;
 	case KA_DAYLIGHT:
 		if (set_setting(&DAYLIGHT, !gSq3a.daylight))
 			note(gSq3a.daylight ? "DAYLIGHT ON" : "DAYLIGHT OFF", COLOR_INFO);
@@ -7458,6 +7681,8 @@ void APP_Tick(void)
 #endif
 		else if (s_screen == SCREEN_SCAN_LIST)
 			key_scan_list(KEY_BASE(k));
+		else if (s_screen == SCREEN_QUICK)
+			key_quick(KEY_BASE(k));
 		else if (k == KEY_HASH && !gTextActive)
 			s_fkey = !s_fkey;                    /* F; while typing (ui/textentry.h) # is the field's letters/numbers */
 		else if (mw_arrow)
@@ -7593,6 +7818,8 @@ void APP_Tick(void)
 #endif
 	else if (s_redraw && s_screen == SCREEN_SCAN_LIST)
 		draw_scan_list();
+	else if (s_redraw && s_screen == SCREEN_QUICK)
+		draw_quick();
 	else if (s_redraw && s_screen == SCREEN_HELP)
 		draw_help();
 	else if (s_redraw && s_screen != SCREEN_HELP)
@@ -7634,7 +7861,7 @@ static bool is_setting(int id)           /* a menu row that is a value to change
 {
 	switch (id) {
 	case M_SCAN: case M_TSCAN: case M_CHSAVE: case M_CHDEL: case M_SLEEPNOW: case M_TASKS: case M_BTNMAP: case M_ABOUT:
-	case M_SCANLIST:
+	case M_SCANLIST: case M_QUICK:
 #if KEYTEST_ENABLE
 	case M_KEYTEST:
 #endif
@@ -8128,7 +8355,7 @@ void APP_MonRedraw(void) { s_redraw = true; }
 /* !state on the cable (app/monitor.h) */
 void APP_MonState(char *out, unsigned max)
 {
-	static const char *const SCR[] = { "MAIN", "MENU", "ABOUT", "APP", "HELP", "SCAN LIST" };
+	static const char *const SCR[] = { "MAIN", "MENU", "ABOUT", "APP", "HELP", "SCAN LIST", "BT PAIRING", "QUICK MENU" };
 	char b[160], *o = b;
 	const char *q;
 	uint16_t r = RADIO_Rssi();

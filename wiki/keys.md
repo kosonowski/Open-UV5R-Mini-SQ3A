@@ -7,7 +7,7 @@ codes are in `src/driver/keyboard.h` and the actions in `src/app/keys.h`.
 
 | Key | Pressed | Held (about half a second) |
 | --- | --- | --- |
-| `MENU` | open the menu; in the menu, edit and confirm; in frequency entry, accept | the action set in BUTTON MAP |
+| `MENU` | open the menu; in the menu, edit and confirm; in frequency entry, accept | Quick Menu, or the action set in BUTTON MAP |
 | `UP` and `DOWN` | step up and down; move in the menu | the action set in BUTTON MAP |
 | `EXIT` | cancel an entry; leave the menu | |
 | `*` | wide and narrow | key lock |
@@ -17,6 +17,12 @@ codes are in `src/driver/keyboard.h` and the actions in `src/app/keys.h`.
 | Flashlight | lamp off, on, strobe | the key help page for where you are |
 | `0` to `9` | frequency entry, or letters in a text field | the shortcuts below, or a character |
 | PTT-A and PTT-B | transmit on A and on B | |
+
+## Quick Menu
+
+Hold and release **MENU** on the main screen. Press `1`–`9` or `0` to open the assigned setting or app. To change a shortcut, highlight its number with the arrow keys, press `#`, then select a menu item with **MENU**. `*` clears the highlighted shortcut. Pressing an empty number opens the picker.
+
+If holding **MENU** has a different action, open **MENU → SYSTEM → QUICK MENU**. Use **BUTTON MAP** to restore the gesture if needed.
 
 ## Frequency entry
 

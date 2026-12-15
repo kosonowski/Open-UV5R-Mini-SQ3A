@@ -50,4 +50,8 @@ typedef struct {
 void SQ3A_MwLoad(Sq3aMw_t *selection);
 bool SQ3A_MwSave(const Sq3aMw_t *selection);
 
+#define SQ3A_QUICK_SLOTS 10u
+bool SQ3A_QuickLoad(uint32_t refs[SQ3A_QUICK_SLOTS]);
+bool SQ3A_QuickSave(const uint32_t refs[SQ3A_QUICK_SLOTS]);
+
 #endif

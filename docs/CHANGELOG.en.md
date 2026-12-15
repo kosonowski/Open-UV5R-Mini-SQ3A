@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Quick Menu.** Hold **MENU** and press `1`–`9` or `0` to open one of ten shortcuts to radio settings or installed apps. Shortcuts can be reassigned on the radio.
+
 - Release labels omit a zero minor component, so the tag `v1.0.36` is shown as **S.1.36**. The installer still recognises earlier labels.
 
 ## S.1.36 · 15 December 2026

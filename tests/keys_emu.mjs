@@ -14,10 +14,10 @@ const FILE = 'build/tmp/keys_ext.bin';
 mkdirSync('build/tmp', { recursive: true });
 
 class Emu extends LineLink {
-  constructor(ext) {
+  constructor(ext, lcd = false) {
     super();
     this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir', process.env.SQ3A_FW_DIR || 'build/fw',
-      '--serve', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+      '--serve', ...(lcd ? ['--lcd'] : []), ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
       else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');
@@ -26,17 +26,22 @@ class Emu extends LineLink {
   async write(b) { this.p.stdin.write(new TextDecoder().decode(b).replace(/\r\n/, '\n') + '\n\n'); }
   cmd(c) { return super.cmd(c, 300000); }
   async state() { return (await this.cmd('state'))[0]; }
+  async screen() {
+    await this.cmd('screen');           // enable the text shadow before reading the redrawn screen
+    await this.idle(2);
+    return (await this.cmd('screen')).join('\n');
+  }
   async up() { return Number(/up_ms (\d+)/.exec(await this.state())[1]); }
   async idle(n) { for (let i = 0; i < n; i++) await this.cmd('ping'); }
   async wait(ms) { const t = await this.up(); while (await this.up() - t < ms) await this.idle(30); }
   async key(k, ms = 70) { await this.cmd(`key ${k} ${ms}`); await this.wait(ms + 150); }
   async home() { for (let i = 0; i < 5 && !(await this.state()).includes('screen MAIN'); i++) await this.key('EXIT'); }
-  async rows() {
-    const s = (await readConf(this)).sections.find(x => x.name === 'BUTTON MAP');
+  async rows(section = 'BUTTON MAP') {
+    const s = (await readConf(this)).sections.find(x => x.name === section);
     return s ? readSection(this, s.id) : [];
   }
-  async set(n, what) {
-    const r = (await this.rows()).find(x => x.name === n), o = await readOptions(this, r);
+  async set(n, what, section) {
+    const r = (await this.rows(section)).find(x => x.name === n), o = await readOptions(this, r);
     const got = await putSetting(this, r.id, o.indexOf(what));
     check(got.value === what, `${n}: ${got.value}`);
   }
@@ -46,15 +51,81 @@ class Emu extends LineLink {
 const at = async (r, what, why) => { const s = await r.state(); check(s.includes(what), `${why}: ${s}`); };
 const values = rows => rows.map(x => x.value).join(', ');
 
-let r = new Emu();
+let r = new Emu(null, true);
 await r.cmd('ping');
 let rows = await r.rows();
 check(rows.map(x => x.name).join(', ') === '= PRESS, = DOUBLE, = HOLD, LAMP PRESS, A/B HOLD, V/M HOLD, MENU HOLD', 'the page: ' + rows.map(x => x.name).join(', '));
-check(values(rows) === 'NONE, NONE, MONITOR, LAMP, NONE, NONE, NONE', 'as before until changed: ' + values(rows));
+check(values(rows) === 'NONE, NONE, MONITOR, LAMP, NONE, NONE, QUICK MENU', 'default button map: ' + values(rows));
 await r.key('LAMP');
 await at(r, 'screen MAIN', 'the flashlight');
 await r.key('MENU', 900);
-await at(r, 'screen MENU', 'MENU held with nothing set: the menu');
+await at(r, 'screen QUICK MENU', 'MENU held: the quick menu');
+const quick = await r.screen();
+check(quick.includes('1 SCAN LIST') && quick.includes('0 EMPTY'), 'quick menu shows first and last slots');
+await r.key('1');
+await at(r, 'screen SCAN LIST', 'digit 1 opens the scan list directly');
+await r.home();
+await r.key('MENU', 900);
+await r.key('6');
+check((await r.screen()).includes('SET SHORTCUT'), 'an empty slot opens the picker');
+await r.key('DOWN');
+await r.key('DOWN');
+await r.key('MENU');                     // TRANSMIT
+await r.key('MENU');                     // first row, TX TIMEOUT
+await at(r, 'screen QUICK MENU', 'selecting a setting returns to the quick menu');
+check((await r.screen()).includes('6 TX TIMEOUT'), 'the selected setting is on digit 6');
+await r.key('6');
+await at(r, 'screen MENU', 'digit 6 opens the setting');
+check((await r.screen()).includes('TX TIMEOUT'), 'digit 6 reaches the chosen setting');
+await r.home();
+await r.key('MENU', 900);
+await r.key('UP');                       // 1 wraps to 0
+await r.key('#');
+for (let i = 0; i < 3; i++) await r.key('DOWN');
+await r.key('MENU');                     // APPS
+await r.key('MENU');                     // first installed app
+const appShortcut = /^\w{2}\|\s*0 (.+?)\s*\|$/m.exec(await r.screen())?.[1];
+check(appShortcut && appShortcut !== 'EMPTY', `installed app on digit 0: ${appShortcut}`);
+const appName = appShortcut?.replaceAll(' ', '_');
+await r.key('0');
+await at(r, `app ${appName}`, 'digit 0 launches the assigned app');
+await r.key('EXIT');
+await at(r, 'screen QUICK MENU', 'EXIT from the app returns to the shortcuts');
+await r.key('DOWN');                     // 0 wraps to 1
+await r.key('*');
+check((await r.screen()).includes('1 EMPTY'), 'short * clears the highlighted slot');
+const QUICK_FILE = 'build/tmp/keys_quick.bin';
+await r.save(QUICK_FILE);
+r.end();
+
+r = new Emu(QUICK_FILE, true);
+await r.cmd('ping');
+await r.key('MENU', 900);
+const savedQuick = await r.screen();
+check(savedQuick.includes('1 EMPTY') && savedQuick.includes('6 TX TIMEOUT') && savedQuick.includes(`0 ${appShortcut}`),
+  'custom setting, app and cleared default survive a reboot');
+await r.key('0');
+await at(r, `app ${appName}`, 'the saved app ID still launches the app');
+await r.home();
+await r.set('LANGUAGE', 'POLSKI', 'SYSTEM');
+await r.set('DAYLIGHT DISPLAY', 'ON', 'SYSTEM');
+await r.key('MENU', 900);
+const polishQuick = await r.screen();
+check(polishQuick.includes('SZYBKIE MENU') && polishQuick.includes('1 WOLNE'), 'Polish Quick Menu in daylight mode');
+await r.key('1');
+check((await r.screen()).includes('PRZYPISZ SKR'), 'the Polish picker title fits the display');
+await r.home();
+await r.set('DAYLIGHT DISPLAY', 'OFF', 'SYSTEM');
+await r.set('LANGUAGE', 'ENGLISH', 'SYSTEM');
+await r.set('MENU HOLD', 'NONE');
+await r.save(QUICK_FILE);
+r.end();
+
+r = new Emu(QUICK_FILE);
+await r.cmd('ping');
+check((await r.rows()).at(-1).value === 'NONE', 'explicitly disabling long MENU survives a reboot');
+await r.key('MENU', 900);
+await at(r, 'screen MENU', 'disabled long MENU still permits opening the ordinary menu');
 await r.home();
 await r.set('LAMP PRESS', 'WEATHER');
 await r.set('A/B HOLD', 'HEARD');
@@ -127,20 +198,20 @@ writeFileSync(FILE, ext);
 r = new Emu(FILE);
 await r.cmd('ping');
 rows = await r.rows();
-check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, LAMP, NONE, NONE, NONE', 'an older build\'s settings: ' + values(rows));
+check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, LAMP, NONE, NONE, QUICK MENU', 'an older build\'s settings: ' + values(rows));
 
 // the page: MENU, SYSTEM, BUTTON MAP; EXIT goes back to its row
 await r.key('MENU');
 for (let i = 0; i < 5; i++) await r.key('DOWN');
 await r.key('MENU');                     // SYSTEM
-for (let i = 0; i < 22; i++) await r.key('DOWN');   // BUTTON MAP follows AUTO LOCK and LOCK PTT
+for (let i = 0; i < 23; i++) await r.key('DOWN');   // BUTTON MAP follows AUTO LOCK and LOCK PTT
 await r.key('MENU');                     // BUTTON MAP
 for (let i = 0; i < 3; i++) await r.key('DOWN');
 await r.key('MENU');                     // LAMP PRESS: LAMP, one on
 await r.key('UP');
 await r.key('MENU');
 rows = await r.rows();
-check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, WATCH MODE, NONE, NONE, NONE' || rows[3].value === 'POWER', 'changed on the radio: ' + values(rows));
+check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, WATCH MODE, NONE, NONE, QUICK MENU' || rows[3].value === 'POWER', 'changed on the radio: ' + values(rows));
 await r.key('EXIT');
 await at(r, 'screen MENU', 'EXIT: SYSTEM');
 await r.key('MENU');                     // on BUTTON MAP's row: in again, at its first row
