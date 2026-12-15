@@ -30,18 +30,16 @@ async function showReleases() {
   if (!response.ok) throw new Error('changelog: ' + response.status);
   const releases = await response.json();
   const list = document.getElementById('release-list');
+  const archive = document.getElementById('release-archive');
   const more = document.getElementById('release-more');
   const date = new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' });
   const number = new Intl.NumberFormat(language);
-  let shown = 0;
-  function appendPage(focus) {
-    const batch = document.createDocumentFragment();
-    let firstSummary;
-    for (const release of releases.slice(shown, shown + PAGE_SIZE)) {
+  function entries(rows, openFirst = false) {
+    return rows.map((release, i) => {
       const entry = document.createElement('details');
       entry.innerHTML = '<summary><span><span class="release-version"></span><time></time></span>' +
         '<span class="release-topic"></span></summary><div class="release-notes"></div>';
-      entry.open = shown === 0;
+      entry.open = openFirst && i === 0;
       entry.querySelector('.release-version').textContent = versionLabel(release);
       const when = entry.querySelector('time');
       when.dateTime = release.date;
@@ -50,24 +48,29 @@ async function showReleases() {
       entry.querySelector('.release-topic').textContent = notes.topic;
       // This HTML is generated from the repository's changelog by mksite.py.
       entry.querySelector('.release-notes').innerHTML = notes.body;
-      firstSummary ??= entry.querySelector('summary');
-      batch.append(entry);
-      ++shown;
-    }
-    list.append(batch);
-    list.hidden = shown === 0;
-    const remaining = releases.length - shown;
-    more.hidden = remaining === 0;
-    more.textContent = remaining < PAGE_SIZE
-      ? (language === 'pl' ? page['last-releases'] : 'Load remaining releases')
-      : (language === 'pl' ? page['more-releases'] : 'Load 5 more releases');
+      return entry;
+    });
+  }
+  const latest = releases.slice(0, PAGE_SIZE), older = releases.slice(PAGE_SIZE);
+  list.append(...entries(latest, true));
+  list.hidden = !latest.length;
+  more.hidden = !older.length;
+  function updateCount(shown) {
     const values = [number.format(shown), number.format(releases.length)];
     releaseStatus.textContent = (language === 'pl' ? page['release-count'] : 'Showing {0} of {1} releases.')
       .replace(/\{(\d)\}/g, (_, i) => values[i]);
-    if (focus) firstSummary?.focus();
   }
-  more.addEventListener('click', () => appendPage(true));
-  appendPage(false);
+  more.addEventListener('click', () => {
+    const expanded = archive.hidden;
+    if (expanded && !archive.childElementCount) archive.append(...entries(older));
+    archive.hidden = !expanded;
+    more.setAttribute('aria-expanded', expanded);
+    more.textContent = expanded
+      ? (language === 'pl' ? page['hide-older-releases'] : 'Hide older releases')
+      : (language === 'pl' ? page['older-releases'] : 'Show older releases');
+    updateCount(expanded ? releases.length : latest.length);
+  });
+  updateCount(latest.length);
 }
 showReleases().catch(() => {
   releaseStatus.textContent = language === 'pl' ? page['release-error'] : 'Could not load the release list.';

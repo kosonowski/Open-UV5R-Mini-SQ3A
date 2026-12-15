@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "af5faff30188b69345c1a82dc2ab8d5285b7a621",
- "built": "v1.0.35",
+ "head": "fd800378b8f9aaed98254cd5884ab167e157536f",
+ "built": "v1.0.36",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.36",
+   "sha": "fd800378b8f9aaed98254cd5884ab167e157536f",
+   "date": "2026-12-15",
+   "time": 1797333326,
+   "subject": "Prepare S.10.36 and name the receiving VFO",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.35",
    "sha": "af5faff30188b69345c1a82dc2ab8d5285b7a621",
@@ -265,113 +273,247 @@
  ],
  "branches": [
   "codex/android-sq3a",
+  "codex/boot-screen-build-info",
+  "codex/boot-screen-project-url",
+  "codex/firmware-update-view",
+  "codex/home-firmware-overview",
+  "codex/lcd-standby-sleep",
+  "codex/multiwatch-ptt-b-receive",
+  "codex/release-s-10-36",
+  "codex/separate-radio-updates",
+  "codex/short-version-labels",
+  "codex/tx-mic-meter",
+  "codex/watch-ptt-matrix",
   "gh-pages",
   "main",
   "sq3a"
  ],
  "commits": [
   {
-   "sha": "af5faff30188b69345c1a82dc2ab8d5285b7a621",
+   "sha": "fd800378b8f9aaed98254cd5884ab167e157536f",
    "date": "2026-12-15",
-   "time": 1797327814,
-   "subject": "Keep daylight shortcut feedback visible",
+   "time": 1797333326,
+   "subject": "Prepare S.10.36 and name the receiving VFO",
    "branches": [
-    "codex/android-sq3a"
+    "codex/release-s-10-36"
    ],
    "tips": [
-    "codex/android-sq3a"
+    "codex/release-s-10-36"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "20919915b10cd074"
+  },
+  {
+   "sha": "69c826c35c9439f4a7e5a7cfee7d06daf89645de",
+   "date": "2026-12-15",
+   "time": 1797332960,
+   "subject": "Show the microphone level on the transmitting VFO",
+   "branches": [
+    "codex/release-s-10-36",
+    "codex/tx-mic-meter"
+   ],
+   "tips": [
+    "codex/tx-mic-meter"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "c6b7fc1afb119a9f"
+  },
+  {
+   "sha": "99c7052ff97be7262f47ac970e347bd13d92bbef",
+   "date": "2026-12-15",
+   "time": 1797332502,
+   "subject": "Fix Dual Watch reply windows and PTT handoffs",
+   "branches": [
+    "codex/release-s-10-36",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
+   ],
+   "tips": [
+    "codex/watch-ptt-matrix"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "4c1b0bb7411cd1a8"
+  },
+  {
+   "sha": "91c8024f932f5f6abaf1161e20068d99c017a5be",
+   "date": "2026-12-15",
+   "time": 1797331672,
+   "subject": "Keep Multiwatch on the B receive frequency after PTT-B",
+   "branches": [
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
+   ],
+   "tips": [
+    "codex/multiwatch-ptt-b-receive"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "b065f9b806c482e7"
+  },
+  {
+   "sha": "81fde7fd11d9a9722b891e79cf7fa9f3e78ae2b9",
+   "date": "2026-12-15",
+   "time": 1797331041,
+   "subject": "Sleep the LCD after the backlight times out",
+   "branches": [
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
+   ],
+   "tips": [
+    "codex/lcd-standby-sleep"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "3053d8fb54d9ef08"
+  },
+  {
+   "sha": "70c9afc1eeca97e01b2674a50c95de75c0771a1a",
+   "date": "2026-12-15",
+   "time": 1797330349,
+   "subject": "Show the SQ3A project URL on the startup screen",
+   "branches": [
+    "codex/boot-screen-project-url",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
+   ],
+   "tips": [
+    "codex/boot-screen-project-url"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "412b42fdb557d179"
+  },
+  {
+   "sha": "c79d63435a1506f5c9f9dad691a2ca63a35217f2",
+   "date": "2026-12-15",
+   "time": 1797330274,
+   "subject": "Separate firmware updates from add-on management",
+   "branches": [
+    "codex/boot-screen-project-url",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
+   ],
+   "tips": [
+    "codex/separate-radio-updates"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "a0ed9a94fc293de9"
+  },
+  {
+   "sha": "01ee0cc9b4af4e7cb79588bbb1d060eb68605e07",
+   "date": "2026-12-15",
+   "time": 1797329582,
+   "subject": "Show short firmware versions and collapse older releases",
+   "branches": [
+    "codex/boot-screen-project-url",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
+   ],
+   "tips": [
+    "codex/short-version-labels"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "a0ed9a94fc293de9"
+  },
+  {
+   "sha": "598f335582cdd8f65e3f52a25af9b3e2ca00e687",
+   "date": "2026-12-15",
+   "time": 1797329059,
+   "subject": "Show version, build time and author on the text startup screen",
+   "branches": [
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
+   ],
+   "tips": [
+    "codex/boot-screen-build-info"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "3a79d3e90b5aa66b"
+  },
+  {
+   "sha": "c76289aada38e3c5efaf893aedffa222be1a3ab8",
+   "date": "2026-12-15",
+   "time": 1797328919,
+   "subject": "Link the RX-WIRE guide from app warnings",
+   "branches": [
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
+   ],
+   "tips": [
+    "codex/firmware-update-view"
    ],
    "edition": "SQ3A",
    "switches": 23,
    "fw": "ab57aa40985b17ea"
   },
   {
-   "sha": "4a864108c06642b3cdbaaceeb6a99c21f3c75699",
+   "sha": "225d7d55465919f66005b343f8efe1cb446a791a",
    "date": "2026-12-15",
-   "time": 1797327707,
-   "subject": "Check radio palette across the LCD framebuffer",
-   "same": "3995720a7ffd3fb49963aa874c4759bfb254f2c7",
-   "fw": "cac666d14148f8c6",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "3995720a7ffd3fb49963aa874c4759bfb254f2c7",
-   "date": "2026-12-15",
-   "time": 1797327691,
-   "subject": "Add daylight display and publish-friendly site previews",
+   "time": 1797328291,
+   "subject": "Describe SQ3A firmware features and bug reporting on the home page",
    "branches": [
-    "codex/android-sq3a"
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
+   ],
+   "tips": [
+    "codex/home-firmware-overview"
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "cac666d14148f8c6"
+   "fw": "ab57aa40985b17ea"
   },
   {
-   "sha": "55c76f71daa8e100f83409c9534e521791ee13c0",
+   "sha": "512e063c3fb8b3406bf952c2e0afbd4796077237",
    "date": "2026-12-15",
-   "time": 1797327133,
-   "subject": "Explain battery save ratios and sleep in the radio and programmer",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "0e653a33c01500d5"
-  },
-  {
-   "sha": "265aa23e5f2142c2f11071b8d43c00899f2615ba",
-   "date": "2026-12-15",
-   "time": 1797326571,
-   "subject": "Blank the LCD during standby backlight pulses",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "ec948df7d1abe043"
-  },
-  {
-   "sha": "52f615d417bec2e843ae13621ff5b76d9f7672e6",
-   "date": "2026-12-15",
-   "time": 1797326056,
-   "subject": "Keep Multiwatch tags tied to the displayed B channel",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "5b7c98c003e108bc"
-  },
-  {
-   "sha": "b176db15875486992d6cfb88a6c6eb3508ff1219",
-   "date": "2026-12-15",
-   "time": 1797325697,
-   "subject": "Show a green Y-shaped antenna during reception",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "874f45753295d53b"
-  },
-  {
-   "sha": "4506ab35b7a05fe95c5fd14fdc03b71f8688277c",
-   "date": "2026-12-15",
-   "time": 1797324581,
-   "subject": "Show the repeater input frequency during transmission",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "32f2a1f8fdb8a6a9"
-  },
-  {
-   "sha": "a624c590b8cd20d3f0c5c286428d202fa39608a7",
-   "date": "2026-12-15",
-   "time": 1797323217,
-   "subject": "Publish SQ3A Edition website for 715c050",
+   "time": 1797328052,
+   "subject": "Publish SQ3A Edition website for af5faff",
    "branches": [
     "gh-pages"
    ],
@@ -382,12 +524,49 @@
    "fw": "44136fa355b3678a"
   },
   {
+   "sha": "af5faff30188b69345c1a82dc2ab8d5285b7a621",
+   "date": "2026-12-15",
+   "time": 1797327814,
+   "subject": "Keep daylight shortcut feedback visible",
+   "branches": [
+    "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
+   ],
+   "tips": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "ab57aa40985b17ea"
+  },
+  {
    "sha": "715c050634cf950a4351b0514e6e819fca8c2d88",
    "date": "2026-12-15",
    "time": 1797323031,
    "subject": "Stamp firmware as SQ3A Edition 1.0.34",
    "branches": [
-    "codex/android-sq3a"
+    "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -399,7 +578,18 @@
    "time": 1797317924,
    "subject": "Keep Multiwatch on an active B reception",
    "branches": [
-    "codex/android-sq3a"
+    "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -411,7 +601,18 @@
    "time": 1797315928,
    "subject": "Prepare SQ3A Edition 1.0.32 release",
    "branches": [
-    "codex/android-sq3a"
+    "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -423,7 +624,18 @@
    "time": 1797286737,
    "subject": "Localize SQ3A update messages in Polish",
    "branches": [
-    "codex/android-sq3a"
+    "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -435,7 +647,18 @@
    "time": 1797285543,
    "subject": "Release SQ3A 1.0.30 with accessible navigation and full changelog",
    "branches": [
-    "codex/android-sq3a"
+    "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -447,7 +670,18 @@
    "time": 1797272830,
    "subject": "release: SQ3A Edition 1.0.29",
    "branches": [
-    "codex/android-sq3a"
+    "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -459,7 +693,18 @@
    "time": 1797271802,
    "subject": "release: SQ3A Edition 1.0.28",
    "branches": [
-    "codex/android-sq3a"
+    "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -471,7 +716,18 @@
    "time": 1797270936,
    "subject": "release: SQ3A Edition 1.0.27",
    "branches": [
-    "codex/android-sq3a"
+    "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -483,7 +739,18 @@
    "time": 1797269970,
    "subject": "release: SQ3A Edition 1.0.26",
    "branches": [
-    "codex/android-sq3a"
+    "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -496,6 +763,17 @@
    "subject": "web: localize apps and radio tools in Polish",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "sq3a"
    ],
    "tips": [
@@ -526,6 +804,17 @@
    "subject": "Merge pull request #69 from MegaTheLEGEND/release-1.0.25",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -539,6 +828,17 @@
    "subject": "version 1.0.24: release notes, news, and the wiki for zones, the CPS, the mic and the LEDs",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -552,6 +852,17 @@
    "subject": "Merge pull request #17 from MegaTheLEGEND/app-api",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -565,6 +876,17 @@
    "subject": "Merge pull request #9 from MegaTheLEGEND/release/1.0.22",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -578,6 +900,17 @@
    "subject": "version 1.0.21: DTMF from the keypad, smoother audio, channel mode keeps the channel, WEATHER 1.1, version from the tag",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -591,6 +924,17 @@
    "subject": "version: FW_VERSION 1.0.20 (1.0.19 and 1.0.20 were tagged without raising it)",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -604,6 +948,17 @@
    "subject": "version 1.0.19: AUDIO LINK, installed apps run from a cache of the main flash",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -617,6 +972,17 @@
    "subject": "version 1.0.18: apps installed, not built in; 64 of them; any app on BUTTON MAP",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -630,6 +996,17 @@
    "subject": "version 1.0.17: squelch, step and modulation follow the channel",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -643,6 +1020,17 @@
    "subject": "version 1.0.16: one app, several modes; NXDN and P25",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -656,6 +1044,17 @@
    "subject": "version 1.0.15: each radio its own Bluetooth address; modes with Bluetooth on",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -669,6 +1068,17 @@
    "subject": "version 1.0.14: each channel keeps its own modulation, mode, step, squelch",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -682,6 +1092,17 @@
    "subject": "version 1.0.13: POWER OFF, 10 Hz typing, VFO/MR fix, modes over dual watch",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -695,6 +1116,17 @@
    "subject": "version 1.0.12: APRS as a mode, modes say who talks",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -708,6 +1140,17 @@
    "subject": "version 1.0.11: modes from apps (RX-P25, NXDN48), whole app cards",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -721,6 +1164,17 @@
    "subject": "version 1.0.10: apps play sound, apps up to 48 KB, P25 and NXDN voice",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -734,6 +1188,17 @@
    "subject": "version 1.0.9: faster Bluetooth, the update page gets over a lost link",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -747,6 +1212,17 @@
    "subject": "version 1.0.8: apps in the external flash, one list on the Apps page; the docs gone through",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -760,6 +1236,17 @@
    "subject": "version 1.0.7: the charger seen: a bolt, waking from sleep, CHG SLEEP; BITCHAT 3.0 with private chats",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -773,6 +1260,17 @@
    "subject": "version 1.0.6: Bluetooth that stays: pair once, private addresses, BITCHAT in the background, the page as a phone app",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -786,6 +1284,17 @@
    "subject": "version 1.0.5: SSB receive, AM FIX, BITCHAT 2.0; the key test out of the default build",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -799,6 +1308,17 @@
    "subject": "version 1.0.4: a name for the radio, the extra apps, BITCHAT, AES TEXT 2.0",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -812,6 +1332,17 @@
    "subject": "release notes: one line a paragraph, as GitHub shows line ends",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -825,6 +1356,17 @@
    "subject": "version 1.0.2: apps and system updates write the right flash, updates in parts, remote control, APRS messages, the menu fix; FM transmit works on a radio (off by default)",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -838,6 +1380,17 @@
    "subject": "version 1.0.1: 1.0.0 plus the Bluetooth connect fixes, rescue mode in every build, Wireless CPS (SDK edition)",
    "branches": [
     "codex/android-sq3a",
+    "codex/boot-screen-build-info",
+    "codex/boot-screen-project-url",
+    "codex/firmware-update-view",
+    "codex/home-firmware-overview",
+    "codex/lcd-standby-sleep",
+    "codex/multiwatch-ptt-b-receive",
+    "codex/release-s-10-36",
+    "codex/separate-radio-updates",
+    "codex/short-version-labels",
+    "codex/tx-mic-meter",
+    "codex/watch-ptt-matrix",
     "main",
     "sq3a"
    ],
@@ -845,5 +1398,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "af5faff30188b69345c1a82dc2ab8d5285b7a621"
+ "installer": "fd800378b8f9aaed98254cd5884ab167e157536f"
 }

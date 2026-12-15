@@ -87,7 +87,7 @@ const install = what => run(async () => {
   const made = await buildAll(what.map(x => x.a.code), marketVersion(), have, log, SITE()).catch(async e => {
     if (!e.needs) throw e;
     const name = await chooseNewer(sha => versionHas(sha, e.needs)).catch(() => '');
-    throw new Error(e.message + (name ? t(". It needs {0}, chosen above: press \"Update all\" there, then install again", name)
+    throw new Error(e.message + (name ? t(". It needs firmware {0}. Update the system, then return to install the add-on.", name)
       : t(". Update the radio first.")));
   });
   msg(t("Press MENU on the radio to go ahead."));

@@ -53,7 +53,8 @@
   <section class="sq3a-section" aria-labelledby="sq3a-tools">
     <h2 id="sq3a-tools" data-i18n="tools">Radio tools</h2>
     <div class="sq3a-grid">
-      <a class="sq3a-card" href="remote.html#apps"><h3 data-i18n="apps">Apps</h3><span data-i18n="apps-text">Browse and install radio applications, including APRS.</span></a>
+      <a class="sq3a-card" href="remote.html#updates"><h3 data-i18n="updates">Updates</h3><span data-i18n="updates-text">Update the firmware and check for newer versions of installed add-ons.</span></a>
+      <a class="sq3a-card" href="remote.html#apps"><h3 data-i18n="apps">Add-ons</h3><span data-i18n="apps-text">Browse and install radio applications, including APRS.</span></a>
       <a class="sq3a-card" href="remote.html?cps=repeaters#tools"><h3 data-i18n="repeaters">FM repeaters</h3><span data-i18n="repeaters-text">Search Polish repeaters by call sign, town or frequency and add your selection to channels.</span></a>
       <a class="sq3a-card" href="remote.html#remote"><h3 data-i18n="remote">Remote control</h3><span data-i18n="remote-text">View the radio screen and use its keypad over Bluetooth or a cable.</span></a>
       <a class="sq3a-card" href="wiki/en/index.html" data-wiki-link><h3 data-i18n="wiki">User guide</h3><span data-i18n="wiki-text">Find the keys, settings and instructions for individual apps.</span></a>
@@ -61,14 +62,33 @@
     </div>
   </section>
 
+  <section class="sq3a-section" id="firmware" aria-labelledby="firmware-title">
+    <h2 id="firmware-title" data-i18n="firmware-title">About the firmware</h2>
+    <p data-i18n="firmware-intro">SQ3A Edition is open-source firmware for the Baofeng UV-5R Mini, based on Open UV-5R Mini. It adds Polish menus and expands scanning, customisation and radio programming.</p>
+    <ul class="firmware-features">
+      <li><strong data-i18n="firmware-menu">Menu and shortcuts.</strong> <span data-i18n="firmware-menu-text">Setting descriptions on the radio, assignable buttons and an option to turn off DTMF decoding.</span></li>
+      <li><strong data-i18n="firmware-watch">Multiwatch VFO-B.</strong> <span data-i18n="firmware-watch-text">Keep VFO-A as the priority and scan selected channels or zones on B.</span></li>
+      <li><strong data-i18n="firmware-display">Display and signal.</strong> <span data-i18n="firmware-display-text">Adjustable S-meter and dBm refresh, custom radio skins and a white-background daylight mode.</span></li>
+      <li><strong data-i18n="firmware-programmer">Channels and repeaters.</strong> <span data-i18n="firmware-programmer-text">Edit and reorder channels, organise zones and import Polish FM repeaters in your browser.</span></li>
+      <li><strong data-i18n="firmware-remote">Remote control.</strong> <span data-i18n="firmware-remote-text">View the screen and use the radio keypad from the browser over Bluetooth or a cable.</span></li>
+      <li><strong data-i18n="firmware-aprs">APRS and radio apps.</strong> <span data-i18n="firmware-aprs-text">Install the APRS module with a Polish frequency profile. The Android app can send the phone’s current GPS position to the radio.</span></li>
+    </ul>
+    <div class="firmware-report">
+      <h3 data-i18n="firmware-status">Development status and bug reports</h3>
+      <p data-i18n="firmware-status-text">The firmware is under active development. Some features may behave incorrectly on particular hardware variants or with certain settings.</p>
+      <p data-i18n="firmware-report-text">If you find a problem, email <a href="mailto:artur@kosonowski.pl">artur@kosonowski.pl</a>. Include the NRF or NRFB variant, the firmware version from About, and the steps that trigger the problem.</p>
+    </div>
+  </section>
+
   <section class="sq3a-section" id="changes" aria-labelledby="release-title">
     <h2 id="release-title" data-i18n="changelog">Changelog</h2>
     <div id="release-list" class="release-list" hidden></div>
     <div class="release-actions">
-      <button id="release-more" type="button" aria-controls="release-list" data-i18n="more-releases" hidden>Load 5 more releases</button>
+      <button id="release-more" type="button" aria-controls="release-archive" aria-expanded="false" data-i18n="older-releases" hidden>Show older releases</button>
       <span id="release-status" role="status"></span>
       <a id="release-source" href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/CHANGELOG.en.md" data-i18n="full-log">Changelog on GitHub</a>
     </div>
+    <div id="release-archive" class="release-list" hidden></div>
   </section>
 
   <section class="sq3a-section" aria-labelledby="sq3a-hardware">
