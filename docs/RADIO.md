@@ -81,7 +81,7 @@ every app in the radio. A key held with nothing set works as a press. MONITOR on
 With an action on the flashlight key, the keys locked lock it too. An app that was deleted shows as NO SUCH APP.
 App names and known app actions are shown in the selected radio language. Changing the language keeps the assigned app and action.
 
-**SYSTEM → SINGLE VFO VIEW** offers the classic screen, RX/TX history (the default) and history with a 60-second dBm graph. The history layouts use larger memory names and show time since the last completed receive or transmit. The graph samples the current channel once a second, leaves gaps outside receive and starts again when the selected channel changes. History stays in RAM until the radio restarts. Hold V/M with the standard button map, then press = to check the duration of the last events and the receive peak.
+**SYSTEM → SINGLE VFO VIEW** offers the classic screen, RX/TX history (the default) and history with a 60-second dBm graph. The history layouts fit the memory name in a single tall row and show time since the last completed receive or transmit. The graph samples the current channel once a second, leaves gaps outside receive and starts again when the selected channel changes. History stays in RAM until the radio restarts. Hold V/M with the standard button map, then press = to check the duration of the last events and the receive peak.
 
 The programmer's Channels table offers RX volume correction from −7 to +7 steps. The radio adds it to
 the system volume and clips the result to 0–15. The tuned memory's correction applies to manual receive,

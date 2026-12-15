@@ -512,12 +512,12 @@ void UI_ActivityView(const UiActivity_t *activity)
 	UI_PrintString(UI_Local("= SIGNAL  EXIT BACK"), 4, 118, dim, bg, 1);
 }
 
-static const char *split_name(const char *text, unsigned len, unsigned cols, char first[13])
+static const char *split_name(const char *text, unsigned len, char first[13])
 {
 	unsigned middle = (len + 1u) / 2u, cut = middle, distance = len;
 	for (unsigned i = 1; i < len; i++) {
 		unsigned d = i > middle ? i - middle : middle - i;
-		if (text[i] == ' ' && i <= cols && len - i - 1u <= cols && d < distance) {
+		if (text[i] == ' ' && d < distance) {
 			distance = d;
 			cut = i;
 		}
@@ -531,19 +531,20 @@ static const char *split_name(const char *text, unsigned len, unsigned cols, cha
 static void single_text(const char *text, bool memory, uint8_t y, unsigned width, uint16_t color)
 {
 	unsigned len = length(text);
-	uint8_t size = memory && len * 18u <= width ? 3u : 2u;
 	if (memory && UFONT_Ready() && len * UFONT_Width() <= width) {
 		UFONT_Print(text, (uint8_t)(2u + (width - len * UFONT_Width()) / 2u),
 		            (uint8_t)(y + (32u - UFONT_Height()) / 2u), color, COLOR_BG, (uint8_t)len);
-	} else if (len * 6u * size <= width) {
-		UI_PrintString(text, (uint8_t)(2u + (width - len * 6u * size) / 2u),
-		               (uint8_t)(y + (32u - 8u * size) / 2u), color, COLOR_BG, size);
-	} else {
-		char first[13];
-		const char *second = split_name(text, len, width / 12u, first);
-		UI_PrintString(first, (uint8_t)(2u + (width - length(first) * 12u) / 2u), y, color, COLOR_BG, 2);
-		UI_PrintString(second, (uint8_t)(2u + (width - length(second) * 12u) / 2u), (uint8_t)(y + 16u), color, COLOR_BG, 2);
+		return;
 	}
+	uint8_t size = 2, cell = 12;
+	if (memory) {
+		size = len * 18u <= width ? 3u : len * 12u <= width ? 2u : 0u;
+		cell = size ? size * 6u : 9u;
+		size |= UI_SCALE_TALL;
+	} else {
+		y += 8u;
+	}
+	UI_PrintString(text, (uint8_t)(2u + (width - len * cell) / 2u), y, color, COLOR_BG, size);
 }
 
 static int graph_height(uint8_t point)
@@ -727,8 +728,8 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		                  v->signal_readout != SQ3A_SIGNAL_S, full || !old_scale);
 	}
 	if (typing) {
-		if (!full && !typed && o->rx_only)
-			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, 14, COLOR_BG);
+		if (!full && !typed && (expanded || o->rx_only))
+			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, expanded ? 32u : 14u, COLOR_BG);
 		if (full || !typed || differ(v->entry, s_shown.entry))
 			UI_PrintString(v->entry, 10, (uint8_t)(y + big), COLOR_WARN, COLOR_BG, 2);
 	} else if (full || typed || active != was || (!s->big[0] && s->freq != o->freq) || differ(s->big, o->big) || s->state != o->state
@@ -758,7 +759,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			/* too long for large: two lines of small text, split at the space nearest the middle (dropped), or
 			 * half way through a name with no space */
 			char l1[13];
-			const char *l2 = split_name(t, len, 12u, l1);
+			const char *l2 = split_name(t, len, l1);
 			UI_PrintString(l1, bx, (uint8_t)(y + big), freq_color(s, active), COLOR_BG, 1);
 			UI_PrintString(l2, bx, (uint8_t)(y + big + 8), freq_color(s, active), COLOR_BG, 1);
 		}

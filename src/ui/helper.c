@@ -10,7 +10,7 @@
 #endif
 #include "app/monitor.h"
 
-static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale)
+static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale, uint8_t width)
 {
 #if !CORE_BUILD
 	/* One LCD cell per letter, including when a custom ASCII system font is installed. */
@@ -34,40 +34,25 @@ static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, ui
 		c -= 'a' - 'A';
 	if (c < FONT_FIRST || c > FONT_LAST)
 		c = '?';
-#if !CORE_BUILD
-	uint8_t  sw, sh;
-	const uint8_t *sg = local ? 0 : UFONT_SysGlyph(c, &sw, &sh);
-	const uint8_t *glyph = local ? local : gFont5x7[c - FONT_FIRST];
-#else
 	const uint8_t *glyph = gFont5x7[c - FONT_FIRST];
-#endif
-#if MON_ENABLE
-	MON_Char(c, x, y, scale);            /* what the screen says, for the PC (!screen) */
-#endif
-
+	uint8_t glyph_w = 5, glyph_h = 8;
 #if !CORE_BUILD
-	/* The system font puts its glyph in the top left of the same 6 x 8 cell: the columns and rows it does not cover
-	 * are background, and each of its pixels is scale x scale, as the built-in font's are. */
-	if (sg) {
-		ST7735S_SetWindow(x, y, 6 * scale, 8 * scale);
-		for (uint8_t row = 0; row < 8 * scale; row++) {
-			for (uint8_t col = 0; col < 6 * scale; col++) {
-				uint8_t gc = col / scale, gr = row / scale;
-				int on = gc < sw && gr < sh && (sg[gc] >> gr) & 1;
-				ST7735S_PushPixel(on ? fg : bg);
-			}
-		}
-		ST7735S_End();
-		return;
-	}
+	const uint8_t *custom = local ? local : UFONT_SysGlyph(c, &glyph_w, &glyph_h);
+	if (custom)
+		glyph = custom;
+#endif
+	uint8_t column_scale = scale & (UI_SCALE_TALL - 1u);
+	uint8_t row_scale = scale & UI_SCALE_TALL ? 4u : column_scale;
+#if MON_ENABLE
+	MON_Char(c, x, y, column_scale ? column_scale : 1u);
 #endif
 
-	/* 6 columns (5 + 1 spacing) by 8 rows, row-major as the panel expects */
-	ST7735S_SetWindow(x, y, 6 * scale, 8 * scale);
-	for (uint8_t row = 0; row < 8 * scale; row++) {
-		for (uint8_t col = 0; col < 6 * scale; col++) {
-			uint8_t gc = col / scale, gr = row / scale;
-			int on = gc < 5 && (glyph[gc] >> gr) & 1;
+	ST7735S_SetWindow(x, y, width, 8 * row_scale);
+	for (uint8_t row = 0; row < 8 * row_scale; row++) {
+		uint8_t gr = row / row_scale;
+		for (uint8_t col = 0; col < width; col++) {
+			uint8_t gc = column_scale ? col / column_scale : col * 2u / 3u;
+			int on = gc < glyph_w && gr < glyph_h && (glyph[gc] >> gr) & 1;
 			ST7735S_PushPixel(on ? fg : bg);
 		}
 	}
@@ -76,10 +61,12 @@ static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, ui
 
 uint8_t UI_PrintString(const char *str, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale)
 {
+	uint8_t column_scale = scale & (UI_SCALE_TALL - 1u);
+	uint8_t width = column_scale ? 6u * column_scale : 9u;
 	str = UI_AppText(str);
-	while (*str && x + 6 * scale <= LCD_WIDTH) {
-		draw_char(*str++, x, y, fg, bg, scale);
-		x += 6 * scale;
+	while (*str && x + width <= LCD_WIDTH) {
+		draw_char(*str++, x, y, fg, bg, scale, width);
+		x += width;
 	}
 	return x;
 }

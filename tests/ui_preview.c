@@ -452,6 +452,7 @@ int main(int argc, char **argv)
 	/* TX uses the transmitting panel's signal row, including when only one VFO or classic bars are shown. */
 	gSq3a.language = 1;
 	{
+		static uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
 		UiMain_t m = v;
 		m.single = true;
 		m.single_view = SQ3A_VFO_GRAPH;
@@ -468,20 +469,23 @@ int main(int argc, char **argv)
 		for (unsigned i = 3; i <= 16; i++) m.graph[i] = 81;
 		for (unsigned i = 43; i <= 55; i++) m.graph[i] = (uint8_t)(70u + i / 2u);
 		UI_MainDraw(&m, true);
-		unsigned upper = 0, lower = 0, left = 0, middle = 0, right = 0;
+		unsigned upper = 0, lower = 0, last_letter = 0, left = 0, middle = 0, right = 0;
 		for (unsigned y = 35; y < 111; y++)
 			for (unsigned x = 27; x < 127; x++) {
 				if (fb[y][x] != COLOR_RX)
 					continue;
-				if (y < 51) upper++;
-				else if (y < 67) lower++;
+				if (y < 39) upper++;
+				else if (y >= 59 && y < 63) {
+					lower++;
+					if (x >= 109 && x < 118) last_letter++;
+				}
 				else if (y >= 91) {
 					if (x < 57) left++;
 					else if (x > 94) right++;
 					else middle++;
 				}
 			}
-		if (!upper || !lower || !left || !right || middle) {
+		if (!upper || !lower || !last_letter || !left || !right || middle) {
 			printf("FAIL: single VFO name %u/%u and graph %u/%u/%u\n", upper, lower, left, middle, right);
 			return 1;
 		}
@@ -493,6 +497,16 @@ int main(int argc, char **argv)
 			puts("FAIL: an unchanged single VFO graph was redrawn");
 			return 1;
 		}
+		strcpy(m.entry, "145.---");
+		UI_MainDraw(&m, false);
+		memcpy(keep, fb, sizeof fb);
+		UI_MainDraw(&m, true);
+		if (memcmp(keep, fb, sizeof fb)) {
+			puts("FAIL: a tall channel name left pixels behind frequency entry");
+			return 1;
+		}
+		m.entry[0] = 0;
+		strcpy(m.side[m.active].big, "SR3PO");
 		m.single_view = SQ3A_VFO_HISTORY;
 		UI_MainDraw(&m, false);
 		snprintf(path, sizeof path, "%s/main_single_history.ppm", dir);

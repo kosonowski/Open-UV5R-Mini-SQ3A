@@ -114,8 +114,8 @@ if (process.argv.includes('--single-history')) {
     check((await r.row('SINGLE VFO VIEW')).value === 'RX/TX HISTORY', 'an older radio defaults to history');
     if ((await r.state()).includes(' VFO ')) await r.key('VM');
     for (const digit of '001') await r.key(digit);
-    check(r.displayEvents.some(l => l.endsWith(' ABCDEF')) && r.displayEvents.some(l => l.endsWith(' GHIJKL')),
-      'the full 12-character memory has two rows');
+    check(r.displayEvents.some(l => l === '#text 35 10 ABCDEFGHIJKL'),
+      'the full 12-character memory fits on one tall row');
     check((await screen()).includes('LAST TX'), 'single VFO shows both history fields');
     await r.control('RX 14520000 180');
     await r.wait(1550);
@@ -1818,7 +1818,8 @@ check(priority.pttTx.slice(beforeOverlap).join(',') === '14475000', 'overlapping
 await priority.setting('MW RESUME', 0);
 await priority.setting('DW RESUME', 0);
 await priority.key('AB');
-check((await priority.state()).includes('freq 146.100'), 'B is manually selected before keying PTT-A');
+check((await priority.row('A/B')).value === 'B' && freqs(await priority.samples(600)).includes('146.100'),
+  'B is manually selected before keying PTT-A');
 const beforeManual = priority.pttTx.length;
 await priority.control('PTT a 150');
 await priority.control('RX 14520000');

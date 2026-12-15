@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Single VFO** offers Classic, RX/TX History and History + Graph. The history layouts use larger channel names and show the last completed RX and TX. The signal view's **=** key opens the duration and peak readings.
+- **Single VFO** offers Classic, RX/TX History and History + Graph. The history layouts fit up to 12 characters in a single tall row and show the last completed RX and TX. The signal view's **=** key opens the duration and peak readings.
 
 - The channel editor offers an RX volume correction from −7 to +7 steps. The radio applies it to the memory being heard in Dual Watch and Multiwatch too.
 
