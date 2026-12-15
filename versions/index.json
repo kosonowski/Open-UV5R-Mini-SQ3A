@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "fd8785b88c97eaa7432b4cc761e4aa982c195b56",
- "built": "v1.0.37",
+ "head": "766074716d900259f885cc8a82b5e687f60cd87a",
+ "built": "v1.0.38",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.38",
+   "sha": "766074716d900259f885cc8a82b5e687f60cd87a",
+   "date": "2026-12-15",
+   "time": 1797343979,
+   "subject": "Document the Multiwatch shortcuts and update their regression check",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.37",
    "sha": "fd8785b88c97eaa7432b4cc761e4aa982c195b56",
@@ -308,10 +316,10 @@
  ],
  "commits": [
   {
-   "sha": "fd8785b88c97eaa7432b4cc761e4aa982c195b56",
+   "sha": "766074716d900259f885cc8a82b5e687f60cd87a",
    "date": "2026-12-15",
-   "time": 1797340981,
-   "subject": "Prepare the S.1.37 firmware and Android 0.2.7 release",
+   "time": 1797343979,
+   "subject": "Document the Multiwatch shortcuts and update their regression check",
    "branches": [
     "codex/website-bug-report"
    ],
@@ -320,17 +328,77 @@
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "f8cc53c7a9eae0fc"
+   "fw": "d9b7af3359053ce1"
   },
   {
-   "sha": "85d26458cc8ead1f8395e1cd0ac8a346c4258dcc",
+   "sha": "9fe09d96ace5fffb51e5191c208f600d8032f6e2",
    "date": "2026-12-15",
-   "time": 1797340757,
-   "subject": "Add a site form for reporting software bugs",
-   "same": "84e04bde93f3bf07484f360c2ac4f9766e28bce2",
-   "fw": "3cc0f01fa6ca4de2",
+   "time": 1797343456,
+   "subject": "Verify the second Multiwatch carrier by its tuned frequency",
+   "same": "5405f290d0f3e443f6f636ed619b5787176f4d99",
+   "fw": "d9b7af3359053ce1",
    "switches": 23,
    "edition": "SQ3A"
+  },
+  {
+   "sha": "5405f290d0f3e443f6f636ed619b5787176f4d99",
+   "date": "2026-12-15",
+   "time": 1797343304,
+   "subject": "Prepare S.1.38 and Android 0.2.8",
+   "branches": [
+    "codex/website-bug-report"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "d9b7af3359053ce1"
+  },
+  {
+   "sha": "734e65c26f59907bbcbaa297bf6a5732b1da2657",
+   "date": "2026-12-15",
+   "time": 1797343303,
+   "subject": "Send website bug report drafts to GitHub Issues",
+   "same": "677d4e84732136a9682707283cba28ca6a62d6bc",
+   "fw": "c992cbc1d1967a54",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "677d4e84732136a9682707283cba28ca6a62d6bc",
+   "date": "2026-12-15",
+   "time": 1797343274,
+   "subject": "Multiwatch: skip a frequency for a configurable time with UP",
+   "branches": [
+    "codex/website-bug-report"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "c992cbc1d1967a54"
+  },
+  {
+   "sha": "09e2b7d37615eaed674ef8dd67cd5f1e31e508a9",
+   "date": "2026-12-15",
+   "time": 1797341413,
+   "subject": "Publish SQ3A Edition website for fd8785b",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
+   "sha": "fd8785b88c97eaa7432b4cc761e4aa982c195b56",
+   "date": "2026-12-15",
+   "time": 1797340981,
+   "subject": "Prepare the S.1.37 firmware and Android 0.2.7 release",
+   "branches": [
+    "codex/website-bug-report"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "f8cc53c7a9eae0fc"
   },
   {
    "sha": "2aabe3c5e3c20c23f7e9a5dd5ef7ccbf05ba6b4d",
@@ -511,20 +579,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "c388a90a7be5567d"
-  },
-  {
-   "sha": "1120d4ecfe55ee453e90a770d175b0b32d09ef4b",
-   "date": "2026-12-15",
-   "time": 1797334026,
-   "subject": "Publish SQ3A Edition website for fd80037",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
   },
   {
    "sha": "fd800378b8f9aaed98254cd5884ab167e157536f",
@@ -2091,5 +2145,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "fd8785b88c97eaa7432b4cc761e4aa982c195b56"
+ "installer": "766074716d900259f885cc8a82b5e687f60cd87a"
 }
