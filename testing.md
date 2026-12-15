@@ -374,6 +374,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] Tools tab: read, upload and remove the power-on picture (cable, then Bluetooth). Select SYSTEM → BOOT SCREEN → PICTURE and confirm the image after power-on. Pull the cable in the middle of an upload, then upload again.
 - [ ] SQ3A: the default black startup screen shows the green RADIO NAME above the smaller battery percent and voltage. Check that the percent follows the battery display calibration. Change the name and restart. Try a 12-character name, then select PICTURE with an empty slot and check that the text appears.
 - [ ] The site on a phone: the bar at the bottom, the apps list, the remote's screen and keys in one view, the Tools settings
+- [ ] Channels on a phone: select a row, edit RX, open the offset selector and move the channel to a number. Check both themes and verify that a sideways swipe scrolls only the table when it is wider than the screen.
 - [ ] On an Android phone by Bluetooth: connect, keys, hold a key, install an app
 - [ ] Native Android 0.2.9: choose an unpaired radio, use Pair or Cancel, and check that the LCD appears and the keys stay steady during refresh.
 - [ ] Native Android over BLE and USB: open Channels, settings and updates, edit a channel and a setting, write and check them on the radio.

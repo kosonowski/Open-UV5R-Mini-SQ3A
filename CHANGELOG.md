@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Na telefonach przyciski edycji i przenoszenia kanałów mieszczą się w dwóch kolumnach. Poziome przewijanie szerokiej tabeli pozostaje w obrębie listy kanałów.
+
 - Multiwatch pokazuje **MW** na górnej belce i czas trwającego odbioru na A lub B w formacie **MM:SS**. Ręczna pauza przygasza oznaczenie.
 
 - Ekran radia wybudza się automatycznie przy odczycie lub zapisie programatora, transferze obrazu i czcionek oraz rozpoczęciu aktualizacji systemu lub dodatków. Postęp jest widoczny na radiu.

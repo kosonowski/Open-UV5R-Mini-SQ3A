@@ -726,6 +726,8 @@ function startCellEdit(tr, key) {
   if (!ch || !td || editing) return;
   const input = el('input', 'cps-cellinput');
   input.type = 'text';
+  input.size = 1;   // the cell sets the width, including while editing a single visible row
+  if (key === 'rx' || key === 'tx') input.inputMode = 'decimal';
   input.spellcheck = false;
   input.autocomplete = 'off';
   input.setAttribute('aria-label', key === 'off' ? t("Offset for channel {0} (MHz)", slot + 1)
