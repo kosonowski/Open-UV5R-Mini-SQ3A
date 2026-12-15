@@ -4,7 +4,7 @@
 
 - **Aktualizacje** służą do aktualizacji systemu i sprawdzenia nowszych dodatków. Instalowanie, aktualizowanie i usuwanie modułów odbywa się w **Dodatkach**.
 - Wersje SQ3A mają krótkie oznaczenia, np. **S.10.35**. Listy pokazują pięć najnowszych wydań, a starsze można rozwinąć.
-- Tekstowy ekran startowy pokazuje wersję SQ3A, datę i godzinę kompilacji w UTC oraz autora.
+- Tekstowy ekran startowy pokazuje wersję SQ3A, datę i godzinę kompilacji w UTC oraz adres **SQ3A.PL**.
 - Karta aktualizacji na ekranie **Aplikacje** pokazuje bieżący etap i mierzalny postęp. Wyszukiwanie i filtrowanie są przy katalogu aplikacji.
 - Strona główna opisuje funkcje oprogramowania SQ3A Edition i wskazuje, jak zgłaszać błędy.
 

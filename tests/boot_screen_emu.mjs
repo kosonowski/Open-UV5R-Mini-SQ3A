@@ -94,7 +94,7 @@ await boot(initial, 752, async radio => {
   assert.ok(radio.text.includes('93% / 8,17 V'));
   const buildLine = (await radio.cmd('up info')).find(line => line.startsWith('sq3a '));
   const [, version, utcMinute] = /^sq3a (\S+) (\d{4}-\d{2}-\d{2} \d{2}:\d{2}):\d{2}$/.exec(buildLine);
-  for (const [label, y] of [[radioVersionLabel(version), 97], [utcMinute + ' UTC', 107], ['Artur Kosonowski', 117]]) {
+  for (const [label, y] of [[radioVersionLabel(version), 97], [utcMinute + ' UTC', 107], ['SQ3A.PL', 117]]) {
     assert.ok(radio.text.includes(label), `boot label: ${label}`);
     const rows = radio.frame.subarray(y * 256, (y + 8) * 256);
     assert.ok(rows.includes(Buffer.from([0x94, 0xB2])), 'the build information is drawn in muted gray');
@@ -111,14 +111,14 @@ await boot(initial, 752, async radio => {
   assert.equal((await putSetting(radio, bootSetting.id, 1)).value, 'PICTURE');
   await radio.dump(pictureSelected);
 });
-console.log('Text is the default. The name, battery, version, UTC timestamp and author fit on the startup screen.');
+console.log('Text is the default. The name, battery, version, UTC timestamp and SQ3A.PL fit on the startup screen.');
 
 await boot(pictureSelected, 752, async radio => {
   assert.equal(radio.frame.readUInt16BE(0), 0xFFFF);
   assert.equal(radio.frame.readUInt16BE(2048), 0x001F);
   assert.equal(radio.frame.readUInt16BE(PIC_BYTES - 2), 0x001F);
   assert.ok(!radio.text.includes('93% / 8,17 V'));
-  assert.ok(!radio.text.includes('Artur Kosonowski'), 'the selected picture has no text footer');
+  assert.ok(!radio.text.includes('SQ3A.PL'), 'the selected picture has no text footer');
   assert.equal((await putSetting(radio, bootSetting.id, 0)).value, 'TEXT');
   await radio.dump(textSelected);
 });
@@ -142,6 +142,6 @@ await boot(writeFixture(`${dir}/no-picture.bin`, cleared), 752, radio => {
   assert.equal(radio.frame.readUInt16BE(0), 0);
   assert.ok(radio.text.includes('UNIT 007'));
   assert.ok(radio.text.includes('100% / 8.17 V'));
-  assert.ok(radio.text.includes('Artur Kosonowski'), 'the picture fallback includes the text footer');
+  assert.ok(radio.text.includes('SQ3A.PL'), 'the picture fallback includes the text footer');
 });
 console.log('An empty picture slot falls back to text and shows the calibrated percent and English voltage.');

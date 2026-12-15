@@ -5313,7 +5313,7 @@ static void splash_identity(void)
 		copy_text(built + sizeof "YYYY-MM-DD HH:MM" - 1u, " UTC", sizeof " UTC");
 		splash_line(built, 107, info_color, 1);
 	}
-	splash_line(FW_AUTHOR, 117, info_color, 1);
+	splash_line("SQ3A.PL", 117, info_color, 1);
 }
 
 static void start_from_stock(void)
