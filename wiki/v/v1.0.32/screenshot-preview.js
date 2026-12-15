@@ -1,0 +1,40 @@
+function initScreenshotPreviews() {
+  const links = document.querySelectorAll('a[data-screenshot-preview]');
+  if (!links.length || !globalThis.HTMLDialogElement?.prototype.showModal) return;
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'screenshot-preview';
+  dialog.setAttribute('aria-labelledby', 'screenshot-preview-title');
+  const header = document.createElement('header');
+  const title = document.createElement('h2');
+  title.id = 'screenshot-preview-title';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.autofocus = true;
+  const image = document.createElement('img');
+  image.alt = '';
+  header.append(title, close);
+  dialog.append(header, image);
+  document.body.append(dialog);
+
+  let opener;
+  for (const link of links) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      opener = link;
+      const polish = document.documentElement.lang === 'pl';
+      const fallbackTitle = polish ? 'Podgląd obrazu' : 'Image preview';
+      title.textContent = link.querySelector('img')?.alt || fallbackTitle;
+      close.textContent = polish ? 'Zamknij' : 'Close';
+      image.src = link.href;
+      dialog.showModal();
+    });
+  }
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => opener?.focus({ preventScroll: true }));
+}
+
+initScreenshotPreviews();

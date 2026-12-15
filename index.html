@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1528" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="screenshot-preview.css">
 <script src="theme.js"></script>
 </head>
 <body class="sq3a-home">
@@ -30,7 +31,10 @@
       <p class="small sq3a-byline">Artur Kosonowski · <a href="https://sq3a.pl/">SQ3A.pl</a></p>
     </div>
     <figure class="sq3a-radio-shot">
-      <img src="img/main_names.png" width="256" height="256" alt="Radio screen showing channels on VFO A and B">
+      <a id="radio-screenshot" class="screenshot-link" href="img/main_names.png" data-screenshot-preview>
+        <img src="img/main_names.png" width="256" height="256" alt="Radio screen showing channels on VFO A and B">
+        <span data-i18n="enlarge-radio-screen">Enlarge radio screen</span>
+      </a>
     </figure>
   </section>
 
