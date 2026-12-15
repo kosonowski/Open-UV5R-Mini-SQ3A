@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "d52faf346e71ce8eec2eb4516365b1406851b531",
- "built": "v1.0.33",
+ "head": "715c050634cf950a4351b0514e6e819fca8c2d88",
+ "built": "v1.0.34",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.34",
+   "sha": "715c050634cf950a4351b0514e6e819fca8c2d88",
+   "date": "2026-12-15",
+   "time": 1797323031,
+   "subject": "Stamp firmware as SQ3A Edition 1.0.34",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.33",
    "sha": "d52faf346e71ce8eec2eb4516365b1406851b531",
@@ -255,10 +263,10 @@
  ],
  "commits": [
   {
-   "sha": "d52faf346e71ce8eec2eb4516365b1406851b531",
+   "sha": "715c050634cf950a4351b0514e6e819fca8c2d88",
    "date": "2026-12-15",
-   "time": 1797317924,
-   "subject": "Keep Multiwatch on an active B reception",
+   "time": 1797323031,
+   "subject": "Stamp firmware as SQ3A Edition 1.0.34",
    "branches": [
     "codex/android-sq3a"
    ],
@@ -267,13 +275,57 @@
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "e6c82bc9c33a9cb2"
+   "fw": "adf391d7acead79f"
   },
   {
-   "sha": "b1bfec567961c2532d91bcb5f35ca0374d943bb6",
+   "sha": "77d4343ea27f73a9a126d60b15f6e51475e7ad6d",
    "date": "2026-12-15",
-   "time": 1797317357,
-   "subject": "Publish Polish firmware screenshots and image previews",
+   "time": 1797322968,
+   "subject": "Release SQ3A Edition 1.0.34 with a clearer S-meter",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "dd51227e7ae120a8"
+  },
+  {
+   "sha": "d0ef6bfe4799a3b576358a89006eb16c5822d00d",
+   "date": "2026-12-15",
+   "time": 1797322410,
+   "subject": "Enlarge app screenshots and clarify catalogue labels",
+   "same": "d22263311519e3ab91b944b53ea5fd01352ef059",
+   "fw": "7b4a26279c63fdf9",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "93d72440f3f539eb62b01a879f12cec432e3ee07",
+   "date": "2026-12-15",
+   "time": 1797319302,
+   "subject": "Style the bilingual BuyCoffee button like SQ3A.pl",
+   "same": "d22263311519e3ab91b944b53ea5fd01352ef059",
+   "fw": "7b4a26279c63fdf9",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "d22263311519e3ab91b944b53ea5fd01352ef059",
+   "date": "2026-12-15",
+   "time": 1797319062,
+   "subject": "Exclude the VFO A receive frequency from Multiwatch B",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "7b4a26279c63fdf9"
+  },
+  {
+   "sha": "269ac21deffc05619887d6a15c6d6a90c2ffcd0b",
+   "date": "2026-12-15",
+   "time": 1797318313,
+   "subject": "Publish SQ3A Edition website for d52faf3",
    "branches": [
     "gh-pages"
    ],
@@ -284,14 +336,16 @@
    "fw": "44136fa355b3678a"
   },
   {
-   "sha": "4d34f06ba632df60a7b4d4ce85fc81829d1257bc",
+   "sha": "d52faf346e71ce8eec2eb4516365b1406851b531",
    "date": "2026-12-15",
-   "time": 1797317262,
-   "subject": "Show Polish firmware screenshots with click-to-enlarge previews",
-   "same": "6802d640c90293761df4b4cd99023721c8447afb",
-   "fw": "5f1842aa3cdecf42",
+   "time": 1797317924,
+   "subject": "Keep Multiwatch on an active B reception",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
    "switches": 23,
-   "edition": "SQ3A"
+   "fw": "e6c82bc9c33a9cb2"
   },
   {
    "sha": "c40ae77d43c7dfe6ec9ad022f73dc4520cf976e7",
@@ -304,16 +358,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "5f1842aa3cdecf42"
-  },
-  {
-   "sha": "4f49088d1bae9e823bab79d1e967c992012f823f",
-   "date": "2026-12-15",
-   "time": 1797290022,
-   "subject": "Harden Android startup and Bluetooth pairing for Baofeng UV5R",
-   "same": "6802d640c90293761df4b4cd99023721c8447afb",
-   "fw": "5f1842aa3cdecf42",
-   "switches": 23,
-   "edition": "SQ3A"
   },
   {
    "sha": "6802d640c90293761df4b4cd99023721c8447afb",
@@ -350,42 +394,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "3874e91021177a8c"
-  },
-  {
-   "sha": "1accb30abc572edff35eb54b8cbb1a80e40e757a",
-   "date": "2026-12-14",
-   "time": 1797284914,
-   "subject": "Add radio and software pages to the About screen",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "4a5828f8bf4248fb"
-  },
-  {
-   "sha": "6e87a39179b08a175faf2d5e6368ea4fa256672b",
-   "date": "2026-12-14",
-   "time": 1797284309,
-   "subject": "Keep SQ3A palettes on the radio and add a saved skin editor",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "f5625bcc1e550f4b"
-  },
-  {
-   "sha": "b1c6b4e38bb6f2c6c378445f2fa8a2084d2a3946",
-   "date": "2026-12-14",
-   "time": 1797283014,
-   "subject": "Keep manual Multiwatch transmit independent of scan skips",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "dd9f3d7988615630"
   },
   {
    "sha": "31bf50feef1e0803402ba54e2b35720de0dffc89",
@@ -791,5 +799,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "d52faf346e71ce8eec2eb4516365b1406851b531"
+ "installer": "715c050634cf950a4351b0514e6e819fca8c2d88"
 }
