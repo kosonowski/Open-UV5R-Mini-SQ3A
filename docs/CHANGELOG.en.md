@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The web programmer shows a floating download card with the current step, progress percentage and final result when importing radio data after connecting.
+
 - **System → Channel Tags** adds a **Subtle** style with colored text on faint backgrounds below the channel name or frequency.
 
 - During reception on A, the Multiwatch scan row on B keeps the last displayed channel number and name. Before the first probe it shows **SCAN PAUSED**.

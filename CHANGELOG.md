@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Programator pokazuje po połączeniu pływającą kartę pobierania danych z radia, z etapem odczytu, procentem i komunikatem o wyniku.
+
 - **System → Styl oznaczeń** dodaje wariant **Delikatny** z kolorowymi napisami na stonowanym tle pod nazwą lub częstotliwością kanału.
 
 - Podczas odbioru na A wiersz skanu Multiwatch na B zachowuje ostatni wyświetlony numer i nazwę kanału. Jeśli skan jeszcze się nie rozpoczął, pokazuje **SKAN CZEKA**.

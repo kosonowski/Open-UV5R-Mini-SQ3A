@@ -87,6 +87,31 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .cps-dialog h2 { font-size: 1.3rem; margin: 0; }
 .cps-dialog .actions { justify-content: end; margin: 1.25rem 0 0; }
 #cps-connect-setting { width: fit-content; max-width: 100%; margin-block: .6rem 1rem; }
+.radio-import {
+  --import-tone: var(--accent);
+  position: fixed; z-index: 26;
+  inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  width: min(25rem, calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  padding: .9rem 1rem 1rem;
+  border: 1px solid var(--control-border); border-inline-start: .25rem solid var(--import-tone);
+  border-radius: .85rem; background: var(--surface); color: var(--ink);
+  box-shadow: 0 .5rem 1.65rem rgb(0 0 0 / .24);
+}
+.radio-import[data-phase="good"] { --import-tone: var(--ok); }
+.radio-import[data-phase="bad"] { --import-tone: var(--bad); }
+.radio-import-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .55rem; }
+.radio-import h2 { margin: 0; font-size: 1rem; line-height: 1.35; }
+.radio-import p { margin: .35rem 0 0; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.radio-import-head span { flex: none; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+.radio-import-head button { flex: none; min-height: 2rem; padding: 0 .2rem .25rem; }
+.radio-import progress { display: block; margin-top: .8rem; height: .65rem; appearance: none; border: 0;
+  border-radius: 999px; overflow: hidden; background: var(--rule); }
+.radio-import progress::-webkit-progress-bar { background: var(--rule); border-radius: 999px; }
+.radio-import progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+.radio-import progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+.radio-import[hidden], .radio-import [hidden] { display: none; }
+.radio-import-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #fw-summary { font-weight: 600; color: var(--accent); }
 #fw-action { color: var(--muted); }
 

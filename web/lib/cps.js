@@ -926,7 +926,7 @@ export async function readCodeplug(link, { progress = () => {}, log = () => {} }
       const data = await readBlock(link, area.addr + off, n);
       cp[name].set(data, off);
       done += n;
-      progress(done / total);
+      progress(done / total, name);
     }
   }
   cp.source = 'radio';

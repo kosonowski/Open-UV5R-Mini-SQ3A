@@ -777,7 +777,11 @@ await atest('reading the whole codeplug gets every area back', async () => {
   const radio = new FakeRadio();
   const cp = memoryCodeplug();
   for (const [k, area] of Object.entries(Cps.AREAS)) radio.mem.set(cp[k], area.addr);
-  const got = await Cps.readCodeplug(radio);
+  const progress = [];
+  const got = await Cps.readCodeplug(radio, { progress: (fraction, area) => progress.push([fraction, area]) });
+  assert.deepEqual([...new Set(progress.map(([, area]) => area))], Object.keys(Cps.AREAS));
+  assert(progress.every(([fraction], i) => fraction > (progress[i - 1]?.[0] ?? 0)));
+  assert.deepEqual(progress.at(-1), [1, 'zones']);
   for (const [k, area] of Object.entries(Cps.AREAS)) {
     assert.deepEqual([...got[k]], [...cp[k]], k);
     assert.equal(got[k].length, area.len);

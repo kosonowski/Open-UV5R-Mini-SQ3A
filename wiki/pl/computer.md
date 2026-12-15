@@ -22,6 +22,8 @@ Przycisk **Odczytaj z radia** pobiera zawartość pamięci radia do roboczej lis
 
 Po połączeniu przez przewód lub Bluetooth strona domyślnie pyta o pobranie kanałów, stref, ustawień, DTMF i VFO. Zaznacz **Następnym razem importuj automatycznie**, aby odczyt uruchamiał się bez pytania. W **Narzędzia → Po połączeniu z radiem** możesz wrócić do pytania albo wybrać odczyt ręczny. Wybór jest zapisywany w przeglądarce. Odczyt po połączeniu zachowuje lokalne zmiany w kopii roboczej.
 
+W trakcie pobierania karta przy dolnej krawędzi pokazuje etap i procent odczytu. Widać ją także podczas przewijania. Potwierdzenie pojawia się po przygotowaniu danych w edytorze i znika po chwili. Komunikat o błędzie lub rozłączeniu możesz zamknąć samodzielnie.
+
 - **Przesunięcie.** Wybierz w tabeli −7,6, −0,6, 0, +0,6 lub +7,6 MHz. Opcja **Własne…** przyjmuje kropkę lub przecinek. Wpisz wartość ze znakiem i zatwierdź przez Enter. Dla SR3PO przy RX 439,200 MHz wybór −7,6 daje TX 431,600 MHz. Wiersz tylko do odbioru ma oznaczenie RX.
 - **Kolejność.** Przeciągnij uchwyt z sześcioma kropkami. Pozioma linia pokazuje miejsce wstawienia. Zaznacz kilka kanałów i przeciągnij jeden z nich, aby przenieść całą grupę. Esc anuluje ruch, a **Cofnij** odwraca ostatnią zmianę.
 - **Kanały.** Kliknięcie uchwytu otwiera wybór numeru. Przyciski **Przenieś w górę** i **Przenieś w dół** zmieniają pozycję o jeden numer. **Przenieś na pozycję** zamienia pojedynczy kanał z zajętym miejscem docelowym lub wstawia zaznaczoną grupę jako blok. Ustawienia i strefy podążają za kanałem. Indywidualne wybory Multiwatch są przypisane do numerów pamięci. Operacje można cofać.

@@ -1841,10 +1841,12 @@ function linkState() { return port ? port.state() : 'none'; }
 function flash(t) { msg(t); }
 
 async function readFresh(link, onProgress) {
+  if (onProgress) return Cps.readCodeplug(link, { progress: onProgress });
   flash(t("Reading…"));
-  $('cps-prog').hidden = false;
-  $('cps-prog').value = 0;
-  return Cps.readCodeplug(link, { progress: p => { $('cps-prog').value = p; onProgress?.(p); } });
+  const progress = $('cps-prog');
+  progress.value = 0;
+  progress.hidden = false;
+  return Cps.readCodeplug(link, { progress: p => { progress.value = p; } });
 }
 
 function resetSession() {

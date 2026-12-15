@@ -82,6 +82,7 @@ export default {
   "cps-connect-always": "{0} Następnym razem importuj automatycznie",
   "cps-connect-skip": "Pomiń",
   "cps-connect-read": "Pobierz dane",
+  "cps-import-close": "Zamknij",
   "cps-connect-setting": "Po połączeniu z radiem",
   "cps-connect-ask": "Pytaj o import",
   "cps-connect-auto": "Importuj automatycznie",

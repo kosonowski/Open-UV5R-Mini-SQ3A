@@ -184,6 +184,16 @@
     </div>
   </form>
 </dialog>
+<section id="cps-connect-state" class="radio-import" aria-labelledby="cps-import-title" hidden>
+  <div class="radio-import-head">
+    <h2 id="cps-import-title"></h2>
+    <span id="cps-import-percent" aria-hidden="true"></span>
+    <button id="cps-import-close" type="button" class="link" data-i18n="cps-import-close" hidden>Close</button>
+  </div>
+  <p id="cps-connect-msg"></p>
+  <progress id="cps-connect-progress" max="1" value="0" aria-label="Radio import progress" aria-describedby="cps-connect-msg"></progress>
+</section>
+<div id="cps-import-live" class="radio-import-live" role="status" aria-atomic="true"></div>
 <main class="wrap">
 <aside id="install" class="install" hidden>
   <p id="i-text"></p>
@@ -196,10 +206,6 @@
     <button id="b-listen" type="button" disabled hidden title="What the radio hears (AUDIO LINK, needs the receive-audio wire for analog)" data-i18n="b-listen">Listen</button>
   </div>
   <p id="rmsg" class="msg"></p>
-  <div id="cps-connect-state" hidden>
-    <p id="cps-connect-msg" class="msg" role="status"></p>
-    <progress id="cps-connect-progress" max="1" value="0" aria-label="Radio import progress" hidden></progress>
-  </div>
 
   <h1 id="page-h" data-i18n="page-h">Add-ons</h1>
   <section id="p-updates" role="region" aria-labelledby="n-updates" hidden>
