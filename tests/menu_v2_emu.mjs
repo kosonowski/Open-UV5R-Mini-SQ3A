@@ -51,7 +51,14 @@ class Radio extends LineLink {
   async background() {
     this.proc.stdin.write('LCD\n');
     await this.cmd('ping');
-    return this.pixels.readUInt16BE((104 * 128 + 126) * 2);
+    let white = 0, black = 0;
+    for (let i = 0; i < this.pixels.length; i += 2) {
+      const color = this.pixels.readUInt16BE(i);
+      if (color === 0xffff) white++;
+      else if (color === 0) black++;
+    }
+    assert(Math.max(white, black) > this.pixels.length / 4, 'background covers most of the LCD');
+    return white > black ? 0xffff : 0;
   }
   async configure(values) {
     for (const section of (await readConf(this)).sections)
