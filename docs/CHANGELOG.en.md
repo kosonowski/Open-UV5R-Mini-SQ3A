@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reception and transmission share a shorter antenna icon, coloured green and red respectively. In standby, the active VFO shows a muted S-meter scale.
+
 - The home page gives Baofeng UV5R for Android its own section with an APK download and a setup guide.
 
 - **Manual battery calibration.** Enter the current charge percentage on the radio keypad to calibrate the display at partial charge.

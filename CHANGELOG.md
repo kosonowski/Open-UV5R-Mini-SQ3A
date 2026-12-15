@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Odbiór i nadawanie używają tej samej, skróconej ikony anteny w zielonym i czerwonym kolorze. W czuwaniu aktywne VFO pokazuje wyszarzoną skalę S-metru.
+
 - Strona główna ma osobną sekcję aplikacji Baofeng UV5R na Androida z przyciskiem pobrania APK i instrukcją połączenia.
 
 - **Ręczna kalibracja akumulatora.** Wpisz aktualny poziom naładowania klawiaturą radia, aby skorygować skalę procentową także przy częściowym naładowaniu.
