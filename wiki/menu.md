@@ -49,6 +49,7 @@ main screen then shows the stations it hears.
 | A/B | A, B | Which side is selected, and which side the next keys act on |
 | MEMORY | VFO, MEMORY | Switches between the radio's own VFO and its memory channels |
 | WATCH MODE | SINGLE VFO, SINGLE WATCH, DUAL WATCH, MULTIWATCH VFO-B | SINGLE VFO shows only the selected side. DUAL WATCH also checks the other side while the selected one is quiet. MULTIWATCH scans the B list when A is selected and uses ordinary dual watch when B is selected. EXIT on A pauses or resumes the list. |
+| MW RETURN CH | LAST HEARD, ASSIGNED VFO-B | Sets which channel the B panel shows when you return to A or manually resume Multiwatch. If there is no eligible last heard channel, it uses the assignment on VFO-B. |
 | SCAN | | Starts scanning: the VFO over the scan range, or the channels marked for it |
 | SCAN MODE | TIME, CARRIER, SEARCH | How the scan resumes: 5 seconds after a signal, 2 seconds after it goes, or not at all |
 | SCAN FROM | a frequency | The bottom of the VFO scan range |

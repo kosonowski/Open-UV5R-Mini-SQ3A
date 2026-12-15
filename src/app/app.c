@@ -284,10 +284,8 @@ static struct {
 	uint8_t hot_cursor;
 	bool running, map_ready, empty, ptt_b_blocked;
 	bool replying, reply_listen;
-	uint32_t manual_b_freq;           /* selected B frequency before leaving Multiwatch for B */
-	int16_t manual_b_ch;
-	bool saved_b_first;               /* first scan window after starting or returning to Multiwatch */
-	bool initial_b;                   /* use the assigned memory only until the first qualified reception */
+	bool return_first;                /* try the selected return target before scanning the list */
+	bool initial_b;                   /* the target is the assigned B memory */
 	bool carrier_b, hot_turn;
 } s_asc;
 static uint16_t s_mode[2];               /* each side's mode now: the VFO's, or its channel's */
@@ -448,7 +446,7 @@ static const AppDef_t *s_news;           /* who has a message not seen yet: the 
 static void     tscan_start(void);
 static void side_switch(void);
 static void dw_end(void);
-static void mw_saved_target(void);
+static void mw_return_target(void);
 
 static char *fmt_step(char *b, uint16_t s)        /* 10 Hz units -> "12.5K", "6.25K", "100K" */
 {
@@ -1305,6 +1303,8 @@ static const SetItem_t SET_ITEMS[] = {
 };
 static const SetItem_t LOW_BATT_LED = CHOICES("LOW BATTERY LED", &gSq3a.low_battery_led, 2, L_ONOFF);
 static const SetItem_t DAYLIGHT = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2, L_ONOFF);
+static const char *const L_MW_RETURN[] = { "LAST HEARD", "ASSIGNED VFO-B" };
+static const SetItem_t MW_RETURN = CHOICES("MW RETURN CH", &gSq3a.mw_return, 2, L_MW_RETURN);
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1341,7 +1341,8 @@ static const SetItem_t DAYLIGHT = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2
 #define M_DAYLIGHT (M_LOW_BATT_LED + 1)
 #define M_BT_PAIR  (M_DAYLIGHT + 1)
 #define M_QUICK    (M_BT_PAIR + 1)
-#define M_COUNT    (M_QUICK + 1)
+#define M_MW_RETURN (M_QUICK + 1)
+#define M_COUNT    (M_MW_RETURN + 1)
 
 static const SetItem_t *menu_setting(int id)
 {
@@ -1349,6 +1350,8 @@ static const SetItem_t *menu_setting(int id)
 		return &SET_ITEMS[id - M_SET0];
 	if (id == M_LOW_BATT_LED)
 		return &LOW_BATT_LED;
+	if (id == M_MW_RETURN)
+		return &MW_RETURN;
 	return id == M_DAYLIGHT ? &DAYLIGHT : 0;
 }
 
@@ -1362,7 +1365,7 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
-                                  SI(44), SI(45), M_DW_RESUME, SI(37), SI(38), SI(42), M_SCANLIST };
+	                                  SI(44), SI(45), M_DW_RESUME, SI(37), SI(38), SI(42), M_MW_RETURN, M_SCANLIST };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
 static const uint8_t SEC_SYS[] = {
 	/* Audio and receive */
@@ -1714,7 +1717,7 @@ static bool set_setting(const SetItem_t *it, int at)
 	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s ||
 	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
 	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window ||
-	    it->var == &gSq3a.daylight) {
+	    it->var == &gSq3a.daylight || it->var == &gSq3a.mw_return) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {
@@ -2111,17 +2114,14 @@ static void watch_set(unsigned mode)
 	s_one = mode == 0u;
 	s_active_scan = mode == 3u;
 	s_scan_paused = false;
-	s_asc.target_number = 0;
 	s_asc.resume_ms = 0;
 	s_asc.skip_once = 0;
 	s_asc.map_ready = s_asc.running = false;
 	s_asc.clock = (ActiveScanClock_t){ 0 };
-	s_asc.saved_b_first = s_active_scan;
-	s_asc.initial_b = s_active_scan;
 	if (to_a && s_active)
 		side_switch();
 	if (s_active_scan)
-		mw_saved_target();
+		mw_return_target();
 	mode_save();
 	s_redraw = true;
 }
@@ -2130,10 +2130,6 @@ static void watch_set(unsigned mode)
  * channel is not in the zone. */
 static void zone_apply(unsigned z)
 {
-	if (s_active == 1u && s_zone[1] != z) {
-		s_asc.target_number = 0;
-		s_asc.initial_b = s_active_scan;
-	}
 	s_zone[s_active] = (uint8_t)z;
 	if (z && !ZONES_Has(z - 1u, (unsigned)s_ch))
 		channel_show(ZONES_Next(z - 1u, s_ch, +1));
@@ -2243,21 +2239,11 @@ static void menu_change(int i, int dir)
 		else
 			DW_ManualDelay(0);
 		if (s_active_scan) {
-			const Side_t *b = &s_side[1];
-			int ch = b->mr ? b->ch : -1;
 			s_asc.clock = (ActiveScanClock_t){ 0 };
 			s_asc.running = s_asc.map_ready = false;
 			s_asc.resume_ms = 0;
-			if (s_active) {
-				s_asc.manual_b_freq = gVfo.freq;
-				s_asc.manual_b_ch = (int16_t)(s_mr ? s_ch : -1);
-			} else {
-				s_asc.saved_b_first = true;
-				if (!s_asc.target_number || b->vfo.freq != s_asc.manual_b_freq || ch != s_asc.manual_b_ch)
-					s_asc.initial_b = true;
-				if (s_asc.initial_b)
-					mw_saved_target();
-			}
+			if (!s_active)
+				mw_return_target();
 		}
 		return;
 	case M_DW: {
@@ -3002,16 +2988,37 @@ static bool mw_assigned_matches(const Side_t *b, const Channel_t *ch)
 	return ch->rx == b->vfo.freq && mw_same_name(b->name, ch->name) && (b->vfo.rx_only || ch->tx == tx);
 }
 
-/* Before LAST RX, the saved memory displayed on B is the deliberate PTT-B destination. */
+/* A changed or reprogrammed memory must not become a reply target without a new reception. */
+static bool mw_reply_matches(const Channel_t *target, const Channel_t *ch)
+{
+	return ch->rx == target->rx && ch->tx == target->tx && ch->rx_tone == target->rx_tone && ch->tx_tone == target->tx_tone &&
+	       ch->low_power == target->low_power && ch->narrow == target->narrow && ch->ptt_id == target->ptt_id &&
+	       ch->mod == target->mod && ch->has_ext == target->has_ext && mw_same_name(ch->name, target->name);
+}
+
+/* With no eligible last reception, the saved memory displayed on B is the PTT-B target. */
 static void mw_saved_target(void)
 {
 	const Side_t *b = &s_side[1];
 	unsigned n = (unsigned)b->ch;
 	Vfo_t v;
+	s_asc.initial_b = true;
 	s_asc.target_number = 0;
 	if (s_xf_ok && b->mr && n < CHANNEL_COUNT && !s_mode[1] && !bc_mode(&b->vfo) &&
 	    mw_memory(n, &s_asc.target, &v) && mw_assigned_matches(b, &s_asc.target))
 		s_asc.target_number = (uint16_t)(n + 1u);
+}
+
+static void mw_return_target(void)
+{
+	unsigned last = s_asc.target_number - 1u;
+	Channel_t ch;
+	Vfo_t v;
+	s_asc.return_first = true;
+	if (gSq3a.mw_return == SQ3A_MW_RETURN_LAST && !s_asc.initial_b && s_xf_ok && last < CHANNEL_COUNT &&
+	    active_scan_channel(last, &ch, &v, false) && mw_reply_matches(&s_asc.target, &ch) && mw_channel_selected(last, ch.scan))
+		return;
+	mw_saved_target();
 }
 
 static bool active_scan_pick(unsigned n, uint32_t learned_freq)
@@ -3051,11 +3058,11 @@ static bool active_scan_hot(void)
 static bool active_scan_next(void)
 {
 	unsigned n = s_asc.next_regular;
-	if (s_asc.saved_b_first) {
-		const Side_t *saved = &s_side[1];
-		s_asc.saved_b_first = false;
-		if (saved->mr && (unsigned)saved->ch < CHANNEL_COUNT && active_scan_pick((unsigned)saved->ch, 0)) {
-			s_asc.next_regular = (uint16_t)(saved->ch + 1);
+	if (s_asc.return_first) {
+		unsigned target = s_asc.target_number - 1u;
+		s_asc.return_first = false;
+		if (target < CHANNEL_COUNT && active_scan_pick(target, s_asc.target.rx)) {
+			s_asc.next_regular = s_asc.target_number;
 			s_asc.hot_turn = true;
 			return true;
 		}
@@ -3149,9 +3156,7 @@ static const char *multiwatch_reply_vfo(Vfo_t *vfo)
 	    (ch.rx == mw_a_frequency() || mw_ignored(ch.rx) || !mw_channel_selected(n, ch.scan))))
 		return "MW: CHECK B LIST";
 	/* A channel changed by CHIRP or an app is no longer the target the operator saw. */
-	if (ch.rx != target->rx || ch.tx != target->tx || ch.rx_tone != target->rx_tone || ch.tx_tone != target->tx_tone ||
-	    ch.low_power != target->low_power || ch.narrow != target->narrow || ch.ptt_id != target->ptt_id ||
-	    ch.mod != target->mod || ch.has_ext != target->has_ext || !mw_same_name(ch.name, target->name))
+	if (!mw_reply_matches(target, &ch))
 		return "MW: B CHANGED";
 	if (s_asc.initial_b) {
 		if (!b->mr || b->ch != (int)n || s_mode[1] || bc_mode(&b->vfo) || !mw_assigned_matches(b, &ch))
@@ -3301,6 +3306,8 @@ static void mw_toggle_pause(void)
 	s_asc.clock = (ActiveScanClock_t){ 0 };
 	s_asc.resume_ms = 0;
 	s_asc.running = s_asc.map_ready = false;
+	if (!s_scan_paused)
+		mw_return_target();
 }
 
 static bool mw_pause_key(KEY_Code_t k)
@@ -5605,8 +5612,6 @@ static void start_from_stock(void)
 	s_asc.running = s_asc.map_ready = false;
 	s_asc.target_number = 0;
 	s_asc.skip_once = 0;
-	s_asc.saved_b_first = true;
-	s_asc.initial_b = s_active_scan;
 	SETTINGS_Defaults();
 	s_active = 0;
 	side_save();                            /* without stock settings both sides start as the default VFO */
@@ -5677,9 +5682,9 @@ static void start_from_stock(void)
 		side_save();
 	}
 	s_active = !s_active_scan && gStock.raw[SET_ACTIVE_SIDE] ? 1 : 0;
-	if (s_active_scan)
-		mw_saved_target();
 	gVfo = s_side[s_active].vfo;
+	if (s_active_scan)
+		mw_return_target();
 	s_mr = s_side[s_active].mr;
 	s_ch = s_side[s_active].ch;
 	for (int i = 0; i < 13; i++)

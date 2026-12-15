@@ -33,6 +33,7 @@ const guide = {
     'MW A PRIORITY': ['Określa, po ilu kanałach z listy B Multiwatch ponownie sprawdza VFO A.', 'Sets how many B channels Multiwatch checks before revisiting VFO A.'],
     'MW SMART': ['Częściej sprawdza częstotliwości, na których wykryto ostatnio aktywność.', 'Rechecks recently active frequencies more often.'],
     'MW RESUME': ['Czas ciszy przed wznowieniem skanowania. Po nadaniu radio czeka na odpowiedź na użytym kanale.', 'Quiet interval before scanning resumes. After transmitting, the radio waits for a reply on the channel used.'],
+    'MW RETURN CH': ['Po przejściu z B na A albo ręcznym wznowieniu Multiwatch pokazuje ostatni odebrany kanał lub kanał ustawiony na VFO-B. Jeśli wybrany kanał należy do listy, zostanie sprawdzony jako pierwszy.', 'On returning from B to A or manually resuming Multiwatch, shows the last heard channel or the channel set on VFO-B. If that channel is in the list, it is checked first.'],
     'PTT-B REPLY': ['Wybiera, czy PTT-B odpowiada na ostatnim kanale odebranym przez Multiwatch, czy na kanale przypisanym do B.', 'Chooses whether PTT-B replies on the last channel heard by Multiwatch or uses the memory assigned to B.'],
     'SHOW SCAN CH': ['Pokazuje na ekranie sprawdzane kanały podczas skanowania.', 'Shows the channels being checked during scanning.'],
     'SCAN MODE': ['Po wykryciu sygnału skan może ruszyć po czasie, po zaniku sygnału albo zakończyć się na kanale.', 'After detecting a signal, scanning can resume after a delay, resume when the signal ends, or stop on the channel.'],

@@ -139,6 +139,8 @@ Po przełączeniu klawiszem **A/B** na **B** znika ikona Multiwatch, panel pokaz
 
 Na ekranie głównym **EXIT** wstrzymuje Multiwatch na A. Kolejne naciśnięcie wznawia skan. Ręczna pauza pozostaje po przejściu na B i z powrotem. **# (F) → EXIT** przełącza na **POJEDYNCZY ODSŁUCH** z widocznymi A i B oraz aktywnym A. **# (F) → 8** w trybie Multiwatch przełącza bezpośrednio na **JEDNO VFO** z aktywnym A. Dalsze użycie skrótu **F → 8** przechodzi przez kolejne tryby odsłuchu.
 
+**SKANOWANIE → CEL POWROTU MW** ustala, co panel B pokaże po przejściu z B na A, ręcznym wznowieniu skanu lub ponownym włączeniu trybu. **OSTATNI ODBIÓR** (domyślnie) zachowuje ostatni odebrany kanał, jeśli nadal jest na liście Multiwatch. **DOMYŚLNE VFO-B** przywraca kanał ustawiony na B. Radio wybiera go też przy braku ostatniego odbioru, m.in. po włączeniu radia. Jeśli docelowy kanał należy do listy, zostaje sprawdzony jako pierwszy. Po wykryciu kolejnej rozmowy panel B pokazuje nowy odbiór.
+
 ### Własna lista stref i kanałów
 
 1. W trybie **MULTIWATCH VFO-B** otwórz **LISTĘ SKANU** przez **# (F) → MENU**. Krótko naciśnij **\***, aby otworzyć **SKŁAD MW**. Najpierw są strefy z oznaczeniem **Z**, potem kanały z numerami.
@@ -179,7 +181,7 @@ W **SYSTEM → DEKODOWANIE DTMF** (`DTMF RX`) wybierz **WYŁ.**, aby zatrzymać 
 
 ### Ostatni kanał i odpowiedź PTT-B
 
-Ikona obok strony B oznacza Multiwatch podczas pracy na A. Po włączeniu trybu główna linia B pokazuje przypisany kanał lub częstotliwość VFO. Jeśli przypisany kanał należy do listy, zostaje sprawdzony jako pierwszy. Mała linia odświeża podgląd odwiedzonych kanałów mniej więcej co sekundę, bez wydłużania okien odbioru. Po odbiorze sygnału główna linia B pokazuje ostatni odebrany kanał z tagiem **OST. RX**. Usunięcie go z listy Multiwatch usuwa go także jako cel odpowiedzi. Jeśli podczas pracy na B zmienisz przypisany kanał lub częstotliwość, po powrocie na A jako pierwszy cel pojawi się nowy przypisany kanał. Pusta lista zostawia odbiornik na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
+Ikona obok strony B oznacza Multiwatch podczas pracy na A. Mała linia odświeża podgląd odwiedzonych kanałów mniej więcej co sekundę, bez wydłużania okien odbioru. Po odbiorze sygnału główna linia B pokazuje ostatni odebrany kanał z tagiem **OST. RX**. Usunięcie go z listy Multiwatch usuwa go także jako cel odpowiedzi. Pusta lista zostawia odbiornik na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
 
 PTT-A przerywa skan B i korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. Przy wybranym B w zwykłym Dual Watch PTT-A również nadaje na A, a po zwolnieniu przycisku wybór B pozostaje. W pracy Multiwatch odliczanie do wznowienia skanu zaczyna się po ustaniu nośnej na A. Jeśli nośna powróci, odliczanie zaczyna się od nowa po jej zaniku.
 

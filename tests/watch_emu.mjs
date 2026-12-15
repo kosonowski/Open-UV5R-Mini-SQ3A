@@ -3,6 +3,7 @@
 //   node tests/watch_emu.mjs            all watch tests
 //   node tests/watch_emu.mjs --scan-display   scan and display timing only
 //   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
+//   node tests/watch_emu.mjs --mw-return      Multiwatch return channel and preference persistence
 //   node tests/watch_emu.mjs --mw-ptt-b       listen on the repeater output after PTT-B
 //   node tests/watch_emu.mjs --ptt-matrix     A/B receive and PTT across watch modes
 //   node tests/watch_emu.mjs --mw-tags        stable channel tags during Multiwatch scanning
@@ -310,6 +311,7 @@ async function checkMultiwatchSwitch() {
     await r.wait(1900);
     check((await r.cmd('screen')).join('\n').includes('LAST RX'), 'the scan has a previous reply target');
     await r.control('RX 0');
+    await r.setting('MW RETURN CH', 1);
     await r.key('AB');
     for (const digit of '003') await r.key(digit);
     check(!(await crossedTx(r, 'mw_manual_b')), 'B permits TX on a manually selected memory outside the custom list');
@@ -335,6 +337,79 @@ async function checkMultiwatchSwitch() {
 }
 if (process.argv.includes('--mw-switch')) {
   await checkMultiwatchSwitch();
+  process.exit(bad ? 1 : 0);
+}
+
+async function checkMultiwatchReturn() {
+  const image = Buffer.alloc(0x200000, 0xFF);
+  for (const [index, [name, rx, tx]] of [
+    ['REGULAR', 14535000, 14475000], ['ASSIGNED', 14545000, 14485000], ['HEARD', 14555000, 14495000],
+  ].entries()) image.set(encodeChannel(newChannel({ name, rx, tx })), index * 32);
+  const file = 'build/tmp/watch_mw_return.bin';
+  writeFileSync(file, image);
+  const r = new Emu(file, true);
+  const screen = async () => (await r.cmd('screen')).join('\n');
+  const firstB = async () => freqs(await r.samples(1400)).find(f => f !== '145.200');
+  async function hear() {
+    await r.control('RX 14555000');
+    await r.wait(1500);
+    check((await screen()).includes('LAST RX'), 'a qualified reception becomes the last heard channel');
+    await r.control('RX 0');
+    await r.wait(1200);
+  }
+  async function fromB() {
+    await r.key('AB');
+    check((await r.row('A/B')).value === 'B' && !(await screen()).includes('LAST RX'), 'ordinary B still shows its assigned channel');
+    await r.key('AB');
+  }
+
+  try {
+    await r.cmd('ping');
+    check((await r.row('MW RETURN CH')).value === 'LAST HEARD', 'last heard is the default for an old or blank preference');
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('MW RESUME', 1);
+    await r.key('AB');
+    await r.key('VM');
+    for (const digit of '002') await r.key(digit);
+    await r.mode(3);
+    await hear();
+    await fromB();
+    check((await screen()).includes('LAST RX'), 'last heard stays on the B panel after returning to A');
+    await pressB(r);
+    check(r.pttTx.at(-1) === 14495000, `PTT-B uses the last heard channel (${r.pttTx.join(',')})`);
+
+    await r.key('EXIT');
+    await r.cmd('key EXIT 70');
+    check(await firstB() === '145.550', 'manual resume checks the last heard channel first');
+    await r.key('EXIT');
+    await r.setting('MW RETURN CH', 1);
+    await r.cmd('key EXIT 70');
+    check(await firstB() === '145.450', 'manual resume checks the assigned B channel first with the other preference');
+    check(!(await screen()).includes('LAST RX'), 'manual resume restores the assigned B panel');
+
+    await hear();
+    await fromB();
+    check(!(await screen()).includes('LAST RX'), 'returning to A restores the assigned B panel');
+    await pressB(r);
+    check(r.pttTx.at(-1) === 14485000, `PTT-B uses the assigned B channel after the return (${r.pttTx.join(',')})`);
+    await r.save(file);
+  } finally { r.end(); }
+
+  const reboot = new Emu(file);
+  try {
+    check((await reboot.row('MW RETURN CH')).value === 'ASSIGNED VFO-B', 'the return preference survives a restart');
+    check(!(await reboot.cmd('screen')).join('\n').includes('LAST RX'), 'startup uses the saved B assignment');
+    await reboot.setting('LANGUAGE', 1);
+    await reboot.key('MENU');
+    await reboot.key('DOWN');
+    await reboot.key('MENU'); // SCAN
+    await reboot.key('UP');   // SCAN LIST
+    await reboot.key('UP');   // MW RETURN CH
+    check((await reboot.cmd('screen')).join('\n').includes('CEL POWROTU MW'), 'the scan menu displays the new setting in Polish');
+  } finally { reboot.end(); }
+}
+if (process.argv.includes('--mw-return')) {
+  await checkMultiwatchReturn();
   process.exit(bad ? 1 : 0);
 }
 
@@ -1005,6 +1080,7 @@ await reboot.key('MENU');
 await reboot.key('DOWN');
 await reboot.key('MENU');  // SCAN
 await reboot.key('UP');    // wrap to SCAN LIST
+await reboot.key('UP');    // MW RETURN CH
 await reboot.key('UP');    // MW RESUME
 await reboot.key('UP');    // SHOW SCAN CH
 await reboot.key('UP');    // PTT-B REPLY
@@ -1471,6 +1547,7 @@ again.end();
 await checkAbout();
 await checkScanDisplay();
 await checkMultiwatchSwitch();
+await checkMultiwatchReturn();
 await checkMultiwatchPttB();
 await checkPttMatrix();
 await checkMultiwatchExcludeA();
