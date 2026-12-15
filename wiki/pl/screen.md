@@ -58,10 +58,10 @@ W zakresie 87,5–108 MHz VFO może użyć odbiornika radiofonicznego FM. Oznacz
 
 ## Menu {#the-menu-screens}
 
-{{MENU}} otwiera sekcje, a numer `NN/MM` oznacza pozycję i liczbę pozycji. Wpisanie numeru przenosi do odpowiedniego ustawienia. Więcej szczegółów podaje [Menu radia](menu.md).
+{{MENU}} otwiera sekcje, a numer `NN/MM` oznacza pozycję i liczbę pozycji na otwartej liście. Każdy dział i poddział zaczyna numerację od 01. Wpisanie numeru zaznacza pozycję w bieżącym dziale. Więcej szczegółów podaje [Menu radia](menu.md).
 
 ![Lista sekcji menu](img/pl/menu.png)
 
 ![Pozycje w sekcji kanałów](img/pl/menu-channel.png)
 
-Zrzuty pochodzą z emulatora SQ3A Edition 1.0.32 z włączonym polskim językiem menu. Kliknij obraz, aby go powiększyć.
+Zrzuty pochodzą z emulatora z włączonym polskim menu. Kliknij obraz, aby go powiększyć.

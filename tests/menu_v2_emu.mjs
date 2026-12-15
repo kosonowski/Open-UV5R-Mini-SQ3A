@@ -87,13 +87,13 @@ try {
   assert(!(await radio.screen('STOTLIWO')).includes('MENU V2'.replace(/\s/g, '')));
   console.log('ok: legacy flash starts in Polish Menu v2, EXIT returns to the list');
 
-  await radio.keys('1', '7', 'MENU');
+  await radio.keys('EXIT', '2', '0', '3', 'MENU');
   const first = await radio.screen('MENU V2', 'TRYB ODS', 'MENU OK');
   await radio.keys('UP');
   const second = await radio.screen('MENU V2', 'TRYB ODS', 'MENU OK');
   const help = text => text.match(/NAASKANUJE|SPRAWDZANAPRZEMIENNIE|POKAZUJEOBA|POKAZUJEINAS/)?.[0];
   assert(help(first) && help(second) && help(first) !== help(second), 'the description follows the watch mode');
-  await radio.keys('EXIT', 'EXIT', 'EXIT', 'VM', 'MENU', '1', '2', 'MENU');
+  await radio.keys('EXIT', 'EXIT', 'EXIT', 'VM', 'MENU', '1', '1', '2', 'MENU');
   await radio.screen('MENU V2', 'DO ZWYK', 'SKANOWANIA');
   const before = await radio.screen();
   await radio.keys('UP');
@@ -153,6 +153,41 @@ try {
   radio.stop();
 }
 console.log('ok: Daylight Display changes the LCD palette, persists and toggles from the assigned button');
+
+radio = new Radio(legacy);
+try {
+  await radio.keys('MENU');
+  await radio.screen('01/07', '06 SYSTEM', '07 O RADIU');
+  await radio.keys('6');
+  const system = await radio.screen('01/', 'WZMOCN. MIKR.');
+  const systemTotal = Number(/01\/(\d{2})/.exec(system)[1]);
+  assert(systemTotal >= 31 && systemTotal < 35, 'System counter includes only its visible rows');
+  await radio.keys('0');
+  await radio.screen('0_');
+  await radio.keys('7');
+  await radio.screen('07/' + systemTotal, 'POD');
+  await radio.keys('9', '9');
+  await radio.screen('07/' + systemTotal, 'POD');
+  await radio.keys('2', '4', 'MENU');
+  await radio.screen('01/07', '= KR');
+  await radio.keys('EXIT');
+  await radio.screen('24/' + systemTotal, 'MAPA KLAW');
+  await radio.keys('EXIT', '2');
+  await radio.screen('01/18');
+  await radio.keys('0', '7');
+  await radio.screen('07/18');
+  await radio.keys('EXIT', '1');
+  await radio.screen('01/14');
+  await radio.keys('0', '6');
+  await radio.screen('06/14', 'P TX/RX');
+  await radio.keys('1', 'MENU');
+  await radio.screen('01/14');
+  await radio.keys('EXIT', '7');
+  assert.match((await radio.cmd('state'))[0], /screen ABOUT/);
+  console.log('ok: category shortcuts, per-section numbers, local lookup, invalid input and nested return');
+} finally {
+  radio.stop();
+}
 
 for (const [file, name, pause, continuous, wake] of [
   [legacy, 'OSZCZ', 'PRZERWA', 'W CZUWANIU', 'KLAWISZ, PTT LUB'],

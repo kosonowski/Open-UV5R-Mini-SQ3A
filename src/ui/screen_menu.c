@@ -36,6 +36,24 @@ static uint32_t hash_add(uint32_t h, const char *s)
 
 static uint32_t hash(const char *s) { return hash_add(0u, s); }
 
+/* Keep the whole counter beside the title, even when the translated section name is long. */
+static void menu_title_bar(const UiMenu_t *m, const char *title)
+{
+	const unsigned title_cells = (UI_BAR_RIGHT_END - 12u - 3u) / 6u;
+	unsigned room = title_cells - (2u * UI_MenuDigits(m->count) + 1u);
+	char short_title[15];
+
+	if (!m->corner[0] || text_len(title) <= room) {
+		UI_TitleBar(title, 0);
+		return;
+	}
+	for (unsigned i = 0; i + 1u < room; ++i)
+		short_title[i] = title[i];
+	short_title[room - 1u] = '.';
+	short_title[room] = 0;
+	UI_TitleBar(short_title, 0);
+}
+
 /* What was drawn last time. The rows of a page are the section's items starting at top, so the list is drawn again when
  * top moves or the highlight moves. The corner and the value line are drawn again when their text or colour changes. */
 static struct {
@@ -44,7 +62,7 @@ static struct {
 	uint8_t  top, sel, flags;
 	int8_t   cursor;
 } s_menu_drawn;
-enum { F_WARN = 1, F_EDIT = 2, F_CORNER_WARN = 4, F_DETAIL = 8 };
+enum { F_WARN = 1, F_EDIT = 2, F_CORNER_WARN = 4, F_DETAIL = 8, F_CORNER = 16 };
 #define F_VALUE (F_WARN | F_EDIT)         /* the flags that decide the colour of the value line */
 
 /* 20 six-pixel cells leave a four-pixel gutter on each side. */
@@ -80,7 +98,7 @@ static void detail_draw(const UiMenu_t *m, bool full, uint8_t flags)
 	bool all = full || !(s_menu_drawn.flags & F_DETAIL) || layout != s_menu_drawn.corner
 	           || ((flags ^ s_menu_drawn.flags) & F_CORNER_WARN);
 	if (all) {
-		UI_TitleBar("MENU V2", 0);
+		menu_title_bar(m, "MENU V2");
 		UI_TitleRight(m->corner, m->corner_warn ? COLOR_WARN : COLOR_DIM);
 		ST7735S_FillRect(0, UI_BAR_H, 128, 33 - UI_BAR_H, COLOR_BG);
 		detail_text(m->detail_title, 15, 2, COLOR_TEXT, true);
@@ -122,13 +140,15 @@ uint8_t UI_MenuTop(uint8_t sel)
 void UI_MenuDraw(const UiMenu_t *m, bool full)
 {
 	const char *title = m->title ? m->title : "MENU", *value = m->value ? m->value : "", *note = m->note ? m->note : "";
-	uint8_t flags = (uint8_t)((m->warn ? F_WARN : 0u) | (m->edit ? F_EDIT : 0u) | (m->corner_warn ? F_CORNER_WARN : 0u));
+	uint8_t flags = (uint8_t)((m->warn ? F_WARN : 0u) | (m->edit ? F_EDIT : 0u)
+	                          | (m->corner_warn ? F_CORNER_WARN : 0u) | (m->corner[0] ? F_CORNER : 0u));
 	/* The value line is one part of the panel: the value, and the note under it, so both are hashed together. On the
 	 * APPS page every row's value is the word OPEN and the note is that app's version, so the selection can move while
 	 * the value stays the same (2026-12-05). */
 	uint32_t vhash = hash_add(hash(value), note), chash = hash(m->corner);
 	bool all, value_again, corner_again;
 	char n[4];
+	uint8_t digits = UI_MenuDigits(m->count);
 
 	if (m->detail_title) {
 		detail_draw(m, full, flags);
@@ -140,12 +160,13 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 	corner_again = all || chash != s_menu_drawn.corner
 	               || (flags & F_CORNER_WARN) != (s_menu_drawn.flags & F_CORNER_WARN);
 
+	if (all || ((flags ^ s_menu_drawn.flags) & F_CORNER))
+		menu_title_bar(m, title);
 	if (all) {
 		/* The screen is not cleared first: the bar, the seven rows with their gaps, the rule and the value area between
 		 * them cover every row of the panel (0-10 the bar, 11-12 under it, 13-95 the rows and their gaps, 96-97 above
 		 * the rule, 99-127 the value), so a new page is drawn over the old one. Clearing first made the screen flicker
 		 * (2026-12-05). */
-		UI_TitleBar(title, 0);
 		ST7735S_FillRect(0, (uint8_t)UI_BAR_H, 128, 2, COLOR_BG);            /* under the bar */
 		for (int r = 0; r < UI_MENU_ROWS - 1; r++)              /* the gap under each row except the last */
 			ST7735S_FillRect(0, (uint8_t)MENU_GAP_Y(r), 128, 1, COLOR_BG);
@@ -167,9 +188,9 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 			if (m->top + r >= m->count)
 				continue;                  /* past the last item: only its background, so the rows of a longer page before it are cleared */
 			if (m->num[r])
-				UI_PrintString(UI_FormatDec(n, m->num[r], 2), 3, y,
+				UI_PrintString(UI_FormatDec(n, m->num[r], digits), 3, y,
 				               sel ? COLOR_TEXT : m->hidden[r] ? COLOR_WARN : COLOR_DIM, bg, 1);
-			UI_PrintString(m->name[r] ? m->name[r] : "", m->num[r] ? 22 : 6, y, COLOR_TEXT, bg, 1);   /* no number: from the left */
+			UI_PrintString(m->name[r] ? m->name[r] : "", m->num[r] ? (uint8_t)(10u + digits * 6u) : 6u, y, COLOR_TEXT, bg, 1);   /* no number: from the left */
 			if (m->right[r])
 				UI_PrintString(m->right[r], (uint8_t)(125 - 6 * text_len(m->right[r])), y,
 				               sel ? COLOR_TEXT : COLOR_DIM, bg, 1);

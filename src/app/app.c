@@ -1382,9 +1382,8 @@ static const SetItem_t *menu_setting(int id)
 
 static bool s_menu_hidden;               /* the hidden items are in the list */
 
-/* Sections (Sean, 2026-11-24): the first page lists them, with ABOUT at the bottom; items are numbered on from one
- * section to the next, so a number typed on any page goes straight to its item. CHANNEL holds what a channel keeps
- * (SAVE CH writes it), and squelch. The hidden items (REGION, TX LOCK, PC INSTALL) are the last of SYSTEM. */
+/* The first page lists the sections and ABOUT. Each list has its own one-based numbers for keypad navigation.
+ * CHANNEL holds what a channel keeps (SAVE CH writes it), and squelch. SYSTEM ends with the hidden items. */
 #define SI(n) (M_SET0 + (n))             /* SET_ITEMS row n */
 #define BT_ROW (MON_ENABLE && BT_LE_ENABLE)
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
@@ -1469,17 +1468,9 @@ static int sec_len(int sec)
 	return SECTIONS[sec].n - (sec == SEC_SYSTEM && !s_menu_hidden ? HIDDEN_N : 0);
 }
 
-static int sec_first_num(int sec)
+static int menu_count(void)
 {
-	int n = 1;
-	for (int i = 0; i < sec; i++)
-		n += sec_len(i);
-	return n;
-}
-
-static int menu_total(void)
-{
-	return sec_first_num(SEC_COUNT) - 1;
+	return s_menu_sec < 0 ? SEC_TOP + 1 : sec_len(s_menu_sec);
 }
 
 static int sec_row(int sec, int id)              /* the row of item id in sec, or 0 */
@@ -2432,7 +2423,7 @@ static void draw_menu(void)
 	UiMenu_t m = { 0 };
 	char b[14];
 	char ver[12];
-	char rng[SEC_TOP][8];                /* 48 bytes on the stack, once per draw: .data and .bss fill the RAM region to its end (__bss_end = 0x22000) */
+	char section_counts[UI_MENU_ROWS][4]; /* the visible sections' counts */
 	char *p;
 
 	m.edit = s_menu_edit != 0;
@@ -2440,39 +2431,35 @@ static void draw_menu(void)
 	m.warn = false;
 	m.cursor = -1;
 	m.corner_warn = s_menu_num_len != 0;
-	if (s_menu_sec < 0) {                /* the first page: the sections with their number ranges, then ABOUT */
+	m.count = (uint8_t)menu_count();
+	if (s_menu_sec < 0) {                /* the first page: the sections, then ABOUT */
 		m.title = s_quick_assign ? UI_Local("SET SHORTCUT") : "MENU";
-		m.count = (uint8_t)(SEC_TOP + 1);
 		m.sel = s_menu_page_sel;
-		for (int i = 0; i < SEC_TOP; i++) {
-			int a = sec_first_num(i);
-			p = put_num(rng[i], (unsigned)a);
-			*p++ = '-';
-			*put_num(p, (unsigned)(a + sec_len(i) - 1)) = 0;
-		}
 		m.top = UI_MenuTop(m.sel);
 		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
 			int i = m.top + r;
 			m.name[r] = UI_Local(i < SEC_TOP ? SECTIONS[i].name : "ABOUT");
-			m.right[r] = i < SEC_TOP ? rng[i] : 0;
+			m.num[r] = (uint8_t)(i + 1);
+			if (i < SEC_TOP) {
+				*put_num(section_counts[r], (unsigned)sec_len(i)) = 0;
+				m.right[r] = section_counts[r];
+			}
 		}
-		if (m.sel < SEC_TOP) {             /* "14 ITEMS" */
-			/* The range already gives the count and avoids inflecting a separate label. */
-			copy_text(put_num(b, (unsigned)sec_len(m.sel)), gSq3a.language ? "" : " ITEMS", 7);
-			m.value = b;
-		} else
+		if (s_menu_say)
+			m.value = UI_Local(s_menu_say);
+		else if (m.sel < SEC_TOP)
+			m.value = UI_Local("MENU: OPEN");
+		else
 			m.value = VERSION_Label();
 	} else {
 		const Section_t *sec = &SECTIONS[s_menu_sec];
-		int first = sec_first_num(s_menu_sec);
 		m.title = UI_Local(sec->name);
-		m.count = (uint8_t)sec_len(s_menu_sec);
 		m.sel = (uint8_t)sec_row(s_menu_sec, s_menu_sel);
 		m.top = UI_MenuTop(m.sel);
 		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
 			int id = sec_item(s_menu_sec, m.top + r);
 			m.name[r] = id >= M_APP0 ? UI_AppName(menu_name(id)) : UI_Local(menu_name(id));
-			m.num[r] = (uint8_t)(first + m.top + r);
+			m.num[r] = (uint8_t)(m.top + r + 1);
 			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST;
 		}
 		m.value = menu_value(s_menu_sel, b);
@@ -2538,19 +2525,16 @@ static void draw_menu(void)
 		} else
 			m.note = UI_Local(s_menu_sec < 0 && m.sel < SEC_TOP ? "SELECT ITEM" : "MENU: ASSIGN");
 	}
-	p = m.corner;
-	if (s_menu_num_len) {                /* the number being typed */
-		p = put_num(p, s_menu_num);
-		*p++ = '_';
-		*p = 0;
-	} else if (s_menu_sec >= 0) {        /* NN/MM */
-		char n[4];                       /* not b: the value is in it ("74" in place of every setting, Sean, 2026-11-28) */
-		const char *q = UI_FormatDec(n, (uint32_t)(sec_first_num(s_menu_sec) + m.sel), 2);
-		*p++ = q[0]; *p++ = q[1]; *p++ = '/';
-		q = UI_FormatDec(n, (uint32_t)menu_total(), 2);
-		*p++ = q[0]; *p++ = q[1]; *p = 0;
-	} else
-		*p = 0;
+	if (s_menu_num_len) {                /* keep a leading zero while the next digit is pending */
+		UI_FormatDec(m.corner, s_menu_num, s_menu_num_len);
+		m.corner[s_menu_num_len] = '_';
+		m.corner[s_menu_num_len + 1u] = 0;
+	} else if (!s_quick_assign || s_menu_sec >= 0) {
+		uint8_t digits = UI_MenuDigits(m.count);
+		UI_FormatDec(m.corner, m.count ? m.sel + 1u : 0u, digits);
+		m.corner[digits] = '/';
+		UI_FormatDec(m.corner + digits + 1u, m.count, digits);
+	}
 	UI_MenuDraw(&m, s_redraw);
 }
 
@@ -5250,17 +5234,30 @@ static void draw_quick(void)
 	about_line(UI_Local(s_menu_say ? s_menu_say : "# EDIT * CLEAR EXIT"), 117, COLOR_DIM);
 }
 
-/* item number n (1-based, across the sections) */
+static void menu_select_section(int row)
+{
+	s_menu_page_sel = (uint8_t)row;
+	s_redraw = true;
+	if (row == SEC_TOP) {
+		if (s_quick_assign)
+			quick_assign_item(M_ABOUT);
+		else
+			go(SCREEN_ABOUT);
+	} else if (sec_len(row))
+		menu_open(row, sec_item(row, 0));
+	else
+		s_menu_say = "NO ITEMS";
+}
+
+/* Digits open a category on the first page or select a row in the open category. */
 static void menu_jump(int n)
 {
-	for (int sec = 0; sec < SEC_COUNT; sec++) {
-		int first = sec_first_num(sec);
-		if (n >= first && n < first + sec_len(sec)) {
-			menu_open(sec, sec_item(sec, n - first));
-			return;
-		}
-	}
-	RADIO_Beep(400, 120);
+	if (n < 1 || n > menu_count())
+		RADIO_Beep(400, 120);
+	else if (s_menu_sec < 0)
+		menu_select_section(n - 1);
+	else
+		menu_open(s_menu_sec, sec_item(s_menu_sec, n - 1));
 }
 
 /* MENU on DELETE?: only the radio's own key, like every write to its flash */
@@ -5305,38 +5302,35 @@ static void key_menu(KEY_Code_t k)
 		return;
 	}
 
-	/* An item number typed on any page (not while a value is edited): two digits, or one and MENU */
+	/* The current list's number, not a value being edited. MENU also accepts a shorter number. */
 	if (s_menu_num_len && d < 0) {
 		s_menu_num_len = 0;
 		if (k == KEY_ACT_MENU)
 			menu_jump(s_menu_num);
-		menu_show();
+		if (s_screen == SCREEN_MENU)
+			menu_show();
 		if (k == KEY_ACT_MENU || k == KEY_ACT_EXIT)
 			return;
 	}
 	if (d >= 0 && !s_menu_edit) {
-		s_menu_num = (uint8_t)(s_menu_num_len ? s_menu_num * 10 + d : d);
-		s_menu_num_len++;
-		if (s_menu_num_len >= 2 || s_menu_num * 10 > menu_total()) {
+		int n = s_menu_num_len ? s_menu_num * 10 + d : d;
+		int count = menu_count();
+		if (++s_menu_num_len >= UI_MenuDigits(count) || (s_menu_sec < 0 && n > 0)) {
 			s_menu_num_len = 0;
-			menu_jump(s_menu_num);
-		}
-		menu_show();
+			menu_jump(n);
+		} else
+			s_menu_num = (uint8_t)n;
+		if (s_screen == SCREEN_MENU)
+			menu_show();
 		return;
 	}
 
 	if (s_menu_sec < 0) {                /* the first page */
 		if (k == KEY_ACT_EXIT)
 			go(s_quick_assign ? SCREEN_QUICK : SCREEN_MAIN);
-		else if (k == KEY_ACT_MENU) {
-			if (s_menu_page_sel >= SEC_TOP) {
-				if (s_quick_assign)
-					quick_assign_item(M_ABOUT);
-				else
-					go(SCREEN_ABOUT);
-			} else
-				menu_open(s_menu_page_sel, sec_item(s_menu_page_sel, 0));
-		} else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
+		else if (k == KEY_ACT_MENU)
+			menu_select_section(s_menu_page_sel);
+		else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
 			s_menu_page_sel = (uint8_t)((s_menu_page_sel + SEC_TOP + 1 + (k == KEY_ACT_UP ? -1 : 1))
 			                            % (SEC_TOP + 1));
 		if (s_screen == SCREEN_MENU)
@@ -5612,7 +5606,7 @@ static const char HELP_MAIN[] =
 
 static const char HELP_MENU[] =
 	"UP/DN  MOVE\n"
-	"0-9  ITEM NUMBER\n"
+	"0-9  NUMBER IN LIST\n"
 	"MENU  OPEN / SET\n"
 	"EXIT  BACK\n"
 	"HOLD EXIT  DELETE APP\n"
@@ -5661,7 +5655,7 @@ static const char HELP_MAIN_PL[] =
 
 static const char HELP_MENU_PL[] =
 	"UP/DN  PRZEWIJAJ\n"
-	"0-9  NUMER OPCJI\n"
+	"0-9  NUMER Z LISTY\n"
 	"MENU  OTW" PL_O "RZ\n"
 	"EXIT  WR" PL_O PL_C "\n"
 	"HOLD EXIT  USU" PL_N " APLIK.\n"

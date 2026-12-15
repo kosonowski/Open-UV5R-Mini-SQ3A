@@ -1,6 +1,8 @@
 # Menu radia
 
-{{MENU}} otwiera sekcje. Pod listą widać wartość zaznaczonego ustawienia, a w rogu jego numer `NN/MM`. Wpisz dwie cyfry albo jedną cyfrę i {{MENU}}, aby przejść do numeru. Po zainstalowaniu aplikacji kolejność może się zmienić. Dłuższe naciśnięcie latarki otwiera [pomoc klawiszy](keys.md#the-key-help-page).
+{{MENU}} otwiera listę działów. Wpisz numer działu, aby go otworzyć. Na przykład `6` otwiera **System**. Każdy dział i poddział zaczyna numerację od `01`. Zapis `07/31` w rogu oznacza siódmą pozycję z 31 w otwartej liście. Pod listą widać wartość zaznaczonego ustawienia.
+
+Wpisz numer widoczny przy pozycji, aby ją zaznaczyć. Krótszy numer możesz zatwierdzić klawiszem {{MENU}}. Na listach z ponad 99 pozycjami radio pokazuje trzy cyfry. Dłuższe naciśnięcie latarki otwiera [pomoc klawiszy](keys.md#the-key-help-page).
 
 W domyślnym **Menu v2** naciśnij {{MENU}} na ustawieniu, aby wyświetlić osobny ekran z nazwą, wartością i opisem w języku radia. Zmieniaj wartość strzałkami. {{MENU}} zatwierdza lub kończy edycję, a {{EXIT}} wraca do listy. Ustawienia stosowane na bieżąco, np. głośność, zmieniają się od razu. **SYSTEM → WERSJA MENU → V1 KLASYCZNE** przywraca edycję na liście.
 

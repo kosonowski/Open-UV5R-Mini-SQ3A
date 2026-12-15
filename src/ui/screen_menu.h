@@ -2,7 +2,7 @@
  *
  *   y 0-10    title bar: the page ("MENU", "CHANNEL", ...) and, at the right, the selected item's number out of the
  *             total ("05/43") or the number being typed
- *   y 13-96   UI_MENU_ROWS rows: item number, name, and small text at the right (a section's number range); the
+ *   y 13-96   UI_MENU_ROWS rows: item number, name, and small text at the right (a section's item count); the
  *             selected row highlighted; hidden items' numbers in yellow
  *   y 98      rule
  *   y 100-127 the selected item's value, large if it fits (green while it is being changed), with a cursor under one
@@ -17,6 +17,9 @@
 #include <stdint.h>
 
 #define UI_MENU_ROWS 7
+
+/* Both the keypad and the LCD use the width needed by the current list. */
+static inline uint8_t UI_MenuDigits(unsigned count) { return count > 99u ? 3u : 2u; }
 
 typedef struct {
 	const char *title;                 /* "MENU", or the section's name */

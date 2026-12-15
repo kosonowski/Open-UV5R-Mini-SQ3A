@@ -1,12 +1,11 @@
 # The menu
 
-`MENU` opens the menu. The first page lists the sections, with ABOUT at the bottom. Each section holds
-its items. The selected value is shown below the list and the item's number appears in the corner as `NN/MM`.
-Items are numbered on from one section to the next, so a number typed on any page goes straight to that
-item: two digits, or one digit then `MENU`.
+`MENU` opens the list of sections. Enter a section's number to open it. For example, `6` opens SYSTEM.
+Each section and submenu starts at `01`. The corner shows the current position and the number of items
+in that list, for example `07/31`. The selected setting's value appears below the list.
 
-> Note: CHANNEL is items 1 to 14, SCAN is 15 to 24 and TRANSMIT is 25 to 36. Everything after them
-> moves as apps are installed, because the APPS and BLUETOOTH sections have one row per app.
+Enter the number shown beside an item to select it in the current list. You can also enter a shorter number
+and confirm it with `MENU`. Lists with over 99 items use three digits.
 
 A menu left alone closes after the time set in MENU EXIT. Hold the flashlight key on any page to see what
 the menu's keys do; `EXIT` goes back. [Keys and shortcuts](keys.md) has that page for every screen.

@@ -64,13 +64,11 @@ range and the receiver is back on the radio chip. Transmit is refused there.
 
 ## The menu screens
 
-MENU opens a list of sections, with ABOUT at the bottom. A section holds its items with the current
-value on the right and the item's number in the corner, `NN/MM`. Numbers run on from one section to the
-next, so a number typed on any page goes straight to its item.
+MENU opens the list of sections. Each section and submenu starts at `01`. The corner shows the selected
+position and the length of the current list. Type the number displayed beside an item to select it.
 
 ![The menu's sections](img/menu.png)
 
-![A section, numbered on from the previous one](img/menu_channel.png)
+![Channel settings](img/menu_channel.png)
 
-> Note: the pictures on this page are drawn by the firmware's own screen code, on a PC, with
-> `python tests/ui_preview.py`. They are what the radio draws, minus the glare.
+The pictures on this page use the firmware's own drawing code. The menu pictures are from the emulator.

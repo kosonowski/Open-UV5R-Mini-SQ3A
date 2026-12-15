@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Each menu section and Button Map have their own numbering. Digits open a section from the main menu or select an item in the current list.
 - **About** adds a third page with QR codes for the project website and the Buy Me a Coffee link. Each code can be displayed on its own.
 - The **Repeaters** add-on browses the Polish 2 m and 70 cm FM catalogue on the radio. Search by callsign or district, listen to the highlighted entry, and assign it to VFO A, VFO B or a free memory.
 

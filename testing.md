@@ -62,6 +62,7 @@ By cable:
 - [ ] On a radio with the updated core, the bar after restart keeps filling through verification and copying, including at the halfway point.
 - [ ] Delete one app from the page (Sean: it failed on the build before this): the radio says DELETE THIS APP? and MENU DELETE, and it is gone after the restart
 - [ ] Delete several from the page: DELETE THESE APPS? with their names
+- [ ] Menu numbering: use **6** from the main menu to open System. Confirm that it starts at **01**, select a position by number, then open Button Map and check its own counter. Return to the list and check the same numbering in Menu v1 and Menu v2.
 - [ ] Menu: hold EXIT on an app: DELETE?; EXIT keeps it; MENU deletes it, the radio carries on, the app sharing its flash sector still opens
 - [ ] Menu: hold EXIT on FM RADIO: it asks before deleting it (an app since 1.0.22); a short EXIT on an app still goes back
 - [ ] Menu: the version under OPEN

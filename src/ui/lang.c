@@ -92,6 +92,8 @@ static const struct {
 	{ "QUICK MENU", "SZYBKIE MENU" },
 	{ "SET SHORTCUT", "PRZYPISZ SKR" PL_O "T" },
 	{ "SELECT ITEM", "WYBIERZ POZYCJ" PL_E },
+	{ "NO ITEMS", "BRAK POZYCJI" },
+	{ "MENU: OPEN", "MENU OTW" PL_O "RZ" },
 	{ "MENU: ASSIGN", "MENU: PRZYPISZ" },
 	{ "# EDIT * CLEAR EXIT", "# EDYC. * USU" PL_N " EXIT" },
 	{ "EMPTY", "WOLNE" },

@@ -549,12 +549,12 @@ int main(int argc, char **argv)
 			return 1;
 		}
 	}
-	/* the menu (src/ui/screen_menu.c): the first page (sections with their number ranges, ABOUT last), a section,
+	/* the menu (src/ui/screen_menu.c): the first page (numbered sections with their item counts, ABOUT last), a section,
 	 * a channel name being edited, and SYSTEM with the hidden items after a start with = held. Names and numbers
 	 * as the app has them (ENABLE_KEYTEST on). */
 	{
 		static const char *const PAGE[] = { "CHANNEL", "SCAN", "TRANSMIT", "APPS", "BLUETOOTH", "SYSTEM", "ABOUT" };
-		static const char *const PAGE_R[] = { "1-14", "15-21", "22-32", "33-40", "41-45", "46-59", 0 };
+		static const char *const PAGE_R[] = { "14", "18", "12", "8", "5", "32", 0 };
 		static const char *const CH[] = { "SHIFT", "OFFSET", "TX POWER", "BANDWIDTH", "MODULATION", "STEP",
 		                                  "SQUELCH" };
 		static const char *const SYS[] = { "AUTO LOCK", "LOCK PTT", "MENU EXIT", "BUTTON MAP", "TASK MANAGER", "SLEEP NOW",
@@ -568,8 +568,10 @@ int main(int argc, char **argv)
 		for (int r = 0; r < 7; r++) {
 			m.name[r] = PAGE[r];
 			m.right[r] = PAGE_R[r];
+			m.num[r] = (uint8_t)(r + 1);
 		}
-		m.value = "14 ITEMS";
+		strcpy(m.corner, "01/07");
+		m.value = "MENU: OPEN";
 		UI_MenuDraw(&m, true);
 		snprintf(path, sizeof path, "%s/menu.ppm", dir);
 		dump(path);
@@ -583,7 +585,7 @@ int main(int argc, char **argv)
 			UI_MenuDraw(&w, true);
 			page = drawn;
 			w.sel = 1;                              /* UP or DOWN: two rows move, and the value with them */
-			w.value = "21 ITEMS";
+			w.value = "OPEN";
 			drawn = 0;
 			UI_MenuDraw(&w, false);
 			row = drawn;
@@ -611,7 +613,7 @@ int main(int argc, char **argv)
 			u.value = "ON";
 			for (int r = 0; r < UI_MENU_ROWS; r++) {
 				u.name[r] = SYS[r];
-				u.num[r] = (uint8_t)(46 + r);
+				u.num[r] = (uint8_t)(1 + r);
 				u.right[r] = 0;
 			}
 			UI_MenuDraw(&u, true);
@@ -627,12 +629,12 @@ int main(int argc, char **argv)
 			u.top = 1;
 			u.sel = 4;
 			for (int r = 0; r < UI_MENU_ROWS; r++)
-				u.num[r] = (uint8_t)(47 + r);
+				u.num[r] = (uint8_t)(2 + r);
 			UI_MenuDraw(&u, true);                  /* the page the radio shows */
 			u.top = 2;                              /* DOWN: one row on, and the selection with it */
 			u.sel = 5;
 			for (int r = 0; r < UI_MENU_ROWS; r++)
-				u.num[r] = (uint8_t)(48 + r);
+				u.num[r] = (uint8_t)(3 + r);
 			UI_MenuDraw(&u, false);                 /* only what changed */
 			memcpy(keep, fb, sizeof fb);
 			memset(fb, 0xAA, sizeof fb);
@@ -672,8 +674,8 @@ int main(int argc, char **argv)
 		m.cursor = -1;
 		m.name[0] = "FM RADIO"; m.name[1] = "WEATHER"; m.name[2] = "SPECTRUM"; m.name[3] = "SNAKE";
 		for (int r = 0; r < 4; r++)
-			m.num[r] = (uint8_t)(30 + r);
-		strcpy(m.corner, "32/58");
+			m.num[r] = (uint8_t)(1 + r);
+		strcpy(m.corner, "03/04");
 		m.value = "OPEN";
 		m.note = "V1.0";
 		UI_MenuDraw(&m, true);
@@ -685,7 +687,7 @@ int main(int argc, char **argv)
 			static uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
 			UiMenu_t a = m;
 			a.sel = 3;                              /* SNAKE */
-			strcpy(a.corner, "33/58");
+			strcpy(a.corner, "04/04");
 			a.note = "V1.3";
 			UI_MenuDraw(&a, false);
 			memcpy(keep, fb, sizeof fb);
@@ -704,6 +706,25 @@ int main(int argc, char **argv)
 		snprintf(path, sizeof path, "%s/menu_delete.ppm", dir);
 		dump(path);
 
+		{                                           /* a list that itself exceeds 99 items */
+			UiMenu_t many = m;
+			many.title = "APPLICATIONS";
+			many.count = 115;
+			many.sel = 99;
+			many.top = UI_MenuTop(many.sel);
+			many.value = "OPEN";
+			many.note = "V1.0";
+			many.warn = false;
+			for (int r = 0; r < UI_MENU_ROWS; r++) {
+				many.num[r] = (uint8_t)(many.top + r + 1);
+				many.name[r] = "APPLICATION";
+			}
+			strcpy(many.corner, "100/115");
+			UI_MenuDraw(&many, true);
+			snprintf(path, sizeof path, "%s/menu_three_digits.ppm", dir);
+			dump(path);
+		}
+
 		memset(&m, 0, sizeof m);
 		m.title = "CHANNEL";
 		m.count = 14;
@@ -714,7 +735,7 @@ int main(int argc, char **argv)
 			m.name[r] = CH[r];
 			m.num[r] = (uint8_t)(m.top + r + 1);
 		}
-		strcpy(m.corner, "11/51");
+		strcpy(m.corner, "11/14");
 		m.value = "3";
 		UI_MenuDraw(&m, true);
 		snprintf(path, sizeof path, "%s/menu_channel.ppm", dir);
@@ -742,15 +763,15 @@ int main(int argc, char **argv)
 		memset(&m, 0, sizeof m);
 		m.title = "SYSTEM";
 		m.count = 16;
-		m.sel = 14;                                 /* REGION, item 52 */
+		m.sel = 14;                                 /* REGION, item 15 */
 		m.top = UI_MenuTop(m.sel);
 		m.cursor = -1;
 		for (int r = 0; r < UI_MENU_ROWS; r++) {
 			m.name[r] = SYS[m.top + r - 7];
-			m.num[r] = (uint8_t)(38 + m.top + r);
+			m.num[r] = (uint8_t)(m.top + r + 1);
 			m.hidden[r] = m.top + r >= 14;
 		}
-		strcpy(m.corner, "52/53");
+		strcpy(m.corner, "15/16");
 		m.corner_warn = true;
 		m.value = "US";
 		m.edit = true;
@@ -778,7 +799,8 @@ int main(int argc, char **argv)
 			UiMenu_t v = m;
 			memcpy(classic, fb, sizeof fb);
 			v.corner_warn = false;
-			strcpy(v.corner, "06/75");
+			v.count = 14;
+			strcpy(v.corner, "06/14");
 			v.detail_title = "ODST" PL_E "P TX/RX";
 			v.description = "ODST" PL_E "P TX/RX W MHZ. WPISZ W KHZ, NP. 7600.";
 			v.detail_keys = "MENU OK  EXIT WR" PL_O PL_C;

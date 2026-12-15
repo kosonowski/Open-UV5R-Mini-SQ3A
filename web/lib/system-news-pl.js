@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Each menu section starts at item 01": "Każdy dział menu zaczyna się od pozycji 01",
   "About has QR codes for the website and support": "Kody QR strony i wsparcia w menu O radiu",
   "Support for the Repeaters add-on": "Obsługa dodatku Przemienniki",
   "Backlight timeout can be set to three minutes": "Podświetlenie można ustawić do 3 minut",
