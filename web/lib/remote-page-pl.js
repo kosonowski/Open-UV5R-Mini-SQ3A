@@ -33,6 +33,7 @@ export default {
   "a-storage": "Pamięć radia",
   "a-catalogue": "Katalog aplikacji",
   "a-verrow": "Aplikacje z wersji {0}",
+  "show-older-versions": "Pokaż starsze wersje",
   "apps-from-other-people": "Aplikacje z innych repozytoriów",
   "paste-the-link-of-a": "Wklej link do repozytorium GitHub z aplikacjami lub {0}.",
   "make-your-own": "utwórz własną aplikację",

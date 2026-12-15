@@ -1,7 +1,7 @@
 // Updates a running radio: single apps or the system (docs/PATCH-UPDATE.md). The same steps as tools/radio_update.py.
 // link: lib/remote.js's SerialRemote or BleRemote (cmd, exclusive, send, onReply).
 import { crc32, layoutOf, systemOf, headOf, modulesOf, sectorSum, makePatch, roomOf } from './patch.js';
-import { validStamp, versionLabel, latestSq3a } from './versions.js';
+import { validStamp, versionLabel, radioVersionLabel, latestSq3a } from './versions.js';
 
 const CHUNK = 96;                        // bytes of data a line
 const hex = v => (v >>> 0).toString(16).toUpperCase();
@@ -36,7 +36,7 @@ export async function radioInfo(link) {
     if (w[0] === 'sys') for (const kv of w.slice(1)) {
       const i = kv.indexOf('='), k = kv.slice(0, i), v = kv.slice(i + 1);
       d[k] = k === 'build' ? v : parseInt(v, k === 'batt' ? 10 : 16);
-    } else if (w[0] === 'sq3a' && /^SQ3A-[\w.]+$/.test(w[1]) && validStamp(w.slice(2).join(' '))) {
+    } else if (w[0] === 'sq3a' && /^(?:SQ3A-|S\.)[\w.]+$/.test(w[1]) && validStamp(w.slice(2).join(' '))) {
       d.version = w[1];
       d.stamp = w.slice(2).join(' ');
     } else if (w[0] === 'locale' && ['pl', 'en'].includes(w[1])) {
@@ -240,7 +240,7 @@ export function firmwareUpgrade(index, radio) {
   const commit = commitOf(index, radio.build);
   const from = index.releases.find(r => r.sha === commit?.sha && r.edition === 'SQ3A');
   const to = latestSq3a(index);
-  if (!from || !to || (radio.version && radio.version !== versionLabel(from))) return null;
+  if (!from || !to || (radio.version && radioVersionLabel(radio.version) !== versionLabel(from))) return null;
   const parts = r => /^v(\d+)\.(\d+)\.(\d+)$/.exec(r.tag)?.slice(1).map(Number);
   const a = parts(from), b = parts(to);
   if (!a || !b) return null;

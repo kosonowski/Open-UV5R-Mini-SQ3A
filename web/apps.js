@@ -2,7 +2,7 @@
 // update, adding and removing, and the system's own update. remote.js owns the link and calls connected() and
 // disconnected(). See docs/PATCH-UPDATE.md.
 import { buildFirmware } from './lib/build.js';
-import { loadIndex, loadVersion, buildName, versionLabel } from './lib/versions.js';
+import { loadIndex, loadVersion, buildName, versionLabel, radioVersionLabel, isSq3aRelease, recentVersionOptions } from './lib/versions.js';
 import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
 import { loadMarket, fetchApp, shelf } from './lib/market.js';
@@ -43,13 +43,19 @@ export async function chooseNewer(fits) {
   const v = market?.versions[0];
   if (busy || restart || own || !v || !have || !(await fits(v.sha))) return '';
   const was = [version, $('a-sysver').value];
-  const set = (ver, sys) => { version = ver; $('a-version').value = ver?.sha || ''; $('a-sysver').value = sys; render(); };
+  const set = (ver, sys) => {
+    version = ver;
+    renderAppVersions(ver?.sha);
+    renderSystemVersions(sys);
+    render();
+  };
   set(v, v.sha);
   if (!pending().system) { set(...was); return ''; }     // it has that one, or the site doesn't know the radio's
   const button = $('a-all').hidden ? $('a-sys') : $('a-all');
-  msg(t('Version {0} selected. Use “{1}” to install it.', v.name, button.textContent));
+  const name = displayVersion(v);
+  msg(t('Version {0} selected. Use “{1}” to install it.', name, button.textContent));
   button.scrollIntoView({ block: 'center' });
-  return v.name + (v.release ? '' : t(", which is not released yet"));
+  return name + (v.release ? '' : t(", which is not released yet"));
 }
 export const hasApp = id => !!have?.all.some(m => m.id === id);   // in the connected radio
 
@@ -88,6 +94,11 @@ const here = () => (index && have && commitOf(index, have.build)) || null;
 const radioLocale = () => have?.locale || language;
 const transferOptions = { log, text: t, reason: transferProblem, stage: (step, name) => stage(t(transferStages[step], name)) };
 const commit = sha => index?.commits.find(c => c.sha === sha) || null;
+const releaseRef = sha => index?.releases.find(r => r.sha === sha) || null;
+const displayVersion = v => {
+  const ref = releaseRef(v.sha) || commit(v.sha);
+  return ref ? versionLabel(ref) : v.name || versionLabel(v);
+};
 function apps() {
   const h = here(), v = version && commit(version.sha);
   const std = shelf(version, have, !!(h && v && h.time >= v.time));
@@ -122,7 +133,8 @@ function pending() {
   const sha = $('a-sysver').value, h = here(), then = commit(sha);
   const system = !own && !!(h && then && h.sha !== then.sha && h.time < then.time && !(h.fw && h.fw === then.fw) && market?.versions.some(v => v.sha === sha && split2(v) && v.layout === have?.layout));
   const ups = apps().filter(x => x.state === 'update' || (system && version?.sha === sha && x.state === 'old' && x.mod && !x.ours));
-  return { system, ups, sha, h, then, name: market?.versions.find(v => v.sha === (system ? sha : version?.sha))?.name || '' };
+  const target = market?.versions.find(v => v.sha === (system ? sha : version?.sha));
+  return { system, ups, sha, h, then, name: target ? displayVersion(target) : '' };
 }
 const split2 = v => v.apps.length > 0;
 const catalogueTitles = { APRS: 'APRS', SKINS: 'Radio skins' };
@@ -286,7 +298,9 @@ function render() {
       $('a-xfill').style.width = Math.min(100, 100 * ext / have.shelf.of) + '%';
       $('a-xspace').textContent = t("External flash: {0} apps, {1} of {2} KB.", have.ext.length, ext * 4, have.shelf.of * 4);
     }
-    $('a-sysnow').textContent = [have.version || have.build, kindOf()?.toUpperCase(), have.batt >= 0 ? t("Battery {0}", percent.format(have.batt / 100)) : ''].filter(Boolean).join(' · ');
+    const installedRelease = releaseRef(p.h?.sha);
+    const installed = have.version ? radioVersionLabel(have.version) : installedRelease ? versionLabel(installedRelease) : have.build;
+    $('a-sysnow').textContent = [installed, kindOf()?.toUpperCase(), have.batt >= 0 ? t("Battery {0}", percent.format(have.batt / 100)) : ''].filter(Boolean).join(' · ');
     $('a-build').textContent = have.stamp ? `${have.build} · ${have.stamp} UTC` : have.build;
   }
   const locked = busy || !!restart;
@@ -302,7 +316,8 @@ function render() {
   $('a-cart').hidden = !n || !have;
   $('a-cart-text').textContent = [adds && t("{0} to install or update", adds), n - adds && t("{0} to delete", n - adds)].filter(Boolean).join(', ');
   $('a-apply').disabled = $('a-clear').disabled = locked;
-  for (const id of ['a-sys', 'a-version', 'a-file', 'a-sysver']) $(id).disabled = locked || (id === 'a-sys' && !have);
+  for (const id of ['a-sys', 'a-version', 'a-file', 'a-sysver', 'a-sys-archive', 'a-app-archive'])
+    $(id).disabled = locked || (id === 'a-sys' && !have);
   systemLine();
 }
 
@@ -370,11 +385,11 @@ const apply = () => run(async () => {
   if (add.some(x => x.state === 'old')) {              // they need the newer system: it comes along
     const p = pending(), ups = p.ups.filter(x => picked.get(x.id) !== 'remove' && !add.includes(x));
     const more = await getApps(ups, gone);
-    await menu(true, mods.length + more.length, version.name, newsOf({ ...p, ups: [...add, ...ups] }, radioLocale()));
+    await menu(true, mods.length + more.length, displayVersion(version), newsOf({ ...p, ups: [...add, ...ups] }, radioLocale()));
     await holding(async () => sendSystem(await buildSystem(version.sha), [...mods, ...more], gone), [...add, ...ups]);
     return;
   }
-  await menu(false, list.length, list.length === 1 ? (gone.length ? 'DELETE ' : '') + list[0].name : mods.length ? version.name : 'DELETE APPS', mods.length ? newsOf({ system: false, ups: add }, radioLocale()) : gone.length > 1 ? gone.map(m => m.name) : []);
+  await menu(false, list.length, list.length === 1 ? (gone.length ? 'DELETE ' : '') + list[0].name : mods.length ? displayVersion(version) : 'DELETE APPS', mods.length ? newsOf({ system: false, ups: add }, radioLocale()) : gone.length > 1 ? gone.map(m => m.name) : []);
   stage(mods.length ? t('Preparing the transfer…') : t('Removing apps…'));
   msg(mods.length ? t("Sending. Keep the radio on.") : t("Deleting."));
   await install(link, have, null, { ...transferOptions, system: false, mods, removes: gone, progress: bar });
@@ -430,7 +445,7 @@ async function buildSystem(sha = $('a-sysver').value) {
   const kind = kindOf();
   if (!kind) throw new TransferMessage(t("unknown kind of radio"));
   const name = buildName(index, v, cfgCode(v.features, sw));
-  msg(t("Building ") + name + t(". The first time downloads the compiler (21 MB)."));
+  msg(t("Building ") + displayVersion(v) + t(". The first time downloads the compiler (21 MB)."));
   const r = await buildFirmware(BASE, v, sw, name, buildLog, KINDS[kind].goal, '', name === have.build ? have.stamp : undefined, buildProgress);
   await remember(r.bin, sw, v.sha);
   return r.bin;
@@ -514,7 +529,8 @@ const updateSystem = () => run(async () => {
   const n = site ? ups.length : c.changed.length;
   if (!c.system && !n) { stage(t("The radio has exactly this already."), 'good'); return; }
   const mods = site ? await getApps(ups) : null;
-  await menu(c.system, n, c.head.build.slice(0, 20), own ? [] : newsOf({ ...p, system: c.system, ups }, radioLocale()));
+  const next = index && releaseRef(commitOf(index, c.head.build)?.sha);
+  await menu(c.system, n, next ? versionLabel(next) : c.head.build.slice(0, 20), own ? [] : newsOf({ ...p, system: c.system, ups }, radioLocale()));
   await sendSystem(image, mods);
   remember1(ups);
 });
@@ -563,6 +579,42 @@ async function offer() {
   await run(() => installAll(p));
 }
 
+function renderVersionOptions(id, toggleId, releases, all, selected) {
+  const sel = $(id), toggle = $(toggleId), expanded = toggle.getAttribute('aria-expanded') === 'true';
+  const recent = releases.length ? releases : all;
+  const rows = expanded ? all : recentVersionOptions(recent, selected, all);
+  sel.replaceChildren(...rows.map(([value, name]) => new Option(name, value)));
+  sel.value = selected || '';
+  toggle.hidden = all.length <= rows.length && !expanded;
+  toggle.textContent = t(expanded ? 'Hide older versions' : 'Show older versions');
+}
+function renderAppVersions(selected) {
+  const list = market?.versions || [];
+  const option = v => [v.sha, `${displayVersion(v)} (${v.date})${v.release ? '' : t(", newest, not released")}`];
+  const releases = list.filter(v => {
+    const ref = releaseRef(v.sha);
+    return ref && isSq3aRelease(ref);
+  });
+  renderVersionOptions('a-version', 'a-app-archive', releases.map(option), list.map(option), selected);
+}
+function renderSystemVersions(selected) {
+  const option = r => [r.sha, `${versionLabel(r)} (${r.date})`];
+  const commits = index?.commits || [], releases = index?.releases || [];
+  const all = commits.map(c => {
+    const rel = releaseRef(c.sha);
+    return rel ? option(rel) : [c.sha, `${versionLabel(c)} (${c.date}) ${t(c.subject).slice(0, 50)}`];
+  });
+  renderVersionOptions('a-sysver', 'a-sys-archive', releases.filter(isSq3aRelease).map(option), all, selected);
+}
+
+for (const [id, toggleId, refresh] of [['a-version', 'a-app-archive', renderAppVersions], ['a-sysver', 'a-sys-archive', renderSystemVersions]]) {
+  $(toggleId).addEventListener('click', e => {
+    const toggle = e.currentTarget;
+    toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
+    refresh($(id).value);
+  });
+}
+
 // --- start, link up, link down
 const ready = (async () => {
   try { index = await loadIndex(BASE); } catch { /* a bare copy of the site */ }
@@ -583,18 +635,9 @@ const ready = (async () => {
   } catch { /* a bare copy of the site */ }
   const pick = market?.versions.find(v => v.sha === index?.installer) || market?.versions.find(v => v.release) || market?.versions[0] || null;
   version = pick;
-  for (const v of market?.versions || []) {
-    const ref = index?.releases.find(r => r.sha === v.sha) || index?.commits.find(c => c.sha === v.sha);
-    const text = `${ref ? versionLabel(ref) : v.name} (${v.date})${v.release ? '' : t(", newest, not released")}`;
-    $('a-version').append(new Option(text, v.sha));
-  }
-  $('a-version').value = version?.sha || '';
+  renderAppVersions(version?.sha);
   $('a-verrow').hidden = (market?.versions.length || 0) < 2;
-  for (const c of index?.commits || []) {
-    const rel = index.releases.find(r => r.sha === c.sha);
-    $('a-sysver').append(new Option(rel ? `${versionLabel(rel)} (${rel.date})` : `${versionLabel(c)} (${c.date}) ${t(c.subject).slice(0, 50)}`, c.sha));
-  }
-  $('a-sysver').value = version?.sha || index?.head || '';
+  renderSystemVersions(version?.sha || index?.head);
   render();
 })();
 
@@ -617,7 +660,7 @@ function showUpgrade() {
       window.open('flash.html?lang=' + language, '_blank', 'noopener');
       return;
     }
-    $('a-sysver').value = to.sha;
+    renderSystemVersions(to.sha);
     render();
     location.hash = 'apps';
     requestAnimationFrame(() => {

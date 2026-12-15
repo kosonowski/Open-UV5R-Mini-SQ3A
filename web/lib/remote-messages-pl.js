@@ -181,6 +181,8 @@ export default {
   "Update apps ({0})": "Aktualizuj aplikacje ({0})",
   "Version to install": "Wersja do instalacji",
   "Version from the catalogue": "Wersja z katalogu",
+  "Show older versions": "Pokaż starsze wersje",
+  "Hide older versions": "Zwiń starsze wersje",
   "Preparing the update…": "Przygotowywanie aktualizacji…",
   "Waiting for confirmation on the radio…": "Oczekiwanie na potwierdzenie na radiu…",
   "Downloading the compiler…": "Pobieranie kompilatora…",

@@ -6,7 +6,7 @@
 #define APP_VERSION_H
 
 #define FW_NAME    "UV-5R MINI"
-#define FW_PREFIX  "SQ3A-"
+#define FW_PREFIX  "S."
 #define FW_VERSION "1.0.34"
 #define FW_AUTHOR  "Artur Kosonowski"
 #define FW_UPSTREAM_BASE "v1.0.25"       /* starting release of the SQ3A fork */
@@ -15,6 +15,7 @@
 
 const char *VERSION_Build(void);
 const char *VERSION_Stamp(void);       /* YYYY-MM-DD HH:MM:SS, UTC */
-const char *VERSION_Show(void);        /* the tag's number, or the commit: what the screens show */
+const char *VERSION_Show(void);        /* legacy SQ3A identifier for the update protocol */
+const char *VERSION_Label(void);       /* the short label shown on the radio */
 
 #endif

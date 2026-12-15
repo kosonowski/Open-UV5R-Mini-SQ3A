@@ -1989,7 +1989,7 @@ static const char *menu_value(int i, char *b)
 			return b;
 		}
 		return UI_FormatFreq(b, gVfo.freq);
-	case M_ABOUT:   return VERSION_Show();
+	case M_ABOUT:   return VERSION_Label();
 	case M_REGION:  return TXLOCK_RegionName(TXLOCK_Region());
 	case M_TXLOCK:  return TXLOCK_ModeName(TXLOCK_Mode(), TXLOCK_Region());
 	case M_PCINST:  return gUpdAuto >= 2u ? "APPS+SYS" : gUpdAuto ? "APPS" : "ASK";
@@ -2406,7 +2406,7 @@ static void draw_menu(void)
 			copy_text(put_num(b, (unsigned)sec_len(m.sel)), gSq3a.language ? "" : " ITEMS", 7);
 			m.value = b;
 		} else
-			m.value = VERSION_Show();
+			m.value = VERSION_Label();
 	} else {
 		const Section_t *sec = &SECTIONS[s_menu_sec];
 		int first = sec_first_num(s_menu_sec);
@@ -2444,7 +2444,7 @@ static void draw_menu(void)
 				*put_num(p, r.ver & 255u) = 0;
 				m.note = ver;
 			} else if (!mod)
-				m.note = VERSION_Show();
+				m.note = VERSION_Label();
 		}
 		if (s_menu_del) {
 			m.value = UI_Local("DELETE?");
@@ -3657,7 +3657,7 @@ static void draw_about_radio(void)
 	about_line("BAOFENG " FW_NAME, 17, COLOR_TEXT);
 	about_line(FW_TARGET, 29, COLOR_DIM);
 	ST7735S_FillRect(7, 40, 114, 1, COLOR_BAR);
-	about_line(VERSION_Show(), 46, COLOR_ACCENT);
+	about_line(VERSION_Label(), 46, COLOR_ACCENT);
 	const char *build = VERSION_Build();
 	char first[22];
 	unsigned len = 0;
@@ -5305,7 +5305,7 @@ static void splash_identity(void)
 	} else
 		copy_text(battery, "--% / -- V", sizeof battery);
 	splash_line(battery, 82, 0xC618u, 1);
-	splash_line(VERSION_Show(), 97, info_color, 1);
+	splash_line(VERSION_Label(), 97, info_color, 1);
 	const char *stamp = VERSION_Stamp();
 	if (*stamp) {
 		char built[sizeof "YYYY-MM-DD HH:MM UTC"];

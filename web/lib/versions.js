@@ -21,20 +21,37 @@ export function defaultSha(index) {
   return index.releases.length ? index.releases[0].sha : index.head;
 }
 
+export const isSq3aRelease = r => r.edition === 'SQ3A' && /^v\d+\.\d+\.\d+$/.test(r.tag);
+
 // Tags in the site index are newest first. An unpublished branch tip is not a release.
 export function latestSq3a(index) {
-  return index.releases.find(r => r.edition === 'SQ3A' && /^v\d+\.\d+\.\d+$/.test(r.tag));
+  return index.releases.find(isSq3aRelease);
 }
 
 export function installerSha(index) {
   return index.installer ?? latestSq3a(index)?.sha ?? index.commits.find(c => c.tips?.includes('sq3a'))?.sha ?? defaultSha(index);
 }
 
-// Keep the original Git tag for lookup. Upstream releases in the same list
-// must not inherit the fork's prefix.
+function sq3aLabel(ref) {
+  return 'S.' + ref.replace(/^(\d)\.(\d)\.(\d+)$/, '$1$2.$3');
+}
+
+// Keep Git tags stable, and apply the fork's label only to SQ3A builds.
 export function versionLabel(row) {
   const ref = row.tag || row.sha.slice(0, 7);
-  return row.edition === 'SQ3A' ? 'SQ3A-' + ref.replace(/^v(?=\d)/, '') : ref;
+  return row.edition === 'SQ3A' ? sq3aLabel(ref.replace(/^v(?=\d)/, '')) : ref;
+}
+
+export function radioVersionLabel(label) {
+  return label.startsWith('SQ3A-') ? sq3aLabel(label.slice(5)) : label;
+}
+
+// A selected older entry stays usable after the list is collapsed.
+export function recentVersionOptions(rows, selected, all = rows) {
+  const recent = rows.slice(0, 5);
+  if (recent.some(([sha]) => sha === selected)) return recent;
+  const current = all.find(([sha]) => sha === selected);
+  return current ? [...recent.slice(0, 4), current] : recent;
 }
 
 export function buildStamp(date = new Date()) {
@@ -59,7 +76,7 @@ export function buildName(index, v, cfg = '') {
 
 const cache = new Map();
 
-// ref: a hash (whole or at least 4 characters), a branch or a tag
+// ref: a hash (whole or at least 4 characters), branch, tag or SQ3A display label
 export async function loadVersion(base, index, ref, log = () => {}) {
   ref = ref.trim();
   if (!ref) throw new Error('no version given');
@@ -74,7 +91,8 @@ export async function loadVersion(base, index, ref, log = () => {}) {
 
 function findLocal(index, ref) {
   const r = ref.toLowerCase();
-  const rel = index.releases.find(x => x.tag === ref || versionLabel(x).toLowerCase() === r);
+  const rel = index.releases.find(x => x.tag === ref || versionLabel(x).toLowerCase() === r
+    || (isSq3aRelease(x) && `sq3a-${x.tag.slice(1)}` === r));
   if (rel) return index.commits.find(c => c.sha === rel.sha);
   const tip = index.commits.filter(c => (c.tips || []).includes(ref));
   if (tip.length === 1) return tip[0];

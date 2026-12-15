@@ -2,11 +2,12 @@
 
 ## Unreleased
 
+- SQ3A versions use short labels such as **S.10.35**. Version lists show the latest five releases and can expand to show older ones.
 - The text startup screen shows the SQ3A version, UTC build date and time, and the author.
 - The firmware update card shows the current stage and measurable progress. Search and filters now sit above the app catalogue.
 - The home page describes SQ3A Edition’s firmware features and explains how to report bugs.
 
-## SQ3A Edition 1.0.35 · 15 December 2026
+## S.10.35 · 15 December 2026
 
 ### Daylight display and link previews
 
@@ -23,7 +24,7 @@
 - The **System** menu keeps related audio, display, power, key, language and startup settings together.
 - The main-screen S-meter adds +30 and +50 dB ticks above S9. Only 20, 40 and 60 are labelled, including in the view with dBm.
 
-## SQ3A Edition 1.0.34 · 15 December 2026
+## S.10.34 · 15 December 2026
 
 ### Clearer S-meter and adjustable refresh
 
@@ -33,14 +34,14 @@
 - The website sidebar has a green SQ3A.pl-style “Buy me a coffee” button in Polish and English.
 - Radio screenshots can be enlarged from the app catalogue. Research notices and requirements sit below the description and span the card.
 
-## SQ3A Edition 1.0.33 · 15 December 2026
+## S.10.33 · 15 December 2026
 
 ### Continuous Multiwatch reception on VFO B
 
 - Multiwatch stays on the received B channel while squelch is open. It checks priority VFO A while scanning and after B falls quiet. PTT-A can still reply immediately on A.
 - The Polish home page and guide show screenshots captured with the firmware set to Polish. Click a screenshot to enlarge it in place.
 
-## SQ3A Edition 1.0.32 · 15 December 2026
+## S.10.32 · 15 December 2026
 
 ### Android, AM reception and channel editor
 
@@ -52,7 +53,7 @@
 - The zone editor uses the full width of the tab. Find and select zone channels in one view.
 - Improved the layout of Channels, Radio settings, DTMF and VFO on narrower screens.
 
-## SQ3A Edition 1.0.31 · 14 December 2026
+## S.10.31 · 14 December 2026
 
 ### Polish update messages
 
@@ -60,7 +61,7 @@
 - The **Apps** tab and cable installer show update progress and messages in Polish. Older release notes are now available in Polish.
 - Android 0.2.5 shows Polish explanations when the radio refuses a command. The screen preview follows the language selected on the radio.
 
-## SQ3A Edition 1.0.30 · 14 December 2026
+## S.10.30 · 14 December 2026
 
 ### Website, installer and release history
 
@@ -120,7 +121,7 @@
 - **Empty zone.** Ordinary scanning displays **NO CHANNELS** if the zone has no eligible channels. Temporary skips in the two scanners are independent.
 - **Multiwatch resume.** After checking A, the radio no longer adds another minimum listening interval to the configured wait when B has no carrier.
 
-## SQ3A Edition 1.0.29 · 14 December 2026
+## S.10.29 · 14 December 2026
 
 ### Repeater offsets in memory mode
 
@@ -130,7 +131,7 @@
 
 Changing channels, restarting and reading the same memory in two firmware versions were tested in the emulator. Updating a physical radio remains to be tested.
 
-## SQ3A Edition 1.0.28 · 14 December 2026
+## S.10.28 · 14 December 2026
 
 ### Multiwatch VFO B
 
@@ -140,7 +141,7 @@ Changing channels, restarting and reading the same memory in two firmware versio
 
 The SR3XX entry from the channel editor's repeater directory was tested in the emulator. A physical radio test remains to be done.
 
-## SQ3A Edition 1.0.27 · 14 December 2026
+## S.10.27 · 14 December 2026
 
 ### Signal Meter app
 
@@ -150,7 +151,7 @@ The SR3XX entry from the channel editor's repeater directory was tested in the e
 
 The firmware draws the meter. You can keep an installed **SIGNAL METER 1.3** module. A check on the physical display remains to be done.
 
-## SQ3A Edition 1.0.26 · 14 December 2026
+## S.10.26 · 14 December 2026
 
 Changes in SQ3A Edition for the Baofeng UV-5R Mini since the Open UV-5R Mini base `v1.0.25`.
 

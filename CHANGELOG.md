@@ -2,11 +2,12 @@
 
 ## Niewydane
 
+- Wersje SQ3A mają krótkie oznaczenia, np. **S.10.35**. Listy pokazują pięć najnowszych wydań, a starsze można rozwinąć.
 - Tekstowy ekran startowy pokazuje wersję SQ3A, datę i godzinę kompilacji w UTC oraz autora.
 - Karta aktualizacji na ekranie **Aplikacje** pokazuje bieżący etap i mierzalny postęp. Wyszukiwanie i filtrowanie są przy katalogu aplikacji.
 - Strona główna opisuje funkcje oprogramowania SQ3A Edition i wskazuje, jak zgłaszać błędy.
 
-## SQ3A Edition 1.0.35 · 15 grudnia 2026
+## S.10.35 · 15 grudnia 2026
 
 ### Jasny ekran radia i podgląd udostępnianych linków
 
@@ -23,7 +24,7 @@
 - Sekcja **System** grupuje ustawienia dźwięku i odbioru, ekranu i S-metru, zasilania i czuwania, klawiszy i menu oraz języka i startu radia.
 - Skala S-metru ma pionowe znaczniki +30 i +50 dB oraz cyfry 20, 40 i 60 powyżej S9, także w widoku z dBm.
 
-## SQ3A Edition 1.0.34 · 15 grudnia 2026
+## S.10.34 · 15 grudnia 2026
 
 ### Czytelniejszy S-metr i ustawienie odświeżania
 
@@ -33,14 +34,14 @@
 - Boczne menu strony ma zielony przycisk „Postaw kawę” w stylu SQ3A.pl, dostępny po polsku i angielsku.
 - W katalogu aplikacji można powiększać zrzuty ekranów radia. Informacje o trybie badawczym i wymaganiach są pod opisem, na całej szerokości karty.
 
-## SQ3A Edition 1.0.33 · 15 grudnia 2026
+## S.10.33 · 15 grudnia 2026
 
 ### Ciągły odsłuch Multiwatch na VFO-B
 
 - Multiwatch pozostaje na odbieranym kanale B z otwartą bramką szumów. Odbiornik sprawdza priorytetowe VFO-A podczas skanowania i po ustaniu sygnału na B. Klawisz PTT-A nadal pozwala od razu odpowiedzieć na A.
 - Strona główna i polska instrukcja pokazują zrzuty z polskojęzycznego firmware’u SQ3A. Kliknięcie powiększa zrzut na stronie.
 
-## SQ3A Edition 1.0.32 · 15 grudnia 2026
+## S.10.32 · 15 grudnia 2026
 
 ### Android, odbiór AM i edytor kanałów
 
@@ -52,7 +53,7 @@
 - Edytor stref zajmuje całą szerokość zakładki. Listę kanałów strefy można filtrować i zaznaczać w jednym widoku.
 - Poprawiono układ kanałów, ustawień radia, DTMF i VFO na węższych ekranach.
 
-## SQ3A Edition 1.0.31 · 14 grudnia 2026
+## S.10.31 · 14 grudnia 2026
 
 ### Polski w aktualizacjach
 
@@ -60,7 +61,7 @@
 - Zakładka **Aplikacje** oraz instalator przewodowy wyświetlają po polsku postęp i komunikaty aktualizacji. Uzupełniono polskie noty starszych wersji.
 - Android 0.2.5 pokazuje po polsku przyczyny odmowy wykonania polecenia przez radio. W podglądzie ekranu językiem napisów nadal steruje ustawienie w radiu.
 
-## SQ3A Edition 1.0.30 · 14 grudnia 2026
+## S.10.30 · 14 grudnia 2026
 
 ### Strona, instalator i historia zmian
 
@@ -120,7 +121,7 @@
 - **Pusta strefa.** Zwykły skan wyświetla **BRAK KANAŁÓW**, gdy wszystkie kanały są wyłączone. Tymczasowe pominięcia zwykłego skanera są niezależne od Multiwatch.
 - **Powrót Multiwatch.** Po sprawdzeniu A radio nie dolicza kolejnego minimalnego czasu nasłuchu do ustawionej pauzy, gdy na B nie ma nośnej.
 
-## SQ3A Edition 1.0.29 · 14 grudnia 2026
+## S.10.29 · 14 grudnia 2026
 
 ### Przesunięcie przemiennika w trybie MR
 
@@ -130,7 +131,7 @@
 
 Sprawdzono w emulatorze zmianę kanału, ponowne uruchomienie i odczyt tej samej pamięci w dwóch wersjach firmware. Test aktualizacji na fizycznym radiu pozostaje do wykonania.
 
-## SQ3A Edition 1.0.28 · 14 grudnia 2026
+## S.10.28 · 14 grudnia 2026
 
 ### Multiwatch VFO-B
 
@@ -140,7 +141,7 @@ Sprawdzono w emulatorze zmianę kanału, ponowne uruchomienie i odczyt tej samej
 
 Sprawdzono w emulatorze z wpisem SR3XX z katalogu programatora. Test na fizycznym radiu pozostaje do wykonania.
 
-## SQ3A Edition 1.0.27 · 14 grudnia 2026
+## S.10.27 · 14 grudnia 2026
 
 ### Aplikacja Miernik sygnału
 
@@ -150,7 +151,7 @@ Sprawdzono w emulatorze z wpisem SR3XX z katalogu programatora. Test na fizyczny
 
 Widok rysuje firmware. Zainstalowany moduł **SIGNAL METER 1.3** można zachować. Próba na fizycznym wyświetlaczu pozostaje do wykonania.
 
-## SQ3A Edition 1.0.26 · 14 grudnia 2026
+## S.10.26 · 14 grudnia 2026
 
 Zmiany w SQ3A Edition dla Baofenga UV-5R Mini od wersji bazowej Open UV-5R Mini `v1.0.25`.
 

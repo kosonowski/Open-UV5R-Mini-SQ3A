@@ -55,6 +55,8 @@ const page = {
   labelPatch: "Łatka programu aktualizacji {0}",
   headingFeatures: "{0} Wersja, aplikacje i funkcje",
   labelVersion: "Wersja",
+  showOlderVersions: "Pokaż starsze wersje",
+  hideOlderVersions: "Zwiń starsze wersje",
   labelRef: "Inny commit",
   loadVersion: "Wczytaj",
   appsHeading: "Aplikacje",

@@ -3,7 +3,7 @@ import { KINDS, sha256, prepareImage, needsRescueWarning, RESCUE_WARNING, ufwche
 import { PROG_BAUD, PIC_BYTES, writePicture, readPicture, pictureFrom, drawRgb565, BLANK_PICTURE } from './lib/radio.js';
 import { buildFirmware } from './lib/build.js';
 import { fetchStock, fetchPatch, SOURCES } from './lib/fetchstock.js';
-import { loadIndex, loadVersion, installerSha, buildName, versionLabel } from './lib/versions.js';
+import { loadIndex, loadVersion, installerSha, buildName, versionLabel, isSq3aRelease, recentVersionOptions } from './lib/versions.js';
 import { cfgCode } from './lib/cfg.js';
 import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
@@ -155,18 +155,33 @@ function short(c) { return versionLabel(c); }
 function trim(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
 function renderVersions(selected) {
   const sel = $('ver'); sel.textContent = '';
+  const toggle = $('ver-archive'), expanded = toggle.getAttribute('aria-expanded') === 'true';
   const group = (label, rows) => {
     if (!rows.length) return;
     const g = document.createElement('optgroup'); g.label = label;
     for (const [value, text] of rows) g.append(new Option(text, value));
     sel.append(g);
   };
-  const bySha = Object.fromEntries(index.commits.map(c => [c.sha, c]));
-  group(tr('releases', 'Releases'), index.releases.map(r => [r.sha, `${versionLabel(r)} · ${r.date}`]));
-  group(tr('branches', 'Branches'), index.branches.map(b => index.commits.find(c => (c.tips || []).includes(b)))
-    .filter(Boolean).map(c => [c.sha, `${c.tips.join(', ')} · ${short(c)} · ${c.date}`]));
-  group(tr('commits', 'Recent commits'), index.commits.map(c => [c.sha, `${short(c)} · ${c.date} · ${trim(c.subject, 60)}`]));
-  if (selected && !bySha[selected]) group(tr('fromGitHub', 'From GitHub'), [[selected, `${selected.slice(0, 7)} · ${version ? version.date + ' · ' + trim(version.subject, 60) : ''}`]]);
+  const releaseOption = r => [r.sha, `${versionLabel(r)} · ${r.date}`];
+  const releases = index.releases.map(releaseOption);
+  const recent = index.releases.filter(isSq3aRelease).map(releaseOption);
+  const branches = index.branches.map(b => index.commits.find(c => (c.tips || []).includes(b)))
+    .filter(Boolean).map(c => [c.sha, `${c.tips.join(', ')} · ${short(c)} · ${c.date}`]);
+  const commits = index.commits.map(c => [c.sha, `${short(c)} · ${c.date} · ${trim(c.subject, 60)}`]);
+  const external = selected && !index.commits.some(c => c.sha === selected)
+    ? [[selected, `${version ? short(version) + ' · ' + version.date + ' · ' + trim(version.subject, 60) : selected.slice(0, 7)}`]] : [];
+  toggle.hidden = new Set([...releases, ...commits, ...external].map(([sha]) => sha)).size <= 5 && !branches.length;
+  toggle.textContent = expanded ? tr('hideOlderVersions', 'Hide older versions') : tr('showOlderVersions', 'Show older versions');
+  if (expanded) {
+    group(tr('releases', 'Releases'), releases);
+    group(tr('branches', 'Branches'), branches);
+    group(tr('commits', 'Recent commits'), commits);
+    group(tr('fromGitHub', 'From GitHub'), external);
+  } else {
+    const all = [...releases, ...commits, ...external];
+    const rows = recent.length ? recent : releases.length ? releases : commits;
+    for (const [value, text] of recentVersionOptions(rows, selected, all)) sel.add(new Option(text, value));
+  }
   sel.value = selected || '';
 }
 async function pickVersion(ref) {
@@ -191,6 +206,11 @@ async function pickVersion(ref) {
   renderFeatures(); applyHw(); showChecks(); refresh();
 }
 $('ver').addEventListener('change', e => pickVersion(e.target.value));
+$('ver-archive').addEventListener('click', e => {
+  const toggle = e.currentTarget;
+  toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
+  renderVersions(version?.sha);
+});
 $('ver-form').addEventListener('submit', e => { e.preventDefault(); const r = $('ver-ref').value.trim(); if (r) pickVersion(r); });
 
 const DEPS = {     // shown as hints; the Makefile's own overrides apply in the build (make.js)

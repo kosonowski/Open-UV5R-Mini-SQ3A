@@ -192,6 +192,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .release-notes li + li { margin-top: .4rem; }
 .release-actions { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin-top: 1rem; }
 .release-actions [role=status] { color: var(--muted); font-size: .88rem; }
+#release-archive { margin-top: .75rem; }
 .status { top: var(--head); }
 .status .k { text-transform: none; letter-spacing: .025em; font-size: .78rem; }
 .status-row .cell { padding-block: .75rem; }

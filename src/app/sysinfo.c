@@ -56,11 +56,17 @@ static const char *version(void)
 	for (const char *p = b; *p; p++)
 		if (p[0] == '-' && p[1] == 'g')
 			b = p + 2;
-	b += *b == 'v';
-	while (b[n] && b[n] != '-' && n < sizeof v - sizeof FW_PREFIX) {
-		v[sizeof FW_PREFIX - 1 + n] = b[n];
-		n++;
+	if (*b == 'v') {
+		b++;
+		if (b[0] >= '0' && b[0] <= '9' && b[1] == '.' &&
+		    b[2] >= '0' && b[2] <= '9' && b[3] == '.') {
+			v[sizeof FW_PREFIX - 1] = *b;
+			b += 2;
+			n = 1;
+		}
 	}
+	while (*b && *b != '-' && n < sizeof v - sizeof FW_PREFIX)
+		v[sizeof FW_PREFIX - 1 + n++] = *b++;
 	v[sizeof FW_PREFIX - 1 + n] = 0;
 	return v;
 }

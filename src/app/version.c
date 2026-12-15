@@ -11,12 +11,15 @@ _Static_assert(sizeof(FW_BUILD) <= sizeof(gSysBuild), "FW_BUILD is longer than .
 
 const char *VERSION_Build(void) { return FW_BUILD; }
 
-/* What the radio shows as its version: the release's number when built from a tag, else the commit (FW_SHOW, made
- * from FW_BUILD by the Makefile). FW_VERSION (version.h) stays the number apps are checked against. */
+/* FW_SHOW is the release number or short commit. Keep the existing update-protocol spelling. */
 #ifndef FW_SHOW
 #define FW_SHOW FW_VERSION
 #endif
-const char *VERSION_Show(void) { return FW_PREFIX FW_SHOW; }
+#ifndef FW_LABEL
+#define FW_LABEL FW_SHOW
+#endif
+const char *VERSION_Show(void) { return "SQ3A-" FW_SHOW; }
+const char *VERSION_Label(void) { return FW_PREFIX FW_LABEL; }
 
 #ifdef FW_STAMP
 _Static_assert(sizeof(FW_STAMP) == 20, "expected UTC build time YYYY-MM-DD HH:MM:SS");

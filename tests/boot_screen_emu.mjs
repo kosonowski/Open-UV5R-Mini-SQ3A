@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline';
 import { PIC_BYTES } from '../web/lib/radio.js';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, putSetting } from '../web/lib/settings.js';
+import { radioVersionLabel } from '../web/lib/versions.js';
 
 const nameAddr = 0xA800;
 const prefsAddr = 0xA920;
@@ -93,7 +94,7 @@ await boot(initial, 752, async radio => {
   assert.ok(radio.text.includes('93% / 8,17 V'));
   const buildLine = (await radio.cmd('up info')).find(line => line.startsWith('sq3a '));
   const [, version, utcMinute] = /^sq3a (\S+) (\d{4}-\d{2}-\d{2} \d{2}:\d{2}):\d{2}$/.exec(buildLine);
-  for (const [label, y] of [[version, 97], [utcMinute + ' UTC', 107], ['Artur Kosonowski', 117]]) {
+  for (const [label, y] of [[radioVersionLabel(version), 97], [utcMinute + ' UTC', 107], ['Artur Kosonowski', 117]]) {
     assert.ok(radio.text.includes(label), `boot label: ${label}`);
     const rows = radio.frame.subarray(y * 256, (y + 8) * 256);
     assert.ok(rows.includes(Buffer.from([0x94, 0xB2])), 'the build information is drawn in muted gray');
