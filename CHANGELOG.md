@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Dodatek **Przemienniki** przegląda bazę FM 2 m i 70 cm na radiu, wyszukuje znaki i okręgi, pozwala odsłuchać zaznaczoną pozycję oraz zapisać ustawienia na VFO A, VFO B lub w wolnym kanale pamięci.
+
 ## S.1.39 · 15 grudnia 2026
 
 ### Podświetlenie, Multiwatch, Bluetooth i programator na Androida

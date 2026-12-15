@@ -113,6 +113,7 @@ typedef enum {
 	APPS_TUNE,                           /* back to the main screen, the VFO tuned to gAppsTune */
 	APPS_CHANNEL,                        /* back to the main screen on channel gAppsChannel (0-based) */
 	APPS_RELOAD,                         /* stay open; the channels and settings changed (BT CHIRP): load them again */
+	APPS_MAIN,                           /* back to the main screen with the app's completed assignment */
 } AppsResult_t;
 
 typedef struct {

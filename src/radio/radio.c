@@ -43,7 +43,7 @@ static uint8_t s_open_count, s_close_count;
 static uint16_t s_beep_ms;
 static uint8_t s_tone_count, s_tone_miss;     /* debounce of the receive tone */
 static bool s_tone_heard;
-static void squelch_levels(void);
+static void squelch_levels(uint32_t freq);
 /* the end of a transmission (squelch tail): the audio cut ahead of the squelch closing, see tail_cut() */
 static bool     s_cut;
 static uint16_t s_sig_avg;                    /* the RSSI of what is being heard, 8ths */
@@ -139,7 +139,8 @@ static bool     s_rx_asleep;   /* the BK4819 is asleep (RADIO_RxSleep) until RAD
 static uint16_t s_cw_wait_ms;            /* just retuned or woken: the level is still settling */
 static uint16_t s_cw_sig_ms;             /* left of the time the chip's squelch counts as open */
 static void beep_end(void);
-static bool     s_probe;       /* the spectrum has the receiver (RADIO_ProbeBegin) */
+static bool     s_probe;       /* an app has the receiver (RADIO_ProbeBegin) */
+static bool     s_probe_preview;
 
 static void rx_squelch_reset(void)
 {
@@ -259,8 +260,8 @@ void RADIO_Apply(void)
 		gVfo.freq = FREQ_MAX;
 	if (!FREQ_OK(gVfo.freq))
 		gVfo.freq = gVfo.freq - FREQ_GAP_LO < FREQ_GAP_HI - gVfo.freq ? FREQ_GAP_LO : FREQ_GAP_HI;
-	if (s_cw_tx.active || s_state == RADIO_TX || s_parked)
-		return;                    /* CW owns its own transitions; parked: gVfo is kept until RADIO_Park(false) */
+	if (s_cw_tx.active || s_state == RADIO_TX || s_parked || s_probe_preview)
+		return;                    /* keep the saved VFO while an app previews another frequency */
 	if (s_rx_asleep)
 		s_settle = 4;
 	s_rx_asleep = false;               /* BK4819_RxOn below wakes the chip (REG_37) */
@@ -283,7 +284,7 @@ void RADIO_Apply(void)
 	rx_squelch_reset();
 	BK4819_RxOn();
 	dtmf_rx_apply();
-	squelch_levels();
+	squelch_levels(gVfo.freq);
 	s_state = RADIO_RX;
 	audio(gVfo.squelch == 0 || s_monitor);
 	if (gVfo.squelch == 0 || s_monitor)
@@ -396,7 +397,31 @@ void RADIO_ProbeBegin(void)
 	s_watch_f = 0;
 }
 
-static bool     s_listen;                      /* RADIO_ProbeListen: parked with the audio on */
+static bool     s_listen;                      /* an app's receive preview owns the receiver */
+static bool     s_preview_audio;
+static uint8_t  s_preview_samples;
+
+bool RADIO_ProbePreview(uint32_t f)
+{
+	if (!FREQ_OK(f) || s_state == RADIO_TX || s_parked || s_overlay)
+		return false;
+	RADIO_ProbeBegin();
+	s_listen = s_probe_preview = true;
+	s_preview_audio = false;
+	s_preview_samples = 0;
+	s_probe_band = band_of(f);
+	front_end(s_probe_band, false);
+	BK4819_SetFrequency(f);
+	BK4819_SetFilterBandwidth(gVfo.narrow);
+	BK4819_SetVolume(gVfo.volume);
+	BK4819_CssOff();
+	BK4819_DtmfRxOff();
+	squelch_levels(f);
+	BK4819_RxOn();
+	s_rx_asleep = false;
+	s_settle = 4;
+	return true;
+}
 
 uint16_t RADIO_ProbeRssi(uint32_t f, uint16_t settle_us)
 {
@@ -431,6 +456,7 @@ void RADIO_ProbeListen(uint32_t f)
 
 	if (!s_probe)
 		return;
+	s_probe_preview = false;
 	if (f == 0) {
 		if (s_listen) {
 			s_listen = false;
@@ -536,7 +562,7 @@ static bool peek_open(void)
 	unsigned run = 0;
 
 	BK4819_SetFilterBandwidth(gVfo.narrow || RADIO_IsAm());
-	squelch_levels();
+	squelch_levels(gVfo.freq);
 	SYSTEM_DelayUs(15000);
 	for (unsigned n = 0; n < 9u && run < 4u; n++) {
 		SYSTEM_DelayUs(5000);
@@ -606,7 +632,7 @@ bool RADIO_ProbeWatch(void)
 		css_set(tone);
 		BK4819_RxOn();
 		s_rx_asleep = false;
-		squelch_levels();
+		squelch_levels(gVfo.freq);
 		s_watch_wait = s_watch_f ? WATCH_SETTLE : WATCH_START;
 		s_watch_f = gVfo.freq;
 		s_watch_open = s_watch_tone = s_watch_up = 0;
@@ -695,18 +721,18 @@ void RADIO_Init(void)
  * sub_01E4E408). Thresholds: the radio's own (store/calib.h), else level 1 opens at about -122 dBm, each level 5 dB
  * more, 3 dB hysteresis. An RSSI compare in software (the first receiver build) opened only for a blink on a radio
  * (2026-11-21), so the RSSI is now read only for the bar. */
-static void squelch_levels(void)
+static void squelch_levels(uint32_t freq)
 {
 	uint8_t o, c;
 
 	if (CALIB_Present())
-		CALIB_Squelch(gVfo.freq, gVfo.squelch, &o, &c);
+		CALIB_Squelch(freq, gVfo.squelch, &o, &c);
 	else {
 		o = (uint8_t)((-127 + 5 * gVfo.squelch + 160) * 2);
 		c = (uint8_t)(o - 6u);
 	}
 	BK4819_WriteRegister(BK4819_REG_78, (uint16_t)(o << 8 | c));
-	BK4819_RxBand(gVfo.freq);            /* REG_4F by band (stock V0.04 writes it with REG_78; NRF none) */
+	BK4819_RxBand(freq);                /* REG_4F by band (stock V0.04 writes it with REG_78; NRF none) */
 }
 
 /* A signal is there, tone or not: the chip's own squelch result (REG_0C bit 1, no tone in it). Dual watch uses it
@@ -796,8 +822,23 @@ void RADIO_Tick(void)
 		return;
 	if (s_settle && --s_settle)
 		return;
-	if (s_state == RADIO_TX || s_beep_ms || s_rx_asleep || s_probe)   /* off while a beep plays, asleep, probing */
+	if (s_state == RADIO_TX || s_beep_ms || s_rx_asleep)
 		return;
+	if (s_probe) {
+		if (s_probe_preview) {
+			bool open = !gVfo.squelch || BK4819_SquelchOpen();
+			if (open == s_preview_audio)
+				s_preview_samples = 0;
+			else if (++s_preview_samples >= 3u) {
+				s_preview_audio = open;
+				s_preview_samples = 0;
+				BK4819_SetAF(open ? BK4819_AF_FM : BK4819_AF_MUTE);
+				IO_Amp(AUDIO_RX, open);
+				IO_LedRx(open);
+			}
+		}
+		return;
+	}
 	s_rssi = BK4819_GetRSSI();
 	demod(demod_of());                   /* AM FIX turned on or off */
 	if (s_demod == D_FIX)
@@ -943,7 +984,7 @@ bool RADIO_StartTx(void)
 	if (s_rx_asleep)                     /* the receive switches as they always were when transmitting */
 		front_end(band_of(gVfo.freq), false);
 	s_rx_asleep = false;
-	s_probe = s_listen = false;    /* the TX set-up writes REG_37 again (BK4819_TxOn) */
+	s_probe_preview = s_probe = s_listen = false;    /* the TX set-up writes REG_37 again (BK4819_TxOn) */
 	s_probe_band = (Band_t)0xFF;
 	s_state = RADIO_TX;
 	BK4819_SetFrequency(tx_freq());
@@ -1098,7 +1139,7 @@ bool RADIO_CwPrepare(void)
 		s_cw_tx.bias = CALIB_PaBias(tx_freq(), gVfo.power);
 		s_cw_tx.gain = CALIB_PaGain(gVfo.power);
 		s_cw_tx.active = true;
-		s_rx_asleep = s_probe = s_listen = false;
+		s_rx_asleep = s_probe_preview = s_probe = s_listen = false;
 		s_probe_band = (Band_t)0xFF;
 		IO_LedTx(false);
 	}

@@ -1,0 +1,10 @@
+{
+  "name": "REPEATERS",
+  "title": "Repeaters",
+  "version": "1.0",
+  "category": "Listen",
+  "description": "Browse the Polish FM repeater catalogue without an internet connection. Search by callsign or district, listen to the highlighted repeater, assign it to VFO A or B, or save it to a free memory.",
+  "needs": "APP_Repeater",
+  "sources": ["repeaters.c", "repeater_db.h"],
+  "news": "Find, listen to and save 2 m and 70 cm FM repeaters."
+}

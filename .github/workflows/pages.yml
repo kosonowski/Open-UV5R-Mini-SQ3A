@@ -68,7 +68,12 @@ jobs:
         run: git clone -q --depth 1 https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps ~/apps
 
       - name: Make the site
-        run: python3 web/tools/mksite.py --apps ~/apps --toolchain-wasm ~/wasm/out --llvm-release ~/llvm-release -o build/site
+        run: |
+          catalog=web/data/repeaters.json
+          if node web/tools/mkrepeaters.mjs "$(date -u +%F)" build/repeaters-live.json; then
+            catalog=build/repeaters-live.json
+          fi
+          python3 web/tools/mksite.py --apps ~/apps --toolchain-wasm ~/wasm/out --llvm-release ~/llvm-release --repeaters "$catalog" -o build/site
 
       - name: Check the page's make against GNU make
         run: python3 tests/web_make_host.py --commits 20

@@ -230,6 +230,7 @@ fn RADIO_TxPitch
 # SQ3A's standalone APRS frequency preference
 fn APP_AprsFrequency
 fn APP_SetAprsFrequency
+fn APP_Repeater
 
 # variables the modules may use, with the room kept for each (bytes)
 var gAppTickMs 4

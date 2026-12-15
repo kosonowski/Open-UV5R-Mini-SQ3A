@@ -27,8 +27,12 @@ import shutil
 import subprocess
 import sys
 
+from repeater_catalog import render_catalog
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SKINS = os.path.join(ROOT, 'apps', 'sq3a', 'skins')
+REPEATERS = os.path.join(ROOT, 'apps', 'sq3a', 'repeaters')
+REPEATER_SNAPSHOT = os.path.join(ROOT, 'web', 'data', 'repeaters.json')
 
 
 def parse_features(path):
@@ -261,7 +265,7 @@ def app_source(directory, name):
         return f.read()
 
 
-def make_apps(out, src):
+def make_apps(out, src, repeaters=REPEATER_SNAPSHOT):
     """apps/: the sources and pictures of the apps repository's checked-out commit."""
     ad = os.path.join(out, 'apps')
     os.makedirs(os.path.join(ad, 'pictures'))
@@ -279,17 +283,24 @@ def make_apps(out, src):
     manifests['aprs'] = sq3a
     skins = os.path.join(SKINS, 'manifest.json')
     manifests['skins'] = skins
+    repeater_manifest = os.path.join(REPEATERS, 'manifest.json')
+    manifests['repeaters'] = repeater_manifest
     for name, p in sorted(manifests.items()):
         d = os.path.dirname(p)
         man = json.load(open(p, encoding='utf-8'))
         if 'sources' in man:                                                 # several files: the first is the one with USER_APP
             names = [os.path.basename(n) for n in man['sources']]
+            generated = {}
+            if p == repeater_manifest:
+                man['version'], generated['repeater_db.h'] = render_catalog(
+                    repeaters, man['version'])
             apps.append({'path': os.path.basename(d) + '/' + names[0], 'manifest': man,
-                         'files': [{'name': n, 'text': app_source(d, n)} for n in names]})
+                         'files': [{'name': n, 'text': generated[n] if n in generated else app_source(d, n)}
+                                   for n in names]})
         else:
             code = os.path.join(d, os.path.basename(man['source']))
             apps.append({'path': os.path.basename(d) + '/' + os.path.basename(code), 'code': open(code, encoding='utf-8').read(), 'manifest': man})
-        if p in (sq3a, skins):
+        if p in (sq3a, skins, repeater_manifest):
             apps[-1]['pinned'] = True
         pic = os.path.join(d, os.path.basename(man.get('picture', '') or 'none'))
         if pic.endswith('.png') and os.path.isfile(pic):
@@ -314,6 +325,7 @@ def main():
     ap.add_argument('--toolchain-wasm', default=os.path.expanduser('~/wasm/out'),
                     help='folder with llvm.wasm and clang-include/ (web/toolchain/build-wasm.sh)')
     ap.add_argument('--recent', type=int, default=40, help='recent commits to include, besides every tag and HEAD')
+    ap.add_argument('--repeaters', default=REPEATER_SNAPSHOT, help='shared offline FM catalogue snapshot')
     ap.add_argument('--installer-head', action='store_true', help='select this checkout as the installer default')
     ap.add_argument('--sdk', default=os.path.join(ROOT, 'build', 'sdk'))
     ap.add_argument('--builtins', help='pi32v2 libclang_rt.builtins.a (default: from --llvm-release)')
@@ -337,6 +349,9 @@ def main():
         if os.path.isfile(p) and not rel.startswith(('tools' + os.sep, 'toolchain' + os.sep)):
             os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
             shutil.copy(p, os.path.join(out, rel))
+
+    if os.path.abspath(a.repeaters) != REPEATER_SNAPSHOT:
+        shutil.copyfile(a.repeaters, os.path.join(out, 'data', 'repeaters.json'))
 
     # the files the page keeps for offline use (web/sw.js SHELL): a missing one is a broken site
     for rel in ('remote.html', 'style.css', 'site.css', 'theme.js', 'lib/site.js', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'lib/repeaters.js',
@@ -366,7 +381,7 @@ def main():
     meta = {'build': index['built'], 'repo': index['repo'], 'head': index['head']}
     json.dump(meta, open(os.path.join(out, 'meta.json'), 'w', encoding='utf-8'), indent=1)
 
-    make_apps(out, a.apps)
+    make_apps(out, a.apps, a.repeaters)
 
     # JieLi's libraries with their licence
     os.makedirs(os.path.join(out, 'sdk'))

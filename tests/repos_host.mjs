@@ -1,6 +1,6 @@
 // Apps from other repositories (web/lib/repos.js), with a made-up GitHub; nothing is fetched.
 //   node tests/repos_host.mjs
-import { newerOurs, entry as cardOf } from '../web/lib/ours.js';
+import { newerOurs, repeaterCatalogueUpdate, entry as cardOf } from '../web/lib/ours.js';
 import { parseRepo, repoName, repoUrl, sameRepo, fetchRepo, stateOf, aboutOf } from '../web/lib/repos.js';
 import { splitFiles } from '../web/lib/appfiles.js';
 
@@ -15,6 +15,14 @@ check(repoName(parseRepo('https://github.com/a/b/tree/dev/radio/apps')) === 'a/b
 check(sameRepo(parseRepo('A/B'), parseRepo('https://github.com/a/b')), 'the same one, other letters');
 for (const t of ['', 'x', 'https://gitlab.com/a/b', 'ftp://github.com/a/b', 'a/..', 'a/b/issues', 'a b/c', 'https://github.com/a/b/tree/dev/../..', '-a/b', 'a/b/tree/x%2Fy'])
   check(throws(t) !== '', `refused: "${t}": ${throws(t)}`);
+
+const catalogue = { pinned: true, name: 'REPEATERS', ver: 0x101, sum: 42 };
+const version = { extra: [{ name: 'REPEATERS', sum: 42 }] };
+const radio = { ext: [{ name: 'REPEATERS', ver: 0x100 }], shelf: {} };
+check(repeaterCatalogueUpdate([catalogue], version, radio) === catalogue, 'a newer pack follows the selected system update');
+check(!repeaterCatalogueUpdate([catalogue], version, { ...radio, ext: [] }), 'a system update does not install an unchosen add-on');
+check(!repeaterCatalogueUpdate([catalogue], { extra: [] }, radio), 'older target systems have no matching repeater pack');
+check(!repeaterCatalogueUpdate([catalogue], version, { ...radio, ext: [catalogue] }), 'the same catalogue does not transfer again');
 
 const app = (name, ver, first = '') => `${first}#include "app/userapp.h"\n#define APP_VERSION "${ver}"\nUSER_APP("${name}", enter, key, tick, leave, "");\n`;
 const FILES = {

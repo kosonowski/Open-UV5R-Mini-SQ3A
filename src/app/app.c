@@ -28,6 +28,7 @@
 #include "app/keys.h"
 #include "app/launch.h"
 #include "app/memory.h"
+#include "app/repeater.h"
 #include "app/zone.h"
 #if KEYTEST_ENABLE
 #include "app/keytest.h"
@@ -422,6 +423,7 @@ static bool     s_dw_runs;               /* dual watch is on and really watching
 static Vfo_t    s_vfo_keep[2];           /* each side's VFO while it shows channels: VFO/MR back puts it back (Sean) */
 static bool     s_vfo_kept[2];
 static void side_save(void);
+static void side_load(uint8_t side);
 
 static char *put_num(char *p, unsigned n)          /* decimal, no padding; returns the end */
 {
@@ -2696,10 +2698,85 @@ static bool memory_put(uint16_t n, const Channel_t *ch)
 bool APP_MemorySave(uint16_t n, const Channel_t *ch) { return ch && memory_put(n, ch); }
 bool APP_MemoryRemove(uint16_t n) { return memory_put(n, 0); }
 
-/* app/zone.h. set is the selected side only: switch sides on the main screen to change the other. */
 #if SETTINGS_ENABLE_SAVE
 static void save_soon(void);
 #endif
+
+/* The catalogue never overwrites a memory, including a record the decoder does not recognise. */
+static RepeaterStore_t repeater_save_free(uint16_t slot, const Channel_t *preset)
+{
+	uint8_t first = 0;
+
+	if (!s_app || !s_xf_ok || slot >= CHANNEL_COUNT || UPD_Busy() || PROGRAM_Busy())
+		return REPEATER_STORE_FAILED;
+	EXTFLASH_Read((uint32_t)slot * CHANNEL_SIZE, &first, 1);
+	if (first != 0xFFu)
+		return REPEATER_OCCUPIED;
+	if (!APP_MemorySave(slot, preset))
+		return REPEATER_STORE_FAILED;
+	s_asc.map_ready = false;
+	return REPEATER_STORED;
+}
+
+static bool repeater_preview;
+static bool repeater_listen(uint32_t freq)
+{
+	if (!freq) {
+		if (repeater_preview)
+			RADIO_ProbeEnd();
+		repeater_preview = false;
+		return true;
+	}
+	if (!s_app || s_screen != SCREEN_APP || UPD_Busy() || PROGRAM_Busy())
+		return false;
+	if (!RADIO_ProbePreview(freq))
+		return false;
+	repeater_preview = true;
+	return true;
+}
+
+static bool repeater_assign(unsigned side, const Channel_t *preset)
+{
+	if (!s_app || side >= 2u || !preset || !FREQ_OK(preset->rx) || !FREQ_OK(preset->tx) ||
+	    preset->rx > FREQ_SAVED_MAX || preset->tx > FREQ_SAVED_MAX ||
+	    RADIO_State() == RADIO_TX || UPD_Busy() || PROGRAM_Busy())
+		return false;
+	uint32_t offset = preset->tx > preset->rx ? preset->tx - preset->rx : preset->rx - preset->tx;
+	if (offset >= OFFSET_LIMIT)
+		return false;                     /* use a memory for splits that the VFO log cannot store */
+	repeater_listen(0);
+	dw_end();
+	side_save();
+	Side_t *to = &s_side[side];
+	channel_vfo(&to->vfo, preset);
+	to->mr = false;
+	to->ch = -1;
+	to->name[0] = 0;
+	s_vfo_kept[side] = false;
+	s_vfo_offset[side] = offset;
+	s_mode[side] = 0;
+	s_asc.map_ready = false;
+	side_load((uint8_t)side);
+#if SETTINGS_ENABLE_SAVE
+	save_soon();
+#endif
+	return true;
+}
+
+static bool repeater_polish(void) { return gSq3a.language != 0; }
+
+const RepeaterFeature_t *APP_Repeater(void)
+{
+	static const RepeaterFeature_t feature = {
+		.listen = repeater_listen,
+		.assign = repeater_assign,
+		.save_free = repeater_save_free,
+		.polish = repeater_polish,
+	};
+	return &feature;
+}
+
+/* app/zone.h. set is the selected side only: switch sides on the main screen to change the other. */
 
 unsigned APP_Zone(unsigned side)
 {
@@ -4165,6 +4242,7 @@ bool APP_Background(void (*tick)(bool run))
 
 static void app_leave(const AppDef_t *a)
 {
+	repeater_listen(0);
 	if (a && !s_paused) {
 		s_leaving = a;
 		a->leave();
@@ -4632,7 +4710,9 @@ static void app_close(AppsResult_t r)
 	s_app = 0;
 	TEXT_End();                          /* a field it was typing in is gone */
 	app_leave(a);
-	if (r == APPS_TUNE) {                /* the VFO on that frequency (VFO mode, no shift) */
+	if (r == APPS_MAIN) {
+		go(SCREEN_MAIN);
+	} else if (r == APPS_TUNE) {         /* the VFO on that frequency (VFO mode, no shift) */
 		s_mr = false;
 		s_ch = -1;
 		gVfo.tx_freq = 0;

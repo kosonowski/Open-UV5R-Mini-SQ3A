@@ -63,6 +63,13 @@ export async function newerOurs(site, now = Date.now(), get = (u, o) => fetch(u,
 export const shelfVersion = (market, have) => market?.versions.find(v => v.extra && (!have || (v.api >>> 16 === have.api >>> 16 && (v.api & 0xFFFF) <= (have.api & 0xFFFF)))) || null;
 export const builtOf = (version, app) => version?.extra?.find(x => x.name === app.name && x.sum === app.sum) || null;
 
+export function repeaterCatalogueUpdate(apps, version, radio) {
+  const app = apps.find(row => row.pinned && row.name === 'REPEATERS');
+  const installed = radio.ext?.find(row => row.name === 'REPEATERS');
+  if (!app || !installed || !radio.shelf || app.ver <= installed.ver) return null;
+  return builtOf(version, app) ? app : null;
+}
+
 // The site's built one, for this radio; null: there is none of this source
 export async function fetchOurs(base, version, app, have, get = u => fetch(u)) {
   const x = builtOf(version, app);

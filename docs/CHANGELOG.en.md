@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The **Repeaters** add-on browses the Polish 2 m and 70 cm FM catalogue on the radio. Search by callsign or district, listen to the highlighted entry, and assign it to VFO A, VFO B or a free memory.
+
 ## S.1.39 · 15 December 2026
 
 ### Backlight, Multiwatch, Bluetooth and the Android programmer

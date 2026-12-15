@@ -296,6 +296,13 @@ static const AppLocale_t app_labels[] = {
 	  "MENU  NOWA RUNDA\n"
 	  "*  WYCZY\206\201\n"
 	  "EXIT  WYJD\207" },
+	{ "REPEATERS", "PRZEMIENNIKI", 0xb7879ebeu,
+	  "G\205RA/D\205\203  LISTA\n"
+	  "=  ODS\203UCH\n"
+	  "1  SZUKAJ ZNAKU\n"
+	  "V/M  OKR\202G\n"
+	  "MENU  VFO LUB PAMI\202\201\n"
+	  "EXIT  WR\205\201" },
 	{ "RICKROLL", "RICKROLL", 0x7f907dfbu,
 	  "MENU  WY\206LIJ/STOP\n"
 	  "UP/DN  TEMPO O 1\n"

@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Support for the Repeaters add-on": "Obsługa dodatku Przemienniki",
   "Backlight timeout can be set to three minutes": "Podświetlenie można ustawić do 3 minut",
   "Flashlight has 5, 3 and 1 second pulse modes": "Latarka błyska co 5 s, 3 s lub 1 s",
   "Bluetooth confirms disconnection before pairing": "Bluetooth pyta o rozłączenie przed parowaniem",

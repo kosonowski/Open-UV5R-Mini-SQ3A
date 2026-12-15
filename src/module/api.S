@@ -428,6 +428,8 @@
 	goto APP_AprsFrequency
 	.balign 4
 	goto APP_SetAprsFrequency
+	.balign 4
+	goto APP_Repeater
 /* a function this build leaves out: a module calling it gets 0 back */
 	.section .text.api_none,"ax"
 	.weak APPS_FormatMhz
@@ -854,5 +856,7 @@ RADIO_TxPitch:
 APP_AprsFrequency:
 	.weak APP_SetAprsFrequency
 APP_SetAprsFrequency:
+	.weak APP_Repeater
+APP_Repeater:
 	r0 = 0
 	rts

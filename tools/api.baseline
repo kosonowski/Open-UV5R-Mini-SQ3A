@@ -225,6 +225,7 @@ fn BK4819_SetFrequency
 fn RADIO_TxPitch
 fn APP_AprsFrequency
 fn APP_SetAprsFrequency
+fn APP_Repeater
 var gAppTickMs 4 125
 var gAppsUptimeMs 4 125
 var gAppsTune 4 125

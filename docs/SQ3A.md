@@ -120,6 +120,18 @@ W **Narzędzia → Przemienniki** znajdziesz analogowe wpisy FM 2 m i 70 cm ozna
 
 Na stronie jest widoczna data danych z [Przemienniki.eu](https://przemienniki.eu/eksport-danych/). Plik katalogu odświeża się poleceniem `node web/tools/mkrepeaters.mjs YYYY-MM-DD`, podając datę pobrania. Przeglądarka pobiera mały katalog z GitHub Pages.
 
+### Przemienniki na radiu
+
+Zainstaluj **Przemienniki** w zakładce **Dodatki** wraz z firmware udostępniającym obsługę katalogu. Dodatek działa bez internetu. Obejmuje polskie przemienniki analogowe FM 2 m i 70 cm oznaczone w źródle jako działające lub testowane.
+
+- **GÓRA/DÓŁ** wybiera pozycję. **1** otwiera wyszukiwanie po fragmencie znaku. Klawisz **#** w polu tekstowym przełącza litery i cyfry.
+- **V/M** otwiera listę okręgów znaków **SR0–SR9**. Wybierz cyfrę lub użyj strzałek i zatwierdź przez **MENU**. Tu widać datę katalogu.
+- **=** włącza lub wyłącza odsłuch. Po przewinięciu radio słucha wyjścia bieżącego przemiennika z bramką szumów. Wyjście z aplikacji przywraca poprzedni VFO.
+- **MENU → 1 lub 2** ustawia odpowiednio VFO A lub B, zachowując częstotliwości RX i TX oraz ton dostępu z bazy. **MENU → 3** zapisuje pozycję w pierwszym wolnym kanale. Wpisy bez danych TX i splity poza zakresem ustawienia VFO można zapisać w pamięci.
+
+Przy przygotowaniu wydania pobierz świeży eksport poleceniem `node web/tools/mkrepeaters.mjs YYYY-MM-DD` i zapisz wspólny plik `web/data/repeaters.json` w Git. Publikacja Pages pobiera świeży eksport i używa go jednocześnie w programatorze i dodatku. Gdy źródło jest niedostępne, używa katalogu zapisanego w repozytorium. Lokalne wydanie odtwarza zapisany katalog lub przyjmuje nowszy plik przez opcję `--repeaters`. Nowsza data podnosi wersję dodatku w katalogu. Jeżeli dodatek jest już w radiu, instalator dołącza nowszą bazę podczas aktualizacji systemu wybranego z listy wydań. Samą bazę można też odświeżyć z karty **Przemienniki** w **Dodatkach**.
+
+
 ## Przesunięcie przemiennika w pamięci kanałów
 
 Od wersji 1.0.29 w trybie **MR** klawisz **MENU** zapisuje zmianę odstępu lub kierunku w wybranym kanale. **EXIT** anuluje bieżącą edycję. Zmiany ze zdalnych ustawień zapisują się od razu. Kanał tylko do odbioru pozostaje zablokowany dla TX.

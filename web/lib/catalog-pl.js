@@ -37,6 +37,7 @@ export const catalogue = {
   P25: ['P25', 'Odbiera P25 Phase 1 przez przewód audio. Wyszukuje kanały kontrolne, śledzi wywołania i wyświetla rozmówców oraz grupy. Tylko odbiór.'],
   PAGER: ['Pager', 'Odbiera POCSAG (512, 1200, 2400 b/s) i zachowuje ostatnie osiem wiadomości. Wbudowany modem FSK obsługuje eksperymentalny odbiór bez przewodu. Obsługa FLEX zależy od wersji i przewodu audio.'],
   'RADIO ID': ['Identyfikator radia', 'Odczytuje 32-bajtowy fabryczny rekord urządzenia w wariantach NRF i NRFB.'],
+  REPEATERS: ['Przemienniki', 'Baza polskich przemienników FM 2 m i 70 cm dostępna bez internetu. Wyszukaj znak, wybierz okręg i włącz odsłuch albo zapisz przemiennik do VFO lub wolnego kanału.'],
   REFLEX: ['Refleks', 'Naciśnij cyfrę, gdy ekran zrobi się zielony. Aplikacja zapisuje najlepszy i średni czas reakcji.'],
   RICKROLL: ['Rickroll', 'Odtwarza melodię złożoną z tonów na wybranym kanale.'],
   SAT: ['Satelity FM', 'Nasłuch satelitów FM z korektą przesunięcia Dopplera podczas przelotu. Tylko odbiór.'],

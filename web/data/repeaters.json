@@ -1,4 +1,4 @@
-{"date": "2026-12-14", "repeaters": [
+{"date": "2026-12-15", "repeaters": [
     {"name":"SR0CK","rx":43906250,"tx":43146250,"txTone":770,"band":"70cm","qth":"Serock","locator":"KO02MM","testing":false,"toneBurst":false},
     {"name":"SR0DZ","rx":43953750,"tx":43193750,"txTone":0,"band":"70cm","qth":"Serock","locator":"KO02MM","testing":false,"toneBurst":false},
     {"name":"SR0GOL","rx":43913750,"tx":43153750,"txTone":0,"band":"70cm","qth":"","locator":"KO00GE81","testing":false,"toneBurst":false},
@@ -111,6 +111,7 @@
     {"name":"SR4UVE","rx":43860000,"tx":43100000,"txTone":948,"band":"70cm","qth":"Paslek","locator":"JO94TB","testing":false,"toneBurst":false},
     {"name":"SR4WA","rx":43812500,"tx":43052500,"txTone":670,"band":"70cm","qth":"Wawrowice","locator":"JO93RK","testing":true,"toneBurst":false},
     {"name":"SR4X","rx":14560000,"tx":14500000,"txTone":670,"band":"2m","qth":"Juchnowiec","locator":"KO13NA","testing":false,"toneBurst":false},
+    {"name":"SR5CBA","rx":43872500,"tx":43112500,"txTone":1273,"band":"70cm","qth":"Warszawa","locator":"KO02ME","testing":false,"toneBurst":false},
     {"name":"SR5CI","rx":43843750,"tx":43083750,"txTone":1273,"band":"70cm","qth":"Ciechanow","locator":"KO02HV","testing":false,"toneBurst":false},
     {"name":"SR5E","rx":43937500,"tx":43177500,"txTone":1273,"band":"70cm","qth":"Warszawa-Ochota","locator":"KO02LF","testing":false,"toneBurst":false},
     {"name":"SR5ECHO","rx":14570000,"tx":14570000,"txTone":0,"band":"2m","qth":"WARSZAWA","locator":"KO02KE","testing":true,"toneBurst":false},
@@ -185,6 +186,7 @@
     {"name":"SR6WS","rx":43892500,"tx":43132500,"txTone":948,"band":"70cm","qth":"Wielka Sowa","locator":"JO80FQ","testing":false,"toneBurst":false},
     {"name":"SR6WY","rx":43907500,"tx":43147500,"txTone":719,"band":"70cm","qth":"Wysoka k. Gory Sw Anny","locator":"JO90BL","testing":false,"toneBurst":false},
     {"name":"SR7ABZ","rx":14527500,"tx":14467500,"txTone":885,"band":"2m","qth":"Busko-Zdroj","locator":"KO00IL","testing":false,"toneBurst":false},
+    {"name":"SR7CBA","rx":43112500,"tx":43872500,"txTone":1273,"band":"70cm","qth":"","locator":"KO02ME","testing":false,"toneBurst":false},
     {"name":"SR7E","rx":14576250,"tx":14516250,"txTone":770,"band":"2m","qth":"Belchatow","locator":"JO91PG","testing":false,"toneBurst":true},
     {"name":"SR7KFX","rx":43826250,"tx":43066250,"txTone":885,"band":"70cm","qth":"Wielenin","locator":"JO92JA","testing":false,"toneBurst":false},
     {"name":"SR7KI","rx":43872500,"tx":43112500,"txTone":885,"band":"70cm","qth":"RTCN Swiety Krzyz EmiTel - Lysa Gora/Nowa Slupia","locator":"KO00MU","testing":false,"toneBurst":false},
@@ -198,6 +200,7 @@
     {"name":"SR7PB","rx":43865000,"tx":43105000,"txTone":0,"band":"70cm","qth":"Baltow","locator":"KO01SA","testing":false,"toneBurst":false},
     {"name":"SR7SC","rx":43932500,"tx":43172500,"txTone":1188,"band":"70cm","qth":"Skierniewice","locator":"KO01BX","testing":false,"toneBurst":false},
     {"name":"SR7SI","rx":43882500,"tx":43122500,"txTone":770,"band":"70cm","qth":"Sieradz","locator":"JO91IO","testing":false,"toneBurst":false},
+    {"name":"SR7SSR","rx":43902500,"tx":43142500,"txTone":1230,"band":"70cm","qth":"Belchatow","locator":"JO91QI","testing":false,"toneBurst":false},
     {"name":"SR7ST","rx":43915000,"tx":43155000,"txTone":1109,"band":"70cm","qth":"Staszow - wieza   Polkomtel Sp. z o.o. - Plus","locator":"KO00MN","testing":false,"toneBurst":false},
     {"name":"SR7SZ","rx":43918750,"tx":43158750,"txTone":1109,"band":"70cm","qth":"Staszow - wieza Polkomtel Sp. z o.o.","locator":"KO00MN","testing":false,"toneBurst":false},
     {"name":"SR7TM","rx":43867500,"tx":43107500,"txTone":1188,"band":"70cm","qth":"Tomaszow Mazowiecki","locator":"KO01AN","testing":false,"toneBurst":false},
