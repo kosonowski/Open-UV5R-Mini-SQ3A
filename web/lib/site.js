@@ -7,6 +7,7 @@ const icons = {
   updates: 'M20 5v5h-5M4 19v-5h5m-4-4a7 7 0 0 1 11-4l4 4M4 14l4 4a7 7 0 0 0 11-4',
   apps: 'M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z',
   tools: 'M3 6h5m4 0h9M3 17h10m4 0h4M8 3h4v6H8Zm5 11h4v6h-4Z',
+  android: 'M6 3h12v18H6Zm5 15h2',
   make: 'm7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
   changes: 'M4 5h16M4 12h16M4 19h11',
   wiki: 'M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-5-2-10 1v14',
@@ -32,6 +33,7 @@ export function mountSite(language) {
     ['apps', 'remote.html#apps', 'Dodatki', 'Add-ons'],
     ['tools', 'remote.html#tools', 'Narzędzia', 'Tools'],
     ['make', 'remote.html#make', 'Twórz aplikacje', 'App builder'],
+    ['android', page === 'home' ? '#android' : 'index.html#android', 'Android', 'Android'],
     ['changes', page === 'home' ? '#changes' : 'index.html#changes', 'Historia zmian', 'Changelog'],
     ['wiki', 'wiki/index.html', 'Instrukcja', 'User guide'],
     ['source', 'https://github.com/kosonowski/Open-UV5R-Mini-SQ3A', 'GitHub', 'GitHub'],
@@ -55,9 +57,10 @@ export function mountSite(language) {
   top.before(nav);
   const mark = () => {
     if (workspace) return;
-    const active = page === 'home' && location.hash === '#changes' ? 'changes' : page;
+    const section = location.hash.slice(1);
+    const active = page === 'home' && ['android', 'changes'].includes(section) ? section : page;
     nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    document.getElementById('n-' + active).setAttribute('aria-current', 'page');
+    document.getElementById('n-' + active).setAttribute('aria-current', active === page ? 'page' : 'location');
   };
   mark();
   window.addEventListener('hashchange', mark);

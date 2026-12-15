@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Strona główna ma osobną sekcję aplikacji Baofeng UV5R na Androida z przyciskiem pobrania APK i instrukcją połączenia.
+
 - **Ręczna kalibracja akumulatora.** Wpisz aktualny poziom naładowania klawiaturą radia, aby skorygować skalę procentową także przy częściowym naładowaniu.
 
 - **Cel powrotu Multiwatch.** Wybierz, czy po powrocie na A lub ręcznym wznowieniu Multiwatch panel B ma pokazać ostatni odebrany kanał, czy kanał ustawiony na VFO-B.

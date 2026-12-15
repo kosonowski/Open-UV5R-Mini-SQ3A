@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The home page gives Baofeng UV5R for Android its own section with an APK download and a setup guide.
+
 - **Manual battery calibration.** Enter the current charge percentage on the radio keypad to calibrate the display at partial charge.
 
 - **Multiwatch return channel.** Choose whether B shows the last heard channel or the channel assigned to VFO-B when you return to A or manually resume Multiwatch.

@@ -151,6 +151,26 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .sq3a-hero { padding-block: 1.5rem 3rem; }
 .sq3a-hero .intro { max-width: 50ch; }
 .sq3a-radio-shot { background: #12253c; box-shadow: 0 1rem 2rem rgb(16 37 60 / 16%); }
+.sq3a-android {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem;
+  margin-bottom: 2rem; padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid var(--rule); border-inline-start: .25rem solid var(--accent);
+  border-radius: .85rem; background: var(--wash);
+  scroll-margin-top: calc(var(--head) + 1rem);
+}
+.sq3a-android-copy { flex: 1 1 28rem; min-width: 0; }
+.sq3a-android-heading { display: flex; align-items: center; gap: .85rem; }
+.sq3a-android-heading img { flex: none; border-radius: .75rem; }
+.sq3a-android-heading h2 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.65rem); line-height: 1.18; letter-spacing: -.025em; }
+.sq3a-android-copy p { margin: .65rem 0 0; max-width: 58ch; }
+.sq3a-android-meta { display: flex; flex-wrap: wrap; gap: .25rem .8rem; color: var(--muted); font-size: .86rem; }
+.sq3a-android-meta #android-release { color: var(--ink); font-weight: 650; }
+.sq3a-android-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.sq3a-android-actions p { flex-basis: 100%; margin: 0; }
+@media (max-width: 29rem) {
+  .sq3a-android-actions { flex: 1 0 100%; }
+  .sq3a-android-actions .button { flex: 1 1 auto; justify-content: center; }
+}
 .sq3a-card:hover { border-color: var(--accent); }
 .sq3a-card[hidden] { display: none; }
 .sq3a-card h3 { margin-bottom: .5rem; }
