@@ -12,6 +12,7 @@
 
 void ST7735S_Init(void);
 void ST7735S_SetBacklight(bool on);
+void ST7735S_SetDisplay(bool on);  /* show or blank the panel while retaining the frame memory */
 /* While on, ST7735S_Init leaves the backlight off (power-on starts the LCD up to three times: one light, with the
  * picture, instead of 2-3 flashes; Sean, 2026-11-27). */
 void ST7735S_KeepDark(bool on);

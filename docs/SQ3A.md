@@ -74,7 +74,7 @@ W **MENU → APLIKACJE → MIERNIK S** duży odczyt zajmuje cztery pozycje, łą
 
 Za ten ekran odpowiada system radia. Poprawkę zawiera **firmware 1.0.27**. Zainstalowany moduł **SIGNAL METER 1.3** można zachować.
 
-W **MENU → SYSTEM → PULS CZUWANIA** wybierz **WYŁ.**, **DIODA**, **PODŚWIETLENIE** lub **DIODA + PODŚW.**. Błysk podświetlenia działa po wygaszeniu ekranu przez jego zwykły licznik. Firmware steruje linią podświetlenia LCD. Jeżeli klawiatura Twojego egzemplarza jest podłączona do tej samej linii, rozbłyśnie razem z ekranem.
+W **MENU → SYSTEM → PULS CZUWANIA** wybierz **WYŁ.**, **DIODA**, **PODŚWIETLENIE** lub **DIODA + PODŚW.**. Błysk podświetlenia działa po wygaszeniu ekranu przez zwykły licznik. W trakcie błysku obraz LCD pozostaje wygaszony. Jeżeli klawiatura Twojego egzemplarza jest podłączona do tej samej linii podświetlenia, rozbłyśnie razem z nim.
 
 **ODSTĘP BŁYSKÓW** ustala wspólny odstęp od 1 do 60 sekund (domyślnie 5). **ALARM BATERII** to osobny przełącznik. Po włączeniu radio daje dwa krótkie czerwone błyski w czuwaniu, gdy fabryczna kalibracja wskazuje niski poziom baterii. Czerwony sygnał ma wtedy pierwszeństwo przed zielonym pulsem. Alarm jest wyciszony podczas wykrytego ładowania, odbioru z otwartą blokadą i nadawania. Po aktualizacji dotychczasowe ustawienie zielonej diody zostaje zachowane. Alarm domyślnie jest wyłączony.
 

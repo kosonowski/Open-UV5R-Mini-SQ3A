@@ -143,7 +143,7 @@ static bool     s_ptt_armed;             /* both PTTs released since power-on be
 static uint32_t s_ptt_filtered;         /* voice debounce state, also used to keep handoffs muted during CW waits */
 #endif
 static KEY_Code_t s_key_held;           /* the key down now (key_event; defined there) */
-enum { PULSE_GREEN = 1, PULSE_RED = 2, PULSE_LIGHT = 4, PULSE_STARTED = 8, PULSE_ALERT = 16 };
+enum { PULSE_GREEN = 1, PULSE_RED = 2, PULSE_LIGHT = 4, PULSE_STARTED = 8, PULSE_ALERT = 16, PULSE_BLANK = 32 };
 static uint8_t  s_awake_outputs;
 static uint8_t  s_mic_on = 1;            /* MIC METER: 1 shows the bar and reads the chip for it, 0 neither; saved in bit 7 of EXT_SLEEP (inverted) */
 static uint8_t  s_mic;                   /* the microphone level while transmitting after the gain, in quarter segments (0..48), falling slowly */
@@ -5826,6 +5826,10 @@ static void light_wake(void)
 {
 	s_light_ms = 0;
 	if (!s_light_on) {
+		if (s_awake_outputs & PULSE_BLANK) {
+			s_awake_outputs &= (uint8_t)~PULSE_BLANK;
+			ST7735S_SetDisplay(true);
+		}
 		s_light_on = true;
 		ST7735S_SetBacklight(true);
 	}
@@ -6152,21 +6156,23 @@ static void duty_tick(uint16_t off_ms, uint16_t listen_ms)
 
 static bool sleep_rx_free(void);         /* below */
 
-/* During the burst the idle lights temporarily own their outputs. RX, TX and the normal backlight timer take over
- * as soon as the radio becomes busy. Battery monitoring samples after the brief change in backlight load. */
+/* Backlight pulses keep the panel blank throughout timed-out standby. RX, TX and the normal backlight timer
+ * take over when the radio becomes busy. Battery monitoring samples after the brief change in backlight load. */
 static void standby_lights(bool idle)
 {
 	uint8_t next = 0, mode = gSq3a.awake_pulse;
 
 	if (idle && (mode || gSq3a.low_battery_led)) {
+		if ((mode & SQ3A_PULSE_LIGHT) && !s_light_on)
+			next |= PULSE_BLANK;
 		s_blink_ms = (uint16_t)(s_blink_ms + APP_TICK_MS);
 		if (s_blink_ms >= (gSq3a.awake_led_period + 1u) * 1000u) {
 			s_blink_ms = 0;
-			next = PULSE_STARTED;
+			next |= PULSE_STARTED;
 			if (gSq3a.low_battery_led && BATTERY_Low() && !BATTERY_Charging())
 				next |= PULSE_ALERT;
 		} else if (s_blink_ms < 260u)
-			next = s_awake_outputs & (PULSE_STARTED | PULSE_ALERT);
+			next |= s_awake_outputs & (PULSE_STARTED | PULSE_ALERT);
 
 		if (next & PULSE_STARTED) {
 			if (next & PULSE_ALERT) {
@@ -6174,7 +6180,8 @@ static void standby_lights(bool idle)
 					next |= PULSE_RED;
 			} else if ((mode & SQ3A_PULSE_LED) && s_blink_ms < 50u)
 				next |= PULSE_GREEN;
-			if ((mode & SQ3A_PULSE_LIGHT) && !s_light_on && s_blink_ms < 80u)
+			/* If the backlight timed out on this tick, give the panel time to blank before pulsing it. */
+			if ((next & s_awake_outputs & PULSE_BLANK) && s_blink_ms < 80u)
 				next |= PULSE_LIGHT;
 		}
 	} else
@@ -6185,8 +6192,12 @@ static void standby_lights(bool idle)
 		IO_LedRx((next & PULSE_GREEN) != 0);
 	if ((changed & PULSE_RED) && RADIO_State() != RADIO_TX)
 		IO_LedTx((next & PULSE_RED) != 0);
-	if ((changed & PULSE_LIGHT) && !s_light_on)
-		ST7735S_SetBacklight((next & PULSE_LIGHT) != 0);
+	if ((changed & PULSE_LIGHT) && !(next & PULSE_LIGHT) && !s_light_on)
+		ST7735S_SetBacklight(false);
+	if (changed & PULSE_BLANK)
+		ST7735S_SetDisplay(!(next & PULSE_BLANK));
+	if ((changed & PULSE_LIGHT) && (next & PULSE_LIGHT))
+		ST7735S_SetBacklight(true);
 	s_awake_outputs = next;
 }
 

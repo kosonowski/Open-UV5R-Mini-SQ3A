@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Błysk podświetlenia w czuwaniu zostawia wygaszony ekran czarny. Obraz wraca po naciśnięciu klawisza lub po rozpoczęciu odbioru.
 - Multiwatch na VFO-B zachowuje ikony kanału wskazanego dużą nazwą. Podgląd skanowania zmienia tylko mały wiersz nad nazwą.
 - Aktywny odbiór na ekranie głównym sygnalizuje zielona antena w kształcie Y.
 - Katalog pokazuje powiększane zrzuty ekranów Skórek radia i Menedżera zadań. Domyślnym motywem strony i instrukcji jest jasny.

@@ -1,4 +1,5 @@
 // SQ3A_FW_DIR=build/fw node tests/standby_lights_emu.mjs
+// Add --screen to verify the LCD panel and its backlight independently.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -6,7 +7,9 @@ import { createInterface } from 'node:readline';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, putSetting } from '../web/lib/settings.js';
 
-const file = 'build/tmp/standby-lights.bin', saved = 'build/tmp/standby-lights-saved.bin';
+const screenTest = process.argv.includes('--screen');
+const file = screenTest ? 'build/tmp/standby-screen.bin' : 'build/tmp/standby-lights.bin';
+const saved = 'build/tmp/standby-lights-saved.bin';
 const image = Buffer.alloc(0x200000, 255);
 const settings = Buffer.alloc(0x60);
 settings[0] = 4;
@@ -28,10 +31,11 @@ writeFileSync(file, image);
 class Radio extends LineLink {
   constructor(flash) {
     super();
-    this.level = { red: false, green: false, backlight: false };
+    this.level = { red: false, green: false, backlight: false, panel: false };
     this.events = [];
     this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir',
-      process.env.SQ3A_FW_DIR || 'build/fw', '--serve', '--pins', '--calib', '--boot-adc', '690', '--ext', flash],
+      process.env.SQ3A_FW_DIR || 'build/fw', '--serve', '--pins', '--calib', '--boot-adc', '690', '--ext', flash,
+      ...(screenTest ? ['--lcd'] : [])],
     { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.proc.stdout }).on('line', line => {
       assert(!line.startsWith('EXT WRITE OUTSIDE'), line);
@@ -40,11 +44,12 @@ class Radio extends LineLink {
         this.pin('green', !!(pins & 0x0200));
         this.pin('backlight', !!(pins & 0x0080));
       } else if (line.startsWith('#pr ')) this.pin('red', !!(parseInt(line.slice(4), 16) & 1));
+      else if (line.startsWith('#panel ')) this.pin('panel', line === '#panel 1');
       else if (line.startsWith('@')) this.gotText(line + '\n');
     });
   }
   pin(name, on) {
-    if (this.level[name] !== on) this.events.push({ name, on, time: this.now });
+    if (this.level[name] !== on) this.events.push({ name, on, time: this.now, panel: this.level.panel });
     this.level[name] = on;
   }
   async write(bytes) { this.proc.stdin.write(new TextDecoder().decode(bytes).replace(/\r\n/g, '\n') + '\n\n'); }
@@ -69,6 +74,44 @@ class Radio extends LineLink {
   async set(name, value) { return (await putSetting(this, this.row(name).id, value)).value; }
   rises(name) { return this.events.filter(event => event.name === name && event.on); }
   stop() { this.proc.kill(); }
+}
+
+if (screenTest) {
+  const radio = new Radio(file);
+  try {
+    await radio.settings();
+    await radio.set('WATCH MODE', 1);
+    await radio.set('FREQUENCY', '145.500');
+    await radio.set('BAT SAVE', 0);
+    await radio.set('LED INTERVAL', 0);
+    await radio.set('AWAKE LED', 3);
+    await radio.cmd('key EXIT 80');
+    await radio.wait(250);
+    assert(radio.level.panel && radio.level.backlight, 'the radio starts with the screen visible');
+    await radio.wait(5200);
+    radio.events.length = 0;
+    await radio.wait(2350);
+    const flashes = radio.rises('backlight');
+    assert(flashes.length >= 2 && radio.rises('green').length >= 2, 'both standby lights still flash');
+    assert(flashes.every(event => !event.panel) && !radio.rises('panel').length,
+      'the LCD stays blank throughout repeated backlight flashes');
+
+    const start = await radio.time();
+    while (!radio.level.backlight && await radio.time() - start < 1200) { /* wait for the next flash */ }
+    assert(radio.level.backlight && !radio.level.panel, 'the key can wake the radio during a blank flash');
+    await radio.cmd('key MENU 80');
+    await radio.wait(250);
+    assert(radio.level.panel && radio.level.backlight, 'pressing a key restores the display and backlight');
+    assert((await radio.cmd('state'))[0].includes('screen MENU'));
+    await radio.cmd('key EXIT 80');
+    await radio.wait(5450);
+    assert(!radio.level.panel, 'the screen blanks again after its normal timeout');
+    await radio.control('RX 14550000 180');
+    await radio.wait(550);
+    assert(radio.level.panel && radio.level.backlight && radio.level.green, 'reception restores the display and lights the RX indicator');
+    console.log('ok: panel remains blank during standby pulses and shows the screen after a key or reception');
+  } finally { radio.stop(); }
+  process.exit(0);
 }
 
 let radio = new Radio(file);

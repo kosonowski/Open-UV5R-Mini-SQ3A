@@ -556,6 +556,8 @@ def main():
         p.write_hooks[0x1E4308] = lambda base, v: ak.append(v.to_bytes(4, 'little'))
         p.write_hooks[0x1E4304] = lambda base, v: ad.append(v.to_bytes(4, 'little'))
         if a.pins:                               # the lights an app drives: PB6 lamp, PB7 backlight, PB9 green; PR0 red
+            if a.lcd:
+                m.lcd.on_display = lambda on: print('#panel %d' % on, flush=True)
             pb_last = [None]
             pb_old = p.write_hooks.get(0x1E5040)
 

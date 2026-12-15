@@ -107,6 +107,11 @@ void ST7735S_SetBacklight(bool on)
 	GPIO_Write(PIN_LCD_BACKLIGHT, on);
 }
 
+void ST7735S_SetDisplay(bool on)
+{
+	LCD_Command(on ? 0x29 : 0x28);                       /* DISPON / DISPOFF */
+}
+
 void ST7735S_KeepDark(bool on)
 {
 	s_keep_dark = on;

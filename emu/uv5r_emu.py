@@ -274,6 +274,8 @@ class ST7735S:
         self.frames = 0
         self.cmds = Counter()
         self.madctl = 0
+        self.display_on = False
+        self.on_display = None
 
     def byte(self, b):
         if self.dc == 0:
@@ -282,6 +284,12 @@ class ST7735S:
             if b == 0x2C:
                 self.x, self.y, self.pix = self.x0, self.y0, []
                 self.frames += 1
+            elif b == 0x28 or b == 0x29:
+                on = b == 0x29
+                if self.display_on != on:
+                    self.display_on = on
+                    if self.on_display:
+                        self.on_display(on)
             return
         if self.cmd == 0x2C:
             self.pix.append(b)

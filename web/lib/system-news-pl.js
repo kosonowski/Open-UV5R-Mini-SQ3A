@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Standby backlight flashes keep the LCD blank": "Ekran wygaszony podczas błysku czuwania",
   "Multiwatch B tags follow the displayed channel": "Ikony Multiwatch B z wyświetlanego kanału",
   "Green antenna icon during reception": "Zielona ikona anteny podczas odbioru",
   "S-meter scale and adjustable refresh interval": "Nowa skala i odświeżanie S-metru",

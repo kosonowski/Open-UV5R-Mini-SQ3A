@@ -87,7 +87,7 @@ Pierwsze ustawienie włącza łącze Bluetooth. Dalej są moduły BLE. [Bluetoot
 | `BATTERY`, **KALIBR. BATERII** | Ikona, procent lub napięcie. Możesz ustawić aktualne 100% po ładowaniu albo wrócić do skali domyślnej. |
 | `BAT SAVE` | Tryb oszczędzania, proporcje 1:1, 1:2, 1:4 lub wyłączony. |
 | `SLEEP`, `CHG SLEEP` | Opóźnienie uśpienia i zachowanie podczas ładowania. |
-| **PULS CZUWANIA**, **ODSTĘP BŁYSKÓW** | Wybierz zieloną diodę, podświetlenie, oba naraz lub wyłączenie. Ustaw odstęp 1–60 s. Podświetlenie błyska po wygaszeniu ekranu. |
+| **PULS CZUWANIA**, **ODSTĘP BŁYSKÓW** | Wybierz zieloną diodę, podświetlenie, oba naraz lub wyłączenie. Ustaw odstęp 1–60 s. Podświetlenie błyska po wygaszeniu ekranu, a LCD pozostaje czarny. |
 | **ALARM BATERII** | Dwa czerwone błyski przy słabej baterii. Alarm działa w czuwaniu poza ładowaniem. |
 | `SLEEP NOW` | Ręczne uśpienie radia. |
 | `AUTO LOCK`, `LOCK PTT` | Samoczynna blokada klawiszy i objęcie nią PTT. |
