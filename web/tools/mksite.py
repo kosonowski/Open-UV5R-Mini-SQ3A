@@ -216,13 +216,13 @@ def make_changelog(out, index):
     """Render the fork's published release notes in each site language."""
     from mkwiki import convert
 
-    heading = re.compile(r'^## (?:SQ3A Edition )?(S\.(?:\d{2}\.\d+|\d+\.\d+\.\d+)|\d+\.\d+\.\d+) · [^\n]+\n', re.MULTILINE)
+    heading = re.compile(r'^## (?:SQ3A Edition )?(S\.\d+\.\d+(?:\.\d+)?|\d+\.\d+\.\d+) · [^\n]+\n', re.MULTILINE)
 
     def tag_number(label):
         if not label.startswith('S.'):
             return label
         parts = label[2:].split('.')
-        return '.'.join([*parts[0], parts[1]] if len(parts) == 2 else parts)
+        return '.'.join([parts[0], '0', parts[1]] if len(parts) == 2 else parts)
 
     localized = {}
     for lang, source in [('pl', 'CHANGELOG.md'), ('en', 'docs/CHANGELOG.en.md')]:

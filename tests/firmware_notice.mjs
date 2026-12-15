@@ -1,6 +1,6 @@
 // Run with node tests/firmware_notice.mjs. No radio or network needed.
 import assert from 'node:assert/strict';
-import { installerSha, loadVersion, recentVersionOptions, versionLabel } from '../web/lib/versions.js';
+import { installerSha, loadVersion, radioVersionLabel, recentVersionOptions, versionLabel } from '../web/lib/versions.js';
 import { firmwareUpgrade } from '../web/lib/updater.js';
 
 const releases = ['1.0.30', '1.0.29', '1.0.9'].map((version, n) => ({
@@ -21,16 +21,27 @@ for (const build of ['v1.0.29', 'v1.0.29-web-4f2a9c1d-c5a01', '2222222-web']) {
 }
 assert.equal(check('v1.0.9', 'SQ3A-1.0.9').to.tag, 'v1.0.30');
 assert.equal(check('v1.0.9', 'S.10.9').to.tag, 'v1.0.30');
-assert.equal(versionLabel({ tag: 'v1.0.34', edition: 'SQ3A' }), 'S.10.34');
+assert.equal(check('v1.0.9', 'S.1.9').to.tag, 'v1.0.30');
+assert.equal(check('v1.0.9', 'S.1.0.9').to.tag, 'v1.0.30');
+const release36 = { tag: 'v1.0.36', edition: 'SQ3A' };
+assert.equal(versionLabel(release36), 'S.1.36');
+assert.equal(radioVersionLabel('S.10.36', release36), 'S.1.36');
+assert.equal(versionLabel({ tag: 'v10.0.34', edition: 'SQ3A' }), 'S.10.34');
 assert.equal(versionLabel({ tag: 'v1.10.34', edition: 'SQ3A' }), 'S.1.10.34');
 assert.equal(versionLabel({ tag: 'v1.0.25' }), 'v1.0.25');
-const rows = Array.from({ length: 10 }, (_, n) => [String(n), `S.10.${35 - n}`]);
+assert.equal(versionLabel({ sha: 'aa5aa5a55', edition: 'SQ3A' }), 'S.aa5aa5a');
+assert.equal(radioVersionLabel('S.10.29', releases[1]), 'S.1.29');
+assert.equal(radioVersionLabel('S.10.29', { tag: 'v10.0.29', edition: 'SQ3A' }), 'S.10.29');
+const rows = Array.from({ length: 10 }, (_, n) => [String(n), `S.1.${35 - n}`]);
 assert.deepEqual(recentVersionOptions(rows).map(([id]) => id), ['0', '1', '2', '3', '4']);
 assert.deepEqual(recentVersionOptions(rows, '7').map(([id]) => id), ['0', '1', '2', '3', '7']);
 const realFetch = globalThis.fetch;
 try {
   globalThis.fetch = async () => ({ ok: true, json: async () => ({ files: {}, features: [] }) });
-  for (const ref of ['S.10.29', 'SQ3A-1.0.29', 'v1.0.29']) assert.equal((await loadVersion('', index, ref)).sha, releases[1].sha);
+  for (const ref of ['S.1.29', 'S.10.29', 'SQ3A-1.0.29', 'v1.0.29']) assert.equal((await loadVersion('', index, ref)).sha, releases[1].sha);
+  const future = { tag: 'v10.0.29', edition: 'SQ3A', sha: 'b'.repeat(40) };
+  const withFuture = { releases: [...releases, future], commits: [...commits, future] };
+  assert.equal((await loadVersion('', withFuture, 'S.10.29')).sha, future.sha);
 } finally {
   globalThis.fetch = realFetch;
 }

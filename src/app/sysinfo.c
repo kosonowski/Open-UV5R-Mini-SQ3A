@@ -46,7 +46,7 @@ static void fill(void)
 }
 
 /* the release's number when built from a tag (v1.0.21, v1.0.21-web), else the commit (v1.0.20-3-g1ed9e7e,
- * 1ed9e7e-web): as the system's own screens show it (app/version.c FW_SHOW) */
+ * 1ed9e7e-web). Decode the build here so this module can run on earlier firmware too. */
 static const char *version(void)
 {
 	static char v[13] = FW_PREFIX;
@@ -58,11 +58,13 @@ static const char *version(void)
 			b = p + 2;
 	if (*b == 'v') {
 		b++;
-		if (b[0] >= '0' && b[0] <= '9' && b[1] == '.' &&
-		    b[2] >= '0' && b[2] <= '9' && b[3] == '.') {
-			v[sizeof FW_PREFIX - 1] = *b;
-			b += 2;
-			n = 1;
+		const char *minor = b;
+		while (*minor >= '0' && *minor <= '9')
+			minor++;
+		if (minor != b && minor[0] == '.' && minor[1] == '0' && minor[2] == '.') {
+			while (b < minor && n < sizeof v - sizeof FW_PREFIX)
+				v[sizeof FW_PREFIX - 1 + n++] = *b++;
+			b = minor + 2;
 		}
 	}
 	while (*b && *b != '-' && n < sizeof v - sizeof FW_PREFIX)

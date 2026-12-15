@@ -320,7 +320,7 @@ function render() {
       $('a-xspace').textContent = t("External flash: {0} apps, {1} of {2} KB.", have.ext.length, ext * 4, have.shelf.of * 4);
     }
     const installedRelease = releaseRef(target.h?.sha);
-    const installed = have.version ? radioVersionLabel(have.version) : installedRelease ? versionLabel(installedRelease) : have.build;
+    const installed = have.version ? radioVersionLabel(have.version, installedRelease) : installedRelease ? versionLabel(installedRelease) : have.build;
     $('a-sysnow').textContent = [installed, kindOf()?.toUpperCase(), have.batt >= 0 ? t("Battery {0}", percent.format(have.batt / 100)) : ''].filter(Boolean).join(' · ');
     $('a-build').textContent = have.stamp ? `${have.build} · ${have.stamp} UTC` : have.build;
   }

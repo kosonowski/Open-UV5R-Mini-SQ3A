@@ -760,6 +760,7 @@ async function checkAbout() {
       expect((await screen()).includes('2/2'), 'closing help restores SOFTWARE');
       await r.key('1');
       expect((await r.state()).includes('app SYSTEM_INFO'), '1 still opens SYSTEM INFO from SOFTWARE');
+      expect((await screen()).includes(radioVersionLabel(info.version).toUpperCase()), 'SYSTEM INFO uses the same release label as ABOUT');
       await r.key('EXIT');
       expect((await screen()).includes('2/2'), 'SYSTEM INFO returns to the previous page');
       await r.key('UP');

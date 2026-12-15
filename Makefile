@@ -83,13 +83,12 @@ CFG_HEX := $(if $(CFG_BITS),$(shell v=0; for b in $(CFG_BITS); do v=$$((v*2+b));
 # always rebuilt.
 FW_BUILD := $(shell git describe --always --dirty --abbrev=7 2>/dev/null || echo dev)$(if $(CFG_HEX),-c$(CFG_HEX))
 $(BUILD)/src/app/version.o: CFLAGS += -DFW_BUILD='"$(FW_BUILD)"'
-# Display single-digit major and minor numbers together (1.0.35 becomes S.10.35).
-# Keep FW_BUILD and the unabbreviated component numbers available to old update clients.
+# Omit a zero minor component from the display label (1.0.36 becomes S.1.36).
+# Keep FW_BUILD and the full version available to update clients.
 FW_PARTS = $(subst -, ,$(FW_BUILD))
 FW_SHOW = $(patsubst v%,%,$(if $(filter g%,$(FW_PARTS)),$(patsubst g%,%,$(lastword $(filter g%,$(FW_PARTS)))),$(firstword $(FW_PARTS))))
 FW_NUMBERS = $(subst ., ,$(FW_SHOW))
-FW_DIGITS = 0 1 2 3 4 5 6 7 8 9
-FW_LABEL = $(if $(and $(filter 3,$(words $(FW_NUMBERS))),$(filter $(FW_DIGITS),$(word 1,$(FW_NUMBERS))),$(filter $(FW_DIGITS),$(word 2,$(FW_NUMBERS)))),$(word 1,$(FW_NUMBERS))$(word 2,$(FW_NUMBERS)).$(word 3,$(FW_NUMBERS)),$(FW_SHOW))
+FW_LABEL = $(if $(and $(filter 3,$(words $(FW_NUMBERS))),$(filter 0,$(word 2,$(FW_NUMBERS)))),$(word 1,$(FW_NUMBERS)).$(word 3,$(FW_NUMBERS)),$(FW_SHOW))
 # UTC at build start. A release matrix can pin SOURCE_DATE_EPOCH. The browser
 # supplies FW_STAMP itself and reuses the radio's timestamp for patch bases.
 FW_STAMP := $(shell python -c "import sys,time; print(time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(int(sys.argv[1]) if sys.argv[1] else None)))" "$(SOURCE_DATE_EPOCH)")

@@ -33,7 +33,12 @@ export function installerSha(index) {
 }
 
 function sq3aLabel(ref) {
-  return 'S.' + ref.replace(/^(\d)\.(\d)\.(\d+)$/, '$1$2.$3');
+  return 'S.' + ref.replace(/^(\d+)\.0\.(\d+)$/, '$1.$2');
+}
+
+function legacySq3aLabel(release) {
+  const tag = release && isSq3aRelease(release) && /^v(\d)\.(\d)\.(\d+)$/.exec(release.tag);
+  return tag ? `S.${tag[1]}${tag[2]}.${tag[3]}` : null;
 }
 
 // Keep Git tags stable, and apply the fork's label only to SQ3A builds.
@@ -42,8 +47,11 @@ export function versionLabel(row) {
   return row.edition === 'SQ3A' ? sq3aLabel(ref.replace(/^v(?=\d)/, '')) : ref;
 }
 
-export function radioVersionLabel(label) {
-  return label.startsWith('SQ3A-') ? sq3aLabel(label.slice(5)) : label;
+export function radioVersionLabel(label, release) {
+  if (label.startsWith('SQ3A-')) return sq3aLabel(label.slice(5));
+  // The build identifies the release when an older compact label could have two meanings.
+  if (label === legacySq3aLabel(release)) return versionLabel(release);
+  return label.startsWith('S.') ? sq3aLabel(label.slice(2)) : label;
 }
 
 // A selected older entry stays usable after the list is collapsed.
@@ -92,7 +100,8 @@ export async function loadVersion(base, index, ref, log = () => {}) {
 function findLocal(index, ref) {
   const r = ref.toLowerCase();
   const rel = index.releases.find(x => x.tag === ref || versionLabel(x).toLowerCase() === r
-    || (isSq3aRelease(x) && `sq3a-${x.tag.slice(1)}` === r));
+    || (isSq3aRelease(x) && `sq3a-${x.tag.slice(1)}` === r))
+    ?? index.releases.find(x => legacySq3aLabel(x)?.toLowerCase() === r);
   if (rel) return index.commits.find(c => c.sha === rel.sha);
   const tip = index.commits.filter(c => (c.tips || []).includes(ref));
   if (tip.length === 1) return tip[0];

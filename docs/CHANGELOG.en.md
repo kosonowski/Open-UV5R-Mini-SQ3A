@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-## S.10.36 · 15 December 2026
+- Release labels omit a zero minor component, so the tag `v1.0.36` is shown as **S.1.36**. The installer still recognises earlier labels.
+
+## S.1.36 · 15 December 2026
 
 ### Reception, microphone meter and updates
 
@@ -12,12 +14,12 @@
 - After PTT-B, Multiwatch listens for the reply on the same channel’s receive frequency. Scanning resumes after the quiet interval set in **MW Resume**.
 - The LCD controller sleeps when the backlight times out and stops refreshing the panel. The picture returns about 120 ms after a key press or incoming signal. Standby backlight flashes leave the screen black.
 - **Updates** handles firmware updates and lists newer add-on versions. Install, update and remove modules in **Add-ons**.
-- SQ3A versions use short labels such as **S.10.35**. Version lists show the latest five releases and can expand to show older ones.
+- SQ3A versions use short labels such as **S.1.35**. Version lists show the latest five releases and can expand to show older ones.
 - The text startup screen shows the SQ3A version, UTC build date and time, and **SQ3A.PL**.
 - The firmware update card shows the current stage and measurable progress. Search and filters now sit above the app catalogue.
 - The home page describes SQ3A Edition’s firmware features and explains how to report bugs.
 
-## S.10.35 · 15 December 2026
+## S.1.35 · 15 December 2026
 
 ### Daylight display and link previews
 
@@ -34,7 +36,7 @@
 - The **System** menu keeps related audio, display, power, key, language and startup settings together.
 - The main-screen S-meter adds +30 and +50 dB ticks above S9. Only 20, 40 and 60 are labelled, including in the view with dBm.
 
-## S.10.34 · 15 December 2026
+## S.1.34 · 15 December 2026
 
 ### Clearer S-meter and adjustable refresh
 
@@ -44,14 +46,14 @@
 - The website sidebar has a green SQ3A.pl-style “Buy me a coffee” button in Polish and English.
 - Radio screenshots can be enlarged from the app catalogue. Research notices and requirements sit below the description and span the card.
 
-## S.10.33 · 15 December 2026
+## S.1.33 · 15 December 2026
 
 ### Continuous Multiwatch reception on VFO B
 
 - Multiwatch stays on the received B channel while squelch is open. It checks priority VFO A while scanning and after B falls quiet. PTT-A can still reply immediately on A.
 - The Polish home page and guide show screenshots captured with the firmware set to Polish. Click a screenshot to enlarge it in place.
 
-## S.10.32 · 15 December 2026
+## S.1.32 · 15 December 2026
 
 ### Android, AM reception and channel editor
 
@@ -63,7 +65,7 @@
 - The zone editor uses the full width of the tab. Find and select zone channels in one view.
 - Improved the layout of Channels, Radio settings, DTMF and VFO on narrower screens.
 
-## S.10.31 · 14 December 2026
+## S.1.31 · 14 December 2026
 
 ### Polish update messages
 
@@ -71,7 +73,7 @@
 - The **Apps** tab and cable installer show update progress and messages in Polish. Older release notes are now available in Polish.
 - Android 0.2.5 shows Polish explanations when the radio refuses a command. The screen preview follows the language selected on the radio.
 
-## S.10.30 · 14 December 2026
+## S.1.30 · 14 December 2026
 
 ### Website, installer and release history
 
@@ -131,7 +133,7 @@
 - **Empty zone.** Ordinary scanning displays **NO CHANNELS** if the zone has no eligible channels. Temporary skips in the two scanners are independent.
 - **Multiwatch resume.** After checking A, the radio no longer adds another minimum listening interval to the configured wait when B has no carrier.
 
-## S.10.29 · 14 December 2026
+## S.1.29 · 14 December 2026
 
 ### Repeater offsets in memory mode
 
@@ -141,7 +143,7 @@
 
 Changing channels, restarting and reading the same memory in two firmware versions were tested in the emulator. Updating a physical radio remains to be tested.
 
-## S.10.28 · 14 December 2026
+## S.1.28 · 14 December 2026
 
 ### Multiwatch VFO B
 
@@ -151,7 +153,7 @@ Changing channels, restarting and reading the same memory in two firmware versio
 
 The SR3XX entry from the channel editor's repeater directory was tested in the emulator. A physical radio test remains to be done.
 
-## S.10.27 · 14 December 2026
+## S.1.27 · 14 December 2026
 
 ### Signal Meter app
 
@@ -161,7 +163,7 @@ The SR3XX entry from the channel editor's repeater directory was tested in the e
 
 The firmware draws the meter. You can keep an installed **SIGNAL METER 1.3** module. A check on the physical display remains to be done.
 
-## S.10.26 · 14 December 2026
+## S.1.26 · 14 December 2026
 
 Changes in SQ3A Edition for the Baofeng UV-5R Mini since the Open UV-5R Mini base `v1.0.25`.
 
