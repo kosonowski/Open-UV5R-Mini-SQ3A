@@ -201,17 +201,15 @@
     <progress id="cps-connect-progress" max="1" value="0" aria-label="Radio import progress" hidden></progress>
   </div>
 
-  <h1 id="page-h" data-i18n="page-h">Apps</h1>
-  <section id="p-apps" role="region" aria-labelledby="n-apps">
-    <p class="app-intro" data-i18n="apps-intro">Browse the radio's app catalogue. Connect the radio to install apps or see available updates.</p>
+  <h1 id="page-h" data-i18n="page-h">Add-ons</h1>
+  <section id="p-updates" role="region" aria-labelledby="n-updates" hidden>
+    <p class="app-intro" data-i18n="updates-intro">Update the radio’s firmware and check which installed add-ons have newer versions.</p>
     <details class="small help"><summary data-i18n="help">Help</summary>
-      <p data-i18n="everything-you-can-put-on">Everything you can put on the radio. A radio that never had our firmware needs a <a href="flash.html" data-i18n="full-flash">full flash</a>
-        first; its first apps are picked there.</p>
-      <p data-i18n="the-system-is-everything-that">The system is everything that is not an app: the radio itself, the screens, the menu and the FM radio. It updates
-        here too, and only the part that changed is sent when this browser built the version the radio runs. It keeps your
-        feature switches in that case; otherwise the system is built with the default ones.</p>
+      <p data-i18n="everything-you-can-put-on">A radio that never had this firmware needs a <a href="flash.html" data-i18n="full-flash">full flash</a>
+        first.</p>
+      <p data-i18n="the-system-is-everything-that">This page updates the radio’s firmware. When this browser built the version the radio runs, the update sends only the changed data and keeps your feature switches. Otherwise the system is built with the default ones.</p>
       <p data-i18n="the-radio-asks-first-nothing">The radio asks first: nothing is written until you press MENU on it. Updates here cannot touch the part that
-        starts the update mode. None of this has been tried on a radio yet.</p>
+        starts the update mode.</p>
     </details>
     <section id="a-system" aria-labelledby="a-system-title">
       <h2 id="a-system-title" data-i18n="system-update">Firmware update</h2>
@@ -234,28 +232,44 @@
       </div>
       <div class="fw-actions">
         <button id="a-sys" type="button" class="primary" disabled data-i18n="a-sys">Update firmware</button>
-        <button id="a-all" type="button" hidden data-i18n="a-all">Update all</button>
       </div>
       <p class="small" data-i18n="the-radio-asks-first-nothing-2">Charge the battery before starting. Confirm with MENU on the radio and leave it powered on until it restarts.</p>
-      <div id="a-activity" class="fw-activity" hidden>
-        <div class="fw-stage">
-          <p id="a-stage" role="status"></p>
-          <span id="a-percent" aria-hidden="true"></span>
-        </div>
-        <progress id="abar" max="1" aria-labelledby="a-stage" hidden></progress>
-      </div>
-      <p id="amsg" class="msg" aria-live="polite"></p>
       <details>
         <summary data-i18n="a-local-file">Use your own firmware.bin</summary>
         <p class="small"><label data-i18n="or-a-firmware-bin">Choose firmware.bin <input id="a-file" type="file" accept=".bin"></label></p>
       </details>
-      <details>
-        <summary data-i18n="a-update-log">Technical details</summary>
+      <div id="a-system-feedback">
+        <div id="a-feedback">
+          <div id="a-activity" class="fw-activity" hidden>
+            <div class="fw-stage">
+              <p id="a-stage" role="status"></p>
+              <span id="a-percent" aria-hidden="true"></span>
+            </div>
+            <progress id="abar" max="1" aria-labelledby="a-stage" hidden></progress>
+          </div>
+          <p id="amsg" class="msg" aria-live="polite"></p>
+          <details id="a-transfer-details" hidden>
+            <summary data-i18n="a-update-log">Technical details</summary>
+            <pre id="alog" class="log"></pre>
+          </details>
+        </div>
+      </div>
+      <details id="a-build-details" hidden>
+        <summary data-i18n="a-build-label">Installed firmware details</summary>
         <p id="a-build" class="small" hidden></p>
-        <pre id="alog" class="log"></pre>
       </details>
     </section>
+    <section class="addon-updates" aria-labelledby="a-available-title">
+      <h2 id="a-available-title" data-i18n="addon-updates">Available add-on updates</h2>
+      <p id="a-available-status" class="small"></p>
+      <ul id="a-available-list" hidden></ul>
+      <a id="a-view-app-updates" href="#apps" class="button" data-i18n="view-addon-updates" hidden>Review updates in Add-ons</a>
+    </section>
+  </section>
 
+  <section id="p-apps" role="region" aria-labelledby="n-apps">
+    <p class="app-intro" data-i18n="apps-intro">Install, update or remove radio add-ons.</p>
+    <div id="a-app-feedback"></div>
     <details id="a-on" class="app-storage" hidden>
       <summary data-i18n="a-storage">Radio storage</summary>
       <div class="slot-bar"><span id="a-fill"></span></div>
@@ -265,9 +279,10 @@
     </details>
     <section class="app-catalogue" aria-labelledby="a-catalogue">
       <div class="app-catalogue-head">
-        <h2 id="a-catalogue" data-i18n="a-catalogue">App catalogue</h2>
+        <h2 id="a-catalogue" data-i18n="a-catalogue">Add-on catalogue</h2>
         <label id="a-verrow" class="pick small" hidden data-i18n="a-verrow">Apps from version <select id="a-version"></select></label>
         <button id="a-app-archive" class="link small" type="button" aria-controls="a-version" aria-expanded="false" hidden data-i18n="show-older-versions">Show older versions</button>
+        <button id="a-all" type="button" hidden data-i18n="a-all">Select updates</button>
         <button id="a-every" type="button" hidden data-i18n="a-every">Install others</button>
       </div>
       <div class="filters">
@@ -406,7 +421,7 @@
         <p data-i18n="s-off">Connect the radio using the button at the top to read its settings.</p>
       </div>
       <p id="s-old" class="note" hidden data-i18n="s-old">This radio's firmware is too old to list its settings. Update the system on the
-        <a href="#apps" data-i18n="apps">Apps</a> tab. The power-on picture can be changed by cable on the
+        <a href="#apps" data-i18n="apps">Add-ons</a> tab. The power-on picture can be changed by cable on the
         <a href="flash.html" data-i18n="flash-page">flash page</a>.</p>
       <p id="s-nosave" class="note" hidden data-i18n="s-nosave">This build was made without saving, so changes last until the radio is switched
         off.</p>
@@ -540,7 +555,7 @@
       <p data-i18n="write-an-app-in-c">Write an app in C or C++, build it in this browser and put it into your radio. Start from an example, or read
         <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/MAKE-APPS.md" data-i18n="the-guide">the guide</a>.</p>
       <p data-i18n="the-radio-asks-first-and">The radio asks first and restarts after. Apps run only while they are open; if one hangs the radio, switch it off
-        and on. Delete one on the <a href="#apps" data-i18n="apps-2">Apps</a> tab, or hold EXIT on it in the radio's menu. Your apps are kept
+        and on. Delete one on the <a href="#apps" data-i18n="apps-2">Add-ons</a> tab, or hold EXIT on it in the radio's menu. Your apps are kept
         in this browser only, so save the ones you like as files. None of this has been tried on a radio yet.</p>
     </details>
     <div class="actions">

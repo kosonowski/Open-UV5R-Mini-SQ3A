@@ -244,8 +244,17 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   #abar[value]::-webkit-progress-value { transition: width .16s ease-out; }
 }
 #a-system > details { margin-block-start: .65rem; }
-#a-system summary, .app-storage summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+#a-transfer-details { margin-block-start: .65rem; }
+#a-system summary, #a-transfer-details summary, .app-storage summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 #a-system input[type=file] { max-width: 100%; }
+.addon-updates { padding: clamp(1rem, 3vw, 1.5rem); margin-block: 1.1rem; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: .8rem; }
+.addon-updates h2 { margin: 0 0 .65rem; font-size: 1.25rem; }
+.addon-updates p { margin: 0; }
+.addon-updates ul { list-style: none; padding: 0; margin: 0 0 .85rem; }
+.addon-updates li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .65rem 0;
+  border-bottom: 1px solid var(--rule); }
+.addon-updates .addon-update-version { color: var(--muted); font-variant-numeric: tabular-nums; }
 .app-storage { padding: .6rem 0; }
 .app-storage .slot-bar { margin-block-start: .65rem; }
 .app-catalogue { margin-block-start: 1.35rem; }
@@ -259,6 +268,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #p-apps .app-preview span { text-decoration: underline; text-underline-offset: .15em; }
 #p-apps .app-card > .app-warn { grid-column: 1 / -1; margin: 0; }
 #p-apps .app-card > .app-acts { grid-column: 2; }
+#p-apps .app-acts { flex-wrap: wrap; }
 #a-version { max-width: min(100%,24rem); }
 #p-remote .remote { margin-top: 1.3rem; }
 #p-remote .keypad button { padding: .6rem 0; }

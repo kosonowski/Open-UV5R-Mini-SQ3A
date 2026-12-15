@@ -1429,7 +1429,7 @@ function buildZonesPane() {
       <ul id="z-list" class="cps-zlist"></ul>
       <details class="zone-compatibility">
         <summary>${esc(t("Zone compatibility"))}</summary>
-        <p class="small">${esc(t("Zones need a radio with firmware that has them: update the system on the Apps page if this one has none. The table is in the same layout as MM9PDY's firmware, so both firmwares read the same zones."))}</p>
+        <p class="small">${esc(t("Zones require firmware with zone support. Update the radio on the Updates page if needed. The zone table uses the same layout as MM9PDY's firmware."))}</p>
       </details>
     </div>
     <section id="z-editor" aria-labelledby="z-head" hidden></section>`;

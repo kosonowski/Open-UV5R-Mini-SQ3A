@@ -4,11 +4,13 @@ Po zainstalowaniu systemu możesz dodawać i aktualizować moduły przez przewó
 
 Po połączeniu z radiem strona porównuje rozpoznane wydanie SQ3A z najnowszym opublikowanym wydaniem forka. W oknie aktualizacji wybierz **Zobacz aktualizację** lub **Później**. Obejrzenie zmian nie uruchamia instalacji. Zestawienie wydań znajdziesz w [historii zmian](../index.html?lang=pl#changes).
 
+Na stronie [Aktualizacje](../remote.html?lang=pl#updates) wybierz wersję oprogramowania i kliknij **Aktualizuj system**. Potwierdź operację na radiu klawiszem {{MENU}}. Na tej samej stronie jest lista zainstalowanych dodatków, które mają nowsze wersje.
+
 ## Instalowanie i usuwanie modułów {#install-update-and-delete-apps}
 
-1. Połącz radio i otwórz [Aplikacje](../remote.html?lang=pl#apps).
+1. Połącz radio i otwórz [Dodatki](../remote.html?lang=pl#apps).
 2. Zaznacz moduły do dodania, zaktualizowania lub usunięcia i wybierz **Zastosuj**.
-3. Po potwierdzeniu operacji radio zapisuje moduły. Aktualizacja systemu może zakończyć się ponownym uruchomieniem.
+3. Po potwierdzeniu operacji radio zapisuje moduły i uruchamia się ponownie.
 
 Moduł możesz usunąć również w menu **APLIKACJE** lub **BLUETOOTH**. Przytrzymaj {{EXIT}} na pozycji i potwierdź przez {{MENU}}. Moduł wbudowany można odzyskać razem z pełnym obrazem lub zainstalować osobno, jeśli katalog ma jego zgodną wersję.
 

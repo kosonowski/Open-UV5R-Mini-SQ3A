@@ -16,6 +16,8 @@ Pierwsze osobne wydanie SQ3A z własnym tagiem to **S.10.26**. Instalator używa
 
 ## Strona projektu i programator
 
+W [Aktualizacjach](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#updates) zaktualizujesz system i sprawdzisz dostępność nowszych modułów. Do instalowania, aktualizowania i usuwania modułów służą [Dodatki](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#apps). Przełączanie widoków zachowuje połączenie z radiem.
+
 [Historia zmian](../web/index.html#changes) korzysta z listy wydań SQ3A w `versions/index.json`. Przy wydaniu uzupełnij skróty w `web/lib/home-page-pl.js` i `web/home.js` oraz pełny wpis w [CHANGELOG.md](../CHANGELOG.md). Bez tagu wpis pozostaje niewidoczny. Test `node tests/firmware_notice.mjs` sprawdza porównanie opublikowanych wersji z identyfikatorem podłączonego radia. Podgląd aktualizacji nie wysyła żądania instalacji.
 
 [Instrukcja programatora](../wiki/pl/computer.md) opisuje przesunięcie TX względem RX oraz kolejność kanałów. Przeciągnięcie wstawia wiersze we wskazane miejsce w pełnej pamięci, również podczas filtrowania. Wybór konkretnego numeru zachowuje dotychczasową zamianę miejscami dla jednego kanału. Operacje sprawdza `node tests/cps_host.mjs`.
@@ -190,7 +192,7 @@ Przy włączonym **SYSTEM → DŹWIĘK KLAWISZY** opcja **TYP DŹWIĘKU KLAW.** 
 
 ## APRS dla Polski
 
-APRS SQ3A 1.7 to osobny moduł. Źródła, manifest i licencja są w [apps/sq3a/aprs](../apps/sq3a/aprs/). Na stronie instalatora otwórz **Aplikacje**, wyszukaj **APRS SQ3A**, połącz radio i wybierz **Zainstaluj → Zastosuj**. Po instalacji otwórz na radiu **MENU → APLIKACJE → APRS**. Modulacja **APRS** pojawia się po zainstalowaniu modułu.
+APRS SQ3A 1.7 to osobny moduł. Źródła, manifest i licencja są w [apps/sq3a/aprs](../apps/sq3a/aprs/). W przeglądarce otwórz **Dodatki**, wyszukaj **APRS SQ3A**, połącz radio i wybierz **Zainstaluj → Zastosuj**. Po instalacji otwórz na radiu **MENU → APLIKACJE → APRS**. Modulacja **APRS** pojawia się po zainstalowaniu modułu.
 
 - W samodzielnej aplikacji **APRS → `*` → FREQ → MENU** wybierz **PL/EU 144.800** albo **AUTO REGION** klawiszami góra/dół, lub wpisz częstotliwość w MHz. Zatwierdź przez MENU, a następnie wyjdź z ustawień, aby przestroić odbiornik.
 - W **Remote → Tools → APRS FREQUENCY** przy zamkniętej aplikacji wpisz `PL/EU`, `AUTO` lub częstotliwość od 130 do 520 MHz. Ustawienie jest wspólne z aplikacją APRS 1.6. Pola regionu i blokady nadawania zachowują własne znaczenie.

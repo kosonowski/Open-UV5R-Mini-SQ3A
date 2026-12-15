@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Updates** handles firmware updates and lists newer add-on versions. Install, update and remove modules in **Add-ons**.
 - SQ3A versions use short labels such as **S.10.35**. Version lists show the latest five releases and can expand to show older ones.
 - The text startup screen shows the SQ3A version, UTC build date and time, and the author.
 - The firmware update card shows the current stage and measurable progress. Search and filters now sit above the app catalogue.

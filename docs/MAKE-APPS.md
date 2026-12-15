@@ -643,7 +643,7 @@ Sites and talkgroup names go into `systems.h` in a copy of your own.
 | `DELETE ...` when you open it | an app of the main flash is where this one runs: delete or move that one on the Apps page |
 | `UPDATE THE SYSTEM`, `APP IS DAMAGED` when you open it | it needs a newer system / install it again |
 | an app of the site is `in the way`, or yours is | two apps want the same place; delete one |
-| `needs the newer system` | update the system on the Apps page |
+| `needs the newer system` | update the firmware on the Updates page |
 | the app hangs the radio | switch it off and on, then delete the app. Apps only run while they are open |
 | the radio doesn't start any more | hold PTT-A and `=` at power-on and do a full cable update ([TESTING](TESTING.md)). Installing an app can't write to that part |
 

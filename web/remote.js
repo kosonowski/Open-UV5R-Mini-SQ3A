@@ -388,11 +388,12 @@ if (!navigator.serial || phone) {       // a phone: Bluetooth first
   $('b-ble').after($('b-cable'));
 }
 
-// the tabs, by the address: remote.html#apps (the default, #remote on a phone), #remote, #tools and #make
+// The URL selects a workspace view; all views use the same radio connection.
 const FIRST = asApp() || phone ? 'remote' : 'apps';   // a phone is for the remote control
-const TABS = { apps: t("Apps"), remote: t("Remote control"), tools: t("Tools"), make: t("Make an app") };
+const TABS = { updates: t("Updates"), apps: t("Add-ons"), remote: t("Remote control"), tools: t("Tools"), make: t("Make an app") };
 function tab() {
-  const now = TABS[location.hash.slice(1)] ? location.hash.slice(1) : FIRST;
+  const hash = location.hash.slice(1);
+  const now = Object.hasOwn(TABS, hash) ? hash : FIRST;
   for (const id in TABS) {
     $('p-' + id).hidden = id !== now;
     id === now ? $('n-' + id).setAttribute('aria-current', 'page') : $('n-' + id).removeAttribute('aria-current');

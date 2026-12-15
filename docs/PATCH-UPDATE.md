@@ -217,9 +217,9 @@ On the remote's link (`src/app/monitor.c`), in builds with `ENABLE_REMOTE`. Ever
 
 ## Using it
 
-- **Web page**: the Apps page ([WEB-FLASHER](WEB-FLASHER.md)). On connecting, if the site has a newer
-  version than the radio's build, or updates for its apps, the radio shows the question. The page keeps the systems it built in the browser,
-  so a later update from one of them sends only what changed, with the same switches.
+- **Web page**: open **Updates** for the firmware or to see newer versions of installed add-ons. Open **Add-ons** to install,
+  update or remove modules. Each operation asks for confirmation on the radio once started. The page keeps the systems it built in the browser,
+  so a later update from one of them sends only what changed, with the same switches. See [WEB-FLASHER](WEB-FLASHER.md).
 - **PC**: `python tools/radio_update.py info|apps|system|all|remove --port COM5 --image build/fw/firmware.bin
   [--from OLD.bin]`. Over Bluetooth, `tools/ble_serial.py` and `--port socket://localhost:PORT`.
 - **The cable on another computer**: `tools/cable_bridge.py` (its first lines say how), then `--port socket://localhost:5006`.

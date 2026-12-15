@@ -8,17 +8,18 @@ The full cable update stays for the first install, for repair, and for going bac
 When a connected radio runs a recognised older SQ3A release, choose **Review update** or **Later**.
 Reviewing the update does not install it. See the [changelog](../index.html?lang=en#changes).
 
+Open [Updates](../remote.html?lang=en#updates) to choose and install firmware. This page also lists installed add-ons with newer versions.
+
 ## Install, update and delete apps
 
 1. Connect the radio over the cable, or over Bluetooth with BT SERIAL, and open
-   [the Apps page](../remote.html#apps).
+   [Add-ons](../remote.html?lang=en#apps).
 2. The page shows the apps the radio has, the ones it can take, and the ones with a newer version.
-3. Pick what you want and press Apply. The radio installs each one as it arrives and restarts if a
-   system update came with it.
+3. Pick what you want and press Apply. After you confirm, the radio writes the modules and restarts.
 
 An app can also be deleted on the radio: hold `EXIT` on it in the APPS or BLUETOOTH menu until
 `DELETE?` shows, then press `MENU`. A deleted built-in app comes back with a full cable update, or with
-Install on the Apps page when that version carries it as an app.
+Install in Add-ons when that version carries it as an app.
 
 ## Where apps live
 
