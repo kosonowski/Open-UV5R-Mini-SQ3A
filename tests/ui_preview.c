@@ -7,6 +7,7 @@
 #include "ui/screen_main.h"
 #include "ui/screen_menu.h"
 #include "ui/screen_apps.h"
+#include "ui/signal_level.h"
 #include "ui/theme.h"
 #include "ui/status.h"
 #include "ui/helper.h"
@@ -136,6 +137,18 @@ int main(int argc, char **argv)
 	char path[512];
 	UiMain_t v;
 
+	{
+		UiSignalLevel_t level = { 0 };
+		if (UI_DisplayDbm(&level, -80, 100, 3, true) != -80 ||
+		    UI_DisplayDbm(&level, -100, 220, 3, false) != -80 ||
+		    UI_DisplayDbm(&level, -90, 400, 3, false) != -90 ||
+		    UI_DisplayDbm(&level, -115, 410, 3, true) != -115 ||
+		    UI_DisplayDbm(&level, -84, 450, 0, false) != -84) {
+			puts("FAIL: averaging window, retune or return to live");
+			return 1;
+		}
+	}
+
 	memset(&v, 0, sizeof v);
 	v.signal_readout = true;
 	side(&v.side[0], 14652000u, "", UI_TONE_NONE, "");
@@ -227,11 +240,11 @@ int main(int argc, char **argv)
 			printf("FAIL: one dBm digit wrote %u pixels instead of 48\n", drawn);
 			return 1;
 		}
-		m.side[0].meter = 5;              /* only the sixth bar changes */
+		m.side[0].meter = 5;              /* the legacy bar count is hidden while the scale is shown */
 		drawn = 0;
 		UI_MainDraw(&m, false);
-		if (drawn != 2u * 8u) {
-			printf("FAIL: one receive bar wrote %u pixels instead of 16\n", drawn);
+		if (drawn) {
+			printf("FAIL: the hidden legacy bars wrote %u pixels\n", drawn);
 			return 1;
 		}
 		UI_MainDraw(&v, false);
@@ -242,11 +255,9 @@ int main(int argc, char **argv)
 		m = v;
 		m.signal_readout = false;
 		UI_MainDraw(&m, false);
-		for (unsigned y = 14; y < 23; y++) {
-			if (memcmp(&keep[y][104], &fb[y][104], 22 * sizeof fb[y][0])) {
-				printf("FAIL: turning off the S-meter changed the receive bars\n");
-				return 1;
-			}
+		if (fb[22][105] != COLOR_RX) {
+			printf("FAIL: turning off the S-meter did not restore the receive bars\n");
+			return 1;
 		}
 		snprintf(path, sizeof path, "%s/main_rx_smeter_off.ppm", dir);
 		dump(path);
@@ -296,7 +307,7 @@ int main(int argc, char **argv)
 				m.side[1].freq = 2960000u;
 			drawn = 0;
 			UI_MainDraw(&m, false);
-			if (i == 3 && drawn != (mode == SQ3A_SIGNAL_S ? 0u : 48u)) {
+			if (i == 3 && drawn != (mode == SQ3A_SIGNAL_S ? 3u : 48u)) {
 				printf("FAIL: unnecessary signal redraw in mode %u (%u pixels)\n", mode, drawn);
 				return 1;
 			}

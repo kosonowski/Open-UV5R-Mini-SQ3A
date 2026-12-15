@@ -10,6 +10,7 @@
 #define SQ3A_MW_A_INTERVAL_MAX 5u
 #define SQ3A_AWAKE_LED_MAX 60u
 #define SQ3A_BAT_FULL_MIN 80u
+#define SQ3A_SIGNAL_WINDOW_MAX 10u
 
 enum { SQ3A_SIGNAL_OFF, SQ3A_SIGNAL_BOTH, SQ3A_SIGNAL_S, SQ3A_SIGNAL_DBM };
 enum { SQ3A_PULSE_OFF, SQ3A_PULSE_LED, SQ3A_PULSE_LIGHT, SQ3A_PULSE_BOTH, SQ3A_PULSE_LEGACY };
@@ -31,6 +32,7 @@ typedef struct {
 	uint8_t menu_details;
 	uint8_t awake_pulse;              /* SQ3A_PULSE_*, with LED and LIGHT as bits */
 	uint8_t low_battery_led;
+	uint8_t signal_window;            /* 0 live, otherwise averaging window in 100 ms units */
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

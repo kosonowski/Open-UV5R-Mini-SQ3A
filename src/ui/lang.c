@@ -102,6 +102,8 @@ static const struct {
 	{ "FACTORY SCALE", "SKALA FABRYCZNA" },
 	{ "BOOT SCREEN", "EKRAN STARTOWY" },
 	{ "S-METER", "S-METR" },
+	{ "S-METER RATE", "OD" PL_S "WIE" PL_Z_DOT "ANIE S-METRU" },
+	{ "LIVE", "BIE" PL_Z_DOT PL_A "CE" },
 	{ "PEAK", "MAKS" },
 	{ "TICK ON", "TON W" PL_L "." },
 	{ "TICK OFF", "TON WY" PL_L "." },

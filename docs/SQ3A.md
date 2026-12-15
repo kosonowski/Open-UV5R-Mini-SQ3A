@@ -56,13 +56,13 @@ Dotychczasowy obraz można wyświetlić po wybraniu **MENU → SYSTEM → EKRAN 
 
 ## Siła sygnału
 
-Pod słupkami aktywnego odbioru BK4819 ekran pokazuje wartość S i przybliżony poziom w dBm, np. **S9+10 −83 dBm**. Odczyt pojawia się przy odbierającej stronie A albo B, także w trybach Dual Watch i Multiwatch VFO-B. Powyżej S9 wartość S jest podawana co 10 dB, jak w aplikacji SIGNAL METER. Na VHF/UHF **S9 odpowiada −93 dBm**. [IARU Region 1, zalecenie R.1](https://www.iaru-r1.org/wp-content/uploads/2024/11/VHF_Handbook_V10_02.pdf#page=107)
+Wartość S pojawia się po prawej w wierszu kanału. Pod tym wierszem jest pozioma skala, a po włączeniu dBm także przybliżony poziom sygnału, np. **−83 dBm** pod **S9+10**. Odczyt pojawia się przy odbierającej stronie A albo B, także w trybach Dual Watch i Multiwatch VFO-B. Powyżej S9 wartość S jest podawana co 10 dB, jak w aplikacji SIGNAL METER. Na VHF/UHF **S9 odpowiada −93 dBm**. [IARU Region 1, zalecenie R.1](https://www.iaru-r1.org/wp-content/uploads/2024/11/VHF_Handbook_V10_02.pdf#page=107)
 
-W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S**, **TYLKO dBm** lub **WYŁ.** Poziom w dBm jest po lewej, a wartość S po prawej. Słupki zostają w każdym trybie. Opcja jest też dostępna w aplikacji Android i **Remote → Tools → SYSTEM → S-METER**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
+W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S** z pełną skalą, **TYLKO dBm** z krótszą skalą lub **WYŁ.** z klasycznymi słupkami. Opcja jest też dostępna w aplikacji Android i **Remote → Tools → SYSTEM → S-METER**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
 
 Od wersji **1.0.26** radio odświeża tylko zmienione znaki i słupki. Podczas krótkiej kontroli A po ustaniu sygnału na B w Multiwatch na B pozostaje ostatni pomiar z tego kanału. Po powrocie odbiornika na B wskazanie pochodzi znów z bieżącego pomiaru. Jeśli A przejmie odbiór, wskazanie B znika.
 
-Na ekranie głównym i w aplikacji **Miernik S** zmiana poziomu o 1 dB pojawia się po 250 ms stabilnego odczytu. Większa zmiana jest widoczna przy następnym pomiarze. Wygładzanie dotyczy cyfr i bieżącego paska. Wykres i maksimum w aplikacji zachowują odpowiedź na krótkie skoki sygnału.
+W **MENU → SYSTEM → ODŚWIEŻANIE S-METRU** wybierz **BIEŻĄCE** albo przedział od **100 do 1000 ms** z krokiem **100 ms**. Przy ustawionym przedziale pierwszy pomiar pojawia się od razu, a kolejne średnie aktualizują liczby i skalę równocześnie. W trybie **BIEŻĄCE** na ekranie głównym oraz w aplikacji **Miernik S** zmiana poziomu o 1 dB pojawia się po 250 ms stabilnego odczytu. Większa zmiana jest widoczna przy następnym pomiarze.
 
 ### Aplikacja Miernik sygnału
 

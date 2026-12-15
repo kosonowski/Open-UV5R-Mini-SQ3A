@@ -12,7 +12,7 @@ Ekran pokazuje stronę A, stronę B lub obie, zależnie od trybu odsłuchu. Każ
 | Główny wiersz | Nazwa, częstotliwość lub numer kanału zgodnie z ustawieniem widoku. Dłuższa nazwa może zająć dwa wiersze. |
 | Mały wiersz | Częstotliwość odbioru albo aktualnie sprawdzany wpis skanu. |
 | `RX` i `TX` | Odbiór i nadawanie. Przekreślone `TX` po prawej od nazwy oznacza blokadę nadawania. |
-| Słupki sygnału | Siła odbioru. **SYSTEM → S-METR** steruje odczytem `S` po prawej i `dBm` po lewej. |
+| Skala sygnału | **SYSTEM → S-METR** pozwala pokazać wartość S i poziom w dBm po prawej. Przy włączonym dBm skala zwęża się, aby zrobić miejsce pod wartością S. **ODŚWIEŻANIE S-METRU** ustala wspólny przedział uśredniania cyfr i skali. |
 | Znaczniki | Modulacja, szerokość (`W`, `N`, `WFM`), moc, przesunięcie przemiennikowe i ton `CTC` lub `DCS`. |
 | Znacznik Multiwatch | Tryb B i **OST. RX** dla ostatniego odebranego kanału. |
 
@@ -24,7 +24,7 @@ Przy włączonej **ODPOWIEDZI PTT-B** przed pierwszym odbiorem możesz nadać na
 
 Po odbiorze pierwszeństwo ma kanał oznaczony **OST. RX**. Komunikat **B: TYLKO ODBIÓR** oznacza, że kanał nie ma częstotliwości TX. Przy **MW: SPRAWDŹ LISTĘ B** sprawdź skład listy pod {{#}} (F) → {{MENU}} → {{*}}. Radio nie przełącza nadawania na inny kanał po odmowie.
 
-![Odbiór kanału POZNAN FM na stronie B z odczytami dBm i S](img/pl/main-receive.png)
+![Odbiór kanału SR3XX w Multiwatch na VFO-B z poziomą skalą i odczytem dBm po prawej](img/pl/main-receive.png)
 
 ## Miernik sygnału {#signal-meter}
 

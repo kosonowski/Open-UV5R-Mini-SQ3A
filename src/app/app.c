@@ -965,7 +965,7 @@ static void main_view(UiMain_t *v)
 			int dbm = rssi_dbm(raw);
 			if (raw && !RADIO_OverlayOn()) {
 				bool reset = s_signal_freq != gVfo.freq || s_signal_side != tuned;
-				u->signal_dbm = UI_StableDbm(&s_signal_level, (int16_t)dbm, gAppsUptimeMs, reset);
+				u->signal_dbm = UI_DisplayDbm(&s_signal_level, (int16_t)dbm, gAppsUptimeMs, gSq3a.signal_window, reset);
 				dbm = u->signal_dbm;
 				s_signal_freq = gVfo.freq;
 				s_signal_side = tuned;
@@ -1185,6 +1185,9 @@ static const char *const L_KEY_SOUND[] = { "CLICK", "TONE" };
 static const char *const L_LANGUAGE[] = { "ENGLISH", "POLSKI" };
 static const char *const L_BOOT_SCREEN[] = { "TEXT", "PICTURE" };
 static const char *const L_SIGNAL[] = { "OFF", "S + DBM", "S ONLY", "DBM ONLY" };
+static const char *const L_SIGNAL_RATE[] = {
+	"LIVE", "100 MS", "200 MS", "300 MS", "400 MS", "500 MS", "600 MS", "700 MS", "800 MS", "900 MS", "1000 MS",
+};
 /* WATCH MODE: the stock setting says whether both sides are watched, s_one whether only one is shown. A system or a
  * programmer that turns dual watch on shows both again: nothing is ever heard from a side that is not on the screen. */
 static const char *const L_WATCH[] = { "SINGLE VFO", "SINGLE WATCH", "DUAL WATCH", "MULTIWATCH VFO-B" };
@@ -1283,6 +1286,7 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("KEY SOUND", &gSq3a.key_tone, 2, L_KEY_SOUND),
 	NUMBER("MW A PRIORITY", &gSq3a.mw_a_interval, SQ3A_MW_A_INTERVAL_MAX, 1, 1, "", SET_NUMBER),
 	CHOICES("MW SMART", &gSq3a.mw_smart, 2, L_ONOFF),
+	CHOICES("S-METER RATE", &gSq3a.signal_window, SQ3A_SIGNAL_WINDOW_MAX + 1u, L_SIGNAL_RATE),
 };
 static const SetItem_t LOW_BATT_LED = CHOICES("LOW BATTERY LED", &gSq3a.low_battery_led, 2, L_ONOFF);
 #undef NUMBER
@@ -1344,7 +1348,7 @@ static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(43), SI(0), SI(15), 
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
 #endif
-                                   M_MENU_VERSION, SI(34), SI(35), M_BATCAL, SI(40), M_REGION, M_TXLOCK, M_PCINST };
+                                   M_MENU_VERSION, SI(34), SI(35), M_BATCAL, SI(40), SI(46), M_REGION, M_TXLOCK, M_PCINST };
 #define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 
@@ -1665,7 +1669,7 @@ static bool set_setting(const SetItem_t *it, int at)
 	    it->var == &gSq3a.multiwatch_reply || it->var == &gSq3a.scan_preview || it->var == &gSq3a.boot_picture ||
 	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s ||
 	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
-	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led) {
+	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {

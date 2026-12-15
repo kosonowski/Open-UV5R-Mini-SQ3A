@@ -2,6 +2,12 @@
 
 ## Niewydane
 
+## SQ3A Edition 1.0.34 · 15 grudnia 2026
+
+### Czytelniejszy S-metr i ustawienie odświeżania
+
+- Ekran główny pokazuje wartość S u góry i poziomą skalę pod wierszem kanału. Po włączeniu dBm skala zwęża się, a poziom w dBm pojawia się po prawej pod wartością S.
+- Ustawienie **Odświeżanie S-metru** pozwala wybrać odczyt bieżący lub uśrednianie w przedziale od 100 do 1000 ms, z krokiem 100 ms. Cyfry i pasek aktualizują się razem.
 - Multiwatch pomija na liście skanu B wszystkie kanały o częstotliwości odbioru ustawionej na VFO-A. Po zmianie częstotliwości A kanały wracają do skanu zgodnie z zapisanym składem listy.
 - Boczne menu strony ma zielony przycisk „Postaw kawę” w stylu SQ3A.pl, dostępny po polsku i angielsku.
 - W katalogu aplikacji można powiększać zrzuty ekranów radia. Informacje o trybie badawczym i wymaganiach są pod opisem, na całej szerokości karty.

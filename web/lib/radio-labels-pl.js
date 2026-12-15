@@ -18,6 +18,8 @@ export default {
   "FACTORY SCALE": "SKALA FABRYCZNA",
   "BOOT SCREEN": "EKRAN STARTOWY",
   "S-METER": "S-METR",
+  "S-METER RATE": "ODŚWIEŻANIE S-METRU",
+  "LIVE": "BIEŻĄCE",
   "S + DBM": "S + dBm",
   "S ONLY": "TYLKO S",
   "DBM ONLY": "TYLKO dBm",

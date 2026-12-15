@@ -11,11 +11,10 @@
 #define PANEL_Y0  13u
 #define PANEL_H   48u
 #define PANEL_GAP 3u
-#define SIGNAL_Y  11u
-#define SIGNAL_R  126u
-#define SIGNAL_L  10u
-#define PANEL_BIG 20u
-#define PANEL_TAGS 37u
+#define SIGNAL_Y   11u
+#define SIGNAL_R   127u
+#define PANEL_BIG  22u
+#define PANEL_TAGS 38u
 #define BOTTOM_Y  116u
 /* one side only: where its rows are, from SINGLE_Y */
 #define SINGLE_Y    20u
@@ -165,6 +164,11 @@ typedef struct {
 	char dbm[9], units[6];
 } SignalText_t;
 
+static int signal_delta(const UiSide_t *s)
+{
+	return s->signal_dbm - (s->freq < 3000000u ? -73 : -93);
+}
+
 static void signal_text(SignalText_t *out, const UiSide_t *s)
 {
 	*out = (SignalText_t){ "        ", "     " };
@@ -174,7 +178,7 @@ static void signal_text(SignalText_t *out, const UiSide_t *s)
 
 	/* IARU Region 1 R.1: S9 at -73 dBm below 30 MHz, -93 dBm at VHF/UHF, 6 dB per S-unit. As in SIGNAL METER,
 	 * report 10 dB steps above S9, up to +60. Leave the dBm estimate at its original resolution. */
-	int delta = dbm - (s->freq < 3000000u ? -73 : -93);
+	int delta = signal_delta(s);
 	int unit = delta < 0 ? 9 - (5 - delta) / 6 : 9;
 	char *p = out->units + (delta >= 10 ? 0 : 3);
 	*p++ = 'S';
@@ -197,13 +201,90 @@ static void signal_text(SignalText_t *out, const UiSide_t *s)
 }
 
 /* Each opaque glyph replaces all 6 x 8 pixels, including its background. Never blank the row first. */
-static void signal_cells(const char *now, const char *old, uint8_t x, uint8_t y)
+static void signal_cells(const char *now, const char *old, uint8_t x, uint8_t y, uint16_t color)
 {
 	for (; *now; now++, old++, x += 6) {
 		if (*now != *old) {
 			char cell[2] = { *now, 0 };
-			UI_PrintString(cell, x, y, COLOR_RX, COLOR_BG, 1);
+			UI_PrintString(cell, x, y, color, COLOR_BG, 1);
 		}
+	}
+}
+
+/* S1 through S9 and over S9 through +60 dB. Compact labels leave room for the dBm column. */
+static const struct { const char *label; uint8_t offset; bool compact; } SCALE_MARKS[] = {
+	{ "1", 0, true }, { "3", 12, false }, { "5", 24, true }, { "7", 36, false }, { "9", 48, true },
+	{ "+20", 68, true }, { "+40", 88, false }, { "+60", 108, true },
+};
+#define SCALE_LEFT 4u
+
+static int scale_x(int offset, int right)
+{
+	if (offset < 0)
+		offset = 0;
+	if (offset > 108)
+		offset = 108;
+	return (int)SCALE_LEFT + ((right - (int)SCALE_LEFT) * offset + 54) / 108;
+}
+
+/* Five pixel digits fit between the track and the channel's existing 16 pixel text. */
+static void scale_label(const char *text, int x, uint8_t y, int right, uint16_t color)
+{
+	static const uint8_t rows[][5] = {
+		{ 7, 5, 5, 5, 7 }, { 2, 6, 2, 2, 7 }, { 7, 1, 7, 4, 7 }, { 7, 1, 7, 1, 7 },
+		{ 5, 5, 7, 1, 1 }, { 7, 4, 7, 1, 7 }, { 7, 4, 7, 5, 7 }, { 7, 1, 2, 2, 2 },
+		{ 7, 5, 7, 5, 7 }, { 7, 5, 7, 1, 7 }, { 0, 2, 7, 2, 0 },
+	};
+	int width = text[1] ? 11 : 3;
+	x -= width / 2;
+	if (x < (int)SCALE_LEFT)
+		x = SCALE_LEFT;
+	if (x + width - 1 > right)
+		x = right + 1 - width;
+	for (; *text; text++, x += 4) {
+		const uint8_t *glyph = rows[*text == '+' ? 10 : *text - '0'];
+		for (uint8_t row = 0; row < 5; row++)
+			for (uint8_t col = 0; col < 3; col++)
+				if (glyph[row] & (4u >> col))
+					ST7735S_FillRect((uint8_t)(x + col), (uint8_t)(y + row), 1, 1, color);
+	}
+}
+
+static void scale_fill(int left, int right, int end, int old_end, uint8_t y, uint16_t color)
+{
+	if (old_end < left)
+		old_end = left;
+	if (old_end > right)
+		old_end = right;
+	if (end < left)
+		end = left;
+	if (end > right)
+		end = right;
+	if (end > old_end)
+		ST7735S_FillRect((uint8_t)old_end, y, (uint8_t)(end - old_end), 3, color);
+	if (end < old_end)
+		ST7735S_FillRect((uint8_t)end, y, (uint8_t)(old_end - end), 3, COLOR_FAINT);
+}
+
+static void draw_signal_scale(const UiSide_t *s, const UiSide_t *prev, uint8_t y, bool compact)
+{
+	int right = compact ? 72 : 123;
+	int end = scale_x(signal_delta(s) + 48, right);
+	int old_end = prev ? scale_x(signal_delta(prev) + 48, right) : (int)SCALE_LEFT;
+	if (!prev) {
+		ST7735S_FillRect(SCALE_LEFT, y, (uint8_t)(right + 1 - SCALE_LEFT), 3, COLOR_FAINT);
+		for (unsigned i = 0; i < sizeof SCALE_MARKS / sizeof SCALE_MARKS[0]; i++)
+			if (!compact || SCALE_MARKS[i].compact)
+				scale_label(SCALE_MARKS[i].label, scale_x(SCALE_MARKS[i].offset, right),
+				            (uint8_t)(y + 4), right, SCALE_MARKS[i].offset == 48 ? COLOR_TEXT : COLOR_DIM);
+	}
+	/* A one-pixel gap between segments replaces the tick marks above the numbers. */
+	for (unsigned i = 0; i + 1 < sizeof SCALE_MARKS / sizeof SCALE_MARKS[0]; i++) {
+		int left = scale_x(SCALE_MARKS[i].offset, right) + (i != 0);
+		int next = scale_x(SCALE_MARKS[i + 1].offset, right);
+		scale_fill(left, next, end, old_end, y, SCALE_MARKS[i].offset < 48 ? COLOR_RX : COLOR_WARN);
+		if (!prev && i)
+			ST7735S_FillRect((uint8_t)(left - 1), y, 1, 3, COLOR_BG);
 	}
 }
 
@@ -213,9 +294,10 @@ static void draw_signal(const UiSide_t *s, const UiSide_t *prev, uint8_t mode, u
 	signal_text(&now, s);
 	signal_text(&old, prev);
 	if (mode != SQ3A_SIGNAL_S)
-		signal_cells(now.dbm, old.dbm, SIGNAL_L, y);
+		signal_cells(now.dbm, old.dbm, SIGNAL_R - 8u * 6u, (uint8_t)(y + SIGNAL_Y), COLOR_TEXT);
 	if (mode != SQ3A_SIGNAL_DBM)
-		signal_cells(now.units, old.units, SIGNAL_R - 5u * 6u, y);
+		signal_cells(now.units, old.units, SIGNAL_R - 5u * 6u, (uint8_t)(y + 2), COLOR_RX);
+	draw_signal_scale(s, prev, (uint8_t)(y + SIGNAL_Y), mode != SQ3A_SIGNAL_S);
 }
 
 static void draw_ago(const UiSide_t *s, uint8_t y)
@@ -320,7 +402,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	const UiSide_t *s = &v->side[n], *o = &s_shown.side[n];
 	bool active = v->active == n, was = s_shown.active == n;
 	bool typing = active && v->entry[0], typed = was && s_shown.entry[0];
-	uint8_t y = v->single ? SINGLE_Y : panel_y(n);
+	uint8_t y = v->single ? SINGLE_Y : (uint8_t)(panel_y(n) - (!n && v->signal_readout));
 	uint8_t big = v->single ? SINGLE_BIG : v->signal_readout ? PANEL_BIG : 14u;
 	uint8_t tags = v->single ? SINGLE_TAGS : v->signal_readout ? PANEL_TAGS : 35u;
 	char b[12];
@@ -329,27 +411,32 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		const Icon_t *badge = s->multiwatch ? &ICON_SIDE_MULTI : n ? &ICON_SIDE_B : &ICON_SIDE_A;
 		UI_DrawIcon(badge, 2, (uint8_t)(y + 1), s->multiwatch ? COLOR_WARN : active ? COLOR_ACCENT : COLOR_DIM, COLOR_BG);
 		if (!v->single)
-			ST7735S_FillRect(0, (uint8_t)(y + PANEL_H - 1), LCD_WIDTH, 1, active ? COLOR_ACCENT : COLOR_BAR);
+			ST7735S_FillRect(0, v->signal_readout ? (n ? 112u : 62u) : (uint8_t)(y + PANEL_H - 1),
+			                 LCD_WIDTH, 1, active ? COLOR_ACCENT : COLOR_BAR);
 	}
 	if (full || active != was || differ(s->label, o->label))
 		UI_PrintPadded(s->label[0] ? s->label : "VFO", 14, (uint8_t)(y + 2), active ? COLOR_TEXT : COLOR_DIM, COLOR_BG, 12);
-	bool a = ago(s, v->signal_readout), changed = full || a != ago(o, s_shown.signal_readout);
+	bool scaled = v->signal_readout && s->signal_dbm != UI_SIGNAL_NONE;
+	bool old_scaled = s_shown.signal_readout && o->signal_dbm != UI_SIGNAL_NONE;
+	bool a = ago(s, v->signal_readout);
+	bool changed = full || scaled != old_scaled || a != ago(o, s_shown.signal_readout);
 	if (changed)
-		ST7735S_FillRect(91, (uint8_t)(y + 1), 37, 9, COLOR_BG);
+		ST7735S_FillRect(86, (uint8_t)(y + 1), 42, 9, COLOR_BG);
 	if (a && (changed || differ(s->since, o->since) || s->since_new != o->since_new))
 		draw_ago(s, (uint8_t)(y + 2));
 	if (!a && (changed || s->state != o->state)) {
 		if (s->state == UI_STATE_IDLE)
 			ST7735S_FillRect(92, (uint8_t)(y + 1), 9, 9, COLOR_BG);
 		else
-			UI_DrawIcon(s->state == UI_STATE_TX ? &ICON_STATE_TX : &ICON_STATE_RX, 92, (uint8_t)(y + 1),
+			UI_DrawIcon(s->state == UI_STATE_TX ? &ICON_STATE_TX : &ICON_STATE_RX, scaled ? 86u : 92u, (uint8_t)(y + 1),
 			            s->state == UI_STATE_TX ? COLOR_TX : COLOR_RX, COLOR_BG);
 	}
-	if (!a && (changed || s->meter != o->meter || s->state != o->state))
+	if (!scaled && !a && (changed || s->meter != o->meter || s->state != o->state))
 		draw_meter((uint8_t)(y + 1), s, changed ? 0 : o);
-	if (v->signal_readout &&
-	    (s->signal_dbm != o->signal_dbm || (s->signal_dbm != UI_SIGNAL_NONE && (full || s->freq != o->freq))))
-		draw_signal(s, full ? 0 : o, v->signal_readout, (uint8_t)(y + SIGNAL_Y));
+	if (scaled && (changed || s->signal_dbm != o->signal_dbm || s->freq != o->freq))
+		draw_signal(s, changed ? 0 : o, v->signal_readout, y);
+	else if (!scaled && old_scaled && !full)
+		ST7735S_FillRect(0, (uint8_t)(y + SIGNAL_Y), LCD_WIDTH, 9, COLOR_BG);
 	if (typing) {
 		if (!full && !typed && o->rx_only)
 			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, 14, COLOR_BG);

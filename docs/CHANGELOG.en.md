@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## SQ3A Edition 1.0.34 · 15 December 2026
+
+### Clearer S-meter and adjustable refresh
+
+- The main screen shows the S reading at the top and a horizontal scale below the channel label. With dBm enabled, the shorter scale leaves room for dBm below the S reading on the right.
+- **S-Meter Rate** offers a live reading or an averaging window from 100 to 1000 ms in steps of 100 ms. The numbers and scale update together.
 - Multiwatch omits every B scan entry that shares VFO A's receive frequency. Retuning A restores eligible entries from the saved list.
 - The website sidebar has a green SQ3A.pl-style “Buy me a coffee” button in Polish and English.
 - Radio screenshots can be enlarged from the app catalogue. Research notices and requirements sit below the description and span the card.
