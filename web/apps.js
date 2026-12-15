@@ -603,8 +603,8 @@ function showUpgrade() {
   if (!update || busy || own) return false;
   const { from, to } = update;
   const compatible = market?.versions.some(v => v.sha === to.sha && split2(v) && v.layout === have.layout);
-  const summary = t("Your radio runs {0}. The latest release is {1}.", versionLabel(from), versionLabel(to));
-  $('fw-summary').textContent = summary;
+  $('fw-current').textContent = t('Your firmware version: {0}', versionLabel(from));
+  $('fw-latest').textContent = t('Newer release: {0}', versionLabel(to));
   $('fw-action').textContent = compatible ? t("Review the changes before deciding whether to install.")
     : t("Use the cable installer for this update.");
   $('fw-review').onclick = () => {
