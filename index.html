@@ -39,7 +39,6 @@
       <div class="actions">
         <a class="button primary" href="flash.html" data-i18n="open-installer">Open installer</a>
         <a class="button" href="remote.html#tools" data-i18n="edit-channels">Edit channels</a>
-        <a class="button" href="#android" data-i18n="android-jump">Android app</a>
       </div>
       <p class="small sq3a-byline">Artur Kosonowski · <a href="https://sq3a.pl/">SQ3A.pl</a></p>
     </div>
@@ -49,26 +48,6 @@
         <span data-i18n="enlarge-radio-screen">Enlarge radio screen</span>
       </a>
     </figure>
-  </section>
-
-  <section class="sq3a-android" id="android" aria-labelledby="android-title">
-    <div class="sq3a-android-copy">
-      <div class="sq3a-android-heading">
-        <img src="img/app-192.png" width="56" height="56" alt="">
-        <h2 id="android-title" data-i18n="android">Baofeng UV5R for Android</h2>
-      </div>
-      <p data-i18n="android-text">Control the radio and view its screen over Bluetooth or USB. Send your phone’s GPS position to the radio for APRS.</p>
-      <p class="sq3a-android-meta">
-        <span data-i18n="android-requirement">Android 12 or later</span>
-        <span id="android-release" hidden data-i18n="android-version">Version <span id="android-version"></span></span>
-        <span id="android-build" hidden data-i18n="android-build">Debug build for manual installation</span>
-      </p>
-    </div>
-    <div class="sq3a-android-actions">
-      <a id="android-download" class="button primary" hidden download href="downloads/Baofeng-UV5R-0.2.9-debug.apk" data-i18n="android-download">Download APK</a>
-      <a class="button" href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/android/README.md" data-i18n="android-guide">Setup guide</a>
-      <p id="android-unavailable" class="small" role="status" hidden data-i18n="android-unavailable">The APK is unavailable here.</p>
-    </div>
   </section>
 
   <section class="sq3a-section" aria-labelledby="sq3a-tools">
@@ -91,75 +70,12 @@
       <li><strong data-i18n="firmware-display">Display and signal.</strong> <span data-i18n="firmware-display-text">Adjustable S-meter and dBm refresh, custom radio skins and a white-background daylight mode.</span></li>
       <li><strong data-i18n="firmware-programmer">Channels and repeaters.</strong> <span data-i18n="firmware-programmer-text">Edit and reorder channels, organise zones and import Polish FM repeaters in your browser.</span></li>
       <li><strong data-i18n="firmware-remote">Remote control.</strong> <span data-i18n="firmware-remote-text">View the screen and use the radio keypad from the browser over Bluetooth or a cable.</span></li>
-      <li><strong data-i18n="firmware-aprs">APRS and radio apps.</strong> <span data-i18n="firmware-aprs-text">Install the APRS module with a Polish frequency profile. The Android app can send the phone’s current GPS position to the radio.</span></li>
+      <li><strong data-i18n="firmware-aprs">APRS and radio apps.</strong> <span data-i18n="firmware-aprs-text">Install the APRS module with a Polish frequency profile.</span></li>
     </ul>
-    <div class="firmware-report">
-      <h3 data-i18n="firmware-status">Development status and bug reports</h3>
+    <div class="firmware-status">
+      <h3 data-i18n="firmware-status">Development status</h3>
       <p data-i18n="firmware-status-text">The firmware is under active development. Some features may behave incorrectly on particular hardware variants or with certain settings.</p>
-      <p><a href="#report" data-i18n="report-jump">Go to the bug report form</a></p>
     </div>
-  </section>
-
-  <section class="sq3a-section" id="report" aria-labelledby="report-title">
-    <h2 id="report-title" data-i18n="report-title">Report a bug</h2>
-    <p data-i18n="report-intro">Describe what happened and how to reproduce it. Review and submit the report on GitHub, where you can follow replies and the status.</p>
-    <p class="small" data-i18n="report-privacy">Reports are public and require a GitHub account. Leave out personal data and passwords.</p>
-    <form id="bug-report" class="bug-report" hidden novalidate>
-      <label class="report-field report-wide">
-        <span data-i18n="report-summary">Short title</span>
-        <input name="summary" type="text" required maxlength="100">
-      </label>
-      <label class="report-field">
-        <span data-i18n="report-component">Where did it happen?</span>
-        <select name="component">
-          <option value="firmware" data-i18n="report-firmware">Radio firmware</option>
-          <option value="web" data-i18n="report-web">Website or web programmer</option>
-          <option value="android" data-i18n="report-android">Android app</option>
-        </select>
-      </label>
-      <label class="report-field">
-        <span data-i18n="report-version">Software version (optional)</span>
-        <input name="version" type="text" maxlength="60" aria-describedby="report-version-hint">
-        <span class="small" id="report-version-hint" data-i18n="report-version-hint">For the radio, see About.</span>
-      </label>
-      <label class="report-field">
-        <span data-i18n="report-variant">Radio variant (optional)</span>
-        <select name="variant">
-          <option value="" data-i18n="report-variant-unknown">Unknown or not applicable</option>
-          <option value="NRF">NRF</option>
-          <option value="NRFB">NRFB</option>
-        </select>
-      </label>
-      <label class="report-field report-wide">
-        <span data-i18n="report-description">What happened and how can we reproduce it?</span>
-        <textarea name="description" rows="5" required maxlength="1600" aria-describedby="report-description-hint"></textarea>
-        <span class="small" id="report-description-hint" data-i18n="report-description-hint">Include the steps, the expected result and the result you saw.</span>
-      </label>
-      <div class="actions report-wide">
-        <button class="primary" type="submit" data-i18n="report-submit">Continue on GitHub</button>
-        <button id="report-copy" type="button" data-i18n="report-copy">Copy report</button>
-      </div>
-      <p class="small report-wide" id="report-status" role="status"></p>
-      <label class="report-field report-wide" id="report-fallback" hidden>
-        <span data-i18n="report-ready">Report ready to copy</span>
-        <textarea readonly rows="5"></textarea>
-      </label>
-    </form>
-    <div class="actions">
-      <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues" data-i18n="report-browse">Browse reports</a>
-      <a id="report-new" href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues/new" data-i18n="report-new">Open a blank report on GitHub</a>
-    </div>
-  </section>
-
-  <section class="sq3a-section" id="changes" aria-labelledby="release-title">
-    <h2 id="release-title" data-i18n="changelog">Changelog</h2>
-    <div id="release-list" class="release-list" hidden></div>
-    <div class="release-actions">
-      <button id="release-more" type="button" aria-controls="release-archive" aria-expanded="false" data-i18n="older-releases" hidden>Show older releases</button>
-      <span id="release-status" role="status"></span>
-      <a id="release-source" href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/CHANGELOG.en.md" data-i18n="full-log">Changelog on GitHub</a>
-    </div>
-    <div id="release-archive" class="release-list" hidden></div>
   </section>
 
   <section class="sq3a-section" aria-labelledby="sq3a-hardware">
