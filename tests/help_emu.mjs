@@ -132,7 +132,8 @@ await r.key('LAMP', 900);
 await r.shot('pl');
 check((await r.screen()).includes('TWOJE SKR'), 'the numbered shortcut page is translated');
 await r.key('6');
-check((await r.state()).includes('screen MENU') && (await r.screen()).includes('V/M D'),
+const classic = await r.screen();
+check((await r.state()).includes('screen MENU') && classic.includes('06/07') && classic.includes('V/M PRZYTRZ'),
   'digit 6 opens the Polish Classic editor for V/M hold');
 await r.key('UP');
 await r.key('EXIT');

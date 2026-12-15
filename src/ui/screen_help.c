@@ -160,7 +160,7 @@ void UI_HelpAdd(const char *text) { table(text, s_top, &s_rows); }
 
 void UI_HelpShortcut(const char *key, const char *action)
 {
-	unsigned row = s_rows++;
+	uint16_t row = s_rows++;
 	if (row < s_top || row >= s_top + UI_HELP_ROWS)
 		return;
 	char label[ACT_COLS + 1u];
