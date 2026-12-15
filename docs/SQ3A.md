@@ -187,28 +187,28 @@ Pozostałe sekundy widać w górnym pasku. Po wznowieniu nasłuchu ten sam obsza
 
 W **SYSTEM → DEKODOWANIE DTMF** (`DTMF RX`) wybierz **WYŁ.**, aby zatrzymać dekodowanie, wyczyścić odebrane cyfry z ekranu i wyłączyć wywołania aplikacji przez odebrane kody DTMF. Ustawienie dotyczy odbioru. Tony przesłane w rozmowie mogą nadal być słyszalne, a klawisze DTMF i identyfikacja PTT podczas własnego nadawania zachowują dotychczasowe działanie. Oba ustawienia są dostępne też w **Remote → Tools** i są zapamiętywane w kompilacjach z zapisem ustawień.
 
-### Ostatni kanał i odpowiedź PTT-B
+### Kanał na VFO-B i nadawanie
 
-Ikona obok strony B oznacza Multiwatch podczas pracy na A. Mała linia odświeża podgląd odwiedzonych kanałów mniej więcej co sekundę, bez wydłużania okien odbioru. Po odbiorze sygnału główna linia B pokazuje ostatni odebrany kanał z tagiem **OST. RX**. Usunięcie go z listy Multiwatch usuwa go także jako cel odpowiedzi. Pusta lista zostawia odbiornik na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
+Ikona obok strony B oznacza Multiwatch podczas pracy na A. Mała linia pokazuje kanały sprawdzane przez skan i odświeża się mniej więcej co sekundę. Duża nazwa B i ikony pod nią wskazują kanał używany przez **PTT-B**. Pusta lista zostawia odbiornik na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
 
 PTT-A przerywa skan B i korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. Przy wybranym B w zwykłym Dual Watch PTT-A również nadaje na A, a po zwolnieniu przycisku wybór B pozostaje. W pracy Multiwatch odliczanie do wznowienia skanu zaczyna się po ustaniu nośnej na A. Jeśli nośna powróci, odliczanie zaczyna się od nowa po jej zaniku.
 
-### Odpowiedź PTT-B
+### Powrót Multiwatch i wybór kanału
 
-Przy włączonej opcji **SKANOWANIE → ODPOWIEDŹ PTT-B** na ekranie głównym obowiązują następujące zasady.
+Gdy Multiwatch zatrzyma się na sygnale B, radio pokazuje ten kanał z oznaczeniem **OST. RX**. Podczas odbioru i odliczania do wznowienia skanu **PTT-B** korzysta z jego ustawień, w tym z częstotliwości wejściowej przemiennika.
 
-- **Przed pierwszym odbiorem lub po zmianie kanału na B** PTT-B używa widocznego kanału pamięci przypisanego do B, np. SR3XX, jeśli ma dopuszczoną częstotliwość nadawania. Możesz nadać także z ręcznie wybranego kanału spoza listy lub tymczasowo pominiętego klawiszem **DÓŁ**. Kanał pozostaje poza skanem. Jeśli na B jest częstotliwość VFO bez kanału pamięci, wybierz B ręcznie, aby z niej nadawać.
-- **Po odbiorze** PTT-B korzysta z kanału oznaczonego **OST. RX**. Ta sama zasada działa po wstrzymaniu listy. Gdy ostatni kanał jest tylko do odbioru albo został odrzucony, radio nie nadaje na poprzednim kanale.
-- **Duża nazwa na B** wskazuje kanał do odpowiedzi, o ile nie ma przekreślonego TX. Mały wiersz podglądu nie wybiera kanału do nadawania. Po ręcznym przełączeniu na B klawiszem **A/B** przycisk PTT-B używa wybranego kanału lub VFO B.
-- **B: TYLKO ODBIÓR** oznacza brak TX w pamięci. Przy **MW: SPRAWDŹ LISTĘ B** sprawdź skład listy, indywidualne zaznaczenie kanału i tymczasowe pominięcia. **MW: ZMIANA KANAŁU B** oznacza, że ustawienia kanału zmieniły się od wyboru. Nadal obowiązują blokady nadawania radia.
+Po wznowieniu skanu **SKANOWANIE → CEL POWROTU MW** ustala kanał B widoczny na ekranie i używany przez PTT-B.
 
-Wyłączenie **ODPOWIEDZI PTT-B** blokuje odpowiedź z A zarówno na przypisanym kanale B, jak i na **OST. RX**. W ustawieniach starszej wersji zapis dawnego domyślnego **WYŁ.** jest taki sam jak brak wyboru, więc po aktualizacji oba przypadki przyjmują nową wartość domyślną.
+- **OSTATNI ODBIÓR** zachowuje ostatni odebrany kanał, dopóki kwalifikuje się do listy. Jeśli jeszcze nic nie odebrano albo kanał został wykluczony, radio pokazuje kanał przypisany do B.
+- **DOMYŚLNE VFO-B** przywraca kanał pamięci przypisany do B. Kanał spoza listy nadal może być używany przez PTT-B, jeśli pozwalają na to ustawienia TX.
+
+Cel powrotu działa również po przejściu z B na A i po ręcznym wznowieniu przez **EXIT**. W trakcie ręcznej pauzy PTT-B używa kanału nadal pokazanego na B. Jeśli B jest ustawione na częstotliwość VFO, klawiszem **A/B** wybierz B, aby z niej nadawać. Kanał tylko do odbioru ma przekreślone TX. Po naciśnięciu PTT-B radio blokuje nadawanie i pokazuje **B: TYLKO ODBIÓR**. Inne blokady nadawania radia obowiązują również w Multiwatch.
 
 Po zwolnieniu **PTT-B** radio od razu nasłuchuje na częstotliwości odbioru kanału, na którym nadawałeś. Przy przemienniku oznacza to jego wyjście. Wybór VFO pozostaje na A. Odpowiedź na B wstrzymuje odliczanie, które zaczyna się od nowa po zaniku nośnej. **PTT-A** pozwala od razu nadać na A.
 
 Na dole ekranu widać między innymi **MULTIWATCH AKTYWNE**, **MW WSTRZYMANE**, **MW: ODBIÓR NA VFO-A**, **MW: ODBIÓR NA VFO-B** i **MW: POWRÓT ZA 5S**. **SKANOWANIE → POWRÓT MW** ustala pauzę po odbiorze na B i po nadawaniu. Domyślnie trwa 5 sekund. Dostępny zakres to 1–30 sekund i **WYŁ.** Przy **WYŁ.** po nadawaniu pozostaje okno 300 ms ciszy na stronie użytej do nadawania. Po ręcznym wstrzymaniu Multiwatch radio nadal nasłuchuje odpowiedzi na B po PTT-B, a potem wraca na A i pozostaje w pauzie. VOX jest wstrzymany na ekranie głównym podczas Multiwatch.
 
-Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a każde B 200 ms. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Grupa B bez potwierdzonego odbioru trwa najwyżej sekundę, także gdy radio kolejno czeka na kilka tonów. Podczas odbioru B odbiornik co sekundę zagląda na A. Przy ciszy na A wraca do B po 160 ms plus czas ponownego strojenia i otwarcia blokady szumów. Wykryta nośna zatrzymuje odbiornik na A również podczas oczekiwania na zgodny ton. Po zaniku sygnału skan czeka 2 s. Krótki sygnał w całości między odsłuchami A może zostać przeoczony.
+Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a każde B 200 ms. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Grupa B bez potwierdzonego odbioru trwa najwyżej sekundę, także gdy radio kolejno czeka na kilka tonów. Po zamknięciu dźwięku B odbiornik może w trakcie odliczania na krótko sprawdzić A. Przy ciszy na A wraca do B po 160 ms plus czas ponownego strojenia i otwarcia blokady szumów. Wykryta nośna zatrzymuje odbiornik na A również podczas oczekiwania na zgodny ton. Po jej zaniku skan czeka około 2 sekund. Krótki sygnał w całości między odsłuchami A może zostać przeoczony.
 
 Jeśli naciśniesz **PTT-A** już po zwolnieniu **PTT-B**, radio może zakończyć jeszcze trwającą końcówkę nadawania B i przygotować nadawanie na A. Gdy oba klawisze nachodzą na siebie, zwolnij oba przed kolejną próbą nadawania.
 

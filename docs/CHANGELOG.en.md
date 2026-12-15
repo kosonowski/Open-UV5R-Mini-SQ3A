@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Multiwatch applies the return target after the automatic resume delay. PTT-B uses the channel shown on B. The separate **PTT-B Reply** switch was removed.
 - The S-meter adds a tick at **S9+10 dB** on both VFOs and in every scale layout.
 - Button Map can open the VFO watch mode picker or cycle to the next mode, for example when holding **A/B**.
 - The text startup screen places **SQ3A.PL** above the radio name and battery status. The firmware version and build time appear at the bottom.

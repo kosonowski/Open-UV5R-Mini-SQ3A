@@ -12,7 +12,7 @@ _Static_assert(MW_REC + MW_PAYLOAD + 2u <= QUICK_REC, "Multiwatch overlaps quick
 _Static_assert(QUICK_REC + QUICK_PAYLOAD + 2u <= STORE_HI, "quick menu outside settings");
 
 Sq3aPrefs_t gSq3a = {
-	.dtmf_rx = 1, .dw_resume_s = 5, .battery_full = 100, .multiwatch_reply = 1, .scan_preview = 1,
+	.dtmf_rx = 1, .dw_resume_s = 5, .battery_full = 100, .scan_preview = 1,
 	.signal_readout = SQ3A_SIGNAL_BOTH, .awake_led_period = 4, .mw_resume_s = 5, .menu_details = 1,
 	.awake_pulse = SQ3A_PULSE_LEGACY, .mw_skip = 2,
 };
@@ -30,7 +30,6 @@ void SQ3A_Load(void)
 		gSq3a.dw_resume_s = (uint8_t)(r[6] - 1u);
 	if (r[7] >= SQ3A_BAT_FULL_MIN && r[7] <= 100u)
 		gSq3a.battery_full = r[7];
-	gSq3a.multiwatch_reply = r[8] != 2;  /* the old zero also encoded the previous default */
 	gSq3a.scan_preview = r[9] != 1;
 	gSq3a.boot_picture = r[10] == 1;
 	gSq3a.signal_readout = r[11] == 1 ? SQ3A_SIGNAL_OFF : SQ3A_SIGNAL_BOTH;
@@ -61,9 +60,10 @@ void SQ3A_Load(void)
 bool SQ3A_Save(void)
 {
 #if SETTINGS_ENABLE_SAVE
+	/* Byte 8 held PTT-B REPLY. Leave it reserved so the other fields keep their offsets. */
 	const uint8_t r[CHANNEL_SIZE] = { 'S', 'Q', 'L', '1', gSq3a.language, !gSq3a.dtmf_rx,
 	                                 (uint8_t)(gSq3a.dw_resume_s + 1u), gSq3a.battery_full,
-	                                 gSq3a.multiwatch_reply ? 1u : 2u, !gSq3a.scan_preview, gSq3a.boot_picture,
+	                                 0, !gSq3a.scan_preview, gSq3a.boot_picture,
 	                                 !gSq3a.signal_readout, gSq3a.signal_readout, (uint8_t)(gSq3a.awake_led_period + 1u),
 	                                 (uint8_t)(gSq3a.mw_resume_s + 1u), gSq3a.key_tone,
 	                                 gSq3a.mw_a_interval, gSq3a.mw_smart, (uint8_t)(gSq3a.menu_details + 1u),

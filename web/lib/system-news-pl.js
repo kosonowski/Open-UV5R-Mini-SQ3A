@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Multiwatch PTT-B follows the channel shown on VFO-B": "PTT-B w Multiwatch używa kanału pokazanego na VFO-B",
   "S-meter scale now marks S9+10 dB": "Podziałka S-metru ma kreskę przy S9+10 dB",
   "Button Map opens or cycles VFO watch modes": "Mapa klawiszy otwiera lub przełącza tryby VFO",
   "Multiwatch reception shows VFO-A or VFO-B": "Multiwatch pokazuje odbiór na VFO-A lub VFO-B",

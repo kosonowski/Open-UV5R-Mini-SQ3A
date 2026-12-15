@@ -22,7 +22,6 @@ typedef struct {
 	uint8_t dtmf_rx;
 	uint8_t dw_resume_s;
 	uint8_t battery_full;
-	uint8_t multiwatch_reply;
 	uint8_t scan_preview;
 	uint8_t boot_picture;             /* 0 shows the editable radio name and voltage */
 	uint8_t signal_readout;           /* SQ3A_SIGNAL_* */

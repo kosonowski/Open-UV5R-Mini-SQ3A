@@ -4,6 +4,10 @@ What is written but nobody has tried on a radio yet, as of 2026-11-30. Tick a bo
 
 Transmit tests: into a dummy load or on a band you may use, lowest power.
 
+## SQ3A Multiwatch return channel
+
+- [ ] Assign one repeater to B and receive a different repeater through Multiwatch. During the quiet countdown, confirm that PTT-B uses the input of the received repeater and listens on its output. After the countdown, check the panel and PTT-B with both **LAST HEARD** and **ASSIGNED VFO-B**. Repeat with a receive-only memory and hold PTT-B through the automatic return to confirm that the next channel requires a new press.
+
 ## SQ3A Bluetooth pairing screen
 
 - [ ] With short menu and backlight timeouts, open **BT Pairing** and wait for both timeouts. Check that the display and PIN stay visible without flashing. Start the phone's attempt near the end of discovery, let a PIN expire, then repeat with **MENU** and complete pairing without restarting the radio. Verify that **EXIT** cancels an incomplete link and preserves an already paired link.

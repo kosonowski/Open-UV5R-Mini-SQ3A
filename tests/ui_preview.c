@@ -426,7 +426,7 @@ int main(int argc, char **argv)
 				t.side[1].freq = 43190000u;
 				strcpy(t.side[1].label, "TX 431.90000");
 			}
-			strcpy(t.bottom, panel == 1 ? UI_Local("MULTIWATCH REPLY") : "TX 0:42");
+			strcpy(t.bottom, panel == 1 ? UI_Local("MW: B TRANSMIT") : "TX 0:42");
 			t.bottom_color = COLOR_TX;
 			t.mic = 1;
 			UI_MainDraw(&t, false);

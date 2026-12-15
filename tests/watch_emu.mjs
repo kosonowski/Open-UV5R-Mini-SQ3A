@@ -399,8 +399,6 @@ async function checkMultiwatchReturn() {
     await r.control('RX 14555000');
     await r.wait(1500);
     check((await screen()).includes('LAST RX'), 'a qualified reception becomes the last heard channel');
-    await r.control('RX 0');
-    await r.wait(1200);
   }
   async function fromB() {
     await r.key('AB');
@@ -418,6 +416,9 @@ async function checkMultiwatchReturn() {
     for (const digit of '002') await r.key(digit);
     await r.mode(3);
     await hear();
+    await r.control('RX 0');
+    await r.wait(1500);
+    check((await screen()).includes('LAST RX'), 'automatic resume keeps the last heard channel with LAST HEARD');
     await fromB();
     check((await screen()).includes('LAST RX'), 'last heard stays on the B panel after returning to A');
     await pressB(r);
@@ -433,6 +434,25 @@ async function checkMultiwatchReturn() {
     check(!(await screen()).includes('LAST RX'), 'manual resume restores the assigned B panel');
 
     await hear();
+    await r.control('RX 0');
+    await r.wait(150);
+    check((await screen()).includes('LAST RX'), 'assigned mode still shows the heard channel during the quiet delay');
+    await pressB(r);
+    check(r.pttTx.at(-1) === 14495000 && (await r.state()).includes('freq 145.550 RX'),
+      'PTT-B uses the heard repeater during the delay and listens on its output');
+    await r.wait(1450);
+    check(!(await screen()).includes('LAST RX'), 'automatic resume after PTT-B shows the assigned B channel');
+    await pressB(r);
+    check(r.pttTx.at(-1) === 14485000, 'PTT-B follows the assigned B panel after automatic resume');
+    await r.wait(1450);
+
+    await hear();
+    await r.control('RX 0');
+    await r.wait(1450);
+    check(!(await screen()).includes('LAST RX'), 'automatically resuming from reception also shows the assigned B channel');
+    await r.setting('MW RETURN CH', 0);
+    check((await screen()).includes('LAST RX'), 'changing the return target back can still select the last received memory');
+    await r.setting('MW RETURN CH', 1);
     await fromB();
     check(!(await screen()).includes('LAST RX'), 'returning to A restores the assigned B panel');
     await pressB(r);
@@ -449,6 +469,7 @@ async function checkMultiwatchReturn() {
     await reboot.key('DOWN');
     await reboot.key('MENU'); // SCAN
     await reboot.key('UP');   // SCAN LIST
+    await reboot.key('UP');   // MW SKIP TIME
     await reboot.key('UP');   // MW RETURN CH
     check((await reboot.cmd('screen')).join('\n').includes('CEL POWROTU MW'), 'the scan menu displays the new setting in Polish');
   } finally { reboot.end(); }
@@ -462,6 +483,10 @@ async function checkMultiwatchPttB() {
   const image = Buffer.alloc(0x200000, 0xFF);
   image.set(encodeChannel(newChannel({ name: 'MANUAL B', rx: 43902500, tx: 43142500, scan: false })));
   image.set(encodeChannel(newChannel({ name: 'SCAN B', rx: 14535000, tx: 14475000 })), 32);
+  image.set(encodeChannel(newChannel({ name: 'RX ONLY', rx: 14565000, tx: 0 })), 64);
+  image.fill(0, 0xA920, 0xA940);
+  image.write('SQL1', 0xA920);
+  image[0xA928] = 2;  // PTT-B REPLY was explicitly OFF before upgrading.
   const file = 'build/tmp/watch_mw_ptt_b.bin';
   writeFileSync(file, image);
   const r = new Emu(file, true);
@@ -469,6 +494,7 @@ async function checkMultiwatchPttB() {
   const ptt = async side => { await r.control(`PTT ${side} 100`); await r.wait(150); };
   try {
     await r.cmd('ping');
+    check(!(await r.row('PTT-B REPLY')), 'the former PTT-B switch is absent after upgrading');
     await r.setting('FREQUENCY', '145.200');
     await r.setting('BAT SAVE', 0);
     await r.setting('A/B', 1);
@@ -518,6 +544,26 @@ async function checkMultiwatchPttB() {
     await ptt('b');
     check(r.pttTx.at(-1) === 14475000 && (await r.state()).includes('freq 145.350 RX'),
       'replying to the last received station also returns to its output, not the assigned B memory');
+
+    await r.wait(1450);
+    await r.setting('MW RETURN CH', 1);
+    await r.control('RX 14565000');
+    await r.wait(1600);
+    check((await r.cmd('screen')).join('\n').includes('LAST RX'), 'the receive-only memory becomes the displayed B target');
+    await r.control('RX 0');
+    const sent = r.pttTx.length;
+    await r.control('PTT b 350');
+    await r.wait(250);
+    const held = (await r.cmd('screen')).join('\n');
+    check(held.includes('LAST RX') && held.includes('MW: B RX ONLY') && r.pttTx.length === sent,
+      `PTT-B on a receive-only memory refuses TX without ending the quiet hold (${held.split('\n').at(-1)})`);
+    await r.wait(1750);
+    check(!(await r.cmd('screen')).join('\n').includes('LAST RX') && r.pttTx.length === sent,
+      'a blocked PTT-B does not key the assigned memory when the countdown ends');
+    await r.control('PTT -');
+    await r.wait(250);
+    await ptt('b');
+    check(r.pttTx.length === sent + 1 && r.pttTx.at(-1) === 43142500, 'a new PTT-B press uses the now-visible assigned memory');
   } finally { r.end(); }
 }
 if (process.argv.includes('--mw-ptt-b')) {
@@ -816,7 +862,6 @@ async function checkTxDisplay() {
     await r.setting('SHOW B AS', 2);
     await r.key('VM');
     for (const digit of '002') await r.key(digit);
-    await r.setting('PTT-B REPLY', 1);
     await r.mode(3);
     lines = await transmit('b');
     check(/#text (?:6\d|7\d) 14 TX 431\.42500/.test(lines) && !lines.includes('TX 431.60000'),
@@ -1083,7 +1128,6 @@ check(await a.setting('DW RESUME', 7) === '7S', 'Dual Watch delay is configurabl
 await a.control('RX 0');
 await a.setting('A/B', 1);
 check(await a.mode(3) === 'MULTIWATCH VFO-B', 'Multiwatch started while B was selected');
-check((await a.row('PTT-B REPLY')).value === 'ON', 'PTT-B reply defaults to enabled with an older settings record');
 check((await a.row('MW RESUME')).value === '5S', 'Multiwatch resumes after 5 s by default');
 await a.setting('MW RESUME', 3);
 await a.key('#', 850);
@@ -1190,7 +1234,6 @@ await reboot.key('UP');    // MW SKIP TIME
 await reboot.key('UP');    // MW RETURN CH
 await reboot.key('UP');    // MW RESUME
 await reboot.key('UP');    // SHOW SCAN CH
-await reboot.key('UP');    // PTT-B REPLY
 await reboot.key('UP');    // DW RESUME
 check((await reboot.cmd('screen')).join('\n').includes('POWROT DUAL WATCH'), 'the Polish scan menu exposes the delay');
 await reboot.key('MENU');
@@ -1279,11 +1322,6 @@ check(srRadio.pttTx.join() === String(sr.tx) && (await srRadio.state()).includes
 await srRadio.key('EXIT');
 await pressB(srRadio);
 check(srRadio.pttTx.join() === [sr.tx, sr.tx].join(), 'the same B target works with Multiwatch paused');
-await srRadio.setting('PTT-B REPLY', 0);
-check(await crossedTx(srRadio, 'sr3xx_off'), 'disabling PTT-B reply draws the crossed TX on B');
-await pressB(srRadio);
-check(srRadio.pttTx.length === 2, 'disabling replies blocks the assigned memory too');
-await srRadio.setting('PTT-B REPLY', 1);
 const srRestart = 'build/tmp/watch_sr3xx_restart.bin';
 await srRadio.save(srRestart);
 srRadio.end();

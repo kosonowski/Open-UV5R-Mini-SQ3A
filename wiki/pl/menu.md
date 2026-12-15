@@ -32,7 +32,7 @@ Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotli
 | --- | --- |
 | `A/B`, `MEMORY` | Wybór strony oraz VFO lub pamięci kanałów. |
 | `WATCH MODE` | **JEDNO VFO** rysuje i odbiera wybraną stronę, **POJEDYNCZY ODSŁUCH** pokazuje obie strony i odbiera wybraną, **PODWÓJNY ODSŁUCH** przełącza strony, a **MULTIWATCH VFO-B** na A przegląda listę B. Po wybraniu B działa zwykły podwójny odsłuch. **EXIT** na A wstrzymuje i wznawia Multiwatch. |
-| `MW RETURN CH` | **CEL POWROTU MW** wybiera **OSTATNI ODBIÓR** lub **DOMYŚLNE VFO-B** po powrocie na A albo ręcznym wznowieniu skanu Multiwatch. Przy braku ostatniego odbioru radio pokazuje VFO-B. |
+| `MW RETURN CH` | **CEL POWROTU MW** wybiera **OSTATNI ODBIÓR** lub **DOMYŚLNE VFO-B** po odliczeniu, ręcznym wznowieniu albo po powrocie na A. **PTT-B** używa kanału pokazanego na B. Przy braku ostatniego odbioru radio pokazuje kanał przypisany do VFO-B. |
 | `MW SKIP TIME` | **CZAS POMINIĘCIA MW** ustala, na ile minut GÓRA pomija częstotliwość wykrytą na B. Domyślnie 3 minuty, zakres 1–30 minut. DÓŁ pomija częstotliwość do restartu. |
 | `SCAN`, `SCAN LIST` | Skan zakresu VFO lub pamięci. Lista skanu pozwala zobaczyć wybór kanałów. Skrót **F → MENU** otwiera listę. |
 | `SCAN MODE` | `TIME` wznawia po 5 s od sygnału, `CARRIER` około 2 s po jego zaniku, `SEARCH` zatrzymuje skan. |
@@ -40,7 +40,7 @@ Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotli
 | `TONE SCAN`, `TSCAN SAVE` | Wykrywa CTCSS lub DCS. Ustaw, czy wynik ma trafić do RX, TX albo do obu. |
 | `ZONE` | Wybiera strefę kanałów niezależnie dla A i B. Numer wpisany ręcznie pozwala wybrać kanał spoza strefy. |
 
-W SQ3A **POKAŻ KAN. SKANU** pokazuje kolejne sprawdzane kanały. **POWRÓT DUAL WATCH** ustala pauzę po ręcznej zmianie A/B, domyślnie 5 s. Multiwatch ma własne ustawienia **PRIORYTET A**, **POWRÓT MW**, **INTELIGENTNY MW** i **ODPOWIEDŹ PTT-B**. W **LIŚCIE SKANU** klawisz {{*}} otwiera skład Multiwatch, w którym zaznaczysz strefy i pojedyncze kanały. Lista skanu B automatycznie pomija kanały na częstotliwości odbioru A. Szczegóły są w [instrukcji Multiwatch](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/SQ3A.md#multiwatch-vfo-b).
+W SQ3A **POKAŻ KAN. SKANU** pokazuje kolejne sprawdzane kanały. **POWRÓT DUAL WATCH** ustala pauzę po ręcznej zmianie A/B, domyślnie 5 s. **POWRÓT MW** ustala czas ciszy przed wznowieniem skanu. W tym czasie PTT-B korzysta z odebranego kanału B. W **LIŚCIE SKANU** klawisz {{*}} otwiera skład Multiwatch, w którym zaznaczysz strefy i pojedyncze kanały. Lista skanu B automatycznie pomija kanały na częstotliwości odbioru A. Szczegóły są w [instrukcji Multiwatch](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/SQ3A.md#multiwatch-vfo-b).
 
 ### Jak dodać kanał tylko do Multiwatch
 
