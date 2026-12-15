@@ -18,7 +18,8 @@ mkdirSync('build/tmp', { recursive: true });
 class Emu extends LineLink {
   constructor(ext) {
     super();
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--calib', '--texts', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir', process.env.SQ3A_FW_DIR || 'build/fw',
+      '--serve', '--calib', '--texts', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
       else if (l.startsWith('#text ')) (this.text ||= []).push(l.slice(6).replace(/^\d+ \d+ /, ''));
@@ -33,12 +34,12 @@ class Emu extends LineLink {
   async wait(ms) { const t = await this.up(); while (await this.up() - t < ms) await this.idle(30); }
   async key(k, ms = 70) { await this.cmd(`key ${k} ${ms}`); await this.wait(ms + 150); }
   async home() { for (let i = 0; i < 5 && !(await this.state()).includes('screen MAIN'); i++) await this.key('EXIT'); }
-  async rows() {
-    const s = (await readConf(this)).sections.find(x => x.name === 'BUTTON MAP');
+  async rows(section = 'BUTTON MAP') {
+    const s = (await readConf(this)).sections.find(x => x.name === section);
     return s ? readSection(this, s.id) : [];
   }
-  async set(n, what) {
-    const r = (await this.rows()).find(x => x.name === n), o = await readOptions(this, r);
+  async set(n, what, section) {
+    const r = (await this.rows(section)).find(x => x.name === n), o = await readOptions(this, r);
     const got = await putSetting(this, r.id, o.indexOf(what));
     check(got.value === what, `${n}: ${got.value}`);
   }
@@ -83,7 +84,9 @@ static void leave(void) { }
 USER_APP("TONES", enter, key, tick, leave, "EXIT  LEAVE");
 `;
 const m = await buildCode(APP);
-let r = new Emu(extImage([m], FILE));
+const skins = await buildCode(APP.replaceAll('"TONES"', '"SKINS"').replace('#define APP_SHORTCUTS "PLAY,OTHER"', ''));
+const rickroll = await buildCode(APP.replaceAll('"TONES"', '"RICKROLL"').replace('PLAY,OTHER', 'PLAY'));
+let r = new Emu(extImage([m, skins, rickroll], FILE));
 const reg = async n => (await r.cmd(`bk ${n}`))[0].replace(/^.*=/, '');
 await r.cmd('ping');
 await r.home();
@@ -104,6 +107,38 @@ await ran('TONES PLAY', 'RUN 1 R 10324 15487', '1000 and 1500 Hz on the two gene
 check((await reg('71')) === '0000' && (await reg('70')) === '0000', `after the transmission the tones are off: ${await reg('70')} ${await reg('71')}`);
 await ran('TONES OTHER', 'RUN 2 R 0 0', 'the second shortcut');
 await ran('TONES', 'RUN 0 R 0 0', 'the plain choice');
+
+await r.set('LANGUAGE', 'POLSKI', 'SYSTEM');
+await r.set('= PRESS', 'SKINS');
+r.text = [];
+await r.key('LAMP', 900);
+check(r.text.includes('SK\x85RKI SQ3A'), 'the help lists the app under its Polish name');
+r.text = [];
+await r.key('1');
+check(r.text.includes('SK\x85RKI SQ3A'), 'the assignment editor shows the Polish app name');
+await r.key('EXIT');
+await r.home();
+await r.set('= PRESS', 'RICKROLL');
+await r.key('LAMP', 900);
+await r.key('1');
+r.text = [];
+await r.key('UP');
+check(r.text.includes('RICKROLL ODTW\x85RZ'), 'the assignment editor translates the selected app action');
+await r.key('MENU');
+check((await r.rows()).find(x => x.name === '= PRESS').value === 'RICKROLL PLAY', 'the programmer retains the original option');
+await r.home();
+await r.key('EQ');
+await r.wait(1500);
+await at(r, 'app RICKROLL', 'the translated shortcut launches its app');
+check(r.text.includes('RUN 1 R 10324 15487'), 'the translated shortcut runs the same action');
+await r.home();
+await r.set('LANGUAGE', 'ENGLISH', 'SYSTEM');
+r.text = [];
+await r.key('LAMP', 900);
+await r.key('1');
+check(r.text.includes('RICKROLL PLAY'), 'the English assignment editor shows the original action');
+await r.home();
+
 await r.set('MENU HOLD', 'TONES PLAY');
 await r.save(FILE);
 r.end();

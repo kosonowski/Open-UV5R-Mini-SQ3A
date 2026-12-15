@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-15T20:10:26Z', text: 'Polish names and actions in the app shortcut editor' },
   { at: '2026-12-15T19:55:25Z', text: 'Polish covers more programming, recovery and app screens' },
   { at: '2026-12-15T19:39:14Z', text: 'BLE compatibility keeps paired Windows radios visible' },
   { at: '2026-12-15T19:21:32Z', text: 'Top bar shows MW and elapsed receive time' },

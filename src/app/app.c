@@ -1639,7 +1639,7 @@ static void keys_load(const uint8_t c[])
 }
 /* The apps' part of the choices: each app, then its shortcuts. Walks to position want (-1: none), or to the choice
  * (action, sub) when action is not 0. Returns the position found, or -1 - how many there are. */
-static int ka_walk(int want, uint8_t action, uint8_t sub, uint8_t *act_out, uint8_t *sub_out, char *label)
+static int ka_walk(int want, uint8_t action, uint8_t sub, uint8_t *act_out, uint8_t *sub_out, char *label, bool lcd)
 {
 	const AppDef_t *a;
 	int at = 0;
@@ -1658,15 +1658,20 @@ static int ka_walk(int want, uint8_t action, uint8_t sub, uint8_t *act_out, uint
 					*act_out = (uint8_t)(KA_APP0 + id);
 				if (sub_out)
 					*sub_out = (uint8_t)k;
-				if (label) {                     /* "APP", or "APP NAME" */
+				if (label) {
+					const char *title = lcd ? UI_AppName(a->name) : a->name;
+					unsigned limit = title == a->name ? 12u : 14u;
 					unsigned n = 0;
 
-					for (; a->name[n] && n < 12u; n++)
-						label[n] = a->name[n];
+					for (; n < limit && title[n]; n++)
+						label[n] = title[n];
 					if (k) {
+						const char *name = names + p;
+						if (lcd)
+							name = UI_AppShortcutName(a->name, name);
 						label[n++] = ' ';
-						for (unsigned q = p; q < sizeof names && names[q] && n < 25u; q++)
-							label[n++] = names[q];
+						while (n < 25u && *name)
+							label[n++] = *name++;
 					}
 					label[n] = 0;
 				}
@@ -1680,7 +1685,7 @@ static int ka_walk(int want, uint8_t action, uint8_t sub, uint8_t *act_out, uint
 	return -1 - at;
 }
 
-static int ka_apps(void) { return -1 - ka_walk(-1, 0, 0, 0, 0, 0); }
+static int ka_apps(void) { return -1 - ka_walk(-1, 0, 0, 0, 0, 0, false); }
 
 static int set_count(const SetItem_t *it)
 {
@@ -1688,14 +1693,14 @@ static int set_count(const SetItem_t *it)
 }
 
 
-static const char *set_label(const SetItem_t *it, unsigned v, char *b)
+static const char *set_label(const SetItem_t *it, unsigned v, char *b, bool lcd)
 {
 	char *p;
 
 	if (it->style == SET_KEYS && v >= KA_N) {
 		static char label[26];
 
-		return ka_walk(v - KA_N, 0, 0, 0, 0, label) >= 0 ? label : "";
+		return ka_walk(v - KA_N, 0, 0, 0, 0, label, lcd) >= 0 ? label : "";
 	}
 	if (it->style == SET_CHOICES || it->style == SET_KEYS)
 		return it->list[v];
@@ -1730,9 +1735,9 @@ static int set_index(const SetItem_t *it)        /* -1: an app that is not in th
 			;
 		if (i >= 0 || *it->var < KA_APP0)
 			return i;
-		i = ka_walk(-1, *it->var, sub, 0, 0, 0);
+		i = ka_walk(-1, *it->var, sub, 0, 0, 0, false);
 		if (i < 0 && sub)                    /* the app is there, that shortcut of it no more */
-			i = ka_walk(-1, *it->var, 0, 0, 0, 0);
+			i = ka_walk(-1, *it->var, 0, 0, 0, 0, false);
 		return i < 0 ? -1 : KA_N + i;
 	}
 	return *it->var < it->count ? *it->var : 0;
@@ -1746,7 +1751,7 @@ static void set_to(const SetItem_t *it, int i)
 		if (i < KA_N)
 			act = KA_IDS[i];
 		else
-			(void)ka_walk(i - KA_N, 0, 0, &act, &sub, 0);
+			(void)ka_walk(i - KA_N, 0, 0, &act, &sub, 0, false);
 		if (it->var == &s_key_act[K_MENU] && act == KA_NONE)
 			act = KA_MENU_NONE;
 		*it->var = act;
@@ -1759,7 +1764,7 @@ static void set_to(const SetItem_t *it, int i)
 static const char *set_value(const SetItem_t *it, char *b)
 {
 	int i = set_index(it);
-	return i < 0 ? "NO SUCH APP" : set_label(it, (uint8_t)i, b);
+	return i < 0 ? "NO SUCH APP" : set_label(it, (unsigned)i, b, false);
 }
 
 static void bt_switch(void);
@@ -1976,7 +1981,7 @@ static bool naming(void) { return s_menu_edit && (s_menu_sel == M_CHNAME || s_me
 static const char *menu_value(int i, char *b)
 {
 	if (i == M_DW_RESUME && s_menu_sel == i && s_menu_edit)
-		return set_label(&SET_ITEMS[i - M_SET0], s_dw_resume_edit, b);
+		return set_label(&SET_ITEMS[i - M_SET0], s_dw_resume_edit, b, false);
 	const SetItem_t *it = menu_setting(i);
 	if (it)
 		return set_value(it, b);
@@ -2506,8 +2511,10 @@ static void draw_menu(void)
 		const SetItem_t *button = s_menu_sec == SEC_MAP ? menu_setting(s_menu_sel) : 0;
 		bool help_edit = button && s_help.map && s_menu_edit;
 		int button_choice = button ? (help_edit ? s_help.choice : set_index(button)) : 0;
-		m.value = help_edit ? (button_choice < 0 ? "NO SUCH APP" : set_label(button, (unsigned)button_choice, b))
-		                    : menu_value(s_menu_sel, b);
+		if (button)
+			m.value = button_choice < 0 ? "NO SUCH APP" : set_label(button, (unsigned)button_choice, b, true);
+		else
+			m.value = menu_value(s_menu_sel, b);
 		if (s_menu_sel == M_BATCAL)
 			m.note = UI_Local(s_menu_edit ? "MENU: SAVE" : "PRESS MENU");
 #if SETTINGS_ENABLE_SAVE
@@ -5911,7 +5918,7 @@ static void help_shortcuts(void)
 		const SetItem_t *it = menu_setting(SEC_KEYS[k]);
 		int choice = set_index(it);
 		char b[8];
-		const char *action = choice < 0 ? "NO SUCH APP" : set_label(it, (unsigned)choice, b);
+		const char *action = choice < 0 ? "NO SUCH APP" : set_label(it, (unsigned)choice, b, true);
 		UI_HelpShortcut(UI_Local(keys[k]), choice < KA_N ? UI_Local(action) : action);
 	}
 	UI_HelpAdd(UI_Local("HOLD A/B V/M MENU"));
@@ -5938,11 +5945,11 @@ static void help_buttons(const AppDef_t *app)
 		if (!head)
 			UI_HelpAdd(UI_Local("FROM MAIN SCREEN:"));
 		head = true;
-		copy_text(line, KEY[k], 16);
+		copy_text(line, UI_Local(KEY[k]), 16);
 		unsigned n = 0;
 		while (line[n])
 			n++;
-		const char *label = set_label(it, (unsigned)i, b);
+		const char *label = set_label(it, (unsigned)i, b, true);
 		copy_text(line + n, label, sizeof line - n - 1u);
 		UI_HelpAdd(line);
 	}
@@ -8724,7 +8731,7 @@ const char *SETLIST_Option(int id, int k, char b[24])
 {
 	const SetItem_t *it = menu_setting(id);
 	if (it)
-		return set_label(it, (uint8_t)k, b);
+		return set_label(it, (unsigned)k, b, false);
 	switch (id) {
 	case M_AB:       return L_AB[k];
 	case M_DW:       return L_WATCH[k];

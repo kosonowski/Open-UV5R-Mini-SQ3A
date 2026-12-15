@@ -18,11 +18,14 @@ int main(void)
 {
     static const char help[] = "UP  +\nDOWN  -\nV/M  X\nA/B  /\n*  POINT\nMENU  =\n#  CLEAR\nEXIT  BACK/LEAVE";
     static const char other_help[] = "OTHER HELP";
+    static const char skins_help[] = "UP/DN   KOLOR/COLOR\nMENU    W" PL_L PL_A "CZ/APPLY\n*       EDYCJA/EDIT\n"
+                                      "0       ZAPIS/SAVE\n3       PL/EN\nEXIT    WR" PL_O PL_C "/BACK";
     static const char firmware_text[] = "MENU START";
     static const char fm_text[] = "SEARCHING...";
     char user_text[] = "MENU START";
 
     assert(!strcmp(UI_AppName("CALC"), "CALC"));
+    assert(!strcmp(UI_AppShortcutName("RICKROLL", "PLAY"), "PLAY"));
     assert(!strcmp(UI_Local("PROGRAMMING BT"), "PROGRAMMING BT"));
     UI_AppTextScope("CALC", (uintptr_t)firmware_text, sizeof firmware_text);
     assert(UI_AppText(firmware_text) == firmware_text);
@@ -34,6 +37,12 @@ int main(void)
     assert(!strcmp(UI_Local("NO TONE MATCH"), "TON NIEZGODNY"));
     assert(!strcmp(UI_Local("DEPLETED"), "ROZ" PL_L "ADOW."));
     assert(!strcmp(UI_AppName("CALC"), "KALKULATOR"));
+    assert(!strcmp(UI_AppName("SKINS"), "SK" PL_O "RKI SQ3A"));
+    assert(!strcmp(UI_AppHelp("SKINS", skins_help), "UP/DN  KOLOR\nMENU  W" PL_L PL_A "CZ\n*  EDYCJA\n"
+                                                    "0  ZAPIS\n3  PL/EN\nEXIT  WR" PL_O PL_C));
+    assert(!strcmp(UI_AppShortcutName("RICKROLL", "PLAY"), "ODTW" PL_O "RZ"));
+    assert(!strcmp(UI_AppShortcutName("RICKROLL", "OTHER"), "OTHER"));
+    assert(!strcmp(UI_AppShortcutName("MY OWN APP", "PLAY"), "PLAY"));
     assert(!strcmp(UI_AppName("OFF"), "OFF"));   /* a custom app name, even if it matches a normal UI label */
     assert(strstr(UI_AppHelp("CALC", help), "KROPKA"));
     assert(UI_AppHelp("CALC", other_help) == other_help);
@@ -44,6 +53,8 @@ int main(void)
 
     UI_AppTextScope("MY OWN APP", (uintptr_t)firmware_text, sizeof firmware_text);
     assert(UI_AppText(firmware_text) == firmware_text);
+    UI_AppTextScope("SKINS", (uintptr_t)firmware_text, sizeof firmware_text);
+    assert(UI_AppText(firmware_text) == firmware_text);  /* the app has its own PL/EN switch */
     UI_AppTextScope(0, 0, 0);
     assert(UI_AppText(firmware_text) == firmware_text);
     return 0;

@@ -505,6 +505,7 @@
   "RICKROLL": {
     "title": "RICKROLL",
     "helpKey": "7f907dfb",
+    "shortcuts": { "PLAY": "ODTWÓRZ" },
     "help": [
       "MENU  WYŚLIJ/STOP",
       "UP/DN  TEMPO O 1",
@@ -553,6 +554,19 @@
       "F+UP  ZERUJ MAKS.",
       "PTT  NADAWANIE",
       "EXIT  WYJDŹ"
+    ]
+  },
+  "SKINS": {
+    "title": "SKÓRKI SQ3A",
+    "helpKey": "43bc8f09",
+    "nativeText": true,
+    "help": [
+      "UP/DN  KOLOR",
+      "MENU  WŁĄCZ",
+      "*  EDYCJA",
+      "0  ZAPIS",
+      "3  PL/EN",
+      "EXIT  WRÓĆ"
     ]
   },
   "SNAKE": {

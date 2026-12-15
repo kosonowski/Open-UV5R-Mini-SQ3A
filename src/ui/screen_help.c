@@ -15,7 +15,7 @@
 #define ROW_H     11u
 
 static const char *const KEY_WORDS[] = { "MENU", "EXIT", "UP", "DN", "DOWN", "UP/DN", "UP/DOWN", "LAMP", "PTT", "HOLD",
-                                         "TAP", "F", "A/B", "V/M", "X2" };
+                                         "TAP", "F", "A/B", "V/M", "X2", "2X", "LATARKA", "D" PL_L "." };
 
 static bool is_digit(char c) { return c >= '0' && c <= '9'; }
 

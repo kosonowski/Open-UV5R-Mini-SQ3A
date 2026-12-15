@@ -79,6 +79,7 @@ MENU → SYSTEM → **BUTTON MAP** sets what these do on the main screen: `=` pr
 pressed, and A/B, V/M and MENU held. The choices are the actions (monitor, scan, key lock, dual watch, squelch, reverse …) and
 every app in the radio. A key held with nothing set works as a press. MONITOR on a hold is open while the key is down.
 With an action on the flashlight key, the keys locked lock it too. An app that was deleted shows as NO SUCH APP.
+App names and known app actions are shown in the selected radio language. Changing the language keeps the assigned app and action.
 
 The receiver tunes 18–660 and 840–1300 MHz, which is what the BK4819 covers; UP / DOWN step over the gap. The UV-K5's wide
 firmwares do the same thing in software only: they lift the limits. Above 660 MHz the 400–520 MHz front end is all there is, so

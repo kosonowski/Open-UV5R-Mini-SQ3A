@@ -1,4 +1,5 @@
 /* The Polish LCD catalog. The menu and remote protocol retain their existing English setting identifiers. */
+#include <stdbool.h>
 #include "ui/lang.h"
 #include "store/sq3a.h"
 
@@ -6,7 +7,9 @@ typedef struct {
 	const char *id, *title;
 	uint32_t help_key;
 	const char *help;
+	bool native_text;
 } AppLocale_t;
+typedef struct { const char *id, *key, *title; } AppShortcut_t;
 typedef struct { const char *id, *pl; } AppPhrase_t;
 #include "ui/apps_pl.inc"
 
@@ -35,6 +38,15 @@ const char *UI_AppName(const char *id)
 	return app ? app->title : id;
 }
 
+const char *UI_AppShortcutName(const char *id, const char *shortcut)
+{
+	if (gSq3a.language)
+		for (unsigned i = 0; i < sizeof app_shortcuts / sizeof app_shortcuts[0]; i++)
+			if (text_cmp(id, app_shortcuts[i].id) == 0 && text_cmp(shortcut, app_shortcuts[i].key) == 0)
+				return app_shortcuts[i].title;
+	return shortcut;
+}
+
 const char *UI_AppHelp(const char *id, const char *help)
 {
 	const AppLocale_t *app = gSq3a.language && help ? app_locale(id) : 0;
@@ -53,7 +65,8 @@ static uintptr_t s_app_start, s_app_end;
 
 void UI_AppTextScope(const char *id, uintptr_t base, unsigned size)
 {
-	s_app_start = app_locale(id) ? base : 0;
+	const AppLocale_t *app = app_locale(id);
+	s_app_start = app && !app->native_text ? base : 0;
 	s_app_end = s_app_start ? base + size : 0;
 }
 
@@ -498,6 +511,12 @@ static const struct {
 	{ "3 HOLD =", "3 D" PL_L "UGO =" },
 	{ "4 LAMP", "4 LAMPKA" },
 	{ "HOLD A/B V/M MENU", "D" PL_L "UGO A/B V/M MENU" },
+	{ "X2 =  ", "2X =  " },
+	{ "HOLD =  ", "D" PL_L ". =  " },
+	{ "LAMP  ", "LATARKA  " },
+	{ "HOLD A/B  ", "D" PL_L ". A/B  " },
+	{ "HOLD V/M  ", "D" PL_L ". V/M  " },
+	{ "HOLD MENU  ", "D" PL_L ". MENU  " },
 	{ "FROM MAIN SCREEN:", "Z EKRANU G" PL_L PL_O "WNEGO:" },
 };
 

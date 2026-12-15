@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Polish names and actions in the app shortcut editor": "Polskie nazwy i akcje w edytorze skrótów",
   "Polish covers more programming, recovery and app screens": "Polskie komunikaty programatora, aktualizacji i aplikacji",
   "BLE compatibility keeps paired Windows radios visible": "Zgodność BLE ułatwia ponowne połączenie z Windows",
   "Top bar shows MW and elapsed receive time": "Górna belka pokazuje MW i czas odbioru",
