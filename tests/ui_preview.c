@@ -292,18 +292,20 @@ int main(int argc, char **argv)
 		}
 	}
 
-	/* On standby the empty scale follows the active VFO. Reception and TX take over the signal row. */
+	/* Each VFO keeps its scale while quiet, and RX or TX updates only the side it uses. */
 	{
 		UiMain_t m = v;
 		m.side[0].state = UI_STATE_IDLE;
 		m.side[0].signal_dbm = UI_SIGNAL_NONE;
 		m.side[0].meter = 0;
 		UI_MainDraw(&m, false);
-		if (fb[23][4] != COLOR_FAINT || fb[27][5] != COLOR_DIM || fb[75][4] != COLOR_BG ||
+		if (fb[23][4] != COLOR_FAINT || fb[27][5] != COLOR_DIM || fb[75][4] != COLOR_FAINT || fb[79][5] != COLOR_DIM ||
 		    fb[23][83] != COLOR_BG || fb[19][105] != COLOR_BG) {
-			puts("FAIL: standby on A must show only the grey track and markings");
+			puts("FAIL: standby must show grey tracks and markings for both VFOs");
 			return 1;
 		}
+		snprintf(path, sizeof path, "%s/main_smeter_idle_both.ppm", dir);
+		dump(path);
 		drawn = 0;
 		UI_MainDraw(&m, false);
 		if (drawn) {
@@ -312,35 +314,43 @@ int main(int argc, char **argv)
 		}
 		m.active = 1;
 		UI_MainDraw(&m, false);
-		if (fb[23][4] != COLOR_BG || fb[75][4] != COLOR_FAINT) {
-			puts("FAIL: the standby scale must move from A to B");
+		if (fb[23][4] != COLOR_FAINT || fb[75][4] != COLOR_FAINT) {
+			puts("FAIL: changing the selected VFO must keep both standby scales");
 			return 1;
 		}
 		m.side[0].state = UI_STATE_RX;
 		m.side[0].signal_dbm = -83;
 		UI_MainDraw(&m, false);
-		if (fb[75][4] != COLOR_BG || fb[23][4] != COLOR_RX || fb[20][89] != COLOR_RX || fb[21][90] != COLOR_BG) {
+		if (fb[75][4] != COLOR_FAINT || fb[23][4] != COLOR_RX || fb[20][89] != COLOR_RX || fb[21][90] != COLOR_BG) {
 			puts("FAIL: RX must use the live scale and the shortened green antenna");
 			return 1;
 		}
+		snprintf(path, sizeof path, "%s/main_smeter_rx_a_b_idle.ppm", dir);
+		dump(path);
 		m.side[0].state = UI_STATE_TX;
 		m.side[0].signal_dbm = UI_SIGNAL_NONE;
 		m.mic = 8;
 		UI_MainDraw(&m, false);
-		if (fb[20][95] != COLOR_TX || fb[21][96] != COLOR_BG || fb[23][4] != COLOR_RX || fb[27][5] != COLOR_BG) {
+		if (fb[20][95] != COLOR_TX || fb[21][96] != COLOR_BG || fb[23][4] != COLOR_RX || fb[27][5] != COLOR_BG ||
+		    fb[75][4] != COLOR_FAINT) {
 			puts("FAIL: TX must use the microphone level and the shortened red antenna");
 			return 1;
 		}
 		m.side[0].state = UI_STATE_IDLE;
 		UI_MainDraw(&m, false);
-		if (fb[23][4] != COLOR_BG || fb[75][4] != COLOR_FAINT) {
-			puts("FAIL: releasing TX must restore the standby scale on the active VFO");
+		m.side[1].state = UI_STATE_RX;
+		m.side[1].signal_dbm = -83;
+		UI_MainDraw(&m, false);
+		if (fb[23][4] != COLOR_FAINT || fb[75][4] != COLOR_RX) {
+			puts("FAIL: A must keep the dim scale during reception on B");
 			return 1;
 		}
+		snprintf(path, sizeof path, "%s/main_smeter_rx_b_a_idle.ppm", dir);
+		dump(path);
 		m.signal_readout = SQ3A_SIGNAL_OFF;
 		UI_MainDraw(&m, false);
-		if (fb[75][4] != COLOR_BG) {
-			puts("FAIL: the standby scale must respect S-meter OFF");
+		if (fb[24][4] != COLOR_BG || fb[75][4] != COLOR_BG) {
+			puts("FAIL: both scales must respect S-meter OFF");
 			return 1;
 		}
 	}
@@ -440,8 +450,8 @@ int main(int argc, char **argv)
 			}
 			t.mic = 0;
 			UI_MainDraw(&t, false);
-			if (fb[y][4] != COLOR_BG || memcmp(bottom, fb[118], sizeof bottom)) {
-				puts("FAIL: turning off the microphone meter left part of its track on screen");
+			if (fb[y][4] != (mode == SQ3A_SIGNAL_OFF ? COLOR_BG : COLOR_FAINT) || memcmp(bottom, fb[118], sizeof bottom)) {
+				puts("FAIL: turning off the microphone meter did not restore the expected scale");
 				return 1;
 			}
 			t.mic = 13;

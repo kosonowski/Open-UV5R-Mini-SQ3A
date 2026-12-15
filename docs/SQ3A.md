@@ -88,7 +88,7 @@ W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S** z
 
 Powyżej S9 skala pokazuje liczby **20, 40 i 60 dB**, a krótkie pionowe kreski oznaczają **+30 i +50 dB**.
 
-W czuwaniu wyszarzona podziałka jest widoczna przy aktywnym VFO, gdy S-metr jest włączony. Ikona anteny świeci na zielono podczas odbioru i na czerwono podczas nadawania.
+Gdy S-metr jest włączony, podziałkę widać stale na obu wyświetlanych VFO. Każda strona bez pomiaru ma przyciemnioną skalę, także podczas odbioru lub nadawania na drugiej stronie. Ikona anteny świeci na zielono podczas odbioru i na czerwono podczas nadawania.
 
 Od wersji **1.0.26** radio odświeża tylko zmienione znaki i słupki. Podczas krótkiej kontroli A po ustaniu sygnału na B w Multiwatch na B pozostaje ostatni pomiar z tego kanału. Po powrocie odbiornika na B wskazanie pochodzi znów z bieżącego pomiaru. Jeśli A przejmie odbiór, wskazanie B znika.
 

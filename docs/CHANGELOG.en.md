@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- When the S-meter is enabled, both VFOs keep their scale visible. The scale is dimmed where there is no current reading.
 - The Bluetooth pairing screen keeps a steady image and gives PIN entry its own timeout. An abandoned or expired attempt releases its unfinished connection. **MENU** retries and **EXIT** returns to the Bluetooth settings.
 
 ## S.1.38 · 15 December 2026

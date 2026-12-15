@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Włączony S-metr stale pokazuje skalę na obu VFO. Skala na stronie bez bieżącego pomiaru jest przyciemniona.
 - Ekran parowania Bluetooth zachowuje stabilny obraz i korzysta z osobnego czasu na wpisanie PIN-u. Po przerwaniu lub upływie czasu radio zwalnia nieukończone połączenie. **MENU** ponawia próbę, a **EXIT** wraca do ustawień Bluetooth.
 
 ## S.1.38 · 15 grudnia 2026
