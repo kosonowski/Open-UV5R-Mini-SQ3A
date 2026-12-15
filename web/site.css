@@ -21,12 +21,14 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 .site-nav a svg { flex: none; }
 .site-nav a:hover { background: var(--rail-hover, #1d3858); }
 .site-nav a[aria-current] { color: white; background: var(--rail-current, #295991); font-weight: 650; }
-.site-nav-footer { margin-top: auto; }
+.site-nav-footer { margin: auto -.25rem 0; padding-block-start: 1rem; }
+.site-support-copy { margin: 0 .45rem .55rem; color: #c7d8ed; font-size: .84rem; line-height: 1.4; text-wrap: pretty; }
 .site-nav .site-support {
-  gap: .65rem; min-height: 3rem; padding: .35rem .7rem .35rem .4rem; margin-block: .75rem .4rem;
-  border-radius: 999px; background: #007744; color: #fff; font-weight: 700; line-height: 1.2;
+  gap: .65rem; min-height: 3.375rem; padding: .45rem .8rem .45rem .45rem; margin-block: 0 .4rem;
+  border-radius: 999px; background: #007744; color: #fff; font-size: .95rem; font-weight: 700; line-height: 1.2;
   box-shadow: 0 .35rem .85rem #009b5a2e;
 }
+.site-support-label { min-width: 0; overflow-wrap: anywhere; }
 .site-nav .site-support:hover { background: #00814a; }
 @media (prefers-reduced-motion: no-preference) {
   .site-nav .site-support { animation: site-support-pulse 12s 4s infinite; }

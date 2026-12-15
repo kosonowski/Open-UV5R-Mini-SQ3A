@@ -52,10 +52,13 @@ export function mountSite(language) {
   });
   const support = `<a id="n-coffee" class="site-support" href="https://buycoffee.to/kosonowski" target="_blank" rel="noopener noreferrer"
     aria-label="${tr('Postaw kawę (otwiera się w nowej karcie)', 'Buy me a coffee (opens in a new tab)')}">
-    <span class="site-support-icon">${icon('coffee')}</span><span>${tr('Postaw kawę', 'Buy me a coffee')}</span>
+    <span class="site-support-icon">${icon('coffee')}</span><span class="site-support-label">${tr('Postaw kawę', 'Buy me a coffee')}</span>
   </a>`;
   nav.innerHTML = `<div class="wordmark">${icon('logo')}<div class="brand-name">${brand}</div></div>${items.join('')}
-    <div class="site-nav-footer">${support}</div>`;
+    <div class="site-nav-footer">
+      <p class="site-support-copy">${tr('Podoba Ci się projekt? Pomóż mi go rozwijać.', 'Enjoying the project? Help me keep it going.')}</p>
+      ${support}
+    </div>`;
   top.before(nav);
   const mark = () => {
     if (workspace) return;
