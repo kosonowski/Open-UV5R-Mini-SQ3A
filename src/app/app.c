@@ -116,8 +116,13 @@ static void changed(void)
 	if (s_screen != SCREEN_MAIN)
 		s_redraw = true;
 }
-#define LAMP_STROBE_MS 500u          /* strobe half-period: a guess, the stock rate is not read yet */
-static uint8_t  s_lamp_mode;             /* 0 off, 1 on, 2 strobe (stock flashlight key) */
+#define LAMP_PULSE_MS 200u
+enum { LAMP_OFF, LAMP_ON };
+static const struct { uint16_t period; const char *label; } LAMP_MODES[] = {
+	[LAMP_OFF] = { 0, "FLASHLIGHT OFF" }, [LAMP_ON] = { 0, "FLASHLIGHT ON" },
+	{ 5000, "FLASHLIGHT: 5S" }, { 3000, "FLASHLIGHT: 3S" }, { 1000, "FLASHLIGHT: 1S" },
+};
+static uint8_t  s_lamp_mode;
 static uint16_t s_lamp_ms;
 /* The function key (#, as the UV-K5's F; Sean, 2026-11-27): a tap switches F on and off, shown at the left of every
  * top bar. On the main screen F then a key does what holding that key does, and F goes off; in an app F then UP / DOWN
@@ -1027,8 +1032,8 @@ static void main_view(UiMain_t *v)
 	}
 	v->scan = SCAN_Active() || SCAN_Holding() || (mw_scanning && !s_asc.empty);
 	v->scan_hold = SCAN_Holding() || (mw && s_asc.running && s_peek_held);
-	v->lamp = s_lamp_mode != 0;
-	v->strobe = s_lamp_mode == 2;
+	v->lamp = s_lamp_mode != LAMP_OFF;
+	v->strobe = s_lamp_mode > LAMP_ON;
 	v->warning = !CALIB_Present();
 	v->locked = gStock.raw[SET_KEY_LOCK] != 0;
 	v->fkey = gUiStatus.fkey;            /* status_fill */
@@ -3541,12 +3546,28 @@ static void key_scan_list(KEY_Code_t k)
 	}
 }
 
-/* The flashlight key, on every screen: off, on, strobe (stock 0x01E537C8: RAM 0x198C0+2831, mod 3) */
 static void lamp_step(void)
 {
-	s_lamp_mode = (uint8_t)((s_lamp_mode + 1u) % 3u);
+	s_lamp_mode = (uint8_t)((s_lamp_mode + 1u) % (sizeof LAMP_MODES / sizeof LAMP_MODES[0]));
 	s_lamp_ms = 0;
-	IO_Lamp(s_lamp_mode != 0);
+	IO_Lamp(s_lamp_mode != LAMP_OFF);
+	if (s_screen == SCREEN_MAIN) {
+		note(LAMP_MODES[s_lamp_mode].label, COLOR_INFO);
+		s_note_ms = 1500u;
+	}
+}
+
+static void lamp_tick(void)
+{
+	uint16_t period = LAMP_MODES[s_lamp_mode].period;
+	if (!period)
+		return;
+	s_lamp_ms = (uint16_t)(s_lamp_ms + APP_TICK_MS);
+	if (s_lamp_ms >= period)
+		s_lamp_ms -= period;
+	bool on = s_lamp_ms < LAMP_PULSE_MS;
+	if (IO_LampIsOn() != on)
+		IO_Lamp(on);
 }
 
 /* Held, or F then the key, on the main screen: the UV-K5's (egzumer's) layout where this radio has the same thing,
@@ -6519,8 +6540,8 @@ static void key_action(uint8_t a)
 	light_wake();
 	changed();
 #if SETTINGS_ENABLE_SAVE
-	if (a != KA_DAYLIGHT)
-		save_soon();                    /* Daylight already wrote its own preference. */
+	if (a != KA_DAYLIGHT && a != KA_LAMP)
+		save_soon();                    /* Daylight saves separately, and the flashlight is temporary. */
 #endif
 }
 
@@ -7763,7 +7784,7 @@ void APP_Tick(void)
 		/* what draws current: while a station is heard or an app plays it changes all the time */
 		bool was = BATTERY_Charging();
 		BATTERY_Watch(sum, s_asleep || s_app || RADIO_State() == RADIO_RX_OPEN ? 0
-		              : 1u | (uint32_t)RADIO_State() << 1 | (uint32_t)s_light_on << 5 | (uint32_t)s_lamp_mode << 6 | (uint32_t)SCAN_Active() << 8
+		              : 1u | (uint32_t)RADIO_State() << 1 | (uint32_t)s_light_on << 5 | (uint32_t)IO_LampIsOn() << 6 | (uint32_t)SCAN_Active() << 8
 		                | (uint32_t)s_screen << 9);
 		if (BATTERY_Charging() && !was)
 			light_wake();
@@ -7884,7 +7905,8 @@ void APP_Tick(void)
 		light_wake();
 	}
 #if SETTINGS_ENABLE_SAVE
-	if (k != KEY_INVALID && !mw_arrow && !mw_pause_key(k) && !(s_screen == SCREEN_SCAN_LIST && s_mw_edit))
+	bool lamp_key = k == KEY_ACT_LAMP && (s_screen != SCREEN_MAIN || s_key_act[K_LAMP] == KA_LAMP);
+	if (k != KEY_INVALID && !lamp_key && !mw_arrow && !mw_pause_key(k) && !(s_screen == SCREEN_SCAN_LIST && s_mw_edit))
 		save_soon();
 	if (s_fm_wait && (s_fm_wait = s_fm_wait > APP_TICK_MS ? (uint16_t)(s_fm_wait - APP_TICK_MS) : 0) == 0)
 		save_soon();                     /* the FM station has settled */
@@ -7892,10 +7914,7 @@ void APP_Tick(void)
 #endif
 	if (s_note_ms)
 		s_note_ms = s_note_ms > APP_TICK_MS ? s_note_ms - APP_TICK_MS : 0;
-	if (s_lamp_mode == 2 && (s_lamp_ms += APP_TICK_MS) >= LAMP_STROBE_MS) {
-		s_lamp_ms = 0;
-		IO_Lamp(!IO_LampIsOn());
-	}
+	lamp_tick();
 	if (k != KEY_INVALID && (k != KEY_EQUALS || s_screen == SCREEN_APP) && !ptt && !s_tx_swapped && !s_asc.replying) {
 		/* = is eq_tick's on the main screen; an app gets it as a key */
 		key_feedback();

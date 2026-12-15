@@ -14,7 +14,7 @@ codes are in `src/driver/keyboard.h` and the actions in `src/app/keys.h`.
 | `#` | the F key: a tap turns it on and off | scan |
 | `A/B` | side A or B | the action set in BUTTON MAP |
 | `V/M` | VFO or channel mode | the action set in BUTTON MAP |
-| Flashlight | lamp off, on, strobe | the key help page for where you are |
+| Flashlight | steady, flash every 5 s, every 3 s, every 1 s, off. The button map sets the main-screen action. | the key help page for where you are |
 | `0` to `9` | frequency entry, or letters in a text field | the shortcuts below, or a character |
 | PTT-A and PTT-B | transmit on A and on B | |
 

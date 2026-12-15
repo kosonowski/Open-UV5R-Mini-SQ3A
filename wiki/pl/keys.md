@@ -13,7 +13,7 @@ Domyślne działania klawiszy zależą od ekranu i trybu. Przycisk latarki daje 
 | `#` | Klawisz funkcyjny `F` | Start lub koniec skanu, albo pauza i wznowienie Multiwatch |
 | `A/B` | Przejdź na drugą stronę | Akcja z mapy klawiszy |
 | `V/M` | Przełącz VFO i pamięć kanałów | Akcja z mapy klawiszy |
-| Latarka | Zmień stan latarki lub wykonaj przypisaną akcję | Pomoc klawiszy na bieżącym ekranie |
+| Latarka | Światło ciągłe → błysk co 5 s → co 3 s → co 1 s → wyłączenie. Na ekranie głównym działa akcja z mapy klawiszy. | Pomoc klawiszy na bieżącym ekranie |
 | `0`–`9` | Wpisz częstotliwość, numer lub znak | Skrót zależny od ekranu |
 | PTT-A, PTT-B | Nadawanie według strony i bieżącego trybu | Przytrzymaj przez czas nadawania |
 

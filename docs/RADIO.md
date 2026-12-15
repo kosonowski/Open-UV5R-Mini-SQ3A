@@ -67,7 +67,7 @@ Every key was checked on a radio (KEY TEST ROWS readout, then each key pressed, 
 | `#` (20) | F (the function key, as the UV-K5's): a tap turns it on and off, shown as a yellow F at the left of every top bar; held on the main screen: scan |
 | A/B (3) | side A / B |
 | V/M (2) | VFO / channel mode |
-| flashlight (4) | lamp off, on, strobe (as stock; strobe rate is a guess); on the main screen what BUTTON MAP says; held: the key help page for that screen, EXIT leaves it |
+| flashlight (4) | Steady, a 200 ms flash every 5, 3 or 1 s, then off. BUTTON MAP sets the main-screen action. Hold for contextual key help and use EXIT to leave it. |
 | 0–9 | frequency entry: six digits, MHz then kHz (`145520` = 145.520 MHz), or `*` as the point after one to four digits of MHz (`1296*5` then MENU = 1296.500); held, or F then the digit: see below; in a text field, letters ([Typing text](#typing-text)) |
 
 Held (half a second), or F then the key, on the main screen (after the UV-K5 open firmware's layout; ours where the

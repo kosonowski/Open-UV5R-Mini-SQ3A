@@ -1,5 +1,6 @@
 // SQ3A_FW_DIR=build/fw node tests/standby_lights_emu.mjs
 // Add --screen to verify the LCD panel and its backlight independently.
+// Add --lamp to verify the flashlight key and the timing on its own pin.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -8,7 +9,8 @@ import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, putSetting } from '../web/lib/settings.js';
 
 const screenTest = process.argv.includes('--screen');
-const file = screenTest ? 'build/tmp/standby-screen.bin' : 'build/tmp/standby-lights.bin';
+const lampTest = process.argv.includes('--lamp');
+const file = lampTest ? 'build/tmp/standby-lamp.bin' : screenTest ? 'build/tmp/standby-screen.bin' : 'build/tmp/standby-lights.bin';
 const saved = 'build/tmp/standby-lights-saved.bin';
 const image = Buffer.alloc(0x200000, 255);
 const settings = Buffer.alloc(0x60);
@@ -31,7 +33,7 @@ writeFileSync(file, image);
 class Radio extends LineLink {
   constructor(flash) {
     super();
-    this.level = { red: false, green: false, backlight: false, panel: false };
+    this.level = { red: false, green: false, lamp: false, backlight: false, panel: false };
     this.events = [];
     this.panelPower = [];
     this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir',
@@ -44,6 +46,7 @@ class Radio extends LineLink {
         const pins = parseInt(line.slice(4), 16);
         this.pin('green', !!(pins & 0x0200));
         this.pin('backlight', !!(pins & 0x0080));
+        this.pin('lamp', !!(pins & 0x0040));
       } else if (line.startsWith('#pr ')) this.pin('red', !!(parseInt(line.slice(4), 16) & 1));
       else if (line.startsWith('#panel ')) this.pin('panel', line === '#panel 1');
       else if (line.startsWith('#lcd-power ')) {
@@ -83,6 +86,48 @@ class Radio extends LineLink {
   async set(name, value) { return (await putSetting(this, this.row(name).id, value)).value; }
   rises(name) { return this.events.filter(event => event.name === name && event.on); }
   stop() { this.proc.kill(); }
+}
+
+if (lampTest) {
+  const radio = new Radio(file);
+  try {
+    if (screenTest) {
+      await radio.settings();
+      await radio.set('LANGUAGE', 1);
+    }
+    await radio.time();
+    assert(!radio.level.lamp, 'the flashlight is off at boot');
+    await radio.cmd('key LAMP 70');
+    await radio.wait(1100);
+    assert(radio.level.lamp && radio.rises('lamp').length === 1, 'the first press turns on steady light');
+    for (const period of [5000, 3000, 1000]) {
+      radio.events.length = 0;
+      await radio.cmd('key LAMP 70');
+      if (screenTest) {
+        await radio.wait(300);
+        const screen = (await radio.cmd('screen')).join('\n');
+        assert(screen.includes(`LATARKA CO ${period / 1000} S`), 'the main screen identifies the selected interval');
+      }
+      await radio.wait(2 * period + 500);
+      const edges = radio.events.filter(event => event.name === 'lamp');
+      const rises = radio.rises('lamp');
+      assert(rises.length >= 2, `the flashlight repeats at ${period} ms`);
+      for (const [i, rise] of rises.entries()) {
+        if (i) assert(Math.abs(rise.time - rises[i - 1].time - period) < 70, `flash interval is ${period} ms`);
+        const fall = edges.find(edge => !edge.on && edge.time > rise.time);
+        assert(fall && Math.abs(fall.time - rise.time - 200) < 70, 'each flash is about 200 ms long');
+      }
+    }
+    radio.events.length = 0;
+    await radio.cmd('key LAMP 70');
+    await radio.wait(2200);
+    assert(!radio.level.lamp && !radio.rises('lamp').length, 'the last press stops the pulses');
+    await radio.cmd('key LAMP 900');
+    await radio.wait(1100);
+    assert((await radio.cmd('state'))[0].includes('screen HELP') && !radio.level.lamp, 'holding the key opens help');
+    console.log('Flashlight: steady light, 5 s, 3 s, 1 s, off, and long-press help verified.');
+  } finally { radio.stop(); }
+  process.exit();
 }
 
 if (screenTest) {
