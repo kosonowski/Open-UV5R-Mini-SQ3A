@@ -44,13 +44,17 @@ W sekcji **SYSTEM** ustawienia dźwięku i odbioru są na początku. Dalej znajd
 
 **MENU → SYSTEM → JASNY EKRAN** włącza białe tło i ciemne napisy na ekranie głównym i w menu. Radio zapamiętuje tryb po wyłączeniu. Aby przełączać go skrótem, otwórz **MENU → SYSTEM → MAPA KLAWISZY**, wybierz gest, np. **= KRÓTKO**, i przypisz **JASNY EKRAN**. Po wyłączeniu trybu wraca aktualna skórka. Osobno instalowane aplikacje korzystają z własnych palet.
 
-## Szybkie menu
+## Domyślne klawisze i szybkie menu
+
+Po pierwszym uruchomieniu oprogramowania przytrzymanie **V/M** otwiera wbudowany podgląd siły sygnału z wartościami S i dBm dla wybranego VFO. Przytrzymanie **A/B** pokazuje listę trybów odsłuchu. Dwa naciśnięcia bocznego **=** otwierają listę skanu, a przytrzymanie **=** włącza monitor na czas naciskania. Aktualizacja zachowuje zapisane przypisania.
 
 Na ekranie głównym przytrzymaj **MENU** i puść klawisz. Naciśnij `1`–`9` lub `0`, żeby otworzyć przypisane ustawienie albo aplikację. Możesz też wybrać pozycję strzałkami i uruchomić ją przez **MENU**.
 
 Zaznacz pozycję strzałkami i naciśnij `#`, żeby wybrać nowe przypisanie. Przejdź do ustawienia albo zainstalowanej aplikacji i zatwierdź przez **MENU**. `*` usuwa zaznaczony skrót, a naciśnięcie pustego numeru od razu otwiera listę wyboru. Radio zapamiętuje skróty po wyłączeniu.
 
-Krótkie **MENU** nadal otwiera zwykłe menu. Jeśli długie **MENU** ma już przypisaną inną funkcję, użyj **MENU → SYSTEM → SZYBKIE MENU** albo zmień przypisanie w **MAPIE KLAWISZY**.
+Na początku **6** otwiera ustawienie podświetlenia, **7** ustawienie S-metru, a **8** ustawienie sposobu wyświetlania stanu akumulatora. Pełną listę podają [Klawisze i skróty](../wiki/pl/keys.md#quick-menu).
+
+Krótkie **MENU** otwiera zwykłe menu. Jeśli długie **MENU** ma już przypisaną inną funkcję, użyj **MENU → SYSTEM → SZYBKIE MENU** albo zmień przypisanie w **MAPIE KLAWISZY**.
 
 ## Skórki SQ3A
 

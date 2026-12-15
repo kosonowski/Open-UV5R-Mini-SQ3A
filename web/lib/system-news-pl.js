@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Default holds for signal level, VFO modes and Quick Menu": "Domyślne skróty do pomiaru, trybów VFO i Szybkiego menu",
   "Each menu section starts at item 01": "Każdy dział menu zaczyna się od pozycji 01",
   "About has QR codes for the website and support": "Kody QR strony i wsparcia w menu O radiu",
   "Support for the Repeaters add-on": "Obsługa dodatku Przemienniki",

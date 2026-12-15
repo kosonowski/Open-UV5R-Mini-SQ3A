@@ -1191,6 +1191,21 @@ int main(int argc, char **argv)
 		}
 	}
 
+	{
+		static uint16_t incremental[LCD_HEIGHT][LCD_WIDTH];
+		gSq3a.language = 1;
+		UI_SignalView(14552000u, 'A', -60, -60, true);
+		UI_SignalView(14552000u, 'A', -105, -60, false);
+		memcpy(incremental, fb, sizeof fb);
+		UI_SignalView(14552000u, 'A', -105, -105, true);
+		if (memcmp(incremental, fb, sizeof fb)) {
+			puts("FAIL: the signal view keeps stale pixels after the level falls");
+			return 1;
+		}
+		snprintf(path, sizeof path, "%s/signal_view.ppm", dir);
+		dump(path);
+	}
+
 	if (bad) {
 		printf("FAIL: %u pixels or windows off the screen\n", bad);
 		return 1;

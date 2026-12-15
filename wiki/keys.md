@@ -12,15 +12,20 @@ codes are in `src/driver/keyboard.h` and the actions in `src/app/keys.h`.
 | `EXIT` | cancel an entry; leave the menu | |
 | `*` | wide and narrow | key lock |
 | `#` | the F key: a tap turns it on and off | scan |
-| `A/B` | side A or B | the action set in BUTTON MAP |
-| `V/M` | VFO or channel mode | the action set in BUTTON MAP |
+| `A/B` | side A or B | opens the watch mode picker |
+| `V/M` | VFO or channel mode | opens the live S-units and dBm view |
+| `=` | double-press for the scan list | monitor while held |
 | Flashlight | steady, flash every 5 s, every 3 s, every 1 s, off. The button map sets the main-screen action. | the key help page for where you are |
 | `0` to `9` | frequency entry, or letters in a text field | the shortcuts below, or a character |
 | PTT-A and PTT-B | transmit on A and on B | |
 
+These are the initial assignments, including when switching from factory firmware. Change them in **MENU → SYSTEM → BUTTON MAP**. Updates keep saved assignments.
+
 ## Quick Menu
 
 Hold and release **MENU** on the main screen. Press `1`–`9` or `0` to open the assigned setting or app. To change a shortcut, highlight its number with the arrow keys, press `#`, then select a menu item with **MENU**. `*` clears the highlighted shortcut. Pressing an empty number opens the picker.
+
+The initial shortcuts from `1` to `8` open the scan list, watch mode, squelch, volume, daylight display, backlight, S-meter settings and battery. `9` and `0` are free for your own assignments.
 
 If holding **MENU** has a different action, open **MENU → SYSTEM → QUICK MENU**. Use **BUTTON MAP** to restore the gesture if needed.
 

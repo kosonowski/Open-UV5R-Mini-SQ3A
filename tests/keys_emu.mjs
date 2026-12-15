@@ -10,8 +10,11 @@ import { buildExtra, extImage } from './userbuild.mjs';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
-const FILE = 'build/tmp/keys_ext.bin';
-mkdirSync('build/tmp', { recursive: true });
+const dir = process.env.SQ3A_KEYS_TMP || 'build/tmp';
+const FILE = `${dir}/keys_ext.bin`;
+const STOCK = `${dir}/keys_stock.bin`;
+const crc = b => { let c = 0; for (const x of b) { c ^= x << 8; for (let i = 0; i < 8; i++) c = (c & 0x8000 ? c << 1 ^ 0x1021 : c << 1) & 0xFFFF; } return c; };
+mkdirSync(dir, { recursive: true });
 
 class Emu extends LineLink {
   constructor(ext, lcd = false) {
@@ -51,32 +54,67 @@ class Emu extends LineLink {
 const at = async (r, what, why) => { const s = await r.state(); check(s.includes(what), `${why}: ${s}`); };
 const values = rows => rows.map(x => x.value).join(', ');
 
-let r = new Emu(null, true);
+const defaults = 'NONE, SCAN LIST, MONITOR, LAMP, WATCH MODE MENU, SIGNAL LEVEL, QUICK MENU';
+let r = new Emu(null);
+await r.cmd('ping');
+check(values(await r.rows()) === defaults, 'defaults with an empty settings log');
+r.end();
+
+const stock = Buffer.alloc(0x200000, 255);
+const factory = stock.subarray(0x9010, 0x9010 + 0x60);
+factory.fill(0);
+factory[0x00] = 4;
+factory[0x03] = 1;
+factory[0x04] = 1;
+factory.writeUInt16LE(crc(factory.subarray(0, 0x5E)), 0x5E);
+writeFileSync(STOCK, stock);
+r = new Emu(STOCK, true);
 await r.cmd('ping');
 let rows = await r.rows();
 check(rows.map(x => x.name).join(', ') === '= PRESS, = DOUBLE, = HOLD, LAMP PRESS, A/B HOLD, V/M HOLD, MENU HOLD', 'the page: ' + rows.map(x => x.name).join(', '));
-check(values(rows) === 'NONE, NONE, MONITOR, LAMP, NONE, NONE, QUICK MENU', 'default button map: ' + values(rows));
+check(values(rows) === defaults, 'a stock settings record gets the button defaults: ' + values(rows));
+const sys = await r.rows('SYSTEM');
+check(sys.find(x => x.name === 'BACKLIGHT').value === '5S', 'stock backlight is imported');
+await r.key('AB', 900);
+await at(r, 'screen WATCH MODE', 'long A/B opens the watch mode picker on first boot');
+await r.key('EXIT');
+await r.key('VM', 900);
+await at(r, 'app SIGNAL_LEVEL', 'long V/M opens the built-in signal view on first boot');
+const quietMeter = await r.screen();
+check(quietMeter.toLowerCase().includes('dbm'), 'the signal view draws a dBm reading');
+r.p.stdin.write('RX 1 200\n');
+await r.wait(500);
+await at(r, 'app SIGNAL_LEVEL', 'receiving a signal keeps the meter open');
+check((await r.screen()) !== quietMeter, 'the meter display follows the injected RSSI');
+r.p.stdin.write('RX 0\n');
+await r.key('EXIT');
+await r.cmd('key EQ 70');
+const firstTap = await r.up();
+while (await r.up() - firstTap < 120) await r.idle(1);
+await r.key('EQ');
+await at(r, 'screen SCAN LIST', 'double = opens the scan list on first boot');
+await r.key('EXIT');
 await r.key('LAMP');
 await at(r, 'screen MAIN', 'the flashlight');
 await r.key('MENU', 900);
 await at(r, 'screen QUICK MENU', 'MENU held: the quick menu');
 const quick = await r.screen();
-check(quick.includes('1 SCAN LIST') && quick.includes('0 EMPTY'), 'quick menu shows first and last slots');
+check(['1 SCAN LIST', '6 BACKLIGHT', '7 S-METER', '8 BATTERY', '0 EMPTY'].every(x => quick.includes(x)), 'quick menu shows first and last slots');
 await r.key('1');
 await at(r, 'screen SCAN LIST', 'digit 1 opens the scan list directly');
 await r.home();
 await r.key('MENU', 900);
-await r.key('6');
+await r.key('9');
 check((await r.screen()).includes('SET SHORTCUT'), 'an empty slot opens the picker');
 await r.key('DOWN');
 await r.key('DOWN');
 await r.key('MENU');                     // TRANSMIT
 await r.key('MENU');                     // first row, TX TIMEOUT
 await at(r, 'screen QUICK MENU', 'selecting a setting returns to the quick menu');
-check((await r.screen()).includes('6 TX TIMEOUT'), 'the selected setting is on digit 6');
-await r.key('6');
-await at(r, 'screen MENU', 'digit 6 opens the setting');
-check((await r.screen()).includes('TX TIMEOUT'), 'digit 6 reaches the chosen setting');
+check((await r.screen()).includes('9 TX TIMEOUT'), 'the selected setting is on digit 9');
+await r.key('9');
+await at(r, 'screen MENU', 'digit 9 opens the setting');
+check((await r.screen()).includes('TX TIMEOUT'), 'digit 9 reaches the chosen setting');
 await r.home();
 await r.key('MENU', 900);
 await r.key('UP');                       // 1 wraps to 0
@@ -94,7 +132,7 @@ await at(r, 'screen QUICK MENU', 'EXIT from the app returns to the shortcuts');
 await r.key('DOWN');                     // 0 wraps to 1
 await r.key('*');
 check((await r.screen()).includes('1 EMPTY'), 'short * clears the highlighted slot');
-const QUICK_FILE = 'build/tmp/keys_quick.bin';
+const QUICK_FILE = `${dir}/keys_quick.bin`;
 await r.save(QUICK_FILE);
 r.end();
 
@@ -102,7 +140,7 @@ r = new Emu(QUICK_FILE, true);
 await r.cmd('ping');
 await r.key('MENU', 900);
 const savedQuick = await r.screen();
-check(savedQuick.includes('1 EMPTY') && savedQuick.includes('6 TX TIMEOUT') && savedQuick.includes(`0 ${appShortcut}`),
+check(savedQuick.includes('1 EMPTY') && savedQuick.includes('9 TX TIMEOUT') && savedQuick.includes(`0 ${appShortcut}`),
   'custom setting, app and cleared default survive a reboot');
 await r.key('0');
 await at(r, `app ${appName}`, 'the saved app ID still launches the app');
@@ -118,12 +156,14 @@ await r.home();
 await r.set('DAYLIGHT DISPLAY', 'OFF', 'SYSTEM');
 await r.set('LANGUAGE', 'ENGLISH', 'SYSTEM');
 await r.set('MENU HOLD', 'NONE');
+await r.set('A/B HOLD', 'NONE');
+await r.set('V/M HOLD', 'NONE');
 await r.save(QUICK_FILE);
 r.end();
 
 r = new Emu(QUICK_FILE);
 await r.cmd('ping');
-check((await r.rows()).at(-1).value === 'NONE', 'explicitly disabling long MENU survives a reboot');
+check((await r.rows()).slice(-3).every(row => row.value === 'NONE'), 'explicitly disabling the three holds survives a reboot');
 await r.key('MENU', 900);
 await at(r, 'screen MENU', 'disabled long MENU still permits opening the ordinary menu');
 await r.home();
@@ -160,7 +200,7 @@ r.end();
 r = new Emu(FILE);
 await r.cmd('ping');
 rows = await r.rows();
-check(values(rows) === 'NONE, NONE, HEARD, WEATHER, HEARD, KEY LOCK, WEATHER', 'kept over power-off: ' + values(rows));
+check(values(rows) === 'NONE, SCAN LIST, HEARD, WEATHER, HEARD, KEY LOCK, WEATHER', 'kept over power-off: ' + values(rows));
 await r.key('VM', 900);                  // KEY LOCK
 await r.key('LAMP');
 await at(r, 'screen MAIN', 'V/M held locked the keys: the flashlight key opens nothing');
@@ -184,7 +224,6 @@ r.end();
 
 // what an older build saved: = keys with numbers of their own (10 SPECTRUM, 17 WEATHER, 1 MONITOR), a debug byte, B on AM (SPECTRUM is not installed here since 1.0.18: NO SUCH APP)
 const ext = readFileSync(FILE);
-const crc = b => { let c = 0; for (const x of b) { c ^= x << 8; for (let i = 0; i < 8; i++) c = (c & 0x8000 ? c << 1 ^ 0x1021 : c << 1) & 0xFFFF; } return c; };
 let slot = 0;
 while (slot < 41 && !(ext[0x9000 + (slot >> 3)] >> (slot & 7) & 1)) slot++;
 const s = ext.subarray(0x9010 + slot * 0x60, 0x9010 + slot * 0x60 + 0x60), E = 0x40;
@@ -198,7 +237,7 @@ writeFileSync(FILE, ext);
 r = new Emu(FILE);
 await r.cmd('ping');
 rows = await r.rows();
-check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, LAMP, NONE, NONE, QUICK MENU', 'an older build\'s settings: ' + values(rows));
+check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, LAMP, WATCH MODE MENU, SIGNAL LEVEL, QUICK MENU', 'an older build\'s settings: ' + values(rows));
 
 // the page: MENU, SYSTEM, BUTTON MAP; EXIT goes back to its row
 await r.key('MENU');
@@ -211,7 +250,7 @@ await r.key('MENU');                     // LAMP PRESS: LAMP, one on
 await r.key('UP');
 await r.key('MENU');
 rows = await r.rows();
-check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, NEXT WATCH MODE, NONE, NONE, QUICK MENU' || rows[3].value === 'POWER', 'changed on the radio: ' + values(rows));
+check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, NEXT WATCH MODE, WATCH MODE MENU, SIGNAL LEVEL, QUICK MENU' || rows[3].value === 'POWER', 'changed on the radio: ' + values(rows));
 await r.key('EXIT');
 await at(r, 'screen MENU', 'EXIT: SYSTEM');
 await r.key('MENU');                     // on BUTTON MAP's row: in again, at its first row
@@ -228,7 +267,7 @@ r.end();
 {
   const b = await buildExtra('calc');
   b.data[32] = 70;
-  const HI = 'build/tmp/keys_hi.bin';
+  const HI = `${dir}/keys_hi.bin`;
   r = new Emu(extImage([{ ...b, id: 0 }], HI));
   await r.cmd('ping');
   await r.home();
@@ -250,7 +289,7 @@ r.end();
 
 // The watch shortcuts share the radio's four watch modes and persist like any Button Map action.
 {
-  const saved = 'build/tmp/keys_watch.bin';
+  const saved = `${dir}/keys_watch.bin`;
   const modes = ['SINGLE VFO', 'SINGLE WATCH', 'DUAL WATCH', 'MULTIWATCH VFO-B'];
   const readScan = async (name = 'WATCH MODE') => (await r.rows('SCAN')).find(x => x.name === name).value;
   r = new Emu(null, true);

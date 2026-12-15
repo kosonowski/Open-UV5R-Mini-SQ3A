@@ -11,11 +11,14 @@ Domyślne działania klawiszy zależą od ekranu i trybu. Przycisk latarki daje 
 | `EXIT` | Anuluj, wyjdź albo wstrzymaj Multiwatch | W katalogu modułów wybierz usunięcie |
 | `*` | Zmień szerokość lub działanie kontekstowe | Blokada klawiatury |
 | `#` | Klawisz funkcyjny `F` | Start lub koniec skanu, albo pauza i wznowienie Multiwatch |
-| `A/B` | Przejdź na drugą stronę | Akcja z mapy klawiszy |
-| `V/M` | Przełącz VFO i pamięć kanałów | Akcja z mapy klawiszy |
+| `A/B` | Przejdź na drugą stronę | Otwórz listę trybów VFO |
+| `V/M` | Przełącz VFO i pamięć kanałów | Pokaż siłę sygnału w jednostkach S i dBm |
+| `=` | Dwa naciśnięcia otwierają listę skanu | Monitor na czas przytrzymania |
 | Latarka | Światło ciągłe → błysk co 5 s → co 3 s → co 1 s → wyłączenie. Na ekranie głównym działa akcja z mapy klawiszy. | Pomoc klawiszy na bieżącym ekranie |
 | `0`–`9` | Wpisz częstotliwość, numer lub znak | Skrót zależny od ekranu |
 | PTT-A, PTT-B | Nadawanie według strony i bieżącego trybu | Przytrzymaj przez czas nadawania |
+
+Te przypisania obowiązują przy pierwszym uruchomieniu, także po przejściu z fabrycznego firmware. Zmienisz je w **MENU → SYSTEM → MAPA KLAWISZY**. Aktualizacja zachowuje zapisane skróty.
 
 ## Wpisywanie częstotliwości {#frequency-entry}
 
@@ -45,6 +48,8 @@ Krótkie {{#}} włącza symbol `F`. Następny klawisz wykonuje funkcję dodatkow
 ## Szybkie menu {#quick-menu}
 
 Przytrzymaj i puść **MENU** na ekranie głównym. Klawisze `1`–`9` i `0` otwierają przypisane ustawienia lub aplikacje. Aby zmienić skrót, zaznacz jego numer strzałkami, wciśnij `#`, wybierz element zwykłego menu i zatwierdź przez **MENU**. `*` czyści zaznaczony skrót. Pusty numer od razu otwiera listę wyboru.
+
+Domyślne pozycje od `1` do `8` otwierają kolejno listę skanu, tryb odsłuchu, blokadę szumów, głośność, jasny ekran, podświetlenie, ustawienia S-metru i akumulator. `9` i `0` są wolne na własne skróty.
 
 Jeśli przytrzymanie **MENU** ma inną funkcję, szybkie menu otworzysz przez **MENU → SYSTEM → SZYBKIE MENU**. W **MAPIE KLAWISZY** możesz ponownie przypisać tę akcję do przytrzymania **MENU**.
 

@@ -377,9 +377,6 @@ static const char *mode_name(uint16_t m) /* 0: none; the name stays until the ne
 	return k >= 0 && mode_at(k, name) ? name : 0;
 }
 
-static void key_codes(uint8_t c[]);
-static void keys_load(const uint8_t c[]);
-
 static void mode_load(void)
 {
 	uint8_t r[4];
@@ -391,11 +388,6 @@ static void mode_load(void)
 	if (r[0] == 'M' && (uint8_t)(r[0] + r[1] + r[2]) == r[3]) {
 		s_mode[0] = s_vfo_mode[0] = (uint16_t)(r[1] | (r[1] && x[0] < 4u ? x[0] : 0u) << 8);
 		s_mode[1] = s_vfo_mode[1] = (uint16_t)(r[2] | (r[2] && x[1] < 4u ? x[1] : 0u) << 8);
-	}
-	{
-		uint8_t c[7];
-		key_codes(c);
-		keys_load(c);
 	}
 	{
 		uint8_t v[2];
@@ -1234,18 +1226,22 @@ static const char *const L_MENU_EXIT[] = { "5S", "10S", "15S", "20S", "25S", "30
  * are SPECTRUM, SIG METER, FREQ COPY and WEATHER from before any app could be picked (start_from_stock). MONITOR on a key
  * that is held: open while it is; else on until pressed again. While transmitting, = held always sends 1750 Hz. */
 enum { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK, KA_SQL_UP = 12, KA_SQL_DOWN,
-       KA_REVERSE = 15, KA_TOVFO, KA_SCAN_LIST = 18, KA_DAYLIGHT, KA_QUICK, KA_MENU_NONE, KA_WATCH_MENU,
+       KA_REVERSE = 15, KA_TOVFO, KA_SCAN_LIST = 18, KA_DAYLIGHT, KA_QUICK, KA_MENU_NONE, KA_WATCH_MENU, KA_SIGNAL,
        KA_APP0 = 23, KA_MAX = 63 };
 static const char *const L_KEYACT[] = { "NONE", "MONITOR", "SCAN", "A/B", "VFO/MR", "W/N", "POWER",
                                         "LAMP", "NEXT WATCH MODE", "KEY LOCK",
                                         "SQUELCH +", "SQUELCH -", "REVERSE", "CH TO VFO", "SCAN LIST", "DAYLIGHT DISPLAY",
-                                        "QUICK MENU", "WATCH MODE MENU" };
+                                        "QUICK MENU", "WATCH MODE MENU", "SIGNAL LEVEL" };
 static const uint8_t KA_IDS[] = { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK,
                                   KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO, KA_SCAN_LIST, KA_DAYLIGHT, KA_QUICK,
-                                  KA_WATCH_MENU };    /* as L_KEYACT */
+                                  KA_WATCH_MENU, KA_SIGNAL };    /* as L_KEYACT */
 #define KA_N ((int)sizeof KA_IDS)
 enum { K_EQ, K_EQ2, K_EQHOLD, K_LAMP, K_AB, K_VM, K_MENU, K_COUNT };
-static uint8_t s_key_act[K_COUNT] = { [K_EQHOLD] = KA_MONITOR, [K_LAMP] = KA_LAMP, [K_MENU] = KA_QUICK };
+static const uint8_t KEY_DEFAULTS[K_COUNT] = {
+	[K_EQ2] = KA_SCAN_LIST, [K_EQHOLD] = KA_MONITOR, [K_LAMP] = KA_LAMP,
+	[K_AB] = KA_WATCH_MENU, [K_VM] = KA_SIGNAL, [K_MENU] = KA_QUICK,
+};
+static uint8_t s_key_act[K_COUNT];
 static uint8_t s_key_sub[K_COUNT];       /* a key set to an app: 0 opens it, 1-4 its shortcut (APP_SHORTCUTS) */
 static KEY_Code_t s_mon_held = KEY_INVALID;   /* the key MONITOR is open for while held (not =) */
 static const char *const L_BATT[] = { "ICON", "PERCENT", "VOLTS" };
@@ -4420,6 +4416,34 @@ static const AppDef_t *app_ready(const AppDef_t *a)
 	return a;
 }
 
+static void signal_view_reset(void)
+{
+	s_signal_freq = 0;
+}
+
+static AppsResult_t signal_view_key(KEY_Code_t key)
+{
+	return key == KEY_EXIT ? APPS_EXIT : APPS_STAY;
+}
+
+static AppsResult_t signal_view_tick(bool full)
+{
+	bool retuned = s_signal_freq != gVfo.freq || s_signal_side != s_active;
+	int16_t previous = s_signal_level.shown;
+	int16_t dbm = UI_DisplayDbm(&s_signal_level, (int16_t)rssi_dbm(RADIO_Rssi()),
+	                           gAppsUptimeMs, gSq3a.signal_window, retuned);
+	s_signal_freq = gVfo.freq;
+	s_signal_side = s_active;
+	if (full || retuned || dbm != previous)
+		UI_SignalView(gVfo.freq, APP_Side(), dbm, previous, full || retuned);
+	return APPS_STAY;
+}
+
+static const AppDef_t SIGNAL_VIEW = {
+	.name = "SIGNAL LEVEL", .enter = signal_view_reset, .leave = signal_view_reset,
+	.key = signal_view_key, .tick = signal_view_tick,
+};
+
 static void app_open(const AppDef_t *a)
 {
 	ModRow_t r;
@@ -5098,7 +5122,9 @@ static int quick_menu_item(uint32_t ref, int *section)
 
 static void quick_load(uint32_t refs[SQ3A_QUICK_SLOTS])
 {
-	static const uint8_t defaults[] = { M_SCANLIST, M_DW, M_SQL, M_VOL, M_DAYLIGHT };
+	static const uint8_t defaults[] = {
+		M_SCANLIST, M_DW, M_SQL, M_VOL, M_DAYLIGHT, SI(0), SI(40), M_BATT,
+	};
 	if (gAppsFlashOk && SQ3A_QuickLoad(refs))
 		return;
 	for (unsigned i = 0; i < SQ3A_QUICK_SLOTS; i++)
@@ -5737,7 +5763,7 @@ static void help_buttons(const AppDef_t *app)
 		while (line[n])
 			n++;
 		const char *label = set_label(&it, (uint8_t)i, b);
-		copy_text(line + n, a == KA_QUICK || a == KA_DW || a == KA_WATCH_MENU ? UI_Local(label) : label, sizeof line - n - 1u);
+		copy_text(line + n, a < KA_APP0 ? UI_Local(label) : label, sizeof line - n - 1u);
 		UI_HelpAdd(line);
 	}
 }
@@ -5767,7 +5793,7 @@ static void draw_help(void)
 			                 : (gSq3a.language ? HELP_MW_LIST_PL : HELP_MW_LIST);
 		title = UI_Local("SCAN LIST");
 	} else if (s_help_from == SCREEN_APP && s_app) {
-		title = s_app == &APP_UPDATE ? UI_Local(s_app->name) : UI_AppName(s_app->name);
+		title = s_app == &APP_UPDATE || s_app == &SIGNAL_VIEW ? UI_Local(s_app->name) : UI_AppName(s_app->name);
 		lines = s_app == &APP_UPDATE ? UI_Local(s_app->help) : UI_AppHelp(s_app->name, s_app->help);
 		more = gSq3a.language ? HELP_APP_PL : HELP_APP;
 	}
@@ -5988,6 +6014,27 @@ static void splash_identity(void)
 	}
 }
 
+static void buttons_from_stock(void)
+{
+	for (unsigned i = 0; i < K_COUNT; i++) {
+		s_key_act[i] = KEY_DEFAULTS[i];
+		s_key_sub[i] = 0;
+	}
+	if (!ext_ok())
+		return;
+	uint8_t c[K_COUNT];
+	key_codes(c);
+	for (unsigned i = 0; i < K_COUNT; i++)
+		if (c[i]) {
+			uint8_t a = (uint8_t)(c[i] - 1u);       /* four apps had numbers of their own */
+			s_key_act[i] = a == 10u ? KA_APP0 + MOD_SPECTRUM : a == 11u ? KA_APP0 + MOD_METER
+			             : a == 14u ? KA_APP0 + MOD_FCOPY : a == 17u ? KA_APP0 + MOD_WEATHER : a;
+		}
+	keys_load(c);
+	if (s_key_act[K_MENU] == KA_NONE)      /* legacy unassigned MENU slot; explicit NONE uses KA_MENU_NONE */
+		s_key_act[K_MENU] = KA_QUICK;
+}
+
 static void start_from_stock(void)
 {
 	dw_end();
@@ -6001,14 +6048,17 @@ static void start_from_stock(void)
 	bool loaded = s_xf_ok && SETTINGS_Load();
 	if (gSq3a.awake_pulse == SQ3A_PULSE_LEGACY)
 		gSq3a.awake_pulse = loaded && ext_ok() && (gStock.ext[EXT_SLEEP] & 0x40u) ? SQ3A_PULSE_LED : SQ3A_PULSE_OFF;
-	if (!loaded)
+	if (!loaded) {
+		buttons_from_stock();
 		return;
+	}
 	/* A setting byte outside its menu range shows as the menu's first value (set_value), so it acts as that too:
 	 * Sean's VOX byte read OFF in the menu while the VOX code took any non-zero byte as on, and blowing on the mic
 	 * keyed the radio (2026-11-27). */
 	for (int i = 0; i < SET_COUNT; i++)
 		if (SET_ITEMS[i].var && *SET_ITEMS[i].var >= SET_ITEMS[i].count)
 			*SET_ITEMS[i].var = 0;
+	buttons_from_stock();
 	if (gStock.raw[SET_BACKLIGHT] >= SQ3A_BACKLIGHT_EXT_MIN)
 		gStock.raw[SET_BACKLIGHT] = 0;
 	if (gStock.raw[SET_SQUELCH] <= 9)
@@ -6044,19 +6094,6 @@ static void start_from_stock(void)
 		s_bsave = gStock.raw[SET_POWER_SAVE] ? 3 : 0;
 	s_mic_on = ext_ok() && (gStock.ext[EXT_SLEEP] & 0x80u) ? 0u : 1u;
 	gRadioMicTrim = ext_ok() && (gStock.ext[EXT_BSAVE] >> 3) ? (uint8_t)((gStock.ext[EXT_BSAVE] >> 3) - 1u) : 15u;
-	if (ext_ok()) {
-		uint8_t c[K_COUNT];
-		key_codes(c);
-		for (int i = 0; i < K_COUNT; i++)
-			if (c[i]) {
-				uint8_t a = (uint8_t)(c[i] - 1u);      /* four apps had numbers of their own */
-				s_key_act[i] = a == 10u ? KA_APP0 + MOD_SPECTRUM : a == 11u ? KA_APP0 + MOD_METER
-				             : a == 14u ? KA_APP0 + MOD_FCOPY : a == 17u ? KA_APP0 + MOD_WEATHER : a;
-			}
-		keys_load(c);
-	}
-	if (s_key_act[K_MENU] == KA_NONE)      /* the old default and an unassigned MENU slot */
-		s_key_act[K_MENU] = KA_QUICK;
 	s_side[0].vfo = s_side[1].vfo = gVfo;
 	s_side[0].ch = s_side[1].ch = -1;
 	for (uint8_t side = 0; side < 2; side++) {
@@ -6606,6 +6643,7 @@ static void key_action(uint8_t a)
 	case KA_SCAN_LIST: scan_list_open(); break;
 	case KA_QUICK: quick_open(); break;
 	case KA_WATCH_MENU: watch_picker_open(); break;
+	case KA_SIGNAL: app_open(&SIGNAL_VIEW); break;
 	case KA_DAYLIGHT:
 		if (set_setting(&DAYLIGHT, !gSq3a.daylight))
 			note(gSq3a.daylight ? "DAYLIGHT ON" : "DAYLIGHT OFF", COLOR_INFO);
@@ -7253,7 +7291,7 @@ static void bc_tick(void)
 #endif
 
 /* which app is open; a build without that app: never */
-#define IS_METER (s_app && s_app == MODULES_Find(MOD_METER))
+#define IS_METER (s_app && (s_app == &SIGNAL_VIEW || s_app == MODULES_Find(MOD_METER)))
 #define IS_APRS (s_app && s_app == MODULES_Find(MOD_APRS))
 #define IS_SUBGHZ (s_app && s_app == MODULES_Find(MOD_SUBGHZ))
 #define IS_FCOPY (s_app && s_app == MODULES_Find(MOD_FCOPY))

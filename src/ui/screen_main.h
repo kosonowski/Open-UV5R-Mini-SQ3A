@@ -68,6 +68,9 @@ typedef struct {
 /* Draw what differs from the last call; full = everything (after another screen was shown). */
 void UI_MainDraw(const UiMain_t *v, bool full);
 
+/* The selected side's live signal measurement, available without an installed app. */
+void UI_SignalView(uint32_t freq, char side, int16_t dbm, int16_t previous, bool full);
+
 /* "145.52000" from 10 Hz units (9 characters, a leading space below 100 MHz). */
 char *UI_FormatFreq(char *buf, uint32_t freq);
 

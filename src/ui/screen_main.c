@@ -291,6 +291,28 @@ static void draw_signal_scale(const UiSide_t *s, const UiSide_t *prev, uint8_t y
 	}
 }
 
+void UI_SignalView(uint32_t freq, char side, int16_t dbm, int16_t previous, bool full)
+{
+	UiSide_t reading = { .freq = freq, .signal_dbm = dbm };
+	UiSide_t old = { .freq = freq, .signal_dbm = previous };
+	SignalText_t text;
+	signal_text(&text, &reading);
+	if (full) {
+		char header[16] = "VFO A ";
+		header[4] = side;
+		UI_FormatFreq(header + 6, freq);
+		UI_TitleBar(UI_Local("SIGNAL LEVEL"), 0);
+		ST7735S_FillRect(0, BAR_H, LCD_WIDTH, LCD_HEIGHT - BAR_H, COLOR_BG);
+		UI_PrintString(header, 19, 20, COLOR_TEXT, COLOR_BG, 1);
+		UI_PrintString("dBm", 88, 52, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(UI_Local("EXIT BACK"), 4, 117, COLOR_DIM, COLOR_BG, 1);
+	}
+	text.dbm[4] = 0;
+	UI_PrintString(text.dbm, 10, 39, COLOR_TEXT, COLOR_BG, 3);
+	UI_PrintString(text.units, 8, 76, COLOR_RX, COLOR_BG, 2);
+	draw_signal_scale(&reading, full ? 0 : &old, 99, false, full);
+}
+
 static void draw_signal_text(const UiSide_t *s, const UiSide_t *prev, uint8_t mode, uint8_t y, bool header_cleared)
 {
 	SignalText_t now, old;
