@@ -15,6 +15,7 @@
 //   node tests/watch_emu.mjs --tx-display     repeater input on the transmitting side
 //   node tests/watch_emu.mjs --about          About pages and build information
 //   node tests/watch_emu.mjs --system-menu    System navigation and battery calibration
+//   node tests/watch_emu.mjs --single-history Single VFO layout, activity and graph
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -1303,7 +1304,7 @@ await r.key('UP');
 await r.key('UP');
 await r.key('UP');   // the previous menu was SCAN
 await r.key('MENU'); // SYSTEM
-for (let i = 0; i < 14; i++) await r.key('DOWN');  // BATTERY CAL follows BATTERY in the power controls
+for (let i = 0; i < 15; i++) await r.key('DOWN');  // BATTERY CAL follows BATTERY in the power controls
 const batteryMenu = (await r.cmd('screen')).join('\n');
 const batteryNumber = batteryMenu.match(/\b(\d{2})\/\d{2}\b/)?.[1];
 check(batteryNumber && batteryMenu.includes('BATTERY CAL'), 'the relocated battery calibration shows its item number');
