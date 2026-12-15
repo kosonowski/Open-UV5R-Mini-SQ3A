@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Dual Watch listens for a reply after transmitting on the other side during a manual A/B delay. Busy lock respects the VFO already being heard. Release both PTT buttons after overlapping presses before starting another transmission.
 - After PTT-B, Multiwatch listens for the reply on the same channel’s receive frequency. Scanning resumes after the quiet interval set in **MW Resume**.
 - The LCD controller sleeps when the backlight times out and stops refreshing the panel. The picture returns about 120 ms after a key press or incoming signal. Standby backlight flashes leave the screen black.
 - **Updates** handles firmware updates and lists newer add-on versions. Install, update and remove modules in **Add-ons**.

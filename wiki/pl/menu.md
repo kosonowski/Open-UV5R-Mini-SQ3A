@@ -53,7 +53,7 @@ Sam wybór strefy pomija kanały z wyłączonym **SKANUJ KANAŁ**. Po odznaczeni
 | Pozycja (`EN`) | Wartości i działanie |
 | --- | --- |
 | `TX TIMEOUT` | Wyłączony albo limit 15–180 s. Przed końcem widać odliczanie. |
-| `BUSY LOCK` | Blokuje nadawanie na zajętej częstotliwości. |
+| `BUSY LOCK` | Blokuje PTT na częstotliwości VFO, na której radio właśnie odbiera. W Dual Watch dotyczy również odbieranego drugiego VFO. |
 | `ROGER` | Sygnał końca nadawania. |
 | `TAIL ELIM`, `RPT TAIL` | Wygaszenie ogona blokady oraz czas podtrzymania po tonie, 0–1000 ms. |
 | `PTT ID` | Identyfikator DTMF na początku, na końcu lub przy obu zdarzeniach. |

@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-15T10:58:35Z', text: 'Dual Watch reply timing and PTT switching fixes' },
   { at: '2026-12-15T10:41:16Z', text: 'Multiwatch listens on B after PTT-B' },
   { at: '2026-12-15T10:33:42Z', text: 'LCD sleeps when the backlight times out' },
   { at: '2026-12-15T10:24:15Z', text: 'Menu help explains battery save and sleep' },

@@ -4,6 +4,7 @@
 //   node tests/watch_emu.mjs --scan-display   scan and display timing only
 //   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
 //   node tests/watch_emu.mjs --mw-ptt-b       listen on the repeater output after PTT-B
+//   node tests/watch_emu.mjs --ptt-matrix     A/B receive and PTT across watch modes
 //   node tests/watch_emu.mjs --mw-tags        stable channel tags during Multiwatch scanning
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
@@ -27,15 +28,20 @@ mkdirSync('build/tmp', { recursive: true });
 mkdirSync('build/ui', { recursive: true });
 
 class Emu extends LineLink {
-  constructor(ext, calib = false, traceText = false) {
+  constructor(ext, calib = false, traceText = false, tracePins = false) {
     super();
     this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir', process.env.SQ3A_FW_DIR || 'build/fw', '--serve', '--lcd',
-      ...(ext ? ['--ext', ext] : []), ...(calib ? ['--calib'] : []), ...(traceText ? ['--texts'] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+      ...(ext ? ['--ext', ext] : []), ...(calib ? ['--calib'] : []), ...(traceText ? ['--texts'] : []),
+      ...(tracePins ? ['--pins'] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     this.pttTx = [];
+    this.pttTrace = [];
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
       else if (l.startsWith('#lcd ')) { const x = l.split(' ')[2]; if (x !== 'same') this.lcd = x; }
       else if (l.startsWith('#ptt-tx ')) this.pttTx.push(Number(l.split(' ')[1]));
+      else if (l.startsWith('#ptt-step ')) this.pttTrace.push(l.slice(10));
+      else if (l.startsWith('#pr ')) this.pttTrace.push(parseInt(l.slice(4), 16) & 1 ? 'tx on' : 'tx off');
+      else if (l.startsWith('#pb ')) this.rxOpen = (parseInt(l.slice(4), 16) & 0x0200) !== 0;
       else if (l.startsWith('#text ')) {
         if (l.includes('MW: A TRANSMIT')) this.sawTxA = true;
         this.displayEvents?.push(l);
@@ -395,6 +401,157 @@ async function checkMultiwatchPttB() {
 }
 if (process.argv.includes('--mw-ptt-b')) {
   await checkMultiwatchPttB();
+  process.exit(bad ? 1 : 0);
+}
+
+async function checkPttMatrix() {
+  const image = Buffer.alloc(0x200000, 0xFF);
+  const a = { key: 'a', id: 0, rx: 14520000, tx: 14460000 };
+  const b = { key: 'b', id: 1, rx: 43902500, tx: 43142500 };
+  image.set(encodeChannel(newChannel({ name: 'SCAN B', rx: b.rx, tx: b.tx })));
+  const file = 'build/tmp/watch_ptt_matrix.bin';
+  writeFileSync(file, image);
+  const r = new Emu(file, true, false, true);
+  const listening = async side => (await r.state()).includes(`freq ${(side.rx / 100000).toFixed(3)} RX`);
+  const receiving = async side => await listening(side) && r.rxOpen;
+  const signal = async (side, ms = 750) => {
+    await r.control(`RX ${side?.rx ?? 0}`);
+    await r.wait(ms);
+  };
+  const ptt = async side => {
+    const start = r.pttTx.length;
+    await r.control(`PTT ${side.key} 100`);
+    await r.wait(150);
+    return r.pttTx.slice(start).join();
+  };
+  const select = side => r.setting('A/B', side.id);
+  const name = side => side.key.toUpperCase();
+  const overlap = async (first, second, mode) => {
+    r.pttTrace.length = 0;
+    const start = r.pttTx.length;
+    await r.control(`PTTSEQ ${first.key} 100 ab 30 ${second.key} 200`);
+    await r.wait(2100);
+    const trace = r.pttTrace;
+    const ended = trace.lastIndexOf('tx off');
+    check(r.pttTx.slice(start).join() === String(first.tx) && trace.lastIndexOf('ab') < ended && ended < trace.lastIndexOf('-'),
+      `${mode}: TX on ${name(first)} ends before the overlapping ${name(second)} is released (${trace.join(', ')})`);
+  };
+  try {
+    await r.cmd('ping');
+    await r.setting('BAT SAVE', 0);
+    await r.setting('AWAKE LED', 0);
+    await r.setting('BUSY LOCK', 0);
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('OFFSET', '0.6');
+    await r.setting('SHIFT', 2);
+    await select(b);
+    await r.setting('FREQUENCY', '439.025');
+    await r.setting('OFFSET', '7.6');
+    await r.setting('SHIFT', 2);
+
+    for (const [mode, label] of [[0, 'Single VFO'], [1, 'Single Watch']]) {
+      await r.mode(mode);
+      for (const [selected, other] of [[a, b], [b, a]]) {
+        await select(selected);
+        await signal(other);
+        check(await listening(selected) && !r.rxOpen, `${label} ${name(selected)} ignores a call on ${name(other)}`);
+        await signal(selected);
+        check(await receiving(selected), `${label} ${name(selected)} receives the selected side`);
+        check(await ptt(selected) === String(selected.tx) && await receiving(selected),
+          `${label} ${name(selected)} transmits on its own input and returns to its output`);
+        check(await ptt(other) === String(other.tx) && await receiving(selected),
+          `${label} ${name(selected)} can transmit on ${name(other)} and resumes its selected side`);
+      }
+    }
+
+    await r.mode(2);
+    await r.setting('DW RESUME', 0);
+    for (const [selected, other] of [[a, b], [b, a]]) {
+      await select(selected);
+      await signal(other);
+      check(await receiving(other), `Dual Watch with ${name(selected)} selected opens audio on ${name(other)}`);
+      check(await ptt(other) === String(other.tx) && await receiving(other),
+        `with busy lock off, PTT-${name(other)} uses its input and returns to its live output`);
+      await r.setting('BUSY LOCK', 1);
+      await r.wait(800);
+      check(await receiving(other) && await ptt(other) === '', `with busy lock on, PTT-${name(other)} refuses the VFO already being heard`);
+      await signal(selected, 3500);
+      check(await receiving(selected) && await ptt(selected) === '',
+        `with busy lock on, PTT-${name(selected)} also refuses the selected VFO while it is busy`);
+      await signal(null, 2200);
+      check(await ptt(selected) === String(selected.tx), `PTT-${name(selected)} can transmit after its carrier ends`);
+      await r.setting('BUSY LOCK', 0);
+
+      await overlap(selected, other, 'Dual Watch');
+
+      await r.setting('DW RESUME', 5);
+      await select(other);
+      await select(selected); // Start a real manual A/B delay.
+      await signal(other, 250);
+      check(await listening(selected) && !r.rxOpen, `the manual Dual Watch delay keeps ${name(selected)} selected`);
+      check(await ptt(other) === String(other.tx) && await receiving(other) && (await r.row('A/B')).value === name(selected),
+        `PTT-${name(other)} can open a reply window during the manual Dual Watch delay`);
+      await signal(null, 2400);
+      check(await listening(selected), `the manual Dual Watch delay continues on ${name(selected)} after the reply`);
+      await r.setting('DW RESUME', 0);
+    }
+
+    await select(a);
+    await r.control('RX 1');
+    await r.wait(850);
+    check(await receiving(a), 'Dual Watch keeps A when carriers are present on both sides');
+    const both = r.pttTx.length;
+    await r.control('PTT ab 100');
+    await r.wait(650);
+    check(r.pttTx.slice(both).join() === String(a.tx) && await receiving(a),
+      'pressing both PTTs from idle keys A only and returns to A');
+
+    await signal(null);
+    await select(b);
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('OFFSET', '0.6');
+    await select(a);
+    await r.setting('BUSY LOCK', 1);
+    await signal(a);
+    check(await receiving(a) && await ptt(b) === '', 'busy lock also covers two VFOs sharing the same receive frequency');
+    await signal(null);
+    await r.setting('BUSY LOCK', 0);
+    await select(b);
+    await r.setting('FREQUENCY', '439.025');
+    await r.setting('OFFSET', '7.6');
+
+    await r.key('VM');
+    for (const digit of '001') await r.key(digit);
+    await r.setting('MW RESUME', 1);
+    await r.mode(3);
+    await signal(a);
+    check(await receiving(a), 'Multiwatch receives A while B remains available for PTT');
+    check(await ptt(b) === String(b.tx) && await listening(b),
+      'PTT-B goes to the B repeater while somebody is transmitting on A');
+    await signal(b);
+    check(await receiving(b), 'Multiwatch opens B audio after PTT-B');
+    check(await ptt(a) === String(a.tx) && await listening(a),
+      'PTT-A leaves a live B reply and returns to A after transmitting');
+    await signal(a);
+    check(await receiving(a), 'Multiwatch opens A audio after PTT-A');
+    await signal(null);
+    await overlap(a, b, 'Multiwatch');
+    await overlap(b, a, 'Multiwatch');
+    const handoff = r.pttTx.length;
+    await r.control('PTTSEQ b 100 - 25 a 100');
+    await r.wait(950);
+    check(r.pttTx.slice(handoff).join() === [b.tx, a.tx].join(), 'a separate PTT-A can take over during the B transmit tail');
+
+    await r.setting('DW RESUME', 5);
+    await select(b);
+    await signal(a, 250);
+    check(await listening(b) && !r.rxOpen, 'selecting B in Multiwatch starts its ordinary Dual Watch delay');
+    check(await ptt(a) === String(a.tx) && await receiving(a) && (await r.row('A/B')).value === 'B',
+      'with B selected in Multiwatch, PTT-A can still receive a reply during the Dual Watch delay');
+  } finally { r.end(); }
+}
+if (process.argv.includes('--ptt-matrix')) {
+  await checkPttMatrix();
   process.exit(bad ? 1 : 0);
 }
 
@@ -1300,6 +1457,7 @@ await checkAbout();
 await checkScanDisplay();
 await checkMultiwatchSwitch();
 await checkMultiwatchPttB();
+await checkPttMatrix();
 await checkMultiwatchExcludeA();
 await checkMultiwatchTags();
 await checkTxDisplay();

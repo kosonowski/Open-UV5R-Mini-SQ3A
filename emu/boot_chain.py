@@ -182,10 +182,14 @@ def main():
         nonlocal ptt_until
         if not ptt_steps:
             ptt[0] = ptt_until = 0
+            if a.pins:
+                print('#ptt-step -', flush=True)
             return
         side, duration = ptt_steps.pop(0)
         ptt[0] = (0x10 if 'a' in side else 0) | (0x1000 if 'b' in side else 0)
         ptt_until = state['ticks'] + int(duration) if duration else 0
+        if a.pins:
+            print('#ptt-step', side, flush=True)
     for at in (0x1E5004, 0x1E5044, 0x1E5084, 0x1E50C4):      # the ports' inputs: nothing pressed
         p.read_hooks[at] = lambda base: 0xFFFF
     p.read_hooks[0x1E5004] = lambda base: 0xFFFF & ~ptt[0]

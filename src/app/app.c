@@ -138,6 +138,7 @@ static int      s_ch = -1;               /* channel slot shown, 0-based */
 static char     s_ch_name[13];
 static bool     s_xf_ok;                 /* external flash answered */
 static bool     s_ptt_down;
+static bool     s_ptt_owner_b, s_ptt_interlock;
 static bool     s_ptt_armed;             /* both PTTs released since power-on before either works */
 #if INPUT_ENABLE
 static uint32_t s_ptt_filtered;         /* voice debounce state, also used to keep handoffs muted during CW waits */
@@ -282,7 +283,7 @@ static struct {
 	uint32_t skip_once;
 	uint8_t hot_cursor;
 	bool running, map_ready, empty, ptt_b_blocked;
-	bool replying, reply_listen, ptt_interlock;
+	bool replying, reply_listen;
 	uint32_t manual_b_freq;           /* selected B frequency before leaving Multiwatch for B */
 	int16_t manual_b_ch;
 	bool saved_b_first;               /* first scan window after starting or returning to Multiwatch */
@@ -5894,9 +5895,9 @@ static bool tx_batt_locked(void)
 	return !s_boot_eq && BATTERY_Raw() && BATTERY_Percent() < 5;
 }
 
-static bool tx_busy_locked(void)
+static bool tx_busy_locked(bool mr)
 {
-	return !s_mr && gStock.raw[SET_BCL] && RADIO_State() == RADIO_RX_OPEN && (gVfo.squelch || RADIO_Carrier());
+	return !mr && gStock.raw[SET_BCL] && RADIO_State() == RADIO_RX_OPEN && (gVfo.squelch || RADIO_Carrier());
 }
 
 /* The = key: one press, two presses (the second within EQ_DOUBLE_MS of letting go) and held (EQ_HOLD_MS), each
@@ -6106,7 +6107,7 @@ AppTxRefusal_t APP_TxRefusal(void)
 {
 	if (UPD_Busy())
 		return APP_TX_UPDATING;
-	if (tx_busy_locked())
+	if (tx_busy_locked(s_mr))
 		return APP_TX_BUSY;
 	if (tx_batt_locked())
 		return APP_TX_BATTERY;
@@ -6965,10 +6966,11 @@ void APP_Tick(void)
 	bool reply_b = false;
 	bool mw_tx_b = s_asc.replying || (mw_on_a() && s_active && RADIO_State() == RADIO_TX &&
 	                                  (s_ptt_down || s_tail_ms || s_eot));
-	if (mw_tx_b && ptt_a && (ptt_b || raw_b))
-		s_asc.ptt_interlock = true;       /* release both switches before keying a different frequency */
-	if (s_asc.ptt_interlock) {
-		s_asc.ptt_interlock = ptt_a || ptt_b;
+	bool other_only = s_ptt_owner_b ? ptt_a && !ptt_b : ptt_b && !ptt_a;
+	if ((s_ptt_down && other_only) || (mw_tx_b && ptt_a && (ptt_b || raw_b)))
+		s_ptt_interlock = true;           /* release both before a different PTT can take over */
+	if (s_ptt_interlock) {
+		s_ptt_interlock = ptt_a || ptt_b;
 		ptt_a = ptt_b = false;
 	}
 	bool mw_a_handoff = ptt_a && mw_tx_b;         /* B was released, but its tail or end code may still be on air */
@@ -7015,6 +7017,12 @@ void APP_Tick(void)
 		}
 		go(SCREEN_MAIN);
 	}
+	uint8_t want = s_ptt_here ? s_active : ptt_a ? 0u : 1u;
+	uint8_t tuned = s_active ^ (s_peek || s_asc.replying);
+	bool target_mr = s_peek || want != tuned ? s_side[want].mr : s_mr;
+	/* Restoring the active VFO below closes the squelch. Check the VFO already being heard first. */
+	bool heard_busy = ptt && !s_ptt_down && !reply_b &&
+	                  (tuned == want || s_side[want].vfo.freq == gVfo.freq) && tx_busy_locked(target_mr);
 	if (ptt) {
 		dw_end();
 		tscan_stop();
@@ -7033,7 +7041,7 @@ void APP_Tick(void)
 		/* each PTT transmits on its own side (A wins if both), without changing the selection: the other side is
 		 * swapped in for the transmission and swapped back when it ends (s_tx_swapped). Only A/B changes the
 		 * selected side (Sean, 2026-11-24: PTT-B used to make B the selected side, and PTT-A sent on B then). */
-		uint8_t want = s_ptt_here ? s_active : ptt_a ? 0u : 1u;
+		s_ptt_owner_b = ptt_b && !ptt_a;
 		if (reply_b) {
 			if (!s_asc.replying) {
 				side_save();
@@ -7048,7 +7056,8 @@ void APP_Tick(void)
 		}
 		light_wake();
 		gTotTx.tot_hit = false;
-		gTotTx.tx_why = UPD_Busy() ? "NO TX: UPDATING" : !reply_b && tx_busy_locked() ? "NO TX: BUSY"
+		bool busy_lock = heard_busy || (!reply_b && tx_busy_locked(s_mr));
+		gTotTx.tx_why = UPD_Busy() ? "NO TX: UPDATING" : busy_lock ? "NO TX: BUSY"
 		                         : tx_batt_locked() ? "NO TX: BATTERY LOW" : RADIO_TxRefusal();
 		gTotTx.tx_refused = gTotTx.tx_why || !RADIO_StartTx();
 		if (gTotTx.tx_refused)
@@ -7087,7 +7096,7 @@ void APP_Tick(void)
 	if (s_tx_swapped && !ptt && !s_tail_ms && !s_eot && RADIO_State() != RADIO_TX) {
 		side_switch();                     /* the transmission on the other side is over: back to the selected one */
 		s_tx_swapped = false;
-		if (dual_watch() && !DW_ManualActive() && (s_screen == SCREEN_MAIN || s_ptt_call)) {
+		if (dual_watch() && (s_screen == SCREEN_MAIN || s_ptt_call)) {
 			/* The reply comes there: listen a moment more. */
 			dw_begin();
 			s_peek_held = true;
@@ -7146,7 +7155,7 @@ void APP_Tick(void)
 		uint16_t a = ADC_Read(ADC_CH_PA1, 1);
 		VoxAction_t v = VOX_Tick(a == 0xFFFFu ? 0 : (uint8_t)(a >> 2), gStock.raw[0x02], gStock.raw[0x20],
 		                         RADIO_State() == RADIO_TX, APP_TICK_MS);
-		if (v == VOX_START && !UPD_Busy() && !tx_busy_locked() && !tx_batt_locked()) {
+		if (v == VOX_START && !UPD_Busy() && !tx_busy_locked(s_mr) && !tx_batt_locked()) {
 			dw_end();
 			RADIO_StartTx();
 			if (DEBUG_ON)

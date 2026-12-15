@@ -13,7 +13,12 @@ bool DW_Waiting(void) { return s_after || DW_ManualActive(); }
 bool DW_Peeking(void) { return s_peek; }
 bool DW_Held(void) { return s_peek && s_held; }
 bool DW_ManualActive(void) { return s_manual_wait != 0; }
-uint16_t DW_ManualRemaining(void) { return s_manual_wait > s_ms ? (uint16_t)(s_manual_wait - s_ms) : 0; }
+uint16_t DW_ManualRemaining(void)
+{
+	if (s_peek)
+		return s_manual_wait;            /* the manual delay starts again on the selected side */
+	return s_manual_wait > s_ms ? (uint16_t)(s_manual_wait - s_ms) : 0;
+}
 
 void DW_ManualDelay(uint16_t ms)
 {
@@ -32,13 +37,13 @@ DwAction_t DW_Tick(bool enabled, bool busy, bool open, uint16_t tick_ms)
 {
 	if (!enabled)
 		s_manual_wait = 0;
-	if (!enabled || busy || (DW_ManualActive() && open)) {
+	if (!enabled || busy || (DW_ManualActive() && !s_peek && open)) {
 		bool was = s_peek;
 		DW_Reset();
 		return was ? DW_END : DW_NONE;
 	}
 	s_ms += tick_ms;
-	if (DW_ManualActive()) {
+	if (DW_ManualActive() && !s_peek) {
 		if (s_ms < s_manual_wait)
 			return DW_NONE;
 		s_manual_wait = 0;

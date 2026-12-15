@@ -647,6 +647,11 @@ int main(void)
 		CHECK(DW_Tick(true, false, false, 4990) == DW_NONE && DW_Waiting(), "manual pause requires 5 s of inactivity");
 		CHECK(DW_Tick(true, false, false, 10) == DW_BEGIN && !DW_ManualActive(), "probe on the 5 s boundary");
 		DW_ManualDelay(5000);
+		DW_HoldOther();
+		CHECK(DW_Tick(true, false, true, 10) == DW_NONE && DW_Held(), "manual pause allows a reply after sending on the other side");
+		CHECK(DW_Tick(true, false, false, 1990) == DW_NONE && DW_ManualRemaining() == 5000,
+		      "the manual pause does not count down during the reply window");
+		CHECK(DW_Tick(true, false, false, 10) == DW_END && DW_ManualActive(), "back to the manual pause once the reply ends");
 		CHECK(DW_Tick(false, false, false, 10) == DW_NONE && !DW_ManualActive(), "leaving dual watch cancels manual pause");
 	}
 

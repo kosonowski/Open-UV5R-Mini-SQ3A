@@ -47,7 +47,7 @@ const guide = {
     'TX POWER': ['Ustawia moc nadawania. Opcja wyłączenia pozostawia kanał do odbioru.', 'Sets transmit power. Off makes the channel receive-only.'],
     'TX TONE': ['Wysyła wybrany ton CTCSS lub kod DCS podczas nadawania.', 'Sends the selected CTCSS tone or DCS code while transmitting.'],
     'TX TIMEOUT': ['Przerywa pojedyncze ciągłe nadawanie po ustawionym czasie.', 'Stops a continuous transmission after the configured time.'],
-    'BUSY LOCK': ['Blokuje nadawanie, jeśli radio wykrywa zajęty kanał.', 'Blocks transmission while the radio detects a busy channel.'],
+    'BUSY LOCK': ['Blokuje nadawanie na częstotliwości VFO, na której radio właśnie odbiera.', 'Blocks transmission on the VFO frequency the radio is currently receiving.'],
     ROGER: ['Wysyła sygnał dźwiękowy na zakończenie nadawania.', 'Sends a beep at the end of a transmission.'],
     'TAIL ELIM': ['Ogranicza krótki szum słyszany na końcu sygnału.', 'Reduces the brief noise at the end of a signal.'],
     'RPT TAIL': ['Ustawia czas wyciszenia głośnika po nadawaniu przez przemiennik.', 'Sets how long the speaker is muted after transmitting through a repeater.'],

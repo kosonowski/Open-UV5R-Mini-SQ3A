@@ -155,6 +155,8 @@ Radio zachowuje własną listę po restarcie. Ręczne zaznaczenie kanału w Mult
 
 W **SKANOWANIE → POWRÓT DUAL WATCH** (`DW RESUME`) ustaw od 1 do 15 sekund i zatwierdź przez **MENU**. Domyślne ustawienie to 5 sekund. **WYŁ.** przywraca zwykłe czasy Dual Watch. Po ręcznej zmianie strony w trybie **PODWÓJNY ODSŁUCH** radio zostaje na wybranej stronie do upływu tego czasu. Naciśnięcie klawisza, nadawanie i sygnał na wybranej stronie zaczynają odliczanie od nowa. Po upływie ciszy radio sprawdza drugą stronę i odtwarza trwającą tam rozmowę. Na przykład po przejściu z A na B nadal wybrana będzie strona B, także wtedy, gdy odbierasz rozmowę na A podczas podwójnego nasłuchu. Ustawienie dotyczy `DUAL WATCH`.
 
+Jeśli w trakcie tej pauzy nadasz przyciskiem PTT drugiej strony, radio będzie na niej nasłuchiwało odpowiedzi. Po zakończeniu rozmowy lub krótkim oczekiwaniu bez sygnału wróci na wybraną stronę i rozpocznie odliczanie od nowa. Gdy naciśnięcia PTT A i B nakładają się, przed kolejnym nadaniem puść oba przyciski.
+
 Pozostałe sekundy widać w górnym pasku. Po wznowieniu nasłuchu ten sam obszar ponownie pokazuje oznaczenie **DW**.
 
 ### Kalibracja wskazania baterii
