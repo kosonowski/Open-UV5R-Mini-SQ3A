@@ -49,6 +49,15 @@
       <p id="android-unavailable" class="small" role="status" hidden data-i18n="android-unavailable">The APK is unavailable here.</p>
     </div>
   </section>
+
+  <section class="android-history" id="android-changes" aria-labelledby="android-changes-title">
+    <h2 id="android-changes-title" data-i18n="android-changelog">Android release history</h2>
+    <div id="release-list" class="release-list" hidden></div>
+    <div class="release-actions">
+      <button id="release-more" type="button" aria-controls="release-list" data-i18n="older-releases" hidden>Load more releases</button>
+      <span id="release-status" role="status" data-i18n="release-loading">Loading releases…</span>
+    </div>
+  </section>
 </main>
 <script type="module" src="project-pages.js"></script>
 <script type="module" src="lib/pwa.js"></script>

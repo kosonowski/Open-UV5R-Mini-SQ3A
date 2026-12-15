@@ -1,4 +1,4 @@
-/* SQ3A Edition. The same navigation serves the connected workspace and both public pages. */
+/* SQ3A Edition. The same navigation serves the connected workspace and the project pages. */
 body { --rail: 14rem; --inset: clamp(1.25rem,3vw,3rem); --head: 4.6rem; padding-left: var(--rail); }
 main.wrap, main.wrap.wide, .status .wrap { max-width: 90rem; padding-inline: var(--inset); width: 100%; }
 main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
@@ -45,6 +45,11 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 }
 .site-support-icon svg { width: 1.25rem; height: 1.25rem; }
 .site-nav :focus-visible { outline-color: var(--rail-accent, #9bd3ff); }
+@media (width > 62rem) {
+  .wordmark { min-height: var(--head); margin-bottom: .45rem; }
+  .nav-label { margin-top: 1rem; }
+  .site-nav > a { margin-bottom: .075rem; }
+}
 #menu-trigger, .mini-brand, #tool-picker { display: none; }
 .site-options, .theme-pick { display: flex; align-items: center; gap: .4rem; }
 .site-options { margin-left: auto; gap: .75rem; }
@@ -170,6 +175,8 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .sq3a-android-meta #android-release { color: var(--ink); font-weight: 650; }
 .sq3a-android-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
 .sq3a-android-actions p { flex-basis: 100%; margin: 0; }
+.android-history { scroll-margin-top: calc(var(--head) + .75rem); }
+.android-history h2 { margin: 0; font-size: 1.35rem; text-transform: none; }
 @media (max-width: 29rem) {
   .sq3a-android-actions { flex: 1 0 100%; }
   .sq3a-android-actions .button { flex: 1 1 auto; justify-content: center; }
@@ -192,6 +199,31 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 }
 .firmware-status h3 { margin: 0 0 .45rem; font-size: 1.05rem; }
 .firmware-status p { margin: 0; }
+.about-page.wrap { max-width: 74rem; }
+.about-page .intro { max-width: 72ch; margin-bottom: .85rem; }
+.about-links { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; }
+.about-toc {
+  margin-block: 1.4rem; padding: 1rem clamp(.85rem, 3vw, 1.4rem);
+  border: 1px solid var(--rule); border-radius: .85rem; background: var(--wash);
+}
+.about-toc h2 { margin: 0 0 .45rem; font-size: 1rem; text-transform: none; }
+.about-toc ul { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: 0; list-style: none; }
+.about-toc a {
+  display: inline-flex; align-items: center; min-height: 2.45rem; padding: .35rem .7rem;
+  border: 1px solid var(--rule); border-radius: .45rem; background: var(--surface);
+}
+.about-group { margin: 1.65rem 0 .8rem; font-size: 1.35rem; text-transform: none; }
+.about-panel {
+  margin-block: .85rem; padding: clamp(1rem, 3vw, 1.4rem);
+  border: 1px solid var(--rule); border-radius: .85rem; background: var(--surface);
+  scroll-margin-top: calc(var(--head) + .75rem);
+}
+.about-panel :is(h2,h3) { margin: 0 0 .7rem; font-size: 1.2rem; text-transform: none; }
+.about-features { max-width: 76ch; margin: 0; padding-inline-start: 1.2rem; }
+.about-features li + li { margin-top: .75rem; }
+.about-features li::marker { color: var(--accent); }
+.about-features strong { display: block; }
+.about-panel .about-links { margin-top: .95rem; }
 .bug-report {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem 1rem;
   max-width: 59rem; padding: clamp(1rem, 3vw, 1.4rem); margin-block: 1rem;
@@ -384,6 +416,8 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   .release-topic { grid-column: 1; }
   .sq3a-hero { gap: 1.6rem; padding-block: 0 1.75rem; }
   .sq3a-grid { grid-template-columns: 1fr; }
+  .about-toc ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
+  .about-toc a { display: flex; min-height: 2.75rem; height: 100%; }
   #p-remote .remote { margin-top: .3rem; }
   #p-remote .remote-main, #p-remote .adv { box-shadow: none; border: 0; padding: 0; background: transparent; }
 }
