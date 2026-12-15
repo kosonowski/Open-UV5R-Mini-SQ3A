@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The text startup screen shows the SQ3A version, UTC build date and time, and the author.
 - The firmware update card shows the current stage and measurable progress. Search and filters now sit above the app catalogue.
 - The home page describes SQ3A Edition’s firmware features and explains how to report bugs.
 

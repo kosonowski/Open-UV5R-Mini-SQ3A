@@ -3694,7 +3694,7 @@ static void draw_about_radio(void)
 static void draw_about_software(void)
 {
 	about_line("SQ3A Edition", 17, COLOR_ACCENT);
-	about_line("Artur Kosonowski", 29, COLOR_TEXT);
+	about_line(FW_AUTHOR, 29, COLOR_TEXT);
 	about_line("sq3a.pl", 41, COLOR_INFO);
 	about_line("artur@kosonowski.pl", 52, COLOR_TEXT);
 	ST7735S_FillRect(7, 63, 114, 1, COLOR_BAR);
@@ -5256,8 +5256,8 @@ static bool splash_picture(void)
 
 static void splash_line(const char *text, uint8_t y, uint16_t color, uint8_t scale)
 {
-	unsigned n = 0;
-	while (text[n])
+	unsigned n = 0, cells = LCD_WIDTH / (6u * scale);
+	while (n < cells && text[n])
 		n++;
 	unsigned width = n * 6u * scale;
 	UI_PrintString(text, (uint8_t)((LCD_WIDTH - width) / 2u), y, color, 0x0000u, scale);
@@ -5266,6 +5266,7 @@ static void splash_line(const char *text, uint8_t y, uint16_t color, uint8_t sca
 static void splash_identity(void)
 {
 	const uint16_t name_color = 0x07E0u;
+	const uint16_t info_color = RGB565(148, 148, 148);
 	unsigned len = 0;
 	while (gRadioName[len])
 		len++;
@@ -5304,6 +5305,15 @@ static void splash_identity(void)
 	} else
 		copy_text(battery, "--% / -- V", sizeof battery);
 	splash_line(battery, 82, 0xC618u, 1);
+	splash_line(VERSION_Show(), 97, info_color, 1);
+	const char *stamp = VERSION_Stamp();
+	if (*stamp) {
+		char built[sizeof "YYYY-MM-DD HH:MM UTC"];
+		copy_text(built, stamp, sizeof "YYYY-MM-DD HH:MM");
+		copy_text(built + sizeof "YYYY-MM-DD HH:MM" - 1u, " UTC", sizeof " UTC");
+		splash_line(built, 107, info_color, 1);
+	}
+	splash_line(FW_AUTHOR, 117, info_color, 1);
 }
 
 static void start_from_stock(void)
