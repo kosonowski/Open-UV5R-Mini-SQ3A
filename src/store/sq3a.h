@@ -7,6 +7,7 @@
 
 #define SQ3A_DW_RESUME_MAX 15u
 #define SQ3A_MW_RESUME_MAX 30u
+#define SQ3A_MW_SKIP_MAX 30u
 #define SQ3A_MW_A_INTERVAL_MAX 5u
 #define SQ3A_AWAKE_LED_MAX 60u
 #define SQ3A_BAT_FULL_MIN 80u
@@ -38,6 +39,7 @@ typedef struct {
 	uint8_t mw_return;
 	uint8_t battery_ref;              /* factory percentage at the manual point, 0 when unset */
 	uint8_t battery_ref_percent;      /* displayed percentage at the manual point */
+	uint8_t mw_skip;                  /* minutes minus one */
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

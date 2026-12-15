@@ -4,6 +4,10 @@ What is written but nobody has tried on a radio yet, as of 2026-11-30. Tick a bo
 
 Transmit tests: into a dummy load or on a band you may use, lowest power.
 
+## SQ3A S.1.38
+
+- [ ] In Multiwatch, reject a B carrier with UP and check that all matching memories return after the configured time. Repeat with DOWN, then power cycle the radio and check that the channel returns and the timer setting is retained.
+
 ## SQ3A S.1.37
 
 - [ ] With Daylight Display enabled, check that the display stays black during standby flashes and restores the correct colours on a key press or incoming signal.

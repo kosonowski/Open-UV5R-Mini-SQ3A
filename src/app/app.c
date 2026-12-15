@@ -280,7 +280,6 @@ static struct {
 	uint16_t resume_ms;               /* time before hopping again after PTT, on the transmitting side */
 	uint16_t next_regular;
 	uint32_t map_a_freq;              /* A's receive frequency when the B scan map was built */
-	uint32_t skip_once;
 	uint8_t hot_cursor;
 	bool running, map_ready, empty, ptt_b_blocked;
 	bool replying, reply_listen;
@@ -1305,6 +1304,7 @@ static const SetItem_t LOW_BATT_LED = CHOICES("LOW BATTERY LED", &gSq3a.low_batt
 static const SetItem_t DAYLIGHT = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2, L_ONOFF);
 static const char *const L_MW_RETURN[] = { "LAST HEARD", "ASSIGNED VFO-B" };
 static const SetItem_t MW_RETURN = CHOICES("MW RETURN CH", &gSq3a.mw_return, 2, L_MW_RETURN);
+static const SetItem_t MW_SKIP_TIME = NUMBER("MW SKIP TIME", &gSq3a.mw_skip, SQ3A_MW_SKIP_MAX, 1, 1, "MIN", SET_NUMBER);
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1342,7 +1342,8 @@ static const SetItem_t MW_RETURN = CHOICES("MW RETURN CH", &gSq3a.mw_return, 2, 
 #define M_BT_PAIR  (M_DAYLIGHT + 1)
 #define M_QUICK    (M_BT_PAIR + 1)
 #define M_MW_RETURN (M_QUICK + 1)
-#define M_COUNT    (M_MW_RETURN + 1)
+#define M_MW_SKIP  (M_MW_RETURN + 1)
+#define M_COUNT    (M_MW_SKIP + 1)
 
 static const SetItem_t *menu_setting(int id)
 {
@@ -1352,6 +1353,8 @@ static const SetItem_t *menu_setting(int id)
 		return &LOW_BATT_LED;
 	if (id == M_MW_RETURN)
 		return &MW_RETURN;
+	if (id == M_MW_SKIP)
+		return &MW_SKIP_TIME;
 	return id == M_DAYLIGHT ? &DAYLIGHT : 0;
 }
 
@@ -1365,7 +1368,7 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
-	                                  SI(44), SI(45), M_DW_RESUME, SI(37), SI(38), SI(42), M_MW_RETURN, M_SCANLIST };
+	                                  SI(44), SI(45), M_DW_RESUME, SI(37), SI(38), SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
 static const uint8_t SEC_SYS[] = {
 	/* Audio and receive */
@@ -1717,7 +1720,7 @@ static bool set_setting(const SetItem_t *it, int at)
 	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s ||
 	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
 	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window ||
-	    it->var == &gSq3a.daylight || it->var == &gSq3a.mw_return) {
+	    it->var == &gSq3a.daylight || it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {
@@ -2130,7 +2133,6 @@ static void watch_set(unsigned mode)
 	s_active_scan = mode == 3u;
 	s_scan_paused = false;
 	s_asc.resume_ms = 0;
-	s_asc.skip_once = 0;
 	s_asc.map_ready = s_asc.running = false;
 	s_asc.clock = (ActiveScanClock_t){ 0 };
 	if (to_a && s_active)
@@ -2873,22 +2875,65 @@ static bool scan_member(unsigned n, unsigned zone)
 	return !(s_skip.map[n >> 3] & (1u << (n & 7u))) && (!zone || ZONES_Has(zone - 1u, n));
 }
 
-#define MW_IGNORE_MAX 192u
+#define MW_IGNORE_WORDS 192u
 #define MW_HOT_MAX 8u
 #define MW_HOT_MS 120000u
-static uint32_t s_mw_ignore[MW_IGNORE_MAX];    /* exact frequencies, until power-off */
-static uint8_t s_mw_ignore_count;
+/* Permanent frequencies grow from the front. Timed entries grow from the other
+ * end, with one frequency and one expiry each. Both live only in RAM. */
+static uint32_t s_mw_ignore[MW_IGNORE_WORDS];
+static uint8_t s_mw_ignore_count, s_mw_timed_count;
 static struct {
 	uint32_t freq, at;
 	uint16_t number;                             /* channel + 1, 0 for an unused slot */
 } s_mw_hot[MW_HOT_MAX];
 
-static bool mw_ignored(uint32_t freq)
+static uint32_t *mw_timed_entry(unsigned i)
+{
+	return &s_mw_ignore[MW_IGNORE_WORDS - 2u * (i + 1u)];
+}
+
+static bool mw_permanently_skipped(uint32_t freq)
 {
 	for (unsigned i = 0; i < s_mw_ignore_count; i++)
 		if (s_mw_ignore[i] == freq)
 			return true;
 	return false;
+}
+
+static unsigned mw_timed_index(uint32_t freq)
+{
+	for (unsigned i = 0; i < s_mw_timed_count; i++)
+		if (mw_timed_entry(i)[0] == freq)
+			return i;
+	return s_mw_timed_count;
+}
+
+static bool mw_ignored(uint32_t freq)
+{
+	return mw_permanently_skipped(freq) || mw_timed_index(freq) < s_mw_timed_count;
+}
+
+static void mw_remove_timed(unsigned i)
+{
+	uint32_t *entry = mw_timed_entry(i);
+	const uint32_t *last = mw_timed_entry(--s_mw_timed_count);
+	entry[0] = last[0];
+	entry[1] = last[1];
+}
+
+static bool mw_expire_skips(void)
+{
+	bool changed = false;
+	for (unsigned i = 0; i < s_mw_timed_count;) {
+		uint32_t *entry = mw_timed_entry(i);
+		if ((int32_t)(gAppsUptimeMs - entry[1]) < 0) {
+			i++;
+			continue;
+		}
+		mw_remove_timed(i);
+		changed = true;
+	}
+	return changed;
 }
 
 static void mw_heard(unsigned n, uint32_t freq)
@@ -3048,8 +3093,6 @@ static bool active_scan_pick(unsigned n, uint32_t learned_freq)
 		return false;
 	if (learned_freq && ch.rx != learned_freq)
 		return false;                       /* the memory slot was reprogrammed */
-	if (s_asc.skip_once == ch.rx)
-		return false;
 	b->vfo.rx_only = true;
 	b->vfo.tx_freq = b->vfo.tx_tone = b->vfo.ptt_id = 0;
 	if (!b->vfo.squelch)
@@ -3095,14 +3138,9 @@ static bool active_scan_next(void)
 			n = 0;
 		if (active_scan_pick(n, 0)) {
 			s_asc.next_regular = (uint16_t)(n + 1u);
-			s_asc.skip_once = 0;
 			s_asc.hot_turn = true;
 			return true;
 		}
-	}
-	if (s_asc.skip_once) {            /* even a one-channel list can be paused for one visit to A */
-		s_asc.skip_once = 0;
-		return false;
 	}
 	s_asc.empty = true;                /* retry only after channels, zone or skip list could have changed */
 	s_asc.candidate.ch = -1;
@@ -3119,14 +3157,26 @@ static bool active_scan_arrow(KEY_Code_t key)
 static void active_scan_reject(KEY_Code_t key)
 {
 	uint32_t freq = s_asc.source.rx;
-	if (key == KEY_ACT_DOWN) {
-		if (s_mw_ignore_count >= MW_IGNORE_MAX) {
+	bool permanent = key == KEY_ACT_DOWN;
+	if (!mw_permanently_skipped(freq)) {
+		unsigned i = mw_timed_index(freq);
+		bool timed = i < s_mw_timed_count;
+		if (!timed && s_mw_ignore_count + 2u * s_mw_timed_count + (permanent ? 1u : 2u) > MW_IGNORE_WORDS) {
 			note("MW: SKIP LIST FULL", COLOR_WARN);
 			return;
 		}
-		s_mw_ignore[s_mw_ignore_count++] = freq;
-	} else
-		s_asc.skip_once = freq;
+		if (permanent) {
+			if (timed)
+				mw_remove_timed(i);
+			s_mw_ignore[s_mw_ignore_count++] = freq;
+		} else {
+			if (!timed)
+				s_mw_timed_count++;
+			uint32_t *entry = mw_timed_entry(i);
+			entry[0] = freq;
+			entry[1] = gAppsUptimeMs + (gSq3a.mw_skip + 1u) * 60000u;
+		}
+	}
 	if (s_asc.target_number && s_asc.target.rx == freq) {
 		s_asc.target_number = 0;
 		s_asc.initial_b = false;
@@ -3136,7 +3186,7 @@ static void active_scan_reject(KEY_Code_t key)
 			s_mw_hot[i].number = 0;
 	s_asc.hot_turn = false;
 	dw_end();
-	note(key == KEY_ACT_DOWN ? "MW: FREQ SKIPPED" : "MW: NEXT CHANNEL", COLOR_INFO);
+	note(permanent ? "MW: FREQ SKIPPED" : "MW: TIMED SKIP", COLOR_INFO);
 }
 
 #if SETTINGS_ENABLE_SAVE
@@ -5282,7 +5332,7 @@ static const char HELP_MAIN[] =
 	"EXIT  PAUSE/RESUME\n"
 	"F EXIT  ORDINARY A/B\n"
 	"MW ON B SIGNAL:\n"
-	"UP  NEXT CHANNEL\n"
+	"UP  TIMED SKIP\n"
 	"DOWN  SKIP UNTIL OFF\n"
 	"AFTER F:\n"
 	"A/B  REVERSE\n"
@@ -5331,7 +5381,7 @@ static const char HELP_MAIN_PL[] =
 	"EXIT  PAUZA/WZN" PL_O "W\n"
 	"F EXIT  ZWYK" PL_L "E A/B\n"
 	"MW, SYGNA" PL_L " NA B:\n"
-	"G" PL_O "RA  NAST. KANA" PL_L "\n"
+	"G" PL_O "RA  POMI" PL_N " CZASOWO\n"
 	"D" PL_O PL_L "  POMI" PL_N " DO WY" PL_L ".\n"
 	"PO F:\n"
 	"A/B  ZAMIE" PL_N " RX/TX\n"
@@ -5671,7 +5721,6 @@ static void start_from_stock(void)
 	dw_end();
 	s_asc.running = s_asc.map_ready = false;
 	s_asc.target_number = 0;
-	s_asc.skip_once = 0;
 	SETTINGS_Defaults();
 	s_active = 0;
 	side_save();                            /* without stock settings both sides start as the default VFO */
@@ -7463,6 +7512,13 @@ void APP_Tick(void)
 	}
 	AUDIO_Tick(!s_app && !gAppMode);     /* the wire's sound to the phone on the main screen (app/audiolink.h) */
 	gAppsUptimeMs += APP_TICK_MS;
+	if (s_mw_timed_count && mw_expire_skips()) {
+		s_asc.map_ready = false;           /* even a list with no eligible channels can resume */
+		if (s_screen == SCREEN_SCAN_LIST && mw_on_a()) {
+			scan_list_map();
+			s_redraw = true;
+		}
+	}
 	CRASH_Tick(gAppsUptimeMs);
 #if APP_FM_ENABLE
 	FMRX_BeepTick(APP_TICK_MS);          /* keeps the beep's samples coming; the DAC off after 3 s quiet */

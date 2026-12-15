@@ -14,12 +14,12 @@ _Static_assert(QUICK_REC + QUICK_PAYLOAD + 2u <= STORE_HI, "quick menu outside s
 Sq3aPrefs_t gSq3a = {
 	.dtmf_rx = 1, .dw_resume_s = 5, .battery_full = 100, .multiwatch_reply = 1, .scan_preview = 1,
 	.signal_readout = SQ3A_SIGNAL_BOTH, .awake_led_period = 4, .mw_resume_s = 5, .menu_details = 1,
-	.awake_pulse = SQ3A_PULSE_LEGACY,
+	.awake_pulse = SQ3A_PULSE_LEGACY, .mw_skip = 2,
 };
 
 void SQ3A_Load(void)
 {
-	uint8_t r[26];
+	uint8_t r[27];
 	EXTFLASH_Read(SQ3A_REC, r, sizeof r);
 	if (r[0] != 'S' || r[1] != 'Q' || r[2] != 'L' || r[3] != '1')
 		return;
@@ -54,6 +54,8 @@ void SQ3A_Load(void)
 		gSq3a.battery_ref = r[24];
 		gSq3a.battery_ref_percent = r[25];
 	}
+	if (r[26] && r[26] <= SQ3A_MW_SKIP_MAX)
+		gSq3a.mw_skip = (uint8_t)(r[26] - 1u);
 }
 
 bool SQ3A_Save(void)
@@ -66,7 +68,8 @@ bool SQ3A_Save(void)
 	                                 (uint8_t)(gSq3a.mw_resume_s + 1u), gSq3a.key_tone,
 	                                 gSq3a.mw_a_interval, gSq3a.mw_smart, (uint8_t)(gSq3a.menu_details + 1u),
 	                                 (uint8_t)(gSq3a.awake_pulse + 1u), gSq3a.low_battery_led, gSq3a.signal_window,
-	                                 gSq3a.daylight, gSq3a.mw_return, gSq3a.battery_ref, gSq3a.battery_ref_percent };
+	                                 gSq3a.daylight, gSq3a.mw_return, gSq3a.battery_ref, gSq3a.battery_ref_percent,
+	                                 (uint8_t)(gSq3a.mw_skip + 1u) };
 	return STORE_Put(SQ3A_REC, r) == 0;
 #else
 	return true;

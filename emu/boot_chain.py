@@ -310,6 +310,11 @@ def main():
             if line.startswith('EXT '):      # the external flash as it is now, into a file
                 open(line[4:].strip(), 'wb').write(ext)
                 line = ''
+            if line.startswith('ELAPSE '):   # advance the application clock for tests with long timers
+                at = sysm['gAppsUptimeMs']
+                now, = struct.unpack('<I', bus.read(at, 4))
+                bus.write(at, struct.pack('<I', (now + int(line[7:])) & 0xFFFFFFFF))
+                line = ''
             if line.startswith('SWITCH '):
                 sw[0] = int(line[7:])
                 line = ''

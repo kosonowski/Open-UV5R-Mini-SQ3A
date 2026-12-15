@@ -340,6 +340,50 @@ if (process.argv.includes('--mw-switch')) {
   process.exit(bad ? 1 : 0);
 }
 
+async function checkMultiwatchSkips() {
+  const file = 'build/tmp/watch_mw_skips.bin';
+  const flash = Buffer.alloc(0x200000, 0xFF);
+  for (const [i, name, rx] of [[0, 'TIMED', 14535000], [1, 'ALIAS', 14535000], [2, 'PERMANENT', 14545000]])
+    flash.set(encodeChannel(newChannel({ name, rx, tx: rx })), i * 32);
+  writeFileSync(file, flash);
+  const r = new Emu(file, true);
+  try {
+    check((await r.row('MW SKIP TIME')).value === '3MIN', 'old settings default to a three-minute skip');
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('MW SMART', 1);
+    await r.mode(3);
+    await r.control('RX 14535000');
+    await r.wait(1700);
+    check((await r.cmd('screen')).join('\n').includes('LAST RX'), 'B receives a memory before UP skips it');
+    const start = await r.up();
+    await r.key('UP');
+    check((await r.cmd('screen')).join('\n').includes('MW: TIMED SKIP'), 'UP announces the timed skip');
+    await r.control('RX 14545000');
+    await r.wait(1900);
+    check((await r.cmd('screen')).join('\n').includes('PERMANENT'), 'another frequency is still received');
+    await r.key('DOWN');
+    await r.control('RX 0');
+    await r.control(`ELAPSE ${start + 177000 - await r.up()}`);
+    check(freqs(await r.samples(1400)).join() === '145.200', 'both aliases and the permanent skip are absent before expiry');
+    await r.control('ELAPSE 4500');
+    const after = freqs(await r.samples(1500));
+    check(after.includes('145.350') && !after.includes('145.450'), 'the scan wakes up automatically and restores only the timed frequency');
+    check(await r.setting('MW SKIP TIME', 5) === '6MIN', 'the duration can be set over the radio settings protocol');
+    await r.save(file);
+  } finally { r.end(); }
+
+  const reboot = new Emu(file, true);
+  try {
+    check((await reboot.row('MW SKIP TIME')).value === '6MIN', 'the duration survives a restart');
+    const after = freqs(await reboot.samples(1700));
+    check(after.includes('145.350') && after.includes('145.450'), 'restarting clears both kinds of skip');
+  } finally { reboot.end(); }
+}
+if (process.argv.includes('--mw-skips')) {
+  await checkMultiwatchSkips();
+  process.exit(bad ? 1 : 0);
+}
+
 async function checkMultiwatchReturn() {
   const image = Buffer.alloc(0x200000, 0xFF);
   for (const [index, [name, rx, tx]] of [
