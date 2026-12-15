@@ -1,5 +1,9 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Unreleased
+
+- The home page describes SQ3A Edition’s firmware features and explains how to report bugs.
+
 ## SQ3A Edition 1.0.35 · 15 December 2026
 
 ### Daylight display and link previews

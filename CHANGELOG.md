@@ -1,5 +1,9 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Niewydane
+
+- Strona główna opisuje funkcje oprogramowania SQ3A Edition i wskazuje, jak zgłaszać błędy.
+
 ## SQ3A Edition 1.0.35 · 15 grudnia 2026
 
 ### Jasny ekran radia i podgląd udostępnianych linków
