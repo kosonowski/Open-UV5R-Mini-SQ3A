@@ -107,10 +107,10 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
   text-transform: uppercase; color: var(--dim); }
 .nav ul { list-style: none; margin: 0; padding: 0; }
 .nav li { margin: .1rem 0; }
-.nav a { display: block; padding: .28rem .6rem; border-left: 2px solid transparent; border-radius: 0 4px 4px 0;
+.nav a { display: block; padding: .28rem .6rem; border-radius: 4px;
   color: var(--muted); text-decoration: none; font-size: .92rem; }
 .nav a:hover { color: var(--ink); background: var(--panel); }
-.nav a.on { color: var(--green); border-left-color: var(--green); background: var(--panel);
+.nav a.on { color: var(--green); background: var(--panel);
   font-weight: 600; }
 .side-foot { margin: 1.4rem 0 0; font-size: .74rem; line-height: 1.5; color: var(--dim); }
 .side-foot a { color: var(--dim); }
@@ -131,10 +131,10 @@ li > ul, li > ol { margin: .2rem 0; }
 strong { color: var(--ink); }
 em { color: var(--muted); }
 
-blockquote { margin: 1.1rem 0; padding: .7rem 1rem; border-left: 3px solid var(--line-2);
-  background: var(--panel); color: var(--muted); border-radius: 0 6px 6px 0; }
+blockquote { margin: 1.1rem 0; padding: .7rem 1rem; border: 1px solid var(--line-2);
+  background: var(--panel); color: var(--muted); border-radius: 6px; }
 blockquote p:last-child { margin-bottom: 0; }
-blockquote.note { border-left-color: var(--amber); color: var(--note-ink); background: var(--note-bg); }
+blockquote.note { color: var(--note-ink); background: var(--note-bg); }
 
 kbd { display: inline-block; min-width: 1.7em; text-align: center; padding: .08em .35em; margin: 0 .05em;
   border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px;

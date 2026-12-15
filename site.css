@@ -162,7 +162,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .sq3a-android {
   display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem;
   margin-bottom: 2rem; padding: clamp(1rem, 3vw, 1.65rem);
-  border: 1px solid var(--rule); border-inline-start: .25rem solid var(--accent);
+  border: 1px solid var(--rule);
   border-radius: .85rem; background: var(--wash);
   scroll-margin-top: calc(var(--head) + 1rem);
 }
@@ -194,8 +194,8 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .firmware-features li { padding-inline-start: .2rem; }
 .firmware-features li::marker { color: var(--accent); }
 .firmware-status {
-  padding: .85rem 1rem; border-inline-start: .25rem solid var(--accent);
-  border-radius: .35rem; background: var(--surface);
+  padding: .85rem 1rem; border: 1px solid var(--rule);
+  border-radius: .85rem; background: var(--surface);
 }
 .firmware-status h3 { margin: 0 0 .45rem; font-size: 1.05rem; }
 .firmware-status p { margin: 0; }
@@ -293,7 +293,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #a-off { color: var(--muted); }
 #a-sysver { width: 100%; }
 #a-sysline { margin-block: .4rem 0; }
-.fw-changes { padding: .25rem 0 .25rem .85rem; border-inline-start: .2rem solid var(--accent); }
+.fw-changes { padding: .75rem .85rem; border: 1px solid var(--rule); border-radius: .55rem; background: var(--paper); }
 .fw-changes h3 { margin: 0; font-size: 1rem; }
 .fw-changes ul { margin-block: .35rem 0; padding-inline-start: 1.1rem; }
 .fw-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem .5rem; }

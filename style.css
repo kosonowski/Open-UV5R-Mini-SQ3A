@@ -290,7 +290,7 @@ label.add input { margin: 0; }
 .pages dt:first-child { margin-top: 0; }
 .pages dd { margin: .15rem 0 0; color: var(--muted); }
 
-.note { border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 4px; background: var(--surface);
+.note { border: 1px solid var(--rule); border-radius: .55rem; background: var(--surface);
   padding: .7rem .9rem; margin: .8rem 0; }
 .fold > summary { list-style-position: outside; margin-left: 1.1rem; }
 .fold > summary .sub-h { display: inline; color: var(--ink); }
@@ -446,7 +446,7 @@ label.add input { margin: 0; }
 .cps-rpt-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .15rem .65rem;
   padding: .5rem .65rem; border: 1px solid var(--rule); border-bottom: 0; background: var(--surface); cursor: pointer; }
 .cps-rpt-row:last-child { border-bottom: 1px solid var(--rule); }
-.cps-rpt-row:has(input:checked) { box-shadow: inset 3px 0 0 var(--accent); background: var(--paper); }
+.cps-rpt-row:has(input:checked) { background: var(--wash); }
 .cps-rpt-row > input { grid-row: span 2; }
 .cps-rpt-name, .cps-rpt-freq { display: grid; min-width: 0; }
 .cps-rpt-freq > span:first-child { font: .8rem var(--f-mono); }
@@ -486,8 +486,6 @@ label.add input { margin: 0; }
 .cps-table tbody tr.cps-tr:hover td { background: var(--paper); }
 .cps-table tbody tr.sel td { background: var(--paper); }
 .cps-table tbody tr.cur td { box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); }
-.cps-table tbody tr.cur td.c-num { box-shadow: inset 3px 0 0 var(--accent), inset 0 1px 0 var(--accent),
-  inset 0 -1px 0 var(--accent); }
 .cps-table tr.empty td { color: var(--muted); }
 .cps-table th.c-num, .cps-table td.c-num { width: 3rem; text-align: right; color: var(--muted); }
 .cps-table .c-grip { padding: 0; width: 2rem; }
