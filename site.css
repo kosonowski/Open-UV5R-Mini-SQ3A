@@ -5,7 +5,9 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 .top { position: sticky; top: 0; z-index: 15; padding: 0 var(--inset); min-height: var(--head);
   display: flex; align-items: center; gap: 1.3rem; background: var(--surface); }
 .site-nav { position: fixed; inset: 0 auto 0 0; width: var(--rail); z-index: 19; overflow: auto;
+  display: flex; flex-direction: column;
   background: var(--rail-bg); border-inline-end: 1px solid var(--rule); color: #e6effc; padding: 0 .95rem 1rem; font-size: .9rem; }
+.site-nav > * { flex: 0 0 auto; }
 .wordmark { display: flex; align-items: center; gap: .55rem; min-height: 5.4rem; margin: 0 .65rem 1rem;
   color: white; }
 .wordmark svg { width: 2rem; height: 2rem; color: var(--rail-accent, #7bc1ff); flex: none; }
@@ -19,12 +21,22 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 .site-nav a svg { flex: none; }
 .site-nav a:hover { background: var(--rail-hover, #1d3858); }
 .site-nav a[aria-current] { color: white; background: var(--rail-current, #295991); font-weight: 650; }
+.site-nav-footer { margin-top: auto; }
 .site-nav .site-support {
   gap: .65rem; min-height: 3rem; padding: .35rem .7rem .35rem .4rem; margin-block: .75rem .4rem;
   border-radius: 999px; background: #007744; color: #fff; font-weight: 700; line-height: 1.2;
   box-shadow: 0 .35rem .85rem #009b5a2e;
 }
 .site-nav .site-support:hover { background: #00814a; }
+@media (prefers-reduced-motion: no-preference) {
+  .site-nav .site-support { animation: site-support-pulse 12s 4s infinite; }
+  .site-nav .site-support:is(:hover, :focus-visible) { animation: none; }
+  @keyframes site-support-pulse {
+    0%, 15%, 100% { box-shadow: 0 .35rem .85rem #009b5a2e, 0 0 0 0 #28d58900; }
+    5% { box-shadow: 0 .35rem .85rem #009b5a2e, 0 0 0 .2rem #28d58980; }
+    11% { box-shadow: 0 .35rem .85rem #009b5a2e, 0 0 0 .45rem #28d58900; }
+  }
+}
 .site-support-icon {
   display: grid; place-items: center; flex: 0 0 2.2rem; height: 2.2rem;
   border-radius: 50%; background: #fff; color: #008752;
@@ -71,6 +83,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .cps-dialog { padding: 1.5rem; border-radius: .9rem; box-shadow: 0 1rem 4rem #0d1d3733; }
 .cps-dialog h2 { font-size: 1.3rem; margin: 0; }
 .cps-dialog .actions { justify-content: end; margin: 1.25rem 0 0; }
+#cps-connect-setting { width: fit-content; max-width: 100%; margin-block: .6rem 1rem; }
 #fw-summary { font-weight: 600; color: var(--accent); }
 #fw-action { color: var(--muted); }
 
@@ -221,7 +234,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
     border: 1px solid #536a84; padding: 0; width: 2.65rem; flex: none; }
   .site-nav { display: none; inset: var(--head) auto 0 0; width: min(18rem,94vw); z-index: 32;
     padding-bottom: max(1.5rem,env(safe-area-inset-bottom)); box-shadow: 0 .8rem 2.5rem #06102344; overscroll-behavior-y: contain; }
-  .site-nav.is-open { display: block; }
+  .site-nav.is-open { display: flex; }
   .wordmark { display: none; }
   .site-options { margin: 1rem .5rem 0; border-top: 1px solid #435977; padding: .75rem .4rem; }
   .site-options select { min-height: 2.75rem; }

@@ -14,8 +14,6 @@ fetch(androidDownload.href, { method: 'HEAD' }).then(response => {
 }).catch(() => { /* The APK is added when publishing the SQ3A Pages bundle. */ });
 
 if (language === 'pl') {
-  document.querySelector('meta[name=description]').content =
-    'SQ3A Edition dla Baofenga UV-5R Mini. Polski instalator, aplikacje radia, edytor kanałów i katalog przemienników FM.';
   const screenshot = document.getElementById('radio-screenshot');
   screenshot.href = 'wiki/img/pl/main-names.png';
   screenshot.querySelector('img').src = screenshot.href;

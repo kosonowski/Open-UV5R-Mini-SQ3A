@@ -17,6 +17,13 @@ cps.start();
 const $ = id => document.getElementById(id);
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } };
+const importModeKey = 'cps.connect-import';
+const importMode = $('cps-connect-mode');
+const importDialog = $('cps-connect-dialog');
+const importProgress = $('cps-connect-progress');
+const savedImportMode = get(importModeKey);
+importMode.value = ['auto', 'manual'].includes(savedImportMode) ? savedImportMode : 'ask';
+importMode.addEventListener('change', () => set(importModeKey, importMode.value));
 let link = null, timer = null, polling = false, connecting = false;
 let pic = null, noPic = false, stateAt = 0, stream = false, streamAt = 0, seq = -1, dirty = false, noStream = false;   // noPic: the radio's firmware only knows the text screen
 
@@ -137,6 +144,51 @@ async function cpsRelease() {
 // what cps.js asks of the page; it has no link of its own
 cps.usePort({ state: () => (!link ? 'none' : link instanceof SerialRemote ? 'cable' : 'bluetooth'), borrow: cpsBorrow, release: cpsRelease });
 
+async function importOnConnect(l) {
+  if (importMode.value === 'manual') return;
+  if (importMode.value === 'ask') {
+    const always = $('cps-connect-always');
+    always.checked = false;
+    importDialog.returnValue = '';
+    await new Promise(resolve => {
+      importDialog.addEventListener('close', resolve, { once: true });
+      importDialog.showModal();
+    });
+    if (link !== l || importDialog.returnValue !== 'read') return;
+    if (always.checked) {
+      importMode.value = 'auto';
+      set(importModeKey, importMode.value);
+    }
+  }
+  const report = (text, kind = '') => {
+    if (link !== l) return;
+    const status = $('cps-connect-msg');
+    status.textContent = text;
+    status.className = 'msg ' + kind;
+  };
+  $('cps-connect-state').hidden = false;
+  importProgress.value = 0;
+  importProgress.hidden = false;
+  report(t("Importing data from the radio…"));
+  try {
+    await cps.readOnConnect(report, p => { if (link === l) importProgress.value = p; });
+  } finally {
+    if (link === l) importProgress.hidden = true;
+  }
+}
+
+async function finishConnection(l) {
+  try { await importOnConnect(l); }
+  finally {
+    if (link === l) {
+      if (!timer) timer = setInterval(poll, l.ble ? 1000 : 200);
+      poll();
+      connected(l, restarted).finally(() => { make.linkChanged(); sources.render(); });
+      tools.connected(l);
+    }
+  }
+}
+
 async function connect(kind, port = null) {       // port: one this page had open before, or its Bluetooth radio (no picker, no complaints)
   if (connecting) return false;               // a second click while the first still waits for the radio
   connecting = true;
@@ -165,11 +217,10 @@ async function connect(kind, port = null) {       // port: one this page had ope
     document.body.classList.add('linked');
     document.documentElement.classList.add('linked-app');
     pic = null; noPic = noStream = stream = false; stateAt = 0;
-    timer = setInterval(poll, kind === 'ble' ? 1000 : 200);
-    poll();
-    connected(l, restarted).finally(() => { make.linkChanged(); sources.render(); });
-    tools.connected(l);
     cps.linkChanged();
+    finishConnection(l).catch(e => {
+      if (link === l) msg(transferProblem(e, 'Could not read the radio data. Check the connection and try again.'), 'bad');
+    });
   } catch (e) {
     if (l) await l.close();
     link = null;
@@ -240,6 +291,8 @@ async function disconnect(gone) {
   cpsHeard = false;
   document.body.classList.remove('cps-link');
   const l = link; link = null;
+  importDialog.close();
+  $('cps-connect-state').hidden = true;
   disconnected();
   make.linkChanged();
   sources.render();

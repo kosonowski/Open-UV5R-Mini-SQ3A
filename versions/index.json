@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "715c050634cf950a4351b0514e6e819fca8c2d88",
- "built": "v1.0.34",
+ "head": "af5faff30188b69345c1a82dc2ab8d5285b7a621",
+ "built": "v1.0.35",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.35",
+   "sha": "af5faff30188b69345c1a82dc2ab8d5285b7a621",
+   "date": "2026-12-15",
+   "time": 1797327814,
+   "subject": "Keep daylight shortcut feedback visible",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.34",
    "sha": "715c050634cf950a4351b0514e6e819fca8c2d88",
@@ -263,10 +271,10 @@
  ],
  "commits": [
   {
-   "sha": "715c050634cf950a4351b0514e6e819fca8c2d88",
+   "sha": "af5faff30188b69345c1a82dc2ab8d5285b7a621",
    "date": "2026-12-15",
-   "time": 1797323031,
-   "subject": "Stamp firmware as SQ3A Edition 1.0.34",
+   "time": 1797327814,
+   "subject": "Keep daylight shortcut feedback visible",
    "branches": [
     "codex/android-sq3a"
    ],
@@ -275,57 +283,95 @@
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "adf391d7acead79f"
+   "fw": "ab57aa40985b17ea"
   },
   {
-   "sha": "77d4343ea27f73a9a126d60b15f6e51475e7ad6d",
+   "sha": "4a864108c06642b3cdbaaceeb6a99c21f3c75699",
    "date": "2026-12-15",
-   "time": 1797322968,
-   "subject": "Release SQ3A Edition 1.0.34 with a clearer S-meter",
+   "time": 1797327707,
+   "subject": "Check radio palette across the LCD framebuffer",
+   "same": "3995720a7ffd3fb49963aa874c4759bfb254f2c7",
+   "fw": "cac666d14148f8c6",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "3995720a7ffd3fb49963aa874c4759bfb254f2c7",
+   "date": "2026-12-15",
+   "time": 1797327691,
+   "subject": "Add daylight display and publish-friendly site previews",
    "branches": [
     "codex/android-sq3a"
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "dd51227e7ae120a8"
+   "fw": "cac666d14148f8c6"
   },
   {
-   "sha": "d0ef6bfe4799a3b576358a89006eb16c5822d00d",
+   "sha": "55c76f71daa8e100f83409c9534e521791ee13c0",
    "date": "2026-12-15",
-   "time": 1797322410,
-   "subject": "Enlarge app screenshots and clarify catalogue labels",
-   "same": "d22263311519e3ab91b944b53ea5fd01352ef059",
-   "fw": "7b4a26279c63fdf9",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "93d72440f3f539eb62b01a879f12cec432e3ee07",
-   "date": "2026-12-15",
-   "time": 1797319302,
-   "subject": "Style the bilingual BuyCoffee button like SQ3A.pl",
-   "same": "d22263311519e3ab91b944b53ea5fd01352ef059",
-   "fw": "7b4a26279c63fdf9",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "d22263311519e3ab91b944b53ea5fd01352ef059",
-   "date": "2026-12-15",
-   "time": 1797319062,
-   "subject": "Exclude the VFO A receive frequency from Multiwatch B",
+   "time": 1797327133,
+   "subject": "Explain battery save ratios and sleep in the radio and programmer",
    "branches": [
     "codex/android-sq3a"
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "7b4a26279c63fdf9"
+   "fw": "0e653a33c01500d5"
   },
   {
-   "sha": "269ac21deffc05619887d6a15c6d6a90c2ffcd0b",
+   "sha": "265aa23e5f2142c2f11071b8d43c00899f2615ba",
    "date": "2026-12-15",
-   "time": 1797318313,
-   "subject": "Publish SQ3A Edition website for d52faf3",
+   "time": 1797326571,
+   "subject": "Blank the LCD during standby backlight pulses",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "ec948df7d1abe043"
+  },
+  {
+   "sha": "52f615d417bec2e843ae13621ff5b76d9f7672e6",
+   "date": "2026-12-15",
+   "time": 1797326056,
+   "subject": "Keep Multiwatch tags tied to the displayed B channel",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "5b7c98c003e108bc"
+  },
+  {
+   "sha": "b176db15875486992d6cfb88a6c6eb3508ff1219",
+   "date": "2026-12-15",
+   "time": 1797325697,
+   "subject": "Show a green Y-shaped antenna during reception",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "874f45753295d53b"
+  },
+  {
+   "sha": "4506ab35b7a05fe95c5fd14fdc03b71f8688277c",
+   "date": "2026-12-15",
+   "time": 1797324581,
+   "subject": "Show the repeater input frequency during transmission",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "32f2a1f8fdb8a6a9"
+  },
+  {
+   "sha": "a624c590b8cd20d3f0c5c286428d202fa39608a7",
+   "date": "2026-12-15",
+   "time": 1797323217,
+   "subject": "Publish SQ3A Edition website for 715c050",
    "branches": [
     "gh-pages"
    ],
@@ -334,6 +380,18 @@
    ],
    "switches": 0,
    "fw": "44136fa355b3678a"
+  },
+  {
+   "sha": "715c050634cf950a4351b0514e6e819fca8c2d88",
+   "date": "2026-12-15",
+   "time": 1797323031,
+   "subject": "Stamp firmware as SQ3A Edition 1.0.34",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "adf391d7acead79f"
   },
   {
    "sha": "d52faf346e71ce8eec2eb4516365b1406851b531",
@@ -352,18 +410,6 @@
    "date": "2026-12-15",
    "time": 1797315928,
    "subject": "Prepare SQ3A Edition 1.0.32 release",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "5f1842aa3cdecf42"
-  },
-  {
-   "sha": "6802d640c90293761df4b4cd99023721c8447afb",
-   "date": "2026-12-14",
-   "time": 1797288781,
-   "subject": "Prepare SQ3A 1.0.32 fixes from upstream review",
    "branches": [
     "codex/android-sq3a"
    ],
@@ -799,5 +845,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "715c050634cf950a4351b0514e6e819fca8c2d88"
+ "installer": "af5faff30188b69345c1a82dc2ab8d5285b7a621"
 }

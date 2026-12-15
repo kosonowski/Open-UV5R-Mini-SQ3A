@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Web tools and cable | SQ3A Edition</title>
 <meta name="description" content="The web page: building and flashing, installing apps, settings and the remote control.">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f4f7fb">
+<script src="../../theme.js"></script>
 <link rel="stylesheet" href="wiki.css">
 <link rel="alternate" hreflang="pl" href="../computer.html">
 </head>
@@ -13,7 +14,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <a class="brand" href="index.html"><span class="mark">SQ3A</span> Wiki</a>
-  <select id="ver" aria-label="Wiki version"><option value="computer.html" selected>Current wiki</option><option value="../v/v1.0.34/computer.html">v1.0.34 (archive, English)</option><option value="../v/v1.0.33/computer.html">v1.0.33 (archive, English)</option><option value="../v/v1.0.32/computer.html">v1.0.32 (archive, English)</option><option value="../v/v1.0.31/computer.html">v1.0.31 (archive, English)</option><option value="../v/v1.0.30/computer.html">v1.0.30 (archive, English)</option><option value="../v/v1.0.29/computer.html">v1.0.29 (archive, English)</option><option value="../v/v1.0.28/computer.html">v1.0.28 (archive, English)</option><option value="../v/v1.0.27/computer.html">v1.0.27 (archive, English)</option><option value="../v/v1.0.26/computer.html">v1.0.26 (archive, English)</option><option value="../v/v1.0.25/computer.html">v1.0.25 (archive, English)</option><option value="../v/v1.0.24/computer.html">v1.0.24 (archive, English)</option><option value="../v/v1.0.23/computer.html">v1.0.23 (archive, English)</option><option value="../v/v1.0.22/computer.html">v1.0.22 (archive, English)</option></select>
+  <select id="ver" aria-label="Wiki version"><option value="computer.html" selected>Current wiki</option><option value="../v/v1.0.35/computer.html">v1.0.35 (archive, English)</option><option value="../v/v1.0.34/computer.html">v1.0.34 (archive, English)</option><option value="../v/v1.0.33/computer.html">v1.0.33 (archive, English)</option><option value="../v/v1.0.32/computer.html">v1.0.32 (archive, English)</option><option value="../v/v1.0.31/computer.html">v1.0.31 (archive, English)</option><option value="../v/v1.0.30/computer.html">v1.0.30 (archive, English)</option><option value="../v/v1.0.29/computer.html">v1.0.29 (archive, English)</option><option value="../v/v1.0.28/computer.html">v1.0.28 (archive, English)</option><option value="../v/v1.0.27/computer.html">v1.0.27 (archive, English)</option><option value="../v/v1.0.26/computer.html">v1.0.26 (archive, English)</option><option value="../v/v1.0.25/computer.html">v1.0.25 (archive, English)</option><option value="../v/v1.0.24/computer.html">v1.0.24 (archive, English)</option><option value="../v/v1.0.23/computer.html">v1.0.23 (archive, English)</option><option value="../v/v1.0.22/computer.html">v1.0.22 (archive, English)</option></select>
   <nav class="site" aria-label="The project">
     <a href="../../index.html?lang=en">About</a>
     <a href="../../flash.html?lang=en">Installer</a>
@@ -75,6 +76,7 @@
 <p>Connect the radio over the cable, or over Bluetooth with BT SERIAL, and the page says which apps the radio has and which of them have a newer version. Apps install without flashing: see <a href="updates.html">Updates</a>.</p>
 <h2 id="the-cps-channels-and-zones">The CPS: channels and zones</h2>
 <p>The Tools tab has a codeplug programmer for channels, zones, settings, DTMF and the VFOs. Read takes them from the radio, by cable or Bluetooth. Write sends back only what differs, shows it first and reads it back. The radio's calibration is never written. It reads and writes CHIRP's CSV and a backup file of its own.</p>
+<p>After connecting by cable or Bluetooth, the page asks whether to import the complete codeplug. Select <strong>Import automatically next time</strong> to start the read on future connections. To change it later, use <strong>Tools → After connecting to the radio</strong>. The browser remembers the choice, and connection-time imports preserve local edits.</p>
 <p>Choose a signed offset in MHz in <strong>Offset</strong> to calculate TX from RX, or choose <strong>Custom offset…</strong>. Drag the six-dot handle to insert the channel or selected group at the indicated line. Escape cancels a drag. Clicking the handle opens the numbered move dialog. Zones move with the channels, but manual Multiwatch choices refer to memory numbers. Use <strong>Undo</strong> before writing if needed.</p>
 <h2 id="chirp">CHIRP</h2>
 <p>CHIRP's own UV-5R Mini driver works against our firmware, over the cable at 115200 baud from any screen, or over Bluetooth with BT CPS. Channels, names and tones are the stock layout, so a codeplug made for the stock firmware works.</p>

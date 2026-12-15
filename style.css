@@ -8,14 +8,7 @@
   --f-mono: "Cascadia Mono", ui-monospace, "SF Mono", Consolas, monospace;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #000; --surface: #0b1528; --ink: #f2f6ff; --muted: #bbcae3; --rule: #384d70;
-    --accent: #98c7ff; --accent-ink: #071429; --wash: #132d52; --rail-bg: #080f1e; --control-border: #55739d; --lcd-bg: #2a3427; --lcd-ink: #c8e0bb;
-    --ok: #7ee0aa; --bad: #ff9a91; --warn: #ffd074; --warn-bg: #2b2414; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
+:root[data-color-mode="dark"] {
   --paper: #000; --surface: #0b1528; --ink: #f2f6ff; --muted: #bbcae3; --rule: #384d70;
   --accent: #98c7ff; --accent-ink: #071429; --wash: #132d52; --rail-bg: #080f1e; --control-border: #55739d; --lcd-bg: #2a3427; --lcd-ink: #c8e0bb;
   --ok: #7ee0aa; --bad: #ff9a91; --warn: #ffd074; --warn-bg: #2b2414; color-scheme: dark;

@@ -11,9 +11,11 @@ import * as Cps from './lib/cps.js';
 import { t } from './lib/remote-locale.js';
 import { SOURCE_URL, findRepeaters, planRepeaterImport } from './lib/repeaters.js';
 import { language, number } from './lib/locale.js';
+import { transferProblem } from './lib/transfer-locale.js';
 
 const $ = id => document.getElementById(id);
 const WORK = 'cps.work';
+const EMPTY = Cps.blankCodeplug();
 const PANES = ['channels', 'repeaters', 'zones', 'settings', 'dtmf', 'vfo', 'radio', 'file'];
 const ROW_LIMIT = 400;
 
@@ -36,6 +38,7 @@ const state = {
   zoneSel: -1, zq: '',
   visible: false,
   restoredAt: 0,
+  restoredDraft: false,
 };
 
 /* ------------------------------------------------------------------------------------------------- helpers */
@@ -91,7 +94,8 @@ function bandOf(f) {
 function saveWork() {
   if (!state.cp) return;
   try {
-    localStorage.setItem(WORK, JSON.stringify({ at: now(), backup: Cps.toBackup(state.cp, 'unsaved') }));
+    localStorage.setItem(WORK, JSON.stringify({ at: now(), draft: dirty(), fromRadio: state.fromRadio,
+      backup: Cps.toBackup(state.cp, 'unsaved') }));
   } catch { /* a private window, or full */ }
 }
 
@@ -103,6 +107,9 @@ function restoreWork() {
     const o = JSON.parse(raw);
     state.cp = Cps.fromBackup(o.backup);
     state.restoredAt = o.at || 0;
+    state.restoredDraft = o.draft === true;
+    state.fromRadio = o.fromRadio === true;
+    if (o.draft === false) state.base = Cps.cloneCodeplug(state.cp);
     // not ready to write: a draft counts once this visit read a radio again or a file was opened (CPS_SPEC.md)
     state.ready = false;
     return true;
@@ -113,7 +120,7 @@ function restoreWork() {
 function dirty() {
   if (!state.cp) return false;
   if (state.base) return !Cps.sameCodeplug(state.cp, state.base);
-  return Cps.channelList(state.cp).length > 0;
+  return state.restoredDraft || !Cps.sameCodeplug(state.cp, EMPTY);
 }
 
 function workState() {
@@ -985,7 +992,7 @@ function wireBar() {
   $('cps-open').addEventListener('click', () => $('cps-open-dialog').showModal());
   $('cps-open-backup').addEventListener('click', () => $('f-open').click());
   $('cps-open-csv').addEventListener('click', () => $('f-csv-in').click());
-  $('cps-read').addEventListener('click', readRadio);
+  $('cps-read').addEventListener('click', () => readRadio());
   $('cps-write').addEventListener('click', writeRadio);
   if (!has) $('cps-read').hidden = $('cps-write').hidden = $('cps-backup-row').hidden = true;
 }
@@ -1838,11 +1845,11 @@ async function readLock(raw) {
 function linkState() { return port ? port.state() : 'none'; }
 function flash(t) { msg(t); }
 
-async function readFresh(link) {
+async function readFresh(link, onProgress) {
   flash(t("Reading…"));
   $('cps-prog').hidden = false;
   $('cps-prog').value = 0;
-  return Cps.readCodeplug(link, { progress: p => { $('cps-prog').value = p; } });
+  return Cps.readCodeplug(link, { progress: p => { $('cps-prog').value = p; onProgress?.(p); } });
 }
 
 function resetSession() {
@@ -1855,30 +1862,38 @@ function resetSession() {
   hideEditor();
 }
 
-async function readRadio() {
-  if (state.busy) return;
-  if (linkState() === 'none') return msg(t("Connect at the top."), 'bad');
+async function readRadio({ keepDraft = false, onStatus, onProgress } = {}) {
+  const report = (text, kind) => { msg(text, kind); onStatus?.(text, kind); };
+  if (state.busy) return report(t("The radio link is busy. Try again when the transfer finishes."), 'bad');
+  if (linkState() === 'none') return report(t("Connect at the top."), 'bad');
   state.busy = true;
   renderBar();
   let raw = null;
   try {
     raw = await port.borrow();
-    const fresh = await readFresh(raw);
+    const fresh = await readFresh(raw, onProgress);
     await readLock(raw);
-    // Read means what is on the radio now. Edits that were not written are only kept if the person says so.
-    const draft = state.cp && Cps.channelList(state.cp).length && !Cps.sameCodeplug(state.cp, state.base || fresh);
-    const keep = draft && !confirm('You have changes that are not on the radio. Replace them with what the radio has?\n\n' +
-      'OK replaces them. Cancel keeps them, and they are compared with the radio before a write.');
+    const draft = dirty() && !Cps.sameCodeplug(state.cp, fresh);
+    const activeFile = state.ready && state.base && !state.fromRadio;
+    const keep = keepDraft ? draft || activeFile || state.editorOpen
+      : draft && !confirm(t("Replace your local changes with the data from the radio?"));
     state.base = Cps.cloneCodeplug(fresh);
-    if (!keep) state.cp = fresh;
     state.ready = true;
     state.fromRadio = true;
+    state.restoredDraft = false;
+    if (keep) {
+      saveWork();
+      if (state.pane === 'file') renderFile();
+      report(t("Radio data read. Your local working copy was kept."), 'good');
+      return;
+    }
+    state.cp = fresh;
     resetSession();
     state.undo.length = state.redo.length = 0;
     changed();
-    flash(t("Read {0} channel(s). Nothing was written.", Cps.channelList(fresh).length), 'good');
+    report(t("Read {0} channel(s). Nothing was written.", Cps.channelList(fresh).length), 'good');
   } catch (e) {
-    msg(e.message, 'bad');
+    report(transferProblem(e, 'Could not read the radio data. Check the connection and try again.'), 'bad');
   } finally {
     if (raw) { try { await Cps.end(raw); } catch { /* */ } }
     await port?.release();
@@ -1887,6 +1902,8 @@ async function readRadio() {
     renderBar();
   }
 }
+
+export const readOnConnect = (onStatus, onProgress) => readRadio({ keepDraft: true, onStatus, onProgress });
 
 async function writeRadio() {
   if (state.busy) return;
