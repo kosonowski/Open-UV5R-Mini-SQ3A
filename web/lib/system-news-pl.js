@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "TX microphone level replaces the S-meter": "Podczas nadawania poziom mikrofonu zastępuje S-metr",
   "Dual Watch reply timing and PTT switching fixes": "Odpowiedzi w Dual Watch i przełączanie PTT",
   "Multiwatch listens on B after PTT-B": "Multiwatch nasłuchuje na B po PTT-B",
   "LCD sleeps when the backlight times out": "LCD zasypia po wygaszeniu podświetlenia",

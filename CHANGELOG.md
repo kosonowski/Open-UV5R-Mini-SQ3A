@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Podczas nadawania poziom mikrofonu pojawia się w miejscu S-metru na używanej stronie A lub B. Dolny wiersz pozostaje dostępny dla komunikatów i licznika nadawania.
 - Dual Watch nasłuchuje odpowiedzi po nadaniu na drugiej stronie także w trakcie ręcznej pauzy A/B. Blokada zajętości uwzględnia odbierane drugie VFO, a nakładające się naciśnięcia PTT wymagają puszczenia obu przycisków przed kolejnym nadaniem.
 - Po puszczeniu PTT-B Multiwatch nasłuchuje odpowiedzi na częstotliwości odbioru tego samego kanału. Skan wraca po czasie ciszy ustawionym w **Powrót MW**.
 - Po wygaszeniu podświetlenia sterownik LCD zasypia i przestaje odświeżać panel. Po klawiszu lub sygnale obraz wraca po około 120 ms. Ekran pozostaje czarny podczas błysków czuwania.

@@ -195,6 +195,7 @@ static const struct {
 	{ "CHG SLEEP", "SEN PRZY " PL_L "ADOW." },
 	{ "MIC GAIN", "WZMOCN. MIKR." },
 	{ "MIC METER", "POZIOM MIKR." },
+	{ "MIC", "MIKR" },
 	{ "AWAKE LED", "PULS CZUWANIA" },
 	{ "LED", "DIODA" },
 	{ "LED+BACKLIGHT", "DIODA + POD" PL_S "W." },

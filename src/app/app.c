@@ -1024,6 +1024,11 @@ static void main_view(UiMain_t *v)
 	v->dual_wait_s = dual_watch() ? (uint8_t)((DW_ManualRemaining() + 999u) / 1000u) : 0;
 	v->single = s_one && !dual_watch();
 	v->signal_readout = gSq3a.signal_readout;
+	v->mic = 0;
+	if (st == RADIO_TX && s_mic_on) {
+		unsigned lit = s_mic / 4u;
+		v->mic = (uint8_t)(1u + (lit > UI_MIC_SEGS ? UI_MIC_SEGS : lit));
+	}
 	v->scan = SCAN_Active() || SCAN_Holding() || (mw_scanning && !s_asc.empty);
 	v->scan_hold = SCAN_Holding() || (mw && s_asc.running && s_peek_held);
 	v->lamp = s_lamp_mode != 0;
@@ -1151,19 +1156,6 @@ static void main_view(UiMain_t *v)
 		v->bottom_color = COLOR_WARN;
 	} else
 		v->bottom[0] = 0;               /* only DTMF and notifications here (Sean, 2026-11-24): no hints */
-
-	/* the microphone meter shares the line with a text of up to 14 characters */
-	v->mic = 0;
-	if (st == RADIO_TX && s_mic_on) {
-		unsigned n = 0, lit;
-
-		while (v->bottom[n])
-			n++;
-		if (n <= 14) {
-			lit = (unsigned)s_mic / 4u;   /* s_mic is in quarter segments */
-			v->mic = (uint8_t)(1u + (lit > UI_MIC_SEGS ? UI_MIC_SEGS : lit));
-		}
-	}
 }
 
 static void scan_display_refresh(void);
@@ -1294,7 +1286,7 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("BLUETOOTH",  &s_bt_on,           2, L_ONOFF),           /* row 29 */
 	CHOICES("CHG SLEEP",  &s_chg_sleep,       2, L_ONOFF),           /* row 30 */
 	NUMBER("MIC GAIN",    &gRadioMicTrim,    31,   1,  15, "",   SET_SIGNED),   /* row 31: what is sent: -15..+15 chip steps (0.5 dB each) off the calibrated gain */
-	CHOICES("MIC METER",  &s_mic_on,          2, L_ONOFF),           /* row 32: the bar on the bottom line while transmitting */
+	CHOICES("MIC METER",  &s_mic_on,          2, L_ONOFF),           /* row 32: microphone level on the transmitting side */
 	CHOICES("AWAKE LED",  &gSq3a.awake_pulse, SQ3A_PULSE_LEGACY, L_STANDBY_PULSE), /* row 33 */
 	CHOICES("LANGUAGE",   &gSq3a.language,    2, L_LANGUAGE),        /* row 34 */
 	CHOICES("DTMF RX",    &gSq3a.dtmf_rx,     2, L_ONOFF),           /* row 35 */
@@ -7165,7 +7157,7 @@ void APP_Tick(void)
 	}
 #endif
 	BT_Quiet(RADIO_State() == RADIO_TX);   /* the Bluetooth chip's advertising is heard in the transmitted audio */
-	/* the microphone meter on the bottom line, after the MIC GAIN: the BK4819's voice amplitude (REG_64, which the UV-K5
+	/* the microphone meter, after the MIC GAIN: the BK4819's voice amplitude (REG_64, which the UV-K5
 	 * firmware also reads for its transmit bar), on a log scale: 6 dB a segment from 8, a quarter segment a step, kept at
 	 * its peak and let fall by a step a tick. Not measured on a radio: the scale is a guess. */
 	if (s_mic_on && RADIO_State() == RADIO_TX && s_screen == SCREEN_MAIN) {

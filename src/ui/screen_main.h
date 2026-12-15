@@ -1,7 +1,7 @@
 /* Open-UV5R-Mini: the main screen. Both sides, A and B, are shown at once, each in its own panel.
  *
  *   y 0-10    status bar: F, dual watch, scan, lamp, warning, battery (ui/status.h)
- *   y 13-60   side A: badge, channel label, RX/TX icon and signal bars; S-units and dBm; frequency; mode tags and squelch
+ *   y 13-60   side A: badge, channel label, RX/TX icon; receive signal or microphone level; frequency and tags
  *   y 64-111  side B: the same
  *   y 116-127 bottom line: DTMF heard and notifications (TX refused, saved, tone match); blank otherwise
  *
@@ -23,7 +23,7 @@ enum { UI_TONE_NONE = 0, UI_TONE_CTCSS = 1, UI_TONE_DCS = 2 };
 
 #define UI_METER_BARS 7
 #define UI_SIGNAL_NONE INT16_MIN
-#define UI_MIC_SEGS   12   /* segments of the microphone meter on the bottom line while transmitting */
+#define UI_MIC_SEGS   12   /* segments of the transmitting side's microphone meter */
 
 typedef struct {
 	uint32_t freq;          /* displayed frequency, RX or TX, in 10 Hz units */
@@ -60,7 +60,7 @@ typedef struct {
 	bool     battery_low, battery_hide;
 	uint16_t timer;         /* as in UiStatus_t */
 	char     battery_text[6];   /* "84%" or "4.1V" shown instead of the battery icon; "" = the icon */
-	uint8_t  mic;           /* microphone meter while transmitting: 0 = none, else 1 + the segments lit (0..UI_MIC_SEGS) */
+	uint8_t  mic;           /* TX side's microphone level: 0 = hidden, else 1 + the number of segments lit */
 	char     bottom[22];
 	uint16_t bottom_color;
 } UiMain_t;

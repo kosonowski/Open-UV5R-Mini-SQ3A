@@ -60,7 +60,7 @@ Sam wybór strefy pomija kanały z wyłączonym **SKANUJ KANAŁ**. Po odznaczeni
 | `SIDETONE` | Podgląd dźwiękowy własnych cyfr DTMF i identyfikatora. |
 | `VOX`, `VOX LEVEL`, `VOX DELAY` | Przełącza nadawanie głosem, ustawia poziom 1–9 oraz zwłokę 500–2000 ms. |
 | `DTMF HOLD` | Czas wyświetlania odebranych cyfr, 3–10 s. |
-| `MIC METER` | Wykres poziomu mikrofonu podczas nadawania. |
+| `MIC METER` | Pasek poziomu mikrofonu podczas nadawania w miejscu S-metru na używanej stronie A lub B. |
 
 [Pomoc](help.md#the-radio-says-it-will-not-transmit) wyjaśnia komunikaty odmowy. [Menu ukryte](hidden.md) opisuje profile blokady.
 

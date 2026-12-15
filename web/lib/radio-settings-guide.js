@@ -56,7 +56,7 @@ const guide = {
     'VOX LEVEL': ['Poziom głosu potrzebny do uruchomienia nadawania przez VOX.', 'Sets the voice level that triggers VOX.'],
     'VOX DELAY': ['Określa, jak długo VOX kontynuuje nadawanie po ustaniu głosu.', 'Keeps VOX transmitting for this long after you finish speaking.'],
     'MIC GAIN': ['Koryguje wzmocnienie mikrofonu podczas nadawania w krokach co 0,5 dB.', 'Adjusts transmit microphone gain in 0.5 dB steps.'],
-    'MIC METER': ['Pokazuje na ekranie poziom sygnału z mikrofonu podczas nadawania.', 'Shows the microphone level on screen while transmitting.'],
+    'MIC METER': ['Podczas nadawania pokazuje poziom mikrofonu w miejscu S-metru na używanej stronie.', 'Shows the microphone level in place of the S-meter on the transmitting side.'],
     REGION: ['Wybiera regionalny plan pasm używany przez ograniczenia nadawania.', 'Selects the regional band plan used by the transmit limits.'],
     'TX LOCK': ['Określa zakresy częstotliwości dopuszczone do nadawania.', 'Controls which frequency ranges allow transmission.'],
   },

@@ -673,6 +673,7 @@ async function checkTxDisplay() {
     check((await screen()).includes('439.20000'), 'A VFO shows the repeater output in receive');
     let lines = await transmit('a');
     check(lines.includes('431.60000'), 'A VFO shows the repeater input during PTT-A');
+    check(/^#text (?:14|15) 104 MIC/m.test(lines), 'PTT-A puts the mic meter in the A panel');
     check((await screen()).includes('439.20000'), 'A VFO restores the repeater output after PTT-A');
 
     await r.setting('SHOW A AS', 0);
@@ -693,8 +694,14 @@ async function checkTxDisplay() {
     lines = await transmit('b');
     check(/#text (?:6\d|7\d) 14 TX 431\.42500/.test(lines) && !lines.includes('TX 431.60000'),
       'replying on B in Multiwatch draws the B input on the B panel');
+    check(/^#text 66 104 MIC/m.test(lines) && !/^#text (?:14|15) 104 MIC/m.test(lines),
+      'replying on B puts the mic meter only in the B panel');
     check(!(await screen()).includes('TX431.42500'), 'Multiwatch B discards its temporary TX label on return');
     check(r.pttTx.join() === '43160000,43160000,43142500', `the displayed frequencies match the programmed RF transmit frequencies (${r.pttTx.join(', ')})`);
+    await r.setting('LANGUAGE', 1);
+    check(/^#text 66 104 MIKR/m.test(await transmit('b')), 'the radio uses the Polish mic label when Polish is selected');
+    await r.setting('MIC METER', 0);
+    check(!/^#text 66 104 MIKR/m.test(await transmit('b')), 'turning off MIC METER hides the meter during PTT-B');
   } finally { r.end(); }
 }
 if (process.argv.includes('--tx-display')) {

@@ -3,6 +3,7 @@
 #include "driver/st7735s.h"
 #include "ui/helper.h"
 #include "ui/icons.h"
+#include "ui/lang.h"
 #include "ui/status.h"
 #include "ui/theme.h"
 #include "ui/userfont.h"
@@ -301,6 +302,19 @@ static void draw_signal(const UiSide_t *s, const UiSide_t *prev, uint8_t mode, u
 	draw_signal_scale(s, prev, (uint8_t)(y + SIGNAL_Y), mode != SQ3A_SIGNAL_S);
 }
 
+static void draw_mic(uint8_t y, int level, int old)
+{
+	const uint8_t step = (LCD_WIDTH - 2u * SCALE_LEFT) / UI_MIC_SEGS;
+	for (int i = 0; i < UI_MIC_SEGS; i++) {
+		bool lit = i < level;
+		if (old >= 0 && lit == (i < old))
+			continue;
+		uint16_t color = !lit ? COLOR_FAINT : i * 6 >= UI_MIC_SEGS * 5 ? COLOR_TX
+		                                  : i * 3 >= UI_MIC_SEGS * 2 ? COLOR_WARN : COLOR_RX;
+		ST7735S_FillRect((uint8_t)(SCALE_LEFT + i * step), y, (uint8_t)(step - 1u), 3, color);
+	}
+}
+
 static void draw_ago(const UiSide_t *s, uint8_t y)
 {
 	char b[7] = "      ";
@@ -417,10 +431,12 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	}
 	if (full || active != was || differ(s->label, o->label))
 		UI_PrintPadded(s->label[0] ? s->label : "VFO", 14, (uint8_t)(y + 2), active ? COLOR_TEXT : COLOR_DIM, COLOR_BG, 12);
-	bool scaled = v->signal_readout && s->signal_dbm != UI_SIGNAL_NONE;
-	bool old_scaled = s_shown.signal_readout && o->signal_dbm != UI_SIGNAL_NONE;
+	bool mic = v->mic && s->state == UI_STATE_TX;
+	bool old_mic = s_shown.mic && o->state == UI_STATE_TX;
+	bool scaled = !mic && v->signal_readout && s->signal_dbm != UI_SIGNAL_NONE;
+	bool old_scaled = !old_mic && s_shown.signal_readout && o->signal_dbm != UI_SIGNAL_NONE;
 	bool a = ago(s, v->signal_readout);
-	bool changed = full || scaled != old_scaled || a != ago(o, s_shown.signal_readout);
+	bool changed = full || scaled != old_scaled || mic != old_mic || a != ago(o, s_shown.signal_readout);
 	if (changed)
 		ST7735S_FillRect(86, (uint8_t)(y + 1), 42, 9, COLOR_BG);
 	if (a && (changed || differ(s->since, o->since) || s->since_new != o->since_new))
@@ -432,12 +448,16 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			UI_DrawIcon(s->state == UI_STATE_TX ? &ICON_STATE_TX : &ICON_STATE_RX, scaled ? 86u : 92u, (uint8_t)(y + 1),
 			            s->state == UI_STATE_TX ? COLOR_TX : COLOR_RX, COLOR_BG);
 	}
-	if (!scaled && !a && (changed || s->meter != o->meter || s->state != o->state))
+	if (mic && changed)
+		UI_PrintPadded(UI_Local("MIC"), 104, (uint8_t)(y + 2), COLOR_TX, COLOR_BG, 4);
+	if (!mic && !scaled && !a && (changed || s->meter != o->meter || s->state != o->state))
 		draw_meter((uint8_t)(y + 1), s, changed ? 0 : o);
-	if (scaled && (changed || s->signal_dbm != o->signal_dbm || s->freq != o->freq))
+	if (!full && ((old_scaled && !scaled) || (old_mic && !mic)))
+		ST7735S_FillRect(0, (uint8_t)(y + SIGNAL_Y), LCD_WIDTH, old_scaled ? 9 : 3, COLOR_BG);
+	if (mic && (changed || v->mic != s_shown.mic))
+		draw_mic((uint8_t)(y + SIGNAL_Y), v->mic - 1, changed ? -1 : s_shown.mic - 1);
+	else if (scaled && (changed || s->signal_dbm != o->signal_dbm || s->freq != o->freq))
 		draw_signal(s, changed ? 0 : o, v->signal_readout, y);
-	else if (!scaled && old_scaled && !full)
-		ST7735S_FillRect(0, (uint8_t)(y + SIGNAL_Y), LCD_WIDTH, 9, COLOR_BG);
 	if (typing) {
 		if (!full && !typed && o->rx_only)
 			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, 14, COLOR_BG);
@@ -491,26 +511,6 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		draw_tags(s, (uint8_t)(y + tags), active);
 }
 
-/* The microphone meter: in the empty part of the bottom line, centred between the end of the text and the right edge
- * (the text is at most 14 characters while it is on). Green, then yellow from two thirds, red from five sixths. */
-#define MIC_SEGS UI_MIC_SEGS
-static uint8_t mic_x(const char *text)
-{
-	unsigned n = 0;
-
-	while (text[n])
-		n++;
-	return (uint8_t)(6u * n + (LCD_WIDTH - 6u * n - MIC_SEGS * 3u) / 2u);
-}
-
-static void draw_mic(int8_t lit, uint8_t x0)
-{
-	for (int i = 0; i < MIC_SEGS; i++) {
-		uint16_t c = i >= lit ? COLOR_FAINT : i * 6 >= MIC_SEGS * 5 ? COLOR_TX : i * 3 >= MIC_SEGS * 2 ? COLOR_WARN : COLOR_RX;
-		ST7735S_FillRect((uint8_t)(x0 + 3 * i), BOTTOM_Y + 2, 2, 7, c);
-	}
-}
-
 /* ------------------------------------------------------------------------------------------- whole screen */
 void UI_MainDraw(const UiMain_t *v, bool full)
 {
@@ -529,12 +529,7 @@ void UI_MainDraw(const UiMain_t *v, bool full)
 		draw_side(v, 0, full);
 		draw_side(v, 1, full);
 	}
-	bool text = full || differ(v->bottom, s_shown.bottom) || v->bottom_color != s_shown.bottom_color;
-	if (text)
+	if (full || differ(v->bottom, s_shown.bottom) || v->bottom_color != s_shown.bottom_color)
 		UI_PrintPadded(v->bottom, 0, BOTTOM_Y + 2, v->bottom_color, COLOR_BG, 21);
-	if (v->mic && (text || v->mic != s_shown.mic))
-		draw_mic((int8_t)(v->mic - 1), mic_x(v->bottom));
-	else if (!v->mic && s_shown.mic && !text)
-		ST7735S_FillRect(mic_x(s_shown.bottom), BOTTOM_Y + 2, MIC_SEGS * 3, 7, COLOR_BG);
 	s_shown = *v;
 }

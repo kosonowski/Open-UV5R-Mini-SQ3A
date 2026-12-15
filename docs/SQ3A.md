@@ -74,6 +74,8 @@ Od wersji **1.0.26** radio odświeża tylko zmienione znaki i słupki. Podczas k
 
 W **MENU → SYSTEM → ODŚWIEŻANIE S-METRU** wybierz **BIEŻĄCE** albo przedział od **100 do 1000 ms** z krokiem **100 ms**. Przy ustawionym przedziale pierwszy pomiar pojawia się od razu, a kolejne średnie aktualizują liczby i skalę równocześnie. W trybie **BIEŻĄCE** na ekranie głównym oraz w aplikacji **Miernik S** zmiana poziomu o 1 dB pojawia się po 250 ms stabilnego odczytu. Większa zmiana jest widoczna przy następnym pomiarze.
 
+Podczas nadawania poziom mikrofonu pojawia się w miejscu skali S-metru na używanej stronie A lub B. Pasek jest oznaczony **MIKR** i działa także przy wyłączonej skali S-metru. Wyłączysz go w **MENU → SYSTEM → POZIOM MIKR.**. Dolny wiersz służy wtedy do wyświetlania komunikatów i licznika nadawania.
+
 ### Aplikacja Miernik sygnału
 
 W **MENU → APLIKACJE → MIERNIK S** duży odczyt zajmuje cztery pozycje, łącznie ze znakiem minus. Osobna kolumna mieści jednostkę dBm i wartość S. Jasna kreska w pasku pokazuje najwyższy zmierzony poziom. Naciśnij krótko **# (F)**, a potem **↑**, aby ustawić maksimum na bieżącą wartość. Klawisz `*` przełącza sygnał dźwiękowy. Pod wykresem widać maksimum i stan dźwięku.

@@ -329,28 +329,79 @@ int main(int argc, char **argv)
 		}
 	}
 
-	/* transmitting: the microphone meter at the right end of the bottom line, at 0, 7 and 12 segments */
-	{
-		UiMain_t t = v;
-		static const uint8_t lit[3] = { 0, 7, 12 };
+	/* TX uses the transmitting panel's signal row, including when only one VFO or classic bars are shown. */
+	gSq3a.language = 1;
+	for (unsigned mode = SQ3A_SIGNAL_OFF; mode <= SQ3A_SIGNAL_DBM; mode++) {
+		for (unsigned panel = 0; panel < 3; panel++) {
+			UiMain_t rx = v;
+			unsigned tx_side = panel != 0;
+			unsigned y = panel == 2 ? 31u : panel == 1 ? 75u : mode ? 23u : 24u;
+			static uint16_t before[LCD_HEIGHT][LCD_WIDTH], bottom[10][LCD_WIDTH];
+			rx.single = panel == 2;
+			rx.active = panel == 2 ? 1 : 0;
+			rx.signal_readout = (uint8_t)mode;
+			rx.side[tx_side].state = UI_STATE_RX;
+			rx.side[tx_side].signal_dbm = -82;
+			rx.side[tx_side ^ 1u].state = UI_STATE_IDLE;
+			rx.side[tx_side ^ 1u].meter = -1;
+			rx.side[tx_side ^ 1u].signal_dbm = UI_SIGNAL_NONE;
+			rx.side[1].multiwatch = panel == 1;
+			rx.fkey = UI_F_NONE;
+			rx.dual_watch = rx.scan = rx.lamp = rx.warning = rx.locked = false;
+			UI_MainDraw(&rx, true);
+			memcpy(before, fb, sizeof before);
 
-		t.side[0].state = UI_STATE_TX;
-		t.side[0].meter = 4;
-		t.side[0].signal_dbm = UI_SIGNAL_NONE;
-		strcpy(t.bottom, "TX 0:42");
-		t.bottom_color = COLOR_TX;
-		for (int i = 0; i < 3; i++) {
-			t.mic = (uint8_t)(1 + lit[i]);
-			UI_MainDraw(&t, i == 0);
-			snprintf(path, sizeof path, "%s/main_tx_mic%d.ppm", dir, i);
-			dump(path);
+			UiMain_t t = rx;
+			t.side[tx_side].state = UI_STATE_TX;
+			t.side[tx_side].signal_dbm = UI_SIGNAL_NONE;
+			t.side[tx_side].meter = UI_METER_BARS;
+			if (panel == 1) {
+				t.side[1].freq = 43190000u;
+				strcpy(t.side[1].label, "TX 431.90000");
+			}
+			strcpy(t.bottom, panel == 1 ? UI_Local("MULTIWATCH REPLY") : "TX 0:42");
+			t.bottom_color = COLOR_TX;
+			t.mic = 1;
+			UI_MainDraw(&t, false);
+			if (fb[y][4] != COLOR_FAINT) {
+				puts("FAIL: the empty microphone track is missing from the TX panel");
+				return 1;
+			}
+			memcpy(bottom, fb[118], sizeof bottom);
+			t.mic = 8;                     /* seven green segments */
+			drawn = 0;
+			UI_MainDraw(&t, false);
+			if (drawn != 7u * 9u * 3u || fb[y][64] != COLOR_RX || fb[y][74] != COLOR_FAINT) {
+				puts("FAIL: the microphone level redraws more than the changed segments");
+				return 1;
+			}
+			t.mic = 13;
+			UI_MainDraw(&t, false);
+			if (fb[y][84] != COLOR_WARN || fb[y][104] != COLOR_TX || memcmp(bottom, fb[118], sizeof bottom)) {
+				puts("FAIL: the microphone meter colors are wrong or the bottom line changed");
+				return 1;
+			}
+			if (mode == SQ3A_SIGNAL_BOTH && panel < 2) {
+				snprintf(path, sizeof path, "%s/main_tx_mic_%c.ppm", dir, 'a' + panel);
+				dump(path);
+			}
+			t.mic = 0;
+			UI_MainDraw(&t, false);
+			if (fb[y][4] != COLOR_BG || memcmp(bottom, fb[118], sizeof bottom)) {
+				puts("FAIL: turning off the microphone meter left part of its track on screen");
+				return 1;
+			}
+			t.mic = 13;
+			UI_MainDraw(&t, false);
+			UI_MainDraw(&rx, false);
+			if (memcmp(before, fb, sizeof fb)) {
+				puts("FAIL: leaving TX did not restore the receive screen");
+				return 1;
+			}
 		}
-		t.mic = 0;
-		UI_MainDraw(&t, false);   /* the meter goes when the transmission ends */
-		snprintf(path, sizeof path, "%s/main_tx_mic_off.ppm", dir);
-		dump(path);
-		UI_MainDraw(&v, true);
 	}
+	gSq3a.language = 0;
+	UI_MainDraw(&v, true);
 
 	/* B active, typing a frequency, scanning, low battery, airband AM on A */
 	side(&v.side[0], 11850000u, "", UI_TONE_NONE, "");
