@@ -2,6 +2,10 @@
 
 ## Niewydane
 
+## S.1.39 · 15 grudnia 2026
+
+### Podświetlenie, Multiwatch, Bluetooth i programator na Androida
+
 - W **System → Podświetlenie** można wybrać 30 sekund, 1, 2 lub 3 minuty. Zapisane krótsze czasy zachowują swoje znaczenie.
 - Przycisk latarki przełącza światło ciągłe, krótki błysk co 5 s, 3 s lub 1 s i wyłączenie.
 - **Parowanie BT** prosi o zgodę na rozłączenie aktywnego urządzenia i zaczyna wyszukiwanie po zamknięciu łącza. Poprawiono obsługę PIN-u i rozpoczęcie parowania w programatorze Chrome na Windows.
