@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Opening **Signal Level** during Multiwatch reception on B holds the channel being heard. Closing the meter restores Multiwatch with the previous A/B selection.
+
 - The radio pauses reception and mutes the speaker during firmware, add-on, startup image and font uploads. Reception resumes after completion, cancellation or a transfer timeout.
 
 - Key help moves one page at a time. From main-screen help, press a number from 1 to 7 to edit that shortcut or press **MENU** to open Button Map.

@@ -8,6 +8,10 @@ Transmit tests: into a dummy load or on a band you may use, lowest power.
 
 - [ ] With a carrier audible on the current VFO, accept a system or add-on update. Check that the speaker goes quiet and a new carrier stays silent. Check receive after completion, then repeat with cancellation and after disconnecting the cable or Bluetooth during the transfer. Also check a startup image or font upload and a read-only operation.
 
+## SQ3A Signal Level in Multiwatch
+
+- [ ] While receiving a scanned channel on B with A selected, hold **V/M**. Check continuous audio and the B frequency in the meter. Use the zoom, allow the signal to drop, then press **EXIT** and check that Multiwatch resumes with A still selected. Repeat with an active call on A. Check that PTT-B from the meter uses the measured repeater's input and then listens to its output.
+
 ## SQ3A Multiwatch return channel
 
 - [ ] Assign one repeater to B and receive a different repeater through Multiwatch. During the quiet countdown, confirm that PTT-B uses the input of the received repeater and listens on its output. After the countdown, check the panel and PTT-B with both **LAST HEARD** and **ASSIGNED VFO-B**. Repeat with a receive-only memory and hold PTT-B through the automatic return to confirm that the next channel requires a new press.

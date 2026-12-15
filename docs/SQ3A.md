@@ -92,6 +92,8 @@ Kalibracja wpływa na wskazanie procentowe ekranu głównego i tekstowego ekranu
 
 ## Siła sygnału
 
+Gdy Multiwatch odtwarza kanał na B, przytrzymaj **V/M**, aby mierzyć ten kanał. Widok pokazuje jego częstotliwość i zachowuje nasłuch także między transmisjami. **EXIT** wznawia pracę Multiwatch z dotychczasowym wyborem A/B. **PTT-B** odpowiada na mierzonym kanale zgodnie z regułami Multiwatch.
+
 Wartość S pojawia się po prawej w wierszu kanału. Pod tym wierszem jest pozioma skala, a po włączeniu dBm także przybliżony poziom sygnału, np. **−83 dBm** pod **S9+10**. Odczyt pojawia się przy odbierającej stronie A albo B, także w trybach Dual Watch i Multiwatch VFO-B. Powyżej S9 wartość S jest podawana co 10 dB, jak w aplikacji SIGNAL METER. Na VHF/UHF **S9 odpowiada −93 dBm**. [IARU Region 1, zalecenie R.1](https://www.iaru-r1.org/wp-content/uploads/2024/11/VHF_Handbook_V10_02.pdf#page=107)
 
 W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S** z pełną skalą, **TYLKO dBm** z krótszą skalą lub **WYŁ.** z klasycznymi słupkami. Opcja jest też dostępna w aplikacji Android i **Remote → Tools → SYSTEM → S-METER**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.

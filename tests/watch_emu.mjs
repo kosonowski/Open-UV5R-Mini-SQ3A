@@ -8,6 +8,7 @@
 //   node tests/watch_emu.mjs --ptt-matrix     A/B receive and PTT across watch modes
 //   node tests/watch_emu.mjs --mw-tags        stable channel tags during Multiwatch scanning
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
+//   node tests/watch_emu.mjs --mw-meter       signal view follows the heard Multiwatch channel
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
 //   node tests/watch_emu.mjs --tx-display     repeater input on the transmitting side
 //   node tests/watch_emu.mjs --about          About pages and build information
@@ -43,7 +44,13 @@ class Emu extends LineLink {
       else if (l.startsWith('#ptt-tx ')) this.pttTx.push(Number(l.split(' ')[1]));
       else if (l.startsWith('#ptt-step ')) this.pttTrace.push(l.slice(10));
       else if (l.startsWith('#pr ')) this.pttTrace.push(parseInt(l.slice(4), 16) & 1 ? 'tx on' : 'tx off');
-      else if (l.startsWith('#pb ')) this.rxOpen = (parseInt(l.slice(4), 16) & 0x0200) !== 0;
+      else if (l.startsWith('#pb ')) {
+        const pins = parseInt(l.slice(4), 16);
+        this.rxOpen = (pins & 0x0200) !== 0;
+        const speaker = (pins & 0x0100) !== 0;
+        if (speaker !== this.speaker) this.speakerChanges?.push(speaker);
+        this.speaker = speaker;
+      }
       else if (l.startsWith('#text ')) {
         if (l.includes('MW: A TRANSMIT')) this.sawTxA = true;
         this.displayEvents?.push(l);
@@ -755,6 +762,76 @@ async function checkMultiwatchAudio() {
 }
 if (process.argv.includes('--mw-audio')) {
   await checkMultiwatchAudio();
+  process.exit(bad ? 1 : 0);
+}
+
+if (process.argv.includes('--mw-meter')) {
+  const flash = Buffer.alloc(0x200000, 0xff);
+  flash.set(encodeChannel(newChannel({ name: 'SCAN RX', rx: 14535000, tx: 14475000, squelch: 2, hasExt: true })));
+  const file = `build/tmp/watch_mw_meter_${process.pid}.bin`;
+  writeFileSync(file, flash);
+  const r = new Emu(file, true, true, true);
+  const tuned = (row, freq) => row.includes('freq ' + freq + ' RX');
+  const meterOn = (side, freq) => r.displayEvents.some(line => line.replace(/ +/g, ' ').includes('VFO ' + side + ' ' + freq));
+  async function checkReceive(freq, open, what) {
+    const state = await r.state();
+    check(tuned(state, freq) && r.speaker === open, what + ' (' + state + ')');
+  }
+  try {
+    await r.cmd('ping');
+    await r.setting('BAT SAVE', 0);
+    await r.setting('A/B', 1);
+    await r.setting('FREQUENCY', '433.500');
+    await r.setting('A/B', 0);
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('MW RESUME', 1);
+    const shortcut = await r.row('= HOLD');
+    await putSetting(r, shortcut.id, (await readOptions(r, shortcut)).indexOf('SIGNAL LEVEL'));
+    await r.mode(3);
+
+    await r.control('RX 14535000 174');
+    await r.wait(690);
+    await checkReceive('145.350', true, 'playing the scanned B channel before opening the meter');
+    r.displayEvents = [];
+    r.speakerChanges = [];
+    await r.key('VM', 900);
+    await checkReceive('145.350', true, 'long V/M keeps the receiver and audio on the scanned B channel');
+    check(meterOn('B', '145.350'), 'the meter header identifies the scanned frequency as VFO B');
+    check((await r.row('A/B')).value === 'A', 'opening the meter does not change A/B selection');
+    check((await r.row('FREQUENCY')).value === '145.2 MHZ', 'the program reads A settings during the B measurement');
+    await r.key('UP');
+    await checkReceive('145.350', true, 'zoom keeps listening to B');
+    check(!r.speakerChanges.includes(false), 'opening, reading settings and zooming keep the speaker on throughout');
+    r.speakerChanges = undefined;
+    await r.control('RX 14520000 180 120');
+    await r.wait(1400);
+    await checkReceive('145.350', false, 'the open meter stays on the measured channel after its carrier ends');
+    await r.key('EXIT');
+    await r.wait(1650);
+    await checkReceive('145.200', true, 'EXIT resumes Multiwatch and A can pick up a call');
+
+    r.displayEvents = [];
+    await r.key('VM', 900);
+    check(meterOn('A', '145.200') && r.speaker, 'during an A call the meter opens on A');
+    await r.key('EXIT');
+    await r.control('RX 14535000 174');
+    await r.wait(2700);
+    await checkReceive('145.350', true, 'playing B again before opening with the alternate shortcut');
+    r.displayEvents = [];
+    await r.key('EQ', 900);
+    check(meterOn('B', '145.350'), 'a meter shortcut assigned to holding = identifies the scanned B channel');
+    await checkReceive('145.350', true, 'holding = keeps the same B call');
+    await r.key('EXIT');
+    await checkReceive('145.350', true, 'EXIT keeps a B call that is still in progress');
+    check(r.rxOpen, 'the receive indicator stays lit after EXIT while the carrier is still audible');
+    await r.key('VM', 900);
+    await r.control('PTT b 100');
+    await r.wait(300);
+    check(r.pttTx.join() === '14475000', 'PTT-B from the meter uses the measured repeater input');
+    await checkReceive('145.350', true, 'after PTT-B the receiver listens on that repeater output');
+    await r.setting('A/B', 1);
+    check((await r.row('FREQUENCY')).value === '433.5 MHZ', 'the original assigned B frequency is still saved');
+  } finally { r.end(); }
   process.exit(bad ? 1 : 0);
 }
 

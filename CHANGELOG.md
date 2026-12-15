@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Miernik **Siła sygnału** otwarty podczas odbioru na B w Multiwatch pozostaje na słyszanym kanale. Po wyjściu radio wraca do Multiwatch z dotychczasowym wyborem A/B.
+
 - Podczas wgrywania systemu, dodatków, obrazu startowego lub czcionki radio wstrzymuje nasłuch i wycisza głośnik. Odbiór wraca automatycznie po zakończeniu, anulowaniu lub przekroczeniu czasu bez danych.
 
 - Pomoc klawiszy przewija się całymi stronami. Z ekranu głównego można wybrać numer od 1 do 7, aby edytować przypisany skrót, albo otworzyć Mapę klawiszy przez **MENU**.

@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-15T18:39:26Z', text: 'Signal Level keeps the heard Multiwatch channel' },
   { at: '2026-12-15T18:27:49Z', text: 'Receiver sleeps and speaker stays quiet during updates' },
   { at: '2026-12-15T18:10:29Z', text: 'Key help has page navigation and shortcut editing' },
   { at: '2026-12-15T17:59:00Z', text: 'Signal view shows half-dB steps and a zoom ruler' },

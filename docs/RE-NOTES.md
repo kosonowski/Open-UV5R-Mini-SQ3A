@@ -429,6 +429,8 @@ Multiwatch keeps B's last sample during the 160 ms A check and 40 ms settling ti
 If A takes over, the B hold ends immediately. This only changes the display.
 The estimated level still needs comparison against an RF signal generator on physical hardware.
 
+The built-in Signal Level view can keep Multiwatch's receiver on a qualified B call. It measures the transient B frequency and suspends the scan, including between transmissions. Reads from the programmer report the selected VFO's settings without retuning. PTT-B uses the normal Multiwatch reply target, and closing the view gives the receiver back to the scan without changing either saved VFO.
+
 SIGNAL METER 1.3 calls the system's `UI_MeterDraw` every 100 ms. Its old clear covered x 4–99, including
 the first two columns of the S label at x 98. The peak touched y 46–57 but the track erased only y 48–55.
 The 1.0.27 renderer keeps the number in x 4–75 and the peak inside the track. Each history column is compared
