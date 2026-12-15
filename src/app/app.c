@@ -5703,8 +5703,9 @@ static void splash_identity(void)
 	while (gRadioName[len])
 		len++;
 	ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, 0x0000u);
+	splash_line("SQ3A.PL", 9, info_color, 1);
 	if (len <= LCD_WIDTH / 12u) {
-		splash_line(gRadioName, 45, name_color, 2);
+		splash_line(gRadioName, 33, name_color, 2);
 	} else {
 		char first[NAME_LEN + 1u];
 		unsigned mid = (len + 1u) / 2u, split = mid;
@@ -5718,8 +5719,8 @@ static void splash_identity(void)
 		const char *second = gRadioName + split;
 		while (*second == ' ')
 			second++;
-		splash_line(first, 33, name_color, 2);
-		splash_line(second, 53, name_color, 2);
+		splash_line(first, 24, name_color, 2);
+		splash_line(second, 44, name_color, 2);
 	}
 	uint16_t mv = BATTERY_Millivolts();
 	char battery[16];
@@ -5736,16 +5737,15 @@ static void splash_identity(void)
 		copy_text(p, " V", 3);
 	} else
 		copy_text(battery, "--% / -- V", sizeof battery);
-	splash_line(battery, 82, 0xC618u, 1);
-	splash_line(VERSION_Label(), 97, info_color, 1);
+	splash_line(battery, 70, 0xC618u, 1);
+	splash_line(VERSION_Label(), 94, info_color, 1);
 	const char *stamp = VERSION_Stamp();
 	if (*stamp) {
 		char built[sizeof "YYYY-MM-DD HH:MM UTC"];
 		copy_text(built, stamp, sizeof "YYYY-MM-DD HH:MM");
 		copy_text(built + sizeof "YYYY-MM-DD HH:MM" - 1u, " UTC", sizeof " UTC");
-		splash_line(built, 107, info_color, 1);
+		splash_line(built, 108, info_color, 1);
 	}
-	splash_line("SQ3A.PL", 117, info_color, 1);
 }
 
 static void start_from_stock(void)

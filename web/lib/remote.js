@@ -34,7 +34,7 @@ export class LineLink {
     }
   }
   // one command at a time; the radio's first command after a pause is sometimes lost, so one retry on a timeout
-  cmd(c, ms = 3000) {
+  cmd(c, ms = 3000, retry = true) {
     const run = async () => {
       if (this.lent) throw new Error('the CPS has the link');
       for (let tryN = 0; ; tryN++) {
@@ -47,7 +47,7 @@ export class LineLink {
               rej(this.closed ? new Error('the link was closed') : e);
             });
           });
-        } catch (e) { if (tryN || e.message !== 'no reply') throw e; }
+        } catch (e) { if (!retry || tryN || e.message !== 'no reply') throw e; }
       }
     };
     return this.exclusive(run);

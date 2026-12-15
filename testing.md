@@ -84,6 +84,7 @@ By cable:
 - [ ] The question says what is new; UP and DOWN scroll it
 - [ ] Update everything (system and apps): one MENU press, one restart, and it does not ask again after
 - [ ] Connect again after an update: no second question for the same thing
+- [ ] After a system or add-on update, the website reconnects to the same cable port or Bluetooth device without opening a chooser or asking to import the codeplug again. Check the update confirmation or use Cancel while reconnecting.
 - [ ] Install all the others: one restart
 - [ ] A write that fails: the radio and the page say why (note the words here)
 - [ ] Remove SNAKE: gone from the menu after the restart, all else there

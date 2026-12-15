@@ -30,6 +30,7 @@ let show = 'all', search = params.get('search') || '', categoryFilter = '';
 const SHOW_MODS = params.has('mods');   // apps needing a hardware change, not tried with it yet (ours.js HW)
 const picked = new Map();                // app id -> 'add' | 'remove': changes waiting to be sent in one go
 export const updating = () => busy;
+export const awaitingRestart = session => restart?.session === session;
 function feedbackIn(hostId) {
   const host = $(hostId), panel = $('a-feedback');
   if (panel.parentElement === host) return;
@@ -387,19 +388,49 @@ async function menu(session, system, n, label, notes = []) {
   msg('');
 }
 
-function sent(session, system, expectedSum) {
-  stage(t('Waiting for the radio to restart…'));
-  msg(t('Transfer finished. Keep the radio on until it restarts.'));
-  if (!system) picked.clear();
-  restart = { expectedSum, timeout: setTimeout(() => {
-    restart = null;
-    stage(t('Restart could not be confirmed'), 'bad');
-    msg(t('Reconnect the radio once its main screen is visible.'), 'warn');
-    render();
-  }, system ? 125000 : 35000) };
-  setTimeout(() => {
-    if (link === session) Promise.resolve(after(system)).catch(e => log(transferProblem(e)));
-  }, 1500);
+function finalizeUpdate(session, { sum, mods = [], removed = [] }) {
+  const reconnect = after;
+  const system = sum !== undefined;
+  return async finish => {
+    const pending = { session, sum, mods, removed };
+    restart = pending;
+    try { await finish(); } catch (e) {
+      if (e.lines || (!session.closed && e.message !== 'no reply')) {
+        restart = null;
+        throw e;
+      }
+      log(t('The restart reply was lost. Checking the radio after reconnecting.'));
+    }
+    if (restart !== pending) return;
+    stage(t('Waiting for the radio to restart…'));
+    msg(t('Keep the radio on until it restarts.'));
+    pending.timeout = setTimeout(() => {
+      if (restart !== pending) return;
+      restart = null;
+      stage(t('Restart could not be confirmed'), 'bad');
+      msg(t('Reconnect the radio once its main screen is visible.'), 'warn');
+      render();
+    }, system ? 125000 : 45000);
+    setTimeout(() => {
+      if (restart === pending) Promise.resolve(reconnect(session, system)).catch(e => log(transferProblem(e)));
+    }, 1500);
+  };
+}
+
+export function cancelRestart() {
+  if (!restart) return;
+  clearTimeout(restart.timeout);
+  restart = null;
+  stage(t('Automatic reconnection cancelled'), 'warn');
+  render();
+}
+
+function addonsMatch(radio, { mods, removed }) {
+  const installed = target => radio.all.find(app => app.id === target.id && !!app.ext === !!target.ext);
+  return mods.every(mod => {
+    const app = installed(mod);
+    return app && (mod.ext ? app.size === mod.size && app.ver === mod.ver : app.at === mod.at && app.crc === mod.crc);
+  }) && removed.every(mod => !installed(mod));
 }
 
 // the picked changes: deletes first, then the rest, one restart
@@ -412,8 +443,8 @@ const apply = () => run('a-app-feedback', async (session, radio) => {
   await menu(session, false, list.length, list.length === 1 ? (gone.length ? 'DELETE ' : '') + list[0].name : mods.length ? displayVersion(version) : 'DELETE APPS', mods.length ? newsOf({ system: false, ups: add }, radioLocale()) : gone.length > 1 ? gone.map(m => m.name) : []);
   stage(mods.length ? t('Preparing the transfer…') : t('Removing apps…'));
   msg(mods.length ? t("Sending. Keep the radio on.") : t("Deleting."));
-  await install(session, radio, null, { ...transferOptions, system: false, mods, removes: gone, progress: bar });
-  sent(session, false);
+  await install(session, radio, null, { ...transferOptions, system: false, mods, removes: gone, progress: bar,
+    finalize: finalizeUpdate(session, { mods, removed: gone }) });
 });
 
 // apps of people's own (make.js, sources.js): built for this radio already
@@ -430,15 +461,15 @@ export const installOwn = (mods, say, progress) => ownRun(async (session, radio)
   await menu(session, false, mods.length, one ? mods[0].name : tr('{0} OWN APPS', mods.length),
     [...(one ? [tr(same ? 'YOUR OWN APP AGAIN' : 'YOUR OWN APP')] : mods.slice(0, 4).map(m => m.name)), tr('NOT CHECKED BY US')]);
   say(t("Sending. Keep the radio on."));
-  await install(session, radio, null, { ...transferOptions, system: false, mods, progress });
+  await install(session, radio, null, { ...transferOptions, system: false, mods, progress, finalize: finalizeUpdate(session, { mods }) });
   say(t("{0}: sent. Look in MENU, APPS after the restart.", mods.map(m => m.name).join(', ')), 'good');
-  sent(session, false);
 });
 export const removeOwn = (mod, say) => ownRun(async (session, radio) => {
   await menu(session, false, 1, 'DELETE ' + mod.name, []);
-  await install(session, radio, null, { ...transferOptions, system: false, mods: [], removes: [mod] });
+  const removed = [mod];
+  await install(session, radio, null, { ...transferOptions, system: false, mods: [], removes: removed,
+    finalize: finalizeUpdate(session, { removed }) });
   say(t("{0} is out. The radio is restarting.", mod.name), 'good');
-  sent(session, false);
 });
 
 async function buildSystem(sha = $('a-sysver').value) {
@@ -528,8 +559,8 @@ const updateSystem = () => run('a-system-feedback', async (session, radio) => {
   await menu(session, true, 0, next ? versionLabel(next) : c.head.build.slice(0, 20),
     own ? [] : newsOf({ ...target, ups: [] }, radioLocale()));
   msg(t('Keep the radio on until it restarts.'));
-  await install(session, radio, c, { ...transferOptions, system: true, mods: [], old, progress: bar });
-  sent(session, true, sectorSum(c.sys));
+  await install(session, radio, c, { ...transferOptions, system: true, mods: [], old, progress: bar,
+    finalize: finalizeUpdate(session, { sum: sectorSum(c.sys) }) });
 });
 
 const CABLE = t("Needs one full cable update: PTT-A and = at power-on, then Build and flash.");
@@ -656,12 +687,14 @@ export async function connected(l, restarted) {
     return;
   }
   if (restart) {
-    const { expectedSum, timeout } = restart;
-    clearTimeout(timeout);
+    const pending = restart;
+    clearTimeout(pending.timeout);
     restart = null;
     msg('');
-    if (expectedSum === undefined) stage(t('Radio reconnected'), 'good');
-    else if (have.sum === expectedSum) stage(t('Firmware update confirmed'), 'good');
+    if (pending.sum === undefined) {
+      if (addonsMatch(have, pending)) stage(t('Add-on changes confirmed'), 'good');
+      else stage(t('The radio reconnected, but the add-on changes could not be confirmed'), 'bad');
+    } else if (have.sum === pending.sum) stage(t('Firmware update confirmed'), 'good');
     else stage(t('The radio is running a different firmware build'), 'bad');
   }
   render();

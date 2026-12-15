@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { installerSha, loadVersion, radioVersionLabel, recentVersionOptions, versionLabel } from '../web/lib/versions.js';
 import { firmwareUpgrade } from '../web/lib/updater.js';
+import { LineLink } from '../web/lib/remote.js';
 
 const releases = ['1.0.30', '1.0.29', '1.0.9'].map((version, n) => ({
   edition: 'SQ3A', tag: 'v' + version, sha: String(n + 1).repeat(40),
@@ -53,4 +54,9 @@ assert.equal(firmwareUpgrade({ ...index, releases: releases.slice(1) }, { build:
 assert.equal(firmwareUpgrade({ ...index, installer: 'development' }, { build: 'v1.0.29' }).to.tag, 'v1.0.30');
 const unchanged = commits.map(c => ({ ...c, fw: 'same' }));
 assert.equal(firmwareUpgrade({ ...index, commits: unchanged }, { build: 'v1.0.29' }), null);
+
+const restartLink = new LineLink(), commands = [];
+restartLink.write = async bytes => { commands.push(new TextDecoder().decode(bytes)); };
+await assert.rejects(restartLink.cmd('up done', 5, false), /no reply/);
+assert.deepEqual(commands, ['!up done\r\n'], 'the update commit is sent once even when the restart reply is lost');
 console.log('SQ3A firmware notifications OK');

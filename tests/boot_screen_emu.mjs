@@ -84,17 +84,17 @@ let bootSetting;
 
 await boot(initial, 752, async radio => {
   assert.equal(radio.frame.readUInt16BE(0), 0x0000);
-  const nameRows = radio.frame.subarray(45 * 256, 61 * 256);
-  const batteryRows = radio.frame.subarray(82 * 256, 90 * 256);
+  const nameRows = radio.frame.subarray(33 * 256, 49 * 256);
+  const batteryRows = radio.frame.subarray(70 * 256, 78 * 256);
   const gray = Buffer.from([0xC6, 0x18]);
   assert.ok(nameRows.includes(Buffer.from([0x07, 0xE0])), 'the name is drawn in green');
   assert.ok(batteryRows.includes(gray), 'the battery status is drawn in gray');
-  assert.ok(!radio.frame.subarray(90 * 256).includes(gray), 'the battery status fits in an eight-pixel line');
+  assert.ok(!radio.frame.subarray(78 * 256).includes(gray), 'the battery status fits in an eight-pixel line');
   assert.ok(radio.text.includes('SQ3A R5'));
   assert.ok(radio.text.includes('93% / 8,17 V'));
   const buildLine = (await radio.cmd('up info')).find(line => line.startsWith('sq3a '));
   const [, version, utcMinute] = /^sq3a (\S+) (\d{4}-\d{2}-\d{2} \d{2}:\d{2}):\d{2}$/.exec(buildLine);
-  for (const [label, y] of [[radioVersionLabel(version), 97], [utcMinute + ' UTC', 107], ['SQ3A.PL', 117]]) {
+  for (const [label, y] of [['SQ3A.PL', 9], [radioVersionLabel(version), 94], [utcMinute + ' UTC', 108]]) {
     assert.ok(radio.text.includes(label), `boot label: ${label}`);
     const rows = radio.frame.subarray(y * 256, (y + 8) * 256);
     assert.ok(rows.includes(Buffer.from([0x94, 0xB2])), 'the build information is drawn in muted gray');
@@ -118,7 +118,7 @@ await boot(pictureSelected, 752, async radio => {
   assert.equal(radio.frame.readUInt16BE(2048), 0x001F);
   assert.equal(radio.frame.readUInt16BE(PIC_BYTES - 2), 0x001F);
   assert.ok(!radio.text.includes('93% / 8,17 V'));
-  assert.ok(!radio.text.includes('SQ3A.PL'), 'the selected picture has no text footer');
+  assert.ok(!radio.text.includes('SQ3A.PL'), 'the selected picture has no caption');
   assert.equal((await putSetting(radio, bootSetting.id, 0)).value, 'TEXT');
   await radio.dump(textSelected);
 });
@@ -128,9 +128,11 @@ await boot(textSelected, 0, radio => {
   assert.equal(radio.frame.readUInt16BE(0), 0);
   assert.ok(radio.text.includes('ALT'));
   assert.ok(radio.text.includes('UNIT 007'));
+  for (const y of [24, 44]) assert.ok(radio.frame.subarray(y * 256, (y + 16) * 256).includes(Buffer.from([0x07, 0xE0])));
   assert.ok(radio.text.includes('--% / -- V'));
   assert.deepEqual(readFileSync(textSelected).subarray(pictureAddr, pictureEnd),
     stock.subarray(pictureAddr, pictureEnd));
+  writeFileSync(`${dir}/long-identity.rgb565be`, radio.frame);
 });
 console.log('Returning to text keeps the picture and displays the saved name with an unavailable reading.');
 

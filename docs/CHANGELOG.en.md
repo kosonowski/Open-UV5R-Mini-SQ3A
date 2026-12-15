@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The text startup screen places **SQ3A.PL** above the radio name and battery status. The firmware version and build time appear at the bottom.
+- The programmer reconnects to the same radio after a firmware or add-on update, including when Bluetooth drops before the final reply. It checks the update after reconnecting.
 - Baofeng UV5R 0.2.9 shows explicit **Pair** and **Cancel** actions, refreshes the LCD independently of the keypad, and runs the web programmer over the native connection. The app checks for app updates at startup and for firmware updates after connecting.
 - The **Connect** button on the home page and in the installer opens the cable or Bluetooth choice in the programmer.
 - The radio redraws only the changed part of the progress bar while receiving the system or an add-on. After restart, one bar covers verification and copying, reaching 100% after the final check. The post-restart display change takes effect after a full cable update.
