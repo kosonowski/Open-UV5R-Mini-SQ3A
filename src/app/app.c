@@ -144,7 +144,7 @@ static bool     s_ptt_armed;             /* both PTTs released since power-on be
 static uint32_t s_ptt_filtered;         /* voice debounce state, also used to keep handoffs muted during CW waits */
 #endif
 static KEY_Code_t s_key_held;           /* the key down now (key_event; defined there) */
-enum { PULSE_GREEN = 1, PULSE_RED = 2, PULSE_LIGHT = 4, PULSE_STARTED = 8, PULSE_ALERT = 16 };
+enum { PULSE_GREEN = 1, PULSE_RED = 2, PULSE_LIGHT = 4, PULSE_STARTED = 8, PULSE_ALERT = 16, PULSE_SLEEP_WARN = 32 };
 static uint8_t  s_awake_outputs;
 static uint8_t  s_mic_on = 1;            /* MIC METER: 1 shows the bar and reads the chip for it, 0 neither; saved in bit 7 of EXT_SLEEP (inverted) */
 static uint8_t  s_mic;                   /* the microphone level while transmitting after the gain, in quarter segments (0..48), falling slowly */
@@ -6419,6 +6419,7 @@ static void sleep_tick(bool busy)
 			if (ST7735S_BacklightRequested())
 				ST7735S_SetBacklight(false);
 			s_light_on = false;          /* a key then lights it again (light_wake) */
+			s_awake_outputs |= PULSE_SLEEP_WARN;
 			if ((limit - s_idle_sleep_ms) % 2000u >= 1500u)
 				s_awake_outputs |= PULSE_LIGHT;
 		}
@@ -7542,7 +7543,9 @@ void APP_Tick(void)
 			sleep_tick(true);            /* wake the screen for it */
 		light_wake();
 	}
-	LCD_Power_t lcd = ST7735S_UpdatePower(s_asleep || !ST7735S_BacklightRequested(),
+	bool keep_black = !s_asleep && ((s_awake_outputs & PULSE_SLEEP_WARN) ||
+	                                (s_screen == SCREEN_MAIN && (gSq3a.awake_pulse & SQ3A_PULSE_LIGHT)));
+	LCD_Power_t lcd = ST7735S_UpdatePower(s_asleep || !ST7735S_BacklightRequested(), keep_black,
 	                                      (s_awake_outputs & PULSE_LIGHT) != 0);
 	if (lcd == LCD_NEEDS_FRAME)
 		s_redraw = true;

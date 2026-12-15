@@ -100,10 +100,12 @@ static void LCD_Data(const uint8_t *data, uint8_t len)
 
 #define CMD(c, ...) do { static const uint8_t d_[] = { __VA_ARGS__ }; LCD_Command(c); LCD_Data(d_, sizeof(d_)); } while (0)
 
-enum { PANEL_ON, PANEL_SLEEP_IN, PANEL_ASLEEP, PANEL_SLEEP_OUT, PANEL_READY };
+enum { PANEL_ON, PANEL_BLACK, PANEL_SLEEP_IN, PANEL_ASLEEP, PANEL_SLEEP_OUT, PANEL_READY };
 static uint8_t s_panel;
 static uint32_t s_panel_ms;
 static bool s_backlight, s_keep_dark;
+
+static void fill_panel(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t color);
 
 static bool can_draw(void)
 {
@@ -127,33 +129,40 @@ void ST7735S_KeepDark(bool on)
 	s_keep_dark = on;
 }
 
-/* ST7735S data sheet, Sleep In/Out: allow 120 ms between transitions. Keep the display off through SLPOUT
- * and until the caller has drawn a fresh frame, so the retained image is never shown with the lamps. */
-LCD_Power_t ST7735S_UpdatePower(bool sleep, bool pulse)
+/* A panel with its drive stopped can look white when lit. For pulses, drive a real black frame and
+ * allow it to settle before lighting the lamp. Sleep In/Out still need 120 ms between transitions. */
+LCD_Power_t ST7735S_UpdatePower(bool dark, bool keep_black, bool pulse)
 {
 	if (s_panel == PANEL_SLEEP_IN || s_panel == PANEL_SLEEP_OUT) {
-		if (SYSTEM_Ms() - s_panel_ms <= 120u) {
-			if (s_panel == PANEL_SLEEP_IN)
-				GPIO_Write(PIN_LCD_BACKLIGHT, sleep && pulse);
+		if (SYSTEM_Ms() - s_panel_ms <= 120u)
 			return LCD_DARK;
-		}
 		s_panel = s_panel == PANEL_SLEEP_IN ? PANEL_ASLEEP : PANEL_READY;
 	}
 
-	if (sleep && can_draw()) {
+	if (dark && (can_draw() || (s_panel == PANEL_BLACK && !keep_black))) {
 		GPIO_ClearBit(PIN_LCD_BACKLIGHT);
-		LCD_Command(0x28);                              /* DISPOFF */
-		LCD_Command(0x10);                              /* SLPIN */
-		s_panel = PANEL_SLEEP_IN;
+		if (keep_black) {
+			fill_panel(0, 0, LCD_WIDTH, LCD_HEIGHT, 0x0000);
+			if (s_panel == PANEL_READY)
+				LCD_Command(0x29);                      /* DISPON after sleep */
+			s_panel = PANEL_BLACK;
+		} else {
+			LCD_Command(0x28);                          /* DISPOFF */
+			LCD_Command(0x10);                          /* SLPIN */
+			s_panel = PANEL_SLEEP_IN;
+		}
 		s_panel_ms = SYSTEM_Ms();
-	} else if (!sleep && s_panel == PANEL_ASLEEP) {
+	} else if ((!dark || keep_black) && s_panel == PANEL_ASLEEP) {
 		GPIO_ClearBit(PIN_LCD_BACKLIGHT);
 		LCD_Command(0x11);                              /* SLPOUT */
 		s_panel = PANEL_SLEEP_OUT;
 		s_panel_ms = SYSTEM_Ms();
+	} else if (!dark && s_panel == PANEL_BLACK) {
+		GPIO_ClearBit(PIN_LCD_BACKLIGHT);
+		s_panel = PANEL_READY;                           /* draw a fresh frame before restoring the lamp */
 	}
-	if (s_panel == PANEL_SLEEP_IN || s_panel == PANEL_ASLEEP)
-		GPIO_Write(PIN_LCD_BACKLIGHT, sleep && pulse);
+	if (s_panel == PANEL_BLACK)
+		GPIO_Write(PIN_LCD_BACKLIGHT, pulse && SYSTEM_Ms() - s_panel_ms >= 40u);
 	if (s_panel == PANEL_ON)
 		return LCD_VISIBLE;
 	return s_panel == PANEL_READY ? LCD_NEEDS_FRAME : LCD_DARK;
@@ -171,13 +180,13 @@ void ST7735S_Present(void)
 void ST7735S_Sleep(bool on)
 {
 	if (on) {
-		ST7735S_UpdatePower(true, false);
+		ST7735S_UpdatePower(true, false, false);
 		while (s_panel == PANEL_SLEEP_OUT) {
 			SYSTEM_DelayMs(1);
-			ST7735S_UpdatePower(true, false);
+			ST7735S_UpdatePower(true, false, false);
 		}
 	} else {
-		while (ST7735S_UpdatePower(false, false) == LCD_DARK)
+		while (ST7735S_UpdatePower(false, false, false) == LCD_DARK)
 			SYSTEM_DelayMs(1);
 		ST7735S_Present();
 	}
@@ -237,16 +246,10 @@ bool ST7735S_HardwareSpi(void)
 	return SPI1_Ok();
 }
 
-void ST7735S_SetWindow(uint8_t x, uint8_t y, uint8_t w, uint8_t h)
+static void set_panel_window(uint8_t x, uint8_t y, uint8_t w, uint8_t h)
 {
 	static uint8_t caset[4], raset[4];       /* static: DMA reads them after we return */
 
-#if MON_ENABLE
-	if (gPicOn)
-		PIC_Window(x, y, w, h);
-#endif
-	if (!can_draw())
-		return;
 	caset[0] = 0; caset[1] = (uint8_t)(COL_OFFSET + x); caset[2] = 0; caset[3] = (uint8_t)(COL_OFFSET + x + w - 1);
 	raset[0] = 0; raset[1] = y; raset[2] = 0; raset[3] = (uint8_t)(y + h - 1);
 	LCD_Command(0x2A);
@@ -257,6 +260,16 @@ void ST7735S_SetWindow(uint8_t x, uint8_t y, uint8_t w, uint8_t h)
 	GPIO_ClearBit(PIN_LCD_CS);
 	LCD_SetDC(true);
 	s_n = 0;
+}
+
+void ST7735S_SetWindow(uint8_t x, uint8_t y, uint8_t w, uint8_t h)
+{
+#if MON_ENABLE
+	if (gPicOn)
+		PIC_Window(x, y, w, h);
+#endif
+	if (can_draw())
+		set_panel_window(x, y, w, h);
 }
 
 void ST7735S_PushPixel(uint16_t color)
@@ -283,20 +296,12 @@ void ST7735S_End(void)
 	GPIO_SetBit(PIN_LCD_CS);
 }
 
-void ST7735S_FillRect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t color)
+static void fill_panel(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t color)
 {
 	uint32_t n = (uint32_t)w * h * 2u;
 	uint8_t *b;
 
-#if MON_ENABLE
-	MON_Clear(x, y, w, h);
-	if (gPicOn)
-		PIC_Fill(x, y, w, h, color);
-#endif
-	if (!can_draw())
-		return;
-
-	ST7735S_SetWindow(x, y, w, h);
+	set_panel_window(x, y, w, h);
 	SPI1_Wait();                             /* the buffer below may still be going out */
 	b = s_buf[s_cur];
 	for (uint32_t i = 0; i < BUF_LEN && i < n; i += 2) {
@@ -310,4 +315,15 @@ void ST7735S_FillRect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t color
 	}
 	SPI1_Wait();
 	GPIO_SetBit(PIN_LCD_CS);
+}
+
+void ST7735S_FillRect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t color)
+{
+#if MON_ENABLE
+	MON_Clear(x, y, w, h);
+	if (gPicOn)
+		PIC_Fill(x, y, w, h, color);
+#endif
+	if (can_draw())
+		fill_panel(x, y, w, h, color);
 }

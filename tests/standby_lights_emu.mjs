@@ -50,6 +50,10 @@ class Radio extends LineLink {
         const [, command, time, frames] = line.split(' ');
         this.panelPower.push({ command, time: Number(time), frames: Number(frames), backlight: this.level.backlight });
       } else if (line.startsWith('#lcdstate ')) this.lcdFrames = Number(line.slice(10));
+      else if (line.startsWith('#lcd ')) {
+        const pixels = line.split(' ')[2];
+        if (pixels !== 'same') this.pixels = pixels;
+      }
       else if (line.startsWith('@')) this.gotText(line + '\n');
     });
   }
@@ -90,33 +94,41 @@ if (screenTest) {
     await radio.set('BAT SAVE', 0);
     await radio.set('LED INTERVAL', 0);
     await radio.set('AWAKE LED', 3);
+    await radio.set('DAYLIGHT DISPLAY', 1);
     await radio.cmd('key EXIT 80');
     await radio.wait(250);
     assert(radio.level.panel && radio.level.backlight, 'the radio starts with the screen visible');
+    await radio.control('LCD');
+    assert(radio.pixels.includes('ffffffff'), 'daylight display starts with a white background');
+    const powerAt = radio.panelPower.length;
     await radio.wait(5200);
-    const sleep = radio.panelPower.at(-1);
-    assert.equal(sleep.command, '10', 'the controller receives SLPIN after the backlight timeout');
+    await radio.control('LCDSTATE');
+    const blackFrames = radio.lcdFrames;
+    assert.equal(radio.panelPower.length, powerAt, 'the LCD stays in display mode when a pulse may be needed');
     radio.events.length = 0;
     await radio.wait(2350);
     const flashes = radio.rises('backlight');
     assert(flashes.length >= 2 && radio.rises('green').length >= 2, 'both standby lights still flash');
-    assert(flashes.every(event => !event.panel) && !radio.rises('panel').length,
-      'the LCD stays blank throughout repeated backlight flashes');
+    assert(flashes.every(event => event.panel), 'every flash lights a driven panel');
+    await radio.control('LCDSTATE');
+    assert.equal(radio.lcdFrames, blackFrames, 'repeated pulses use the same black frame');
 
     const start = await radio.time();
     while (!radio.level.backlight && await radio.time() - start < 1200) { /* wait for the next flash */ }
-    assert(radio.level.backlight && !radio.level.panel, 'the key can wake the radio during a blank flash');
+    assert(radio.level.backlight && radio.level.panel, 'the key can wake the radio during a black flash');
+    await radio.control('LCD');
+    assert.match(radio.pixels, /^0{65536}$/, 'every physical pixel is RGB565 black during a flash');
     await radio.cmd('key MENU 80');
     await radio.wait(250);
     assert(radio.level.panel && radio.level.backlight, 'pressing a key restores the display and backlight');
     assert((await radio.cmd('state'))[0].includes('screen MENU'));
-    const [wake, show] = radio.panelPower.slice(-2);
-    assert.equal(wake.command, '11');
+    const show = radio.panelPower.at(-1);
     assert.equal(show.command, '29');
-    assert.equal(wake.frames, sleep.frames, 'standby pulses do not write to the LCD');
-    assert(!wake.backlight && !show.backlight, 'backlight waits until the refreshed screen is shown');
-    assert(show.time - wake.time >= 120, 'SLPOUT has time to settle before DISPON');
-    assert(show.frames > wake.frames, 'a fresh frame is sent before display-on');
+    assert.equal(radio.panelPower.length, powerAt + 1, 'waking from black needs no SLPOUT delay');
+    assert(!show.backlight, 'the lamp turns off before the new image is drawn');
+    assert(show.frames > blackFrames, 'a fresh frame is sent before the backlight returns');
+    await radio.control('LCD');
+    assert(radio.pixels.includes('ffffffff'), 'the selected light background comes back with the menu');
 
     await radio.cmd('key EXIT 80');
     await radio.set('AWAKE LED', 0);
@@ -137,7 +149,26 @@ if (screenTest) {
     await radio.wait(550);
     assert(radio.level.panel && radio.level.backlight && radio.level.green, 'reception restores the display and lights the RX indicator');
     assert(radio.rises('green').some(event => !event.panel), 'reception opens before the LCD finishes waking');
-    console.log('ok: LCD sleeps with and without pulses, preserves the remote picture and wakes on key or reception');
+    const [wake, restored] = radio.panelPower.slice(-2);
+    assert.equal(wake.command, '11');
+    assert.equal(restored.command, '29');
+    assert(!wake.backlight && !restored.backlight);
+    assert(restored.time - wake.time >= 120, 'a sleeping panel settles before display-on');
+    assert(restored.frames > wake.frames);
+
+    await radio.control('RX 0');
+    await radio.set('SLEEP', 1);
+    await radio.cmd('key EXIT 80');
+    await radio.wait(49_000);
+    assert(!radio.level.panel && !radio.level.backlight, 'the LCD first goes to sleep with no standby flash configured');
+    const warningAt = await radio.time();
+    while (!radio.level.backlight && await radio.time() - warningAt < 4000) { /* wait for the warning pulse */ }
+    assert(radio.level.backlight && radio.level.panel, 'the sleep countdown wakes the LCD before lighting it');
+    await radio.control('LCD');
+    assert.match(radio.pixels, /^0{65536}$/, 'the sleep warning also lights a black panel');
+    await radio.wait(11_000);
+    assert(!radio.level.panel && !radio.level.backlight, 'automatic sleep turns both the LCD and the lamp off');
+    console.log('ok: black frame on both kinds of pulse, deep sleep, remote picture and wake by key or reception');
   } finally { radio.stop(); }
   process.exit(0);
 }

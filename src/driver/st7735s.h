@@ -15,7 +15,7 @@ void ST7735S_SetBacklight(bool on);
 bool ST7735S_BacklightRequested(void);
 
 typedef enum { LCD_DARK, LCD_VISIBLE, LCD_NEEDS_FRAME } LCD_Power_t;
-LCD_Power_t ST7735S_UpdatePower(bool sleep, bool pulse);  /* poll the panel; pulse the lamp only while blanked */
+LCD_Power_t ST7735S_UpdatePower(bool dark, bool keep_black, bool pulse);
 void ST7735S_Present(void);                              /* show the first complete frame after waking */
 /* While on, ST7735S_Init leaves the backlight off (power-on starts the LCD up to three times: one light, with the
  * picture, instead of 2-3 flashes; Sean, 2026-11-27). */
