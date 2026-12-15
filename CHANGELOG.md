@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Szybkie MW** skraca sprawdzanie cichych kanałów VFO-B. Kanały z możliwym sygnałem zachowują pełny czas sprawdzania nośnej i tonu.
+
 ## S.1.39 · 15 grudnia 2026
 
 ### Podświetlenie, Multiwatch, Bluetooth i programator na Androida

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **MW Fast** skips quiet VFO-B channels sooner. Channels with a possible signal keep the full carrier and tone check.
+
 ## S.1.39 · 15 December 2026
 
 ### Backlight, Multiwatch, Bluetooth and the Android programmer

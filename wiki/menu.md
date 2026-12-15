@@ -49,6 +49,7 @@ main screen then shows the stations it hears.
 | A/B | A, B | Which side is selected, and which side the next keys act on |
 | MEMORY | VFO, MEMORY | Switches between the radio's own VFO and its memory channels |
 | WATCH MODE | SINGLE VFO, SINGLE WATCH, DUAL WATCH, MULTIWATCH VFO-B | SINGLE VFO shows only the selected side. DUAL WATCH also checks the other side while the selected one is quiet. MULTIWATCH scans the B list when A is selected and uses ordinary dual watch when B is selected. EXIT on A pauses or resumes the list. |
+| MW FAST | on, off | Skips clearly quiet B channels after a short signal measurement. Possible signals and receive tones keep the usual listening time. Off by default. |
 | MW RETURN CH | LAST HEARD, ASSIGNED VFO-B | Selects the channel shown on B when Multiwatch resumes after the countdown, on returning to A, or on manual resume. PTT-B uses the channel shown on B. The VFO-B assignment is used if there is no eligible last heard channel. |
 | MW SKIP TIME | 1–30 minutes | UP skips the frequency of a B signal for the chosen time (default 3 minutes). DOWN skips it until restart. |
 | SCAN | | Starts scanning: the VFO over the scan range, or the channels marked for it |

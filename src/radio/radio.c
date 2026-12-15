@@ -721,6 +721,17 @@ bool RADIO_Carrier(void)
 	return BK4819_SquelchOpen() || (gVfo.squelch && !s_monitor && s_state == RADIO_RX_OPEN);
 }
 
+bool RADIO_RxClearlyQuiet(void)
+{
+	if (s_state != RADIO_RX || s_parked || s_rx_asleep || s_probe || s_settle || s_beep_ms ||
+	    BK4819_SquelchOpen() || (BK4819_ReadRegister(0x63) & 0xFFu) >= 200u)
+		return false;
+	uint8_t open, close;
+	sq_levels(&open, &close);
+	uint16_t rssi = BK4819_GetRSSI();
+	return rssi && rssi + 8u < open;   /* allow signals within 4 dB of the threshold a full listen */
+}
+
 /* The beep's tone off and receive back on (BK4819_Beep turns the chip's receive path off while it plays). */
 static void beep_end(void)
 {

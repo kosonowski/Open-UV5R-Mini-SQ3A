@@ -134,6 +134,7 @@ static const struct {
 	{ "ASSIGNED VFO-B", "DOMY" PL_S "LNE VFO-B" },
 	{ "MW A PRIORITY", "PRIORYTET A" },
 	{ "MW SMART", "INTELIGENTNY MW" },
+	{ "MW FAST", "SZYBKIE MW" },
 	{ "MW: A TRANSMIT", "MW: NADAWANIE NA A" },
 	{ "MW: RX ON VFO-A", "MW: ODBI" PL_O "R NA VFO-A" },
 	{ "MW: CARRIER VFO-A", "MW: NO" PL_S "NA NA VFO-A" },

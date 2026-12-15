@@ -42,6 +42,7 @@ typedef struct {
 	uint8_t battery_ref_percent;      /* displayed percentage at the manual point */
 	uint8_t mw_skip;                  /* minutes minus one */
 	uint8_t backlight_extended;       /* 0 uses the stock setting, 5..8 are longer timeout choices */
+	uint8_t mw_fast;
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

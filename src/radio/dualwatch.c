@@ -86,6 +86,8 @@ ActiveScanAction_t AS_Tick(ActiveScanClock_t *s, bool carrier, bool open, bool t
                            uint16_t hang_ms, uint8_t a_interval)
 {
 	s->elapsed += tick_ms;
+	bool quiet_b = s->phase == AS_B && !s->held && s->probe_quiet && !carrier && !open;
+	s->probe_quiet = false;
 	if (s->phase == AS_B && !s->held) {
 		s->b_group_ms += tick_ms;
 		if (s->b_group_ms >= AS_RECHECK_MS && (s->elapsed < DW_SETTLE_MS || !open)) {
@@ -93,7 +95,7 @@ ActiveScanAction_t AS_Tick(ActiveScanClock_t *s, bool carrier, bool open, bool t
 			return AS_RETURN_A;
 		}
 	}
-	if (s->elapsed < DW_SETTLE_MS)
+	if (s->elapsed < DW_SETTLE_MS && !quiet_b)
 		return AS_STAY;
 	if (s->phase != AS_B) {
 		if (carrier) {
@@ -129,7 +131,7 @@ ActiveScanAction_t AS_Tick(ActiveScanClock_t *s, bool carrier, bool open, bool t
 			return AS_STAY;
 		s->phase = AS_CHECK_A;
 		s->elapsed = 0;
-	} else if (s->held || s->elapsed >= (carrier && tone ? AS_TONE_MS : DW_PEEK_MS)) {
+	} else if (s->held || quiet_b || s->elapsed >= (carrier && tone ? AS_TONE_MS : DW_PEEK_MS)) {
 		if (!s->held && s->b_count < a_interval) {
 			s->elapsed = 0;
 			s->b_count++;

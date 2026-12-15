@@ -1322,6 +1322,7 @@ static const SetItem_t DAYLIGHT = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2
 static const char *const L_MW_RETURN[] = { "LAST HEARD", "ASSIGNED VFO-B" };
 static const SetItem_t MW_RETURN = CHOICES("MW RETURN CH", &gSq3a.mw_return, 2, L_MW_RETURN);
 static const SetItem_t MW_SKIP_TIME = NUMBER("MW SKIP TIME", &gSq3a.mw_skip, SQ3A_MW_SKIP_MAX, 1, 1, "MIN", SET_NUMBER);
+static const SetItem_t MW_FAST = CHOICES("MW FAST", &gSq3a.mw_fast, 2, L_ONOFF);
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1360,7 +1361,8 @@ static const SetItem_t MW_SKIP_TIME = NUMBER("MW SKIP TIME", &gSq3a.mw_skip, SQ3
 #define M_QUICK    (M_BT_PAIR + 1)
 #define M_MW_RETURN (M_QUICK + 1)
 #define M_MW_SKIP  (M_MW_RETURN + 1)
-#define M_COUNT    (M_MW_SKIP + 1)
+#define M_MW_FAST  (M_MW_SKIP + 1)
+#define M_COUNT    (M_MW_FAST + 1)
 
 static const SetItem_t *menu_setting(int id)
 {
@@ -1372,6 +1374,8 @@ static const SetItem_t *menu_setting(int id)
 		return &MW_RETURN;
 	if (id == M_MW_SKIP)
 		return &MW_SKIP_TIME;
+	if (id == M_MW_FAST)
+		return &MW_FAST;
 	return id == M_DAYLIGHT ? &DAYLIGHT : 0;
 }
 
@@ -1385,7 +1389,7 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
-	                                  SI(44), SI(45), M_DW_RESUME, SI(38), SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
+	                                  SI(44), SI(45), M_MW_FAST, M_DW_RESUME, SI(38), SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
 static const uint8_t SEC_SYS[] = {
 	/* Audio and receive */
@@ -1751,7 +1755,7 @@ static bool set_setting(const SetItem_t *it, int at)
 	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s ||
 	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
 	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window ||
-	    it->var == &gSq3a.daylight || it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip) {
+	    it->var == &gSq3a.daylight || it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip || it->var == &gSq3a.mw_fast) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {
@@ -1767,6 +1771,8 @@ static bool set_setting(const SetItem_t *it, int at)
 			DW_ManualDelay((uint16_t)(gSq3a.dw_resume_s * 1000u));
 		else if (it->var == &gSq3a.mw_return && mw_on_a() && !s_scan_paused && !s_asc.clock.held && !s_asc.reply_listen)
 			mw_return_target(false);
+		else if (it->var == &gSq3a.mw_fast)
+			s_asc.clock.probe_quiet = false;
 		else if (it->var == &gSq3a.daylight)
 			APP_ThemeChanged();
 		/* The editor compares its own texts, including labels changed by LANGUAGE. */
@@ -6190,6 +6196,10 @@ static void active_scan_tick(bool busy)
 		RADIO_Apply();
 		s_peek = true;
 		s_asc.carrier_b = false;
+		if (action == AS_NEXT_B && gSq3a.mw_fast) {
+			SYSTEM_WaitUs(AS_FAST_SETTLE_US);
+			s_asc.clock.probe_quiet = RADIO_RxClearlyQuiet();
+		}
 	}
 	if (s_peek && s_asc.clock.held && !s_peek_held) {
 		s_asc.use_heard = true;

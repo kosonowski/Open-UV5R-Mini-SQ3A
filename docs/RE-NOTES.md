@@ -426,6 +426,8 @@ numeric readout. The numeric row uses the current receiver side's sample and the
 The ST7735S shows a row clear before the replacement text arrives. Each glyph already writes its own opaque
 6 × 8 cell. In the PC preview a change from −83 to −82 dBm now writes 48 pixels instead of 1,504.
 Multiwatch keeps B's last sample during the 160 ms A check and 40 ms settling time on return.
+
+With MW FAST on, each new B visit starts with an 8 ms wait after applying the full receive settings. The next tick can leave if the chip's squelch is closed, the glitch reading is settled, and RSSI is valid and more than 4 dB below the calibrated open level. A carrier reported on that tick keeps the full listening window. The fast check applies on the way through the list. Resuming a previously heard signal after an A check still uses the normal timing.
 If A takes over, the B hold ends immediately. This only changes the display.
 The estimated level still needs comparison against an RF signal generator on physical hardware.
 
