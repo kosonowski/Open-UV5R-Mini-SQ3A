@@ -80,6 +80,7 @@ def check_pairing(folder):
 
             send(f'ELAPSE {start + 110000 - uptime()}')
             position = len(events)
+            pin_start = uptime()
             send('BTPAIR pin 123456')
             pin = wait(16000)
             saw(events[position:], '123456')
@@ -91,9 +92,10 @@ def check_pairing(folder):
             assert not any(line.startswith('#bt-disconnect') or 'FIND RADIO VIA BLE' in line for line in while_pin), (
                 'MENU canceled a PIN while the client was waiting for it')
 
+            # Run the final ticks before the deadline so pairing can refresh the backlight.
+            send(f'ELAPSE {pin_start + 119500 - uptime()}')
             position = len(events)
-            send('ELAPSE 121000')
-            wait(500)
+            wait(1100)
             saw(events[position:], 'BT PAIRING CLOSED')
             saw(events[position:], '#bt-disconnect 0040')
             retry = press(5)  # restart before the old link's disconnect event arrives
