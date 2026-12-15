@@ -88,7 +88,7 @@ export const warnings = {
 const moved = 'Aplikacja jest teraz instalowana z zakładki Aplikacje. Wymaga systemu 1.0.18 lub nowszego.';
 export const updates = {
   'AES TEXT': { '2.7': 'Poprawiono ocenę zajętości kanału i wyciszenie mikrofonu podczas nadawania na NRFB.' },
-  APRS: { '1.1': 'Odczyt, wysyłanie i odpowiedzi na wiadomości.', '1.2': 'Modulacja APRS na ekranie głównym. Ramki pozycji czekają na wolny kanał.', '1.6': 'Domyślny profil PL/EU 144,800 MHz oraz profile regionalny i ręczny w Narzędziach.', '1.7': 'Polskie etykiety ekranów APRS po wybraniu języka polskiego w radiu.' },
+  APRS: { '1.1': 'Odczyt, wysyłanie i odpowiedzi na wiadomości.', '1.2': 'Modulacja APRS na ekranie głównym. Ramki pozycji czekają na wolny kanał.', '1.6': 'Domyślny profil PL/EU 144,800 MHz oraz profile regionalny i ręczny w Narzędziach.', '1.7': 'Polskie etykiety ekranów APRS po wybraniu języka polskiego w radiu.', '1.8': 'Przetłumaczono szczegóły stacji, powiadomienia o wiadomościach i wartości ustawień.' },
   'AUDIO LINK': { '1.1': 'Odsłuch dźwięku radia na telefonie.' },
   BITCHAT: { '3.2': 'Przepisano aplikację w C++ i podzielono kod na kilka plików.' },
   'BLE SPAM': { '1.3': 'Zaktualizowano mechanizm nadawania testowego i jego wskaźnik.' },

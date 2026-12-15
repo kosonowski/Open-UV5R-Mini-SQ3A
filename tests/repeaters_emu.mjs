@@ -84,7 +84,7 @@ class Radio extends LineLink {
   }
 
   async open() {
-    await this.key('EQ');
+    await this.key('EQ', 400);   // The default double-press action defers a single press.
     assert.match(await this.state(), /app REPEATERS/);
   }
 
