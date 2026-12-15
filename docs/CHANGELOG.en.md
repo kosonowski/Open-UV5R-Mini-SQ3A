@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Polish now covers cable and Bluetooth programming, more menu and pairing messages, the empty battery screen, core and in-app updates, FM radio, system information, Task Manager and more APRS messages.
+
 - **Bluetooth → BLE Compatibility** keeps the radio's name and address discoverable for bonded Windows computers after the pairing window closes. The control link still requires encryption.
 
 - On phones, the edit and move controls fit in two columns. Wide channel tables scroll horizontally inside the list.

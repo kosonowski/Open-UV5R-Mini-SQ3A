@@ -2,6 +2,7 @@
 #include "app/btpair.h"
 #include "app/apps.h"
 #include "bt/bt.h"
+#include "ui/lang.h"
 
 static uint32_t s_until;                 /* gAppsUptimeMs when pairing mode ends */
 static char     s_last[22];
@@ -52,22 +53,22 @@ bool BTPAIR_Tick(char *line, bool *big)
 		s_until = 0;
 	}
 	if (pk >= 0) {                       /* type these on the phone or PC */
-		o = put(o, "KEY ");
+		o = put(o, UI_Local("KEY "));
 		for (int32_t d = 100000; d; d /= 10)
 			*o++ = (char)('0' + pk / d % 10);
 		*o = 0;
 		*big = true;
 	} else if (st == BT_PAIR_PAIRED)
-		put(o, "PAIRED, ENCRYPTED");
+		put(o, UI_Local("PAIRED, ENCRYPTED"));
 	else if (st == BT_PAIR_FAILED)
-		put(o, "PAIR FAILED  5 AGAIN");
+		put(o, UI_Local("PAIR FAILED  5 AGAIN"));
 	else if (BT_Pairable()) {
 		uint32_t left = (s_until - gAppsUptimeMs + 999u) / 1000u;
-		o = put(o, "PAIRING ON ");
+		o = put(o, UI_Local("PAIRING ON "));
 		o = APPS_PutInt(o, (int)left);
-		put(o, "S  5 OFF");
+		put(o, UI_Local("S  5 OFF"));
 	} else
-		put(o, "5 PAIRING MODE");
+		put(o, UI_Local("5 PAIRING MODE"));
 	changed = false;
 	for (int i = 0; i < 22; i++) {
 		if (s_last[i] != line[i])

@@ -19,6 +19,7 @@
  * 1 kHz tone, a Morse ID), * and # the power (0-3), tuning as when listening; it stops by itself after 15 minutes.
  * The output is the MCU's PB11 with no antenna: range of a few metres, the low-power unlicensed kind. */
 #include "app/apps.h"
+#include "ui/lang.h"
 #if APP_FM_ENABLE
 #include "app/app.h"
 #include "app/bcast.h"
@@ -102,14 +103,14 @@ static void freq_text(void)
 
 static void say(const char *t, bool warn)
 {
-	copy(s_f.bottom, t, sizeof s_f.bottom);
+	copy(s_f.bottom, UI_AppText(t), sizeof s_f.bottom);
 	s_f.bottom_warn = warn;
 	s_msg_ms = 2000;
 }
 
 static void hint(void)
 {
-	copy(s_f.bottom, s_seek ? "SEARCHING..." : "=SEEK A/B RDS * F+UP", sizeof s_f.bottom);
+	copy(s_f.bottom, UI_AppText(s_seek ? "SEARCHING..." : "=SEEK A/B RDS * F+UP"), sizeof s_f.bottom);
 	s_f.bottom_warn = false;
 }
 
@@ -117,7 +118,7 @@ static void typed_text(void)
 {
 	char *p = s_f.bottom;
 
-	copy(p, "TUNE ", sizeof s_f.bottom);
+	copy(p, UI_AppText("TUNE "), sizeof s_f.bottom);
 	while (*p)
 		p++;
 	p = APPS_PutInt(p, (int)s_typed_v);
@@ -224,7 +225,7 @@ static void rds_page(bool full)
 	put_str(p, r->ptyn);
 	p = put_str(s_r.line[4], r->tp ? "TP1 " : "TP0 ");   /* "TP1 TA0 MUSIC DI 0001" */
 	p = put_str(p, r->ta ? "TA1 " : "TA0 ");
-	p = put_str(p, r->ms ? "MUSIC DI " : "SPEECH DI ");
+	p = put_str(p, UI_AppText(r->ms ? "MUSIC DI " : "VOICE DI "));
 	for (int b = 3; b >= 0; b--)
 		*p++ = (char)('0' + ((r->di >> b) & 1u));
 	*p = 0;
@@ -242,7 +243,7 @@ static void rds_page(bool full)
 		put_2(p, r->ct_min);
 		m = (int32_t)r->ct_hour * 60 + r->ct_min + r->ct_offset * 30;
 		m = (m % 1440 + 1440) % 1440;
-		p = put_str(s_r.line[6], "LOCAL ");
+		p = put_str(s_r.line[6], UI_AppText("LOCAL "));
 		p = put_2(p, (unsigned)(m / 60));
 		*p++ = ':';
 		p = put_2(p, (unsigned)(m % 60));
@@ -254,7 +255,7 @@ static void rds_page(bool full)
 			p = put_str(p, h & 1u ? ".5H" : ".0H");
 		}
 	} else
-		put_str(s_r.line[5], "UTC NOT YET (4A)");
+		put_str(s_r.line[5], UI_AppText("UTC NOT YET (4A)"));
 	p = put_str(s_r.line[7], "AF");                  /* as many as fit */
 	for (unsigned i = 0; i < r->naf && p - s_r.line[7] <= 15; i++) {
 		*p++ = ' ';
@@ -337,7 +338,7 @@ static void start(uint32_t mode)
 {
 	s_mode = mode;
 	s_started = true;
-	copy(s_f.bottom, "STARTING...", sizeof s_f.bottom);
+	copy(s_f.bottom, UI_AppText("STARTING..."), sizeof s_f.bottom);
 	draw(false);
 	FMRX_SetVolume(s_vol);
 	s_ok = FMDIAG_Open(s_khz, mode);
@@ -345,7 +346,7 @@ static void start(uint32_t mode)
 	if (!s_ok)
 		say(FMRX_TooFast() ? "FM CLOCK WRONG: OFF" : "FM DID NOT START", true);
 	else if (!(mode & FMRX_RX))
-		copy(s_f.bottom, "1KHZ TONE VOL * F+UP", sizeof s_f.bottom);
+		copy(s_f.bottom, UI_AppText("1KHZ TONE VOL * F+UP"), sizeof s_f.bottom);
 	else
 		hint();
 	draw(false);
@@ -417,7 +418,7 @@ static void tx_text(void)
 	p = (char *)copy_to(p, "  T ");
 	p = APPS_PutInt(p, s_tx_s);
 	*p = 0;
-	copy(s_f.bottom, "0 RX = SOUND * # PWR", sizeof s_f.bottom);
+	copy(s_f.bottom, UI_AppText("0 RX = SOUND * # PWR"), sizeof s_f.bottom);
 	s_f.bottom_warn = true;
 	s_f.ps[0] = s_f.rt[0] = 0;
 }
@@ -480,7 +481,7 @@ static void enter(void)
 	s_rds_view = false;
 	freq_text();
 	last_try();
-	copy(s_f.bottom, "STARTING...", sizeof s_f.bottom);
+	copy(s_f.bottom, UI_AppText("STARTING..."), sizeof s_f.bottom);
 	s_f.bottom_warn = true;
 	draw(true);
 	RADIO_ProbeBegin();                  /* the BK4819 quiet: no squelch, no audio */

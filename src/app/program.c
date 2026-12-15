@@ -84,8 +84,8 @@ static void bt_wait_ms(uint32_t ms)
 static void screen(const char *what)
 {
 	ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
-	UI_PrintString("PROGRAMMING", 31, 52, COLOR_TEXT, COLOR_BG, 1);
-	UI_PrintString(what, 40, 68, COLOR_ACCENT, COLOR_BG, 1);
+	UI_PrintPadded(UI_Local("PROGRAMMING"), 2, 52, COLOR_TEXT, COLOR_BG, 21);
+	UI_PrintPadded(UI_Local(what), 2, 68, COLOR_ACCENT, COLOR_BG, 21);
 }
 
 static char *put_count(char *out, uint32_t n)
@@ -187,9 +187,12 @@ static bool xf_ok(void)
 static void diag(int reg, int bit)
 {
 	char *p = s_diag_buf;
-	*p++ = 'S'; *p++ = 'K'; *p++ = 'I'; *p++ = 'P'; *p++ = ' '; *p++ = 'R'; *p++ = (char)('0' + reg); *p++ = ' ';
+	for (const char *q = UI_Local("SKIP "); *q;)
+		*p++ = *q++;
+	*p++ = 'R'; *p++ = (char)('0' + reg); *p++ = ' ';
 	if (bit < 0) {
-		*p++ = 'A'; *p++ = 'L'; *p++ = 'L';
+		for (const char *q = UI_Local("ALL"); *q && p < s_diag_buf + sizeof s_diag_buf - 1;)
+			*p++ = *q++;
 	} else {
 		*p++ = 'B'; *p++ = (char)('0' + bit / 10); *p++ = (char)('0' + bit % 10);
 	}
@@ -232,8 +235,8 @@ static void find_clash(void)
 static void lcd_step(const char *label)
 {
 	ST7735S_Init();
-	UI_PrintString(label, 4, 40, COLOR_TEXT, COLOR_BG, 2);
-	UI_PrintString(xf_ok() ? "FLASH OK" : "FLASH BAD", 4, 72, xf_ok() ? COLOR_ACCENT : COLOR_WARN, COLOR_BG, 1);
+	UI_PrintString(UI_Local(label), 4, 40, COLOR_TEXT, COLOR_BG, 2);
+	UI_PrintString(UI_Local(xf_ok() ? "FLASH OK" : "FLASH BAD"), 4, 72, xf_ok() ? COLOR_ACCENT : COLOR_WARN, COLOR_BG, 1);
 	for (int i = 0; i < 20; i++) {
 		SYSTEM_DelayMs(100);
 		WATCHDOG();
@@ -261,8 +264,8 @@ void PROGRAM_Init(void)
 	if (s_off || s_diag == s_diag_buf || PROGRAM_SCREEN_TEST) {
 		ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
 		ST7735S_SetBacklight(true);      /* power-on keeps the LCD dark until the picture (app.c) */
-		UI_PrintString("CPS CABLE", 37, 52, COLOR_TEXT, COLOR_BG, 1);
-		UI_PrintString(s_diag, 34, 68, s_off ? COLOR_WARN : COLOR_ACCENT, COLOR_BG, 1);
+		UI_PrintPadded(UI_Local("CPS CABLE"), 2, 52, COLOR_TEXT, COLOR_BG, 21);
+		UI_PrintPadded(UI_Local(s_diag), 2, 68, s_off ? COLOR_WARN : COLOR_ACCENT, COLOR_BG, 21);
 		for (int i = 0; i < 30; i++) {
 			SYSTEM_DelayMs(100);
 			WATCHDOG();
@@ -734,7 +737,7 @@ static int session(void)
 		LCD_Power_t power = ST7735S_UpdatePower(false, false, false);
 		if (power != LCD_DARK && (!frame || power == LCD_NEEDS_FRAME ||
 		    ((phase != shown_phase || done != shown) && now - rendered_at >= PROGRESS_REFRESH_MS))) {
-			PROGRAM_DrawProgress("PROGRAMMING", phase == 'W' ? "WRITING DATA" : phase == 'R' ?
+			PROGRAM_DrawProgress(s_link == LINK_BT ? "PROGRAMMING BT" : "PROGRAMMING", phase == 'W' ? "WRITING DATA" : phase == 'R' ?
 			                     "READING DATA" : "WAITING FOR THE PC", done, 0, !frame || power == LCD_NEEDS_FRAME);
 			ST7735S_Present();
 			frame = true;

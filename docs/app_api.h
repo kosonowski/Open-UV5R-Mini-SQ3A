@@ -561,6 +561,10 @@ uint8_t UI_PrintPadded(const char *str, uint8_t x, uint8_t y, uint16_t fg, uint1
 char   *UI_FormatDec(char *buf, uint32_t value, uint8_t digits);   /* frozen */
 char   *UI_FormatHex(char *buf, uint32_t value, uint8_t digits);   /* frozen */
 
+/* ==== ui/lang.h ==== */
+const char *UI_AppName(const char *id);
+const char *UI_AppText(const char *text);
+
 /* ==== ui/screen_apps.h ==== */
 /* The frame: title bar, frequency labels and the peak line. */
 void UI_SpectrumFrame(const char *step, const char *left, const char *centre, const char *right);   /* frozen */

@@ -17,6 +17,7 @@
 #include "store/calib.h"
 #include "store/name.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/status.h"
 #include "ui/theme.h"
 
@@ -303,7 +304,7 @@ static void send_now(TextCore_t *t)
 	int off = t->learned + STEP[t->tries % TRIES];
 
 	t->offset = (int16_t)(off > OFF_MAX ? OFF_MAX : off < -OFF_MAX ? -OFF_MAX : off);
-	TC_Line(ROWS, "SENDING...", COLOR_TX);
+	TC_Line(ROWS, UI_Local("SENDING..."), COLOR_TX);
 	why = transmit(t, &t->pkt[0][0], t->parts);
 	t->redraw = true;
 	if (why) {
@@ -326,7 +327,7 @@ static void call(TextCore_t *t)
 
 	if (t->quiet || (t->near && gAppsUptimeMs - t->near < 60000u))
 		return;
-	TC_Line(ROWS, "CALLING...", COLOR_TX);
+	TC_Line(ROWS, UI_Local("CALLING..."), COLOR_TX);
 	modem_off();
 	APP_OwnSide();
 	if (!RADIO_StartTx())                /* refused: transmit says why */
@@ -372,7 +373,7 @@ static void send(TextCore_t *t, const char *text)
 		call(t);
 		__builtin_memset(b, 0, 72);
 		__builtin_memcpy(b, text, n);
-		TC_Line(ROWS, "SENDING...", COLOR_TX);
+		TC_Line(ROWS, UI_Local("SENDING..."), COLOR_TX);
 		why = transmit(t, b, 1);
 		add(t, why ? TC_FAILED : TC_SENT, 0, text);
 #if MON_ENABLE
@@ -525,7 +526,7 @@ void TC_Tick(TextCore_t *t)
 /* ------------------------------------------------------------------ the screen */
 static void bottom(TextCore_t *t, const char *hint)
 {
-	TC_Line(ROWS, t->say_ms ? t->say : hint, t->say_ms ? COLOR_WARN : COLOR_DIM);
+	TC_Line(ROWS, UI_Local(t->say_ms ? t->say : hint), t->say_ms ? COLOR_WARN : COLOR_DIM);
 }
 
 /* a text over three lines from row r on */
@@ -564,21 +565,21 @@ static void draw_list(TextCore_t *t)
 				b[k++] = *s++;
 			b[k] = 0;
 		} else if (!i)
-			put(b, "NO MESSAGES YET");
+			put(b, UI_Local("NO MESSAGES YET"));
 		TC_Line(i, b, i < t->n ? i == t->sel ? COLOR_ACCENT : color_of(&t->msg[i]) : COLOR_DIM);
 	}
 	o = put(b, "SYNC ");
 	o = APPS_PutInt(o, t->syncs);
 	o = put(o, " OK ");
 	o = APPS_PutInt(o, t->good);
-	o = put(o, " BAD ");
+	o = put(o, UI_Local(" BAD "));
 	APPS_PutInt(o, t->bad);
 	TC_Line(TC_MSGS, b, COLOR_DIM);
 	TC_Line(TC_MSGS + 1u, "", COLOR_DIM);
 	if (t->waiting) {
-		o = put(b, "TRY ");
+		o = put(b, UI_Local("TRY "));
 		o = APPS_PutInt(o, t->tries);
-		put(o, "  EXIT STOPS");
+		put(o, UI_Local("  EXIT STOPS"));
 		bottom(t, b);
 	} else
 		bottom(t, "1 WRITE   2 QUICK");
@@ -596,7 +597,7 @@ void TC_Draw(TextCore_t *t, bool full)
 		t->full = false;
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
 		APPS_FormatMhz(b, gVfo.freq);
-		UI_TitleBar(t->proto->name, b);
+		UI_TitleBar(UI_Local(t->proto->name), b);
 	}
 	if (t->view == V_LIST) {
 		draw_list(t);
@@ -605,7 +606,7 @@ void TC_Draw(TextCore_t *t, bool full)
 	if (t->view == V_READ) {
 		TcMsg_t *m = &t->msg[t->sel];
 		m->fresh = false;
-		TC_Line(0, STATE[m->state], color_of(m));
+		TC_Line(0, UI_Local(STATE[m->state]), color_of(m));
 		lines(2, m->text, 3, COLOR_TEXT);
 		bottom(t, m->state == TC_IN ? "1 ANSWER   EXIT BACK" : "EXIT BACK");
 	} else if (t->view == V_TYPE) {

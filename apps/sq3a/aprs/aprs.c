@@ -42,6 +42,7 @@
 #include "radio/radio.h"
 #include "radio/txlock.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/status.h"
 #include "ui/textentry.h"
 #include "ui/theme.h"
@@ -274,13 +275,13 @@ static void text_rows(const char *t, unsigned r, uint16_t fg);
 static void draw_detail(void)
 {
 	const Heard_t *e = &s_heard[s_sel];
-	char b[24], *o;
+	char b[28], *o;
 	const char *t = e->h.text;
 
 	o = put(b, e->h.from);
 	*o++ = ' ';
 	o = age_text(o, gAppsUptimeMs - e->t);
-	o = put(o, " AGO");
+	o = put(o, UI_AppText(" AGO"));
 	if (e->count > 1u) {
 		o = put(o, " X");
 		APPS_PutInt(o, e->count);
@@ -288,7 +289,7 @@ static void draw_detail(void)
 	line(15, b, COLOR_TEXT);
 	o = put(b, e->h.kind);
 	if (e->h.sym) {
-		o = put(o, " ICON ");
+		o = put(o, UI_AppText(" ICON "));
 		*o++ = e->h.sym_table;
 		*o++ = e->h.sym;
 		*o = 0;
@@ -305,7 +306,7 @@ static void draw_detail(void)
 			uint16_t brg;
 			uint32_t d = APRS_Distance(s_c.lat, s_c.lon, e->h.lat, e->h.lon, miles(), &brg);
 			o = dist_text(b, d);
-			o = put(o, miles() ? " MI  BRG " : " KM  BRG ");
+			o = put(o, UI_AppText(miles() ? " MI  BRG " : " KM  BRG "));
 			APPS_PutInt(o, brg);
 			line(ROW_Y(3), b, COLOR_TEXT);
 		} else
@@ -387,7 +388,7 @@ static void draw_read(void)
 	char b[24], *o = put(b, m->from);
 
 	*o++ = ' ';
-	put(age_text(o, gAppsUptimeMs - m->t), " AGO");
+	put(age_text(o, gAppsUptimeMs - m->t), UI_AppText(" AGO"));
 	line(15, b, COLOR_INFO);
 	line(ROW_Y(0), "", COLOR_TEXT);
 	text_rows(m->text, 1, COLOR_TEXT);
@@ -406,12 +407,12 @@ static void set_value(char *o, unsigned row)
 			put(end, s_freq == APRS_FREQ_AUTO ? " AUTO" : " PL/EU");
 		break;
 	}
-	case S_CALL:   put(o, s_c.call[0] ? s_c.call : "NOT SET"); break;
+	case S_CALL:   put(o, s_c.call[0] ? s_c.call : UI_AppText("NOT SET")); break;
 	case S_SSID:   APPS_PutInt(o, s_c.ssid); break;
 	case S_ICON:   put(o, APRS_IconName(s_c.icon)); break;
 	case S_LAT:    APRS_LatText(o, s_c.lat); break;
 	case S_LON:    APRS_LonText(o, s_c.lon); break;
-	case S_BEACON: put(o, EVERY_NAME[s_c.every & 3u]); break;
+	case S_BEACON: put(o, UI_AppText(EVERY_NAME[s_c.every & 3u])); break;
 	default:       put(o, MODE_NAME[s_mode]); break;
 	}
 }
@@ -431,7 +432,7 @@ static void edit_value(char *o, unsigned row)
 	}
 	if (row == S_FREQ) {                 /* a preset, or "144.380__" while typing */
 		if (!s_ed_n) {
-			put(o, s_old == APRS_FREQ_AUTO ? "AUTO REGION" : "PL/EU 144.800");
+			put(o, UI_AppText(s_old == APRS_FREQ_AUTO ? "AUTO REGION" : "PL/EU 144.800"));
 			return;
 		}
 		for (unsigned k = 0; k < sizeof s_ed; k++) {
@@ -665,7 +666,7 @@ static void message(const AprsHeard_t *h)
 		s_mrow++;
 	if (s_vmode) {                       /* the main screen: who, and the envelope; read when the app is opened */
 		char b[22];
-		put(put(b, "MSG FROM "), h->from);
+		put(put(b, UI_AppText("MSG FROM ")), h->from);
 		APP_ModeSay(b, COLOR_WARN);
 		APP_Notify();
 	} else {

@@ -268,7 +268,7 @@ void UI_FmDraw(const UiFm_t *f, bool full)
 		ST7735S_FillRect(0, 112, LCD_WIDTH, 1, COLOR_BAR);
 	}
 	if (full || f->stereo != o->stereo)
-		title_bar("FM RADIO", f->stereo ? "STEREO" : "MONO");
+		title_bar(UI_Local("FM RADIO"), f->stereo ? "STEREO" : "MONO");
 	if (full || differ(f->freq, o->freq)) {
 		unsigned n = text_len(f->freq);
 		ST7735S_FillRect(0, 16, LCD_WIDTH, 24, COLOR_BG);
@@ -283,6 +283,9 @@ void UI_FmDraw(const UiFm_t *f, bool full)
 	}
 	if (full || f->vol != o->vol) {
 		char b[8] = "VOL ";
+		const char *vol = UI_Local("VOL ");
+		for (unsigned i = 0; i < 4u; i++)
+			b[i] = vol[i];
 		b[4] = (char)('0' + f->vol / 10u);
 		b[5] = (char)('0' + f->vol % 10u);
 		b[6] = 0;

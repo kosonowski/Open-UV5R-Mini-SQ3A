@@ -21,6 +21,7 @@
 #include "module/map.h"
 #include "patch/patch.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "update/update.h"
 #include "variant.h"
 
@@ -75,9 +76,10 @@ static void progress(uint32_t done, uint32_t of)
 		return;
 	pc = (uint8_t)(done * 100u / of);
 	if (shown == UINT8_MAX) {
+		int polish = UPDATE_ReadPolish();
 		lcd_on();
-		UI_PrintString("INSTALLING UPDATE", 13, 40, 0xFFFF, 0x0000, 1);
-		UI_PrintString("DO NOT SWITCH OFF", 13, 84, 0xFFE0, 0x0000, 1);
+		UI_PrintString(polish ? "TRWA AKTUALIZACJA" : "INSTALLING UPDATE", 13, 40, 0xFFFF, 0x0000, 1);
+		UI_PrintString(polish ? "NIE WY" PL_L PL_A "CZAJ RADIA" : "DO NOT SWITCH OFF", 10, 84, 0xFFE0, 0x0000, 1);
 		ST7735S_FillRect(14, 58, 100, 8, 0x2104);
 		UI_PrintString("%", 67, 70, 0xFFFF, 0x0000, 1);
 		shown = 0;
@@ -89,17 +91,18 @@ static void progress(uint32_t done, uint32_t of)
 	shown = pc;
 }
 
-static void installer(const char *why)
+static void installer(const char *why, const char *why_pl)
 {
+	int polish = UPDATE_ReadPolish();
 	lcd_on();
 	if (why) {
 		ST7735S_FillRect(0, 0, 128, 128, 0x0000);
-		UI_PrintString(why, 4, 30, 0xF800, 0x0000, 1);
-		UI_PrintString("FLASH THE FIRMWARE", 4, 44, 0xFFFF, 0x0000, 1);
-		UI_PrintString("OVER THE CABLE", 4, 54, 0xFFFF, 0x0000, 1);
+		UI_PrintString(polish ? why_pl : why, 4, 30, 0xF800, 0x0000, 1);
+		UI_PrintString(polish ? "WGRAJ OPROGRAMOWANIE" : "FLASH THE FIRMWARE", 4, 44, 0xFFFF, 0x0000, 1);
+		UI_PrintString(polish ? "PRZEZ PRZEW" PL_O "D" : "OVER THE CABLE", 4, 54, 0xFFFF, 0x0000, 1);
 		SYSTEM_DelayMs(4000);
 	}
-	UPDATE_Mode();                           /* does not return */
+	UPDATE_Mode(polish);                     /* does not return */
 }
 
 void CORE_Main(void *boot)
@@ -111,21 +114,23 @@ void CORE_Main(void *boot)
 	ST7735S_SetBacklight(false);             /* the panel shows white until it is set up */
 	KEYBOARD_Init();
 	SYSTEM_DelayUs(300);
-	if (UPDATE_Requested()) {                /* both lines low: for sure when still so after the pull-ups had their time */
+	bool force_update = UPDATE_Requested();
+	if (force_update) {                      /* both lines low, again after the pull-ups had time */
 		SYSTEM_DelayMs(100);
-		if (UPDATE_Requested())
-			installer(0);
+		force_update = UPDATE_Requested();
 	}
 	/* The clock and data lines to the external flash are the LCD's, and the LCD is not set up yet: SPI1_Init sets up all
 	 * of them, as it does for the system. Without it the core read nothing and dropped the waiting patch (2026-12-08). */
 	SPI1_Init();
 	EXTFLASH_Init();
+	if (force_update)
+		installer(0, 0);
 	if (!PATCH_MapWrong(&port) && PATCH_Boot(&port, gVariantKind, gScratch) == PATCH_BROKEN)
-		installer("UPDATE FAILED");
+		installer("UPDATE FAILED", "B" PL_L PL_A "D AKTUALIZACJI");
 	/* read through the cache only now, after the last write */
 	if (sys->magic != SYS_MAGIC || sys->layout != MAP_LAYOUT || sys->kind != gVariantKind || sys->entry < MAP_SYSTEM
 	    || sys->entry >= MAP_SYSTEM_END || sys->end > MAP_SYSTEM_END)
-		installer("NO SYSTEM");
+		installer("NO SYSTEM", "BRAK SYSTEMU");
 	((void (*)(void *))(uintptr_t)sys->entry)(boot);
 	for (;;)
 		;

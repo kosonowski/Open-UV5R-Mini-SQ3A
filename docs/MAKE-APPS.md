@@ -762,6 +762,10 @@ The jump table is append-only. To add one:
 4. At release time run `python tools/mkapi.py --release`; nothing else writes `tools/api.baseline`.
 5. Document it here, or list it as frozen below, and run `make check`.
 
+## Polish LCD strings
+
+The renderer translates known application literals. Use `UI_AppText(text)` before copying a literal into a formatted buffer, and `UI_AppName(id)` for the display name of a known app. Declare the newest required helper in `APP_NEEDS`. Keep received messages, operator input and protocol identifiers separate from translated labels.
+
 ## Frozen calls
 
 These can be used by any app. What they do not have is a promise: their arguments or behaviour may change in a

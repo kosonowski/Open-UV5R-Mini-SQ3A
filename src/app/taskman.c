@@ -17,6 +17,7 @@
 #include "radio/scan.h"
 #include "store/settings.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/status.h"
 #include "ui/theme.h"
 
@@ -109,7 +110,7 @@ static void running(void)
 	o = APPS_PutInt(put(b, "CPU       "), (int)v[5]);
 	put(o, "%");
 	line(r++, b, COLOR_TEXT);
-	o = put(b, "TICK      ");
+	o = put(b, UI_AppText("TICK      "));
 	o = APPS_PutInt(o, gAppTickMs);
 	put(o, " MS");
 	line(r++, b, COLOR_TEXT);
@@ -143,7 +144,9 @@ static void apps(void)
 			line(r, r == 0 ? "NO APPS" : "", COLOR_DIM);
 			continue;
 		}
-		o = put(b, h.name);
+		o = b;
+		for (const char *name = UI_AppName(h.name); *name && o < b + 13;)
+			*o++ = *name++;
 		while (o < b + 13)
 			*o++ = ' ';
 		o = ver(o, &h);

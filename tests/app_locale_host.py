@@ -19,19 +19,28 @@ int main(void)
     static const char help[] = "UP  +\nDOWN  -\nV/M  X\nA/B  /\n*  POINT\nMENU  =\n#  CLEAR\nEXIT  BACK/LEAVE";
     static const char other_help[] = "OTHER HELP";
     static const char firmware_text[] = "MENU START";
+    static const char fm_text[] = "SEARCHING...";
     char user_text[] = "MENU START";
 
     assert(!strcmp(UI_AppName("CALC"), "CALC"));
+    assert(!strcmp(UI_Local("PROGRAMMING BT"), "PROGRAMMING BT"));
     UI_AppTextScope("CALC", (uintptr_t)firmware_text, sizeof firmware_text);
     assert(UI_AppText(firmware_text) == firmware_text);
 
     gSq3a.language = 1;
+    assert(!strcmp(UI_Local("PROGRAMMING BT"), "PROGRAMOWANIE BT"));
+    assert(!strcmp(UI_Local("READING DATA"), "ODCZYT DANYCH"));
+    assert(!strcmp(UI_Local("WRITING DATA"), "ZAPIS DANYCH"));
+    assert(!strcmp(UI_Local("NO TONE MATCH"), "TON NIEZGODNY"));
+    assert(!strcmp(UI_Local("DEPLETED"), "ROZ" PL_L "ADOW."));
     assert(!strcmp(UI_AppName("CALC"), "KALKULATOR"));
     assert(!strcmp(UI_AppName("OFF"), "OFF"));   /* a custom app name, even if it matches a normal UI label */
     assert(strstr(UI_AppHelp("CALC", help), "KROPKA"));
     assert(UI_AppHelp("CALC", other_help) == other_help);
     assert(UI_AppText(user_text) == user_text);
     assert(!strcmp(UI_AppText(firmware_text), "MENU URUCHOM"));
+    UI_AppTextScope("FM RADIO", (uintptr_t)fm_text, sizeof fm_text);
+    assert(!strcmp(UI_AppText(fm_text), "SZUKANIE..."));
 
     UI_AppTextScope("MY OWN APP", (uintptr_t)firmware_text, sizeof firmware_text);
     assert(UI_AppText(firmware_text) == firmware_text);

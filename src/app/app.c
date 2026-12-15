@@ -722,7 +722,7 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 			UI_FormatFreq(u->label, vf->freq);
 	}
 	if (u->wfm && !(mr && ch >= 0))      /* the station's RDS name, once heard, where "VFO" would be */
-		copy_text(u->label, n == s_active && BCAST_Name() ? BCAST_Name() : "BROADCAST", sizeof u->label);
+		copy_text(u->label, n == s_active && BCAST_Name() ? BCAST_Name() : UI_Local("BROADCAST"), sizeof u->label);
 	u->high_power = vf->power == POWER_HIGH;
 	u->rx_only = vf->rx_only;
 	u->squelch = vf->squelch;
@@ -960,7 +960,7 @@ static void main_view(UiMain_t *v)
 	if (ordinary && gSq3a.scan_preview) {
 		UiSide_t *u = &v->side[s_active];
 		copy_text(u->big, preview ? preview->name : s_ch_name, sizeof u->big);
-		copy_text(u->label, "SCAN ", sizeof u->label);
+		copy_text(u->label, UI_Local("SCAN "), sizeof u->label);
 		UI_FormatDec(u->label + 5, (unsigned)(preview ? preview->ch : s_ch) + 1u, 3);
 	}
 	for (unsigned side = 0; side < 2; side++) {
@@ -1061,7 +1061,10 @@ static void main_view(UiMain_t *v)
 
 	/* bottom line, most important first */
 	v->bottom_color = COLOR_DIM;
-	if (TOT_BottomLine(v->bottom, sizeof v->bottom, &v->bottom_color)) {
+	const char *refusal = TOT_Refusal();
+	if (refusal) {
+		copy_text(v->bottom, UI_Local(refusal), sizeof v->bottom);
+		v->bottom_color = COLOR_TX;
 	} else if (s_note_ms && s_note) {
 		copy_text(v->bottom, UI_Local(s_note), sizeof v->bottom);
 		v->bottom_color = s_note_color;
@@ -1069,23 +1072,23 @@ static void main_view(UiMain_t *v)
 		copy_text(v->bottom, "1750 HZ", sizeof v->bottom);
 		v->bottom_color = COLOR_WARN;
 	} else if (RADIO_MonitorOn() && RADIO_State() != RADIO_TX) {
-		copy_text(v->bottom, "MONITOR", sizeof v->bottom);
+		copy_text(v->bottom, UI_Local("MONITOR"), sizeof v->bottom);
 		v->bottom_color = COLOR_RX;
 	} else if (gVfo.rx_tone && !s_tscan && !mw && RADIO_State() != RADIO_TX && RADIO_Carrier()) {
 		/* a signal on a channel with a receive tone: say whether its tone matches (open) or not (stays muted) */
 		bool ok = RADIO_ToneHeard();
-		copy_text(v->bottom, ok ? "TONE OK" : "NO TONE MATCH", sizeof v->bottom);
+		copy_text(v->bottom, UI_Local(ok ? "TONE OK" : "NO TONE MATCH"), sizeof v->bottom);
 		v->bottom_color = ok ? COLOR_ACCENT : COLOR_WARN;
 	} else if (s_tscan) {
 		char *p = v->bottom;
-		const char *q = "TONE SCAN ";
+		const char *q = UI_Local("TONE SCAN ");
 		while (*q)
 			*p++ = *q++;
 		copy_text(p, s_tscan_last ? TONE_Format(b, s_tscan_last) : "...", 8);
 		v->bottom_color = COLOR_WARN;
 	} else if (RADIO_State() == RADIO_TX && s_tot_left_s) {
 		char *p = v->bottom;
-		const char *q = "TX ENDS IN ";
+		const char *q = UI_Local("TX ENDS IN ");
 		while (*q)
 			*p++ = *q++;
 		p = put_num(p, s_tot_left_s);
@@ -2027,9 +2030,10 @@ static const char *menu_value(int i, char *b)
 		if (n < 0)
 			return s_xf_ok ? "PICK" : "NO FLASH";
 		p = put_num(b, (unsigned)n + 1u);
-		if (s_menu_edit)
-			copy_text(p, CHANNEL_Load((uint16_t)n, &c) ? " USED" : " NEW", 6);
-		else
+		if (s_menu_edit) {
+			*p++ = ' ';
+			copy_text(p, UI_Local(CHANNEL_Load((uint16_t)n, &c) ? "USED" : "NEW"), 10);
+		} else
 			*p = 0;
 		return b;
 	}
@@ -2038,9 +2042,10 @@ static const char *menu_value(int i, char *b)
 		if (!s_mr || s_ch < 0)
 			return "-";
 		p = put_num(b, (unsigned)s_ch + 1u);
-		if (s_menu_edit)
-			copy_text(p, " SURE?", 7);
-		else
+		if (s_menu_edit) {
+			*p++ = ' ';
+			copy_text(p, UI_Local("SURE?"), 10);
+		} else
 			*p = 0;
 		return b;
 	}
@@ -3723,6 +3728,7 @@ static bool key_fn(KEY_Code_t k, bool held)
 		static char t[16] = "STEP ";
 		char b[12];
 		menu_change(M_STEP, +1);
+		copy_text(t, UI_Local("STEP "), sizeof t);
 		copy_text(t + 5, fmt_step(b, RADIO_Step()), sizeof t - 5u);
 		note(t, COLOR_INFO);
 		changed();
@@ -3935,7 +3941,7 @@ static void draw_about_radio(void)
 		about_line(VERSION_Stamp(), 90, COLOR_TEXT);
 	}
 	if (MODULES_Find(MOD_SYSINFO))
-		UI_PrintString("1:INFO", 3, 104, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(UI_Local("1:INFO"), 3, 104, COLOR_DIM, COLOR_BG, 1);
 #if DEBUGGING
 	UI_PrintString(UI_Local(gDebug ? "DEBUG ON" : "DEBUG OFF"), 42, 104, gDebug ? COLOR_WARN : COLOR_TEXT, COLOR_BG, 1);
 	UI_PrintString("*:USB", 98, 104, COLOR_DIM, COLOR_BG, 1);
@@ -4721,6 +4727,9 @@ static void bt_pair_tick(void)
 	if (pk >= 0) {                       /* typed on the phone */
 		for (int i = 10; i >= 5; i--, pk /= 10)
 			pin[i] = (char)('0' + pk % 10);
+		const char *prefix = UI_Local("CODE ");
+		for (unsigned i = 0; i < 5u; i++)
+			pin[i] = prefix[i];
 		note(pin, COLOR_WARN);
 		sleep_wake();
 		light_wake();
@@ -6643,8 +6652,9 @@ void APP_Init(void)
 	KEYBOARD_Init();
 #ifndef SPLIT_IMAGE                          /* the core does it first (core/core.c) */
 	if (UPDATE_Requested()) {
+		EXTFLASH_Init();
 		ST7735S_SetBacklight(true);
-		UPDATE_Mode();          /* PTT-A + '=' at power-on, as the stock app; does not return */
+		UPDATE_Mode(UPDATE_ReadPolish());  /* PTT-A + '=' at power-on; does not return */
 	}
 #endif
 	CRASH_Init();               /* exception handlers, the restart record, a safe start after restarts in a row */
@@ -6662,6 +6672,10 @@ void APP_Init(void)
 	 * at its hidden items (region, TX lock). Read here, as UPDATE_Requested reads it: rows all low, PC2 low. */
 	bool hidden_menu = !KEYBOARD_IsPttPressed() && !GPIO_CheckBit(PIN_KEY_COL0);
 	s_boot_eq = hidden_menu;             /* also lets the radio transmit under 5 % battery */
+	EXTFLASH_Init();
+	s_xf_ok = EXTFLASH_ReadId() == EXTFLASH_ID;
+	if (s_xf_ok)
+		SQ3A_Load();
 #if KEYTEST_ENABLE
 	/* a top-row key (wired to GND) held at power-on, PTT not held: the key test */
 	if (!hidden_menu && !KEYBOARD_IsPttPressed()) {
@@ -6672,8 +6686,6 @@ void APP_Init(void)
 		}
 	}
 #endif
-	EXTFLASH_Init();
-	s_xf_ok = EXTFLASH_ReadId() == EXTFLASH_ID;
 	/* The screen's colors (ui/theme.c): the record, or the defaults when EXIT is held at power-on, which is the
 	 * way back from a record that cannot be read. Scanned here, as the key test does, because this is before the
 	 * main loop. */
@@ -6681,10 +6693,8 @@ void APP_Init(void)
 	SHELF_Init();
 	MODULES_Reshelve();
 	gAppsFlashOk = s_xf_ok;
-	if (gAppsFlashOk) {
+	if (gAppsFlashOk)
 		mode_load();
-		SQ3A_Load();
-	}
 	if (s_xf_ok) {
 		uint8_t *cal = gScratch;         /* copied by CALIB_Set; nothing has the scratch RAM yet at power-on */
 		EXTFLASH_Read(CALIB_ADDR, cal, CALIB_LEN);
@@ -6700,6 +6710,7 @@ void APP_Init(void)
 	{
 		/* "LOAD S1 V1 X1": settings log, VFO log, our extra bytes (channel numbers, volume) found at start-up */
 		static char m[] = "LOAD S0 V0 X0";
+		copy_text(m, UI_Local("LOAD S0 V0 X0"), sizeof m);
 		m[6] = gStock.have_settings ? '1' : '0';
 		m[9] = gStock.have_vfo ? '1' : '0';
 		m[12] = ext_ok() ? '1' : '0';
@@ -6845,6 +6856,7 @@ static void key_action(uint8_t a)
 			gVfo.squelch = (uint8_t)(a == KA_SQL_UP ? gVfo.squelch + 1u : gVfo.squelch - 1u);
 		RADIO_Apply();
 		channel_keep();
+		copy_text(t, UI_Local("SQUELCH "), sizeof t);
 		t[8] = (char)('0' + gVfo.squelch);
 		t[9] = 0;
 		note(t, COLOR_INFO);

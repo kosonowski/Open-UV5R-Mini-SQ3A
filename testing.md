@@ -1,5 +1,7 @@
 # To test on a radio
 
+- [ ] In Polish and English, start Bluetooth and cable programming, check the RX tone and squelch messages, open FM, System Info, Task Manager and APRS, and inspect update confirmation. On a radio with the new core installed by cable, start the forced cable updater in both languages and verify its title and language fallback.
+
 What is written but nobody has tried on a radio yet, as of 2026-11-30. Tick a box when it works; write what happened next to it when it doesn't. How to flash, and the risks: [docs/TESTING.md](docs/TESTING.md).
 
 Transmit tests: into a dummy load or on a band you may use, lowest power.

@@ -109,6 +109,7 @@ def main():
         cpu.pc = cpu.rets
 
     core_bar, core_pc = [], []
+    ext_image = open(a.ext, 'rb').read() if a.ext else b''
 
     def core_fill(c):
         x, y, w, h = (c.R[i] & 255 for i in range(4))
@@ -116,11 +117,15 @@ def main():
             core_bar.append((x, w))
 
     def core_text(c):
-        if c.R[1] & 255 == 49 and c.R[2] & 255 == 70:
+        if a.patch and a.update_draw and c.R[1] & 255 == 49 and c.R[2] & 255 == 70:
             core_pc.append(int(bus.read(c.R[0], 3)))
+        if a.texts:
+            msg = bus.read(c.R[0], 22).split(b'\0')[0].decode('latin-1')
+            print('#core-text ' + msg, flush=True)
 
     if a.patch and a.update_draw:
         m.observe[core['ST7735S_FillRect']] = core_fill
+    if a.texts or (a.patch and a.update_draw):
         m.observe[core['UI_PrintString']] = core_text
 
     # The flash is read by driving pins: until its chip select, the clock, the data line and the LCD's chip select are
@@ -130,12 +135,13 @@ def main():
     p.regs.setdefault(PA_DIR, 0xFFFFFFFF)
     p.regs.setdefault(PB_DIR, 0xFFFFFFFF)
 
-    def core_ext_read(c):                       # the core reads the waiting patch from the external flash
+    def core_ext_read(c):                       # the core reads the settings or the waiting patch
         if p.regs[PA_DIR] & 1 << 3 or p.regs[PB_DIR] & (1 << 0 | 1 << 1 | 1 << 5):
             bus.write(c.R[1], bytes([255]) * c.R[2])
             return ret()
         off = c.R[0] - 0x0CA000
-        got = waiting_patch[off:off + c.R[2]] if a.patch else b''
+        got = (waiting_patch[off:off + c.R[2]] if a.patch and 0 <= off < len(waiting_patch)
+               else ext_image[c.R[0]:c.R[0] + c.R[2]])
         bus.write(c.R[1], bytes(got) + bytes([255]) * (c.R[2] - len(got)))
         ret()
 
@@ -255,7 +261,7 @@ def main():
         note('the system starts')(c)
         state['sym'] = sysm
     if a.serve:
-        ext = bytearray(open(a.ext, 'rb').read() if a.ext else bytes([255]) * 0x200000)
+        ext = bytearray(ext_image if a.ext else bytes([255]) * 0x200000)
         waiting, held = [], [0, 0]
         ble_in = bytearray()
         cable_paused = False
@@ -645,7 +651,7 @@ def main():
         p.read_hooks[0x1E5044] = power_switch
         a.limit = 1 << 60
     m.observe[core['CORE_Main']] = note('the core')
-    m.observe[core['UPDATE_Mode']] = note('the update mode', True)
+    m.observe[core['UART_Init' if a.held and a.texts else 'UPDATE_Mode']] = note('the update mode', True)
     m.observe[sysm['_start']] = entered
 
     def tick(c):

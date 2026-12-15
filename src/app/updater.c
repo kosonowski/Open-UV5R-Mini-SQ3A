@@ -1049,7 +1049,7 @@ static void draw(bool full)
 	               2, 15, COLOR_WARN, COLOR_BG, 21);
 	UI_PrintPadded(del ? (s_want_mods > 1u ? UI_Local("APPS") : s_label + 7) : s_label, 2, 26, COLOR_TEXT, COLOR_BG, 21);
 	o = b;
-	for (const char *q = s_want_sys ? s_want_mods ? "SYSTEM + " : "SYSTEM" : ""; *q; )
+	for (const char *q = s_want_sys ? UI_Local(s_want_mods ? "SYSTEM + " : "SYSTEM") : ""; *q; )
 		*o++ = *q++;
 	if (s_want_mods && (!del || s_want_mods > 1u)) {
 		o = APPS_PutInt(o, s_want_mods);

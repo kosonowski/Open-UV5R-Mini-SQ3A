@@ -16,6 +16,7 @@
 #include "driver/st7735s.h"
 #include "driver/system.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 
 #define WHITE  RGB565(255, 255, 255)
 #define BLACK  RGB565(0, 0, 0)
@@ -33,8 +34,8 @@ static uint32_t ticks; /* uptime: if it keeps dropping back to 0, something (the
 static void draw_static(void)
 {
 	UI_PrintString("OPEN-UV5R-MINI", 22, 2, YELLOW, BLACK, 1);
-	UI_PrintString("KEY TEST", 40, 12, WHITE, BLACK, 1);
-	UI_PrintString("KEY", 4, 28, WHITE, BLACK, 2);
+	UI_PrintString(UI_Local("KEY TEST"), 22, 12, WHITE, BLACK, 1);
+	UI_PrintString(UI_Local("KEY"), 4, 28, WHITE, BLACK, 1);
 	UI_PrintString("PTT A", 4, 56, WHITE, BLACK, 1);
 	UI_PrintString("PTT B", 4, 66, WHITE, BLACK, 1);
 	UI_PrintString("BK", 4, 76, WHITE, BLACK, 1);
@@ -67,7 +68,7 @@ static void keytest_tick(void)
 			raw[s] = (char)(c < 10 ? '0' + c : 'A' + c - 10);
 		}
 		raw[5] = 0;
-		UI_PrintString("ROWS", 4, 46, WHITE, BLACK, 1);
+		UI_PrintString(UI_Local("ROWS"), 4, 46, WHITE, BLACK, 1);
 		UI_PrintString(raw, 34, 46, GREEN, BLACK, 1);
 	}
 

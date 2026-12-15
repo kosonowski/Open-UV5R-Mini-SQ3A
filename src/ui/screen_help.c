@@ -152,7 +152,7 @@ void UI_HelpBegin(const char *title, unsigned top)
 #if defined(SPLIT_IMAGE) && SPLIT_IMAGE && !CORE_BUILD
 	UI_TitleBar(UI_Local("HELP"), title);
 #else
-	UI_TitleBar("KEYS", title);
+	UI_TitleBar(UI_Local("KEYS"), title);
 #endif
 }
 

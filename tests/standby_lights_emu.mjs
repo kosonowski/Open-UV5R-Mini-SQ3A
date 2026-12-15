@@ -2,7 +2,7 @@
 // Add --screen to verify the LCD panel and its backlight independently.
 // Add --lamp to verify the flashlight key and the timing on its own pin.
 // Add --backlight to verify the extended timeout, including after a restart.
-// Add --transfer [--ble] to verify LCD wake and progress during radio transfers.
+// Add --transfer [--ble] [--pl] to verify LCD wake, progress and locale during radio transfers.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -13,6 +13,7 @@ import { askRadio, bye } from '../web/lib/updater.js';
 
 const transferTest = process.argv.includes('--transfer');
 const ble = transferTest && process.argv.includes('--ble');
+const polish = transferTest && process.argv.includes('--pl');
 const screenTest = transferTest || process.argv.includes('--screen');
 const lampTest = process.argv.includes('--lamp');
 const backlightTest = process.argv.includes('--backlight');
@@ -212,6 +213,7 @@ if (transferTest) {
     await radio.set('AWAKE LED', 0);
     await radio.set('BAT SAVE', 0);
     if (ble) assert.equal(await radio.set('BLUETOOTH', 1), 'ON');
+    if (polish) await radio.set('LANGUAGE', 1);
     await darken();
     radio.raw('PROGRAMCOLORPROU');
     // Keep the session open with reads. Simulated SYSTEM_Ms advances with clock queries, and each block is 64 B.
@@ -220,13 +222,15 @@ if (transferTest) {
     while ((!radio.level.backlight || !radio.texts.some(t => /^\d{3,} B$/.test(t))) && Date.now() < waitForReads)
       await new Promise(resolve => setTimeout(resolve, 50));
     verifyWake('a running CPS read wakes the display');
-    assert(radio.texts.includes('PROGRAMMING') && radio.texts.includes('READING DATA'));
+    const programming = (polish ? 'PROGRAMOWANIE' : 'PROGRAMMING') + (ble ? ' BT' : '');
+    assert(radio.texts.includes(programming) && radio.texts.includes(polish ? 'ODCZYT DANYCH' : 'READING DATA'));
     assert(radio.texts.some(t => /^\d{3,} B$/.test(t)), 'the radio counts the bytes read before the session ends');
     for (let i = 0; i < 80; i++) radio.raw('W$$!' + 'U'.repeat(33));
     const waitForWrites = Date.now() + 45_000;
-    while (!radio.texts.includes('WRITING DATA') && Date.now() < waitForWrites)
+    const writing = polish ? 'ZAPIS DANYCH' : 'WRITING DATA';
+    while (!radio.texts.includes(writing) && Date.now() < waitForWrites)
       await new Promise(resolve => setTimeout(resolve, 50));
-    assert(radio.texts.includes('WRITING DATA') && radio.level.backlight, 'the display stays lit and identifies the write phase');
+    assert(radio.texts.includes(writing) && radio.level.backlight, 'the display stays lit and identifies the write phase');
     radio.raw('E');
     if (ble) radio.raw('\n'.repeat(12)); // let the emulator's BLE service finish its wait
     await radio.cmd('ping');
@@ -235,14 +239,14 @@ if (transferTest) {
     await radio.cmd('boot w 0 AAAA');
     await radio.wait(380);
     verifyWake('a startup image upload wakes the display');
-    assert(radio.texts.includes('STARTUP IMAGE') && radio.texts.includes('3 / 32768 B'));
+    assert(radio.texts.includes(polish ? 'OBRAZ STARTOWY' : 'STARTUP IMAGE') && radio.texts.includes('3 / 32768 B'));
     await radio.cmd('boot end');
     await darken();
 
     await radio.cmd('font w 1 0 AAAA');
     await radio.wait(380);
     verifyWake('a font upload wakes the display');
-    assert(radio.texts.includes('FONT TRANSFER') && radio.texts.includes('3 / 2048 B'));
+    assert(radio.texts.includes(polish ? 'PRZESY\x83ANIE CZCIONKI' : 'FONT TRANSFER') && radio.texts.includes('3 / 2048 B'));
     // Let an incomplete upload time out and the screen go dark again.
     await radio.control('ELAPSE 6000');
     await radio.wait(200);
@@ -251,9 +255,9 @@ if (transferTest) {
     await askRadio(radio, false, 1, 'TEST UPDATE');
     await radio.wait(420);
     verifyWake('the update confirmation wakes the display');
-    assert(radio.texts.includes('UPDATE AVAILABLE'));
+    assert(radio.texts.includes(polish ? 'JEST AKTUALIZACJA' : 'UPDATE AVAILABLE'));
     await bye(radio);
-    console.log(`ok: CPS counter, picture, font and updater wake the sleeping display over ${ble ? 'BLE' : 'the cable'}`);
+    console.log(`ok: ${polish ? 'Polish' : 'English'} CPS counter, picture, font and updater wake the sleeping display over ${ble ? 'BLE' : 'the cable'}`);
   } finally { radio.stop(); }
   process.exit(0);
 }

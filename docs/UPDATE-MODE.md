@@ -13,6 +13,8 @@ radio running an app without it can never be flashed again.
 It is in the **core** ([PATCH-UPDATE](PATCH-UPDATE.md)), linked apart from the rest and out of reach of
 patches.
 
+The core reads the language from the external settings record. English is used when the record is unavailable. Replacing the core to update these screens requires a full cable installation.
+
 ## Status
 
 **Works on one radio at 9600 baud** (NRF, 2026-11-22 and later): stock put on from ours and ours from stock, several times each way, with

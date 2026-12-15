@@ -73,7 +73,8 @@ typedef struct {
 int  UPDATE_Requested(void);
 
 /* On the radio: show UPDATE... and serve the cable until the hand-over. Never returns. */
-void UPDATE_Mode(void);
+int  UPDATE_ReadPolish(void);           /* after SPI and the external flash have been initialized */
+void UPDATE_Mode(int polish);
 
 /* Run update mode until the hand-over (no return on the radio) or a failure (returns its result code). */
 int  UPDATE_Run(const UPDATE_Port *port);

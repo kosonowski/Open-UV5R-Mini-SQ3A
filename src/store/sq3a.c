@@ -3,7 +3,6 @@
 #include "store/channels.h"
 #include "store/settings.h"
 
-#define SQ3A_REC (STORE_LO + 9u * CHANNEL_SIZE)
 #define MW_REC   (STORE_LO + 10u * CHANNEL_SIZE)
 #define MW_PAYLOAD (8u + SQ3A_MW_BYTES)
 #define QUICK_REC (STORE_LO + 15u * CHANNEL_SIZE)
@@ -20,7 +19,7 @@ Sq3aPrefs_t gSq3a = {
 void SQ3A_Load(void)
 {
 	uint8_t r[30];
-	EXTFLASH_Read(SQ3A_REC, r, sizeof r);
+	EXTFLASH_Read(SQ3A_PREFS_ADDR, r, sizeof r);
 	if (r[0] != 'S' || r[1] != 'Q' || r[2] != 'L' || r[3] != '1')
 		return;
 	/* The original language record zero-filled bytes 5 and 6. These defaults also apply to that record. */
@@ -73,7 +72,7 @@ bool SQ3A_Save(void)
 	                                 (uint8_t)(gSq3a.awake_pulse + 1u), gSq3a.low_battery_led, gSq3a.signal_window,
 	                                 gSq3a.daylight, gSq3a.mw_return, gSq3a.battery_ref, gSq3a.battery_ref_percent,
 	                                 (uint8_t)(gSq3a.mw_skip + 1u), gSq3a.backlight_extended, gSq3a.soft_tags, gSq3a.ble_compat };
-	return STORE_Put(SQ3A_REC, r) == 0;
+	return STORE_Put(SQ3A_PREFS_ADDR, r) == 0;
 #else
 	return true;
 #endif

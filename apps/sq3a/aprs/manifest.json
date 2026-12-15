@@ -1,7 +1,7 @@
 {
   "name": "APRS",
   "title": "APRS SQ3A",
-  "version": "1.7",
+  "version": "1.8",
   "category": "Digital",
   "description": "Sends your position, lists the stations it hears, and sends and reads messages. Or set MODULATION to APRS: the main screen then shows each station it hears, takes messages and sends your beacon.",
   "system": "1.0.22",
@@ -10,8 +10,8 @@
     "aprs.c",
     "aprs_pkt.c"
   ],
-  "news": "Separate labels and values for Polish APRS screens. The language follows the radio's system.",
+  "news": "Translates station details, message notifications and settings values.",
   "warning": "Experimental.",
-  "needs": "APP_SetAprsFrequency",
+  "needs": "UI_AppText",
   "picture": "aprs.png"
 }

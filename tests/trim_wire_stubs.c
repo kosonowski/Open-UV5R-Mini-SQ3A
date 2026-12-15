@@ -2,6 +2,8 @@
  * not match the real prototypes to link. */
 #include <stdint.h>
 
+const char *UI_Local(const char *text) { return text; }
+
 char gVfo[512];                    /* larger than Vfo_t */
 uint32_t gAppsUptimeMs;
 uint16_t gAppTickMs;

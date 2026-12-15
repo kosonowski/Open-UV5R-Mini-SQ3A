@@ -11,6 +11,7 @@
 #include "store/calib.h"
 #include "store/channels.h"
 #include "ui/screen_apps.h"
+#include "ui/lang.h"
 
 static UiInfo_t s_p;
 static char     s_batt[14], s_chans[10], s_up[12], s_lock[14];
@@ -87,7 +88,7 @@ static void enter(void)
 				break;
 		}
 	p = APPS_PutInt(s_chans, used);
-	q = " USED";
+	q = UI_AppText(" USED");
 	while (*q)
 		*p++ = *q++;
 	*p = 0;

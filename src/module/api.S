@@ -430,6 +430,10 @@
 	goto APP_SetAprsFrequency
 	.balign 4
 	goto APP_Repeater
+	.balign 4
+	goto UI_AppText
+	.balign 4
+	goto UI_AppName
 /* a function this build leaves out: a module calling it gets 0 back */
 	.section .text.api_none,"ax"
 	.weak APPS_FormatMhz
@@ -858,5 +862,9 @@ APP_AprsFrequency:
 APP_SetAprsFrequency:
 	.weak APP_Repeater
 APP_Repeater:
+	.weak UI_AppText
+UI_AppText:
+	.weak UI_AppName
+UI_AppName:
 	r0 = 0
 	rts

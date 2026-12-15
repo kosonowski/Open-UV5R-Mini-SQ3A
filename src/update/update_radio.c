@@ -14,11 +14,14 @@
 #include <stdint.h>
 #include "update/update.h"
 #include "bsp/ac695n.h"
+#include "driver/extflash.h"
 #include "driver/flash.h"
 #include "driver/gpio.h"
 #include "driver/uart.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
+#include "store/sq3a.h"
 #include "board.h"
 
 void UPDATE_JumpToBoot(void);   /* update/handover.S, in RAM; does not return */
@@ -33,15 +36,19 @@ int UPDATE_Requested(void)
  * reached the update protocol and the frames it sent, so a stall shows where it is. */
 static uint32_t s_rx_total, s_tx_frames;
 static uint8_t s_last[8];
+static int s_polish;
 
 static void debug_draw(void)
 {
 	static const char *const STEP[] = { "WAITING   ", "HEADER    ", "RECORDS   ", "LOADER    ", "LOADER    ",
 	                                    "CHECKING  ", "STORING   ", "STORING   ", "RESTARTING" };
+	static const char *const STEP_PL[] = { "CZEKANIE  ", "NAG" PL_L PL_O "WEK  ", "REKORDY   ",
+	                                       PL_L "ADOWANIE ", PL_L "ADOWANIE ", "SPRAWDZAM ", "ZAPIS     ",
+	                                       "ZAPIS     ", "RESTART   " };
 	char b[12];
 	uint32_t st = gUpdateStep < 9 ? gUpdateStep : 0;
 
-	UI_PrintString(STEP[st], 16, 70, 0xFFE0, 0x0000, 1);
+	UI_PrintString(s_polish ? STEP_PL[st] : STEP[st], 16, 70, 0xFFE0, 0x0000, 1);
 	if (st == 4) {
 		UI_PrintString(UI_FormatDec(b, gUpdatePercent, 3), 76, 70, 0xFFFF, 0x0000, 1);
 		UI_PrintString("%", 94, 70, 0xFFFF, 0x0000, 1);
@@ -195,16 +202,24 @@ static const UPDATE_Port s_port = {
 	port_handover,
 };
 
-void UPDATE_Mode(void)
+int UPDATE_ReadPolish(void)
+{
+	uint8_t pref[5];
+	EXTFLASH_Read(SQ3A_PREFS_ADDR, pref, sizeof pref);
+	return pref[0] == 'S' && pref[1] == 'Q' && pref[2] == 'L' && pref[3] == '1' && pref[4] == 1;
+}
+
+void UPDATE_Mode(int polish)
 {
 	__asm__ volatile("" : : "r"(UPDATE_Marker));    /* keep the marker in the image */
+	s_polish = polish;
 	ST7735S_FillRect(0, 0, 128, 128, 0x0000);
-	UI_PrintString("UPDATE...", 28, 56, 0xFFFF, 0x0000, 1);
+	UI_PrintString(polish ? "AKTUALIZACJA..." : "UPDATE...", polish ? 19 : 37, 56, 0xFFFF, 0x0000, 1);
 	UART_Init(UPDATE_BAUD_DEFAULT);
 	for (;;) {
 		int r = UPDATE_Run(&s_port);
 		char msg[8];
-		UI_PrintString("ERR ", 28, 76, 0xF800, 0x0000, 1);
-		UI_PrintString(UI_FormatHex(msg, (uint32_t)r, 2), 60, 76, 0xF800, 0x0000, 1);
+		UI_PrintString(polish ? "B" PL_L PL_A "D " : "ERR ", 28, 76, 0xF800, 0x0000, 1);
+		UI_PrintString(UI_FormatHex(msg, (uint32_t)r, 2), 64, 76, 0xF800, 0x0000, 1);
 	}
 }

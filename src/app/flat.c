@@ -11,6 +11,7 @@
 #include "driver/system.h"
 #include "platform/jl_sdk/bt_le.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/theme.h"
 
 #define TICK_MS  20u                     /* the clock has to be read every 24 ms */
@@ -43,19 +44,28 @@ static void volts(char *o, uint16_t mv)
 	*o = 0;
 }
 
+static void warning_word(const char *word, uint8_t y)
+{
+	const char *text = UI_Local(word);
+	uint8_t n = 0;
+	while (text[n])
+		n++;
+	UI_PrintString(text, (uint8_t)((LCD_WIDTH - 12u * n) / 2u), y, COLOR_TX, COLOR_BG, 2);
+}
+
 static void show(uint16_t mv)
 {
 	char b[22];
 
 	ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
-	UI_PrintString("BATTERY", 22, 24, COLOR_TX, COLOR_BG, 2);
-	UI_PrintString("EMPTY", 34, 44, COLOR_TX, COLOR_BG, 2);
-	volts(put(b, "NOW     "), mv);
+	warning_word("BATTERY", 24);
+	warning_word("DEPLETED", 44);
+	volts(put(b, UI_Local("NOW     ")), mv);
 	UI_PrintString(b, 22, 72, COLOR_TEXT, COLOR_BG, 1);
-	volts(put(b, "ON FROM "), FLAT_BACK_MV);
+	volts(put(b, UI_Local("ON FROM ")), FLAT_BACK_MV);
 	UI_PrintString(b, 22, 84, COLOR_TEXT, COLOR_BG, 1);
-	UI_PrintString("CHARGE IT, OR SWITCH", 2, 104, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString("IT OFF", 2, 115, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(UI_Local("CHARGE THE BATTERY"), 2, 104, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(UI_Local("OR SWITCH OFF"), 2, 115, COLOR_DIM, COLOR_BG, 1);
 }
 
 void FLAT_Run(void)
