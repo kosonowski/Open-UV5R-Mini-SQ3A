@@ -47,7 +47,7 @@ bool BTPAIR_Tick(char *line, bool *big)
 		BT_SetPairable(false);           /* time is up */
 		s_until = 0;
 	}
-	if (st == BT_PAIR_PAIRED && BT_Pairable()) {
+	if (BT_NewBond() && BT_Pairable()) {
 		BT_SetPairable(false);           /* done: no second phone by accident */
 		s_until = 0;
 	}

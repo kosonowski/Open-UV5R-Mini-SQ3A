@@ -10,6 +10,7 @@ LE, run from the main loop, so Bluetooth costs power only while an app uses it.
 | Item | What it does |
 | --- | --- |
 | BLUETOOTH | ON keeps a link for paired phones and PCs, and brings it up at every start |
+| BT PAIRING | Shows the radio's Bluetooth name, time left to pair and the PIN |
 | BLE SCAN | Devices around you, strongest first. `MENU` shows details, `1` switches active and passive, `0` clears |
 | BT BEACON | Makes the radio a beacon: its name, an iBeacon or a web address. `MENU` turns it on and off, `UP` and `DOWN` set the interval |
 | BT SERIAL | A terminal on the Bluetooth serial link. `MENU` types a line |
@@ -21,10 +22,10 @@ Each of these apps is on [Bluetooth apps](apps-bluetooth.md).
 
 ## Pairing
 
-Switching BLUETOOTH on in the menu lets a phone or PC pair for two minutes. `5` in BT SERIAL or BT CPS also
-puts the radio in pairing mode, for 60 seconds. On the phone or PC, pick the
-radio from the list and type the six digits the radio shows. Once a phone or PC has paired, the
-BLUETOOTH setting keeps the link, and an unpaired device is refused.
+Select **MENU → BLUETOOTH → BT PAIRING** on the radio. Pick the name shown on the radio in Chrome, Edge or the
+Baofeng UV5R Android app, then enter the six digits when prompted. On older firmware, switch Bluetooth off and on
+to open the pairing window. To add another phone or PC, disconnect the active client and open pairing again.
+Several phones and PCs can keep their bonds. The radio handles one active control session at a time.
 
 The radio has a name of its own, set in MENU then SYSTEM then RADIO NAME, and each radio has its own
 Bluetooth address.

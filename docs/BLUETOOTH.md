@@ -143,7 +143,8 @@ flash. `python tests/btle_host.py` walks a phone's discovery, writes and notific
 the advertising parser).
 
 How it runs (`bt_le.c`): `BT_Init(handler)` starts Bluetooth and advertises connectable (`ADV_IND`, every 100 ms)
-with the name, and the service UUID in the scan response. A phone or PC connects (LE Connection Complete); its ACL
+with NUS in the primary advertisement. When the radio is discoverable by name, the primary packet uses up to eight
+name bytes and the scan response carries the complete name. A phone or PC connects (LE Connection Complete); its ACL
 packets arrive at `hci_packet_handler`, are put together into L2CAP frames, queued, and answered by the GATT server
 from the main loop (`BTLE_Tick`). Answers and notifications go back with the library's `le_hci_send_acl_packet`,
 at most 6 in flight (credits come back with Number Of Completed Packets). `BT_Send` splits data into 20-byte
@@ -211,9 +212,9 @@ adverts the PC's dongle got stuck after a few reconnects, so it is 100 ms. Not t
 | Part | How |
 | --- | --- |
 | The switch | MENU → BLUETOOTH → BLUETOOTH (`s_bt_on`, bit 6 of `EXT_BATT`), also on the page's Tools tab; BT SERIAL's 9 is the same switch. On at the next power-on too (not after two early crashes). Off while the FM radio plays: one radio block |
-| Pairing | switched on, the radio can be paired for 2 minutes: name and its own (static random) address in the air, `CODE 123456` on the main screen. Only with the code (`SMP_NeedKey`). After that nothing more to do; off and on again pairs another phone |
+| Pairing | Open **MENU → BLUETOOTH → BT PAIRING** on the radio. For two minutes the static random address and name are available for discovery. The screen shows the PIN during authentication. The window closes after a new bond distributes its keys. An existing bond can reconnect without closing the window. |
 | Who may use it | only an encrypted link (`BT_Private` → `GATT_Secure`): a phone without the key gets "insufficient authentication" and has to go after 20 s. The radio sends a Security Request, so a paired phone encrypts by itself |
-| What is in the air | flags, and the serial service's UUID when asked; no name. Every 100 ms, under a resolvable private address that changes every 15 minutes (`air_new`). Paired phones have the radio's identity key (IRK, made from ER like the other keys, nothing stored) and know it under all of them |
+| What is in the air | Flags and the serial service UUID in the primary advertisement, without the name. Every 100 ms, under a resolvable private address that changes every 15 minutes (`air_new`). A paired client that stored the identity key (IRK) can recognise it under these addresses. |
 | BT SERIAL, BT CHIRP open | with the name, under the radio's own address; with `ENABLE_BT_PAIRED_ONLY=1` (the default) only a paired phone or PC gets in, as above |
 | BITCHAT beside it | `BT_Raw`: its own advertisement, under a non-resolvable address, takes turns with the link's every 2 s; who connects belongs to what was in the air. Events and data go to whose connection it is |
 | BEACON, scanning, BITCHAT's own connections | a random address from each Bluetooth start |
@@ -227,7 +228,7 @@ Paired with an older build (its address was a public one): remove the radio on t
 | Part | How |
 | --- | --- |
 | Pairing mode | **5** in BT SERIAL or BT CHIRP: on for 60 s (the line shows `PAIRING ON 59S`), 5 again for off; it ends by itself once a phone has paired. Outside it a pairing request gets "pairing not supported" |
-| Method | LE legacy pairing. The radio is DisplayOnly. A phone or PC that can type and asks for protection (Windows, Android, iOS do) gets **passkey entry**: the radio shows `KEY 123456`, typed on the phone or PC. Others get Just Works |
+| Method | LE legacy pairing. On a protected link the radio is DisplayOnly, requires **passkey entry** with bonding and requires 128-bit encryption. A central with keyboard input enters the radio's six-digit PIN. |
 | Bonding with no key store | The long-term key we hand out is AES(ER, EDIV‖Rand), and the phone keeps EDIV and Rand with it. When it comes back it sends them, and the radio makes the same key again. ER is a secret made at each Bluetooth start from this radio's own BTIF block (0xFE000) and calibration bytes, never written, so a paired phone reconnects encrypted after power cycles with nothing stored (AGENTS.md rule 6) |
 | Encryption | the controller's (LE Encryption feature on: `config_btctler_le_features = 1`); the key comes from `SMP_LongTermKey` on each LE Long Term Key Request |
 | Paired only (on by default) | `ENABLE_BT_PAIRED_ONLY=1`: the serial service answers "insufficient authentication" until the link is encrypted, so only a paired phone or PC can use BT SERIAL, install apps over Bluetooth or program the radio with BT CHIRP. 0 = anybody may |
@@ -239,6 +240,10 @@ Secure Connections only won't pair. Forgetting a phone: remove the radio on the 
 radio's ER changes only if its BTIF or calibration bytes change. Random numbers come from AES under ER of a counter,
 the time and the radio's own Bluetooth events. `python tests/btle_host.py` runs whole pairings (passkey, wrong
 passkey, Just Works, a reconnect with the kept key) against the module.
+
+Several clients can retain independent bonds because each keeps its own key and identifiers. The serial GATT server,
+notification state and monitor stream have one connection owner. Disconnect the current client before switching.
+The Classic SPP source is a separate SDK backend. The standard NRF and NRFB builds link the BLE backend.
 
 ### What kept links from working (found 2026-11-30)
 

@@ -378,6 +378,8 @@ public final class MainActivity extends Activity {
         else requestPermissions(new String[] { Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT }, REQUEST_BLE);
     }
 
+    private record BleCandidate(BluetoothDevice device, String advertisedName) {}
+
     private void scanBle() {
         var bluetooth = getSystemService(BluetoothManager.class);
         var adapter = bluetooth == null ? null : bluetooth.getAdapter();
@@ -387,18 +389,32 @@ public final class MainActivity extends Activity {
         }
         stopScan();
         var scanner = adapter.getBluetoothLeScanner();
-        var found = new LinkedHashMap<String, BluetoothDevice>();
+        var found = new LinkedHashMap<String, BleCandidate>();
         String remembered = getPreferences(MODE_PRIVATE).getString("last_ble", "");
         for (BluetoothDevice device : adapter.getBondedDevices()) {
-            if (remembered.equals(device.getAddress())) found.put(remembered, device);
+            if (remembered.equals(device.getAddress())) found.put(remembered, new BleCandidate(device, null));
         }
         var callback = new ScanCallback() {
             @Override public void onScanResult(int type, ScanResult result) {
                 if (!result.isConnectable()) return;
-                ui.post(() -> { if (scanning == this) found.put(result.getDevice().getAddress(), result.getDevice()); });
+                ui.post(() -> {
+                    if (scanning != this) return;
+                    var device = result.getDevice();
+                    var advertised = result.getScanRecord() == null ? null : result.getScanRecord().getDeviceName();
+                    found.compute(device.getAddress(), (address, previous) -> {
+                        String name = previous == null ? null : previous.advertisedName();
+                        if (advertised != null && (name == null || advertised.length() >= name.length())) name = advertised;
+                        return new BleCandidate(device, name);
+                    });
+                });
             }
             @Override public void onScanFailed(int code) {
-                ui.post(() -> { if (scanning == this) { stopScan(); showBleDevices(found); } });
+                ui.post(() -> {
+                    if (scanning != this) return;
+                    stopScan();
+                    if (found.isEmpty()) errorStatus(getString(R.string.ble_scan_failed, code));
+                    else showBleDevices(found);
+                });
             }
         };
         scanning = callback;
@@ -415,19 +431,22 @@ public final class MainActivity extends Activity {
             if (scanning != callback) return;
             stopScan();
             showBleDevices(found);
-        }, 4500);
+        }, 6500);
     }
 
-    private void showBleDevices(LinkedHashMap<String, BluetoothDevice> found) {
-        if (found.isEmpty()) { errorStatus(getString(R.string.no_ble)); return; }
+    private void showBleDevices(LinkedHashMap<String, BleCandidate> found) {
+        var devices = new ArrayList<>(found.values());
+        devices.removeIf(candidate -> candidate.advertisedName() == null
+                && candidate.device().getBondState() == BluetoothDevice.BOND_NONE);
+        if (devices.isEmpty()) { errorStatus(getString(R.string.no_ble)); return; }
         status(getString(R.string.select_ble));
-        var devices = List.copyOf(found.values());
-        String[] labels = devices.stream().map(device -> {
-            String name = device.getName();
+        String[] labels = devices.stream().map(candidate -> {
+            var device = candidate.device();
+            String name = candidate.advertisedName() == null ? device.getName() : candidate.advertisedName();
             return (name == null || name.isEmpty() ? getString(R.string.unnamed_radio) : name) + " · "
                     + getString(device.getBondState() == BluetoothDevice.BOND_BONDED ? R.string.ble_paired : R.string.ble_pair_needed);
         }).toArray(String[]::new);
-        new AlertDialog.Builder(this).setTitle(R.string.select_ble).setItems(labels, (dialog, i) -> selectBle(devices.get(i)))
+        new AlertDialog.Builder(this).setTitle(R.string.select_ble).setItems(labels, (dialog, i) -> selectBle(devices.get(i).device()))
                 .setNegativeButton(android.R.string.cancel, (dialog, i) -> status(getString(R.string.disconnected)))
                 .setOnCancelListener(dialog -> status(getString(R.string.disconnected))).show();
     }

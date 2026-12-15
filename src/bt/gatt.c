@@ -1,6 +1,7 @@
 /* Open-UV5R-Mini: a tiny BLE GATT server with the Nordic UART Service (bt/gatt.h). Our own code, written from the
  * Bluetooth Core Specification (ATT, GATT, L2CAP and SMP for LE) and Nordic's published NUS UUIDs. */
 #include "bt/gatt.h"
+#include "store/name.h"
 
 /* ATT opcodes */
 #define ATT_ERROR_RSP        0x01
@@ -43,6 +44,34 @@
 /* Nordic UART Service UUIDs, little-endian as on the air: 6E40000x-B5A3-F393-E0A9-E50E24DCCA9E */
 #define NUS(x) { 0x9E, 0xCA, 0xDC, 0x24, 0x0E, 0xE5, 0xA9, 0xE0, 0x93, 0xF3, 0xA3, 0xB5, (x), 0x00, 0x40, 0x6E }
 static const uint8_t NUS_SVC[16] = NUS(0x01), NUS_RX[16] = NUS(0x02), NUS_TX[16] = NUS(0x03);
+
+uint8_t GATT_Advertisement(const char *name, uint8_t *adv, uint8_t *rsp, uint8_t *rsp_len)
+{
+	adv[0] = 2;
+	adv[1] = 0x01;                        /* Flags */
+	adv[2] = 0x06;
+	adv[3] = 17;
+	adv[4] = 0x07;                        /* Complete list of 128-bit service UUIDs */
+	for (uint8_t i = 0; i < sizeof NUS_SVC; i++)
+		adv[5 + i] = NUS_SVC[i];
+	*rsp_len = 0;
+	if (!name || !*name)
+		return 21;
+	uint8_t len = 0;
+	while (len < NAME_LEN && name[len]) {
+		rsp[2 + len] = (uint8_t)name[len];
+		len++;
+	}
+	rsp[0] = len + 1u;
+	rsp[1] = 0x09;                        /* Complete local name */
+	*rsp_len = len + 2u;
+	uint8_t short_len = len < 8u ? len : 8u;
+	adv[21] = short_len + 1u;
+	adv[22] = len == short_len ? 0x09 : 0x08;
+	for (uint8_t i = 0; i < short_len; i++)
+		adv[23 + i] = (uint8_t)name[i];
+	return 23u + short_len;
+}
 
 #define P_READ  1
 #define P_WRITE 2

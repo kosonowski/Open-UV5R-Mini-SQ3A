@@ -95,10 +95,21 @@ final class BleRadio extends BluetoothGattCallback implements RadioSession.Link 
         if (current == null) throw new Failure(Stage.LINK, NOT_STARTED);
         await(connected, 18);
 
-        if (pair || pairing.observed || device.getBondState() == BluetoothDevice.BOND_BONDING) {
+        if (pair && device.getBondState() == BluetoothDevice.BOND_NONE) {
             stage = Stage.PAIRING;
             progress.accept(stage);
-            awaitBond(device, pairing, pair);
+            // Give the radio's authenticated Security Request the first chance to start pairing.
+            long until = SystemClock.elapsedRealtime() + 2500;
+            while (!pairing.observed && device.getBondState() == BluetoothDevice.BOND_NONE
+                    && SystemClock.elapsedRealtime() < until) {
+                ensureOpen();
+                SystemClock.sleep(150);
+            }
+        }
+        if (pairing.observed || device.getBondState() == BluetoothDevice.BOND_BONDING) {
+            stage = Stage.PAIRING;
+            progress.accept(stage);
+            awaitBond(device, pairing);
         }
 
         stage = Stage.SERVICES;
@@ -117,25 +128,34 @@ final class BleRadio extends BluetoothGattCallback implements RadioSession.Link 
         stage = Stage.NOTIFICATIONS;
         progress.accept(stage);
         if (!current.setCharacteristicNotification(notifier, true)) throw new Failure(stage, NOT_STARTED);
-        int result = subscribe(current, descriptor);
-        if (BleHandshake.securityStatus(result) && device.getBondState() != BluetoothDevice.BOND_NONE) {
+        int result = subscribe(current, descriptor, pair ? 85 : 22);
+        if (BleHandshake.securityStatus(result)) {
             // Some Android stacks finish enabling link encryption after reporting the bond.
-            if (device.getBondState() == BluetoothDevice.BOND_BONDING) {
+            int bondState = device.getBondState();
+            if (bondState == BluetoothDevice.BOND_BONDING ||
+                    (pair && bondState == BluetoothDevice.BOND_NONE && !pairing.observed)) {
                 stage = Stage.PAIRING;
                 progress.accept(stage);
-                awaitBond(device, pairing, false);
+                // Older firmware may only ask for security when the protected descriptor is accessed.
+                if (bondState == BluetoothDevice.BOND_NONE && !device.createBond()
+                        && device.getBondState() == BluetoothDevice.BOND_NONE) {
+                    throw new Failure(stage, NOT_STARTED);
+                }
+                awaitBond(device, pairing);
                 stage = Stage.NOTIFICATIONS;
                 progress.accept(stage);
             }
-            SystemClock.sleep(650);
-            result = subscribe(current, descriptor);
+            if (device.getBondState() == BluetoothDevice.BOND_BONDED) {
+                SystemClock.sleep(650);
+                result = subscribe(current, descriptor, 22);
+            }
         }
         requireSuccess(result);
         ensureOpen();
         ready = true;
     }
 
-    private void awaitBond(BluetoothDevice device, BondEvents pairing, boolean mayStart) throws IOException {
+    private void awaitBond(BluetoothDevice device, BondEvents pairing) throws IOException {
         long start = SystemClock.elapsedRealtime();
         boolean observedPairing = false;
         while (true) {
@@ -143,16 +163,8 @@ final class BleRadio extends BluetoothGattCallback implements RadioSession.Link 
             int state = device.getBondState();
             observedPairing |= pairing.observed || state == BluetoothDevice.BOND_BONDING;
             long elapsed = SystemClock.elapsedRealtime() - start;
-            switch (BleHandshake.bondResult(state, observedPairing, mayStart, elapsed)) {
+            switch (BleHandshake.bondResult(state, observedPairing, elapsed)) {
                 case READY -> { return; }
-                case START -> {
-                    // Private mode sends its own request for an authenticated bond with PIN.
-                    // Fall back once when the radio did not start a system pairing attempt.
-                    mayStart = false;
-                    if (!pairing.observed && !device.createBond() && device.getBondState() == BluetoothDevice.BOND_NONE) {
-                        throw new Failure(Stage.PAIRING, NOT_STARTED);
-                    }
-                }
                 case REFUSED -> throw new Failure(Stage.PAIRING, NOT_STARTED);
                 case TIMED_OUT -> throw new Failure(Stage.PAIRING, TIMEOUT);
                 case WAIT -> SystemClock.sleep(200);
@@ -177,7 +189,7 @@ final class BleRadio extends BluetoothGattCallback implements RadioSession.Link 
         }
     }
 
-    private int subscribe(BluetoothGatt current, BluetoothGattDescriptor descriptor) throws IOException {
+    private int subscribe(BluetoothGatt current, BluetoothGattDescriptor descriptor, int seconds) throws IOException {
         ensureOpen();
         var response = new CompletableFuture<Integer>();
         descriptorWrite = response;
@@ -190,7 +202,7 @@ final class BleRadio extends BluetoothGattCallback implements RadioSession.Link 
                 descriptor.setValue(value);
                 if (!current.writeDescriptor(descriptor)) throw new Failure(stage, NOT_STARTED);
             }
-            return await(response, 22);
+            return await(response, seconds);
         } finally { descriptorWrite = null; }
     }
 

@@ -15,6 +15,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/* Primary BLE advertisement including NUS. A full name, when supplied, also goes in the scan response. */
+uint8_t GATT_Advertisement(const char *name, uint8_t *adv, uint8_t *rsp, uint8_t *rsp_len);
+
 #define GATT_MTU      23
 #define GATT_CHUNK    (GATT_MTU - 3)     /* bytes in one notification */
 

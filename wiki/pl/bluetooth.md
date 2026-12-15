@@ -1,6 +1,6 @@
 # Bluetooth i parowanie
 
-Układ radia obsługuje Bluetooth LE. W standardowej konfiguracji SQ3A radio wymaga sparowania z telefonem lub komputerem. Nazwę używaną podczas wykrywania ustawisz w **SYSTEM → NAZWA RADIA**.
+Sterowanie radiem z aplikacji Android i programatora WWW korzysta z Bluetooth LE (BLE). Standardowa konfiguracja wymaga sparowania z telefonem lub komputerem. Nazwę używaną podczas wykrywania ustawisz w **SYSTEM → NAZWA RADIA**.
 
 ![Ustawienie Bluetooth w menu radia](img/pl/bluetooth.png)
 
@@ -9,6 +9,7 @@ Układ radia obsługuje Bluetooth LE. W standardowej konfiguracji SQ3A radio wym
 | Pozycja | Przeznaczenie |
 | --- | --- |
 | `BLUETOOTH` | Włącza łącze BLE i przywraca je przy rozruchu, jeśli zapis ustawień jest aktywny. |
+| **PAROWANIE BT** | Pokazuje nazwę Bluetooth radia, odlicza dwie minuty i wyświetla sześciocyfrowy PIN. |
 | `BLE SCAN` | Ustawia urządzenia według siły sygnału. {{MENU}} pokazuje szczegóły, {{1}} zmienia tryb skanowania, {{0}} czyści widok. |
 | `BT BEACON` | Rozgłasza nazwę, iBeacon lub adres. {{MENU}} przełącza rozgłaszanie, strzałki ustawiają odstęp. |
 | `BT SERIAL` | Terminal szeregowy BLE. {{MENU}} pozwala wpisać wiersz tekstu. |
@@ -20,11 +21,11 @@ Pełna lista jest w [katalogu Bluetooth](apps-bluetooth.md).
 
 ## Parowanie {#pairing}
 
-1. Włącz **BLUETOOTH → BLUETOOTH**. Jeśli było już włączone, wyłącz je i włącz ponownie. Standardowe okno parowania trwa dwie minuty.
-2. Wybierz radio w przeglądarce lub w SQ3A Radio na Androidzie. W systemowym oknie wpisz sześciocyfrowy kod pokazany przez radio.
-3. W `BT SERIAL` lub `BT CPS` możesz otworzyć krótsze okno parowania klawiszem {{5}}. Wcześniej sparowane urządzenie zwykle łączy się bez ponownego wpisywania kodu.
+1. Wybierz w radiu **MENU → BLUETOOTH → PAROWANIE BT**. W starszym firmware okno otwiera ponowne włączenie Bluetooth.
+2. Wybierz nazwę radia w Chrome, Edge lub aplikacji **Baofeng UV5R**. W systemowym oknie wpisz sześciocyfrowy kod z ekranu radia.
+3. Aby dodać drugie urządzenie, rozłącz pierwsze i ponownie otwórz **Parowanie BT**. Telefon i komputer zapamiętują pary niezależnie. Radio obsługuje jedną aktywną sesję sterowania naraz.
 
-Gdy radio odrzuca połączenie, rozłącz inne urządzenie sterujące. W razie błędu zapisanej pary usuń ją w systemowych ustawieniach Bluetooth, otwórz okno parowania ponownie i wpisz bieżący kod.
+Gdy radio odrzuca połączenie, rozłącz inne urządzenie sterujące i zamknij na nim aplikację lub kartę, która automatycznie wznawia połączenie. W razie błędu zapisanej pary usuń ją w systemowych ustawieniach Bluetooth, otwórz okno parowania ponownie i wpisz bieżący kod. Ekran **Dane Bluetooth** służy do diagnostyki.
 
 ## Łącze podczas nadawania {#while-transmitting}
 

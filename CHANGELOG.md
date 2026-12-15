@@ -2,6 +2,9 @@
 
 ## Niewydane
 
+- **Bluetooth LE.** Radio ma ekran **Bluetooth → Parowanie BT** z nazwą urządzenia, kodem PIN i odliczaniem. Można sparować kolejno telefon i komputer. Jednocześnie działa jedna sesja sterowania.
+- Identyfikator usługi radia jest dostępny już w podstawowej reklamie BLE. Radio ponawia pakiety rozsyłające klucze, jeśli kolejka kontrolera jest zajęta. Baofeng UV5R 0.2.7 i programator WWW poprawiają wybór radia oraz komunikaty o błędach wykrywania, połączenia i parowania.
+
 ## S.10.36 · 15 grudnia 2026
 
 ### Odbiór, mikrofon i aktualizacje

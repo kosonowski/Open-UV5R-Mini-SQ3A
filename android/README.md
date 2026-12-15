@@ -16,7 +16,7 @@ APK powstaje w `app/build/outputs/apk/debug/app-debug.apk`. Kompilacja debug sł
 
 ## Połączenie i pozycja
 
-1. Wybierz **Połącz przez Bluetooth** albo **Połącz przez USB** z przewodem K1 i adapterem USB OTG. Przy pierwszym połączeniu BLE w radiu włącz **MENU → BLUETOOTH → BLUETOOTH**. Gdy Bluetooth jest już włączony, wyłącz go i włącz ponownie, aby otworzyć na dwie minuty okno parowania. Klawisz `5` w aplikacji BT SERIAL lub BT CPS także otwiera okno parowania. W Androidzie wybierz radio, naciśnij **Sparuj** i wpisz w systemowym oknie sześć cyfr wyświetlonych przez radio. Przy prawidłowo zapisanej parze aplikacja przechodzi bezpośrednio do połączenia.
+1. Wybierz **Połącz przez Bluetooth** albo **Połącz przez USB** z przewodem K1 i adapterem USB OTG. Przy pierwszym połączeniu BLE wybierz w radiu **MENU → Bluetooth → Parowanie BT**. W aplikacji wybierz nazwę widoczną na radiu, naciśnij **Sparuj** i wpisz w systemowym oknie sześć cyfr z ekranu radia. W starszym firmware okno parowania otwiera ponowne włączenie Bluetooth. Zapisana para umożliwia połączenie bez wpisywania kodu.
 2. Odczytaj ekran, użyj klawiszy albo otwórz listę ustawień zwróconych przez radio. Przytrzymanie przycisku na ekranie odpowiada długiemu naciśnięciu klawisza na radiu.
 3. W radiu ustaw znak wywoławczy w APRS, wróć na ekran główny i zatrzymaj skanowanie. W Androidzie wybierz **GPS dla APRS → Odczytaj pozycję z GPS**, przyznaj dokładną lokalizację i potwierdź **Zapisz pozycję w radiu**. Po potwierdzeniu z radia możesz ponownie otworzyć APRS.
 

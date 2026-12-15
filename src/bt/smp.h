@@ -41,10 +41,12 @@ bool     SMP_LongTermKey(const uint8_t rand[8], uint16_t ediv, uint8_t ltk[16]);
  * or 0: the long-term key, its EDIV and Rand, the identity key, the identity address. */
 void     SMP_Encrypted(void);
 int      SMP_Key(int i, uint8_t *out);
+void     SMP_KeysSent(void);             /* after the transport has accepted every requested key packet */
 /* after SMP_Reset: the key and (static random) address that are the radio's under any address; the key least significant byte first */
 void     SMP_Identity(const uint8_t irk[16], const uint8_t addr[6]);
 void     SMP_NeedKey(bool on);          /* after SMP_Reset: no pairing without a passkey */
 bool     SMP_IsEncrypted(void);
+bool     SMP_NewBond(void);
 
 typedef enum { SMP_IDLE, SMP_PAIRING, SMP_PAIRED, SMP_FAILED } SmpState_t;
 SmpState_t SMP_State(void);

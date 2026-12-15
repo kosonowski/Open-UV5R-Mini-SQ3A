@@ -80,6 +80,7 @@ static struct {
 	uint8_t  rr, rw, rn;
 	uint32_t reports, dropped, events;
 	uint8_t  addr[6];                    /* our random static address, most significant byte first */
+	uint8_t  adv[BT_ADV_MAX], rsp[2u + NAME_LEN];
 	/* L2CAP frames received on the connection, handled in BTLE_Tick (the main loop) */
 	uint8_t  in[IN_N][GATT_MTU + 8];
 	uint8_t  in_len[IN_N];
@@ -393,10 +394,10 @@ int hci_packet_handler(uint8_t type, const uint8_t *packet, uint16_t size)
 					id[i] = R.addr[5 - i];
 				SMP_Reset(R.peer, R.peer_type, s_ra, 1, s_er, random_bytes);
 				SMP_Identity(s_irk, id);
-				SMP_NeedKey(s_private);
+				SMP_NeedKey(BT_PAIRED_ONLY || s_private);
 			}
 			s_ltk_due = s_enc_due = 0;
-			s_sec_due = s_guard = s_private;
+			s_sec_due = s_guard = BT_PAIRED_ONLY || s_private;
 			s_conn_ms = SYSTEM_Ms();
 			s_upd_due = 1;
 			s_upd_n = 0;
@@ -688,21 +689,11 @@ static void air_new(void)
 
 static void adv_set(uint8_t kind)
 {
-	static uint8_t ADV[5u + NAME_LEN];
-	static const uint8_t RSP[] = { 17, 0x07, 0x9E, 0xCA, 0xDC, 0x24, 0x0E, 0xE5, 0xA9, 0xE0, 0x93, 0xF3, 0xA3, 0xB5,
-	                               0x01, 0x00, 0x40, 0x6E };
-	uint8_t n = 3;
+	uint8_t rsp_len = 0, adv_len = 0;
 	bool named = !s_private || SMP_Pairable();
 
-	ADV[0] = 2;
-	ADV[1] = 0x01;
-	ADV[2] = 0x06;
-	if (named) {                             /* the name only where it is meant to be found */
-		for (n = 5; n < 5u + NAME_LEN && gRadioName[n - 5u]; n++)
-			ADV[n] = (uint8_t)gRadioName[n - 5u];
-		ADV[3] = (uint8_t)(n - 4u);
-		ADV[4] = 0x09;
-	}
+	if (kind == 1)
+		adv_len = GATT_Advertisement(named ? gRadioName : 0, R.adv, R.rsp, &rsp_len);
 	for (int i = 0; i < 6; i++)              /* to be found: the radio's own, which is what the phone keeps */
 		s_own[i] = kind == 2 ? s_air[1][i] : named ? R.addr[5 - i] : s_air[0][i];
 	le_controller_set_random_mac(s_own);
@@ -711,8 +702,8 @@ static void adv_set(uint8_t kind)
 			s_ra[i] = s_own[i];
 	/* ADV_IND (0): connectable and scannable, all three channels; every 100 ms: at 500 ms a PC's reconnects got stuck */
 	ll_hci_adv_set_params(160, 160, 0x100u, 0, (const uint8_t *)"\0\0\0\0\0\0", 7, 0);
-	ll_hci_adv_set_data(kind == 2 ? gBtRaw.adv_len : n, kind == 2 ? gBtRaw.adv : ADV);
-	ll_hci_adv_scan_response_set_data(kind == 2 ? 0 : sizeof RSP, RSP);
+	ll_hci_adv_set_data(kind == 2 ? gBtRaw.adv_len : adv_len, kind == 2 ? gBtRaw.adv : R.adv);
+	ll_hci_adv_scan_response_set_data(rsp_len, R.rsp);
 	ll_hci_adv_enable(1);
 }
 
@@ -789,7 +780,7 @@ void BTLE_Tick(void)
 	}
 	if (s_conn && s_sec_due) {           /* asks the phone to encrypt: with the key it has, or it pairs */
 		static const uint8_t REQ[2] = { 0x0B, 0x05 };
-		if (l2cap_send(L2CAP_CID_SMP, REQ, sizeof REQ))
+		if (SMP_State() != SMP_IDLE || l2cap_send(L2CAP_CID_SMP, REQ, sizeof REQ))
 			s_sec_due = 0;
 	}
 	if (s_conn && s_guard && SMP_IsEncrypted())
@@ -808,8 +799,8 @@ void BTLE_Tick(void)
 	if (s_conn && SMP_IsEncrypted() && s_key_at < 4) {
 		uint8_t k[SMP_MAX];
 		int n = SMP_Key(s_key_at, k);
-		if (!n || l2cap_send(L2CAP_CID_SMP, k, n))
-			s_key_at++;
+		if ((!n || l2cap_send(L2CAP_CID_SMP, k, n)) && ++s_key_at == 4u)
+			SMP_KeysSent();
 	}
 	if (s_conn && s_mic_row >= 4u) {     /* out of step for good: a new link, as the standard says */
 		s_mic_row = 0;
@@ -834,9 +825,16 @@ void BTLE_Tick(void)
 }
 
 /* ------------------------------------------------------------------ pairing (bt/bt.h) */
-void BT_SetPairable(bool on) { SMP_SetPairable(on); }
+void BT_SetPairable(bool on)
+{
+	SMP_SetPairable(on);
+	/* A client that reached the radio before pairing was opened can still be holding the slot. */
+	if (on && s_conn && !SMP_IsEncrypted())
+		ll_hci_disconnect(s_handle, 0x13);
+}
 void BT_Quiet(bool on) { s_quiet = on; }
 bool BT_Pairable(void) { return SMP_Pairable(); }
+bool BT_NewBond(void) { return s_conn && s_key_at >= 4u && SMP_NewBond(); }
 
 BT_PairState_t BT_PairState(void)
 {

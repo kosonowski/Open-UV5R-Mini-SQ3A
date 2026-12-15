@@ -206,6 +206,7 @@ SmpState_t SMP_State(void) { return (SmpState_t)S.state; }
 int32_t SMP_Passkey(void) { return S.state == SMP_PAIRING ? S.passkey : -1; }
 uint8_t SMP_FailReason(void) { return S.reason; }
 bool SMP_IsEncrypted(void) { return S.encrypted; }
+bool SMP_NewBond(void) { return S.encrypted && S.state == SMP_PAIRED && S.bond && !S.keys_due; }
 
 static int fail(uint8_t *out, uint8_t reason)
 {
@@ -233,17 +234,19 @@ int SMP_Input(const uint8_t *in, int len, uint8_t *out)
 		auth = in[3];
 		maxkey = in[4];
 		rdist = in[6];
-		if (S.need_key && !((auth & AUTH_MITM) && (io == 0x02 || io == 0x04)))
+		bool passkey = (S.need_key || (auth & AUTH_MITM)) && (io == 0x02 || io == 0x04);
+		bool bond = (auth & 3u) == AUTH_BOND && (rdist & 1u) && passkey;
+		if (S.need_key && !bond)
 			return fail(out, R_AUTH_REQ);
-		if (maxkey < 7 || maxkey > 16)
+		/* The GATT link uses full 128-bit encryption keys, including on reconnect. */
+		if (maxkey != 16)
 			return fail(out, R_ENC_KEY_SIZE);
+		S.bond = bond;
 		for (int i = 0; i < 7; i++)
 			S.preq[i] = in[i];
-		S.bond = (auth & 3u) == AUTH_BOND && (rdist & 1u) && (auth & AUTH_MITM) && (io == 0x02 || io == 0x04);   /* only by passkey */
-		/* the method: passkey entry when the phone asks for MITM and can type (KeyboardOnly 2, KeyboardDisplay 4) */
 		zero(S.tk, 16);
 		S.passkey = -1;
-		if ((auth & AUTH_MITM) && (io == 0x02 || io == 0x04)) {
+		if (passkey) {
 			uint8_t r[4];
 			S.rnd(r, 4);
 			S.passkey = (int32_t)(((uint32_t)r[0] | (uint32_t)r[1] << 8 | (uint32_t)r[2] << 16 |
@@ -268,6 +271,8 @@ int SMP_Input(const uint8_t *in, int len, uint8_t *out)
 		return 7;
 	}
 	case OP_CONFIRM:
+		if (!S.pairable)
+			return fail(out, R_NOT_SUPPORTED);
 		if (S.step != 1 || len != 17)
 			return fail(out, R_UNSPECIFIED);
 		for (int i = 0; i < 16; i++)
@@ -279,12 +284,19 @@ int SMP_Input(const uint8_t *in, int len, uint8_t *out)
 		return 17;
 	case OP_RANDOM: {
 		uint8_t c[16];
+		if (!S.pairable)
+			return fail(out, R_NOT_SUPPORTED);
 		if (S.step != 2 || len != 17)
 			return fail(out, R_UNSPECIFIED);
 		SMP_C1(S.tk, in + 1, S.preq, S.pres, S.iat, S.ia, S.rat, S.ra, c);
 		if (!same(c, S.mconfirm, 16))
 			return fail(out, S.passkey >= 0 ? R_PASSKEY_FAILED : R_CONFIRM_FAILED);
 		SMP_S1(S.tk, S.srand, in + 1, S.stk);
+		if (S.bond) {
+			S.rnd(S.krand, 8);
+			S.rnd(S.kediv, 2);
+			S.krand[0] |= 1u;            /* EDIV and Rand together must not equal the STK identifier */
+		}
 		out[0] = OP_RANDOM;
 		for (int i = 0; i < 16; i++)
 			out[1 + i] = S.srand[i];
@@ -313,7 +325,7 @@ bool SMP_LongTermKey(const uint8_t rand[8], uint16_t ediv, uint8_t ltk[16])
 	for (int i = 0; i < 8; i++)
 		zero_id = zero_id && rand[i] == 0;
 	if (zero_id) {                       /* the short-term key, during pairing */
-		if (S.step != 3)
+		if (S.step != 3 || !S.pairable)
 			return false;
 		for (int i = 0; i < 16; i++)
 			ltk[i] = S.stk[i];
@@ -341,8 +353,6 @@ int SMP_Key(int i, uint8_t *out)
 		return 0;
 	switch (i) {
 	case 0:
-		S.rnd(S.krand, 8);
-		S.rnd(S.kediv, 2);
 		out[0] = OP_ENC_INFO;
 		ltk_for((uint16_t)(S.kediv[0] | S.kediv[1] << 8), S.krand, out + 1);
 		return 17;
@@ -359,7 +369,6 @@ int SMP_Key(int i, uint8_t *out)
 			out[1 + k] = S.irk[k];
 		return 17;
 	default:
-		S.keys_due = false;
 		out[0] = OP_ID_ADDR;
 		out[1] = 1;                      /* static random */
 		for (int k = 0; k < 6; k++)
@@ -367,3 +376,5 @@ int SMP_Key(int i, uint8_t *out)
 		return 8;
 	}
 }
+
+void SMP_KeysSent(void) { S.keys_due = false; }

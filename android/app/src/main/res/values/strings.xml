@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="scan_key_description">Hash, function F. Hold to toggle scanning.</string>
     <string name="scan_key_help">Scan list: from the home screen, tap # / F, then MENU. Hold # / F to toggle scanning.</string>
     <string name="app_name">Baofeng UV5R</string>
@@ -10,12 +10,12 @@
     <string name="language">App language</string>
     <string name="language_system">System language</string>
     <string name="ble_help">How do I pair the radio?</string>
-    <string name="ble_help_text">On the radio, open MENU → BLUETOOTH and enable Bluetooth. If Bluetooth is already on, turn it off and on to reopen the pairing window. You can also press 5 in BT SERIAL or BT CPS. Disconnect any other device controlling the radio. Return to Baofeng UV5R, choose your radio and enter the six digits from its screen in the Android dialog. If your phone remembers an old bond and the connection still fails, forget that radio in the phone settings and pair again.</string>
+    <string name="ble_help_text">On the radio, choose MENU → Bluetooth → BT Pairing. Select the Bluetooth name shown on the radio and enter its six-digit PIN in Android. With older firmware, switch Bluetooth off and on to open the pairing window. Disconnect an active session on another phone or computer first. If a previously paired radio refuses encryption, forget it in the Android Bluetooth settings and pair it again.</string>
     <string name="ble_phone_settings">Bluetooth settings</string>
     <string name="ble_paired">paired</string>
     <string name="ble_pair_needed">pairing required</string>
     <string name="ble_pair_new">Pair a new radio</string>
-    <string name="ble_pair_prompt">Re-enable Bluetooth on the radio to open its pairing window. Tap Pair and enter the six-digit code from the radio screen in the Android dialog.</string>
+    <string name="ble_pair_prompt">Open Bluetooth → BT Pairing on the radio. Tap Pair and enter the six-digit code from the radio screen when Android asks.</string>
     <string name="ble_pair_action">Pair</string>
     <string name="ble_wait_pin">Waiting for pairing. If Android shows a pairing notification, open it. When asked for a PIN, enter the code from the radio screen.</string>
     <string name="ble_pair_timeout">Pairing timed out. Reopen the pairing window on the radio and try again.</string>
@@ -35,7 +35,8 @@
     <string name="disconnected">Radio disconnected</string>
     <string name="connected">Connected · %1$s</string>
     <string name="searching">Looking for a radio with the BLE remote service…</string>
-    <string name="no_ble">No SQ3A radio found. Enable Bluetooth on the radio and open its pairing window if this is the first connection.</string>
+    <string name="no_ble">No available radio found. Open Bluetooth → BT Pairing on the radio and disconnect any other active session. With older firmware, switch Bluetooth off and on.</string>
+    <string name="ble_scan_failed">Bluetooth scanning failed (code %1$d). Check whether Bluetooth is enabled and try again.</string>
     <string name="bt_off">Enable Bluetooth in your phone settings.</string>
     <string name="no_usb">Connect a supported K1 cable over USB OTG.</string>
     <string name="select_usb">Select a cable</string>

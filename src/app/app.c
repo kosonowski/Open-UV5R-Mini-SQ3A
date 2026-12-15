@@ -100,7 +100,7 @@
 #endif
 
 
-typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, SCREEN_SCAN_LIST } Screen_t;
+typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, SCREEN_SCAN_LIST, SCREEN_BT_PAIR } Screen_t;
 static const AppDef_t *s_app;            /* the app open (SCREEN_APP) */
 
 static Screen_t s_screen;
@@ -1338,7 +1338,8 @@ static const SetItem_t DAYLIGHT = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2
 #define M_MENU_VERSION (M_PCINST + 1)   /* display preference on the radio */
 #define M_LOW_BATT_LED (M_MENU_VERSION + 1)
 #define M_DAYLIGHT (M_LOW_BATT_LED + 1)
-#define M_COUNT    (M_DAYLIGHT + 1)
+#define M_BT_PAIR  (M_DAYLIGHT + 1)
+#define M_COUNT    (M_BT_PAIR + 1)
 
 static const SetItem_t *menu_setting(int id)
 {
@@ -1355,7 +1356,7 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
  * section to the next, so a number typed on any page goes straight to its item. CHANNEL holds what a channel keeps
  * (SAVE CH writes it), and squelch. The hidden items (REGION, TX LOCK, PC INSTALL) are the last of SYSTEM. */
 #define SI(n) (M_SET0 + (n))             /* SET_ITEMS row n */
-#define BT_ROW (MON_ENABLE && BT_LE_ENABLE)  /* BLUETOOTH ON/OFF, before the Bluetooth apps */
+#define BT_ROW (MON_ENABLE && BT_LE_ENABLE)
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
@@ -1421,15 +1422,18 @@ static uint8_t s_menu_num, s_menu_num_len;   /* an item number being typed */
 static uint8_t sec_item(int sec, int r)
 {
 	const Section_t *t = &SECTIONS[sec];
-	if (t->bt && BT_ROW && r-- == 0)
-		return SI(29);
+	if (t->bt && BT_ROW) {
+		if (r < 2)
+			return r == 0 ? SI(29) : M_BT_PAIR;
+		r -= 2;
+	}
 	return t->items ? t->items[r] : (uint8_t)(M_APP0 + (t->bt ? MODULES_Count(false) : 0) + r);
 }
 
 static int sec_len(int sec)
 {
 	if (!SECTIONS[sec].items)
-		return MODULES_Count(SECTIONS[sec].bt) + (SECTIONS[sec].bt ? BT_ROW : 0);
+		return MODULES_Count(SECTIONS[sec].bt) + (SECTIONS[sec].bt ? 2 * BT_ROW : 0);
 	return SECTIONS[sec].n - (sec == SEC_SYSTEM && !s_menu_hidden ? HIDDEN_N : 0);
 }
 
@@ -1482,6 +1486,7 @@ static const char *menu_name(int i)
 	case M_BATCAL:  return "BATTERY CAL";
 	case M_BTNMAP:  return "BUTTON MAP";
 	case M_SCANLIST: return "SCAN LIST";
+	case M_BT_PAIR:  return "BT PAIRING";
 	case M_REGION:  return "REGION";
 	case M_TXLOCK:  return "TX LOCK";
 	case M_PCINST:  return "PC INSTALL";
@@ -1955,7 +1960,7 @@ static const char *menu_value(int i, char *b)
 #else
 	case M_CHSAVE: case M_CHDEL: case M_SCANADD: return "NO SAVE";
 #endif
-	case M_SLEEPNOW: case M_BTNMAP: case M_SCANLIST: return "PRESS MENU";
+	case M_SLEEPNOW: case M_BTNMAP: case M_SCANLIST: case M_BT_PAIR: return "PRESS MENU";
 	case M_NAME:
 		return s_menu_edit ? s_name_buf : gRadioName;
 	case M_ZONE:
@@ -4271,19 +4276,28 @@ static void call_app(const char *d)
 #define PAIR_MS 120000u
 static uint32_t s_pair_ms;               /* gAppsUptimeMs when pairing mode ends */
 
-/* BLUETOOTH in the menu. On: a phone can pair for two minutes; after that the link is for those that have */
+static void bt_pair_start(void)
+{
+	s_bt_on = gMonBt = 1;
+	BT_SetPairable(true);
+	s_pair_ms = gAppsUptimeMs + PAIR_MS;
+}
+
+/* Preserve the local power switch's pairing shortcut. Remote settings must not open the window. */
 static void bt_switch(void)
 {
 	gMonBt = s_bt_on;
-	BT_SetPairable(s_bt_on);
-	s_pair_ms = gAppsUptimeMs + PAIR_MS;
-	if (s_bt_on)
+	if (s_bt_on && KEYBOARD_Poll() != KEY_INVALID) {
+		bt_pair_start();
 		note("PAIR YOUR PHONE NOW", COLOR_INFO);
-	else if (!bt_app(s_app))
-		BT_Init(0);
+	} else if (!s_bt_on) {
+		BT_SetPairable(false);
+		if (!bt_app(s_app))
+			BT_Init(0);
+	}
 }
 
-/* Not in BT SERIAL and BT CHIRP: they have a pairing mode and a line for it, and are for anybody */
+/* BT SERIAL and BT CHIRP have their own pairing display. */
 static void bt_pair_tick(void)
 {
 	static char pin[12] = "CODE ";
@@ -4294,11 +4308,20 @@ static void bt_pair_tick(void)
 	BT_Private(gMonBt && !theirs);
 	if (theirs)
 		return;
-	if (BT_Pairable() && BT_PairState() == BT_PAIR_PAIRED) {
+	if (BT_Pairable() && BT_NewBond()) {
 		note("PHONE PAIRED", COLOR_ACCENT);
 		BT_SetPairable(false);
 	} else if (BT_Pairable() && (int32_t)(gAppsUptimeMs - s_pair_ms) >= 0)
 		BT_SetPairable(false);
+	if (s_screen == SCREEN_BT_PAIR) {
+		if (BT_Pairable()) {
+			light_wake();
+			sleep_wake();
+		}
+		if (gAppsUptimeMs % (pk < 0 ? 500u : 100u) < APP_TICK_MS)
+			s_redraw = true;
+		return;
+	}
 	if (pk >= 0) {                       /* typed on the phone */
 		for (int i = 10; i >= 5; i--, pk /= 10)
 			pin[i] = (char)('0' + pk % 10);
@@ -4316,6 +4339,39 @@ static void bt_pair_tick(void)
 			s_note_ms = 0;
 	}
 }
+
+#if BT_LE_ENABLE
+static void draw_bt_pair(void)
+{
+	int32_t pin = BT_Passkey();
+	bool pairing = BT_Pairable();
+	char value[7];
+
+	ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
+	UI_TitleBar(UI_Local("BT PAIRING"), 0);
+	about_line(UI_Local("BT DEVICE NAME"), 19, COLOR_DIM);
+	about_line(gRadioName, 31, COLOR_TEXT);
+	ST7735S_FillRect(7, 45, 114, 1, COLOR_BAR);
+	if (pin >= 0 && pairing) {
+		for (int i = 5; i >= 0; i--, pin /= 10)
+			value[i] = (char)('0' + pin % 10);
+		value[6] = 0;
+		about_line(UI_Local("ENTER PIN ON DEVICE"), 52, COLOR_INFO);
+		UI_PrintString(value, 28, 73, COLOR_ACCENT, COLOR_BG, 2);
+	} else if (!pairing && BT_NewBond()) {
+		about_line(UI_Local("DEVICE PAIRED"), 65, COLOR_ACCENT);
+	} else if (pairing) {
+		about_line(UI_Local(BT_IsConnected() || BT_PairState() == BT_PAIR_PAIRED ? "DISCONNECT CLIENT" :
+		                   BT_PairState() == BT_PAIR_FAILED ? "BT PAIR FAILED" : "FIND RADIO VIA BLE"), 59, COLOR_INFO);
+		char *end = put_num(value, (unsigned)((s_pair_ms - gAppsUptimeMs + 999u) / 1000u));
+		copy_text(end, " s", 3);
+		about_line(value, 77, COLOR_TEXT);
+	} else {
+		about_line(UI_Local("BT PAIRING CLOSED"), 65, COLOR_DIM);
+	}
+	about_line(UI_Local("MENU AGAIN  EXIT"), 115, COLOR_DIM);
+}
+#endif
 #else
 static void bt_switch(void) {}
 #endif
@@ -4329,6 +4385,7 @@ static void bg_tick(void)
 
 	if (BT_IsConnected() || taken)
 		alone = gAppsUptimeMs;
+	bt_pair_tick();
 	if (gMonBt && (!taken || s_app == &APP_UPDATE)) {
 		if (gMonBt == 2 && gAppsUptimeMs - alone > 300000u)   /* on by itself, and off by itself */
 			gMonBt = 0;
@@ -4336,7 +4393,6 @@ static void bg_tick(void)
 	}
 	if (gMonBt < 2 && gMonBt != s_bt_on && !CRASH_Safe())   /* BT SERIAL's 9 */
 		s_bt_on = gMonBt;
-	bt_pair_tick();
 #endif
 	if (s_bg)
 		bg_run(!taken);
@@ -4403,6 +4459,16 @@ static void menu_enter(void)
 		return;
 	}
 	switch (s_menu_sel) {
+#if BT_ROW
+	case M_BT_PAIR:
+		if (KEYBOARD_Poll() == KEY_INVALID)
+			s_menu_say = "PRESS IT ON THE RADIO";
+		else {
+			bt_pair_start();
+			go(SCREEN_BT_PAIR);
+		}
+		return;
+#endif
 #if KEYTEST_ENABLE
 	case M_KEYTEST:
 		KEYTEST_Run();
@@ -7377,7 +7443,19 @@ void APP_Tick(void)
 				s_help_top++;
 				s_redraw = true;
 			}
-		} else if (s_screen == SCREEN_SCAN_LIST)
+		}
+#if BT_ROW
+		else if (s_screen == SCREEN_BT_PAIR) {
+			if (k == KEY_ACT_EXIT) {
+				BT_SetPairable(false);
+				go(SCREEN_MENU);
+			} else if (k == KEY_ACT_MENU && KEYBOARD_Poll() != KEY_INVALID) {
+				bt_pair_start();
+				s_redraw = true;
+			}
+		}
+#endif
+		else if (s_screen == SCREEN_SCAN_LIST)
 			key_scan_list(KEY_BASE(k));
 		else if (k == KEY_HASH && !gTextActive)
 			s_fkey = !s_fkey;                    /* F; while typing (ui/textentry.h) # is the field's letters/numbers */
@@ -7506,6 +7584,10 @@ void APP_Tick(void)
 		}
 	} else if (s_redraw && s_screen == SCREEN_ABOUT)
 		draw_about();
+#if BT_ROW
+	else if (s_redraw && s_screen == SCREEN_BT_PAIR)
+		draw_bt_pair();
+#endif
 	else if (s_redraw && s_screen == SCREEN_SCAN_LIST)
 		draw_scan_list();
 	else if (s_redraw && s_screen == SCREEN_HELP)

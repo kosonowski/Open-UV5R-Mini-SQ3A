@@ -10,12 +10,12 @@
     <string name="language">Język aplikacji</string>
     <string name="language_system">Język systemu</string>
     <string name="ble_help">Jak sparować radio?</string>
-    <string name="ble_help_text">W radiu wybierz MENU → BLUETOOTH i włącz Bluetooth. Jeśli jest już włączony, wyłącz go i włącz ponownie, aby otworzyć okno parowania. W BT SERIAL lub BT CPS możesz też nacisnąć 5. Rozłącz inne urządzenie sterujące radiem. Wróć do aplikacji Baofeng UV5R, wybierz radiotelefon i wpisz w oknie Androida sześć cyfr z jego ekranu. Jeśli telefon pamięta starą parę i nadal odmawia połączenia, usuń tylko to parowanie w ustawieniach telefonu i sparuj ponownie.</string>
+    <string name="ble_help_text">W radiu wybierz MENU → Bluetooth → Parowanie BT. Wybierz nazwę Bluetooth widoczną na radiu i wpisz sześciocyfrowy PIN w oknie Androida. W starszym firmware wyłącz i włącz Bluetooth, aby otworzyć okno parowania. Najpierw zakończ aktywne połączenie na drugim telefonie lub komputerze. Jeśli wcześniej sparowane radio odmawia szyfrowania, usuń parę w ustawieniach Bluetooth Androida i sparuj radio ponownie.</string>
     <string name="ble_phone_settings">Ustawienia Bluetooth</string>
     <string name="ble_paired">sparowane</string>
     <string name="ble_pair_needed">wymaga sparowania</string>
     <string name="ble_pair_new">Sparuj nowe radio</string>
-    <string name="ble_pair_prompt">Otwórz okno parowania w radiu, włączając ponownie Bluetooth. Po naciśnięciu „Sparuj” wpisz w oknie Androida sześciocyfrowy kod z ekranu radiotelefonu.</string>
+    <string name="ble_pair_prompt">W radiu otwórz Bluetooth → Parowanie BT. Wybierz „Sparuj” i wpisz sześć cyfr z ekranu radiotelefonu, gdy Android o nie poprosi.</string>
     <string name="ble_pair_action">Sparuj</string>
     <string name="ble_wait_pin">Czekam na sparowanie. Jeśli Android pokaże powiadomienie o parowaniu, otwórz je. Gdy pojawi się pole PIN, wpisz kod z ekranu radia.</string>
     <string name="ble_pair_timeout">Upłynął czas parowania. Włącz ponownie tryb parowania w radiu i spróbuj jeszcze raz.</string>
@@ -35,7 +35,8 @@
     <string name="disconnected">Radio niepołączone</string>
     <string name="connected">Połączono · %1$s</string>
     <string name="searching">Szukam radia z usługą zdalną BLE…</string>
-    <string name="no_ble">Nie znaleziono radia SQ3A. Włącz Bluetooth w radiu i otwórz okno parowania, jeśli telefon łączy się po raz pierwszy.</string>
+    <string name="no_ble">Brak dostępnego radia. Otwórz w nim Bluetooth → Parowanie BT i rozłącz inne aktywne połączenie. W starszym firmware wyłącz i włącz Bluetooth.</string>
+    <string name="ble_scan_failed">Skanowanie Bluetooth zakończyło się błędem (kod %1$d). Sprawdź, czy Bluetooth jest włączony, i spróbuj ponownie.</string>
     <string name="bt_off">Włącz Bluetooth w ustawieniach telefonu.</string>
     <string name="no_usb">Podłącz zgodny przewód K1 przez USB OTG.</string>
     <string name="select_usb">Wybierz przewód</string>

@@ -55,7 +55,7 @@ export default {
   "a-apply": "Zastosuj",
   "help-2": "Pomoc",
   "chrome-or-edge-and-a": "Użyj Chrome lub Edge oraz kompilacji z włączoną domyślnie opcją {0}. Przewód K1 podłącz, gdy radio pracuje w zwykłym trybie.",
-  "by-bluetooth-the-first-time": "Przy pierwszym połączeniu przez Bluetooth włącz go w menu radia. W ciągu dwóch minut kliknij Połącz i wybierz radio. Kod parowania pojawi się na jego ekranie. Po sparowaniu radio uruchamia Bluetooth automatycznie i odpowiada sparowanym urządzeniom.",
+  "by-bluetooth-the-first-time": "Przy pierwszym połączeniu wybierz w radiu MENU → Bluetooth → Parowanie BT. W programatorze kliknij Połącz przez Bluetooth, wybierz nazwę z ekranu radia i wpisz jego PIN, gdy system o niego poprosi. Przy starszym firmware wyłącz i włącz Bluetooth, aby otworzyć okno parowania. Radio obsługuje jedną aktywną sesję sterowania naraz.",
   "tap-a-key-for-a": "Kliknij klawisz, aby go nacisnąć, albo przytrzymaj go dłużej. Strona próbuje wznowić połączenie po odświeżeniu i po ponownym pojawieniu się radia w zasięgu.",
   "focus-btn": "Pełny ekran",
   "advanced": "Zaawansowane",

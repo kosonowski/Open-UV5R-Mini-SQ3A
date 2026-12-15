@@ -40,6 +40,21 @@ static void test_rnd(uint8_t *o, int n)
 		o[i] = (uint8_t)(rnd_n++ * 37u + 11u);
 }
 
+static void test_serial_advertisements(void)
+{
+	uint8_t adv[BT_ADV_MAX], rsp[BT_ADV_MAX], size;
+	uint8_t uuid[16];
+	le(uuid, "6E400001B5A3F393E0A9E50E24DCCA9E", 16);
+	CHECK(GATT_Advertisement(0, adv, rsp, &size) == 21 && size == 0);
+	CHECK(adv[0] == 2 && adv[1] == 0x01 && adv[2] == 0x06);
+	CHECK(adv[3] == 17 && adv[4] == 0x07 && !memcmp(adv + 5, uuid, 16));
+	CHECK(GATT_Advertisement("SQ3A", adv, rsp, &size) == 27 && size == 6);
+	CHECK(adv[21] == 5 && adv[22] == 0x09 && !memcmp(adv + 23, "SQ3A", 4));
+	CHECK(GATT_Advertisement("BAOFENG-1234", adv, rsp, &size) == BT_ADV_MAX && size == 14);
+	CHECK(adv[21] == 9 && adv[22] == 0x08 && !memcmp(adv + 23, "BAOFENG-", 8));
+	CHECK(rsp[0] == 13 && rsp[1] == 0x09 && !memcmp(rsp + 2, "BAOFENG-1234", 12));
+}
+
 static void test_smp(void)
 {
 	/* AES-128, FIPS-197 appendix C.1 */
@@ -75,7 +90,7 @@ static void test_smp(void)
 	{
 		static const uint8_t ia[6] = { 1, 2, 3, 4, 5, 0xC6 }, ra[6] = { 9, 8, 7, 6, 5, 0xC4 };
 		uint8_t er[16], o[SMP_MAX], o2[SMP_MAX], tk[16] = { 0 }, mrand[16], mconf[16], c[16], stk[16], ltk[16];
-		uint8_t req[7] = { 0x01, 0x04, 0x00, 0x05, 16, 0x00, 0x03 };   /* KeyboardDisplay, bond + MITM */
+		uint8_t req[7] = { 0x01, 0x04, 0x00, 0x01, 16, 0x00, 0x03 };   /* KeyboardDisplay, handset asks only to bond */
 		int n;
 		static const uint8_t id[6] = { 6, 5, 4, 3, 2, 0xC1 };
 		for (int i = 0; i < 16; i++)
@@ -87,6 +102,7 @@ static void test_smp(void)
 		SMP_SetPairable(true);
 		SMP_Reset(ia, 1, ra, 1, er, test_rnd);
 		SMP_Identity(er, id);
+		SMP_NeedKey(true);                        /* the radio requires PIN entry */
 		CHECK(SMP_Pairable() && SMP_State() == SMP_IDLE && SMP_Passkey() < 0);
 		n = SMP_Input(req, 7, o);
 		CHECK(n == 7 && o[0] == 0x02 && o[1] == 0x00 && o[3] == 0x05 && o[4] == 16 && o[6] == 0x03);
@@ -115,22 +131,27 @@ static void test_smp(void)
 		SMP_Encrypted();
 		CHECK(SMP_Key(2, o) == 17 && o[0] == 0x08 && !memcmp(o + 1, er, 16));
 		CHECK(SMP_Key(0, o) == 17 && SMP_Key(1, o2) == 11 && o[0] == 0x06 && o2[0] == 0x07);
-		CHECK(SMP_State() == SMP_PAIRED && SMP_IsEncrypted() && SMP_Passkey() < 0);
+		CHECK(SMP_State() == SMP_PAIRED && SMP_IsEncrypted() && !SMP_NewBond() && SMP_Passkey() < 0);
 		memcpy(c, o + 1, 16);                     /* the LTK the phone keeps, with EDIV and Rand */
 		{
 			uint8_t k[SMP_MAX];
-			CHECK(SMP_Key(3, k) == 8 && k[0] == 0x09 && k[1] == 1 && !memcmp(k + 2, id, 6) && !SMP_Key(0, k));
+			CHECK(SMP_Key(3, k) == 8 && k[0] == 0x09 && k[1] == 1 && !memcmp(k + 2, id, 6));
+			CHECK(SMP_Key(3, k) == 8 && !memcmp(k + 2, id, 6));   /* retry if the controller was busy */
+			CHECK(SMP_Key(0, k) == 17 && !memcmp(k + 1, c, 16));
+			SMP_KeysSent();
+			CHECK(!SMP_Key(0, k) && SMP_NewBond());
 		}
 		/* next connection (after a power cycle): the phone's EDIV/Rand give the same key back */
 		SMP_Reset(ia, 1, ra, 1, er, test_rnd);
 		CHECK(!SMP_IsEncrypted());
 		CHECK(SMP_LongTermKey(o2 + 3, (uint16_t)(o2[1] | o2[2] << 8), ltk) && !memcmp(ltk, c, 16));
 		SMP_Encrypted();
-		CHECK(!SMP_Key(0, o) && !SMP_Key(3, o) && SMP_State() == SMP_PAIRED);
+		CHECK(!SMP_Key(0, o) && !SMP_Key(3, o) && SMP_State() == SMP_PAIRED && !SMP_NewBond());
 		CHECK(!SMP_LongTermKey(z8, 0, ltk));      /* no short-term key outside a pairing */
 
 		/* a wrong passkey: Pairing Failed, passkey entry failed */
 		SMP_Reset(ia, 1, ra, 1, er, test_rnd);
+		SMP_NeedKey(true);
 		SMP_Input(req, 7, o);
 		memcpy(rsp, o, 7);
 		pk = (uint32_t)SMP_Passkey() + 1u;
@@ -154,7 +175,7 @@ static void test_smp(void)
 		CHECK(SMP_Input(pr, 17, o) == 17 && o[0] == 0x04);
 		CHECK(SMP_LongTermKey(z8, 0, ltk));
 		SMP_Encrypted();
-		CHECK(!SMP_Key(0, o) && SMP_State() == SMP_PAIRED);
+		CHECK(!SMP_Key(0, o) && SMP_State() == SMP_PAIRED && !SMP_NewBond());
 		SMP_Reset(ia, 1, ra, 1, er, test_rnd);
 		SMP_NeedKey(true);                        /* ... but not where a passkey is needed */
 		n = SMP_Input(jw, 7, o);
@@ -167,7 +188,50 @@ static void test_smp(void)
 		CHECK(SMP_Input(req, 6, o) == 2 && o[1] == 0x0A);
 		uint8_t small[7] = { 0x01, 0x04, 0x00, 0x05, 6, 0x00, 0x01 };
 		CHECK(SMP_Input(small, 7, o) == 2 && o[1] == 0x06);
+		SMP_Reset(ia, 1, ra, 1, er, test_rnd);
+		SMP_NeedKey(true);
+		CHECK(SMP_Input(req, 7, o) == 7);
 		SMP_SetPairable(false);
+		CHECK(SMP_Input(pc, 17, o) == 2 && o[1] == 0x05);
+	}
+}
+
+static void test_independent_bonds(void)
+{
+	static const uint8_t req[7] = { 0x01, 0x04, 0, 0x05, 16, 0, 0x01 };
+	static const uint8_t ra[6] = { 0x23, 0, 0, 0, 0, 0xC4 };
+	static const uint8_t er[16] = { 0xD6 }, no_id[8] = { 0 };
+	uint8_t ia[6] = { 0, 0, 0, 0, 0, 0xC6 };
+	uint8_t keys[2][17], ids[2][11];
+	for (uint8_t peer = 0; peer < 2; peer++) {
+		uint8_t rsp[7], out[SMP_MAX], tk[16] = { 0 }, confirm[17] = { 0x03 }, random[17] = { 0x04 };
+		ia[0] = peer;
+		SMP_Reset(ia, 1, ra, 1, er, test_rnd);
+		SMP_SetPairable(true);
+		SMP_NeedKey(true);
+		CHECK(SMP_Input(req, sizeof req, rsp) == 7);
+		uint32_t pin = (uint32_t)SMP_Passkey();
+		for (int i = 0; i < 3; i++)
+			tk[i] = (uint8_t)(pin >> (8 * i));
+		test_rnd(random + 1, 16);
+		SMP_C1(tk, random + 1, req, rsp, 1, ia, 1, ra, confirm + 1);
+		CHECK(SMP_Input(confirm, sizeof confirm, out) == 17);
+		CHECK(SMP_Input(random, sizeof random, out) == 17);
+		CHECK(SMP_LongTermKey(no_id, 0, out));
+		SMP_Encrypted();
+		CHECK(SMP_Key(0, keys[peer]) == 17 && SMP_Key(1, ids[peer]) == 11);
+		SMP_KeysSent();
+	}
+	CHECK(memcmp(keys[0], keys[1], sizeof keys[0]) != 0);
+	SMP_SetPairable(false);
+	for (uint8_t peer = 0; peer < 2; peer++) {
+		uint8_t key[16];
+		ia[0] = peer;
+		SMP_Reset(ia, 1, ra, 1, er, test_rnd);
+		uint16_t ediv = (uint16_t)(ids[peer][1] | ids[peer][2] << 8);
+		CHECK(SMP_LongTermKey(ids[peer] + 3, ediv, key) && !memcmp(key, keys[peer] + 1, 16));
+		SMP_Encrypted();
+		CHECK(SMP_IsEncrypted() && !SMP_NewBond());
 	}
 }
 
@@ -403,7 +467,9 @@ int main(void)
 		CHECK(n == 0 && rx_len == 3);
 	}
 
+	test_serial_advertisements();
 	test_smp();
+	test_independent_bonds();
 
 	printf("%d checks, %d failed\n", checks, fails);
 	return fails != 0;
