@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Jedno VFO** ma widok klasyczny, historię RX/TX i historię z 60-sekundowym wykresem dBm. Domyślna historia wykorzystuje większą nazwę kanału. W widoku siły sygnału klawisz **=** pokazuje czas ostatniego RX i TX oraz szczyt RX.
+
 - Lista kanałów programatora ma korektę głośności RX od −7 do +7. Radio stosuje ją też przy odbiorze w Dual Watch i Multiwatch.
 
 - Mapa klawiszy i edytor skrótów na radiu wyświetlają polskie nazwy aplikacji i znanych akcji, np. SKÓRKI SQ3A, KALKULATOR i RICKROLL ODTWÓRZ.

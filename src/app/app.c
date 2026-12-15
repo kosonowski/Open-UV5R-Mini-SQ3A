@@ -5,7 +5,11 @@
  * PTT-A + '=' at power-on, as stock (update/update_radio.c).
  */
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
+
+void *memset(void *dst, int value, size_t size);
+void *memcpy(void *dst, const void *src, size_t size);
 #include "app/app.h"
 #include "app/bcast.h"
 #include "driver/crash.h"
@@ -597,7 +601,8 @@ static bool cw_shown(void) { return false; }
 /* ------------------------------------------------------------------------------------------- main screen
  * Both sides at once (src/ui/screen_main.h): this fills the screen's snapshot from the radio state, and the screen
  * draws what changed. */
-static UiMain_t s_view;
+static UiMain_t s_view __attribute__((section(".ui_bss.main")));
+static void single_activity(UiMain_t *v, uint32_t freq, int ch);
 #define SCAN_DISPLAY_MS 1000u
 static Side_t   s_scan_display;         /* last displayed memory in the ordinary scan */
 static uint32_t s_scan_display_at;
@@ -1040,6 +1045,9 @@ static void main_view(UiMain_t *v)
 		v->mw_elapsed_s = (uint16_t)(1u + (seconds <= 5999u ? seconds : 5999u));   /* MM:SS up to 99:59 */
 	}
 	v->single = s_one && !dual_watch();
+	v->single_view = gSq3a.single_view;
+	if (v->single && v->single_view != SQ3A_VFO_CLASSIC)
+		single_activity(v, preview ? preview->vfo.freq : gVfo.freq, s_mr ? (preview ? preview->ch : s_ch) : -1);
 	v->signal_readout = gSq3a.signal_readout;
 	v->soft_tags = gSq3a.soft_tags != 0;
 	v->mic = 0;
@@ -1353,6 +1361,8 @@ static const SetItem_t MW_SKIP_TIME = NUMBER("MW SKIP TIME", &gSq3a.mw_skip, SQ3
 static const char *const L_CHANNEL_TAGS[] = { "CLASSIC", "SUBTLE" };
 static const SetItem_t CHANNEL_TAGS = CHOICES("CHANNEL TAGS", &gSq3a.soft_tags, 2, L_CHANNEL_TAGS);
 static const SetItem_t BLE_COMPAT = CHOICES("BLE COMPATIBILITY", &gSq3a.ble_compat, 2, L_ONOFF);
+static const char *const L_SINGLE_VIEW[] = { "RX/TX HISTORY", "CLASSIC", "HISTORY + GRAPH" };
+static const SetItem_t SINGLE_VIEW = CHOICES("SINGLE VFO VIEW", &gSq3a.single_view, 3, L_SINGLE_VIEW);
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1393,7 +1403,8 @@ static const SetItem_t BLE_COMPAT = CHOICES("BLE COMPATIBILITY", &gSq3a.ble_comp
 #define M_MW_SKIP  (M_MW_RETURN + 1)
 #define M_CHANNEL_TAGS (M_MW_SKIP + 1)
 #define M_BLE_COMPAT (M_CHANNEL_TAGS + 1)
-#define M_COUNT    (M_BLE_COMPAT + 1)
+#define M_SINGLE_VIEW (M_BLE_COMPAT + 1)
+#define M_COUNT    (M_SINGLE_VIEW + 1)
 
 static const SetItem_t *menu_setting(int id)
 {
@@ -1409,6 +1420,8 @@ static const SetItem_t *menu_setting(int id)
 		return &CHANNEL_TAGS;
 	if (id == M_BLE_COMPAT)
 		return &BLE_COMPAT;
+	if (id == M_SINGLE_VIEW)
+		return &SINGLE_VIEW;
 	return id == M_DAYLIGHT ? &DAYLIGHT : 0;
 }
 
@@ -1427,7 +1440,7 @@ static const uint8_t SEC_SYS[] = {
 	/* Audio and receive */
 	M_VOL, SI(31), SI(1), SI(43), SI(28), SI(35),
 	/* Display and signal meter */
-	SI(0), SI(15), SI(16), SI(40), SI(46), M_DAYLIGHT, M_CHANNEL_TAGS,
+	SI(0), SI(15), SI(16), SI(40), SI(46), M_DAYLIGHT, M_CHANNEL_TAGS, M_SINGLE_VIEW,
 	/* Battery, standby and sleep */
 	M_BATT, M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
 	/* Keys and menu */
@@ -1792,7 +1805,7 @@ static bool set_setting(const SetItem_t *it, int at)
 	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
 	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window ||
 	    it->var == &gSq3a.daylight || it->var == &gSq3a.soft_tags || it->var == &gSq3a.ble_compat ||
-	    it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip) {
+	    it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip || it->var == &gSq3a.single_view) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {
@@ -3227,18 +3240,22 @@ static unsigned mw_target_slot(void)
 	return s_side[1].mr && !s_mode[1] ? (unsigned)s_side[1].ch : CHANNEL_COUNT;
 }
 
+static int tuned_memory(void)
+{
+	if (s_asc.replying)
+		return (int)mw_target_slot();
+	if (s_peek) {
+		const Side_t *other = &s_side[s_active ^ 1u];
+		return mw_on_a() ? s_asc.candidate.ch : other->mr ? other->ch : -1;
+	}
+	return s_mr ? s_ch : -1;
+}
+
 int8_t APP_RxCorrection(void)
 {
-	int ch = s_mr ? s_ch : -1;
-
 	if (!s_xf_ok || PROGRAM_Busy())
 		return 0;
-	if (s_asc.replying)
-		ch = (int)mw_target_slot();
-	else if (s_peek) {
-		const Side_t *other = &s_side[s_active ^ 1u];
-		ch = mw_on_a() ? s_asc.candidate.ch : other->mr ? other->ch : -1;
-	}
+	int ch = tuned_memory();
 	return ch >= 0 ? CHANNEL_RxCorrection((uint16_t)ch, gVfo.freq) : 0;
 }
 
@@ -4140,46 +4157,155 @@ static struct {
 	uint8_t n;
 } s_heard __attribute__((section(".ram2.heard")));
 
-/* when each channel and frequency was last heard, for the main screen: the 48 heard last */
-#define SINCE_MAX 48u
-typedef struct { uint32_t freq, end; int16_t ch; } Since_t;   /* end 0: free */
-static Since_t s_since[SINCE_MAX] __attribute__((section(".ram2.since")));
+typedef struct {
+	uint32_t freq, end;
+	int16_t ch;
+	uint16_t duration;
+	uint8_t peak;
+} ActivityRecord_t;
+
+#define RX_HISTORY_SIZE 48u
+#define TX_HISTORY_SIZE 16u
+static ActivityRecord_t s_last_rx[RX_HISTORY_SIZE] __attribute__((section(".ui_bss.activity")));
+static ActivityRecord_t s_last_tx[TX_HISTORY_SIZE] __attribute__((section(".ui_bss.activity")));
+static struct {
+	uint32_t freq, start;
+	int16_t ch;
+	RadioState_t state;
+	uint8_t peak;
+} s_live_activity __attribute__((section(".ui_bss.activity")));
+static struct {
+	uint32_t freq, second;
+	int16_t ch;
+	uint8_t points[UI_HISTORY_POINTS];
+} s_signal_history __attribute__((section(".ui_bss.activity")));
 
 void APP_HeardClear(void)
 {
 	s_heard.n = 0;
-	for (unsigned i = 0; i < SINCE_MAX; i++)
-		s_since[i].end = 0;
+	memset(s_last_rx, 0, sizeof s_last_rx);
+	if (s_live_activity.state == RADIO_RX_OPEN)
+		s_live_activity.state = RADIO_RX;
 }
 
-static void since_put(uint32_t freq, int ch, uint32_t now)
+static void activity_finish(uint32_t now)
 {
-	Since_t *at = &s_since[0];
+	bool tx = s_live_activity.state == RADIO_TX;
+	ActivityRecord_t *table = tx ? s_last_tx : s_last_rx, *at = table;
+	unsigned count = tx ? TX_HISTORY_SIZE : RX_HISTORY_SIZE;
+	uint32_t duration = (now - s_live_activity.start) / 1000u;
 
-	for (unsigned i = 0; i < SINCE_MAX; i++) {
-		Since_t *e = &s_since[i];
-		if (e->end && e->freq == freq && e->ch == ch) {
+	for (unsigned i = 0; i < count; i++) {
+		ActivityRecord_t *e = &table[i];
+		if (e->end && e->freq == s_live_activity.freq && e->ch == s_live_activity.ch) {
 			at = e;
 			break;
 		}
-		if (e->end < at->end)
-			at = e;                      /* a free one, or the one longest ago */
+		if (!e->end || (at->end && now - e->end > now - at->end))
+			at = e;
 	}
-	at->freq = freq;
-	at->ch = (int16_t)ch;
-	at->end = now;
+	*at = (ActivityRecord_t){ .freq = s_live_activity.freq, .end = now ? now : 1,
+	                         .ch = s_live_activity.ch, .peak = s_live_activity.peak,
+	                         .duration = (uint16_t)(duration > UINT16_MAX ? UINT16_MAX : duration) };
 }
 
-/* a channel: heard as that channel; a frequency: heard there either way. 0 = never */
+static const ActivityRecord_t *latest_activity(const ActivityRecord_t *table, unsigned count, uint32_t freq, int ch)
+{
+	const ActivityRecord_t *last = 0;
+	for (unsigned i = 0; i < count; i++) {
+		const ActivityRecord_t *entry = &table[i];
+		if (entry->end && entry->freq == freq && (ch < 0 || entry->ch == ch) &&
+		    (!last || gAppsUptimeMs - entry->end < gAppsUptimeMs - last->end))
+			last = entry;
+	}
+	return last;
+}
+
 static uint32_t since_heard(uint32_t freq, int ch)
 {
-	uint32_t end = 0;
-
-	for (unsigned i = 0; i < SINCE_MAX; i++)
-		if (s_since[i].end > end && s_since[i].freq == freq && (ch < 0 || s_since[i].ch == ch))
-			end = s_since[i].end;
-	return end;
+	const ActivityRecord_t *rx = latest_activity(s_last_rx, RX_HISTORY_SIZE, freq, ch);
+	return rx ? rx->end : 0;
 }
+
+static UiActivity_t activity_view(uint32_t freq, int ch)
+{
+	const ActivityRecord_t *rx = latest_activity(s_last_rx, RX_HISTORY_SIZE, freq, ch);
+	const ActivityRecord_t *tx = latest_activity(s_last_tx, TX_HISTORY_SIZE, freq, ch);
+
+	return (UiActivity_t){ .rx_age = rx ? (gAppsUptimeMs - rx->end) / 1000u : UI_HISTORY_NONE,
+	                        .tx_age = tx ? (gAppsUptimeMs - tx->end) / 1000u : UI_HISTORY_NONE,
+	                        .rx_duration = rx ? rx->duration : 0, .tx_duration = tx ? tx->duration : 0,
+	                        .peak = rx ? rx->peak : 0 };
+}
+
+static void single_activity(UiMain_t *v, uint32_t freq, int ch)
+{
+	v->activity = activity_view(freq, ch);
+	if (v->single_view != SQ3A_VFO_GRAPH)
+		return;
+	if (freq != s_signal_history.freq || ch != s_signal_history.ch) {
+		memset(v->graph, 0, sizeof v->graph);
+		return;
+	}
+	memcpy(v->graph, s_signal_history.points, sizeof v->graph);
+}
+
+static void signal_history_tick(int tuned_ch, uint8_t sample)
+{
+	if (!s_one || dual_watch()) {
+		s_signal_history.freq = 0;
+		return;
+	}
+	const Side_t *selected = &s_side[s_active ^ 1u];
+	bool other = s_peek || s_tx_swapped;
+	uint32_t freq = other ? selected->vfo.freq : gVfo.freq, second = gAppsUptimeMs / 1000u;
+	int ch = other ? (selected->mr ? selected->ch : -1) : tuned_ch;
+
+	if (freq != s_signal_history.freq || ch != s_signal_history.ch) {
+		memset(s_signal_history.points, 0, sizeof s_signal_history.points);
+		s_signal_history.freq = freq;
+		s_signal_history.ch = (int16_t)ch;
+		s_signal_history.second = second - 1u;
+	}
+	uint32_t steps = second - s_signal_history.second;
+	if (!steps)
+		return;
+	unsigned keep = steps < UI_HISTORY_POINTS ? UI_HISTORY_POINTS - steps : 0;
+	unsigned i = 0;
+	for (; i < keep; i++)
+		s_signal_history.points[i] = s_signal_history.points[i + steps];
+	for (; i < UI_HISTORY_POINTS - 1u; i++)
+		s_signal_history.points[i] = 0;
+	s_signal_history.points[UI_HISTORY_POINTS - 1u] = other ? 0 : sample;
+	s_signal_history.second = second;
+}
+
+static void activity_tick(void)
+{
+	RadioState_t state = RADIO_State();
+	int ch = tuned_memory();
+	if (ch >= (int)CHANNEL_COUNT)
+		ch = -1;
+	if (state == RADIO_RX_OPEN && (RADIO_Probing() || RADIO_Parked() ||
+	    (s_peek && mw_on_a() && !s_peek_held) ||
+	    ((!gVfo.squelch || RADIO_MonitorOn()) && !RADIO_Carrier())))
+		state = RADIO_RX;
+	unsigned raw = state == RADIO_RX_OPEN ? RADIO_Rssi() : 0;
+	uint8_t sample = raw ? (uint8_t)(raw >= 508u ? 255u : raw / 2u + 1u) : 0;
+	if (state != s_live_activity.state || gVfo.freq != s_live_activity.freq || ch != s_live_activity.ch) {
+		if (s_live_activity.state != RADIO_RX)
+			activity_finish(gAppsUptimeMs);
+		s_live_activity.freq = gVfo.freq;
+		s_live_activity.ch = (int16_t)ch;
+		s_live_activity.start = gAppsUptimeMs;
+		s_live_activity.state = state;
+		s_live_activity.peak = 0;
+	}
+	if (sample > s_live_activity.peak)
+		s_live_activity.peak = sample;
+	signal_history_tick(ch, sample);
+}
+
 
 bool APP_Heard(int i, Reception_t *h)
 {
@@ -4224,7 +4350,6 @@ static void heard_tick(void)
 	} else if (h->freq == gVfo.freq)
 		h->len_ms += APP_TICK_MS;
 	h->end = gAppsUptimeMs;
-	since_put(gVfo.freq, ch, gAppsUptimeMs);
 }
 
 /* ---- a call while an app is open (call_tick below): the app's top bar shows it. One that has the receiver is left for
@@ -4505,17 +4630,29 @@ static const AppDef_t *app_ready(const AppDef_t *a)
 
 static int16_t s_signal_reference;
 static uint8_t s_signal_zoom;           /* radius, in dB: 0, 6 or 3 */
+static bool s_signal_details __attribute__((section(".ui_bss.activity")));
+static UiActivity_t s_signal_last_details __attribute__((section(".ui_bss.activity")));
 
 static void signal_view_reset(void)
 {
 	s_signal_freq = 0;
 	s_signal_zoom = 0;
+	s_signal_details = false;
 }
 
 static AppsResult_t signal_view_key(KEY_Code_t key)
 {
 	if (key == KEY_EXIT)
 		return APPS_EXIT;
+	if (key == KEY_EQUALS) {
+		s_signal_details = !s_signal_details;
+		if (!s_signal_details)
+			s_signal_freq = 0;
+		s_redraw = true;
+		return APPS_STAY;
+	}
+	if (s_signal_details)
+		return APPS_STAY;
 	uint8_t zoom = s_signal_zoom;
 	if (key == KEY_ACT_UP)
 		zoom = !zoom ? 6u : 3u;
@@ -4536,6 +4673,18 @@ static AppsResult_t signal_view_tick(bool full)
 {
 	uint8_t side = s_active ^ s_peek;
 	bool retuned = s_signal_freq != gVfo.freq || s_signal_side != side;
+	if (s_signal_details) {
+		UiActivity_t a = activity_view(gVfo.freq, tuned_memory());
+		const UiActivity_t *old = &s_signal_last_details;
+		if (full || retuned || a.rx_duration != old->rx_duration || a.tx_duration != old->tx_duration ||
+		    a.peak != old->peak || (a.rx_age == UI_HISTORY_NONE) != (old->rx_age == UI_HISTORY_NONE) ||
+		    (a.tx_age == UI_HISTORY_NONE) != (old->tx_age == UI_HISTORY_NONE))
+			UI_ActivityView(&a);
+		s_signal_last_details = a;
+		s_signal_freq = gVfo.freq;
+		s_signal_side = side;
+		return APPS_STAY;
+	}
 	int16_t previous = s_signal_level.shown;
 	int16_t half_dbm = UI_DisplayHalfDbm(&s_signal_level, (int16_t)((int)RADIO_Rssi() - 320),
 	                                    gAppsUptimeMs, gSq3a.signal_window, retuned);
@@ -4551,8 +4700,11 @@ static AppsResult_t signal_view_tick(bool full)
 static const AppDef_t SIGNAL_VIEW = {
 	.name = "SIGNAL LEVEL", .enter = signal_view_reset, .leave = signal_view_reset,
 	.key = signal_view_key, .tick = signal_view_tick,
-	.help = "UP/DN  ZOOM\nMENU  SET REFERENCE\nEXIT  BACK",
+	.help = "UP/DN  ZOOM\nMENU  SET REFERENCE\n=  RX/TX HISTORY\nEXIT  BACK",
 };
+
+static const char SIGNAL_VIEW_HELP_PL[] =
+	"UP/DN  ZBLI" PL_Z_DOT "ENIE\nMENU  USTAW ODN.\n=  HISTORIA RX/TX\nEXIT  WR" PL_O PL_C;
 
 static void app_open(const AppDef_t *a)
 {
@@ -5998,7 +6150,8 @@ static void draw_help(void)
 	} else if (s_help.from == SCREEN_APP && s_app) {
 		bool builtin = s_app == &APP_UPDATE || s_app == &SIGNAL_VIEW;
 		title = builtin ? UI_Local(s_app->name) : UI_AppName(s_app->name);
-		lines = builtin ? UI_Local(s_app->help) : UI_AppHelp(s_app->name, s_app->help);
+		lines = s_app == &SIGNAL_VIEW && gSq3a.language ? SIGNAL_VIEW_HELP_PL :
+		        builtin ? UI_Local(s_app->help) : UI_AppHelp(s_app->name, s_app->help);
 		more = gSq3a.language ? HELP_APP_PL : HELP_APP;
 	}
 	UI_HelpBegin(title, s_help.top);
@@ -8494,6 +8647,7 @@ void APP_Tick(void)
 		return;
 	}
 	s_file_display.phase = REMSET_NO_FILE;
+	activity_tick();
 	bool render = !s_asleep && (lcd != LCD_DARK
 #if MON_ENABLE
 	              || MON_ViewActive()

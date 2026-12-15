@@ -8,6 +8,8 @@ App shortcuts store the module ID and the action index from `APP_SHORTCUTS`. The
 
 The high nibble of channel byte 18 holds the signed RX volume correction. The existing channel extension checksum covers it. The audio path reads it from the tuned memory when the speaker opens. Silent probes use the ordinary volume path.
 
+The Single VFO snapshots and activity history live in initialized system RAM below the Bluetooth heap. Restarting Bluetooth clears only the controller's BSS. The graph stores one byte per second for the tuned frequency and memory slot. Completed RX and TX entries retain their own memory and use the receive frequency as the key on a split channel.
+
 ## RF chip: Beken BK4819 (same family as the UV-K5)
 
 Evidence:

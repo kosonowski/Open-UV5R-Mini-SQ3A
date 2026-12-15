@@ -164,6 +164,7 @@ int main(int argc, char **argv)
 	}
 
 	memset(&v, 0, sizeof v);
+	v.activity.rx_age = v.activity.tx_age = UI_HISTORY_NONE;
 	v.signal_readout = true;
 	side(&v.side[0], 14652000u, "", UI_TONE_NONE, "");
 	side(&v.side[1], 44600625u, "CH-003 PMR3", UI_TONE_CTCSS, "88.5");
@@ -450,11 +451,60 @@ int main(int argc, char **argv)
 
 	/* TX uses the transmitting panel's signal row, including when only one VFO or classic bars are shown. */
 	gSq3a.language = 1;
+	{
+		UiMain_t m = v;
+		m.single = true;
+		m.single_view = SQ3A_VFO_GRAPH;
+		m.dual_watch = m.scan = m.lamp = m.warning = m.locked = false;
+		m.fkey = UI_F_NONE;
+		m.bottom[0] = 0;
+		strcpy(m.battery_text, "75%");
+		strcpy(m.side[m.active].label, "020 439.200");
+		strcpy(m.side[m.active].big, "ABCDEFGHIJKL");
+		m.side[m.active].state = UI_STATE_RX;
+		m.activity.rx_age = 4;
+		m.activity.tx_age = 12;
+		memset(m.graph, 0, sizeof m.graph);
+		for (unsigned i = 3; i <= 16; i++) m.graph[i] = 81;
+		for (unsigned i = 43; i <= 55; i++) m.graph[i] = (uint8_t)(70u + i / 2u);
+		UI_MainDraw(&m, true);
+		unsigned upper = 0, lower = 0, left = 0, middle = 0, right = 0;
+		for (unsigned y = 35; y < 111; y++)
+			for (unsigned x = 27; x < 127; x++) {
+				if (fb[y][x] != COLOR_RX)
+					continue;
+				if (y < 51) upper++;
+				else if (y < 67) lower++;
+				else if (y >= 91) {
+					if (x < 57) left++;
+					else if (x > 94) right++;
+					else middle++;
+				}
+			}
+		if (!upper || !lower || !left || !right || middle) {
+			printf("FAIL: single VFO name %u/%u and graph %u/%u/%u\n", upper, lower, left, middle, right);
+			return 1;
+		}
+		snprintf(path, sizeof path, "%s/main_single_graph.ppm", dir);
+		dump(path);
+		drawn = 0;
+		UI_MainDraw(&m, false);
+		if (drawn) {
+			puts("FAIL: an unchanged single VFO graph was redrawn");
+			return 1;
+		}
+		m.single_view = SQ3A_VFO_HISTORY;
+		UI_MainDraw(&m, false);
+		snprintf(path, sizeof path, "%s/main_single_history.ppm", dir);
+		dump(path);
+		UI_MainDraw(&v, true);
+	}
+
 	for (unsigned mode = SQ3A_SIGNAL_OFF; mode <= SQ3A_SIGNAL_DBM; mode++) {
 		for (unsigned panel = 0; panel < 3; panel++) {
 			UiMain_t rx = v;
 			unsigned tx_side = panel != 0;
-			unsigned y = panel == 2 ? 31u : panel == 1 ? 75u : mode ? 23u : 24u;
+			unsigned y = panel == 2 ? 24u : panel == 1 ? 75u : mode ? 23u : 24u;
 			static uint16_t before[LCD_HEIGHT][LCD_WIDTH], bottom[10][LCD_WIDTH];
 			rx.single = panel == 2;
 			rx.active = panel == 2 ? 1 : 0;

@@ -19,11 +19,16 @@
 #define PANEL_TAGS 38u
 #define BOTTOM_Y  116u
 /* one side only: where its rows are, from SINGLE_Y */
-#define SINGLE_Y    20u
-#define SINGLE_BIG  26u
-#define SINGLE_TAGS 52u
+#define SINGLE_Y    13u
+#define SINGLE_BIG  22u
+#define SINGLE_TAGS 56u
+#define HISTORY_Y   81u
+#define GRAPH_X     27u
+#define GRAPH_Y     91u
+#define GRAPH_W     96u
+#define GRAPH_H     20u
 
-static UiMain_t s_shown;
+static UiMain_t s_shown __attribute__((section(".ui_bss.main")));
 
 /* the firmware has no C library: memcpy and memset only (driver/mem.c) */
 static int differ(const char *a, const char *b)
@@ -215,24 +220,27 @@ static void signal_units(char units[6], int delta)
 	}
 }
 
+static void dbm_text(char *text, int dbm)
+{
+	unsigned magnitude = (unsigned)(dbm < 0 ? -dbm : dbm);
+	uint8_t digits = magnitude >= 100 ? 3 : magnitude >= 10 ? 2 : 1;
+	char *p = text + 4 - digits;
+	if (dbm < 0)
+		p[-1] = '-';
+	UI_FormatDec(p, magnitude, digits);
+	text[4] = ' ';
+	text[5] = 'd';
+	text[6] = 'B';
+	text[7] = 'm';
+}
+
 static void signal_text(SignalText_t *out, const UiSide_t *s)
 {
 	*out = (SignalText_t){ "        ", "     " };
 	if (!s || s->signal_dbm == UI_SIGNAL_NONE)
 		return;
-	int dbm = s->signal_dbm;
 	signal_units(out->units, side_signal_delta(s));
-
-	unsigned magnitude = (unsigned)(dbm < 0 ? -dbm : dbm);
-	uint8_t digits = magnitude >= 100 ? 3 : magnitude >= 10 ? 2 : 1;
-	char *p = out->dbm + 4 - digits;
-	if (dbm < 0)
-		p[-1] = '-';
-	UI_FormatDec(p, magnitude, digits);
-	out->dbm[4] = ' ';
-	out->dbm[5] = 'd';
-	out->dbm[6] = 'B';
-	out->dbm[7] = 'm';
+	dbm_text(out->dbm, s->signal_dbm);
 }
 
 /* Each opaque glyph replaces all 6 x 8 pixels, including its background. Never blank the row first. */
@@ -393,7 +401,7 @@ void UI_SignalView(uint32_t freq, char side, int16_t half_dbm, int16_t previous,
 		ST7735S_FillRect(0, BAR_H, LCD_WIDTH, LCD_HEIGHT - BAR_H, COLOR_BG);
 		UI_PrintString(header, 19, 14, COLOR_TEXT, COLOR_BG, 1);
 		UI_PrintString("dBm", 104, 41, COLOR_DIM, COLOR_BG, 1);
-		UI_PrintString(UI_Local(zoom ? "UP/DN ZOOM  MENU REF" : "UP/DN ZOOM  EXIT"), 4, 118, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(UI_Local(zoom ? "MENU REF  = RX/TX" : "UP/DN ZOOM  = RX/TX"), 4, 118, COLOR_DIM, COLOR_BG, 1);
 	}
 	UI_PrintString(level + 4, 77, 35, COLOR_TEXT, COLOR_BG, 2);
 	level[4] = 0;
@@ -458,6 +466,141 @@ static unsigned length(const char *s)
 	return n;
 }
 
+static void activity_time(char text[9], uint32_t seconds)
+{
+	if (seconds == UI_HISTORY_NONE) {
+		text[0] = '-';
+		text[1] = 0;
+		return;
+	}
+	char unit = 'S';
+	if (seconds >= 86400u) {
+		seconds /= 86400u;
+		unit = 'D';
+	} else if (seconds >= 3600u) {
+		seconds /= 3600u;
+		unit = 'H';
+	} else if (seconds >= 60u) {
+		seconds /= 60u;
+		unit = 'M';
+	}
+	unsigned digits = seconds < 10u ? 1u : seconds < 100u ? 2u : 3u;
+	UI_FormatDec(text, seconds, (uint8_t)digits);
+	text[digits] = unit;
+	text[digits + 1u] = 0;
+}
+
+void UI_ActivityView(const UiActivity_t *activity)
+{
+	static const char *const labels[] = { "RX DURATION", "TX DURATION", "RX PEAK" };
+	const uint32_t times[] = { activity->rx_age == UI_HISTORY_NONE ? UI_HISTORY_NONE : activity->rx_duration,
+	                           activity->tx_age == UI_HISTORY_NONE ? UI_HISTORY_NONE : activity->tx_duration };
+	uint16_t bg = COLOR_BG, dim = COLOR_DIM, rx = COLOR_RX, tx = COLOR_TX;
+
+	UI_TitleBar(UI_Local("RX/TX HISTORY"), 0);
+	ST7735S_FillRect(0, BAR_H, LCD_WIDTH, LCD_HEIGHT - BAR_H, bg);
+	for (unsigned i = 0; i < 3; i++) {
+		char text[9] = "        ";
+		uint8_t y = (uint8_t)(29u + 21u * i);
+		UI_PrintString(UI_Local(labels[i]), 4, y, dim, bg, 1);
+		if (i == 2u && activity->peak)
+			dbm_text(text, (int)activity->peak - 161);
+		else
+			activity_time(text, i < 2u ? times[i] : UI_HISTORY_NONE);
+		UI_PrintString(text, i < 2u ? 100u : 76u, y, i == 1u ? tx : rx, bg, 1);
+	}
+	UI_PrintString(UI_Local("= SIGNAL  EXIT BACK"), 4, 118, dim, bg, 1);
+}
+
+static const char *split_name(const char *text, unsigned len, unsigned cols, char first[13])
+{
+	unsigned middle = (len + 1u) / 2u, cut = middle, distance = len;
+	for (unsigned i = 1; i < len; i++) {
+		unsigned d = i > middle ? i - middle : middle - i;
+		if (text[i] == ' ' && i <= cols && len - i - 1u <= cols && d < distance) {
+			distance = d;
+			cut = i;
+		}
+	}
+	for (unsigned i = 0; i < cut; i++)
+		first[i] = text[i];
+	first[cut] = 0;
+	return text + cut + (text[cut] == ' ');
+}
+
+static void single_text(const char *text, bool memory, uint8_t y, unsigned width, uint16_t color)
+{
+	unsigned len = length(text);
+	uint8_t size = memory && len * 18u <= width ? 3u : 2u;
+	if (memory && UFONT_Ready() && len * UFONT_Width() <= width) {
+		UFONT_Print(text, (uint8_t)(2u + (width - len * UFONT_Width()) / 2u),
+		            (uint8_t)(y + (32u - UFONT_Height()) / 2u), color, COLOR_BG, (uint8_t)len);
+	} else if (len * 6u * size <= width) {
+		UI_PrintString(text, (uint8_t)(2u + (width - len * 6u * size) / 2u),
+		               (uint8_t)(y + (32u - 8u * size) / 2u), color, COLOR_BG, size);
+	} else {
+		char first[13];
+		const char *second = split_name(text, len, width / 12u, first);
+		UI_PrintString(first, (uint8_t)(2u + (width - length(first) * 12u) / 2u), y, color, COLOR_BG, 2);
+		UI_PrintString(second, (uint8_t)(2u + (width - length(second) * 12u) / 2u), (uint8_t)(y + 16u), color, COLOR_BG, 2);
+	}
+}
+
+static int graph_height(uint8_t point)
+{
+	int dbm = (int)point - 161;
+	return (dbm <= -120 ? 0 : dbm >= -60 ? 60 : dbm + 120) * (GRAPH_H - 1u) / 60u;
+}
+
+static void draw_history_graph(const uint8_t *points)
+{
+	uint8_t low[GRAPH_W], high[GRAPH_W];
+	int previous = -1;
+	for (unsigned x = 0; x < GRAPH_W; x++) {
+		unsigned point = points[x * UI_HISTORY_POINTS / GRAPH_W];
+		int y = point ? graph_height(point) : -1;
+		low[x] = (uint8_t)(y >= 0 && previous >= 0 && previous < y ? previous : y);
+		high[x] = (uint8_t)(y >= 0 && previous > y ? previous : y);
+		previous = y;
+	}
+	uint16_t bg = COLOR_BG, grid = COLOR_FAINT, ink = COLOR_RX;
+	ST7735S_SetWindow(GRAPH_X, GRAPH_Y, GRAPH_W, GRAPH_H);
+	for (int y = GRAPH_H - 1; y >= 0; y--)
+		for (unsigned x = 0; x < GRAPH_W; x++)
+			ST7735S_PushPixel(y >= low[x] && y <= high[x] ? ink : y == 0 || y == GRAPH_H - 1 ? grid : bg);
+	ST7735S_End();
+}
+
+static void draw_single_history(const UiMain_t *v, bool full)
+{
+	const UiActivity_t *a = &v->activity, *old = &s_shown.activity;
+	bool graph = v->single_view == SQ3A_VFO_GRAPH;
+	for (unsigned tx = 0; tx <= 1; tx++) {
+		uint32_t age = tx ? a->tx_age : a->rx_age;
+		if (full || age != (tx ? old->tx_age : old->rx_age)) {
+			char text[9];
+			activity_time(text, age);
+			UI_PrintPadded(text, graph ? 20u + 74u * tx : 6u + 64u * tx, graph ? HISTORY_Y : HISTORY_Y + 12,
+			               tx ? COLOR_TX : COLOR_RX, COLOR_BG, graph ? 4 : 8);
+		}
+	}
+	if (full) {
+		UI_PrintString(UI_Local(graph ? "RX" : "LAST RX"), 6, HISTORY_Y, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(UI_Local(graph ? "TX" : "LAST TX"), graph ? 80 : 70, HISTORY_Y, COLOR_DIM, COLOR_BG, 1);
+		if (graph) {
+			UI_PrintString("DBM", 54, HISTORY_Y, COLOR_DIM, COLOR_BG, 1);
+			UI_PrintString("-60", 1, GRAPH_Y, COLOR_DIM, COLOR_BG, 1);
+			UI_PrintString("-120", 1, GRAPH_Y + GRAPH_H - 8, COLOR_DIM, COLOR_BG, 1);
+		}
+	}
+	if (graph) {
+		unsigned i = 0;
+		while (i < UI_HISTORY_POINTS && v->graph[i] == s_shown.graph[i])
+			i++;
+		if (full || i < UI_HISTORY_POINTS)
+			draw_history_graph(v->graph);
+	}
+}
 static void draw_tags(const UiSide_t *s, uint8_t y, bool active, bool soft)
 {
 	uint16_t c = active ? COLOR_INFO : COLOR_DIM;
@@ -530,9 +673,10 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	const UiSide_t *s = &v->side[n], *o = &s_shown.side[n];
 	bool active = v->active == n, was = s_shown.active == n;
 	bool typing = active && v->entry[0], typed = was && s_shown.entry[0];
-	uint8_t y = v->single ? SINGLE_Y : (uint8_t)(panel_y(n) - (!n && v->signal_readout));
-	uint8_t big = v->single ? SINGLE_BIG : v->signal_readout ? PANEL_BIG : 14u;
-	uint8_t tags = v->single ? SINGLE_TAGS : v->signal_readout ? PANEL_TAGS : 35u;
+	bool expanded = v->single && v->single_view != SQ3A_VFO_CLASSIC;
+	uint8_t y = expanded ? SINGLE_Y : v->single ? 20u : (uint8_t)(panel_y(n) - (!n && v->signal_readout));
+	uint8_t big = expanded ? SINGLE_BIG : v->single ? 26u : v->signal_readout ? PANEL_BIG : 14u;
+	uint8_t tags = expanded ? SINGLE_TAGS : v->single ? 52u : v->signal_readout ? PANEL_TAGS : 35u;
 	char b[12];
 
 	if (full || active != was || s->multiwatch != o->multiwatch) {
@@ -550,8 +694,8 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	bool old_scale = s_shown.signal_readout && !old_mic;
 	bool scaled = scale && s->signal_dbm != UI_SIGNAL_NONE;
 	bool old_scaled = old_scale && o->signal_dbm != UI_SIGNAL_NONE;
-	bool a = ago(s, v->signal_readout);
-	bool old_a = ago(o, s_shown.signal_readout);
+	bool a = (!v->single || v->single_view == SQ3A_VFO_CLASSIC) && ago(s, v->signal_readout);
+	bool old_a = (!s_shown.single || s_shown.single_view == SQ3A_VFO_CLASSIC) && ago(o, s_shown.signal_readout);
 	bool bars = !mic && !scaled && !a && (!scale || s->state != UI_STATE_IDLE || s->meter > 0);
 	bool old_bars = !old_mic && !old_scaled && !old_a && (!old_scale || o->state != UI_STATE_IDLE || o->meter > 0);
 	bool changed = full || scaled != old_scaled || mic != old_mic || a != old_a || bars != old_bars;
@@ -593,9 +737,12 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		unsigned width = s->rx_only ? NOTX_RIGHT - ICON_NOTX_TEXT.w - bx - 2u : LCD_WIDTH - bx - 2u;
 		const char *t = s->big[0] ? s->big : UI_FormatFreq(b, s->freq);
 		if (!full)                           /* clear the previous name and icon together */
-			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, 15, COLOR_BG);
+			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, expanded ? 32u : 15u, COLOR_BG);
 		unsigned len = length(t);
-		if (s->big[0] && UFONT_Ready() && len * UFONT_Width() <= width) {
+		if (expanded) {
+			unsigned single_width = s->rx_only ? NOTX_RIGHT - ICON_NOTX_TEXT.w - 4u : LCD_WIDTH - 4u;
+			single_text(t, s->big[0] != 0, (uint8_t)(y + big), single_width, freq_color(s, active));
+		} else if (s->big[0] && UFONT_Ready() && len * UFONT_Width() <= width) {
 			UFONT_Print(t, bx, (uint8_t)(y + big + (14u - UFONT_Height()) / 2u), freq_color(s, active), COLOR_BG,
 			            (uint8_t)len);
 		} else if (len <= 9) {                  /* large, 9 characters */
@@ -610,23 +757,13 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		} else {
 			/* too long for large: two lines of small text, split at the space nearest the middle (dropped), or
 			 * half way through a name with no space */
-			char l1[13], l2[13];
-			unsigned cut = (len + 1) / 2, skip = 0, i;
-			for (unsigned d = 0; d <= len / 2; d++) {
-				if (cut >= d && cut - d > 0 && t[cut - d] == ' ') { cut -= d; skip = 1; break; }
-				if (cut + d < len && t[cut + d] == ' ') { cut += d; skip = 1; break; }
-			}
-			for (i = 0; i < cut && i < 12; i++)
-				l1[i] = t[i];
-			l1[i] = 0;
-			for (i = 0; cut + skip + i < len && i < 12; i++)
-				l2[i] = t[cut + skip + i];
-			l2[i] = 0;
+			char l1[13];
+			const char *l2 = split_name(t, len, 12u, l1);
 			UI_PrintString(l1, bx, (uint8_t)(y + big), freq_color(s, active), COLOR_BG, 1);
 			UI_PrintString(l2, bx, (uint8_t)(y + big + 8), freq_color(s, active), COLOR_BG, 1);
 		}
 		if (s->rx_only)
-			draw_no_tx((uint8_t)(y + big + 1));
+			draw_no_tx((uint8_t)(y + big + (expanded ? 10u : 1u)));
 	}
 	if (full || active != was || v->soft_tags != s_shown.soft_tags ||
 	    s->am != o->am || s->narrow != o->narrow || s->wfm != o->wfm || s->high_power != o->high_power
@@ -641,7 +778,7 @@ void UI_MainDraw(const UiMain_t *v, bool full)
 {
 	/* the one side shown has changed, or the layout has: everything again */
 	if (v->single != s_shown.single || v->signal_readout != s_shown.signal_readout ||
-	    (v->single && v->active != s_shown.active))
+	    (v->single && (v->active != s_shown.active || v->single_view != s_shown.single_view)))
 		full = true;
 	if (full)
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
@@ -650,6 +787,8 @@ void UI_MainDraw(const UiMain_t *v, bool full)
 		if (full)                            /* the line over the bottom text, where side B's panel ends */
 			ST7735S_FillRect(0, PANEL_Y0 + 2 * PANEL_H + PANEL_GAP - 1, LCD_WIDTH, 1, COLOR_BAR);
 		draw_side(v, v->active, full);
+		if (v->single_view != SQ3A_VFO_CLASSIC)
+			draw_single_history(v, full);
 	} else {
 		draw_side(v, 0, full);
 		draw_side(v, 1, full);

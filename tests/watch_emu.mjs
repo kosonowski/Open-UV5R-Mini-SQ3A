@@ -95,6 +95,61 @@ class Emu extends LineLink {
 
 const freqs = rows => rows.map(x => /freq (\S+)/.exec(x)[1]).filter((f, i, all) => i === 0 || f !== all[i - 1]);
 
+if (process.argv.includes('--single-history')) {
+  const image = Buffer.alloc(0x200000, 0xFF);
+  image.set(encodeChannel(newChannel({ name: 'ABCDEFGHIJKL', rx: 14520000, tx: 14520000 })));
+  image.set(encodeChannel(newChannel({ name: 'SECOND', rx: 14532500, tx: 14532500 })), 32);
+  const file = 'build/tmp/watch_single_history.bin';
+  writeFileSync(file, image);
+  const r = new Emu(file, true, true);
+  r.displayEvents = [];
+  const screen = async () => (await r.cmd('screen')).join('\n');
+  const historyValue = (x, y) => r.displayEvents.findLast(l => l.startsWith(`#text ${y} ${x} `))?.split(' ').at(3);
+  try {
+    await r.cmd('ping');
+    await r.control('BATT 696');
+    await r.setting('BAT SAVE', 0);
+    await r.mode(0);
+    check((await r.row('SINGLE VFO VIEW')).value === 'RX/TX HISTORY', 'an older radio defaults to history');
+    if ((await r.state()).includes(' VFO ')) await r.key('VM');
+    for (const digit of '001') await r.key(digit);
+    check(r.displayEvents.some(l => l.endsWith(' ABCDEF')) && r.displayEvents.some(l => l.endsWith(' GHIJKL')),
+      'the full 12-character memory has two rows');
+    check((await screen()).includes('LAST TX'), 'single VFO shows both history fields');
+    await r.control('RX 14520000 180');
+    await r.wait(1550);
+    check(historyValue(6, 93) === '-', 'the current call is kept out of completed history');
+    await r.control('RX 0');
+    await r.wait(550);
+    check(/^\d+S$/.test(historyValue(6, 93)), 'the completed RX activity gets an elapsed time');
+    await r.control('PTT a 300');
+    await r.wait(700);
+    check(/^\d+S$/.test(historyValue(70, 93)), 'the completed transmission gets an elapsed time');
+    await r.key('VM', 900);
+    await r.key('EQ');
+    const details = await screen();
+    check(details.includes('RX DURATION') && details.includes('TX DURATION') && details.includes('RX PEAK') &&
+          /-70 DBM/i.test(details), 'the V/M details show both durations and the RX peak');
+    await r.key('EQ');
+    check(/SIGNAL LEVEL/.test(await screen()), 'the equals key returns to the signal view');
+    await r.key('EXIT');
+    await r.setting('SINGLE VFO VIEW', 2);
+    check((await screen()).includes('-120'), 'the optional graph shows a dBm scale');
+    r.displayEvents = [];
+    for (const digit of '002') await r.key(digit);
+    check(historyValue(20, 81) === '-' && historyValue(94, 81) === '-', 'changing memory selects its own history');
+    await r.setting('SINGLE VFO VIEW', 1);
+    check(!(await screen()).includes('LAST TX'), 'classic single VFO hides the history');
+    await r.setting('SINGLE VFO VIEW', 2);
+    await r.save(file);
+  } finally { r.end(); }
+  const reboot = new Emu(file, true);
+  try {
+    check((await reboot.row('SINGLE VFO VIEW')).value === 'HISTORY + GRAPH', 'the selected view survives a restart');
+  } finally { reboot.end(); }
+  process.exit(bad ? 1 : 0);
+}
+
 async function checkRxVolume() {
   const flash = Buffer.alloc(0x200000, 0xFF);
   const a = 14520000, b = 14535000, legacy = 14560000;

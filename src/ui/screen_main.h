@@ -24,6 +24,14 @@ enum { UI_TONE_NONE = 0, UI_TONE_CTCSS = 1, UI_TONE_DCS = 2 };
 #define UI_METER_BARS 7
 #define UI_SIGNAL_NONE INT16_MIN
 #define UI_MIC_SEGS   12   /* segments of the transmitting side's microphone meter */
+#define UI_HISTORY_POINTS 60u
+#define UI_HISTORY_NONE UINT32_MAX
+
+typedef struct {
+	uint32_t rx_age, tx_age;    /* seconds since completion, or UI_HISTORY_NONE */
+	uint16_t rx_duration, tx_duration;
+	uint8_t peak;             /* RSSI / 2 + 1, or zero when unavailable */
+} UiActivity_t;
 
 typedef struct {
 	uint32_t freq;          /* displayed frequency, RX or TX, in 10 Hz units */
@@ -51,6 +59,9 @@ typedef struct {
 	UiSide_t side[2];       /* 0 = A, 1 = B */
 	uint8_t  active;        /* the side keys act on */
 	bool     single;        /* WATCH MODE SINGLE VFO: only the active side is drawn, with more room */
+	uint8_t  single_view;   /* SQ3A_VFO_* */
+	UiActivity_t activity;
+	uint8_t  graph[UI_HISTORY_POINTS]; /* chronological RSSI / 2 + 1; zero is a gap */
 	uint8_t  signal_readout; /* SQ3A_SIGNAL_*: scale below the header, dBm in the right column */
 	char     entry[10];     /* typed digits, shown large on the active side; "" when not typing */
 	uint8_t  fkey;          /* UI_F_ (ui/status.h) */
@@ -73,6 +84,7 @@ void UI_MainDraw(const UiMain_t *v, bool full);
 
 /* Measurements and reference in half dBm. The zoom radius is in dB (0 hides it). */
 void UI_SignalView(uint32_t freq, char side, int16_t half_dbm, int16_t previous, int16_t reference, uint8_t zoom, bool full);
+void UI_ActivityView(const UiActivity_t *activity);
 
 /* "145.52000" from 10 Hz units (9 characters, a leading space below 100 MHz). */
 char *UI_FormatFreq(char *buf, uint32_t freq);

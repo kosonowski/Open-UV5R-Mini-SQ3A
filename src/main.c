@@ -4,10 +4,18 @@
 #include "app/taskman.h"
 #include "driver/system.h"
 
+#if defined(SPLIT_IMAGE) && SPLIT_IMAGE
+extern uint32_t __ui_bss_start[], __ui_bss_end[];
+#endif
+
 int main(void)
 {
 	uint32_t last, now, t0, busy = 0, from;
 
+#if defined(SPLIT_IMAGE) && SPLIT_IMAGE
+	for (volatile uint32_t *p = __ui_bss_start; p < __ui_bss_end; p++)
+		*p = 0;
+#endif
 	TASKS_PaintStack();
 	SYSTEM_TimeInit();
 	APP_Init();

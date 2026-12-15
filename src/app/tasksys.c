@@ -11,7 +11,7 @@ uint8_t gCpuLoad;
 #define PAINT     0x5AC35AC3u
 
 #ifdef SPLIT_IMAGE
-extern char __data_start[], __bss_end[], __ram2_end[], __btram_bss_end[];
+extern char __data_start[], __bss_end[], __ram2_end[], __btram_heap_start[];
 #define SPAN(a, b) ((uint32_t)((uintptr_t)(b) - (uintptr_t)(a)))
 
 void TASKS_PaintStack(void)
@@ -30,7 +30,7 @@ void TASKS_Mem(uint32_t v[TASKS_MEM_N])
 		p++;
 	v[0] = SPAN(__data_start, __bss_end);
 	v[1] = SPAN(0x22000u, __ram2_end);
-	v[2] = SPAN(0x3000u, __btram_bss_end);
+	v[2] = SPAN(0x3000u, __btram_heap_start);
 	v[3] = STACK_TOP - (uint32_t)(uintptr_t)p;
 	v[4] = STACK_TOP - STACK_LOW;
 	v[5] = gCpuLoad;

@@ -19,6 +19,7 @@
 enum { SQ3A_SIGNAL_OFF, SQ3A_SIGNAL_BOTH, SQ3A_SIGNAL_S, SQ3A_SIGNAL_DBM };
 enum { SQ3A_PULSE_OFF, SQ3A_PULSE_LED, SQ3A_PULSE_LIGHT, SQ3A_PULSE_BOTH, SQ3A_PULSE_LEGACY };
 enum { SQ3A_MW_RETURN_LAST, SQ3A_MW_RETURN_VFO_B };
+enum { SQ3A_VFO_HISTORY, SQ3A_VFO_CLASSIC, SQ3A_VFO_GRAPH };
 
 typedef struct {
 	uint8_t language;
@@ -45,6 +46,7 @@ typedef struct {
 	uint8_t backlight_extended;       /* 0 uses the stock setting, 5..8 are longer timeout choices */
 	uint8_t soft_tags;                /* colored text on a quiet background */
 	uint8_t ble_compat;               /* paired BLE using the named static address */
+	uint8_t single_view;              /* SQ3A_VFO_* */
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

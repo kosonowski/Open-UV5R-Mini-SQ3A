@@ -57,8 +57,10 @@ SECTIONS {
   tws_bulk_pool = __btram_bss_end; tws_bulk_pool_end = __btram_bss_end;
   tws_func_stub_begin = __btram_bss_end; tws_func_stub_end = __btram_bss_end;
   tws_sync_channel_begin = __btram_bss_end; tws_sync_channel_end = __btram_bss_end;
-  __VERSION_BEGIN = __btram_bss_end;
-  __btram_heap_start = __btram_bss_end;
+  /* Always-on UI data is outside the part reset whenever the Bluetooth controller starts. */
+  .ui_bss (NOLOAD) : ALIGN(8) { __ui_bss_start = .; *(.ui_bss*) . = ALIGN(8); __ui_bss_end = .; } > btram
+  __VERSION_BEGIN = __ui_bss_end;
+  __btram_heap_start = __ui_bss_end;
   __btram_heap_end = ORIGIN(btram) + LENGTH(btram);
   .data : ALIGN(4) { __data_start = .; INCLUDE src/module/vars.ld *(.data*) *(.*.data*) *(.sdata*) . = ALIGN(4); __data_end = .; } > ram AT> flash
   __data_load = LOADADDR(.data);

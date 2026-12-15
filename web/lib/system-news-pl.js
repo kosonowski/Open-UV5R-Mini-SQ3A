@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Single VFO adds larger names, RX/TX history and a graph": "Jedno VFO ma większe nazwy, historię RX/TX i wykres",
   "Multiwatch timer is green on receive and red on transmit": "Licznik MW jest zielony przy odbiorze i czerwony przy TX",
   "RX volume correction for each memory channel": "Korekta głośności RX dla każdego kanału pamięci",
   "Polish names and actions in the app shortcut editor": "Polskie nazwy i akcje w edytorze skrótów",
