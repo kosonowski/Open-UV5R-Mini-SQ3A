@@ -6,6 +6,7 @@
 - Sekcja **Przed instalacją** w instalatorze wskazuje, gdzie wybrać wariant radia i wersję oprogramowania.
 - Zakładka **O projekcie** opisuje funkcje Open UV-5R Mini, rozszerzenia SQ3A Edition oraz stan prac nad APRS i TNC KISS. Zawiera odnośniki do polskiej i angielskiej instrukcji.
 - Zakładka **Android** pokazuje historię zmian aplikacji na rozwijanych kartach, po pięć wersji naraz.
+- Karty i komunikaty w serwisie i wiki mają jednolite obramowania.
 
 - Dodatek **Bateria** pokazuje napięcie, kalibrację, wykres poziomu, czas TX/RX/czuwania i szacowany czas pracy od aktualnego poziomu.
 

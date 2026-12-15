@@ -6,6 +6,7 @@
 - **Before installation** in the installer explains where to select the radio variant and firmware version.
 - **About the project** covers Open UV-5R Mini features, SQ3A Edition additions, and the status of APRS and TNC KISS, with links to the Polish and English guides.
 - The **Android** page shows app release notes on expandable cards, five versions at a time.
+- Cards and notices use consistent borders across the website and wiki.
 
 - The **Battery** add-on shows voltage, calibration, charge history, time spent transmitting, receiving and on standby, and a remaining-time estimate.
 
