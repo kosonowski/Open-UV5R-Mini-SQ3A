@@ -81,9 +81,18 @@ const guide = {
   },
   power: {
     BATTERY: ['Wybiera sposób wyświetlania baterii, np. ikonę, procent lub napięcie.', 'Chooses the battery display, for example an icon, percentage or voltage.'],
-    'BAT SAVE': ['Zmniejsza pobór energii, robiąc przerwy w nasłuchu w czuwaniu.', 'Reduces power consumption by pausing reception between standby checks.'],
-    SLEEP: ['Czas bezczynności do automatycznego uśpienia radia.', 'Sets how long the radio waits before going to sleep.'],
-    'CHG SLEEP': ['Pozwala radiu automatycznie zasnąć również podczas ładowania.', 'Allows automatic sleep while the radio is charging.'],
+    'BAT SAVE': [
+      'Po 10 s bezczynności na ekranie głównym radio nasłuchuje przez 100 ms. Potem wyłącza odbiornik na 100 ms (1:1), 200 ms (1:2) lub 400 ms (1:4). Dłuższe przerwy ograniczają pobór energii odbiornika i zwiększają ryzyko ucięcia początku rozmowy lub pominięcia krótkiego wywołania.',
+      'After 10 s of idle time on the main screen, the receiver listens for 100 ms and switches off for 100 ms (1:1), 200 ms (1:2), or 400 ms (1:4). Longer pauses reduce receiver power use and increase the chance of clipping speech or missing a short call.',
+    ],
+    SLEEP: [
+      'Ustala czas bezczynności do uśpienia. W uśpieniu ekran gaśnie, a wolny odbiornik robi przerwy po 3 s i nasłuchuje przez 200 ms. Budzi go klawisz, PTT, podłączenie ładowarki lub sygnał, który otworzy blokadę szumów w oknie nasłuchu. Początek rozmowy może zostać ucięty.',
+      'Sets the idle timeout for sleep. The screen turns off and an available receiver rests for 3 s, then listens for 200 ms. A key, PTT, plugging in the charger, or a signal that opens the squelch during a listen window wakes the radio. The start of a call may be missed.',
+    ],
+    'CHG SLEEP': [
+      'Po wyłączeniu radio podczas wykrytego ładowania pozostaje w czuwaniu i pomija przerwy oszczędzania baterii. Polecenie UŚPIJ TERAZ nadal działa z menu radia.',
+      'When off, the radio stays awake and skips battery-save pauses while it detects charging. SLEEP NOW still works from the radio menu.',
+    ],
     'AWAKE LED': ['Wybiera błysk zielonej diody, podświetlenia albo obu w czuwaniu.', 'Flashes the green LED, the backlight or both in standby.'],
     'LED INTERVAL': ['Odstęp między błyskami w czuwaniu i przypomnieniami o słabej baterii.', 'Sets the interval between standby flashes and low-battery reminders.'],
     'LOW BATTERY LED': ['Przy niskim stanie baterii radio sygnalizuje to dwoma czerwonymi błyskami w czuwaniu.', 'Signals a low battery with two red flashes in standby.'],

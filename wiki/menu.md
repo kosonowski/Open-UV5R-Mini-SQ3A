@@ -111,12 +111,12 @@ start. Then the Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
 | BATTERY | ICON, PERCENT, VOLTS | What the status bar shows |
 | BATTERY CAL | SET CURRENT 100%, RESET SCALE | Calibrates the battery percentage display |
 | BAT SAVE | OFF, 1:1, 1:2, 1:4 | After ten seconds idle the receiver listens 100 ms, then rests for n times that |
-| SLEEP | OFF, 1 to 30 min, 1 and 2 hours | Turns the screen and the receiver off when nothing happens |
+| SLEEP | OFF, 1 to 30 min, 1 and 2 hours | Blanks the screen and checks for calls at longer intervals after the chosen idle time |
 | CHG SLEEP | ON, OFF | OFF: the radio does not sleep by itself while it charges |
 | AWAKE LED | OFF, LED, BACKLIGHT, LED+BACKLIGHT | Flashes the green LED, the backlight or both in standby. Backlight flashes begin after the screen times out, with the LCD blank. |
 | LED INTERVAL | 1–60 s | Time between standby flashes and low-battery warnings. Defaults to 5 s. |
 | LOW BATTERY LED | OFF, ON | Flashes red twice per interval when the battery is low and the radio is in standby without detected charging. Defaults to off. |
-| SLEEP NOW | | Sleeps once the keys are let go. The backlight blinks for ten seconds first |
+| SLEEP NOW | | Sleeps once the keys are let go and the radio is idle |
 | AUTO LOCK | ON, OFF | Locks the keys by itself after a while |
 | LOCK PTT | ON, OFF | The key lock holds PTT too |
 | BUTTON MAP | | Assigns actions to key gestures |
@@ -127,7 +127,11 @@ start. Then the Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
 | BOOT SCREEN | TEXT, PICTURE | Shows the name and battery or a startup picture |
 | TASK MANAGER | | Memory, flash, what is running and the apps |
 
-A sleeping radio flashes the red LED every 5 s.
+### Battery save and sleep {#battery-save-and-sleep}
+
+**BAT SAVE** starts after about 10 seconds of idle time on the main screen. The receiver listens for 100 ms, then rests for 100, 200 or 400 ms in modes 1:1, 1:2 and 1:4 respectively. These give nominal listen shares of 50%, 33% and 20%. The receiver can miss a short call or clip the start of speech during a pause. When the signal opens the squelch, reception continues until the call ends. Dual Watch alternates between A and B during these windows. Ordinary scans and active Multiwatch take priority over battery-save pauses. Overall energy use also depends on the screen, Bluetooth, audio and transmitting.
+
+**SLEEP** blanks the screen after the chosen idle time. The backlight flashes in the final 10 seconds before automatic sleep. **SLEEP NOW** skips that countdown. While asleep, the red LED flashes every 5 seconds and an available receiver rests for about 3 seconds, then listens for about 200 ms. Multiwatch pauses. Apps that use the receiver, such as FM radio, can keep it running. A signal that opens the squelch, a key press, PTT or connecting the charger wakes the radio. The first key press only wakes it. After a signal wakes it, it can go back to sleep after about 15 quiet seconds. With **CHG SLEEP** off, detected charging keeps the radio awake. **BACKLIGHT** has its own timer, so the screen can go dark while reception continues.
 
 A radio woken from sleep shows nothing until a key is pressed; the key that wakes it does nothing else.
 A signal that opens the squelch, PTT and the charger being plugged in also wake it.

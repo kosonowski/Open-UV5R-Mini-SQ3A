@@ -2358,6 +2358,8 @@ static const char *menu_description(unsigned id)
 		help = &WATCH_HELP[watch_mode()];
 	else if (id == M_SCANMODE)
 		help = &SCAN_MODE_HELP[scanmode_index()];
+	else if (id == M_BSAVE)
+		help = &BAT_SAVE_HELP[s_bsave < sizeof BAT_SAVE_HELP / sizeof BAT_SAVE_HELP[0] ? s_bsave : 0];
 	else
 		help = &MENU_HELP[id];
 	return gSq3a.language ? help->pl : help->en;

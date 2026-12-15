@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The radio menu and web programmer explain the 1:1, 1:2 and 1:4 listen windows and how sleep differs from battery saving.
 - Standby backlight flashes keep the LCD blank. A key press or reception brings the screen back.
 - The Multiwatch B tags follow the channel named on the large line. The scan preview updates only the small label above it.
 - A green Y-shaped antenna indicates reception on the main screen.

@@ -78,6 +78,8 @@ W **MENU → SYSTEM → PULS CZUWANIA** wybierz **WYŁ.**, **DIODA**, **PODŚWIE
 
 **ODSTĘP BŁYSKÓW** ustala wspólny odstęp od 1 do 60 sekund (domyślnie 5). **ALARM BATERII** to osobny przełącznik. Po włączeniu radio daje dwa krótkie czerwone błyski w czuwaniu, gdy fabryczna kalibracja wskazuje niski poziom baterii. Czerwony sygnał ma wtedy pierwszeństwo przed zielonym pulsem. Alarm jest wyciszony podczas wykrytego ładowania, odbioru z otwartą blokadą i nadawania. Po aktualizacji dotychczasowe ustawienie zielonej diody zostaje zachowane. Alarm domyślnie jest wyłączony.
 
+Czasy nasłuchu w trybach 1:1, 1:2 i 1:4 oraz zasady budzenia radia opisuje [instrukcja menu](../wiki/pl/menu.md).
+
 ## Kanały i przemienniki w przeglądarce
 
 W edycji kanału **Blokada szumów → Użyj bieżącego VFO** pozostawia próg aktywnej strony A lub B. **0 · Blokada wyłączona** oznacza, że w zwykłym odsłuchu głośnik pozostaje otwarty także bez sygnału. Stare kanały bez własnego SQL i importy z CHIRP pokazują opcję użycia bieżącego VFO. Kanały z zapisanym SQL 0 zachowują tę wartość.

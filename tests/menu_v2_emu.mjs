@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline';
 import assert from 'node:assert/strict';
 import { LineLink } from '../web/lib/remote.js';
 import { decodeChannel, encodeChannel, newChannel } from '../web/lib/cps.js';
+import { readConf, readSection, putSetting } from '../web/lib/settings.js';
 
 const dir = 'build/tmp/menu-v2';
 const legacy = dir + '/legacy.bin', cancelled = dir + '/cancelled.bin', classic = dir + '/classic.bin';
@@ -42,6 +43,11 @@ class Radio extends LineLink {
   async save(path) {
     this.proc.stdin.write(`EXT ${path}\n`);
     for (let i = 0; i < 5; i++) await this.cmd('ping');
+  }
+  async configure(values) {
+    for (const section of (await readConf(this)).sections)
+      for (const row of await readSection(this, section.id))
+        if (Object.hasOwn(values, row.name)) await putSetting(this, row.id, values[row.name]);
   }
   stop() { this.proc.kill(); }
 }
@@ -95,6 +101,29 @@ try {
 } finally {
   radio.stop();
 }
+
+const english = dir + '/power-en.bin';
+const englishImage = Buffer.from(image);
+englishImage[sq3aOffset + 4] = 0;
+writeFileSync(english, englishImage);
+for (const [file, name, pause, continuous, wake] of [
+  [legacy, 'OSZCZ', 'PRZERWA', 'W CZUWANIU', 'KLAWISZ, PTT LUB'],
+  [english, 'BAT SAVE', 'PAUSE', 'CONTINUOUS LISTENING', 'A KEY, PTT OR A'],
+]) {
+  radio = new Radio(file);
+  try {
+    await radio.configure({ 'BAT SAVE': 3, SLEEP: 1 });
+    await radio.keys('MENU', 'UP', 'UP', 'MENU', ...Array(13).fill('DOWN'), 'MENU'); // System → Battery save
+    for (const ms of [400, 200, 100]) {
+      await radio.screen('MENU V2', name, `${pause} ${ms} MS`, '100 MS');
+      await radio.keys('DOWN');
+    }
+    await radio.screen('MENU V2', name, continuous);
+    await radio.keys('EXIT', 'DOWN', 'MENU');
+    await radio.screen('MENU V2', '1 MIN', 'RX 200 MS', '3 S', wake);
+  } finally { radio.stop(); }
+}
+console.log('ok: Polish and English descriptions follow the selected battery-save ratio and show the sleep cycle');
 
 radio = new Radio(classic);
 try {

@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Opisy w menu radia i programatorze wyjaśniają czasy nasłuchu dla 1:1, 1:2 i 1:4 oraz różnicę między oszczędzaniem baterii a uśpieniem.
 - Błysk podświetlenia w czuwaniu zostawia wygaszony ekran czarny. Obraz wraca po naciśnięciu klawisza lub po rozpoczęciu odbioru.
 - Multiwatch na VFO-B zachowuje ikony kanału wskazanego dużą nazwą. Podgląd skanowania zmienia tylko mały wiersz nad nazwą.
 - Aktywny odbiór na ekranie głównym sygnalizuje zielona antena w kształcie Y.

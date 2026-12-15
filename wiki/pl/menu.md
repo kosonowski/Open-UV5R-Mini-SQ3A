@@ -85,11 +85,11 @@ Pierwsze ustawienie włącza łącze Bluetooth. Dalej są moduły BLE. [Bluetoot
 | `SHOW A AS`, `SHOW B AS` | Nazwa, częstotliwość lub numer. |
 | **S-METR**, **ODŚWIEŻANIE S-METRU** | Widok S, dBm, obu wartości lub klasycznych słupków oraz odczyt bieżący albo przedział uśredniania 100–1000 ms. |
 | `BATTERY`, **KALIBR. BATERII** | Ikona, procent lub napięcie. Możesz ustawić aktualne 100% po ładowaniu albo wrócić do skali domyślnej. |
-| `BAT SAVE` | Tryb oszczędzania, proporcje 1:1, 1:2, 1:4 lub wyłączony. |
-| `SLEEP`, `CHG SLEEP` | Opóźnienie uśpienia i zachowanie podczas ładowania. |
+| **OSZCZĘDZANIE** (`BAT SAVE`) | Po 10 s bezczynności skraca czas pracy odbiornika w czuwaniu. |
+| **UŚPIENIE**, **SEN PRZY ŁADOW.** | Czas do uśpienia i zachowanie podczas ładowania. |
 | **PULS CZUWANIA**, **ODSTĘP BŁYSKÓW** | Wybierz zieloną diodę, podświetlenie, oba naraz lub wyłączenie. Ustaw odstęp 1–60 s. Podświetlenie błyska po wygaszeniu ekranu, a LCD pozostaje czarny. |
 | **ALARM BATERII** | Dwa czerwone błyski przy słabej baterii. Alarm działa w czuwaniu poza ładowaniem. |
-| `SLEEP NOW` | Ręczne uśpienie radia. |
+| **UŚPIJ TERAZ** | Uśpienie po puszczeniu klawisza, gdy radio jest bezczynne. |
 | `AUTO LOCK`, `LOCK PTT` | Samoczynna blokada klawiszy i objęcie nią PTT. |
 | `BUTTON MAP` | Przypisania gestów klawiszy. |
 | `MENU EXIT`, **WERSJA MENU** | Automatyczne wyjście z menu w zakresie 5–60 s i wybór klasycznej listy lub menu z opisem. |
@@ -97,7 +97,24 @@ Pierwsze ustawienie włącza łącze Bluetooth. Dalej są moduły BLE. [Bluetoot
 | `RADIO NAME`, **EKRAN STARTOWY** | Nazwa urządzenia i wybór tekstu lub obrazu po włączeniu radia. |
 | `TASK MANAGER` | Widok pamięci, zadań i modułów. |
 
-Czerwona dioda błyska podczas uśpienia. Odebrany sygnał, klawisz, PTT lub podłączenie ładowarki może wznowić pracę.
+### Oszczędzanie baterii i uśpienie {#battery-save-and-sleep}
+
+**Oszczędzanie** wchodzi po około 10 sekundach bezczynności na ekranie głównym. Radio pozostaje w czuwaniu, a odbiornik przeplata nasłuch z przerwami.
+
+| Tryb | Okno nasłuchu | Przerwa | Nominalny udział nasłuchu w cyklu |
+| --- | ---: | ---: | ---: |
+| Wyłączone | Ciągłe | — | 100% |
+| 1:1 | 100 ms | 100 ms | 50% |
+| 1:2 | 100 ms | 200 ms | ok. 33% |
+| 1:4 | 100 ms | 400 ms | 20% |
+
+Część wywołania, która przypada na przerwę, może zostać ucięta. Krótki sygnał może wypaść w całości między oknami i zostać pominięty. Po otwarciu blokady szumów radio odbiera ciągle do końca rozmowy. Jeżeli ustawiono ton odbiorczy CTCSS lub DCS, odbiornik czeka na jego rozpoznanie. W Dual Watch kolejne okna przypadają naprzemiennie na A i B. Podczas skanowania oraz aktywnego Multiwatch oszczędzanie ustępuje pracy odbiornika. Procent w tabeli opisuje czas nasłuchu w czuwaniu. Rzeczywisty pobór energii całego radia zależy też od podświetlenia, Bluetooth, dźwięku i czasu nadawania.
+
+**Uśpienie** włącza się po wybranym czasie bezczynności. Przez ostatnie 10 sekund przed automatycznym uśpieniem podświetlenie ostrzega błyskami. **Uśpij teraz** pomija to odliczanie. W uśpieniu ekran gaśnie, czerwona dioda błyska co 5 sekund, a wolny odbiornik robi przerwę około 3 sekund, po czym nasłuchuje około 200 ms. Lista Multiwatch jest wtedy wstrzymana. Krótkie wywołanie łatwiej przeoczyć, a początek dłuższej rozmowy może zostać ucięty o kilka sekund. Aplikacje korzystające z odbiornika, np. Radio FM, mogą go utrzymywać włączonego podczas uśpienia ekranu.
+
+Radio budzi klawisz, PTT, podłączenie ładowarki lub sygnał, który otworzy blokadę szumów w oknie nasłuchu. Pierwszy klawisz służy wyłącznie do wybudzenia. Po wybudzeniu sygnałem radio może wrócić do uśpienia po około 15 sekundach ciszy. Gdy **SEN PRZY ŁADOW.** ustawisz na **WYŁ.**, radio pozostaje w czuwaniu podczas wykrytego ładowania. Ręczne **Uśpij teraz** jest wtedy dostępne.
+
+**Podświetlenie** ustala osobny czas wygaszenia ekranu. Można je wygasić również podczas ciągłego nasłuchu.
 
 ### Pozycje ukryte {#the-hidden-items}
 
