@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android, bug reporting and the changelog are available as separate pages from the menu. The changelog gives each release its own card and loads five at a time.
+
 - The **Battery** add-on shows voltage, calibration, charge history, time spent transmitting, receiving and on standby, and a remaining-time estimate.
 
 - **About** adds a third page with QR codes for the project website and the Buy Me a Coffee link. Each code can be displayed on its own.

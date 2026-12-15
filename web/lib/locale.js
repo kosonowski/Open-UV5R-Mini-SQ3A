@@ -34,7 +34,7 @@ export function initLocale(messages = {}, attributes = {}) {
     for (const link of document.querySelectorAll('a[href]')) {
       if (link.getAttribute('href').startsWith('#')) continue;
       const url = new URL(link.href, location.href);
-      if (url.origin === location.origin && /\/(?:index|remote|flash)\.html$/.test(url.pathname)) {
+      if (url.origin === location.origin && /\/(?:index|remote|flash|android|changelog|report)\.html$/.test(url.pathname)) {
         url.searchParams.set('lang', language);
         link.href = url.href;
       }

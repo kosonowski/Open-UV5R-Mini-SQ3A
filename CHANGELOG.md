@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Android, zgłaszanie błędów i historia zmian są dostępne z menu na osobnych stronach. Historia pokazuje niezależne karty wydań i doładowuje je po pięć.
+
 - Dodatek **Bateria** pokazuje napięcie, kalibrację, wykres poziomu, czas TX/RX/czuwania i szacowany czas pracy od aktualnego poziomu.
 
 - **O radiu** ma trzecią podstronę z kodami QR do strony projektu i „Postaw kawę”. Każdy kod można wyświetlić osobno na ekranie radia.

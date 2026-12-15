@@ -35,9 +35,9 @@ export function mountSite(language) {
     ['apps', 'remote.html#apps', 'Dodatki', 'Add-ons'],
     ['tools', 'remote.html#tools', 'Narzędzia', 'Tools'],
     ['make', 'remote.html#make', 'Twórz aplikacje', 'App builder'],
-    ['android', page === 'home' ? '#android' : 'index.html#android', 'Android', 'Android'],
-    ['changes', page === 'home' ? '#changes' : 'index.html#changes', 'Historia zmian', 'Changelog'],
-    ['report', page === 'home' ? '#report' : 'index.html#report', 'Zgłoś błąd', 'Report a bug'],
+    ['android', 'android.html', 'Android', 'Android'],
+    ['changes', 'changelog.html', 'Historia zmian', 'Changelog'],
+    ['report', 'report.html', 'Zgłoś błąd', 'Report a bug'],
     ['wiki', embedded && language === 'en' ? 'wiki/en/index.html' : 'wiki/index.html', 'Instrukcja', 'User guide'],
     ['source', 'https://github.com/kosonowski/Open-UV5R-Mini-SQ3A', 'GitHub', 'GitHub'],
   ];
@@ -49,7 +49,9 @@ export function mountSite(language) {
   const items = sections.map(([id, url, pl, en]) => {
     let href = workspace && url.startsWith('remote.html#') ? url.slice('remote.html'.length) : url;
     if (embedded && !href.startsWith('#') && !href.startsWith('https://')) {
-      href = new URL(href, 'https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/').href;
+      const publicUrl = new URL(href, 'https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/');
+      if (['android', 'changes', 'report'].includes(id)) publicUrl.searchParams.set('lang', language);
+      href = publicUrl.href;
     }
     return (id === 'changes' ? `<span class="nav-label">${tr('Informacje', 'Information')}</span>` : '') +
       `<a id="n-${id}" href="${href}"${id === 'wiki' && !embedded ? ' data-wiki-link' : ''}>${icon(id)}${tr(pl, en)}</a>`;
@@ -64,15 +66,7 @@ export function mountSite(language) {
       ${support}
     </div>`;
   top.before(nav);
-  const mark = () => {
-    if (workspace) return;
-    const section = location.hash.slice(1);
-    const active = page === 'home' && ['android', 'changes', 'report'].includes(section) ? section : page;
-    nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    document.getElementById('n-' + active).setAttribute('aria-current', active === page ? 'page' : 'location');
-  };
-  mark();
-  window.addEventListener('hashchange', mark);
+  if (!workspace) nav.querySelector('#n-' + page)?.setAttribute('aria-current', 'page');
   const connection = top.querySelector('.conn-bar');
   top.innerHTML = `<button id="menu-trigger" type="button" aria-controls="sections" aria-expanded="false" aria-label="${tr('Menu główne', 'Main menu')}">${icon('menu')}</button>
     <div class="mini-brand brand-name">${brand}</div>

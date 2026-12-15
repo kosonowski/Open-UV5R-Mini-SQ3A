@@ -2,7 +2,7 @@
 
 Po zainstalowaniu systemu możesz dodawać i aktualizować moduły przez przewód (115200 b/s) lub BLE w działającym radiu. Pełny tryb przewodowy służy do pierwszej instalacji, odzyskiwania systemu i powrotu do oprogramowania fabrycznego.
 
-Po połączeniu z radiem strona porównuje rozpoznane wydanie SQ3A z najnowszym opublikowanym wydaniem forka. W oknie aktualizacji wybierz **Zobacz aktualizację** lub **Później**. Obejrzenie zmian nie uruchamia instalacji. Zestawienie wydań znajdziesz w [historii zmian](../index.html?lang=pl#changes).
+Po połączeniu z radiem strona porównuje rozpoznane wydanie SQ3A z najnowszym opublikowanym wydaniem forka. W oknie aktualizacji wybierz **Zobacz aktualizację** lub **Później**. Obejrzenie zmian nie uruchamia instalacji. Zestawienie wydań znajdziesz w [historii zmian](../changelog.html?lang=pl).
 
 Na stronie [Aktualizacje](../remote.html?lang=pl#updates) wybierz wersję oprogramowania i kliknij **Aktualizuj system**. Potwierdź operację na radiu klawiszem {{MENU}}. Na tej samej stronie jest lista zainstalowanych dodatków, które mają nowsze wersje.
 
