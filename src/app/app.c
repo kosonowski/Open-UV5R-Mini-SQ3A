@@ -100,7 +100,8 @@
 #endif
 
 
-typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, SCREEN_SCAN_LIST, SCREEN_BT_PAIR, SCREEN_QUICK } Screen_t;
+typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, SCREEN_SCAN_LIST, SCREEN_BT_PAIR,
+               SCREEN_QUICK, SCREEN_WATCH } Screen_t;
 static const AppDef_t *s_app;            /* the app open (SCREEN_APP) */
 
 static Screen_t s_screen;
@@ -1214,13 +1215,15 @@ static const char *const L_MENU_EXIT[] = { "5S", "10S", "15S", "20S", "25S", "30
  * are SPECTRUM, SIG METER, FREQ COPY and WEATHER from before any app could be picked (start_from_stock). MONITOR on a key
  * that is held: open while it is; else on until pressed again. While transmitting, = held always sends 1750 Hz. */
 enum { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK, KA_SQL_UP = 12, KA_SQL_DOWN,
-       KA_REVERSE = 15, KA_TOVFO, KA_SCAN_LIST = 18, KA_DAYLIGHT, KA_QUICK, KA_MENU_NONE, KA_APP0 = 23, KA_MAX = 63 };
+       KA_REVERSE = 15, KA_TOVFO, KA_SCAN_LIST = 18, KA_DAYLIGHT, KA_QUICK, KA_MENU_NONE, KA_WATCH_MENU,
+       KA_APP0 = 23, KA_MAX = 63 };
 static const char *const L_KEYACT[] = { "NONE", "MONITOR", "SCAN", "A/B", "VFO/MR", "W/N", "POWER",
-                                        "LAMP", "WATCH MODE", "KEY LOCK",
+                                        "LAMP", "NEXT WATCH MODE", "KEY LOCK",
                                         "SQUELCH +", "SQUELCH -", "REVERSE", "CH TO VFO", "SCAN LIST", "DAYLIGHT DISPLAY",
-                                        "QUICK MENU" };
+                                        "QUICK MENU", "WATCH MODE MENU" };
 static const uint8_t KA_IDS[] = { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK,
-                                  KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO, KA_SCAN_LIST, KA_DAYLIGHT, KA_QUICK };   /* as L_KEYACT */
+                                  KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO, KA_SCAN_LIST, KA_DAYLIGHT, KA_QUICK,
+                                  KA_WATCH_MENU };    /* as L_KEYACT */
 #define KA_N ((int)sizeof KA_IDS)
 enum { K_EQ, K_EQ2, K_EQHOLD, K_LAMP, K_AB, K_VM, K_MENU, K_COUNT };
 static uint8_t s_key_act[K_COUNT] = { [K_EQHOLD] = KA_MONITOR, [K_LAMP] = KA_LAMP, [K_MENU] = KA_QUICK };
@@ -4840,6 +4843,44 @@ static void menu_open(int sec, int id)
 	s_redraw = true;
 }
 
+static void draw_watch_picker(void)
+{
+	unsigned current = watch_mode();
+	UiMenu_t m = { .title = UI_Local("WATCH MODE MENU"), .count = WATCH_COUNT, .sel = s_menu_sel,
+	               .note = UI_Local("MENU OK  EXIT BACK"), .cursor = -1 };
+
+	for (unsigned i = 0; i < WATCH_COUNT; i++) {
+		m.name[i] = UI_Local(L_WATCH[i]);
+		if (i == current)
+			m.right[i] = "*";
+	}
+	UI_MenuDraw(&m, s_redraw);
+}
+
+static void watch_picker_open(void)
+{
+	s_menu_sel = (uint8_t)watch_mode();
+	s_menu_edit = 0;
+	s_fkey = false;
+	go(SCREEN_WATCH);
+}
+
+static void key_watch_picker(KEY_Code_t k)
+{
+	if (k == KEY_ACT_UP || k == KEY_ACT_DOWN) {
+		s_menu_sel = (uint8_t)((s_menu_sel + WATCH_COUNT + (k == KEY_ACT_UP ? -1 : 1)) % WATCH_COUNT);
+		if (!s_redraw)
+			draw_watch_picker();
+	} else if (k == KEY_ACT_MENU || k == KEY_ACT_EXIT) {
+		if (k == KEY_ACT_MENU && s_menu_sel != watch_mode()) {
+			watch_set(s_menu_sel);
+			RADIO_Apply();
+			note(L_WATCH[watch_mode()], COLOR_INFO);
+		}
+		go(SCREEN_MAIN);
+	}
+}
+
 /* Menu positions change with the build and installed modules. Use the canonical name for menu items
  * and the same module IDs as Button Map for apps. Zero represents an explicitly empty slot. */
 #define QUICK_APP_REF 0x80000000u
@@ -5504,7 +5545,7 @@ static void help_buttons(const AppDef_t *app)
 		while (line[n])
 			n++;
 		const char *label = set_label(&it, (uint8_t)i, b);
-		copy_text(line + n, a == KA_QUICK ? UI_Local(label) : label, sizeof line - n - 1u);
+		copy_text(line + n, a == KA_QUICK || a == KA_DW || a == KA_WATCH_MENU ? UI_Local(label) : label, sizeof line - n - 1u);
 		UI_HelpAdd(line);
 	}
 }
@@ -5523,6 +5564,10 @@ static void draw_help(void)
 	} else if (s_help_from == SCREEN_QUICK) {
 		lines = gSq3a.language ? HELP_QUICK_PL : HELP_QUICK;
 		title = UI_Local("QUICK MENU");
+	} else if (s_help_from == SCREEN_WATCH) {
+		lines = gSq3a.language ? "* AKTYWNY TRYB\nG" PL_O "RA/D" PL_O PL_L "  WYBIERZ\nMENU OK  EXIT WR" PL_O PL_C
+		                       : "* ACTIVE MODE\nUP/DOWN  SELECT\nMENU OK  EXIT BACK";
+		title = UI_Local("WATCH MODE MENU");
 	} else if (s_help_from == SCREEN_SCAN_LIST) {
 		lines = gSq3a.language ? HELP_SCAN_LIST_PL : HELP_SCAN_LIST;
 		if (mw_on_a() && SETTINGS_ENABLE_SAVE && s_xf_ok)
@@ -6358,6 +6403,7 @@ static void key_action(uint8_t a)
 		break;
 	case KA_SCAN_LIST: scan_list_open(); break;
 	case KA_QUICK: quick_open(); break;
+	case KA_WATCH_MENU: watch_picker_open(); break;
 	case KA_DAYLIGHT:
 		if (set_setting(&DAYLIGHT, !gSq3a.daylight))
 			note(gSq3a.daylight ? "DAYLIGHT ON" : "DAYLIGHT OFF", COLOR_INFO);
@@ -6369,7 +6415,10 @@ static void key_action(uint8_t a)
 	case KA_BW:    key_main(KEY_ACT_BW); break;
 	case KA_LAMP:  lamp_step(); break;
 	case KA_POWER: menu_change(M_POWER, 0); RADIO_Apply(); break;
-	case KA_DW:    menu_change(M_DW, 0); break;
+	case KA_DW:
+		menu_change(M_DW, 0);
+		note(L_WATCH[watch_mode()], COLOR_INFO);
+		break;
 	case KA_LOCK:
 		gStock.raw[SET_KEY_LOCK] = 1;
 		note("KEYS LOCKED", COLOR_WARN);
@@ -7834,6 +7883,8 @@ void APP_Tick(void)
 			key_scan_list(KEY_BASE(k));
 		else if (s_screen == SCREEN_QUICK)
 			key_quick(KEY_BASE(k));
+		else if (s_screen == SCREEN_WATCH)
+			key_watch_picker(KEY_BASE(k));
 		else if (k == KEY_HASH && !gTextActive)
 			s_fkey = !s_fkey;                    /* F; while typing (ui/textentry.h) # is the field's letters/numbers */
 		else if (mw_arrow)
@@ -7971,6 +8022,8 @@ void APP_Tick(void)
 		draw_scan_list();
 	else if (s_redraw && s_screen == SCREEN_QUICK)
 		draw_quick();
+	else if (s_redraw && s_screen == SCREEN_WATCH)
+		draw_watch_picker();
 	else if (s_redraw && s_screen == SCREEN_HELP)
 		draw_help();
 	else if (s_redraw && s_screen != SCREEN_HELP)
@@ -8506,7 +8559,7 @@ void APP_MonRedraw(void) { s_redraw = true; }
 /* !state on the cable (app/monitor.h) */
 void APP_MonState(char *out, unsigned max)
 {
-	static const char *const SCR[] = { "MAIN", "MENU", "ABOUT", "APP", "HELP", "SCAN LIST", "BT PAIRING", "QUICK MENU" };
+	static const char *const SCR[] = { "MAIN", "MENU", "ABOUT", "APP", "HELP", "SCAN LIST", "BT PAIRING", "QUICK MENU", "WATCH MODE" };
 	char b[160], *o = b;
 	const char *q;
 	uint16_t r = RADIO_Rssi();

@@ -211,7 +211,7 @@ await r.key('MENU');                     // LAMP PRESS: LAMP, one on
 await r.key('UP');
 await r.key('MENU');
 rows = await r.rows();
-check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, WATCH MODE, NONE, NONE, QUICK MENU' || rows[3].value === 'POWER', 'changed on the radio: ' + values(rows));
+check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, NEXT WATCH MODE, NONE, NONE, QUICK MENU' || rows[3].value === 'POWER', 'changed on the radio: ' + values(rows));
 await r.key('EXIT');
 await at(r, 'screen MENU', 'EXIT: SYSTEM');
 await r.key('MENU');                     // on BUTTON MAP's row: in again, at its first row
@@ -245,6 +245,52 @@ r.end();
   await r.home();
   await r.key('LAMP');
   await at(r, 'app CALC', 'and it opens it');
+  r.end();
+}
+
+// The watch shortcuts share the radio's four watch modes and persist like any Button Map action.
+{
+  const saved = 'build/tmp/keys_watch.bin';
+  const modes = ['SINGLE VFO', 'SINGLE WATCH', 'DUAL WATCH', 'MULTIWATCH VFO-B'];
+  const readScan = async (name = 'WATCH MODE') => (await r.rows('SCAN')).find(x => x.name === name).value;
+  r = new Emu(null, true);
+  await r.cmd('ping');
+  await r.set('A/B HOLD', 'WATCH MODE MENU');
+  await r.set('V/M HOLD', 'NEXT WATCH MODE');
+  await r.set('WATCH MODE', modes[0], 'SCAN');
+  const first = await readScan('A/B');
+  await r.key('AB');
+  check(await readScan('A/B') !== first && (await r.state()).includes('screen MAIN'), 'a short A/B still switches sides');
+  await r.key('AB');
+  await r.key('AB', 900);
+  await at(r, 'screen WATCH MODE', 'long A/B opens the watch mode picker');
+  const picker = await r.screen();
+  check(modes.every(mode => picker.includes(mode)) && /SINGLE VFO[^\r\n]*\*/.test(picker), 'the picker lists all modes and marks the active one');
+  await r.key('DOWN');
+  check(await readScan() === modes[0], 'highlighting a mode leaves the current mode active');
+  await r.key('EXIT');
+  check(await readScan() === modes[0] && (await r.state()).includes('screen MAIN'), 'EXIT cancels the selection');
+  await r.key('AB', 900);
+  await r.key('UP');
+  await r.key('MENU');
+  check(await readScan() === modes[3] && (await r.state()).includes('screen MAIN'), 'UP from the first row wraps to Multiwatch and MENU applies it');
+  for (const mode of modes) {
+    await r.key('VM', 900);
+    check(await readScan() === mode && (await r.state()).includes('screen MAIN'), `long V/M selects ${mode} directly`);
+  }
+  await r.set('LANGUAGE', 'POLSKI', 'SYSTEM');
+  await r.save(saved);
+  r.end();
+
+  r = new Emu(saved, true);
+  await r.cmd('ping');
+  check(await readScan() === modes[3], 'the selected mode survives a power cycle');
+  await r.key('AB', 900);
+  const polish = await r.screen();
+  check(polish.includes('MENU TRYBU VFO') && polish.includes('JEDNO VFO'), 'the saved picker opens in Polish');
+  await r.key('EXIT');
+  await r.key('VM', 900);
+  check(await readScan() === modes[0], 'the saved cycle shortcut wraps after a power cycle');
   r.end();
 }
 console.log(bad ? bad + ' FAILED' : 'keys_emu: all passed');

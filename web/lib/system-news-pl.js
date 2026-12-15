@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Button Map opens or cycles VFO watch modes": "Mapa klawiszy otwiera lub przełącza tryby VFO",
   "Multiwatch reception shows VFO-A or VFO-B": "Multiwatch pokazuje odbiór na VFO-A lub VFO-B",
   "TX microphone level replaces the S-meter": "Podczas nadawania poziom mikrofonu zastępuje S-metr",
   "Dual Watch reply timing and PTT switching fixes": "Odpowiedzi w Dual Watch i przełączanie PTT",

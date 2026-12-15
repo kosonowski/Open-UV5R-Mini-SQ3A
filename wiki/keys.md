@@ -128,8 +128,12 @@ takes a space and `. / + # * ( )`. While typing, `#` is the field's own F key, n
 
 ## The button map
 
-MENU then SYSTEM then BUTTON MAP sets what six key gestures do on the main screen: `=` pressed, `=`
+MENU then SYSTEM then BUTTON MAP sets what seven key gestures do on the main screen: `=` pressed, `=`
 pressed twice, `=` held, the flashlight key pressed, and `A/B`, `V/M` and `MENU` held. The choices are
-the actions (MONITOR, SCAN, A/B, VFO/MR, W/N, POWER, LAMP, WATCH MODE, KEY LOCK, SQUELCH +, SQUELCH -,
+the actions (MONITOR, SCAN, A/B, VFO/MR, W/N, POWER, LAMP, WATCH MODE MENU, NEXT WATCH MODE, KEY LOCK, SQUELCH +, SQUELCH -,
 REVERSE, CH TO VFO) and every app in the radio. A key held with nothing set works as a press. An app that
 was deleted shows as NO SUCH APP.
+
+Assign **WATCH MODE MENU** to **A/B HOLD** to open the list with a long press. The current mode has an asterisk. Use
+the arrows to select, `MENU` to confirm and `EXIT` to cancel. Assign **NEXT WATCH MODE** to cycle directly through
+**Single VFO → Single Watch → Dual Watch → Multiwatch VFO-B → Single VFO**. A short press of `A/B` still changes sides.

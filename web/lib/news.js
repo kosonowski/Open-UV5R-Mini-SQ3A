@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-15T15:42:17Z', text: 'Button Map opens or cycles VFO watch modes' },
   { at: '2026-12-15T11:11:20Z', text: 'Multiwatch reception shows VFO-A or VFO-B' },
   { at: '2026-12-15T11:05:34Z', text: 'TX microphone level replaces the S-meter' },
   { at: '2026-12-15T10:58:35Z', text: 'Dual Watch reply timing and PTT switching fixes' },

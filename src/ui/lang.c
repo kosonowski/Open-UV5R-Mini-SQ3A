@@ -98,6 +98,8 @@ static const struct {
 	{ "UNAVAILABLE", "NIEDOST" PL_E "PNE" },
 	{ "ABOUT", "O RADIU" },
 	{ "WATCH MODE", "TRYB ODS" PL_L "UCHU" },
+	{ "NEXT WATCH MODE", "NAST" PL_E "PNY TRYB VFO" },
+	{ "WATCH MODE MENU", "MENU TRYBU VFO" },
 	{ "MEMORY", "PAMI" PL_E PL_C },
 	{ "SCAN MODE", "TRYB SKANOWANIA" },
 	{ "DW RESUME", "POWR" PL_O "T DUAL WATCH" },

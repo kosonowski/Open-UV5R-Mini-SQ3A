@@ -1186,6 +1186,7 @@ await reboot.key('MENU');
 await reboot.key('DOWN');
 await reboot.key('MENU');  // SCAN
 await reboot.key('UP');    // wrap to SCAN LIST
+await reboot.key('UP');    // MW SKIP TIME
 await reboot.key('UP');    // MW RETURN CH
 await reboot.key('UP');    // MW RESUME
 await reboot.key('UP');    // SHOW SCAN CH
