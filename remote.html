@@ -184,6 +184,16 @@
     </div>
   </form>
 </dialog>
+<section id="cps-connect-state" class="radio-import" aria-labelledby="cps-import-title" hidden>
+  <div class="radio-import-head">
+    <h2 id="cps-import-title"></h2>
+    <span id="cps-import-percent" aria-hidden="true"></span>
+    <button id="cps-import-close" type="button" class="link" data-i18n="cps-import-close" hidden>Close</button>
+  </div>
+  <p id="cps-connect-msg"></p>
+  <progress id="cps-connect-progress" max="1" value="0" aria-label="Radio import progress" aria-describedby="cps-connect-msg"></progress>
+</section>
+<div id="cps-import-live" class="radio-import-live" role="status" aria-atomic="true"></div>
 <main class="wrap">
 <aside id="install" class="install" hidden>
   <p id="i-text"></p>
@@ -196,10 +206,6 @@
     <button id="b-listen" type="button" disabled hidden title="What the radio hears (AUDIO LINK, needs the receive-audio wire for analog)" data-i18n="b-listen">Listen</button>
   </div>
   <p id="rmsg" class="msg"></p>
-  <div id="cps-connect-state" hidden>
-    <p id="cps-connect-msg" class="msg" role="status"></p>
-    <progress id="cps-connect-progress" max="1" value="0" aria-label="Radio import progress" hidden></progress>
-  </div>
 
   <h1 id="page-h" data-i18n="page-h">Add-ons</h1>
   <section id="p-updates" role="region" aria-labelledby="n-updates" hidden>
@@ -332,6 +338,8 @@
       <p data-i18n="by-bluetooth-the-first-time">For the first connection, select MENU → Bluetooth → BT Pairing on the radio. If the radio asks to disconnect an active device, press MENU to confirm.
         Click Use Bluetooth here, choose the name shown on the radio and enter its PIN when prompted. On older firmware,
         switch Bluetooth off and on to open the pairing window. The radio supports one active control session at a time.</p>
+      <p data-i18n="ble-compat-help">If Windows loses sight of a paired radio when the pairing window closes, turn on
+        Bluetooth → BLE Compatibility on the radio. It keeps the name and address visible. Control still requires pairing.</p>
       <p data-i18n="tap-a-key-for-a">Tap a key for a press, hold it for a long press. The page comes back by itself after a refresh, or when the radio
         was off or out of reach.</p>
     </details>

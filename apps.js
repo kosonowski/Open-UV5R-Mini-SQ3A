@@ -7,7 +7,7 @@ import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
 import { loadMarket, fetchApp, shelf } from './lib/market.js';
 import { roomOf, verText, systemOf, sectorSum, headOf } from './lib/patch.js';
-import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, CATS, HW } from './lib/ours.js';
+import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, repeaterCatalogueUpdate, CATS, HW } from './lib/ours.js';
 import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js';
 import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
@@ -428,11 +428,11 @@ async function menu(session, system, n, label, notes = []) {
   msg('');
 }
 
-function finalizeUpdate(session, { sum, mods = [], removed = [] }) {
+function finalizeUpdate(session, { sum, mods = [], removed = [], cataloguePending = false }) {
   const reconnect = after;
   const system = sum !== undefined;
   return async finish => {
-    const pending = { session, sum, mods, removed };
+    const pending = { session, sum, mods, removed, cataloguePending };
     restart = pending;
     try { await finish(); } catch (e) {
       if (e.lines || (!session.closed && e.message !== 'no reply')) {
@@ -596,11 +596,24 @@ const updateSystem = () => run('a-system-feedback', async (session, radio) => {
   if (link !== session) throw new TransferMessage(t('the radio went away'));
   const old = await runningSystem();
   const next = index && releaseRef(commitOf(index, c.head.build)?.sha);
-  await menu(session, true, 0, next ? versionLabel(next) : c.head.build.slice(0, 20),
-    own ? [] : newsOf({ ...target, ups: [] }, radioLocale()));
+  const release = own ? null : market?.versions.find(v => v.sha === target.then?.sha);
+  const catalogue = repeaterCatalogueUpdate(ours, release, radio);
+  const mods = [];
+  let cataloguePending = false;
+  if (catalogue) {
+    try {
+      mods.push(await fetchOurs(BASE, release, catalogue, radio));
+    } catch (e) {
+      cataloguePending = true;
+      log(transferProblem(e));
+    }
+  }
+  const notes = own ? [] : newsOf({ ...target, ups: [] }, radioLocale());
+  if (mods.length) notes.unshift(textIn(radioLocale(), 'UPDATE REPEATER CATALOG'));
+  await menu(session, true, mods.length, next ? versionLabel(next) : c.head.build.slice(0, 20), notes);
   msg(t('Keep the radio on until it restarts.'));
-  await install(session, radio, c, { ...transferOptions, system: true, mods: [], old, progress: bar,
-    finalize: finalizeUpdate(session, { sum: sectorSum(c.sys) }) });
+  await install(session, radio, c, { ...transferOptions, system: true, mods, old, progress: bar,
+    finalize: finalizeUpdate(session, { sum: sectorSum(c.sys), mods, cataloguePending }) });
 });
 
 const CABLE = t("Needs one full cable update: PTT-A and = at power-on, then Build and flash.");
@@ -734,8 +747,11 @@ export async function connected(l, restarted) {
     if (pending.sum === undefined) {
       if (addonsMatch(have, pending)) stage(t('Add-on changes confirmed'), 'good');
       else stage(t('The radio reconnected, but the add-on changes could not be confirmed'), 'bad');
-    } else if (have.sum === pending.sum) stage(t('Firmware update confirmed'), 'good');
-    else stage(t('The radio is running a different firmware build'), 'bad');
+    } else if (have.sum !== pending.sum) stage(t('The radio is running a different firmware build'), 'bad');
+    else if (pending.cataloguePending || !addonsMatch(have, pending)) {
+      stage(t('Firmware update confirmed'), 'good');
+      msg(t('Update the repeater catalogue in Add-ons.'), 'warn');
+    } else stage(t(pending.mods.length ? 'Firmware and repeater catalogue updated' : 'Firmware update confirmed'), 'good');
   }
   render();
   if (!showUpgrade() && market?.versions.some(v => v.layout > have.layout)) {

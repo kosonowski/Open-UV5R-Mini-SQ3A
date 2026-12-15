@@ -8,8 +8,8 @@ import * as cps from './cps.js';
 import * as make from './make.js';
 import * as sources from './sources.js';
 import { asApp, phone } from './lib/pwa.js';
-import { initRemoteLocale } from './lib/remote-locale.js';
-import { t } from './lib/remote-locale.js';
+import { language } from './lib/locale.js';
+import { initRemoteLocale, t } from './lib/remote-locale.js';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 
 initRemoteLocale();
@@ -21,7 +21,22 @@ const set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private w
 const importModeKey = 'cps.connect-import';
 const importMode = $('cps-connect-mode');
 const importDialog = $('cps-connect-dialog');
+const importNotice = $('cps-connect-state');
 const importProgress = $('cps-connect-progress');
+const importTitle = $('cps-import-title');
+const importDetails = $('cps-connect-msg');
+const importPercent = $('cps-import-percent');
+const importClose = $('cps-import-close');
+const importLive = $('cps-import-live');
+const percent = new Intl.NumberFormat(language, { style: 'percent' });
+const importStages = {
+  channels: 'Reading channels…',
+  vfo: 'Reading VFO frequencies…',
+  settings: 'Reading radio settings…',
+  dtmf: 'Reading DTMF settings…',
+  zones: 'Reading zones…',
+};
+let importHideTimer;
 const savedImportMode = get(importModeKey);
 importMode.value = ['auto', 'manual'].includes(savedImportMode) ? savedImportMode : 'ask';
 importMode.addEventListener('change', () => set(importModeKey, importMode.value));
@@ -43,6 +58,7 @@ function connBar() {
   $('conn').textContent = link ? t(link.ble ? "Connected via Bluetooth" : "Connected via cable") : t(want ? "Reconnecting…" : "Not connected");
   $('conn').classList.toggle('on', !!link);
   $('b-one').textContent = t(link ? "Disconnect" : want ? "Cancel" : "Connect");
+  $('a-off').textContent = t(link ? "Waiting for version details…" : "Connect the radio");
   $('b-one').classList.toggle('primary', !link && !want);
   if (link || want) connectionChoices(false);
 }
@@ -157,6 +173,30 @@ async function cpsRelease() {
 // what cps.js asks of the page; it has no link of its own
 cps.usePort({ state: () => (!link ? 'none' : link.ble ? 'bluetooth' : 'cable'), borrow: cpsBorrow, release: cpsRelease });
 
+function hideImport() {
+  clearTimeout(importHideTimer);
+  if (importNotice.contains(document.activeElement)) $('b-one').focus({ preventScroll: true });
+  importNotice.hidden = true;
+  importLive.textContent = '';
+}
+
+function showImport(phase, title, detail) {
+  clearTimeout(importHideTimer);
+  const reading = phase === 'reading';
+  importTitle.textContent = title;
+  importDetails.textContent = detail;
+  importPercent.hidden = importProgress.hidden = !reading;
+  importClose.hidden = reading;
+  importNotice.dataset.phase = phase;
+  importNotice.hidden = false;
+  importLive.textContent = `${title}. ${detail}`;
+  if (phase === 'good') importHideTimer = setTimeout(() => {
+    if (!importNotice.matches(':focus-within')) hideImport();
+  }, 6000);
+}
+
+importClose.addEventListener('click', hideImport);
+
 async function importOnConnect(l) {
   if (androidProgrammer && location.hash === '#updates') return;
   if (importMode.value === 'manual') return;
@@ -174,21 +214,28 @@ async function importOnConnect(l) {
       set(importModeKey, importMode.value);
     }
   }
-  const report = (text, kind = '') => {
-    if (link !== l) return;
-    const status = $('cps-connect-msg');
-    status.textContent = text;
-    status.className = 'msg ' + kind;
-  };
-  $('cps-connect-state').hidden = false;
   importProgress.value = 0;
-  importProgress.hidden = false;
-  report(t("Importing data from the radio…"));
+  importPercent.textContent = percent.format(0);
+  showImport('reading', t("Downloading radio data"), t("Preparing the data transfer…"));
+  let result;
   try {
-    await cps.readOnConnect(report, p => { if (link === l) importProgress.value = p; });
-  } finally {
-    if (link === l) importProgress.hidden = true;
+    await cps.readOnConnect((text, kind) => { result = { text, kind }; }, (p, area) => {
+      if (link !== l) return;
+      importProgress.value = p;
+      importPercent.textContent = percent.format(Math.floor(p * 100) / 100);
+      const detail = t(p === 1 ? "Preparing the downloaded data…" : importStages[area]);
+      if (detail && detail !== importDetails.textContent) {
+        importDetails.textContent = detail;
+        importLive.textContent = detail;
+      }
+    });
+  } catch (e) {
+    result = { text: transferProblem(e, 'Could not read the radio data. Check the connection and try again.'), kind: 'bad' };
   }
+  if (link !== l) return;
+  const success = result?.kind === 'good';
+  showImport(success ? 'good' : 'bad', t(success ? "Download complete" : "Download failed"),
+    result?.text ?? t("Could not read the radio data. Check the connection and try again."));
 }
 
 async function finishConnection(l, afterUpdate = false) {
@@ -213,14 +260,14 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
     if (kind === 'ble' && !navigator.bluetooth) throw new TransferMessage(t("this browser has no Web Bluetooth"));
     if (kind === 'cable' && !navigator.serial) throw new TransferMessage(t("this browser has no Web Serial"));
     if (kind === 'ble' && !port) {
-      msg(t("Open Bluetooth pairing on the radio and choose its name."));
+      msg(t("Choose the radio. For a first connection, open BT Pairing on the radio."));
       chosen = await BleRemote.choose();
     }
     if (link || (want && !port)) await disconnect();
     l = kind === 'ble' ? new BleRemote() : new SerialRemote();
     if (kind === 'ble') {
       if (!port) msg(t("Connecting to the radio via Bluetooth…"));
-      await l.open(chosen, () => { if (!port) msg(t("Waiting. The code is on the radio’s screen.")); }, !!port);
+      await l.open(chosen, () => { if (!port) msg(t("If Windows or your phone asks for a PIN, enter the code shown on the radio.")); }, !!port);
     } else await l.open(port);
     l.onEvent = e => log('# ' + e);
     l.onPic = gotPic;
@@ -353,7 +400,9 @@ async function disconnect(gone) {
   document.body.classList.remove('cps-link');
   const l = link; link = null;
   importDialog.close();
-  $('cps-connect-state').hidden = true;
+  if (!importNotice.hidden && importNotice.dataset.phase === 'reading') {
+    showImport('bad', t("Download interrupted"), t("The radio disconnected before the download finished."));
+  } else hideImport();
   disconnected();
   make.linkChanged();
   sources.render();
