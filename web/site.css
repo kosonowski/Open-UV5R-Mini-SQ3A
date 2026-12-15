@@ -175,6 +175,8 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .sq3a-android-meta #android-release { color: var(--ink); font-weight: 650; }
 .sq3a-android-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
 .sq3a-android-actions p { flex-basis: 100%; margin: 0; }
+.android-history { scroll-margin-top: calc(var(--head) + .75rem); }
+.android-history h2 { margin: 0; font-size: 1.35rem; text-transform: none; }
 @media (max-width: 29rem) {
   .sq3a-android-actions { flex: 1 0 100%; }
   .sq3a-android-actions .button { flex: 1 1 auto; justify-content: center; }

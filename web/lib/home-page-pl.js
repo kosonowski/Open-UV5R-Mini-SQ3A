@@ -8,6 +8,7 @@ export default {
   'android-download': 'Pobierz APK',
   'android-guide': 'Instrukcja połączenia',
   'android-unavailable': 'Plik APK jest tutaj niedostępny.',
+  'android-changelog': 'Historia zmian aplikacji',
   apps: 'Dodatki',
   updates: 'Aktualizacje',
   'updates-text': 'Zaktualizuj oprogramowanie radia i sprawdź, dla których zainstalowanych dodatków są dostępne nowsze wersje.',

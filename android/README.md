@@ -48,6 +48,8 @@ Implementacja korzysta z protokołu [Open UV-5R Mini](https://github.com/MegaThe
 
 ## Aktualizacje aplikacji Android
 
+Opisy poszczególnych wersji są w [historii zmian aplikacji](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/android.html?lang=pl#android-changes). Przy przygotowywaniu nowej wersji APK uzupełnij polski i angielski wpis w [web/lib/android-releases.js](../web/lib/android-releases.js).
+
 APK sprawdza dostępność nowszej wersji przy uruchomieniu. Można to też zrobić przyciskiem **Sprawdź aktualizacje aplikacji Android**. Pobranie wymaga potwierdzenia. Przed przekazaniem pliku do instalatora aplikacja sprawdza rozmiar, SHA-256, nazwę pakietu, wersję i zgodność podpisu z zainstalowanym APK. Instalację potwierdza się w oknie Androida.
 
 Wydanie na GitHub Pages zawiera podpisane tym samym kluczem APK i plik `downloads/android-update.json`. Aby przygotować metadane, zmień nazwę zbudowanego APK na `Baofeng-UV5R-<wersja>-debug.apk` i wykonaj `python android/make-update-manifest.py --aapt <ścieżka-do-aapt> <plik.apk>`. Skrypt zapisuje metadane obok APK. Kod interfejsu programatora jest dołączany podczas kompilacji. Z sieci są pobierane katalog, dane wydań i narzędzia kompilacji.
