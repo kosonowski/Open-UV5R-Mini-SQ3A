@@ -1,5 +1,13 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## S.1.38 · 15 grudnia 2026
+
+### Czasowe pomijanie w Multiwatch i zgłoszenia na GitHubie
+
+- Gdy Multiwatch zatrzyma się na sygnale B, **GÓRA** pomija jego częstotliwość na 3 minuty, a **DÓŁ** do restartu radia. W ustawieniu **Czas pominięcia MW** można wybrać od 1 do 30 minut. Po upływie ustawionego czasu kanał wraca do skanu także wtedy, gdy chwilowo żaden kanał B się nie kwalifikuje.
+- Formularz **Zgłoś błąd** przekazuje tytuł i opis do publicznych GitHub Issues. Tam można śledzić odpowiedzi, status i opis naprawy.
+- Baofeng UV5R 0.2.8 na Androida uzupełnia polską nazwę ustawienia Multiwatch.
+
 ## S.1.37 · 15 grudnia 2026
 
 ### Szybkie menu, Bluetooth i aplikacja Android

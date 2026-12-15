@@ -1,5 +1,13 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## S.1.38 · 15 December 2026
+
+### Timed Multiwatch skips and GitHub bug reports
+
+- When Multiwatch stops on a B signal, **UP** skips its frequency for three minutes and **DOWN** skips it until restart. **MW Skip Time** accepts 1–30 minutes. The frequency returns after the timer expires, even if the B scan temporarily had no eligible channels.
+- **Report a bug** prefills a public GitHub issue. Follow its replies, status and fix in GitHub Issues.
+- Baofeng UV5R 0.2.8 for Android includes the Polish label for the new Multiwatch setting.
+
 ## S.1.37 · 15 December 2026
 
 ### Quick Menu, Bluetooth and the Android app

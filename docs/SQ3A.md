@@ -20,6 +20,8 @@ W [Aktualizacjach](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?
 
 [Historia zmian](../web/index.html#changes) korzysta z listy wydań SQ3A w `versions/index.json`. Przy wydaniu uzupełnij skróty w `web/lib/home-page-pl.js` i `web/home.js` oraz pełny wpis w [CHANGELOG.md](../CHANGELOG.md). Bez tagu wpis pozostaje niewidoczny. Test `node tests/firmware_notice.mjs` sprawdza porównanie opublikowanych wersji z identyfikatorem podłączonego radia. Podgląd aktualizacji nie wysyła żądania instalacji.
 
+[Formularz zgłoszenia błędu](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/?lang=pl#report) wypełnia tytuł i treść na GitHubie. Po zalogowaniu możesz je sprawdzić, opublikować i śledzić odpowiedzi. Zgłoszenie jest publiczne. W [GitHub Issues](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues) właściciel odpowiada komentarzem, oznacza przyjęte zgłoszenie etykietą `status: przyjęte` i zamyka je po opisaniu wyniku jako **Completed** (`status: naprawione`) albo **Not planned** (`status: odrzucone`). W opisie naprawy warto podać wydanie albo odnośnik do poprawki.
+
 [Instrukcja programatora](../wiki/pl/computer.md) opisuje przesunięcie TX względem RX oraz kolejność kanałów. Przeciągnięcie wstawia wiersze we wskazane miejsce w pełnej pamięci, również podczas filtrowania. Wybór konkretnego numeru zachowuje dotychczasową zamianę miejscami dla jednego kanału. Operacje sprawdza `node tests/cps_host.mjs`.
 
 ## Język polski
@@ -164,7 +166,7 @@ Radio zachowuje własną listę po restarcie. Ręczne zaznaczenie kanału w Mult
 - **PRIORYTET A** w menu **SKANOWANIE** określa, ile kanałów B odbiornik sprawdza między wizytami na A. Zakres to 1–5, a domyślna wartość 1 zachowuje dotychczasową kolejność. Przy 3 kolejność to **A → B1 → B2 → B3 → A** i następna trójka.
 - Od **1.0.33** po otwarciu bramki szumów na B radio pozostaje na tym kanale przez całą transmisję. W przerwie trwającej co najmniej sekundę A może przejąć odbiór podczas oczekiwania na wznowienie skanu. Przy krótszym czasie **POWRÓT MW** kontrola A przypada na wznowienie skanu.
 - **INTELIGENTNY MW** przeplata normalny obieg dodatkowymi odsłuchami do ośmiu kanałów, na których w ciągu ostatnich dwóch minut wykryto nośną. Dodatkowy odsłuch zajmuje miejsce w tej samej grupie B. Kanały bez ostatniej aktywności nadal przechodzą przez normalny obieg.
-- Gdy B zatrzyma się na sygnale, **GÓRA** wznawia skan od kolejnej pozycji, a **DÓŁ** wyklucza tę samą częstotliwość we wszystkich kanałach Multiwatch do wyłączenia radia. Lista pominięć mieści 192 częstotliwości. Oba klawisze usuwają odrzucony sygnał jako cel odpowiedzi PTT‑B, jeśli był oznaczony jako **OST. RX**.
+- Gdy B zatrzyma się na sygnale, **GÓRA** pomija częstotliwość na 3 minuty, a **DÓŁ** pomija ją do restartu radia. **SKANOWANIE → CZAS POMINIĘCIA MW** pozwala zmienić czas GÓRA od 1 do 30 minut. Pominięcie obejmuje wszystkie wpisy o tej samej częstotliwości i usuwa je jako cel odpowiedzi PTT‑B, jeżeli sygnał był oznaczony jako **OST. RX**. Wspólna lista ma 192 miejsca, a pominięcie czasowe zajmuje dwa miejsca.
 
 | Tryb | Widok i odbiór |
 | --- | --- |
