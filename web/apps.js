@@ -7,7 +7,7 @@ import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
 import { loadMarket, fetchApp, shelf } from './lib/market.js';
 import { roomOf, verText, systemOf, sectorSum, headOf } from './lib/patch.js';
-import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, CATS } from './lib/ours.js';
+import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, CATS, HW } from './lib/ours.js';
 import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js';
 import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
@@ -169,12 +169,31 @@ const BADGE = { installed: t("Installed"), update: t("Update"), available: '', o
 const hasAddonUpdate = x => x.state === 'update' ||
   (x.state === 'old' && x.mod && (!x.mod.ver || !x.app.ver || x.app.ver > x.mod.ver));
 
+const catalogueSections = new Map([
+  ['amateur-radio', 'Amateur radio tools'],
+  ['other-tools', 'Other tools'],
+  ['Games', 'Games'],
+  [HW, 'Experimental add-ons requiring hardware changes'],
+]);
+
+const amateurRadioApps = new Set([
+  'ANTENNA', 'APRS', 'CHANNELS', 'CW BEACON', 'ENH SPECTRUM', 'FREQ COPY', 'FREQ LIST',
+  'GLASS', 'HAM REF', 'HEARD', 'LEVEL', 'MDC ID', 'MORSE', 'SAT', 'SIGNAL METER',
+  'SPECTRUM', 'TEXT', 'TONECALL', 'WATERFALL', 'ZONES',
+]);
+
+function catalogueSection(app) {
+  if (app.cat === HW || app.cat === 'Games') return app.cat;
+  return amateurRadioApps.has(app.name) ? 'amateur-radio' : 'other-tools';
+}
+
 function wanted(x) {
-  if (categoryFilter && x.cat !== categoryFilter) return false;
+  const section = catalogueSection(x);
+  if (categoryFilter && (catalogueSections.has(categoryFilter) ? section : x.cat) !== categoryFilter) return false;
   const normalize = text => text.toLocaleLowerCase(language).normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/ł/g, 'l');
   const view = displayApp(x);
   const find = normalize(search.trim());
-  if (find && !normalize(`${view.title} ${x.title} ${x.name} ${category(x.cat)} ${view.text}`).includes(find)) return false;
+  if (find && !normalize(`${view.title} ${x.title} ${x.name} ${category(x.cat)} ${t(catalogueSections.get(section))} ${view.text}`).includes(find)) return false;
   return show === 'all' || (show === 'in' && x.mod) || (show === 'up' && hasAddonUpdate(x)) || (show === 'out' && !x.mod && x.state !== 'builtin');
 }
 
@@ -276,6 +295,36 @@ function showAddonUpdates(updates) {
     : !version ? t('The app catalogue is unavailable.') : t('No newer versions of installed add-ons.');
 }
 
+function renderCatalogue(box, rows) {
+  const filters = JSON.stringify([categoryFilter, search.trim(), show]);
+  const previous = box.querySelector('.app-hardware');
+  const hardwareOpen = previous?.dataset.filters === filters ? previous.open
+    : !!(categoryFilter || search.trim() || show !== 'all');
+  box.replaceChildren();
+
+  for (const [section, title] of catalogueSections) {
+    const entries = rows.filter(app => catalogueSection(app) === section).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)
+      || displayApp(a).title.localeCompare(displayApp(b).title, language));
+    if (!entries.length) continue;
+
+    const heading = el('h3', 'sub-h', t(title));
+    const grid = el('div', 'app-grid');
+    grid.append(...entries.map(card));
+    if (section === HW) {
+      const panel = el('details', 'app-hardware');
+      panel.dataset.filters = filters;
+      panel.open = hardwareOpen;
+      const summary = el('summary');
+      heading.append(` (${number.format(entries.length)})`);
+      summary.append(heading);
+      panel.append(summary, grid);
+      box.append(panel);
+    } else {
+      box.append(heading, grid);
+    }
+  }
+}
+
 function render() {
   // Listen (remote.js) only with the AUDIO LINK app in the radio
   document.getElementById('b-listen').hidden = !have?.all.some(m => m.name === 'AUDIO LINK');
@@ -283,18 +332,9 @@ function render() {
   for (const id of [...picked.keys()]) if (!list.some(x => x.id === id && (picked.get(id) === 'remove' ? x.mod : x.state === 'available' || x.state === 'update' || x.other))) picked.delete(id);
   const target = systemTarget(), updates = list.filter(hasAddonUpdate), installable = list.filter(x => x.state === 'update');
   const free = list.filter(x => x.state === 'available');
-  box.textContent = '';
   box.classList.toggle('no-radio', !have);
   const rows = list.filter(wanted);
-  for (const cat of CATS) {
-    const r = rows.filter(x => x.cat === cat).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)
-      || displayApp(a).title.localeCompare(displayApp(b).title, language));
-    if (!r.length) continue;
-    box.append(el('h3', 'sub-h', category(cat)));
-    const g = el('div', 'app-grid');
-    g.append(...r.map(card));
-    box.append(g);
-  }
+  renderCatalogue(box, rows);
   if (!rows.length) box.append(el('p', 'small', !version && !have ? '' : show === 'up' ? t("Nothing to update.") : t("Nothing here.")));
   for (const [id, label, n] of [['all', t("All"), list.length], ['in', t("Installed"), list.filter(x => x.mod).length], ['up', t("Updates"), updates.length], ['out', t("Not installed"), list.filter(x => !x.mod && x.state !== 'builtin').length]]) {
     const b = $('f-' + id);
@@ -716,7 +756,12 @@ export function disconnected() {
 for (const id of ['all', 'in', 'up', 'out']) $('f-' + id).addEventListener('click', () => { show = id; render(); });
 $('a-search').value = search;
 $('a-search').addEventListener('input', e => { search = e.target.value; render(); });
-$('a-category').append(new Option(t("All categories"), ''), ...CATS.map(cat => new Option(category(cat), cat)));
+const sectionOptions = el('optgroup'), typeOptions = el('optgroup');
+sectionOptions.label = t('Catalogue sections');
+typeOptions.label = t('Add-on types');
+sectionOptions.append(...Array.from(catalogueSections, ([id, title]) => new Option(t(title), id)));
+typeOptions.append(...CATS.filter(cat => !catalogueSections.has(cat)).map(cat => new Option(category(cat), cat)));
+$('a-category').append(new Option(t("All categories"), ''), sectionOptions, typeOptions);
 $('a-category').addEventListener('change', e => { categoryFilter = e.target.value; render(); });
 $('a-apply').addEventListener('click', apply);
 $('a-clear').addEventListener('click', () => { picked.clear(); render(); });

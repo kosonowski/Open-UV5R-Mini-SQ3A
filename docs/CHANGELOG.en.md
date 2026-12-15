@@ -7,6 +7,7 @@
 - **About the project** covers Open UV-5R Mini features, SQ3A Edition additions, and the status of APRS and TNC KISS, with links to the Polish and English guides.
 - The **Android** page shows app release notes on expandable cards, five versions at a time.
 - Cards and notices use consistent borders across the website and wiki.
+- The add-on catalogue starts with amateur radio tools, followed by other tools and games. Add-ons requiring hardware changes appear in a collapsed section at the end.
 
 - The **Battery** add-on shows voltage, calibration, charge history, time spent transmitting, receiving and on standby, and a remaining-time estimate.
 

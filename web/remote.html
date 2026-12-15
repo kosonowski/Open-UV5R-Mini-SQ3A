@@ -277,25 +277,6 @@
       <div id="a-ext"><div class="slot-bar"><span id="a-xfill"></span></div>
         <p id="a-xspace" class="small"></p></div>
     </details>
-    <section class="app-catalogue" aria-labelledby="a-catalogue">
-      <div class="app-catalogue-head">
-        <h2 id="a-catalogue" data-i18n="a-catalogue">Add-on catalogue</h2>
-        <label id="a-verrow" class="pick small" hidden data-i18n="a-verrow">Apps from version <select id="a-version"></select></label>
-        <button id="a-app-archive" class="link small" type="button" aria-controls="a-version" aria-expanded="false" hidden data-i18n="show-older-versions">Show older versions</button>
-        <button id="a-all" type="button" hidden data-i18n="a-all">Select updates</button>
-        <button id="a-every" type="button" hidden data-i18n="a-every">Install others</button>
-      </div>
-      <div class="filters">
-        <input id="a-search" type="search" placeholder="Search apps" aria-label="Search apps">
-        <select id="a-category" aria-label="App category"></select>
-        <div class="seg scroll" role="group" aria-label="Show">
-          <button type="button" id="f-all" data-i18n="f-all">All</button><button type="button" id="f-in" data-i18n="f-in">Installed</button><button
-            type="button" id="f-up" data-i18n="f-up">Updates</button><button type="button" id="f-out" data-i18n="f-out">Not installed</button>
-        </div>
-      </div>
-      <div id="a-cards"></div>
-    </section>
-
     <details class="fold" id="src-box">
       <summary><span class="sub-h" data-i18n="apps-from-other-people">Apps from other people</span></summary>
       <p class="small" data-i18n="paste-the-link-of-a">Paste the link of a GitHub repository with apps in it, or <a href="#make" data-i18n="make-your-own">make your own</a>.</p>
@@ -316,6 +297,25 @@
       </div>
       <div id="sr-list"></div>
     </details>
+
+    <section class="app-catalogue" aria-labelledby="a-catalogue">
+      <div class="app-catalogue-head">
+        <h2 id="a-catalogue" data-i18n="a-catalogue">Add-on catalogue</h2>
+        <label id="a-verrow" class="pick small" hidden data-i18n="a-verrow">Apps from version <select id="a-version"></select></label>
+        <button id="a-app-archive" class="link small" type="button" aria-controls="a-version" aria-expanded="false" hidden data-i18n="show-older-versions">Show older versions</button>
+        <button id="a-all" type="button" hidden data-i18n="a-all">Select updates</button>
+        <button id="a-every" type="button" hidden data-i18n="a-every">Install others</button>
+      </div>
+      <div class="filters">
+        <input id="a-search" type="search" placeholder="Search apps" aria-label="Search apps">
+        <select id="a-category" aria-label="App category"></select>
+        <div class="seg scroll" role="group" aria-label="Show">
+          <button type="button" id="f-all" data-i18n="f-all">All</button><button type="button" id="f-in" data-i18n="f-in">Installed</button><button
+            type="button" id="f-up" data-i18n="f-up">Updates</button><button type="button" id="f-out" data-i18n="f-out">Not installed</button>
+        </div>
+      </div>
+      <div id="a-cards"></div>
+    </section>
 
     <div id="a-cart" class="cart" hidden>
       <span id="a-cart-text"></span>

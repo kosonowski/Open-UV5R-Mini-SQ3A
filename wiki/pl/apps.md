@@ -4,6 +4,8 @@ Moduły dodaje się z zakładki [Aplikacje](../remote.html?lang=pl#apps), przez 
 
 Przejdź do kategorii [Odbiór](apps-listen.md), [Narzędzia](apps-tools.md), [Tryby cyfrowe](apps-digital.md), [Gry](apps-games.md) lub [Bluetooth](apps-bluetooth.md). Na końcu strony znajdziesz [indeks aplikacji](#every-app).
 
+W katalogu WWW najpierw są narzędzia krótkofalarskie, dalej pozostałe narzędzia i gry. Na końcu jest domyślnie zwinięta sekcja eksperymentalnych dodatków wymagających modyfikacji radia. Wyszukiwanie i filtrowanie pokazuje także pasujące pozycje z tej sekcji.
+
 ## Działanie modułów {#how-apps-behave}
 
 - Większość modułów przejmuje ekran. Przy włączonym priorytecie odbioru rozmowa na VFO może chwilowo przerwać widok. Po rozmowie aplikacja wraca na ekran.

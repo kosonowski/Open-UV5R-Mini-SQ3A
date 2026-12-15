@@ -333,6 +333,12 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #p-apps .filters { padding: .85rem; margin: .65rem 0 0; gap: .7rem; }
 #p-apps .filters :is(input,select,button) { min-height: 2.65rem; }
 #p-apps .sub-h { font-size: 1.2rem; margin-block: 1.65rem .8rem; }
+.app-hardware { margin-block: 1.65rem .85rem; padding-inline: .85rem; border: 1px solid var(--rule);
+  border-radius: .85rem; background: var(--surface); }
+.app-hardware > summary { cursor: pointer; color: var(--accent); padding-block: .8rem;
+  list-style-position: outside; margin-inline-start: 1.05rem; }
+#p-apps .app-hardware > summary .sub-h { display: inline; margin: 0; font-size: 1.05rem; }
+.app-hardware .app-grid { margin-block: .2rem .85rem; }
 #p-apps .app-preview { align-self: start; color: var(--accent); text-align: center; font-size: .75rem; }
 #p-apps .app-preview img { display: block; margin-block-end: .25rem; }
 #p-apps .app-preview span { text-decoration: underline; text-underline-offset: .15em; }

@@ -4,6 +4,8 @@ An app is a small program that takes over the screen. Four apps are built into t
 
 Descriptions are on [Receiver apps](apps-listen.md), [Utility apps](apps-tools.md), [Digital mode apps](apps-digital.md), [Games](apps-games.md) and [Bluetooth apps](apps-bluetooth.md). The index at the end of this page lists each app's version and the minimum firmware it needs.
 
+The web catalogue starts with amateur radio tools, followed by other tools and games. Experimental add-ons requiring a radio modification are shown last in a section that starts collapsed. Searches and filters also show matching add-ons from this section.
+
 ## How apps behave
 
 - **One at a time, plus the background.** Most apps take the screen. Bitchat keeps running behind another app and puts an envelope in the top bar when a message comes in.
