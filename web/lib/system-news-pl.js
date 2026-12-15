@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Bluetooth confirms disconnection before pairing": "Bluetooth pyta o rozłączenie przed parowaniem",
   "Multiwatch PTT-B follows the channel shown on VFO-B": "PTT-B w Multiwatch używa kanału pokazanego na VFO-B",
   "S-meter scale now marks S9+10 dB": "Podziałka S-metru ma kreskę przy S9+10 dB",
   "Button Map opens or cycles VFO watch modes": "Mapa klawiszy otwiera lub przełącza tryby VFO",

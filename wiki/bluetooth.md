@@ -24,8 +24,10 @@ Each of these apps is on [Bluetooth apps](apps-bluetooth.md).
 
 Select **MENU → BLUETOOTH → BT PAIRING** on the radio. Pick the name shown on the radio in Chrome, Edge or the
 Baofeng UV5R Android app, then enter the six digits when prompted. On older firmware, switch Bluetooth off and on
-to open the pairing window. To add another phone or PC, disconnect the active client and open pairing again.
-Several phones and PCs can keep their bonds. The radio handles one active control session at a time.
+to open the pairing window. If a client is connected, **MENU** confirms disconnection. The pairing window starts
+once that link closes. **EXIT** cancels the prompt and keeps the link. Several devices can keep their bonds. The radio
+handles one active control session at a time. If the operating system ends a pairing attempt, press **MENU** and use
+the PIN shown for the new attempt.
 
 The radio has a name of its own, set in MENU then SYSTEM then RADIO NAME, and each radio has its own
 Bluetooth address.

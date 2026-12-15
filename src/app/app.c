@@ -4361,8 +4361,10 @@ static void call_app(const char *d)
 
 #if MON_ENABLE
 #define PAIR_MS 120000u
-typedef enum { PAIR_CLOSED, PAIR_DONE, PAIR_FAILED, PAIR_SEARCH, PAIR_CONNECTED, PAIR_WAIT, PAIR_PIN } PairScreen_t;
-static uint32_t s_pair_ms;               /* gAppsUptimeMs when pairing mode ends */
+#define PAIR_DISCONNECT_MS 8000u
+typedef enum { PAIR_CLOSED, PAIR_DONE, PAIR_FAILED, PAIR_SEARCH, PAIR_WAIT, PAIR_PIN,
+               PAIR_CONFIRM, PAIR_DISCONNECTING, PAIR_DISCONNECT_FAILED, PAIR_LINK_LOST } PairScreen_t;
+static uint32_t s_pair_ms;               /* the deadline for the current phase */
 static uint8_t s_pair_result;
 static bool s_pair_started;
 
@@ -4374,6 +4376,33 @@ static void bt_pair_start(void)
 	s_pair_result = PAIR_CLOSED;
 	s_pair_started = false;
 }
+
+#if BT_LE_ENABLE
+static void bt_pair_request(void)
+{
+	BT_PairState_t state = BT_PairState();
+	if (s_screen == SCREEN_BT_PAIR && s_pair_result == PAIR_DISCONNECTING)
+		return;
+	if (BT_Pairable() && (state == BT_PAIR_PAIRING || (s_pair_started && state == BT_PAIR_PAIRED)))
+		return;  /* MENU during an attempt keeps its current PIN and link. */
+	if (BT_Pairable() && state == BT_PAIR_LINK) {
+		if (s_screen != SCREEN_BT_PAIR)
+			return;
+		BT_SetPairable(false);  /* MENU retries an unpaired link that has yet to ask for a PIN. */
+		state = BT_PairState();
+	}
+	if ((s_screen == SCREEN_BT_PAIR && s_pair_result == PAIR_CONFIRM) || state == BT_PAIR_DISCONNECTING) {
+		BT_Disconnect();
+		s_pair_result = PAIR_DISCONNECTING;
+		s_pair_ms = gAppsUptimeMs + PAIR_DISCONNECT_MS;
+	} else if (state == BT_PAIR_PAIRED || state == BT_PAIR_LINK) {
+		BT_SetPairable(false);
+		s_pair_result = PAIR_CONFIRM;
+	} else {
+		bt_pair_start();
+	}
+}
+#endif
 
 /* Preserve the local power switch's pairing shortcut. Remote settings must not open the window. */
 static void bt_switch(void)
@@ -4398,26 +4427,40 @@ static void bt_pair_tick(void)
 	BT_Private(gMonBt && !theirs);
 	if (theirs)
 		return;
+	BT_PairState_t state = BT_PairState();
+	if (s_screen == SCREEN_BT_PAIR && s_pair_result == PAIR_DISCONNECTING) {
+		if (state == BT_PAIR_NONE)
+			bt_pair_start();
+		else if ((int32_t)(gAppsUptimeMs - s_pair_ms) >= 0)
+			s_pair_result = PAIR_DISCONNECT_FAILED;
+	} else if (s_screen == SCREEN_BT_PAIR && s_pair_result == PAIR_CONFIRM && state == BT_PAIR_NONE) {
+		bt_pair_start();
+	}
 	if (BT_Pairable()) {
-		BT_PairState_t state = BT_PairState();
 		if (BT_NewBond()) {
 			s_pair_result = PAIR_DONE;
 			note("PHONE PAIRED", COLOR_ACCENT);
 			BT_SetPairable(false);
-		} else if (state == BT_PAIR_FAILED || (s_pair_started && state == BT_PAIR_NONE)) {
+		} else if (state == BT_PAIR_FAILED) {
 			s_pair_result = PAIR_FAILED;
+			BT_SetPairable(false);
+		} else if (s_pair_started && (state == BT_PAIR_NONE || state == BT_PAIR_DISCONNECTING)) {
+			s_pair_result = PAIR_LINK_LOST;
 			BT_SetPairable(false);
 		} else if (state == BT_PAIR_PAIRING && !s_pair_started) {
 			/* A phone found just before the discovery window closed still gets time to enter its PIN. */
 			s_pair_started = true;
 			s_pair_ms = gAppsUptimeMs + PAIR_MS;
+		} else if (s_screen == SCREEN_BT_PAIR && state == BT_PAIR_PAIRED && !s_pair_started) {
+			s_pair_result = PAIR_CONFIRM;
+			BT_SetPairable(false);
 		} else if ((int32_t)(gAppsUptimeMs - s_pair_ms) >= 0) {
 			s_pair_result = PAIR_CLOSED;
 			BT_SetPairable(false);
 		}
 	}
 	if (s_screen == SCREEN_BT_PAIR) {
-		if (BT_Pairable()) {
+		if (BT_Pairable() || s_pair_result == PAIR_CONFIRM || s_pair_result == PAIR_DISCONNECTING) {
 			light_wake();
 			sleep_wake();
 		}
@@ -4452,8 +4495,7 @@ static void draw_bt_pair(bool full)
 	BT_PairState_t state = pairing ? BT_PairState() : BT_PAIR_NONE;
 	PairScreen_t phase = (PairScreen_t)s_pair_result;
 	if (pairing)
-		phase = pin >= 0 ? PAIR_PIN : state == BT_PAIR_PAIRING ? PAIR_WAIT :
-		        BT_IsConnected() || state == BT_PAIR_PAIRED ? PAIR_CONNECTED : PAIR_SEARCH;
+		phase = pin >= 0 ? PAIR_PIN : state == BT_PAIR_PAIRING || state == BT_PAIR_PAIRED ? PAIR_WAIT : PAIR_SEARCH;
 	uint8_t seconds = pairing ? (uint8_t)((s_pair_ms - gAppsUptimeMs + 999u) / 1000u) : 0;
 	bool changed = full || phase != shown_phase || pin != shown_pin;
 	char value[7];
@@ -4464,7 +4506,6 @@ static void draw_bt_pair(bool full)
 		about_line(UI_Local("BT DEVICE NAME"), 19, COLOR_DIM);
 		about_line(gRadioName, 31, COLOR_TEXT);
 		ST7735S_FillRect(7, 45, 114, 1, COLOR_BAR);
-		about_line(UI_Local("MENU AGAIN  EXIT"), 115, COLOR_DIM);
 	} else if (changed)
 		ST7735S_FillRect(0, 49, 128, 59, COLOR_BG);
 	if (changed) {
@@ -4476,12 +4517,21 @@ static void draw_bt_pair(bool full)
 			value[6] = 0;
 			about_line(UI_Local("ENTER PIN ON DEVICE"), 52, COLOR_INFO);
 			UI_PrintString(value, 28, 70, COLOR_ACCENT, COLOR_BG, 2);
+		} else if (phase == PAIR_CONFIRM) {
+			about_line(UI_Local("ACTIVE BT LINK"), 54, COLOR_INFO);
+			about_line(UI_Local("DISCONNECT TO PAIR?"), 71, COLOR_TEXT);
 		} else {
-			static const char *const labels[] = { "BT PAIRING CLOSED", "DEVICE PAIRED", "BT PAIR FAILED",
-			                                     "FIND RADIO VIA BLE", "DISCONNECT CLIENT", "PAIRING IN PROGRESS" };
+			static const char *const labels[] = { [PAIR_CLOSED] = "BT PAIRING CLOSED", [PAIR_DONE] = "DEVICE PAIRED",
+				[PAIR_FAILED] = "BT PAIR FAILED", [PAIR_SEARCH] = "FIND RADIO VIA BLE", [PAIR_WAIT] = "PAIRING IN PROGRESS",
+				[PAIR_DISCONNECTING] = "DISCONNECTING BT", [PAIR_DISCONNECT_FAILED] = "BT DISCONNECT FAILED",
+				[PAIR_LINK_LOST] = "BT LINK LOST" };
 			about_line(UI_Local(labels[phase]), pairing ? 59 : 65,
 			           phase == PAIR_DONE ? COLOR_ACCENT : phase == PAIR_CLOSED ? COLOR_DIM : COLOR_INFO);
 		}
+		ST7735S_FillRect(0, 111, 128, 17, COLOR_BG);
+		about_line(UI_Local(phase == PAIR_CONFIRM ? "MENU YES  EXIT NO" :
+		                    phase == PAIR_PIN || phase == PAIR_WAIT || phase == PAIR_DISCONNECTING ? "EXIT CANCEL" :
+		                    "MENU AGAIN  EXIT"), 115, COLOR_DIM);
 	}
 	if (pairing && (changed || seconds != shown_seconds)) {
 		char *end = put_num(value, seconds);
@@ -4642,7 +4692,7 @@ static void menu_enter(void)
 		if (KEYBOARD_Poll() == KEY_INVALID)
 			s_menu_say = "PRESS IT ON THE RADIO";
 		else {
-			bt_pair_start();
+			bt_pair_request();
 			go(SCREEN_BT_PAIR);
 		}
 		return;
@@ -7871,9 +7921,10 @@ void APP_Tick(void)
 		else if (s_screen == SCREEN_BT_PAIR) {
 			if (k == KEY_ACT_EXIT) {
 				BT_SetPairable(false);
+				s_pair_result = PAIR_CLOSED;
 				go(SCREEN_MENU);
 			} else if (k == KEY_ACT_MENU && KEYBOARD_Poll() != KEY_INVALID)
-				bt_pair_start();
+				bt_pair_request();
 		}
 #endif
 		else if (s_screen == SCREEN_SCAN_LIST)

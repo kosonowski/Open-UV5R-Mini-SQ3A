@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- **Parowanie BT** prosi o zgodę na rozłączenie aktywnego urządzenia i zaczyna wyszukiwanie po zamknięciu łącza. Poprawiono obsługę PIN-u i rozpoczęcie parowania w programatorze Chrome na Windows.
 - Multiwatch korzysta z jednego ustawienia celu powrotu, także po automatycznym wznowieniu skanu. PTT-B nadaje na kanale pokazywanym na B. Osobny przełącznik **Odpowiedź PTT-B** został usunięty.
 - S-metr ma dodatkową kreskę przy **S9+10 dB** na obu VFO i w każdym widoku skali.
 - Mapa klawiszy pozwala przypisać otwieranie listy trybów VFO lub przełączanie na następny tryb, np. przez przytrzymanie **A/B**.

@@ -115,7 +115,7 @@
     .remote-page .focus-btn { display: inline-flex; align-items: center; min-height: 2.4rem; padding: 0 .8rem; margin: 0;
       font-size: .85rem; }
     .remote-page .remote-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex: none; }
-    .remote-page .remote-tools .help { flex: 1 1 auto; margin: .2rem 0; }
+    .remote-page #p-remote .remote-tools .help { flex: 1 1 0; min-width: 0; }
 
     /* full screen: only the radio's screen and keys */
     .remote-page.focus .top, .remote-page.focus .site-nav, .remote-page.focus .sheet-back,
@@ -329,7 +329,7 @@
     <div class="remote-tools"><details class="small help" id="how"><summary data-i18n="help-2">Help</summary>
       <p data-i18n="chrome-or-edge-and-a">Chrome or Edge, and a radio running a build with <code>ENABLE_REMOTE</code> on (the default). By cable: plug in the
         K1 cable while the radio is on normally, not in the update mode.</p>
-      <p data-i18n="by-bluetooth-the-first-time">For the first connection, select MENU → Bluetooth → BT Pairing on the radio.
+      <p data-i18n="by-bluetooth-the-first-time">For the first connection, select MENU → Bluetooth → BT Pairing on the radio. If the radio asks to disconnect an active device, press MENU to confirm.
         Click Use Bluetooth here, choose the name shown on the radio and enter its PIN when prompted. On older firmware,
         switch Bluetooth off and on to open the pairing window. The radio supports one active control session at a time.</p>
       <p data-i18n="tap-a-key-for-a">Tap a key for a press, hold it for a long press. The page comes back by itself after a refresh, or when the radio

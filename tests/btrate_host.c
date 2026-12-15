@@ -9,6 +9,7 @@
 
 static uint32_t now;
 static unsigned req_fast, req_slow, frees, got;
+static unsigned security_requests, auth_errors, disconnects;
 static int bad;
 static uint8_t last[256];
 
@@ -17,6 +18,10 @@ void ll_hci_private_free_dma_rx(const uint8_t *p) { (void)p; frees++; }
 int le_hci_send_acl_packet(const uint8_t *p, uint16_t n)
 {
 	uint8_t back[7] = { 0x13, 5, 1, p[0], p[1] & 0x0F, 1, 0 };   /* Number Of Completed Packets: at once */
+	if (n == 10 && p[6] == 6 && p[8] == 0x0B)
+		security_requests++;
+	if (n == 13 && p[6] == 4 && p[8] == 0x01 && p[12] == 0x05)
+		auth_errors++;
 	if (n >= 20 && p[6] == 5 && p[8] == 0x12) {           /* L2CAP signalling, Connection Parameter Update Request */
 		unsigned lo = p[12] | p[13] << 8, hi = p[14] | p[15] << 8;
 		if (lo == 12 && hi == 12) req_fast++;
@@ -24,6 +29,14 @@ int le_hci_send_acl_packet(const uint8_t *p, uint16_t n)
 		else bad++;
 	}
 	hci_packet_handler(4, back, sizeof back);
+	return 0;
+}
+int ll_hci_disconnect(uint16_t handle, uint8_t reason)
+{
+	if (handle == 0x40 && reason == 0x13)
+		disconnects++;
+	else
+		bad++;
 	return 0;
 }
 
@@ -66,12 +79,12 @@ __asm__(".text\n"
 	".globl bt_max_pwr_set, bt_pll_para, btctrler_task_init, BTGLUE_QueueReset, BTGLUE_TimersReset, BTGLUE_TimersRun, dev_hci_set_event_mask\n"
 	".globl FMGLUE_BtHeap, hci_controller_destory, hci_controller_init, hci_transport_h4_controller_instance, IRQ_Free, IRQ_GlobalOn, IRQ_Init\n"
 	".globl le_controller_set_mac, le_controller_set_random_mac, ll_event_handler, ll_hci_adv_enable, ll_hci_adv_scan_response_set_data\n"
-	".globl ll_hci_adv_set_data, ll_hci_adv_set_params, ll_hci_cmd_handler, ll_hci_disconnect, ll_hci_long_term_key_request_nagative_reply\n"
+	".globl ll_hci_adv_set_data, ll_hci_adv_set_params, ll_hci_cmd_handler, ll_hci_long_term_key_request_nagative_reply\n"
 	".globl ll_hci_long_term_key_request_reply, ll_hci_scan_enable, ll_hci_scan_set_params, ll_hci_set_event_mask\n"
 	"bt_max_pwr_set: bt_pll_para: btctrler_task_init: BTGLUE_QueueReset: BTGLUE_TimersReset: BTGLUE_TimersRun: dev_hci_set_event_mask:\n"
 	"FMGLUE_BtHeap: hci_controller_destory: hci_controller_init: hci_transport_h4_controller_instance: IRQ_Free: IRQ_GlobalOn: IRQ_Init:\n"
 	"le_controller_set_mac: le_controller_set_random_mac: ll_event_handler: ll_hci_adv_enable: ll_hci_adv_scan_response_set_data:\n"
-	"ll_hci_adv_set_data: ll_hci_adv_set_params: ll_hci_cmd_handler: ll_hci_disconnect: ll_hci_long_term_key_request_nagative_reply:\n"
+	"ll_hci_adv_set_data: ll_hci_adv_set_params: ll_hci_cmd_handler: ll_hci_long_term_key_request_nagative_reply:\n"
 	"ll_hci_long_term_key_request_reply: ll_hci_scan_enable: ll_hci_scan_set_params: ll_hci_set_event_mask: ret\n");
 
 static void check(bool ok, const char *what) { printf("%-5s %s\n", ok ? "ok" : "FAIL", what); bad += !ok; }
@@ -179,6 +192,46 @@ int main(void)
 	check(s_mic_row == 4 && gBtMic.bad == 5, "four of them: out of step");
 	run(10);
 	check(s_mic_row == 0, "the link is ended");
+
+	uint8_t dropped[6] = { 0x05, 4, 0, 0x40, 0, 0x13 };
+	uint8_t encrypted[6] = { 0x08, 4, 0, 0x40, 0, 1 };
+	hci_packet_handler(4, dropped, sizeof dropped);
+	BT_Private(true);
+	BT_SetPairable(true);
+	security_requests = auth_errors = disconnects = req_slow = req_fast = 0;
+	hci_packet_handler(4, e, sizeof e);
+	run(100);
+	check(BT_PairState() == BT_PAIR_LINK && !security_requests && !req_slow && !req_fast,
+	      "a new link in pairing mode waits for the client before starting security or requesting a new interval");
+	const uint8_t notify[5] = { 0x12, GATT_H_TX_CCCD, 0, 1, 0 };
+	phone(L2CAP_CID_ATT, notify, sizeof notify);
+	run(20);
+	check(auth_errors == 1 && !BT_IsConnected(), "an unpaired notification subscription still requires authentication");
+	now += 119000u;
+	const uint8_t pairing[7] = { 0x01, 0x04, 0, 1, 16, 0, 3 };
+	phone(L2CAP_CID_SMP, pairing, sizeof pairing);
+	run(20);
+	int32_t pin = BT_Passkey();
+	check(pin >= 0 && BT_PairState() == BT_PAIR_PAIRING, "a client-initiated pairing displays a PIN");
+	dropped[3] = encrypted[3] = 0x41;
+	hci_packet_handler(4, dropped, sizeof dropped);
+	hci_packet_handler(4, encrypted, sizeof encrypted);
+	run(1500);
+	check(BT_Passkey() == pin && !SMP_IsEncrypted() && !disconnects,
+	      "events for another handle and the earlier link deadline leave the live PIN intact");
+	dropped[3] = encrypted[3] = 0x40;
+	hci_packet_handler(4, dropped, sizeof dropped);
+	BT_SetPairable(false);
+	hci_packet_handler(4, e, sizeof e);
+	run(20);
+	check(security_requests == 1, "normal reconnection still requests security");
+	hci_packet_handler(4, encrypted, sizeof encrypted);
+	run(20);
+	check(BT_PairState() == BT_PAIR_PAIRED && BT_Passkey() < 0, "an already paired link is recognized without a PIN");
+	BT_Disconnect();
+	check(disconnects == 1 && BT_PairState() == BT_PAIR_DISCONNECTING && !BT_Pairable(), "explicit disconnect waits for the controller");
+	hci_packet_handler(4, dropped, sizeof dropped);
+	check(BT_PairState() == BT_PAIR_NONE, "only the current link's disconnect event completes the handoff");
 	puts(bad ? "FAILED" : "btrate_host: all passed");
 	return bad != 0;
 }

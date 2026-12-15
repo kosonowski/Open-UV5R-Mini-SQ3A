@@ -127,4 +127,5 @@ void           BT_Quiet(bool on) { (void)on; }
 bool           BT_Pairable(void) { return false; }
 bool           BT_NewBond(void) { return false; }
 BT_PairState_t BT_PairState(void) { return BT_PAIR_NONE; }
+void BT_Disconnect(void) { }
 int32_t        BT_Passkey(void) { return -1; }

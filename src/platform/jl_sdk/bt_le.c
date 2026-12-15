@@ -99,7 +99,7 @@ static uint8_t s_er[16];                 /* the radio's pairing secret (made onc
 static bool    s_er_ok;
 static volatile uint8_t s_ltk_due, s_enc_due, s_sec_due;
 static uint8_t s_guard;                  /* this link is for a paired phone: one that isn't has to go */
-static bool s_unpaired_closing;
+static bool s_closing;
 static uint32_t s_conn_ms;
 static uint8_t s_key_at = 4;             /* the next key to hand out, of 4 */
 static uint8_t s_irk[16];                /* the identity key: paired phones know the radio by it under any address */
@@ -375,7 +375,8 @@ int hci_packet_handler(uint8_t type, const uint8_t *packet, uint16_t size)
 		gBtLe.last_sub = packet[2];
 		if (packet[2] == 0x02)               /* LE Advertising Report */
 			report(packet + 3, size - 3);
-		else if (packet[2] == 0x03 && size >= 8 && packet[3] == 0 && !s_fast && (unsigned)(packet[6] | packet[7] << 8) < CONN_MIN)
+		else if (packet[2] == 0x03 && size >= 8 && packet[3] == 0 && s_conn && event_of(packet, size, s_handle) &&
+		         !s_fast && (unsigned)(packet[6] | packet[7] << 8) < CONN_MIN)
 			s_upd_due = 1;                   /* LE Connection Update Complete, faster than we asked: again */
 		else if (packet[2] == 0x01 && size >= 6 && packet[3] == 0) {   /* LE Connection Complete, success */
 			s_handle = (uint16_t)((packet[4] | packet[5] << 8) & 0x0FFFu);
@@ -399,7 +400,7 @@ int hci_packet_handler(uint8_t type, const uint8_t *packet, uint16_t size)
 			}
 			s_ltk_due = s_enc_due = 0;
 			s_sec_due = s_guard = BT_PAIRED_ONLY || s_private;
-			s_unpaired_closing = false;
+			s_closing = false;
 			s_conn_ms = SYSTEM_Ms();
 			s_upd_due = 1;
 			s_upd_n = 0;
@@ -408,7 +409,8 @@ int hci_packet_handler(uint8_t type, const uint8_t *packet, uint16_t size)
 			s_rate_n = gBtLe.acl_in + gBtLe.acl_out;
 			s_conn = 1;
 			gBtLe.conns++;
-		} else if (packet[2] == 0x05 && size >= 15) {   /* LE Long Term Key Request: answered in BTLE_Tick */
+		} else if (packet[2] == 0x05 && size >= 15 && s_conn && event_of(packet, size, s_handle)) {
+			/* LE Long Term Key Request: answered in BTLE_Tick */
 			for (int i = 0; i < 8; i++)
 				R.ltk_rand[i] = packet[5 + i];
 			R.ltk_ediv = (uint16_t)(packet[13] | packet[14] << 8);
@@ -416,17 +418,17 @@ int hci_packet_handler(uint8_t type, const uint8_t *packet, uint16_t size)
 		}
 		break;
 	case 0x08:                           /* Encryption Change */
-		if (size >= 6 && packet[2] == 0 && packet[5])
+		if (size >= 6 && packet[2] == 0 && packet[5] && s_conn && event_of(packet, size, s_handle))
 			s_enc_due = 1;
 		break;
 	case 0x30:                           /* Encryption Key Refresh Complete */
-		if (size >= 5 && packet[2] == 0)
+		if (size >= 5 && packet[2] == 0 && s_conn && event_of(packet, size, s_handle))
 			s_enc_due = 1;
 		break;
 	case 0x05:                           /* Disconnection Complete */
 		if (size >= 6)
 			gBtMic.reason = packet[5];
-		if (size >= 6 && packet[2] == 0 && s_conn) {
+		if (size >= 6 && packet[2] == 0 && s_conn && event_of(packet, size, s_handle)) {
 			s_conn = 0;
 		}
 		break;
@@ -500,9 +502,12 @@ static void serve(void)                  /* the frames received: through the GAT
 			return;                      /* keep it until the answer can go */
 		cid = (uint16_t)(f[2] | f[3] << 8);
 		busy = true;
-		if (cid == L2CAP_CID_SMP)
+		if (cid == L2CAP_CID_SMP) {
+			SmpState_t was = SMP_State();
 			n = SMP_Input(f + 4, len, out);  /* pairing (bt/smp.c) */
-		else
+			if (was != SMP_PAIRING && SMP_State() == SMP_PAIRING)
+				s_conn_ms = SYSTEM_Ms();  /* give the actual PIN exchange its own guard interval */
+		} else
 			n = GATT_Input(cid, f + 4, len, out, &cid);
 		busy = false;
 		if (!R.in_n)                         /* a new link in the meantime */
@@ -766,9 +771,9 @@ static void rate(void)
 }
 
 /* ------------------------------------------------------------------ the main loop's part */
-static void close_unpaired(void)
+static void close_link(void)
 {
-	s_unpaired_closing = true;
+	s_closing = true;
 	s_conn_ms = SYSTEM_Ms();
 	ll_hci_disconnect(s_handle, 0x13);
 }
@@ -779,10 +784,10 @@ void BTLE_Tick(void)
 		return;
 	BTGLUE_TimersRun(SYSTEM_Ms());
 	pump();
-	if (s_conn && s_unpaired_closing) {
+	if (s_conn && s_closing) {
 		/* Keep the old link out of pairing and retry if the controller was busy. Wait for its disconnect event. */
 		if (SYSTEM_Ms() - s_conn_ms >= 500u)
-			close_unpaired();
+			close_link();
 		return;
 	}
 	if (s_conn && s_ltk_due) {           /* the key for this link: the pairing's, or a paired phone's */
@@ -795,14 +800,10 @@ void BTLE_Tick(void)
 	}
 	if (s_conn && s_sec_due) {           /* asks the phone to encrypt: with the key it has, or it pairs */
 		static const uint8_t REQ[2] = { 0x0B, 0x05 };
-		if (SMP_State() != SMP_IDLE || l2cap_send(L2CAP_CID_SMP, REQ, sizeof REQ))
+		/* In the pairing window the client initiates. In Windows a protected GATT operation can
+		 * start its own pairing, so an unsolicited request would race that operation. */
+		if (SMP_Pairable() || SMP_State() != SMP_IDLE || l2cap_send(L2CAP_CID_SMP, REQ, sizeof REQ))
 			s_sec_due = 0;
-	}
-	if (s_conn && s_guard && SMP_IsEncrypted())
-		s_guard = 0;
-	if (s_conn && s_guard && SYSTEM_Ms() - s_conn_ms > (SMP_Pairable() ? 120000u : 20000u)) {
-		close_unpaired();
-		return;
 	}
 	if (s_conn && s_enc_due) {           /* encrypted: hand out our keys if a pairing asked for them */
 		s_enc_due = 0;
@@ -811,6 +812,8 @@ void BTLE_Tick(void)
 		GATT_Secure(BT_PAIRED_ONLY || s_private, true);
 		s_key_at = 0;
 	}
+	if (s_conn && s_guard && SMP_IsEncrypted())
+		s_guard = 0;
 	if (s_conn && SMP_IsEncrypted() && s_key_at < 4) {
 		uint8_t k[SMP_MAX];
 		int n = SMP_Key(s_key_at, k);
@@ -823,7 +826,7 @@ void BTLE_Tick(void)
 	}
 	if (s_conn)
 		rate();
-	if (s_conn && s_upd_due && s_upd_n < 3u) {
+	if (s_conn && s_upd_due && s_upd_n < 3u && !(s_guard && SMP_Pairable())) {
 		uint8_t r[12] = { 0x12, 0, 8, 0, CONN_MIN, 0, CONN_MAX, 0, 0, 0, (uint8_t)CONN_TIMEOUT, CONN_TIMEOUT >> 8 };
 		if (s_fast)
 			r[4] = r[6] = CONN_FAST;
@@ -836,6 +839,10 @@ void BTLE_Tick(void)
 	}
 	if (s_conn)
 		serve();
+	if (s_conn && s_guard && SYSTEM_Ms() - s_conn_ms > (SMP_Pairable() ? 120000u : 20000u)) {
+		close_link();
+		return;
+	}
 	adv_tick();
 }
 
@@ -845,26 +852,29 @@ void BT_SetPairable(bool on)
 	bool was = SMP_Pairable();
 	SMP_SetPairable(on);
 	/* Cancel an unfinished link on exit or restart. Already encrypted clients can keep their link. */
-	if (s_conn && !s_unpaired_closing && !SMP_IsEncrypted() && (on || was))
-		close_unpaired();
+	if (s_conn && !s_closing && !SMP_IsEncrypted() && (on || was))
+		close_link();
 }
+void BT_Disconnect(void) { if (s_conn && !s_closing) close_link(); }
 void BT_Quiet(bool on) { s_quiet = on; }
 bool BT_Pairable(void) { return SMP_Pairable(); }
-bool BT_NewBond(void) { return s_conn && !s_unpaired_closing && s_key_at >= 4u && SMP_NewBond(); }
+bool BT_NewBond(void) { return s_conn && !s_closing && s_key_at >= 4u && SMP_NewBond(); }
 
 BT_PairState_t BT_PairState(void)
 {
-	if (!s_conn || s_unpaired_closing)
+	if (!s_conn)
 		return BT_PAIR_NONE;
+	if (s_closing)
+		return BT_PAIR_DISCONNECTING;
 	switch (SMP_State()) {
 	case SMP_PAIRING: return BT_PAIR_PAIRING;
 	case SMP_PAIRED:  return SMP_IsEncrypted() ? BT_PAIR_PAIRED : BT_PAIR_PAIRING;
 	case SMP_FAILED:  return BT_PAIR_FAILED;
-	default:          return BT_PAIR_NONE;
+	default:          return BT_PAIR_LINK;
 	}
 }
 
-int32_t BT_Passkey(void) { return s_conn && !s_unpaired_closing ? SMP_Passkey() : -1; }
+int32_t BT_Passkey(void) { return s_conn && !s_closing ? SMP_Passkey() : -1; }
 
 /* ------------------------------------------------------------------ bt/bt.h */
 uint8_t     BT_Caps(void) { return BT_CAP_LE_SCAN | BT_CAP_LE_ADV | BT_CAP_LE_DATA; }
@@ -931,7 +941,7 @@ void BT_Private(bool on)
 	s_private = on;
 }
 
-bool BT_IsConnected(void) { return s_conn && GATT_NotifyOn(); }
+bool BT_IsConnected(void) { return s_conn && !s_closing && GATT_NotifyOn(); }
 
 /* Sends in notifications of up to 20 bytes. Waits (running the controller) while its buffers are full, up to 2 s. */
 int BT_Send(const uint8_t *data, uint16_t len)

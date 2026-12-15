@@ -169,7 +169,9 @@ export class BleRemote extends LineLink {
     this.dev.addEventListener('gattserverdisconnected', this.onGone);
     this.stage = 'link';
     let gatt;
-    try { gatt = await within(15000, this.dev.gatt.connect()); } catch (e) {     // one remembered from before a refresh has to be heard first
+    // The operating system may ask for the PIN while opening an interactive link.
+    try { gatt = await within(remembered ? 15000 : 45000, this.dev.gatt.connect()); } catch (e) {
+      // One remembered from before a refresh has to be heard first.
       if (!remembered || !dev?.watchAdvertisements) throw e;
       this.dev.gatt.disconnect();
       const stop = new AbortController();

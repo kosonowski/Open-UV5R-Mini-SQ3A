@@ -55,8 +55,24 @@ def check_pairing(folder):
                 press(7)
             press(5)
             press(7)
-            opened = press(5)
-            saw(opened, 'FIND RADIO VIA BLE')
+            send('BTPAIR bonded')
+            asked = press(5)
+            saw(asked, 'DISCONNECT TO PAIR?')
+            untouched = asked + wait(1400) + press(8)
+            assert not any('FIND RADIO VIA BLE' in line or line.startswith('#bt-disconnect') for line in untouched), (
+                'opening or canceling the prompt interrupted the active link')
+            saw(press(5), 'DISCONNECT TO PAIR?')
+            closing = press(5) + wait(1500)
+            saw(closing, '#bt-disconnect 0040')
+            saw(closing, 'DISCONNECTING BT')
+            assert not any('FIND RADIO VIA BLE' in line or re.match(r'#text 77 49 \d+ s$', line) for line in closing), (
+                'pairing countdown began before the old link was gone')
+            saw(send('BTPAIR drop') + wait(500), 'FIND RADIO VIA BLE')
+            send('BTPAIR link')
+            stalled = press(5)
+            saw(stalled, '#bt-disconnect 0040')
+            saw(stalled, 'DISCONNECTING BT')
+            saw(send('BTPAIR drop') + wait(500), 'FIND RADIO VIA BLE')
             start = uptime()
             discovery = wait(16000)
             steady(discovery)
@@ -70,6 +86,10 @@ def check_pairing(folder):
             assert sum('123456' in line for line in events[position:]) == 1, 'PIN was repainted without a change'
             steady(pin)
             assert not any(line.startswith('#bt-disconnect') for line in events[position:]), 'discovery timer cut a live PIN'
+            while_pin = press(5)
+            steady(while_pin)
+            assert not any(line.startswith('#bt-disconnect') or 'FIND RADIO VIA BLE' in line for line in while_pin), (
+                'MENU canceled a PIN while the client was waiting for it')
 
             position = len(events)
             send('ELAPSE 121000')
@@ -77,14 +97,17 @@ def check_pairing(folder):
             saw(events[position:], 'BT PAIRING CLOSED')
             saw(events[position:], '#bt-disconnect 0040')
             retry = press(5)  # restart before the old link's disconnect event arrives
-            saw(retry, 'FIND RADIO VIA BLE')
+            saw(retry, 'DISCONNECTING BT')
             assert not any('123456' in line or 'BT PAIR FAILED' in line for line in retry), 'stale PIN leaked into retry'
-            send('BTPAIR drop')
+            saw(send('BTPAIR drop') + wait(500), 'FIND RADIO VIA BLE')
             position = len(events)
             send('BTPAIR pin 654321')
             wait(500)
             saw(events[position:], '654321')
 
+            saw(send('BTPAIR drop') + wait(500), 'BT LINK LOST')
+            saw(press(5), 'FIND RADIO VIA BLE')
+            send('BTPAIR pin 222222')
             position = len(events)
             send('BTPAIR failed')
             wait(500)
@@ -106,7 +129,7 @@ def check_pairing(folder):
             saw(events[position:], 'DEVICE PAIRED')
             assert not any(line.startswith('#bt-disconnect') for line in events[position:]), 'paired client was disconnected'
             saw(press(8), 'BT PAIRING')
-            print(f'{folder}: steady LCD, late PIN, timeout cleanup, retry, failure and success checked')
+            print(f'{folder}: confirmation, disconnect before discovery, stable live PIN, retry and bonding checked')
         finally:
             radio.stdin.close()
             radio.wait(timeout=10)

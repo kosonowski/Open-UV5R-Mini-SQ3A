@@ -44,13 +44,14 @@ int  BT_SendStart(const uint8_t *data, uint16_t len); /* without waiting: the co
 void BT_WaitMs(uint32_t ms); /* wait while the Bluetooth stack runs (the SDK's OS delay; a plain delay without it) */
 
 /* Pairing (BLE: bt/smp.h). Pairing mode accepts a new phone or PC; a paired one reconnects encrypted any time. */
-typedef enum { BT_PAIR_NONE, BT_PAIR_PAIRING, BT_PAIR_PAIRED, BT_PAIR_FAILED } BT_PairState_t;
+typedef enum { BT_PAIR_NONE, BT_PAIR_PAIRING, BT_PAIR_PAIRED, BT_PAIR_FAILED, BT_PAIR_LINK, BT_PAIR_DISCONNECTING } BT_PairState_t;
 void           BT_SetPairable(bool on);  /* pairing mode on or off */
 bool           BT_Pairable(void);
 bool           BT_NewBond(void);          /* this connection just completed key distribution after pairing */
 void           BT_Quiet(bool on);        /* while transmitting: no advertising from the radio, whose bursts are heard in the audio; a link in use is left alone */
 BT_PairState_t BT_PairState(void);       /* of the link now: PAIRED = encrypted with a paired phone's key */
 int32_t        BT_Passkey(void);         /* the six digits to show while a phone pairs by passkey, or -1 */
+void           BT_Disconnect(void);     /* drop the current serial link, keeping its bond */
 
 /* An app's own GATT server in place of the serial service (web/extra/bitchat.c). Set before BT_Init, cleared after BT_Init(0). */
 typedef struct {
