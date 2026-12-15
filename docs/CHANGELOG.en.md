@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## S.10.36 · 15 December 2026
+
+### Reception, microphone meter and updates
+
+- Multiwatch messages show which VFO has reception or a carrier. The green Y-shaped antenna indicates active reception.
 - During transmission, the microphone level takes the S-meter’s place on the transmitting A or B panel. The bottom row is available for messages and the transmit timer.
 - Dual Watch listens for a reply after transmitting on the other side during a manual A/B delay. Busy lock respects the VFO already being heard. Release both PTT buttons after overlapping presses before starting another transmission.
 - After PTT-B, Multiwatch listens for the reply on the same channel’s receive frequency. Scanning resumes after the quiet interval set in **MW Resume**.

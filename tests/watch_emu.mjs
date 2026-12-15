@@ -16,6 +16,7 @@ import { createInterface } from 'node:readline';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { LineLink } from '../web/lib/remote.js';
 import { radioInfo } from '../web/lib/updater.js';
+import { radioVersionLabel } from '../web/lib/versions.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
 import { blankCodeplug, encodeChannel, encodeZones, newChannel } from '../web/lib/cps.js';
 import { planRepeaterImport } from '../web/lib/repeaters.js';
@@ -367,7 +368,7 @@ async function checkMultiwatchPttB() {
     const reply = await r.samples(1400);
     check(reply.length > 0 && reply.every(receiveB) && reply.some(s => s.includes(' carrier ')),
       'a reply on B keeps the receiver there beyond the one-second timeout');
-    check((await r.cmd('screen')).join('\n').includes('MW: B RECEIVING'), 'the B panel shows reception during the reply');
+    check((await r.cmd('screen')).join('\n').includes('MW: RX ON VFO-B'), 'the bottom line identifies VFO-B during the reply');
     await r.control('RX 0');
     const silence = await r.samples(650);
     check(silence.length > 0 && silence.every(receiveB), 'the quiet delay starts after the B carrier drops');
@@ -576,8 +577,14 @@ async function checkMultiwatchAudio() {
     check((await r.row('A/B')).value === 'A', 'continuous B reception keeps A selected');
     await r.control('RX 14520000 180 120');
     await r.wait(1500);
-    check((await r.state()).includes('freq 145.200 RX') && (await r.cmd('screen')).join('\n').includes('MW: A RECEIVING'),
+    check((await r.state()).includes('freq 145.200 RX') && (await r.cmd('screen')).join('\n').includes('MW: RX ON VFO-A'),
       'A can take over during the B hold once the B signal ends');
+    await r.setting('LANGUAGE', 1);
+    await r.wait(1450);
+    check((await r.cmd('screen')).join('\n').includes('MW: ODBIOR NA VFO-A'), 'the Polish bottom line names VFO-A in full');
+    await r.control('RX 14535000');
+    await r.wait(2900);
+    check((await r.cmd('screen')).join('\n').includes('MW: ODBIOR NA VFO-B'), 'the Polish bottom line names VFO-B in full');
   } finally { r.end(); }
 }
 if (process.argv.includes('--mw-audio')) {
@@ -607,7 +614,7 @@ async function checkMultiwatchExcludeA() {
     await r.control('RX ' + sharedRx);
     await r.wait(750);
     const vfoReception = await screen();
-    check(vfoReception.includes('MW: A RECEIVING') && !vfoReception.includes('LAST RX'),
+    check(vfoReception.includes('MW: RX ON VFO-A') && !vfoReception.includes('LAST RX'),
       "with A in VFO mode, a signal on A does not become B's LAST RX");
     await r.control('RX 0');
     await r.key('UP');
@@ -627,7 +634,7 @@ async function checkMultiwatchExcludeA() {
     await r.control('RX ' + sharedRx);
     await r.wait(750);
     const memoryReception = await screen();
-    check(memoryReception.includes('MW: A RECEIVING') && !memoryReception.includes('LAST RX'),
+    check(memoryReception.includes('MW: RX ON VFO-A') && !memoryReception.includes('LAST RX'),
       'a signal on the shared memory is received on A only');
     await r.control('RX 0');
     await openScanList(r);
@@ -730,8 +737,8 @@ async function checkAbout() {
       const text = lines.join('\n');
       expect(text.includes(radioTitle) && text.includes('1/2') && /\bNRFB?\b/.test(text),
         'ABOUT starts at the radio page');
-      expect(info.version?.startsWith('SQ3A-') && text.includes(info.version.toUpperCase()) &&
-        text.includes(stampLabel) && text.includes(info.stamp), 'ABOUT shows SQ3A and the exact UTC stamp');
+      expect(info.version?.startsWith('SQ3A-') && text.includes(radioVersionLabel(info.version).toUpperCase()) &&
+        text.includes(stampLabel) && text.includes(info.stamp), 'ABOUT shows the short version and the exact UTC stamp');
       expect(lines.map(s => s.split('|')[1]?.trim()).join('').includes(info.build.toUpperCase()),
         'ABOUT shows the entire build key');
       await r.shot('about_' + locale);
@@ -809,7 +816,7 @@ await r.key('UP');
 await r.key('UP');
 await r.key('UP');   // the previous menu was SCAN
 await r.key('MENU'); // SYSTEM
-for (let i = 0; i < 12; i++) await r.key('DOWN');  // BATTERY CAL follows BATTERY
+for (let i = 0; i < 13; i++) await r.key('DOWN');  // BATTERY CAL follows BATTERY in the power controls
 const batteryMenu = (await r.cmd('screen')).join('\n');
 const batteryNumber = batteryMenu.match(/\b(\d{2})\/\d{2}\b/)?.[1];
 check(batteryNumber && batteryMenu.includes('BATTERY CAL'), 'the relocated battery calibration shows its item number');
@@ -1027,7 +1034,7 @@ await seed.mode(3);
 const firstWindows = freqs(await seed.samples(1000)).filter(f => f !== '145.200');
 check(firstWindows[0] === '145.850' && firstWindows.includes('145.350'),
   `Multiwatch checks the saved B channel before the other entries (${firstWindows.join(',')})`);
-const startBName = /^54\|\s*S T A R T {3}B/m;   // the large channel name, at 2 LCD text cells per glyph
+const startBName = /^58\|\s*S T A R T {3}B/m;   // the large channel name below the S-meter
 screen = (await seed.cmd('screen')).join('\n');
 check(startBName.test(screen) && !screen.includes('LAST RX'), 'B shows the saved channel until a reception is confirmed');
 await seed.control('RX 14585000');
@@ -1070,8 +1077,8 @@ await srRadio.setting('MW RESUME', 1);
 await srRadio.mode(3);
 async function crossedTx(radio, name) {
   await radio.shot(name);
-  // The upper row of ICON_NOTX_CROSS on B, pixels 113..125 at y=85.
-  const i = (85 * 128 + 113) * 4;
+  // The upper row of ICON_NOTX_CROSS next to the B name, below the S-meter.
+  const i = (87 * 128 + 113) * 4;
   const row = radio.last.slice(i, i + 13 * 4);
   return row.slice(0, 4) === row.slice(-4) && row.slice(0, 4) !== row.slice(4, 8);
 }
@@ -1230,14 +1237,14 @@ await priority.wait(820);
 check((await priority.state()).includes('freq 145.350'), 'the receiver is on B when a signal arrives on A');
 await priority.control('RX 14520000 180 120');
 await priority.wait(1500);
-check((await priority.state()).includes('freq 145.200') && (await priority.cmd('screen')).join('\n').includes('MW: A RECEIVING'),
+check((await priority.state()).includes('freq 145.200') && (await priority.cmd('screen')).join('\n').includes('MW: RX ON VFO-A'),
   'A is received during the B hold even when its receiver needs 120 ms after retuning');
 await priority.control('RX 0');
 await priority.setting('MW RESUME', 1);
 await priority.wait(2400);
 await priority.control('RX 14535000');
 await priority.wait(1000);
-check((await priority.cmd('screen')).join('\n').includes('MW: B RECEIVING'), 'B receives a signal before PTT-A interrupts it');
+check((await priority.cmd('screen')).join('\n').includes('MW: RX ON VFO-B'), 'B receives a signal before PTT-A interrupts it');
 await priority.control('PTT a 100');
 await priority.control('RX 14520000');
 await priority.wait(1600);
@@ -1246,7 +1253,7 @@ check(priority.sawTxA && priority.pttTx.join(',') === '14460000',
 const returned = await priority.samples(600);
 check(returned.length > 0 && returned.every(x => x.includes('freq 145.200') && / RX .* carrier /.test(x)),
   'after PTT-A the receiver stays on the A carrier after the nominal one-second delay');
-check((await priority.cmd('screen')).join('\n').includes('MW: A RECEIVING'), 'Multiwatch shows that it is receiving on A');
+check((await priority.cmd('screen')).join('\n').includes('MW: RX ON VFO-A'), 'Multiwatch shows that it is receiving on A');
 await priority.control('RX 0');
 check(freqs(await priority.samples(650)).join(',') === '145.200', 'the quiet delay starts again after the carrier on A ends');
 check((await priority.cmd('screen')).join('\n').includes('MW: RESUME IN'), 'the return timer is displayed once A is quiet');

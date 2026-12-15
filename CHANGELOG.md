@@ -2,6 +2,11 @@
 
 ## Niewydane
 
+## S.10.36 · 15 grudnia 2026
+
+### Odbiór, mikrofon i aktualizacje
+
+- Komunikaty Multiwatch rozróżniają odbiór i nośną na **VFO-A** oraz **VFO-B**. Aktywny odbiór wskazuje zielona antena w kształcie Y.
 - Podczas nadawania poziom mikrofonu pojawia się w miejscu S-metru na używanej stronie A lub B. Dolny wiersz pozostaje dostępny dla komunikatów i licznika nadawania.
 - Dual Watch nasłuchuje odpowiedzi po nadaniu na drugiej stronie także w trakcie ręcznej pauzy A/B. Blokada zajętości uwzględnia odbierane drugie VFO, a nakładające się naciśnięcia PTT wymagają puszczenia obu przycisków przed kolejnym nadaniem.
 - Po puszczeniu PTT-B Multiwatch nasłuchuje odpowiedzi na częstotliwości odbioru tego samego kanału. Skan wraca po czasie ciszy ustawionym w **Powrót MW**.
@@ -9,7 +14,7 @@
 - **Aktualizacje** służą do aktualizacji systemu i sprawdzenia nowszych dodatków. Instalowanie, aktualizowanie i usuwanie modułów odbywa się w **Dodatkach**.
 - Wersje SQ3A mają krótkie oznaczenia, np. **S.10.35**. Listy pokazują pięć najnowszych wydań, a starsze można rozwinąć.
 - Tekstowy ekran startowy pokazuje wersję SQ3A, datę i godzinę kompilacji w UTC oraz adres **SQ3A.PL**.
-- Karta aktualizacji na ekranie **Aplikacje** pokazuje bieżący etap i mierzalny postęp. Wyszukiwanie i filtrowanie są przy katalogu aplikacji.
+- Karta **Aktualizacje** pokazuje bieżący etap i mierzalny postęp. Wyszukiwanie i filtrowanie są przy katalogu dodatków.
 - Strona główna opisuje funkcje oprogramowania SQ3A Edition i wskazuje, jak zgłaszać błędy.
 
 ## S.10.35 · 15 grudnia 2026

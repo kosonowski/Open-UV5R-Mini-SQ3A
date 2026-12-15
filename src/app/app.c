@@ -1086,14 +1086,14 @@ static void main_view(UiMain_t *v)
 			v->bottom_color = COLOR_TX;
 			wait = 0;
 		} else if (s_asc.reply_listen && s_asc.carrier_b) {
-			status = st == RADIO_RX_OPEN ? "MW: B RECEIVING" : "MW: B CARRIER";
+			status = st == RADIO_RX_OPEN ? "MW: RX ON VFO-B" : "MW: CARRIER VFO-B";
 			v->bottom_color = COLOR_RX;
 			wait = 0;
 		} else if (!s_asc.reply_listen && (s_scan_paused || s_active || (!s_asc.running && !wait))) {
 			status = "MULTIWATCH PAUSED";
 			wait = 0;
 		} else if (mw_a_carrier) {
-			status = st == RADIO_RX_OPEN ? "MW: A RECEIVING" : "MW: A CARRIER";
+			status = st == RADIO_RX_OPEN ? "MW: RX ON VFO-A" : "MW: CARRIER VFO-A";
 			v->bottom_color = COLOR_RX;
 			wait = 0;
 		} else if (wait) {
@@ -1104,10 +1104,10 @@ static void main_view(UiMain_t *v)
 		} else if (s_asc.clock.held) {
 			unsigned hang = gSq3a.mw_resume_s * 1000u;
 			wait = s_asc.clock.silence && s_asc.clock.silence < hang ? hang - s_asc.clock.silence : 0;
-			status = wait ? "MW: RESUME IN" : "MW: B RECEIVING";
+			status = wait ? "MW: RESUME IN" : "MW: RX ON VFO-B";
 			v->bottom_color = wait ? COLOR_WARN : COLOR_RX;
 		} else if (s_peek && s_asc.carrier_b) {
-			status = "MW: B CARRIER";
+			status = "MW: CARRIER VFO-B";
 			v->bottom_color = COLOR_RX;
 		} else {
 			status = "MULTIWATCH ACTIVE";
