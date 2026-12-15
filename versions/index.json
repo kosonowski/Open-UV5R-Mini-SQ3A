@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "c40ae77d43c7dfe6ec9ad022f73dc4520cf976e7",
- "built": "v1.0.32",
+ "head": "d52faf346e71ce8eec2eb4516365b1406851b531",
+ "built": "v1.0.33",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.33",
+   "sha": "d52faf346e71ce8eec2eb4516365b1406851b531",
+   "date": "2026-12-15",
+   "time": 1797317924,
+   "subject": "Keep Multiwatch on an active B reception",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.32",
    "sha": "c40ae77d43c7dfe6ec9ad022f73dc4520cf976e7",
@@ -247,14 +255,50 @@
  ],
  "commits": [
   {
+   "sha": "d52faf346e71ce8eec2eb4516365b1406851b531",
+   "date": "2026-12-15",
+   "time": 1797317924,
+   "subject": "Keep Multiwatch on an active B reception",
+   "branches": [
+    "codex/android-sq3a"
+   ],
+   "tips": [
+    "codex/android-sq3a"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "e6c82bc9c33a9cb2"
+  },
+  {
+   "sha": "b1bfec567961c2532d91bcb5f35ca0374d943bb6",
+   "date": "2026-12-15",
+   "time": 1797317357,
+   "subject": "Publish Polish firmware screenshots and image previews",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
+   "sha": "4d34f06ba632df60a7b4d4ce85fc81829d1257bc",
+   "date": "2026-12-15",
+   "time": 1797317262,
+   "subject": "Show Polish firmware screenshots with click-to-enlarge previews",
+   "same": "6802d640c90293761df4b4cd99023721c8447afb",
+   "fw": "5f1842aa3cdecf42",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
    "sha": "c40ae77d43c7dfe6ec9ad022f73dc4520cf976e7",
    "date": "2026-12-15",
    "time": 1797315928,
    "subject": "Prepare SQ3A Edition 1.0.32 release",
    "branches": [
-    "codex/android-sq3a"
-   ],
-   "tips": [
     "codex/android-sq3a"
    ],
    "edition": "SQ3A",
@@ -282,40 +326,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "5f1842aa3cdecf42"
-  },
-  {
-   "sha": "15f5d44a2730915712b3bc38e0b78d7b0a7affaa",
-   "date": "2026-12-14",
-   "time": 1797288132,
-   "subject": "Group and explain connected radio settings",
-   "same": "2508417841142690f6c7622e88d16bd8a134755a",
-   "fw": "3dd68d7803fb83e7",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "588cb0fc62dd4b5993a7c7092d25322ede05a5c9",
-   "date": "2026-12-14",
-   "time": 1797287543,
-   "subject": "Publish the revised SQ3A zone editor",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
-  },
-  {
-   "sha": "bb86f83f8715753f6b7c8368df28753d279dc27c",
-   "date": "2026-12-14",
-   "time": 1797287445,
-   "subject": "Use a full-width editor for radio zones",
-   "same": "2508417841142690f6c7622e88d16bd8a134755a",
-   "fw": "3dd68d7803fb83e7",
-   "switches": 23,
-   "edition": "SQ3A"
   },
   {
    "sha": "2508417841142690f6c7622e88d16bd8a134755a",
@@ -376,18 +386,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "dd9f3d7988615630"
-  },
-  {
-   "sha": "b5393801d3a5762dc8fcfe254cff627e7976d118",
-   "date": "2026-12-14",
-   "time": 1797282747,
-   "subject": "Switch Multiwatch by VFO side and preserve assigned B transmit",
-   "branches": [
-    "codex/android-sq3a"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "ff9aa6d80f524c67"
   },
   {
    "sha": "31bf50feef1e0803402ba54e2b35720de0dffc89",
@@ -793,5 +791,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "c40ae77d43c7dfe6ec9ad022f73dc4520cf976e7"
+ "installer": "d52faf346e71ce8eec2eb4516365b1406851b531"
 }
