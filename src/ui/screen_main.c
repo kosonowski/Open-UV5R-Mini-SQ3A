@@ -214,7 +214,7 @@ static void signal_cells(const char *now, const char *old, uint8_t x, uint8_t y,
 /* S1 through S9 and over S9 through +60 dB. Compact labels leave room for the dBm column. */
 static const struct { const char *label; uint8_t offset; bool compact; } SCALE_MARKS[] = {
 	{ "1", 0, true }, { "3", 12, false }, { "5", 24, true }, { "7", 36, false }, { "9", 48, true },
-	{ "+20", 68, true }, { "+40", 88, false }, { "+60", 108, true },
+	{ "20", 68, true }, { 0, 78, false }, { "40", 88, true }, { 0, 98, false }, { "60", 108, true },
 };
 #define SCALE_LEFT 4u
 
@@ -233,16 +233,16 @@ static void scale_label(const char *text, int x, uint8_t y, int right, uint16_t 
 	static const uint8_t rows[][5] = {
 		{ 7, 5, 5, 5, 7 }, { 2, 6, 2, 2, 7 }, { 7, 1, 7, 4, 7 }, { 7, 1, 7, 1, 7 },
 		{ 5, 5, 7, 1, 1 }, { 7, 4, 7, 1, 7 }, { 7, 4, 7, 5, 7 }, { 7, 1, 2, 2, 2 },
-		{ 7, 5, 7, 5, 7 }, { 7, 5, 7, 1, 7 }, { 0, 2, 7, 2, 0 },
+		{ 7, 5, 7, 5, 7 }, { 7, 5, 7, 1, 7 },
 	};
-	int width = text[1] ? 11 : 3;
+	int width = text[1] ? 7 : 3;
 	x -= width / 2;
 	if (x < (int)SCALE_LEFT)
 		x = SCALE_LEFT;
 	if (x + width - 1 > right)
 		x = right + 1 - width;
 	for (; *text; text++, x += 4) {
-		const uint8_t *glyph = rows[*text == '+' ? 10 : *text - '0'];
+		const uint8_t *glyph = rows[*text - '0'];
 		for (uint8_t row = 0; row < 5; row++)
 			for (uint8_t col = 0; col < 3; col++)
 				if (glyph[row] & (4u >> col))
@@ -269,16 +269,17 @@ static void scale_fill(int left, int right, int end, int old_end, uint8_t y, uin
 static void draw_signal_scale(const UiSide_t *s, const UiSide_t *prev, uint8_t y, bool compact)
 {
 	int right = compact ? 72 : 123;
+	int label_right = compact ? right + 3 : right; /* center 60 without entering the dBm column */
 	int end = scale_x(signal_delta(s) + 48, right);
 	int old_end = prev ? scale_x(signal_delta(prev) + 48, right) : (int)SCALE_LEFT;
 	if (!prev) {
 		ST7735S_FillRect(SCALE_LEFT, y, (uint8_t)(right + 1 - SCALE_LEFT), 3, COLOR_FAINT);
 		for (unsigned i = 0; i < sizeof SCALE_MARKS / sizeof SCALE_MARKS[0]; i++)
-			if (!compact || SCALE_MARKS[i].compact)
+			if (SCALE_MARKS[i].label && (!compact || SCALE_MARKS[i].compact))
 				scale_label(SCALE_MARKS[i].label, scale_x(SCALE_MARKS[i].offset, right),
-				            (uint8_t)(y + 4), right, SCALE_MARKS[i].offset == 48 ? COLOR_TEXT : COLOR_DIM);
+				            (uint8_t)(y + 4), label_right, SCALE_MARKS[i].offset == 48 ? COLOR_TEXT : COLOR_DIM);
 	}
-	/* A one-pixel gap between segments replaces the tick marks above the numbers. */
+	/* Leave the same one-pixel gap at each division, including the unlabelled ones. */
 	for (unsigned i = 0; i + 1 < sizeof SCALE_MARKS / sizeof SCALE_MARKS[0]; i++) {
 		int left = scale_x(SCALE_MARKS[i].offset, right) + (i != 0);
 		int next = scale_x(SCALE_MARKS[i + 1].offset, right);

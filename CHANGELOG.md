@@ -3,6 +3,7 @@
 ## Niewydane
 
 - Sekcja **System** grupuje ustawienia dźwięku i odbioru, ekranu i S-metru, zasilania i czuwania, klawiszy i menu oraz języka i startu radia.
+- Skala S-metru ma pionowe znaczniki +30 i +50 dB oraz cyfry 20, 40 i 60 powyżej S9, także w widoku z dBm.
 
 ## SQ3A Edition 1.0.34 · 15 grudnia 2026
 

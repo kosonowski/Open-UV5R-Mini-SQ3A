@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The **System** menu keeps related audio, display, power, key, language and startup settings together.
+- The main-screen S-meter adds +30 and +50 dB ticks above S9. Only 20, 40 and 60 are labelled, including in the view with dBm.
 
 ## SQ3A Edition 1.0.34 · 15 December 2026
 

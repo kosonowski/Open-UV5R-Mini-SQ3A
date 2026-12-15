@@ -62,6 +62,8 @@ Wartość S pojawia się po prawej w wierszu kanału. Pod tym wierszem jest pozi
 
 W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S** z pełną skalą, **TYLKO dBm** z krótszą skalą lub **WYŁ.** z klasycznymi słupkami. Opcja jest też dostępna w aplikacji Android i **Remote → Tools → SYSTEM → S-METER**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
 
+Powyżej S9 skala pokazuje liczby **20, 40 i 60 dB**, a krótkie pionowe kreski oznaczają **+30 i +50 dB**.
+
 Od wersji **1.0.26** radio odświeża tylko zmienione znaki i słupki. Podczas krótkiej kontroli A po ustaniu sygnału na B w Multiwatch na B pozostaje ostatni pomiar z tego kanału. Po powrocie odbiornika na B wskazanie pochodzi znów z bieżącego pomiaru. Jeśli A przejmie odbiór, wskazanie B znika.
 
 W **MENU → SYSTEM → ODŚWIEŻANIE S-METRU** wybierz **BIEŻĄCE** albo przedział od **100 do 1000 ms** z krokiem **100 ms**. Przy ustawionym przedziale pierwszy pomiar pojawia się od razu, a kolejne średnie aktualizują liczby i skalę równocześnie. W trybie **BIEŻĄCE** na ekranie głównym oraz w aplikacji **Miernik S** zmiana poziomu o 1 dB pojawia się po 250 ms stabilnego odczytu. Większa zmiana jest widoczna przy następnym pomiarze.

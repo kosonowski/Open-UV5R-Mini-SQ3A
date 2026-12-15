@@ -301,6 +301,15 @@ int main(int argc, char **argv)
 		m.side[1].state = UI_STATE_RX;
 		m.side[1].meter = 4;
 		UI_MainDraw(&m, true);
+		bool compact = mode != SQ3A_SIGNAL_S;
+		uint8_t plus30 = compact ? 53u : 90u, plus50 = compact ? 66u : 112u;
+		uint8_t label40 = compact ? 56u : 98u, label60 = compact ? 69u : 117u;
+		if (fb[23][plus30] != COLOR_BG || fb[23][plus30 + 1u] != COLOR_FAINT ||
+		    fb[25][plus50] != COLOR_BG || fb[25][plus50 + 1u] != COLOR_FAINT ||
+		    fb[27][label40] != COLOR_DIM || fb[27][label60] != COLOR_DIM) {
+			printf("FAIL: missing or misaligned S-meter marks in mode %u\n", mode);
+			return 1;
+		}
 		for (unsigned i = 0; i < sizeof levels / sizeof levels[0]; i++) {
 			m.side[1].signal_dbm = levels[i];
 			if (i == 5)
