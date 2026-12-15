@@ -6,9 +6,10 @@ import { createInterface } from 'node:readline';
 import assert from 'node:assert/strict';
 import { LineLink } from '../web/lib/remote.js';
 import { decodeChannel, encodeChannel, newChannel } from '../web/lib/cps.js';
-import { readConf, readSection, putSetting } from '../web/lib/settings.js';
+import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
 
-const dir = 'build/tmp/menu-v2';
+const tagStyle = process.argv.includes('--tag-style');
+const dir = tagStyle ? `build/tmp/channel-tags-${process.pid}` : 'build/tmp/menu-v2';
 const legacy = dir + '/legacy.bin', cancelled = dir + '/cancelled.bin', classic = dir + '/classic.bin';
 const sq3aOffset = 0xA800 + 9 * 32;
 mkdirSync(dir, { recursive: true });
@@ -17,7 +18,8 @@ class Radio extends LineLink {
   constructor(ext) {
     super();
     this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa',
-      '--dir', process.env.SQ3A_FW_DIR || 'build/fw', '--ext', ext, '--serve', '--lcd'],
+      '--dir', process.env.SQ3A_FW_DIR || 'build/fw', '--ext', ext, '--serve', '--lcd',
+      ...(tagStyle ? ['--calib'] : [])],
     { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.proc.stdout }).on('line', l => {
       assert(!l.startsWith('EXT WRITE OUTSIDE'), l);
@@ -31,11 +33,14 @@ class Radio extends LineLink {
   async write(bytes) { this.proc.stdin.write(new TextDecoder().decode(bytes).replace(/\r\n/, '\n') + '\n\n'); }
   cmd(text) { return super.cmd(text, 300000); }
   async time() { return Number(/up_ms (\d+)/.exec((await this.cmd('state'))[0])[1]); }
+  async wait(ms) {
+    const start = await this.time();
+    while (await this.time() - start < ms) await this.cmd('ping');
+  }
   async keys(...keys) {
     for (const key of keys) {
       await this.cmd(`key ${key} 70`);
-      const start = await this.time();
-      while (await this.time() - start < 230) await this.cmd('ping');
+      await this.wait(230);
     }
   }
   async screen(...wanted) {
@@ -48,12 +53,16 @@ class Radio extends LineLink {
     this.proc.stdin.write(`EXT ${path}\n`);
     for (let i = 0; i < 5; i++) await this.cmd('ping');
   }
-  async background() {
+  async frame() {
     this.proc.stdin.write('LCD\n');
     await this.cmd('ping');
+    return this.pixels;
+  }
+  async background() {
+    const frame = await this.frame();
     let white = 0, black = 0;
-    for (let i = 0; i < this.pixels.length; i += 2) {
-      const color = this.pixels.readUInt16BE(i);
+    for (let i = 0; i < frame.length; i += 2) {
+      const color = frame.readUInt16BE(i);
       if (color === 0xffff) white++;
       else if (color === 0) black++;
     }
@@ -78,6 +87,89 @@ const english = dir + '/power-en.bin';
 const englishImage = Buffer.from(image);
 englishImage[sq3aOffset + 4] = 0;
 writeFileSync(english, englishImage);
+
+if (tagStyle) {
+  const saved = dir + '/subtle.bin';
+  const fixture = Buffer.from(image);
+  fixture.set(encodeChannel(newChannel({
+    name: 'SR3PO', rx: 43920000, tx: 43160000, txTone: 1230, squelch: 3, hasExt: true,
+  })));
+  fixture[sq3aOffset + 28] = 0xff;    // an older record with no saved tag style
+  writeFileSync(legacy, fixture);
+  let radio = new Radio(legacy);
+  const tagRow = async () => {
+    const { sections } = await readConf(radio);
+    return (await readSection(radio, sections.find(s => s.name === 'SYSTEM').id))
+      .find(row => row.name === 'CHANNEL TAGS');
+  };
+  const pixel = (frame, x, y) => frame.readUInt16BE((128 * y + x) * 2);
+  const labelY = 72;
+  const darkInk = 0x7e5f;
+  const lightInk = 0x1a6f;
+  function hasInk(frame, ink) {
+    for (let y = labelY + 1; y < labelY + 9; y++)
+      for (let x = 4; x < 16; x++)
+        if (pixel(frame, x, y) === ink) return true;
+    return false;
+  }
+  function capture(name, frame) {
+    if (!process.argv.includes('--capture')) return;
+    mkdirSync('build/ui', { recursive: true });
+    writeFileSync(`build/ui/channel_tags_${name}.hex`, frame.toString('hex'));
+  }
+  async function snapshot() {
+    if (process.argv.includes('--capture')) await radio.wait(1300);
+    return radio.frame();
+  }
+  try {
+    radio.proc.stdin.write('BATT 712\n');
+    await radio.configure({ 'BAT SAVE': 0, 'WATCH MODE': 0, 'SHOW A AS': 0, 'S-METER': 1, BATTERY: 1 });
+    await radio.keys('VM', '0', '0', '1');
+    const style = await tagRow();
+    assert.equal(style.value, 'CLASSIC');
+    assert.deepEqual(await readOptions(radio, style), ['CLASSIC', 'SUBTLE']);
+    const darkClassic = await snapshot();
+    assert.equal(pixel(darkClassic, 3, labelY), darkInk);
+    capture('dark_classic', darkClassic);
+    await radio.keys('MENU', '6', '1', '3', 'MENU');
+    await radio.screen('STYL OZNACZEN', 'KLASYCZNY');
+    await radio.keys('UP');
+    await radio.screen('DELIKATNY', 'STONOWANYM TLE');
+    await radio.keys('MENU', 'EXIT', 'EXIT');
+    const darkSubtle = await snapshot();
+    assert.equal((await tagRow()).value, 'SUBTLE');
+    assert.notEqual(pixel(darkSubtle, 3, labelY), darkInk);
+    assert(hasInk(darkSubtle, darkInk), 'light blue is used for text in the default skin');
+    capture('dark_subtle', darkSubtle);
+    console.log('ok: a legacy record uses Classic and the Polish radio menu switches to Subtle');
+
+    await radio.configure({ 'DAYLIGHT DISPLAY': 1 });
+    const lightSubtle = await snapshot();
+    assert.equal(await radio.background(), 0xffff);
+    assert(hasInk(lightSubtle, lightInk), 'Daylight uses dark blue for text');
+    capture('light_subtle', lightSubtle);
+    assert.equal((await putSetting(radio, style.id, 0)).value, 'CLASSIC');
+    const lightClassic = await snapshot();
+    assert.equal(pixel(lightClassic, 3, labelY), lightInk);
+    capture('light_classic', lightClassic);
+
+    await radio.configure({ 'WATCH MODE': 2 });
+    const dualClassic = await radio.frame();
+    await putSetting(radio, style.id, 1);
+    const dualSubtle = await radio.frame();
+    for (const y of [50, 102]) assert.notEqual(pixel(dualClassic, 3, y), pixel(dualSubtle, 3, y));
+    await radio.save(saved);
+    assert.equal(readFileSync(saved)[sq3aOffset + 28], 1, 'the selected style is stored in SQL1');
+    console.log('ok: the programmer previews both styles in Daylight and updates both VFOs');
+  } finally { radio.stop(); }
+  radio = new Radio(saved);
+  try {
+    assert.equal((await tagRow()).value, 'SUBTLE');
+    assert.equal(await radio.background(), 0xffff);
+    console.log('ok: the subtle style and daylight palette survive a restart');
+  } finally { radio.stop(); }
+  process.exit(0);
+}
 
 let radio = new Radio(legacy);
 try {
@@ -127,7 +219,7 @@ radio = new Radio(english);
 try {
   await radio.keys('MENU', 'UP', 'UP', 'MENU', ...Array(11).fill('DOWN'), 'MENU');
   await radio.screen('DAYLIGHT DISPLAY', 'WHITE BACKGROUND', 'BUTTON MAP');
-  await radio.keys('UP', 'MENU', ...Array(12).fill('DOWN'), 'MENU', 'MENU');
+  await radio.keys('UP', 'MENU', ...Array(13).fill('DOWN'), 'MENU', 'MENU');
   await radio.screen('= PRESS', 'NONE');
   await radio.keys(...Array(15).fill('UP'));
   await radio.screen('= PRESS', 'DAYLIGHT DISPLAY');
@@ -144,9 +236,11 @@ try {
   await radio.cmd('ping');
   assert.equal(await radio.background(), 0xffff, 'daylight is restored at startup');
   await radio.keys('EQ');
+  await radio.wait(400);                // the single press is resolved after the double-press window
   await radio.screen('DAYLIGHT OFF');
   assert.equal(await radio.background(), 0, 'shortcut restores the default skin');
   await radio.keys('EQ');
+  await radio.wait(400);
   await radio.screen('DAYLIGHT ON');
   assert.equal(await radio.background(), 0xffff, 'the same shortcut restores daylight');
 } finally {
@@ -168,10 +262,10 @@ try {
   await radio.screen('07/' + systemTotal, 'POD');
   await radio.keys('9', '9');
   await radio.screen('07/' + systemTotal, 'POD');
-  await radio.keys('2', '4', 'MENU');
+  await radio.keys('2', '5', 'MENU');
   await radio.screen('01/07', '= KR');
   await radio.keys('EXIT');
-  await radio.screen('24/' + systemTotal, 'MAPA KLAW');
+  await radio.screen('25/' + systemTotal, 'MAPA KLAW');
   await radio.keys('EXIT', '2');
   await radio.screen('01/18');
   await radio.keys('0', '7');
@@ -196,7 +290,7 @@ for (const [file, name, pause, continuous, wake] of [
   radio = new Radio(file);
   try {
     await radio.configure({ 'BAT SAVE': 3, SLEEP: 1 });
-    await radio.keys('MENU', 'UP', 'UP', 'MENU', ...Array(14).fill('DOWN'), 'MENU'); // System → Battery save
+    await radio.keys('MENU', 'UP', 'UP', 'MENU', ...Array(15).fill('DOWN'), 'MENU'); // System → Battery save
     for (const ms of [400, 200, 100]) {
       await radio.screen('MENU V2', name, `${pause} ${ms} MS`, '100 MS');
       await radio.keys('DOWN');

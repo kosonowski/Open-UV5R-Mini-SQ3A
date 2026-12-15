@@ -12,6 +12,10 @@ Transmit tests: into a dummy load or on a band you may use, lowest power.
 
 - [ ] While receiving a scanned channel on B with A selected, hold **V/M**. Check continuous audio and the B frequency in the meter. Use the zoom, allow the signal to drop, then press **EXIT** and check that Multiwatch resumes with A still selected. Repeat with an active call on A. Check that PTT-B from the meter uses the measured repeater's input and then listens to its output.
 
+## SQ3A channel tag styles
+
+- [ ] In **System → Channel Tags**, switch between Classic and Subtle. Check legibility in Single VFO, both VFOs and Daylight Display, then restart and verify the selected style.
+
 ## SQ3A Multiwatch return channel
 
 - [ ] With A selected and scanning running, note the small B label and start a call on A. Check that the small label keeps its channel name and the large B name stays visible. Repeat with A already receiving when enabling Multiwatch, so B shows **SCAN PAUSED** or **SKAN CZEKA** before its first probe.

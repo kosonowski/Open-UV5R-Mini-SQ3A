@@ -6,6 +6,7 @@
 #include "ui/lang.h"
 #include "ui/status.h"
 #include "ui/theme.h"
+#include "ui/theme_rules.h"
 #include "ui/userfont.h"
 
 #define BAR_H     11u
@@ -53,7 +54,7 @@ char *UI_FormatFreq(char *b, uint32_t f)
 /* A tag: text in a filled pill, 9 pixels high, the corners rounded off; the value goes inside with its label
  * ("CT 88.5"), so a tag reads as one thing (Sean, 2026-11-24: values outside the bubbles looked odd). Returns the x
  * after it and a 3-pixel gap. */
-static uint8_t pill_on(uint8_t x, uint8_t y, const char *text, uint16_t fill, uint16_t around)
+static uint8_t pill_on(uint8_t x, uint8_t y, const char *text, uint16_t fill, uint16_t ink, uint16_t around)
 {
 	uint8_t n = 0, w;
 
@@ -63,7 +64,7 @@ static uint8_t pill_on(uint8_t x, uint8_t y, const char *text, uint16_t fill, ui
 	if (x + w > LCD_WIDTH)
 		return x;
 	ST7735S_FillRect(x, y, w, 9, fill);
-	UI_PrintString(text, (uint8_t)(x + 2), (uint8_t)(y + 1), COLOR_BG, fill, 1);
+	UI_PrintString(text, (uint8_t)(x + 2), (uint8_t)(y + 1), ink, fill, 1);
 	ST7735S_FillRect(x, y, 1, 1, around);
 	ST7735S_FillRect((uint8_t)(x + w - 1), y, 1, 1, around);
 	ST7735S_FillRect(x, (uint8_t)(y + 8), 1, 1, around);
@@ -71,9 +72,18 @@ static uint8_t pill_on(uint8_t x, uint8_t y, const char *text, uint16_t fill, ui
 	return (uint8_t)(x + w + 3);
 }
 
-static uint8_t pill(uint8_t x, uint8_t y, const char *text, uint16_t fill)
+static uint8_t tag_next(uint8_t x, uint8_t y, const char *text, uint16_t color, uint8_t gap, bool soft)
 {
-	return pill_on(x, y, text, fill, COLOR_BG);
+	uint16_t bg = COLOR_BG, ink = bg, fill = color;
+	if (soft) {
+		ink = brightness_gap(color, bg) >= 70u ? color : COLOR_TEXT;
+		/* Keep most of the skin's background so even a bright label has a quiet fill. */
+		fill = RGB565((7 * channel8(bg, 11, 5) + channel8(ink, 11, 5)) / 8,
+		              (7 * channel8(bg, 5, 6) + channel8(ink, 5, 6)) / 8,
+		              (7 * channel8(bg, 0, 5) + channel8(ink, 0, 5)) / 8);
+	}
+	uint8_t after = pill_on(x, y, text, fill, ink, bg);
+	return after == x ? x : (uint8_t)(after - 3 + gap);
 }
 
 static void flag_icon(const Icon_t *icon, uint8_t x, bool on, uint16_t color)
@@ -113,9 +123,9 @@ static void draw_status(const UiMain_t *v, bool full)
 			UI_FormatDec(text + 3, v->dual_wait_s, digits);
 			text[3u + digits] = 'S';
 			text[4u + digits] = 0;
-			pill_on(12, 1, text, COLOR_WARN, COLOR_BAR);
+			pill_on(12, 1, text, COLOR_WARN, COLOR_BG, COLOR_BAR);
 		} else if (v->dual_watch)
-			pill_on(12, 1, "DW", COLOR_INFO, COLOR_BAR);
+			pill_on(12, 1, "DW", COLOR_INFO, COLOR_BG, COLOR_BAR);
 	}
 	/* the icons sit left of x 102 so a battery percentage ("100%", from x 103) has room */
 	if (full || v->scan != o->scan || v->scan_hold != o->scan_hold)
@@ -432,7 +442,7 @@ static unsigned length(const char *s)
 	return n;
 }
 
-static void draw_tags(const UiSide_t *s, uint8_t y, bool active)
+static void draw_tags(const UiSide_t *s, uint8_t y, bool active, bool soft)
 {
 	uint16_t c = active ? COLOR_INFO : COLOR_DIM;
 	const char *mode = s->wfm ? "WFM" : s->mode[0] ? s->mode : s->am > 1 ? "USB" : s->am ? "AM" : "FM";
@@ -469,17 +479,17 @@ static void draw_tags(const UiSide_t *s, uint8_t y, bool active)
 	}
 
 	ST7735S_FillRect(0, y, LCD_WIDTH, 9, COLOR_BG);
-	x = (uint8_t)(pill(x, y, mode, c) - 3 + gap);
+	x = tag_next(x, y, mode, c, gap, soft);
 	if (!s->wfm) {                       /* WFM is receive only: no power letter, and no squelch */
-		x = (uint8_t)(pill(x, y, s->narrow ? "N" : "W", c) - 3 + gap);
-		x = (uint8_t)(pill(x, y, s->high_power ? "H" : "L", active && s->high_power ? COLOR_WARN : c) - 3 + gap);   /* power as a letter */
+		x = tag_next(x, y, s->narrow ? "N" : "W", c, gap, soft);
+		x = tag_next(x, y, s->high_power ? "H" : "L", active && s->high_power ? COLOR_WARN : c, gap, soft);
 	}
 	if (s->shift)
-		x = (uint8_t)(pill(x, y, s->shift > 0 ? "+" : "-", c) - 3 + gap);
+		x = tag_next(x, y, s->shift > 0 ? "+" : "-", c, gap, soft);
 	if (tone[0])
-		pill(x, y, tone, c);
+		tag_next(x, y, tone, c, gap, soft);
 	if (!s->wfm)
-		pill(sq_x, y, sq_x == LCD_WIDTH - 9 ? sq + 2 : sq, active ? COLOR_TEXT : COLOR_DIM);
+		tag_next(sq_x, y, sq_x == LCD_WIDTH - 9 ? sq + 2 : sq, active ? COLOR_TEXT : COLOR_DIM, gap, soft);
 }
 
 /* Two 1-bit icons drawn together so that the TX text and its strike have their own colours. */
@@ -602,11 +612,12 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		if (s->rx_only)
 			draw_no_tx((uint8_t)(y + big + 1));
 	}
-	if (full || active != was || s->am != o->am || s->narrow != o->narrow || s->wfm != o->wfm || s->high_power != o->high_power
+	if (full || active != was || v->soft_tags != s_shown.soft_tags ||
+	    s->am != o->am || s->narrow != o->narrow || s->wfm != o->wfm || s->high_power != o->high_power
 	    || s->squelch != o->squelch
 	    || differ(s->mode, o->mode)
 	    || s->shift != o->shift || s->tone_kind != o->tone_kind || differ(s->tone, o->tone))
-		draw_tags(s, (uint8_t)(y + tags), active);
+		draw_tags(s, (uint8_t)(y + tags), active, v->soft_tags);
 }
 
 /* ------------------------------------------------------------------------------------------- whole screen */

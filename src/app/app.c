@@ -1034,6 +1034,7 @@ static void main_view(UiMain_t *v)
 	v->dual_wait_s = dual_watch() ? (uint8_t)((DW_ManualRemaining() + 999u) / 1000u) : 0;
 	v->single = s_one && !dual_watch();
 	v->signal_readout = gSq3a.signal_readout;
+	v->soft_tags = gSq3a.soft_tags != 0;
 	v->mic = 0;
 	if (st == RADIO_TX && s_mic_on) {
 		unsigned lit = s_mic / 4u;
@@ -1335,6 +1336,8 @@ static const SetItem_t DAYLIGHT = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2
 static const char *const L_MW_RETURN[] = { "LAST HEARD", "ASSIGNED VFO-B" };
 static const SetItem_t MW_RETURN = CHOICES("MW RETURN CH", &gSq3a.mw_return, 2, L_MW_RETURN);
 static const SetItem_t MW_SKIP_TIME = NUMBER("MW SKIP TIME", &gSq3a.mw_skip, SQ3A_MW_SKIP_MAX, 1, 1, "MIN", SET_NUMBER);
+static const char *const L_CHANNEL_TAGS[] = { "CLASSIC", "SUBTLE" };
+static const SetItem_t CHANNEL_TAGS = CHOICES("CHANNEL TAGS", &gSq3a.soft_tags, 2, L_CHANNEL_TAGS);
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1373,7 +1376,8 @@ static const SetItem_t MW_SKIP_TIME = NUMBER("MW SKIP TIME", &gSq3a.mw_skip, SQ3
 #define M_QUICK    (M_BT_PAIR + 1)
 #define M_MW_RETURN (M_QUICK + 1)
 #define M_MW_SKIP  (M_MW_RETURN + 1)
-#define M_COUNT    (M_MW_SKIP + 1)
+#define M_CHANNEL_TAGS (M_MW_SKIP + 1)
+#define M_COUNT    (M_CHANNEL_TAGS + 1)
 
 static const SetItem_t *menu_setting(int id)
 {
@@ -1385,6 +1389,8 @@ static const SetItem_t *menu_setting(int id)
 		return &MW_RETURN;
 	if (id == M_MW_SKIP)
 		return &MW_SKIP_TIME;
+	if (id == M_CHANNEL_TAGS)
+		return &CHANNEL_TAGS;
 	return id == M_DAYLIGHT ? &DAYLIGHT : 0;
 }
 
@@ -1403,7 +1409,7 @@ static const uint8_t SEC_SYS[] = {
 	/* Audio and receive */
 	M_VOL, SI(31), SI(1), SI(43), SI(28), SI(35),
 	/* Display and signal meter */
-	SI(0), SI(15), SI(16), SI(40), SI(46), M_DAYLIGHT,
+	SI(0), SI(15), SI(16), SI(40), SI(46), M_DAYLIGHT, M_CHANNEL_TAGS,
 	/* Battery, standby and sleep */
 	M_BATT, M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
 	/* Keys and menu */
@@ -1761,7 +1767,8 @@ static bool set_setting(const SetItem_t *it, int at)
 	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s ||
 	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
 	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window ||
-	    it->var == &gSq3a.daylight || it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip) {
+	    it->var == &gSq3a.daylight || it->var == &gSq3a.soft_tags ||
+	    it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {

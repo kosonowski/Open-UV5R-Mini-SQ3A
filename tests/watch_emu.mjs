@@ -1156,7 +1156,7 @@ await r.key('UP');
 await r.key('UP');
 await r.key('UP');   // the previous menu was SCAN
 await r.key('MENU'); // SYSTEM
-for (let i = 0; i < 13; i++) await r.key('DOWN');  // BATTERY CAL follows BATTERY in the power controls
+for (let i = 0; i < 14; i++) await r.key('DOWN');  // BATTERY CAL follows BATTERY in the power controls
 const batteryMenu = (await r.cmd('screen')).join('\n');
 const batteryNumber = batteryMenu.match(/\b(\d{2})\/\d{2}\b/)?.[1];
 check(batteryNumber && batteryMenu.includes('BATTERY CAL'), 'the relocated battery calibration shows its item number');
@@ -1186,6 +1186,7 @@ if (systemMenuOnly) {
   }
   async function batteryMenu(radio) {
     await radio.key('MENU');
+    await radio.key('6');              // select SYSTEM before entering its local row number
     for (const digit of batteryNumber) await radio.key(digit);
     await radio.key('MENU');
   }

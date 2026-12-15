@@ -58,6 +58,7 @@ typedef struct {
 	bool     dual_watch, scan, scan_hold, lamp, strobe, warning, locked;
 	int8_t   battery;       /* 0..4 bars, -1 unknown */
 	bool     battery_low, battery_hide;
+	bool     soft_tags;     /* colored text on a quiet background */
 	uint16_t timer;         /* as in UiStatus_t */
 	char     battery_text[6];   /* "84%" or "4.1V" shown instead of the battery icon; "" = the icon */
 	uint8_t  mic;           /* TX side's microphone level: 0 = hidden, else 1 + the number of segments lit */

@@ -256,7 +256,7 @@ check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, LAMP, WATCH MODE MENU, SI
 await r.key('MENU');
 for (let i = 0; i < 5; i++) await r.key('DOWN');
 await r.key('MENU');                     // SYSTEM
-for (let i = 0; i < 23; i++) await r.key('DOWN');   // BUTTON MAP follows AUTO LOCK and LOCK PTT
+for (let i = 0; i < 24; i++) await r.key('DOWN');   // BUTTON MAP follows AUTO LOCK and LOCK PTT
 await r.key('MENU');                     // BUTTON MAP
 for (let i = 0; i < 3; i++) await r.key('DOWN');
 await r.key('MENU');                     // LAMP PRESS: LAMP, one on

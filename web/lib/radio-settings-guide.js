@@ -78,6 +78,7 @@ const guide = {
     'S-METER': ['Pokazuje jednostki S, poziom w dBm, oba wskazania lub sam pasek sygnału.', 'Shows S-units, dBm, both values or just the signal bar.'],
     'S-METER RATE': ['Uśrednia odczyt S-metru, dBm i skalę ekranu głównego w przedziale 100–1000 ms. Bieżące pokazuje aktualny odczyt.', 'Averages S-units, dBm and the main-screen scale over 100–1000 ms. Live uses the current level.'],
     'DAYLIGHT DISPLAY': ['Włącza białe tło i ciemne napisy na ekranie głównym i w menu. Skrót przypiszesz w Mapie klawiszy w radiu.', 'Uses a white background and dark text on the main screen and menus. Assign a shortcut in the radio’s Button Map.'],
+    'CHANNEL TAGS': ['Zmienia wygląd oznaczeń pod nazwą lub częstotliwością kanału. Delikatny styl pokazuje kolorowe napisy na stonowanym tle.', 'Changes the tags under the channel name or frequency. The subtle style uses colored text on a faint background.'],
     'RADIO NAME': ['Ustawia napis widoczny przy uruchomieniu, gdy ekran startowy jest w trybie tekstowym.', 'Sets the text shown at startup when the startup screen uses text.'],
     'BOOT SCREEN': ['Wybiera nazwę radia i stan baterii albo własny obraz startowy.', 'Shows the radio name and battery level or a custom image at startup.'],
     'MENU EXIT': ['Czas bezczynności, po którym radio wychodzi z menu na ekran główny.', 'Returns to the main screen after this long without a key press.'],

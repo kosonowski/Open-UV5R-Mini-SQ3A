@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **System → Channel Tags** adds a **Subtle** style with colored text on faint backgrounds below the channel name or frequency.
+
 - During reception on A, the Multiwatch scan row on B keeps the last displayed channel number and name. Before the first probe it shows **SCAN PAUSED**.
 
 - Opening **Signal Level** during Multiwatch reception on B holds the channel being heard. Closing the meter restores Multiwatch with the previous A/B selection.

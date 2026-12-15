@@ -42,7 +42,7 @@ check(!row('CH NAME'), 'no channel name while on a VFO');
 const system = conf.sections.find(s => s.name === 'SYSTEM').rows.map(r => r.name);
 for (const group of [
   ['VOLUME', 'MIC GAIN', 'BEEP', 'KEY SOUND', 'AM FIX', 'DTMF RX'],
-  ['BACKLIGHT', 'SHOW A AS', 'SHOW B AS', 'S-METER', 'S-METER RATE'],
+  ['BACKLIGHT', 'SHOW A AS', 'SHOW B AS', 'S-METER', 'S-METER RATE', 'DAYLIGHT DISPLAY', 'CHANNEL TAGS'],
   ['BATTERY', 'BAT SAVE', 'SLEEP', 'CHG SLEEP', 'AWAKE LED', 'LED INTERVAL', 'LOW BATTERY LED'],
   ['AUTO LOCK', 'LOCK PTT', 'MENU EXIT'],
   ['LANGUAGE', 'RADIO NAME', 'BOOT SCREEN'],
