@@ -80,9 +80,17 @@ uint8_t BATTERY_Percent(void)
 	return 0;
 }
 
-uint8_t BATTERY_DisplayPercent(uint8_t full)
+uint8_t BATTERY_DisplayPercent(uint8_t full, uint8_t ref, uint8_t ref_percent)
 {
 	unsigned percent = BATTERY_Percent();
+	if (ref && ref < full && full <= 100u && ref_percent < 100u) {
+		if (percent <= ref)
+			return (uint8_t)(percent * ref_percent / ref);
+		if (percent >= full)
+			return 100;
+		return (uint8_t)(ref_percent + (percent - ref) * (100u - ref_percent) / (full - ref));
+	}
+	/* With only the full reference, keep the original curve through 75%. */
 	if (full <= 75u || full >= 100u || percent <= 75u)
 		return (uint8_t)percent;
 	if (percent >= full)

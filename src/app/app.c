@@ -854,7 +854,7 @@ static void status_fill(void)
 	if (s_batt_show && BATTERY_Raw()) {            /* "84%" or "4.1V" (K5 feature 4.8) */
 		char *p = v->battery_text;
 		if (s_batt_show == 1) {
-			p = put_num(p, BATTERY_DisplayPercent(gSq3a.battery_full));
+			p = put_num(p, BATTERY_DisplayPercent(gSq3a.battery_full, gSq3a.battery_ref, gSq3a.battery_ref_percent));
 			*p++ = '%';
 		} else {
 			uint16_t mv = (uint16_t)(BATTERY_Millivolts() + 50u);
@@ -1855,7 +1855,30 @@ static bool     s_menu_details_edit;
 #if SETTINGS_ENABLE_SAVE
 static bool     s_scan_add_edit;
 #endif
-static bool     s_bat_reset;             /* choice in BATTERY CAL, committed by a second MENU */
+enum { BAT_CAL_FULL, BAT_CAL_MANUAL, BAT_CAL_RESET, BAT_CAL_INPUT };
+#define BAT_CAL_EMPTY 0xFFFFu
+static uint8_t s_bat_action;
+static uint16_t s_bat_percent;
+
+static const char *battery_cal_value(char *b)
+{
+	if (s_menu_edit) {
+		static const char *const ACTIONS[] = { "SET CURRENT 100%", "ENTER PERCENT", "RESET SCALE" };
+		if (s_bat_action != BAT_CAL_INPUT)
+			return ACTIONS[s_bat_action];
+		if (s_bat_percent == BAT_CAL_EMPTY)
+			return "ENTER PERCENT";
+		copy_text(put_num(b, s_bat_percent), "%", 2);
+		return b;
+	}
+	if (!gSq3a.battery_ref && gSq3a.battery_full == 100u)
+		return "FACTORY SCALE";
+	char *p = put_num(b, gSq3a.battery_ref ? gSq3a.battery_ref : gSq3a.battery_full);
+	copy_text(p, "% = ", 5);
+	p = put_num(p + 4, gSq3a.battery_ref ? gSq3a.battery_ref_percent : 100u);
+	copy_text(p, "%", 2);
+	return b;
+}
 
 static void scan_range(uint32_t *lo, uint32_t *hi);
 static void scan_range_set(bool low, uint32_t mhz);
@@ -1891,15 +1914,7 @@ static const char *menu_value(int i, char *b)
 	switch (i) {
 	case M_MENU_VERSION:
 		return (s_menu_edit ? s_menu_details_edit : gSq3a.menu_details) ? "V2 DETAILS" : "V1 CLASSIC";
-	case M_BATCAL: {
-		if (s_menu_edit)
-			return s_bat_reset ? "RESET SCALE" : "SET CURRENT 100%";
-		if (gSq3a.battery_full == 100u)
-			return "FACTORY SCALE";
-		char *p = put_num(b, gSq3a.battery_full);
-		copy_text(p, "% = 100%", 10);
-		return b;
-	}
+	case M_BATCAL:  return battery_cal_value(b);
 	case M_AB:      return L_AB[s_active ? 1 : 0];
 	case M_DW:      return L_WATCH[watch_mode()];
 	case M_MEM:     return L_MEM[s_mr ? 1 : 0];
@@ -2148,7 +2163,8 @@ static void menu_change(int i, int dir)
 	}
 #endif
 	if (i == M_BATCAL) {
-		s_bat_reset = !s_bat_reset;
+		if (s_bat_action != BAT_CAL_INPUT)
+			s_bat_action = (uint8_t)((s_bat_action + BAT_CAL_INPUT + dir) % BAT_CAL_INPUT);
 		return;
 	}
 	const SetItem_t *it = menu_setting(i);
@@ -2358,6 +2374,8 @@ typedef struct { const char *en, *pl; } MenuHelp_t;
 static const char *menu_description(unsigned id)
 {
 	const MenuHelp_t *help;
+	if (id == M_BATCAL && s_bat_action == BAT_CAL_INPUT)
+		return UI_Local("TYPE 0-100%. * DELETES A DIGIT.");
 	if (id == M_DW)
 		help = &WATCH_HELP[watch_mode()];
 	else if (id == M_SCANMODE)
@@ -2450,6 +2468,7 @@ static void draw_menu(void)
 		} else if (s_menu_say) {
 			m.value = UI_Local(s_menu_say);
 			m.note = 0;
+			m.warn |= s_menu_sel == M_BATCAL && s_menu_edit;
 		}
 		if (gSq3a.menu_details && s_menu_edit && s_menu_sel < M_APP0) {
 			m.detail_title = UI_Local(menu_name(s_menu_sel));
@@ -4463,6 +4482,60 @@ static void app_close(AppsResult_t r)
 static void menu_open(int sec, int id);
 static void quick_open(void);
 
+static void battery_cal_confirm(void)
+{
+	if (!s_menu_edit) {
+		s_bat_action = BAT_CAL_FULL;
+		s_menu_edit = 1;
+		return;
+	}
+	if (s_bat_action == BAT_CAL_MANUAL) {
+		s_bat_action = BAT_CAL_INPUT;
+		s_bat_percent = BAT_CAL_EMPTY;
+		return;
+	}
+	uint8_t old_full = gSq3a.battery_full, old_ref = gSq3a.battery_ref, old_percent = gSq3a.battery_ref_percent;
+	uint8_t full = old_full, ref = old_ref, percent = old_percent;
+	if (s_bat_action == BAT_CAL_RESET) {
+		full = 100u;
+		ref = percent = 0;
+	} else if (s_bat_action == BAT_CAL_FULL || s_bat_percent == 100u) {
+		full = BATTERY_Percent();
+		if (full < SQ3A_BAT_FULL_MIN) {
+			s_menu_say = "BATTERY BELOW 80%";
+			return;
+		}
+		if (ref >= full)
+			ref = percent = 0;
+	} else {
+		if (s_bat_percent > 100u) {
+			s_menu_say = s_bat_percent == BAT_CAL_EMPTY ? "ENTER PERCENT" : "MAX 100%";
+			return;
+		}
+		ref = BATTERY_Percent();
+		if (!ref || ref >= full) {
+			s_menu_say = "PARTIAL CHARGE ONLY";
+			return;
+		}
+		percent = (uint8_t)s_bat_percent;
+	}
+	if (full != old_full || ref != old_ref || percent != old_percent) {
+		gSq3a.battery_full = full;
+		gSq3a.battery_ref = ref;
+		gSq3a.battery_ref_percent = percent;
+		if (!SETTINGS_ENABLE_SAVE || !gAppsFlashOk || !SQ3A_Save()) {
+			gSq3a.battery_full = old_full;
+			gSq3a.battery_ref = old_ref;
+			gSq3a.battery_ref_percent = old_percent;
+			s_menu_say = "SAVE FAILED";
+			return;
+		}
+	}
+	s_menu_edit = 0;
+	s_menu_say = "SAVED";
+	s_redraw = true;
+}
+
 /* MENU on a row: rows that act at once, rows that ask first (SAVE CH, DEL CH), or edit with UP/DOWN. */
 static void menu_enter(void)
 {
@@ -4516,29 +4589,9 @@ static void menu_enter(void)
 	case M_BTNMAP:
 		menu_open(SEC_MAP, M_EQ_PRESS);
 		return;
-	case M_BATCAL: {
-		if (!s_menu_edit) {
-			s_bat_reset = false;
-			s_menu_edit = 1;
-			return;
-		}
-		uint8_t ref = s_bat_reset ? 100u : BATTERY_Percent();
-		if (ref < SQ3A_BAT_FULL_MIN) {
-			s_menu_say = "BATTERY BELOW 80%";
-			return;
-		}
-		uint8_t was = gSq3a.battery_full;
-		gSq3a.battery_full = ref;
-		if (was != ref && (!gAppsFlashOk || !SQ3A_Save())) {
-			gSq3a.battery_full = was;
-			s_menu_say = "SAVE FAILED";
-			return;
-		}
-		s_menu_edit = 0;
-		s_menu_say = "SAVED";
-		s_redraw = true;
+	case M_BATCAL:
+		battery_cal_confirm();
 		return;
-	}
 	case M_SLEEPNOW:
 		s_sleep_now = true;              /* sleep_tick sleeps once MENU is let go */
 		go(SCREEN_MAIN);
@@ -4999,6 +5052,13 @@ static void key_menu(KEY_Code_t k)
 			int r = (sec_row(s_menu_sec, s_menu_sel) + n + dir) % n;
 			s_menu_sel = sec_item(s_menu_sec, r);
 		}
+	} else if (s_menu_edit && s_menu_sel == M_BATCAL && s_bat_action == BAT_CAL_INPUT && (d >= 0 || k == KEY_STAR)) {
+		if (d >= 0) {
+			unsigned n = (s_bat_percent == BAT_CAL_EMPTY ? 0u : s_bat_percent * 10u) + (unsigned)d;
+			if (n <= 9999u)
+				s_bat_percent = (uint16_t)n;
+		} else if (s_bat_percent != BAT_CAL_EMPTY)
+			s_bat_percent = s_bat_percent < 10u ? BAT_CAL_EMPTY : (uint16_t)(s_bat_percent / 10u);
 	} else if (naming() && (k == KEY_STAR || k == KEY_HASH || d >= 0)) {
 		/* keypad letters (ui/textentry.h): digits type, * deletes, # (F) letters <-> numbers */
 		TEXT_Key(&s_name_te, k, SYSTEM_Ms());
@@ -5582,7 +5642,7 @@ static void splash_identity(void)
 	uint16_t mv = BATTERY_Millivolts();
 	char battery[16];
 	if (mv) {
-		char *p = put_num(battery, BATTERY_DisplayPercent(gSq3a.battery_full));
+		char *p = put_num(battery, BATTERY_DisplayPercent(gSq3a.battery_full, gSq3a.battery_ref, gSq3a.battery_ref_percent));
 		*p++ = '%';
 		*p++ = ' ';
 		*p++ = '/';

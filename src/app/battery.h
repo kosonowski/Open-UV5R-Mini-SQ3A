@@ -30,6 +30,7 @@ bool    BATTERY_Charging(void);
 void    BATTERY_Slept(void);
 bool    BATTERY_WatchSleep(uint32_t sum16);
 uint8_t BATTERY_Percent(void);            /* 0..100 from the calibrated thresholds (battery.c) */
-uint8_t BATTERY_DisplayPercent(uint8_t full); /* user reference for the upper part of the display scale */
+/* Display only. The optional manual point maps ref to ref_percent. */
+uint8_t BATTERY_DisplayPercent(uint8_t full, uint8_t ref, uint8_t ref_percent);
 
 #endif

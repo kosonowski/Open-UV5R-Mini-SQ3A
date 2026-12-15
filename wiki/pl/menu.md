@@ -85,7 +85,7 @@ Pierwsze ustawienie włącza łącze Bluetooth. Dalej są moduły BLE. [Bluetoot
 | `BACKLIGHT` | Stałe lub z limitem czasu. Po upływie limitu LCD zasypia albo pokazuje czarną planszę, jeśli oczekuje na błysk podświetlenia. Wybudzenie uśpionego LCD trwa około 120 ms. Pierwszy klawisz przy wygaszonym ekranie może tylko go obudzić. |
 | `SHOW A AS`, `SHOW B AS` | Nazwa, częstotliwość lub numer. |
 | **S-METR**, **ODŚWIEŻANIE S-METRU** | Widok S, dBm, obu wartości lub klasycznych słupków oraz odczyt bieżący albo przedział uśredniania 100–1000 ms. |
-| `BATTERY`, **KALIBR. BATERII** | Ikona, procent lub napięcie. Możesz ustawić aktualne 100% po ładowaniu albo wrócić do skali domyślnej. |
+| `BATTERY`, **KALIBR. BATERII** | Ikona, procent lub napięcie. Po ładowaniu wybierz **USTAW OBECNE 100%**. Przy częściowym naładowaniu wybierz **WPISZ PROCENT**, wpisz wartość i zatwierdź przez **MENU**. **PRZYWRÓĆ SKALĘ** usuwa własne punkty. |
 | **OSZCZĘDZANIE** (`BAT SAVE`) | Po 10 s bezczynności skraca czas pracy odbiornika w czuwaniu. |
 | **UŚPIENIE**, **SEN PRZY ŁADOW.** | Czas do uśpienia i zachowanie podczas ładowania. |
 | **PULS CZUWANIA**, **ODSTĘP BŁYSKÓW** | Wybierz zieloną diodę, podświetlenie, oba naraz lub wyłączenie. Ustaw odstęp 1–60 s. Podświetlenie błyska po wygaszeniu ekranu, a LCD pozostaje czarny. |

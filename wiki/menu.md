@@ -110,7 +110,7 @@ start. Then the Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
 | SHOW B AS | NAME, FREQ, NUMBER | The same for side B |
 | S-METER, S-METER RATE | S and/or dBm, live or 100–1000 ms | The signal reading and averaging window |
 | BATTERY | ICON, PERCENT, VOLTS | What the status bar shows |
-| BATTERY CAL | SET CURRENT 100%, RESET SCALE | Calibrates the battery percentage display |
+| BATTERY CAL | SET CURRENT 100%, ENTER PERCENT, RESET SCALE | Calibrates the battery percentage display. Enter the current charge with the keypad and confirm with MENU. RESET SCALE clears both references. |
 | BAT SAVE | OFF, 1:1, 1:2, 1:4 | After ten seconds idle the receiver listens 100 ms, then rests for n times that |
 | SLEEP | OFF, 1 to 30 min, 1 and 2 hours | Blanks the screen and checks for calls at longer intervals after the chosen idle time |
 | CHG SLEEP | ON, OFF | OFF: the radio does not sleep by itself while it charges |

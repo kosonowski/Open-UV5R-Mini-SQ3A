@@ -916,7 +916,68 @@ await t.control('BATT 752');
 await t.wait(9000);
 check((await t.cmd('screen')).join('\n').includes('100%'), 'battery display calibration survives power-off');
 if (systemMenuOnly) {
+  if (!batteryNumber) {
+    t.end();
+    process.exit(1);
+  }
+  async function batteryMenu(radio) {
+    await radio.key('MENU');
+    for (const digit of batteryNumber) await radio.key(digit);
+    await radio.key('MENU');
+  }
+  async function enterManual(radio) {
+    await batteryMenu(radio);
+    await radio.key('UP');
+    await radio.key('MENU');
+  }
+  async function shownPercent(radio) {
+    return /\b(\d{1,3})%/.exec((await radio.cmd('screen')).join('\n'))?.[1];
+  }
+
+  await t.control('BATT 712');
+  await t.wait(12000);
+  const before = await shownPercent(t);
+  check(Number(before) > 0 && Number(before) < 100 && before !== '65', `the manual test starts at a partial charge (${before}%)`);
+  await enterManual(t);
+  for (const digit of '105') await t.key(digit);
+  await t.key('MENU');
+  const error = (await t.cmd('screen')).join('\n').replaceAll(' ', '');
+  check(error.includes('MAX100%'), 'typed values above 100 are rejected');
+  for (let i = 0; i < 3; i++) await t.key('*');
+  for (const digit of '65') await t.key(digit);
+  await t.key('MENU');
+  await t.key('EXIT');
+  await t.key('EXIT');
+  check(await shownPercent(t) === '65', 'typing a percentage calibrates the display at the current charge');
+
+  await t.save(FILE);
   t.end();
+  const saved = readFileSync(FILE);
+  check(saved[0xA920 + 7] >= 80 && saved[0xA920 + 7] < 100 && saved[0xA920 + 24] > 0 && saved[0xA920 + 25] === 65,
+    'the manual point and the previous 100% point are both saved');
+
+  const manual = new Emu(FILE);
+  try {
+    await manual.cmd('ping');
+    await manual.control('BATT 712');
+    await manual.wait(12000);
+    check(await shownPercent(manual) === '65', 'the manual percentage survives power-off');
+    await enterManual(manual);
+    for (const digit of '55') await manual.key(digit);
+    await manual.key('EXIT');
+    await manual.key('EXIT');
+    await manual.key('EXIT');
+    check(await shownPercent(manual) === '65', 'EXIT discards a draft percentage');
+    await batteryMenu(manual);
+    await manual.key('DOWN');
+    await manual.key('MENU');
+    await manual.key('EXIT');
+    await manual.key('EXIT');
+    check(await shownPercent(manual) !== '65', 'reset restores the factory reading');
+    await manual.save(FILE);
+    const reset = readFileSync(FILE);
+    check(reset[0xA920 + 7] === 100 && reset[0xA920 + 24] === 0, 'reset removes both user references');
+  } finally { manual.end(); }
   process.exit(bad ? 1 : 0);
 }
 check(await t.mode(3) === 'MULTIWATCH VFO-B', 'Remote Tools lists and sets Multiwatch VFO-B');

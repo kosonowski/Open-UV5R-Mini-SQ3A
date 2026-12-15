@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Manual battery calibration.** Enter the current charge percentage on the radio keypad to calibrate the display at partial charge.
+
 - **Multiwatch return channel.** Choose whether B shows the last heard channel or the channel assigned to VFO-B when you return to A or manually resume Multiwatch.
 
 - **Quick Menu.** Hold **MENU** and press `1`–`9` or `0` to open one of ten shortcuts to radio settings or installed apps. Shortcuts can be reassigned on the radio.

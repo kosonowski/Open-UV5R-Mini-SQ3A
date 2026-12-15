@@ -711,12 +711,17 @@ int main(void)
 		CHECK(BATTERY_Level() == 4 && !BATTERY_Low(), "level 4: %u", BATTERY_Level());
 		for (int i = 0; i < 30; i++)
 			BATTERY_Set(189u << 2);
-		CHECK(BATTERY_Percent() == 93 && BATTERY_DisplayPercent(93) == 100 && BATTERY_DisplayPercent(100) == 93,
+		CHECK(BATTERY_Percent() == 93 && BATTERY_DisplayPercent(93, 0, 0) == 100 && BATTERY_DisplayPercent(100, 0, 0) == 93,
 		      "only the display maps the captured 93 to 100");
+		CHECK(BATTERY_DisplayPercent(100, 93, 85) == 85 && BATTERY_DisplayPercent(93, 50, 70) == 100,
+		      "manual point gives the typed percent and retains a separately calibrated full charge");
+		CHECK(BATTERY_DisplayPercent(100, 93, 0) == 0 && BATTERY_DisplayPercent(93, 93, 85) == 100,
+		      "a manual 0 is valid and an overlapping point falls back to the full reference");
 		for (int i = 0; i < 30; i++)
 			BATTERY_Set(153u << 2);
 		CHECK(BATTERY_Raw() == 153 && BATTERY_Level() == 1 && BATTERY_Low(), "at the 2nd threshold: low (stock >)");
-		CHECK(BATTERY_DisplayPercent(93) == BATTERY_Percent(), "the lower part of the display scale is unchanged");
+		CHECK(BATTERY_DisplayPercent(93, 0, 0) == BATTERY_Percent(), "the lower part of the old scale is unchanged");
+		CHECK(BATTERY_DisplayPercent(93, 50, 70) > BATTERY_Percent(), "a higher manual point increases lower display readings");
 		for (int i = 0; i < 30; i++)
 			BATTERY_Set(140u << 2);
 		CHECK(BATTERY_Level() == 1, "at the 1st threshold: passed (stock >=)");
@@ -724,6 +729,7 @@ int main(void)
 			BATTERY_Set(100u << 2);
 		CHECK(BATTERY_Level() == 0 && BATTERY_Raw() < 102, "flat: %u", BATTERY_Raw());
 		BATTERY_Set(0xFFFF);
+		CHECK(BATTERY_DisplayPercent(93, 50, 70) == 0, "an absent reading still displays no charge");
 		CHECK(BATTERY_Raw() < 100, "no reading pulls down");
 	}
 

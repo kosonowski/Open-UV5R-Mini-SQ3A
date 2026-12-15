@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Ręczna kalibracja akumulatora.** Wpisz aktualny poziom naładowania klawiaturą radia, aby skorygować skalę procentową także przy częściowym naładowaniu.
+
 - **Cel powrotu Multiwatch.** Wybierz, czy po powrocie na A lub ręcznym wznowieniu Multiwatch panel B ma pokazać ostatni odebrany kanał, czy kanał ustawiony na VFO-B.
 
 - **Szybkie menu.** Przytrzymaj **MENU**, aby wybrać klawiszem `1`–`9` lub `0` jedno z dziesięciu ustawień albo zainstalowanych aplikacji. Skróty można zmieniać na radiu.

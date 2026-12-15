@@ -70,6 +70,14 @@ Na dole tekstowego ekranu startowego widać szarym drukiem wersję SQ3A Edition,
 
 Dotychczasowy obraz można wyświetlić po wybraniu **MENU → SYSTEM → EKRAN STARTOWY → OBRAZ**. Instalator w przeglądarce przyjmuje plik graficzny, np. PNG, lub kopię obrazu w formacie `.bin` (128 × 128, RGB565, 32 768 bajtów). Zmiana trybu na **TEKST** zachowuje obraz w pamięci. Przy pustej pamięci obrazu radio pokazuje nazwę i stan baterii.
 
+## Kalibracja wskazania baterii
+
+Po zakończeniu ładowania wybierz **SYSTEM → KALIBR. BATERII → USTAW OBECNE 100%** i potwierdź przez **MENU**. Radio użyje aktualnego pomiaru jako punktu 100% na górnym odcinku skali procentowej.
+
+Aby skorygować wskazanie przy częściowym naładowaniu, wybierz **SYSTEM → KALIBR. BATERII → WPISZ PROCENT**, wpisz klawiszami aktualny poziom, np. `65`, i zatwierdź przez **MENU**. Klawisz `*` usuwa cyfrę, a **EXIT** anuluje wpis. Radio zapamiętuje ten punkt razem z wcześniej ustawionym 100%, jeśli oba pomiary mieszczą się na skali we właściwej kolejności. Wpisanie `100` działa tak samo jak **USTAW OBECNE 100%**. **PRZYWRÓĆ SKALĘ** usuwa oba punkty.
+
+Kalibracja wpływa na wskazanie procentowe ekranu głównego i tekstowego ekranu startowego. Progi ochrony i ładowanie nadal korzystają z odczytów fabrycznych.
+
 ## Siła sygnału
 
 Wartość S pojawia się po prawej w wierszu kanału. Pod tym wierszem jest pozioma skala, a po włączeniu dBm także przybliżony poziom sygnału, np. **−83 dBm** pod **S9+10**. Odczyt pojawia się przy odbierającej stronie A albo B, także w trybach Dual Watch i Multiwatch VFO-B. Powyżej S9 wartość S jest podawana co 10 dB, jak w aplikacji SIGNAL METER. Na VHF/UHF **S9 odpowiada −93 dBm**. [IARU Region 1, zalecenie R.1](https://www.iaru-r1.org/wp-content/uploads/2024/11/VHF_Handbook_V10_02.pdf#page=107)
@@ -170,10 +178,6 @@ W **SKANOWANIE → POWRÓT DUAL WATCH** (`DW RESUME`) ustaw od 1 do 15 sekund i 
 Jeśli w trakcie tej pauzy nadasz przyciskiem PTT drugiej strony, radio będzie na niej nasłuchiwało odpowiedzi. Po zakończeniu rozmowy lub krótkim oczekiwaniu bez sygnału wróci na wybraną stronę i rozpocznie odliczanie od nowa. Gdy naciśnięcia PTT A i B nakładają się, przed kolejnym nadaniem puść oba przyciski.
 
 Pozostałe sekundy widać w górnym pasku. Po wznowieniu nasłuchu ten sam obszar ponownie pokazuje oznaczenie **DW**.
-
-### Kalibracja wskazania baterii
-
-Po zakończeniu ładowania wybierz **SYSTEM → KALIBR. BATERII → USTAW OBECNE 100%** i potwierdź przez **MENU**. Radio użyje aktualnego pomiaru jako punktu 100% na górnym odcinku skali procentowej. **PRZYWRÓĆ SKALĘ** usuwa własny punkt odniesienia. Opcja działa na wskazanie w **SYSTEM → AKUMULATOR → PROCENTY**. Pomiar napięcia, fabryczna kalibracja pamięci, ładowanie i progi ochronne radia zachowują swoje działanie.
 
 ### Dekoder DTMF
 

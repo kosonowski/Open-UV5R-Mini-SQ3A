@@ -36,6 +36,8 @@ typedef struct {
 	uint8_t signal_window;            /* 0 live, otherwise averaging window in 100 ms units */
 	uint8_t daylight;
 	uint8_t mw_return;
+	uint8_t battery_ref;              /* factory percentage at the manual point, 0 when unset */
+	uint8_t battery_ref_percent;      /* displayed percentage at the manual point */
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;
