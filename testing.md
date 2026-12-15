@@ -346,6 +346,9 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] SQ3A: the default black startup screen shows the green RADIO NAME above the smaller battery percent and voltage. Check that the percent follows the battery display calibration. Change the name and restart. Try a 12-character name, then select PICTURE with an empty slot and check that the text appears.
 - [ ] The site on a phone: the bar at the bottom, the apps list, the remote's screen and keys in one view, the Tools settings
 - [ ] On an Android phone by Bluetooth: connect, keys, hold a key, install an app
+- [ ] Native Android 0.2.9: choose an unpaired radio, use Pair or Cancel, and check that the LCD appears and the keys stay steady during refresh.
+- [ ] Native Android over BLE and USB: open Channels, settings and updates, edit a channel and a setting, write and check them on the radio.
+- [ ] Native Android: check for a newer APK and confirm its installation. On an older radio firmware, open the update offer and confirm the firmware update from the radio.
 - [ ] CHIRP read and write by cable, then by Bluetooth
 - [ ] Power-on picture from the flash page (the older way, cable only): send, read back, remove
 - [ ] Flash stock V0.27 from the page, and your own `.ufw`

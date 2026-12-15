@@ -1,5 +1,6 @@
 // remote.html: the link to the radio, the Apps tab (apps.js) and the remote control. lib/remote.js does the protocol.
 import { SerialRemote, BleRemote, parseScreen, Picture } from './lib/remote.js';
+import { androidProgrammer, attachAndroidRadio, AndroidRadioLink } from './lib/android-link.js';
 import { Player } from './lib/audio.js';
 import { connected, disconnected, updating } from './apps.js';
 import * as tools from './tools.js';
@@ -132,6 +133,7 @@ async function cpsBorrow() {
   const l = link;
   clearInterval(timer); timer = null;
   await active;                                // a poll that was already on its way
+  await tools.settingsIdle();                  // the settings catalogue uses several consecutive commands
   await l.busy;                                // and a settings or app command
   await stopStream();
   cpsHeard = !!player;
@@ -148,12 +150,14 @@ async function cpsRelease() {
   if (cpsRaw) { try { cpsRaw.release(); } catch { /* */ } cpsRaw = null; }
   document.body.classList.remove('cps-link');
   if (cpsHeard) { cpsHeard = false; if (link) $('b-listen').click(); }
+  tools.resumeSettings();
   if (link && !timer) { timer = setInterval(poll, link.ble ? 1000 : 200); poll(); }
 }
 // what cps.js asks of the page; it has no link of its own
-cps.usePort({ state: () => (!link ? 'none' : link instanceof SerialRemote ? 'cable' : 'bluetooth'), borrow: cpsBorrow, release: cpsRelease });
+cps.usePort({ state: () => (!link ? 'none' : link.ble ? 'bluetooth' : 'cable'), borrow: cpsBorrow, release: cpsRelease });
 
 async function importOnConnect(l) {
+  if (androidProgrammer && location.hash === '#updates') return;
   if (importMode.value === 'manual') return;
   if (importMode.value === 'ask') {
     const always = $('cps-connect-always');
@@ -303,6 +307,21 @@ narrow.addEventListener?.('change', setAdv);
 // the radio restarts after a change: by cable, the same port again once it answers
 async function restarted(system) {
   const old = link;
+  if (old instanceof AndroidRadioLink) {
+    clearInterval(timer); timer = null;
+    await active;
+    msg(t("Waiting for the radio…"));
+    for (const end = performance.now() + (system ? 120000 : 30000); link === old && performance.now() < end;) {
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      if (link !== old) return;
+      try { await old.cmd('ping', 1500); } catch { continue; }
+      disconnected();
+      await finishConnection(old);
+      return;
+    }
+    if (link === old) msg(t("No answer. Connect again when it shows its main screen."));
+    return;
+  }
   await disconnect();
   if (!(old instanceof SerialRemote)) { lost(old.dev); msg(t("The radio is restarting…")); return; }
   msg(t("Waiting for the radio…"));
@@ -405,7 +424,10 @@ draw([]);
 // only what this browser can do
 $('b-cable').hidden = !navigator.serial && !!navigator.bluetooth;
 $('b-ble').hidden = !navigator.bluetooth && !!navigator.serial;
-if (!navigator.serial && !navigator.bluetooth) {
+if (androidProgrammer) {
+  $('link-row').hidden = true;
+  $('b-one').disabled = true;
+} else if (!navigator.serial && !navigator.bluetooth) {
   $('link-row').hidden = true;
   $('b-one').disabled = true;
   msg(t("This browser cannot talk to a radio. Use Chrome or Edge on a computer, or Chrome on an Android phone."));
@@ -499,9 +521,21 @@ if (entry.searchParams.get('connect') === '1') {
   entry.searchParams.delete('connect');
   history.replaceState(history.state, '', entry);
   if (!$('link-row').hidden) connectionChoices(true);
-} else {
+} else if (!androidProgrammer) {
   again().catch(() => {});
 }
+attachAndroidRadio(l => {
+  link = l;
+  l.onEvent = e => log('# ' + e);
+  l.onPic = gotPic;
+  document.body.classList.add('linked');
+  $('link-row').hidden = false;
+  $('b-one').disabled = false;
+  $('b-listen').disabled = false;
+  connBar();
+  cps.linkChanged();
+  finishConnection(l).catch(e => msg(transferProblem(e, 'Could not read the radio data. Check the connection and try again.'), 'bad'));
+});
 navigator.serial?.addEventListener('disconnect', async e => {    // the cable is pulled out of the PC, and put back
   if (link instanceof SerialRemote && e.target === link.port) { await disconnect(true); msg(t("The cable is gone. Plug it in again.")); }
 });

@@ -8,6 +8,7 @@
 // whose first block empties a whole sector on the radio, so lib/cps.js sends its blocks as a whole and last.
 
 import * as Cps from './lib/cps.js';
+import { androidProgrammer, downloadFile, printAndroidPage } from './lib/android-link.js';
 import { t } from './lib/remote-locale.js';
 import { SOURCE_URL, findRepeaters, planRepeaterImport } from './lib/repeaters.js';
 import { language, number } from './lib/locale.js';
@@ -67,13 +68,7 @@ function paneMsg(t, kind = '', id = 'cps-pane-msg') {
 function now() { return Date.now(); }
 
 function download(name, text, type = 'application/json') {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type }));
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  downloadFile(name, new Blob([text], { type })).catch(error => msg(t(error.message), 'bad'));
 }
 
 function stamp() {
@@ -987,7 +982,7 @@ function buildFilePane() {
 }
 
 function wireBar() {
-  const has = !!(navigator.serial || navigator.bluetooth);
+  const has = androidProgrammer || !!(navigator.serial || navigator.bluetooth);
   $('cps-noserial').hidden = has;
   $('cps-open').addEventListener('click', () => $('cps-open-dialog').showModal());
   $('cps-open-backup').addEventListener('click', () => $('f-open').click());
@@ -1986,7 +1981,8 @@ function printList() {
   box.innerHTML = `<h1>${esc(t("Channels"))}</h1><p>${rows.length} channel(s).</p>
     <table><thead><tr><th>#</th><th>${esc(t("Name"))}</th><th>${esc(t("Receive"))}</th><th>${esc(t("Transmit"))}</th><th>${esc(t("RX tone"))}</th><th>${esc(t("TX tone"))}</th>
     <th>BW</th><th>${esc(t("Pwr"))}</th><th>${esc(t("Scan"))}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
-  window.print();
+  if (androidProgrammer) printAndroidPage(t('Channels')).catch(error => msg(t(error.message), 'bad'));
+  else window.print();
 }
 
 /* --------------------------------------------------------------------------------------------- the outside */

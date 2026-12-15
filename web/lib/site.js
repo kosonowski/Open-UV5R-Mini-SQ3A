@@ -26,6 +26,7 @@ export function mountSite(language) {
   const page = top.dataset.site;
   const tr = (pl, en) => language === 'pl' ? pl : en;
   const workspace = page === 'remote';
+  const embedded = location.hostname === 'appassets.androidplatform.net';
   const sections = [
     ['home', 'index.html', 'Start', 'Home'],
     ['flash', 'flash.html', 'Instalacja', 'Installer'],
@@ -37,7 +38,7 @@ export function mountSite(language) {
     ['android', page === 'home' ? '#android' : 'index.html#android', 'Android', 'Android'],
     ['changes', page === 'home' ? '#changes' : 'index.html#changes', 'Historia zmian', 'Changelog'],
     ['report', page === 'home' ? '#report' : 'index.html#report', 'Zgłoś błąd', 'Report a bug'],
-    ['wiki', 'wiki/index.html', 'Instrukcja', 'User guide'],
+    ['wiki', embedded && language === 'en' ? 'wiki/en/index.html' : 'wiki/index.html', 'Instrukcja', 'User guide'],
     ['source', 'https://github.com/kosonowski/Open-UV5R-Mini-SQ3A', 'GitHub', 'GitHub'],
   ];
   const brand = '<strong>UV-5R Mini</strong><span>SQ3A Edition</span>';
@@ -46,9 +47,12 @@ export function mountSite(language) {
   nav.className = 'site-nav';
   nav.setAttribute('aria-label', tr('Menu główne', 'Main menu'));
   const items = sections.map(([id, url, pl, en]) => {
-    const href = workspace && url.startsWith('remote.html#') ? url.slice('remote.html'.length) : url;
+    let href = workspace && url.startsWith('remote.html#') ? url.slice('remote.html'.length) : url;
+    if (embedded && !href.startsWith('#') && !href.startsWith('https://')) {
+      href = new URL(href, 'https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/').href;
+    }
     return (id === 'changes' ? `<span class="nav-label">${tr('Informacje', 'Information')}</span>` : '') +
-      `<a id="n-${id}" href="${href}"${id === 'wiki' ? ' data-wiki-link' : ''}>${icon(id)}${tr(pl, en)}</a>`;
+      `<a id="n-${id}" href="${href}"${id === 'wiki' && !embedded ? ' data-wiki-link' : ''}>${icon(id)}${tr(pl, en)}</a>`;
   });
   const support = `<a id="n-coffee" class="site-support" href="https://buycoffee.to/kosonowski" target="_blank" rel="noopener noreferrer"
     aria-label="${tr('Postaw kawę (otwiera się w nowej karcie)', 'Buy me a coffee (opens in a new tab)')}">

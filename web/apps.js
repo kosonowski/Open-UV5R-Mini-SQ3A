@@ -14,6 +14,7 @@ import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
 import { KINDS } from './lib/ufw.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
 import { t, textIn } from './lib/remote-locale.js';
+import { androidProgrammer } from './lib/android-link.js';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { language, number } from './lib/locale.js';
 import { catalogue, updates, warnings } from './lib/catalog-pl.js';
@@ -599,6 +600,7 @@ const ready = (async () => {
 // request on the radio or start writing when the user asks to see its details.
 const notice = $('fw-notice');
 function showUpgrade() {
+  if (androidProgrammer && location.hash === '#updates') return false;
   const update = firmwareUpgrade(index, have);
   if (!update || busy || own) return false;
   const { from, to } = update;
@@ -610,7 +612,9 @@ function showUpgrade() {
   $('fw-review').onclick = () => {
     notice.close();
     if (!compatible) {
-      window.open('flash.html?lang=' + language, '_blank', 'noopener');
+      const installer = 'flash.html?lang=' + language;
+      if (androidProgrammer) location.assign(new URL(installer, 'https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/'));
+      else window.open(installer, '_blank', 'noopener');
       return;
     }
     renderSystemVersions(to.sha);

@@ -29,6 +29,7 @@ final class RadioSession implements AutoCloseable {
     private CompletableFuture<List<String>> response;
     private boolean closed;
     private boolean overflowing;
+    private Consumer<byte[]> raw;
 
     RadioSession(Link link, Consumer<String> pictures) {
         this.link = link;
@@ -41,7 +42,7 @@ final class RadioSession implements AutoCloseable {
         }
         var pending = new CompletableFuture<List<String>>();
         synchronized (this) {
-            if (closed || response != null) throw new IOException("Radio link unavailable");
+            if (closed || response != null || raw != null) throw new IOException("Radio link unavailable");
             response = pending;
             rows.clear();
         }
@@ -65,6 +66,10 @@ final class RadioSession implements AutoCloseable {
 
     synchronized void receive(byte[] bytes) {
         if (closed) return;
+        if (raw != null) {
+            raw.accept(bytes);
+            return;
+        }
         for (byte b : bytes) {
             if (b == '\r' || b == '\n') {
                 if (!overflowing && input.size() > 0) line(new String(input.toByteArray(), StandardCharsets.US_ASCII));
@@ -76,6 +81,27 @@ final class RadioSession implements AutoCloseable {
                 input.write(b);
             }
         }
+    }
+
+    synchronized boolean lend(Consumer<byte[]> consumer) {
+        if (closed || response != null || raw != null) return false;
+        raw = consumer;
+        input.reset();
+        overflowing = false;
+        return true;
+    }
+
+    synchronized void release() {
+        raw = null;
+        input.reset();
+        overflowing = false;
+    }
+
+    void writeRaw(byte[] bytes) throws IOException {
+        synchronized (this) {
+            if (closed || raw == null) throw new IOException("Radio link unavailable");
+        }
+        link.write(bytes);
     }
 
     private void line(String line) {
@@ -98,6 +124,7 @@ final class RadioSession implements AutoCloseable {
         synchronized (this) {
             if (closed) return;
             closed = true;
+            raw = null;
             if (response != null) response.completeExceptionally(new IOException("Radio disconnected"));
             response = null;
         }

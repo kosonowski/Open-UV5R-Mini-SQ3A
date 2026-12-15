@@ -37,6 +37,20 @@ public final class RadioProtocolTest {
         assertEquals(List.of("0t 001"), pictures);
     }
 
+    @Test public void programmerOwnsRawBytesUntilItReleasesTheLink() throws Exception {
+        List<String> pictures = new ArrayList<>();
+        var link = new FakeLink(Map.of("!ping\r\n", "@pong SQ3A\r\n@ok\r\n"), pictures);
+        var raw = new ArrayList<Byte>();
+        assertTrue(link.session.lend(bytes -> { for (byte b : bytes) raw.add(b); }));
+        assertFalse(link.session.lend(bytes -> {}));
+        link.session.receive(new byte[]{(byte)0xab, (byte)0xcd});
+        assertEquals(List.of((byte)0xab, (byte)0xcd), raw);
+        assertThrows(java.io.IOException.class, () -> link.session.command("ping"));
+        link.session.release();
+        assertEquals(List.of("pong SQ3A"), link.session.command("ping"));
+        assertTrue(pictures.isEmpty());
+    }
+
     @Test public void positionWritesOnceWithStableWireFormat() throws Exception {
         var link = new FakeLink(Map.of("!set\r\n", "@sec 4 1 APPS\n@ok\n",
                 "!set sec 4 0\r\n", "@set 209 text 23 0 APRS POSITION|0.0,0.0\n@ok\n",

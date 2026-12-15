@@ -9,8 +9,8 @@ android {
         applicationId 'pl.kosonowski.sq3a.radio'
         minSdk 31
         targetSdk 36
-        versionCode 10
-        versionName '0.2.8'
+        versionCode 11
+        versionName '0.2.9'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -27,7 +27,16 @@ tasks.register('copyRadioLabels', Sync) {
     into radioLabels
 }
 android.sourceSets.main.assets.srcDir(radioLabels)
-tasks.named('preBuild') { dependsOn 'copyRadioLabels' }
+def programmerAssets = layout.buildDirectory.dir('generated/programmer')
+tasks.register('copyProgrammer', Sync) {
+    from(rootProject.file('../web')) {
+        include 'remote.html', 'app.webmanifest', '*.js', '*.css', 'lib/**', 'data/**', 'img/**', 'examples/**', 'vendor/**'
+        exclude 'sw.js', 'home.js', 'app.js'
+    }
+    into programmerAssets.map { it.dir('programmer') }
+}
+android.sourceSets.main.assets.srcDir(programmerAssets)
+tasks.named('preBuild') { dependsOn 'copyRadioLabels', 'copyProgrammer' }
 
 dependencies {
     implementation 'com.github.mik3y:usb-serial-for-android:3.10.0'

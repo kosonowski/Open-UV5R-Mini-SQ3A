@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Baofeng UV5R 0.2.9 pokazuje przyciski **Sparuj** i **Anuluj**, oddziela odczyt LCD od klawiatury i udostępnia programator z WWW na natywnym połączeniu. APK sprawdza aktualizacje przy uruchomieniu, a po połączeniu programator sprawdza wersję firmware radia.
 - Przycisk **Połącz** na stronie głównej i w instalatorze otwiera w programatorze wybór przewodu lub Bluetooth.
 - Pasek na radiu podczas przesyłania systemu i dodatków odrysowuje tylko zmieniony fragment. Po restarcie sprawdzanie i zapis aktualizacji korzystają z jednego paska, który dochodzi do 100% po kontroli zapisu. Zmiana ekranu po restarcie jest dostępna po pełnej aktualizacji przewodowej.
 - Włączony S-metr stale pokazuje skalę na obu VFO. Skala na stronie bez bieżącego pomiaru jest przyciemniona.

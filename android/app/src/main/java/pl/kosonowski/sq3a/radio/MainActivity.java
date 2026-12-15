@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.PendingIntent;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
@@ -16,7 +17,9 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -73,7 +76,13 @@ public final class MainActivity extends Activity {
     private CancellationSignal gpsRequest;
     private Location fix;
     private String connectionStatus, radioStatus = "", gpsStatus = "";
-    private boolean busy, destroyed, drawQueued, resync, mirrorAvailable;
+    private boolean busy, destroyed, drawQueued, resync, mirrorAvailable, picturePending;
+    private boolean pictureReady, picturePolling, pictureText;
+    private int pictureAttempts;
+    private Dialog programmerDialog;
+    private Programmer programmer;
+    private boolean sessionBle;
+    private AndroidUpdates updates;
     private boolean connectionError;
     private int generation, layout, servicePage, pictureSequence = -1;
     private TextView statusView, radioView, gpsView, screenHint;
@@ -107,27 +116,91 @@ public final class MainActivity extends Activity {
     };
     private final Runnable pictureTick = new Runnable() {
         @Override public void run() {
-            if (session != null && !busy && mirrorAvailable) {
-                boolean refresh = resync;
-                resync = false;
-                request(link -> {
-                    try { link.command(refresh ? "pic s 1" : "pic s"); return true; }
-                    catch (RadioSession.Refusal ex) { return false; }
-                }, supported -> { mirrorAvailable = supported; controls(); });
-            }
-            ui.postDelayed(this, 2200);
+            refreshPicture();
+            ui.postDelayed(this, picturePolling && !pictureReady ? 450 : 1800);
         }
     };
+
+    private void refreshPicture() {
+        var link = session;
+        if (link == null || busy || picturePending || !mirrorAvailable || image == null || programmer != null) return;
+        int token = generation;
+        boolean refresh = resync;
+        boolean wasPolling = picturePolling;
+        boolean poll = wasPolling || (!pictureReady && pictureAttempts >= 2);
+        boolean textOnly = pictureText;
+        resync = false;
+        picturePending = true;
+        worker.execute(() -> {
+            try {
+                List<String> rows;
+                boolean pull = poll, text = textOnly;
+                if (text) rows = link.command("screen");
+                else {
+                    rows = List.of();
+                    if (!pull) {
+                        try { rows = link.command(refresh ? "pic s 1" : "pic s"); }
+                        catch (RadioSession.Refusal ignored) { /* try polling on older firmware */ }
+                        pull = rows.stream().noneMatch(row -> row.equals("stream") || row.equals("stream 1"));
+                    }
+                    if (pull) {
+                        try { rows = link.command(!wasPolling || refresh ? "pic 1" : "pic"); }
+                        catch (RadioSession.Refusal ex) { text = true; rows = link.command("screen"); }
+                    }
+                }
+                boolean usePolling = pull;
+                boolean useText = text;
+                var tiles = rows;
+                ui.post(() -> {
+                    if (token != generation || destroyed) return;
+                    picturePending = false;
+                    picturePolling = usePolling;
+                    pictureText = useText;
+                    pictureAttempts++;
+                    if (useText) drawTextScreen(tiles);
+                    else if (usePolling) for (String line : tiles) applyPicture(token, line);
+                });
+            } catch (RadioSession.Refusal ex) {
+                ui.post(() -> {
+                    if (token != generation || destroyed) return;
+                    picturePending = false;
+                    mirrorAvailable = false;
+                    controls();
+                });
+            } catch (IOException | SecurityException ex) {
+                lost(token);
+            }
+        });
+    }
+
+    private void drawTextScreen(List<String> rows) {
+        var canvas = new Canvas(screen);
+        var paint = new Paint();
+        paint.setColor(Color.WHITE);
+        paint.setTextSize(9);
+        paint.setTypeface(Typeface.MONOSPACE);
+        screen.eraseColor(Color.BLACK);
+        for (String row : rows) {
+            if (row.length() < 4 || row.charAt(2) != '|' || !row.endsWith("|")) continue;
+            try { canvas.drawText(row.substring(3, row.length() - 1), 0, Integer.parseInt(row.substring(0, 2), 16) + 8, paint); }
+            catch (NumberFormatException ignored) { /* response metadata */ }
+        }
+        pictureReady = !rows.isEmpty();
+        controls();
+        if (image != null) image.invalidate();
+    }
 
     @Override protected void attachBaseContext(Context base) { super.attachBaseContext(AppLanguage.attach(base)); }
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
         AppLanguage.initialize(this);
+        updates = new AndroidUpdates(this);
         layout = getPreferences(MODE_PRIVATE).getInt("layout", 0);
         connectionStatus = getString(R.string.disconnected);
         screen.eraseColor(Color.BLACK);
         render();
+        updates.check(false);
     }
 
     private RadioLabels radioLabels() {
@@ -240,6 +313,7 @@ public final class MainActivity extends Activity {
         usbButton = button(connection, R.string.connect_usb, this::selectUsb);
         disconnectButton = button(connection, R.string.disconnect, () -> disconnect(R.string.disconnected));
         bleHelpButton = button(connection, R.string.ble_help, this::showBleHelp);
+        radioButtons.add(button(connection, R.string.open_programmer, this::openProgrammer));
         if (layout == 2) {
             var tabs = row(root);
             int[] labels = { R.string.radio_screen, R.string.gps, R.string.settings };
@@ -258,6 +332,7 @@ public final class MainActivity extends Activity {
             gpsPanel(root);
         }
         button(root, R.string.about, this::about);
+        button(root, R.string.apk_check, () -> updates.check(true));
         setContentView(scroll);
         scroll.requestApplyInsets();
         controls();
@@ -348,10 +423,11 @@ public final class MainActivity extends Activity {
         disconnectButton.setVisibility(session != null || connecting ? View.VISIBLE : View.GONE);
         disconnectButton.setText(connecting ? R.string.cancel_connection : R.string.disconnect);
         bleHelpButton.setVisibility(session == null && !connecting ? View.VISIBLE : View.GONE);
-        if (image != null) image.setVisibility(session != null && mirrorAvailable ? View.VISIBLE : View.GONE);
+        if (image != null) image.setVisibility(session != null && pictureReady ? View.VISIBLE : View.GONE);
         if (screenHint != null) {
-            screenHint.setVisibility(session == null || !mirrorAvailable ? View.VISIBLE : View.GONE);
-            screenHint.setText(session == null ? R.string.radio_screen_waiting : R.string.radio_screen_unavailable);
+            screenHint.setVisibility(session == null || !pictureReady ? View.VISIBLE : View.GONE);
+            screenHint.setText(session == null ? R.string.radio_screen_waiting
+                    : mirrorAvailable ? R.string.radio_screen_loading : R.string.radio_screen_unavailable);
         }
         statusView.setTextColor(getColor(connectionError ? R.color.error_text : R.color.text_main));
     }
@@ -436,8 +512,6 @@ public final class MainActivity extends Activity {
 
     private void showBleDevices(LinkedHashMap<String, BleCandidate> found) {
         var devices = new ArrayList<>(found.values());
-        devices.removeIf(candidate -> candidate.advertisedName() == null
-                && candidate.device().getBondState() == BluetoothDevice.BOND_NONE);
         if (devices.isEmpty()) { errorStatus(getString(R.string.no_ble)); return; }
         status(getString(R.string.select_ble));
         String[] labels = devices.stream().map(candidate -> {
@@ -446,26 +520,35 @@ public final class MainActivity extends Activity {
             return (name == null || name.isEmpty() ? getString(R.string.unnamed_radio) : name) + " · "
                     + getString(device.getBondState() == BluetoothDevice.BOND_BONDED ? R.string.ble_paired : R.string.ble_pair_needed);
         }).toArray(String[]::new);
-        new AlertDialog.Builder(this).setTitle(R.string.select_ble).setItems(labels, (dialog, i) -> selectBle(devices.get(i).device()))
+        var chooser = new AlertDialog.Builder(this).setTitle(R.string.select_ble)
                 .setNegativeButton(android.R.string.cancel, (dialog, i) -> status(getString(R.string.disconnected)))
-                .setOnCancelListener(dialog -> status(getString(R.string.disconnected))).show();
+                .setOnCancelListener(dialog -> status(getString(R.string.disconnected)));
+        if (devices.size() == 1) {
+            var device = devices.get(0).device();
+            boolean pair = device.getBondState() == BluetoothDevice.BOND_NONE;
+            chooser.setMessage(pair ? labels[0] + "\n\n" + getString(R.string.ble_pair_prompt) : labels[0])
+                    .setPositiveButton(pair ? R.string.ble_pair_action : R.string.connect_action, (dialog, i) -> openBle(device, pair)).show();
+            return;
+        }
+        int[] selected = {0};
+        var dialog = chooser.setSingleChoiceItems(labels, 0, (d, i) -> {
+            selected[0] = i;
+            ((AlertDialog)d).getButton(AlertDialog.BUTTON_POSITIVE).setText(pairAction(devices.get(i).device()));
+        }).setPositiveButton(pairAction(devices.get(0).device()), (d, i) -> {
+            var device = devices.get(selected[0]).device();
+            openBle(device, device.getBondState() == BluetoothDevice.BOND_NONE);
+        }).create();
+        dialog.show();
+    }
+
+    private int pairAction(BluetoothDevice device) {
+        return device.getBondState() == BluetoothDevice.BOND_NONE ? R.string.ble_pair_action : R.string.connect_action;
     }
 
     private void showBleHelp() {
         new AlertDialog.Builder(this).setTitle(R.string.ble_help).setMessage(R.string.ble_help_text)
                 .setNeutralButton(R.string.ble_phone_settings, (dialog, i) -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)))
                 .setPositiveButton(android.R.string.ok, null).show();
-    }
-
-    private void selectBle(BluetoothDevice device) {
-        if (device.getBondState() != BluetoothDevice.BOND_NONE) {
-            openBle(device, false);
-            return;
-        }
-        new AlertDialog.Builder(this).setTitle(R.string.ble_pair_new).setMessage(R.string.ble_pair_prompt)
-                .setNegativeButton(android.R.string.cancel, (dialog, i) -> status(getString(R.string.disconnected)))
-                .setOnCancelListener(dialog -> status(getString(R.string.disconnected)))
-                .setPositiveButton(R.string.ble_pair_action, (dialog, i) -> openBle(device, true)).show();
     }
 
     private void stopScan() {
@@ -556,11 +639,19 @@ public final class MainActivity extends Activity {
                 if (token != generation || destroyed) { newSession.close(); return; }
                 session = newSession;
                 opening = null;
+                sessionBle = device != null;
                 mirrorAvailable = true;
                 resync = true;
                 if (device != null) getPreferences(MODE_PRIVATE).edit().putString("last_ble", device.getAddress()).apply();
                 status(getString(R.string.connected, version));
-                readState();
+                refreshPicture();
+                updates.checkFirmware(version, update -> {
+                    if (token != generation || programmer != null || destroyed || !hasWindowFocus()) return;
+                    new AlertDialog.Builder(this).setTitle(R.string.radio_update_title)
+                            .setMessage(getString(R.string.radio_update_versions, update.current(), update.newer()))
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .setPositiveButton(R.string.radio_review_update, (d, i) -> openProgrammer(true)).show();
+                });
             });
         } catch (IOException | SecurityException ex) {
             newSession.close();
@@ -591,21 +682,40 @@ public final class MainActivity extends Activity {
             if (seq < 0) return;
             if (pictureSequence >= 0 && seq != ((pictureSequence + 1) & 15)) resync = true;
             pictureSequence = seq;
-            if (!picture.apply(line.substring(1)) || drawQueued) return;
-            drawQueued = true;
-            ui.postDelayed(() -> {
-                drawQueued = false;
-                picture.draw(pixels);
-                screen.setPixels(pixels, 0, 128, 0, 0, 128, 128);
-                if (image != null) image.invalidate();
-            }, 45);
+            applyPicture(token, line.substring(1));
         });
+    }
+
+    private void applyPicture(int token, String line) {
+        if (programmer != null || !picture.apply(line)) return;
+        if (drawQueued) return;
+        drawQueued = true;
+        ui.postDelayed(() -> {
+            if (token != generation || destroyed) return;
+            drawQueued = false;
+            picture.draw(pixels);
+            screen.setPixels(pixels, 0, 128, 0, 0, 128, 128);
+            if (!pictureReady && java.util.Arrays.stream(pixels).anyMatch(pixel -> pixel != Color.BLACK)) {
+                pictureReady = true;
+                controls();
+            }
+            if (image != null) image.invalidate();
+        }, 45);
     }
 
     private void lost(int token) { ui.post(() -> { if (token == generation && !destroyed) disconnect(R.string.link_error); }); }
 
     private void disconnect(int message) {
         generation++;
+        if (programmerDialog != null) {
+            programmerDialog.setOnDismissListener(null);
+            programmerDialog.dismiss();
+            programmerDialog = null;
+        }
+        if (programmer != null) {
+            programmer.close();
+            programmer = null;
+        }
         stopScan();
         if (aprsDialog != null) aprsDialog.dismiss();
         waitingPort = null;
@@ -622,15 +732,70 @@ public final class MainActivity extends Activity {
         pictureSequence = -1;
         resync = false;
         mirrorAvailable = false;
+        picturePending = drawQueued = pictureReady = picturePolling = pictureText = false;
+        pictureAttempts = 0;
         screen.eraseColor(Color.BLACK);
         if (image != null) image.invalidate();
         status(getString(message));
         controls();
     }
 
+    private void openProgrammer() { openProgrammer(false); }
+
+    private void openProgrammer(boolean review) {
+        request(link -> {
+            try { link.command("pic 0"); } catch (RadioSession.Refusal ignored) { /* older radio */ }
+            return link;
+        }, link -> {
+            String locale = getResources().getConfiguration().getLocales().get(0).getLanguage();
+            var workspace = new Programmer(this, link, worker, sessionBle, "pl".equals(locale) ? "pl" : "en",
+                    () -> disconnect(R.string.disconnected));
+            if (!link.lend(workspace::bytes)) {
+                workspace.close();
+                notice(R.string.link_error);
+                return;
+            }
+            programmer = workspace;
+            int mode = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+            var dialog = new Dialog(this, mode == android.content.res.Configuration.UI_MODE_NIGHT_YES
+                    ? android.R.style.Theme_Material_NoActionBar : android.R.style.Theme_Material_Light_NoActionBar);
+            programmerDialog = dialog;
+            var root = column();
+            root.setBackgroundColor(getColor(R.color.page_bg));
+            button(root, R.string.close_programmer, dialog::dismiss);
+            root.addView(workspace.view(), new LinearLayout.LayoutParams(-1, 0, 1));
+            dialog.setContentView(root);
+            dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            dialog.setOnDismissListener(ignored -> {
+                if (programmer != workspace) return;
+                programmerDialog = null;
+                workspace.close();
+                worker.execute(() -> {
+                    link.release();
+                    ui.post(() -> {
+                        if (programmer == workspace) programmer = null;
+                        if (session != link || destroyed) return;
+                        resync = true;
+                        pictureAttempts = 0;
+                        picturePolling = pictureText = false;
+                        refreshPicture();
+                    });
+                });
+            });
+            dialog.show();
+            dialog.getWindow().setLayout(-1, -1);
+            workspace.start(review);
+        });
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (programmer != null) programmer.activityResult(requestCode, resultCode, data);
+    }
+
     private <T> void request(Request<T> request, Consumer<T> success) {
         var link = session;
-        if (link == null || busy) return;
+        if (link == null || busy || programmer != null) return;
         int token = generation;
         busy = true;
         controls();
@@ -841,6 +1006,7 @@ public final class MainActivity extends Activity {
         disconnect(R.string.disconnected);
         ui.removeCallbacksAndMessages(null);
         worker.shutdown();
+        updates.close();
         super.onDestroy();
     }
 }
