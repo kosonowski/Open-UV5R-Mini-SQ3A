@@ -83,7 +83,9 @@ export function mountSite(language) {
       <select id="flash-locale" data-site-language aria-label="${tr('Język', 'Language')}">
         <option value="pl" lang="pl">PL</option><option value="en" lang="en">EN</option>
       </select>
-    </div>`;
+    </div>
+    ${workspace ? '' : `<a class="button primary site-connect" href="remote.html?connect=1#remote"
+      aria-label="${tr('Połącz z radiem w programatorze', 'Connect to the radio in the programmer')}">${tr('Połącz', 'Connect')}</a>`}`;
   if (connection) top.insertBefore(connection, top.querySelector('.site-options'));
   const theme = document.getElementById('theme');
   const appearance = globalThis.SQ3A_THEME;

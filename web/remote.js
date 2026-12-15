@@ -27,13 +27,22 @@ importMode.addEventListener('change', () => set(importModeKey, importMode.value)
 let link = null, timer = null, polling = false, connecting = false;
 let pic = null, noPic = false, stateAt = 0, stream = false, streamAt = 0, seq = -1, dirty = false, noStream = false;   // noPic: the radio's firmware only knows the text screen
 
+function connectionChoices(open) {
+  const row = $('link-row');
+  const returnFocus = !open && document.body.classList.contains('choosing') && row.contains(document.activeElement);
+  document.body.classList.toggle('choosing', open);
+  $('b-one').setAttribute('aria-expanded', String(open));
+  if (open) row.querySelector('button:not([hidden]):not(:disabled)')?.focus({ preventScroll: true });
+  else if (returnFocus) $('b-one').focus({ preventScroll: true });
+}
+
 // the compact top bar: the state of the link and one button, Connect or Disconnect
 function connBar() {
   $('conn').textContent = link ? t(link.ble ? "Connected via Bluetooth" : "Connected via cable") : t("Not connected");
   $('conn').classList.toggle('on', !!link);
   $('b-one').textContent = link ? t("Disconnect") : t("Connect");
   $('b-one').classList.toggle('primary', !link);
-  if (link) document.body.classList.remove('choosing');
+  if (link) connectionChoices(false);
 }
 function msg(t, kind = '') { $('rmsg').textContent = t; $('rmsg').className = 'msg ' + kind; connBar(); }
 function log(t) { const l = $('rlog'); l.textContent += t + '\n'; if (l.textContent.length > 20000) l.textContent = l.textContent.slice(-15000); l.scrollTop = l.scrollHeight; }
@@ -347,16 +356,16 @@ $('b-listen').addEventListener('click', async () => {
     if (!/1/.test(r.join(' '))) throw new TransferMessage(t("no AUDIO LINK in this build"));
   } catch (e) { listenOff(); msg(t("Listen: ") + transferProblem(e, 'The radio did not respond. Check its power and connection.'), 'bad'); }
 });
-$('b-cable').addEventListener('click', () => { document.body.classList.remove('choosing'); connect('cable'); });
-$('b-ble').addEventListener('click', () => { document.body.classList.remove('choosing'); connect('ble'); });
+$('b-cable').addEventListener('click', () => { connectionChoices(false); connect('cable'); });
+$('b-ble').addEventListener('click', () => { connectionChoices(false); connect('ble'); });
 // the top bar's one button: Disconnect while linked; Connect asks which kind if there are two, else it just connects
 $('b-one').addEventListener('click', () => {
   if (connecting || updating() || cps.busy()) return;
   if (link) { set('last', ''); disconnect(); return; }
   if ($('link-row').hidden) return;
-  if (document.body.classList.contains('choosing')) { document.body.classList.remove('choosing'); return; }
+  if (document.body.classList.contains('choosing')) { connectionChoices(false); return; }
   const cable = !$('b-cable').hidden, ble = !$('b-ble').hidden;
-  if (cable && ble) { document.body.classList.add('choosing'); return; }
+  if (cable && ble) { connectionChoices(true); return; }
   connect(ble ? 'ble' : 'cable');
 });
 for (const id of ['b-off', 'b-off2']) $(id).addEventListener('click', () => { set('last', ''); disconnect(); });   // asked for: not again by itself
@@ -436,7 +445,7 @@ const back = $('sheet-back');
 const showBack = () => { back.hidden = !(adv.open && narrow.matches); };
 function closeSheet() {
   if (narrow.matches) adv.open = false;
-  document.body.classList.remove('choosing');
+  connectionChoices(false);
   showBack();
 }
 back.addEventListener('click', closeSheet);
@@ -484,7 +493,15 @@ async function again() {
     else if (!d) msg(t("Press Connect to get your radio back. This browser does not let a page do that by itself after a refresh."));
   }
 }
-again().catch(() => {});
+// The header shortcut opens the transport choice once. A later refresh can reconnect as usual.
+const entry = new URL(location.href);
+if (entry.searchParams.get('connect') === '1') {
+  entry.searchParams.delete('connect');
+  history.replaceState(history.state, '', entry);
+  if (!$('link-row').hidden) connectionChoices(true);
+} else {
+  again().catch(() => {});
+}
 navigator.serial?.addEventListener('disconnect', async e => {    // the cable is pulled out of the PC, and put back
   if (link instanceof SerialRemote && e.target === link.port) { await disconnect(true); msg(t("The cable is gone. Plug it in again.")); }
 });

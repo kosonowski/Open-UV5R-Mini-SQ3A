@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The **Connect** button on the home page and in the installer opens the cable or Bluetooth choice in the programmer.
 - The radio redraws only the changed part of the progress bar while receiving the system or an add-on. After restart, one bar covers verification and copying, reaching 100% after the final check. The post-restart display change takes effect after a full cable update.
 - When the S-meter is enabled, both VFOs keep their scale visible. The scale is dimmed where there is no current reading.
 - The Bluetooth pairing screen keeps a steady image and gives PIN entry its own timeout. An abandoned or expired attempt releases its unfinished connection. **MENU** retries and **EXIT** returns to the Bluetooth settings.

@@ -57,6 +57,7 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 .conn.on { color: var(--ok); }
 .conn::before { content: ""; height: .48rem; width: .48rem; border-radius: 50%; background: currentColor; flex: none; }
 #b-one { flex: none; }
+.site-connect { flex: none; }
 .top #b-one:not(.primary) { border-color: var(--control-border); }
 button, a.button, input, select, textarea, #a-category { border-radius: .5rem; }
 button, a.button, .cps-bar button, .channel-search button { font: 600 .875rem/1.2 var(--f-body);
@@ -314,6 +315,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 @media (max-width: 62rem) {
   body { --rail: 0rem; --inset: 1rem; --head: calc(4rem + env(safe-area-inset-top,0px)); }
   .top { gap: .85rem; color: #fff; background: var(--rail-bg); padding-top: env(safe-area-inset-top,0px); }
+  .top .site-connect { margin-inline-start: auto; }
   .mini-brand { display: grid; }
   .mini-brand strong { font-size: 1.05rem; }
   .mini-brand span { font-size: .75rem; }
