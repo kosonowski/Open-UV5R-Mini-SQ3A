@@ -149,6 +149,20 @@ int main(int argc, char **argv)
 		}
 	}
 
+	{
+		UiSignalLevel_t level = { 0 };
+		if (UI_DisplayHalfDbm(&level, -120, 0, 0, true) != -120 ||
+		    UI_DisplayHalfDbm(&level, -121, 100, 0, false) != -120 ||
+		    UI_DisplayHalfDbm(&level, -121, 350, 0, false) != -121 ||
+		    UI_DisplayHalfDbm(&level, -125, 355, 0, false) != -125 ||
+		    UI_DisplayHalfDbm(&level, -121, 400, 3, true) != -121 ||
+		    UI_DisplayHalfDbm(&level, -122, 550, 3, false) != -121 ||
+		    UI_DisplayHalfDbm(&level, -122, 700, 3, false) != -122) {
+			puts("FAIL: half-dB stability or averaging");
+			return 1;
+		}
+	}
+
 	memset(&v, 0, sizeof v);
 	v.signal_readout = true;
 	side(&v.side[0], 14652000u, "", UI_TONE_NONE, "");
@@ -1194,14 +1208,22 @@ int main(int argc, char **argv)
 	{
 		static uint16_t incremental[LCD_HEIGHT][LCD_WIDTH];
 		gSq3a.language = 1;
-		UI_SignalView(14552000u, 'A', -60, -60, true);
-		UI_SignalView(14552000u, 'A', -105, -60, false);
-		memcpy(incremental, fb, sizeof fb);
-		UI_SignalView(14552000u, 'A', -105, -105, true);
-		if (memcmp(incremental, fb, sizeof fb)) {
-			puts("FAIL: the signal view keeps stale pixels after the level falls");
+		UI_SignalView(14552000u, 'A', -113, -113, -116, 3, true);
+		snprintf(path, sizeof path, "%s/signal_zoom.ppm", dir);
+		dump(path);
+		UI_SignalView(14552000u, 'A', -109, -113, -116, 3, false);
+		if (fb[97][122] != COLOR_WARN) {
+			puts("FAIL: the zoom marker should stop at the edge for an out-of-range reading");
 			return 1;
 		}
+		UI_SignalView(14552000u, 'A', -210, -109, -116, 3, false);
+		memcpy(incremental, fb, sizeof fb);
+		UI_SignalView(14552000u, 'A', -210, -210, -116, 3, true);
+		if (memcmp(incremental, fb, sizeof fb)) {
+			puts("FAIL: the signal view or its zoom keeps stale pixels after the level falls");
+			return 1;
+		}
+		UI_SignalView(14552000u, 'A', -210, -210, -210, 0, true);
 		snprintf(path, sizeof path, "%s/signal_view.ppm", dir);
 		dump(path);
 	}

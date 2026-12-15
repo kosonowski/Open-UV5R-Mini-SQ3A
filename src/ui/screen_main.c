@@ -165,9 +165,28 @@ typedef struct {
 	char dbm[9], units[6];
 } SignalText_t;
 
-static int signal_delta(const UiSide_t *s)
+/* IARU Region 1 R.1: S9 at -73 dBm below 30 MHz, -93 dBm at VHF/UHF. */
+static int signal_delta(uint32_t freq, int half_dbm)
 {
-	return s->signal_dbm - (s->freq < 3000000u ? -73 : -93);
+	return half_dbm + (freq < 3000000u ? 146 : 186);
+}
+
+static int side_signal_delta(const UiSide_t *side)
+{
+	return side ? signal_delta(side->freq, 2 * side->signal_dbm) : UI_SIGNAL_NONE;
+}
+
+/* Six dB per S-unit, then steps of 10 dB above S9. delta is in half dB. */
+static void signal_units(char units[6], int delta)
+{
+	int unit = delta < 0 ? 9 - (11 - delta) / 12 : 9;
+	char *p = units + (delta >= 20 ? 0 : 3);
+	*p++ = 'S';
+	*p++ = (char)('0' + (unit < 0 ? 0 : unit));
+	if (delta >= 20) {
+		*p++ = '+';
+		UI_FormatDec(p, delta > 120 ? 60u : (unsigned)(delta / 20 * 10), 2);
+	}
 }
 
 static void signal_text(SignalText_t *out, const UiSide_t *s)
@@ -176,22 +195,11 @@ static void signal_text(SignalText_t *out, const UiSide_t *s)
 	if (!s || s->signal_dbm == UI_SIGNAL_NONE)
 		return;
 	int dbm = s->signal_dbm;
-
-	/* IARU Region 1 R.1: S9 at -73 dBm below 30 MHz, -93 dBm at VHF/UHF, 6 dB per S-unit. As in SIGNAL METER,
-	 * report 10 dB steps above S9, up to +60. Leave the dBm estimate at its original resolution. */
-	int delta = signal_delta(s);
-	int unit = delta < 0 ? 9 - (5 - delta) / 6 : 9;
-	char *p = out->units + (delta >= 10 ? 0 : 3);
-	*p++ = 'S';
-	*p++ = (char)('0' + (unit < 0 ? 0 : unit));
-	if (delta >= 10) {
-		*p++ = '+';
-		UI_FormatDec(p, delta > 60 ? 60u : (unsigned)(delta / 10 * 10), 2);
-	}
+	signal_units(out->units, side_signal_delta(s));
 
 	unsigned magnitude = (unsigned)(dbm < 0 ? -dbm : dbm);
 	uint8_t digits = magnitude >= 100 ? 3 : magnitude >= 10 ? 2 : 1;
-	p = out->dbm + 4 - digits;
+	char *p = out->dbm + 4 - digits;
 	if (dbm < 0)
 		p[-1] = '-';
 	UI_FormatDec(p, magnitude, digits);
@@ -223,9 +231,9 @@ static int scale_x(int offset, int right)
 {
 	if (offset < 0)
 		offset = 0;
-	if (offset > 108)
-		offset = 108;
-	return (int)SCALE_LEFT + ((right - (int)SCALE_LEFT) * offset + 54) / 108;
+	if (offset > 216)
+		offset = 216;
+	return (int)SCALE_LEFT + ((right - (int)SCALE_LEFT) * offset + 108) / 216;
 }
 
 /* Five pixel digits fit between the track and the channel's existing 16 pixel text. */
@@ -267,50 +275,107 @@ static void scale_fill(int left, int right, int end, int old_end, uint8_t y, uin
 		ST7735S_FillRect((uint8_t)end, y, (uint8_t)(old_end - end), 3, COLOR_FAINT);
 }
 
-static void draw_signal_scale(const UiSide_t *s, const UiSide_t *prev, uint8_t y, bool compact, bool fresh)
+static void draw_signal_scale(int delta, int previous, uint8_t y, bool compact, bool fresh)
 {
 	int right = compact ? 72 : 123;
 	int label_right = compact ? right + 3 : right; /* center 60 without entering the dBm column */
-	int end = s ? scale_x(signal_delta(s) + 48, right) : (int)SCALE_LEFT;
-	int old_end = prev ? scale_x(signal_delta(prev) + 48, right) : (int)SCALE_LEFT;
+	bool reading = delta != UI_SIGNAL_NONE;
+	int end = scale_x(delta + 96, right);
+	int old_end = fresh ? (int)SCALE_LEFT : scale_x(previous + 96, right);
 	if (fresh) {
 		ST7735S_FillRect(SCALE_LEFT, y, (uint8_t)(right + 1 - SCALE_LEFT), 3, COLOR_FAINT);
 		for (unsigned i = 0; i < sizeof SCALE_MARKS / sizeof SCALE_MARKS[0]; i++)
 			if (SCALE_MARKS[i].label && (!compact || SCALE_MARKS[i].compact))
-				scale_label(SCALE_MARKS[i].label, scale_x(SCALE_MARKS[i].offset, right),
-				            (uint8_t)(y + 4), label_right, s && SCALE_MARKS[i].offset == 48 ? COLOR_TEXT : COLOR_DIM);
-	} else if ((!s) != (!prev))
-		scale_label("9", scale_x(48, right), (uint8_t)(y + 4), label_right, s ? COLOR_TEXT : COLOR_DIM);
+				scale_label(SCALE_MARKS[i].label, scale_x(2 * SCALE_MARKS[i].offset, right),
+				            (uint8_t)(y + 4), label_right, reading && SCALE_MARKS[i].offset == 48 ? COLOR_TEXT : COLOR_DIM);
+	} else if (reading != (previous != UI_SIGNAL_NONE))
+		scale_label("9", scale_x(96, right), (uint8_t)(y + 4), label_right, reading ? COLOR_TEXT : COLOR_DIM);
 	/* Leave the same one-pixel gap at each division, including the unlabelled ones. */
 	for (unsigned i = 0; i + 1 < sizeof SCALE_MARKS / sizeof SCALE_MARKS[0]; i++) {
-		int left = scale_x(SCALE_MARKS[i].offset, right) + (i != 0);
-		int next = scale_x(SCALE_MARKS[i + 1].offset, right);
+		int left = scale_x(2 * SCALE_MARKS[i].offset, right) + (i != 0);
+		int next = scale_x(2 * SCALE_MARKS[i + 1].offset, right);
 		scale_fill(left, next, end, old_end, y, SCALE_MARKS[i].offset < 48 ? COLOR_RX : COLOR_WARN);
 		if (fresh && i)
 			ST7735S_FillRect((uint8_t)(left - 1), y, 1, 3, COLOR_BG);
 	}
 }
 
-void UI_SignalView(uint32_t freq, char side, int16_t dbm, int16_t previous, bool full)
+static void half_db_text(char text[7], int value, bool signed_delta)
 {
-	UiSide_t reading = { .freq = freq, .signal_dbm = dbm };
-	UiSide_t old = { .freq = freq, .signal_dbm = previous };
-	SignalText_t text;
-	signal_text(&text, &reading);
+	unsigned halves = (unsigned)(value < 0 ? -value : value);
+	unsigned whole = halves / 2u;
+	uint8_t digits = whole >= 100u ? 3u : whole >= 10u ? 2u : 1u;
+	char *p = text + 4 - digits;
+
+	for (char *q = text; q < p; q++)
+		*q = ' ';
+	if (value < 0 || (signed_delta && value > 0))
+		p[-1] = value < 0 ? '-' : '+';
+	UI_FormatDec(p, whole, digits);
+	text[4] = gSq3a.language ? ',' : '.';
+	text[5] = halves & 1u ? '5' : '0';
+	text[6] = 0;
+}
+
+static uint8_t zoom_x(int delta, uint8_t zoom)
+{
+	int radius = 2 * zoom;
+	int marker = delta < -radius ? -radius : delta > radius ? radius : delta;
+	return (uint8_t)(64 + marker * 58 / radius);
+}
+
+/* Draw the marker just above the fixed ruler, so moving it only repaints the two marker positions. */
+static void draw_signal_zoom(int delta, int previous, uint8_t zoom, bool full)
+{
+	char difference[7], before[7] = "      ";
+	uint8_t x = zoom_x(delta, zoom), old_x = zoom_x(previous, zoom);
+
+	if (full) {
+		char left[] = "-0", right[] = "+0";
+		left[1] = right[1] = (char)('0' + zoom);
+		UI_PrintString(zoom == 3u ? "ZOOM 6 dB" : "ZOOM 12 dB", 4, 86, COLOR_TEXT, COLOR_BG, 1);
+		UI_PrintString("dB", 110, 86, COLOR_DIM, COLOR_BG, 1);
+		ST7735S_FillRect(4, 100, 120, 3, COLOR_FAINT);
+		for (int tick = -(int)zoom; tick <= zoom; tick++) {
+			uint8_t at = zoom_x(2 * tick, zoom);
+			ST7735S_FillRect(at, 102, 1, tick ? 2 : 3, COLOR_DIM);
+		}
+		UI_PrintString(left, 4, 107, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString("0", 61, 107, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(right, 112, 107, COLOR_DIM, COLOR_BG, 1);
+	} else {
+		half_db_text(before, previous, true);
+		if (old_x != x)
+			ST7735S_FillRect((uint8_t)(old_x - 1), 96, 3, 4, COLOR_BG);
+	}
+	half_db_text(difference, delta, true);
+	signal_cells(difference, before, 70, 86, COLOR_RX);
+	ST7735S_FillRect((uint8_t)(x - 1), 96, 3, 4, delta < -2 * zoom || delta > 2 * zoom ? COLOR_WARN : COLOR_RX);
+}
+
+void UI_SignalView(uint32_t freq, char side, int16_t half_dbm, int16_t previous, int16_t reference, uint8_t zoom, bool full)
+{
+	char level[7], units[6] = "     ";
+	int delta = signal_delta(freq, half_dbm);
+	signal_units(units, delta);
+	half_db_text(level, half_dbm, false);
 	if (full) {
 		char header[16] = "VFO A ";
 		header[4] = side;
 		UI_FormatFreq(header + 6, freq);
 		UI_TitleBar(UI_Local("SIGNAL LEVEL"), 0);
 		ST7735S_FillRect(0, BAR_H, LCD_WIDTH, LCD_HEIGHT - BAR_H, COLOR_BG);
-		UI_PrintString(header, 19, 20, COLOR_TEXT, COLOR_BG, 1);
-		UI_PrintString("dBm", 88, 52, COLOR_DIM, COLOR_BG, 1);
-		UI_PrintString(UI_Local("EXIT BACK"), 4, 117, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(header, 19, 14, COLOR_TEXT, COLOR_BG, 1);
+		UI_PrintString("dBm", 104, 41, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(UI_Local(zoom ? "UP/DN ZOOM  MENU REF" : "UP/DN ZOOM  EXIT"), 4, 118, COLOR_DIM, COLOR_BG, 1);
 	}
-	text.dbm[4] = 0;
-	UI_PrintString(text.dbm, 10, 39, COLOR_TEXT, COLOR_BG, 3);
-	UI_PrintString(text.units, 8, 76, COLOR_RX, COLOR_BG, 2);
-	draw_signal_scale(&reading, full ? 0 : &old, 99, false, full);
+	UI_PrintString(level + 4, 77, 35, COLOR_TEXT, COLOR_BG, 2);
+	level[4] = 0;
+	UI_PrintString(level, 4, 28, COLOR_TEXT, COLOR_BG, 3);
+	UI_PrintString(units, 8, 54, COLOR_RX, COLOR_BG, 2);
+	draw_signal_scale(delta, signal_delta(freq, previous), 72, false, full);
+	if (zoom)
+		draw_signal_zoom(half_dbm - reference, previous - reference, zoom, full);
 }
 
 static void draw_signal_text(const UiSide_t *s, const UiSide_t *prev, uint8_t mode, uint8_t y, bool header_cleared)
@@ -488,7 +553,8 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		const UiSide_t *reading = scaled ? s : 0;
 		const UiSide_t *previous = !full && old_scaled ? o : 0;
 		draw_signal_text(reading, previous, v->signal_readout, y, changed);
-		draw_signal_scale(reading, previous, (uint8_t)(y + SIGNAL_Y), v->signal_readout != SQ3A_SIGNAL_S, full || !old_scale);
+		draw_signal_scale(side_signal_delta(reading), side_signal_delta(previous), (uint8_t)(y + SIGNAL_Y),
+		                  v->signal_readout != SQ3A_SIGNAL_S, full || !old_scale);
 	}
 	if (typing) {
 		if (!full && !typed && o->rx_only)

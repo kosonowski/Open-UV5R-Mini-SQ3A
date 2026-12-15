@@ -21,6 +21,8 @@ codes are in `src/driver/keyboard.h` and the actions in `src/app/keys.h`.
 
 These are the initial assignments, including when switching from factory firmware. Change them in **MENU → SYSTEM → BUTTON MAP**. Updates keep saved assignments.
 
+In the Signal Level view, **UP** enables and narrows the zoom ruler. **DOWN** widens or hides it. **MENU** uses the current reading as its reference, and **EXIT** returns to the VFO.
+
 ## Quick Menu
 
 Hold and release **MENU** on the main screen. Press `1`–`9` or `0` to open the assigned setting or app. To change a shortcut, highlight its number with the arrow keys, press `#`, then select a menu item with **MENU**. `*` clears the highlighted shortcut. Pressing an empty number opens the picker.

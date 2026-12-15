@@ -14,12 +14,12 @@ typedef struct {
 	uint8_t window;
 } UiSignalLevel_t;
 
-/* A 1 dB change must persist for 250 ms. A change of 2 dB or more is shown on the next sample. */
-static inline int16_t UI_StableDbm(UiSignalLevel_t *level, int16_t sample, uint32_t now, bool reset)
+/* Small changes must persist for 250 ms. Show changes of at least immediate units on the next sample. */
+static inline int16_t UI_StableLevel(UiSignalLevel_t *level, int16_t sample, uint32_t now, bool reset, int immediate)
 {
 	int delta = sample - level->shown;
 
-	if (reset || delta < -1 || delta > 1) {
+	if (reset || delta <= -immediate || delta >= immediate) {
 		level->shown = level->pending = sample;
 	} else if (sample != level->pending) {
 		level->pending = sample;
@@ -30,12 +30,18 @@ static inline int16_t UI_StableDbm(UiSignalLevel_t *level, int16_t sample, uint3
 	return level->shown;
 }
 
-static inline int16_t UI_DisplayDbm(UiSignalLevel_t *level, int16_t sample, uint32_t now, uint8_t window, bool reset)
+static inline int16_t UI_StableDbm(UiSignalLevel_t *level, int16_t sample, uint32_t now, bool reset)
+{
+	return UI_StableLevel(level, sample, now, reset, 2);
+}
+
+static inline int16_t UI_DisplayLevel(UiSignalLevel_t *level, int16_t sample, uint32_t now, uint8_t window,
+                                     bool reset, int immediate)
 {
 	reset |= level->window != window;
 	level->window = window;
 	if (!window)
-		return UI_StableDbm(level, sample, now, reset);
+		return UI_StableLevel(level, sample, now, reset, immediate);
 	if (reset) {
 		level->shown = sample;
 		level->since = now;
@@ -52,6 +58,16 @@ static inline int16_t UI_DisplayDbm(UiSignalLevel_t *level, int16_t sample, uint
 		level->since = now;
 	}
 	return level->shown;
+}
+
+static inline int16_t UI_DisplayDbm(UiSignalLevel_t *level, int16_t sample, uint32_t now, uint8_t window, bool reset)
+{
+	return UI_DisplayLevel(level, sample, now, window, reset, 2);
+}
+
+static inline int16_t UI_DisplayHalfDbm(UiSignalLevel_t *level, int16_t sample, uint32_t now, uint8_t window, bool reset)
+{
+	return UI_DisplayLevel(level, sample, now, window, reset, 4);
 }
 
 #endif

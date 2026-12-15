@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The built-in Signal Level view shows dBm in 0.5 dB steps. A 12 or 6 dB zoom ruler below the full S-meter shows changes from a held reference.
+
 - On first start, holding **V/M** opens the built-in signal reading, **A/B** opens the watch mode picker and **MENU** opens Quick Menu. Double-press **=** for the scan list. Quick Menu also includes backlight, S-meter settings and battery.
 
 - Each menu section and Button Map have their own numbering. Digits open a section from the main menu or select an item in the current list.

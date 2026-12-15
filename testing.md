@@ -20,6 +20,7 @@ Transmit tests: into a dummy load or on a band you may use, lowest power.
 ## SQ3A S.1.37
 
 - [ ] With Daylight Display enabled, check that the display stays black during standby flashes and restores the correct colours on a key press or incoming signal.
+- [ ] In the built-in Signal Level view, vary a strong signal in small steps and check the half-dB digits and the full S-meter. Use UP/DOWN to switch the zoom between 12 dB, 6 dB and off. Check that the signed difference stays relative to the reference until MENU sets a new one.
 - [ ] After a stock-to-Open installation, hold V/M for the live signal reading, hold A/B for the watch mode list, hold MENU for Quick Menu, and double-press = for the scan list. Check the original short presses. Customize the map, set one action to NONE, and verify both settings after an update.
 - [ ] Hold MENU to open Quick Menu. Assign a setting and an installed app to number keys. Check both shortcuts and persistence across a restart.
 - [ ] In Multiwatch, check both return channel settings after switching from B to A and after resuming with EXIT. Check the inactive S-meter scale and the shared antenna icon during RX and TX.

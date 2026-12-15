@@ -48,6 +48,8 @@ W sekcji **SYSTEM** ustawienia dźwięku i odbioru są na początku. Dalej znajd
 
 Po pierwszym uruchomieniu oprogramowania przytrzymanie **V/M** otwiera wbudowany podgląd siły sygnału z wartościami S i dBm dla wybranego VFO. Przytrzymanie **A/B** pokazuje listę trybów odsłuchu. Dwa naciśnięcia bocznego **=** otwierają listę skanu, a przytrzymanie **=** włącza monitor na czas naciskania. Aktualizacja zachowuje zapisane przypisania.
 
+W widoku **Siła sygnału** odczyt zmienia się co 0,5 dB. Pełny S-metr korzysta z tej samej podziałki co ekran główny. Strzałka **GÓRA** włącza dodatkową skalę 12 dB (±6 dB od punktu odniesienia), a kolejne naciśnięcie zwęża ją do 6 dB (±3 dB). **DÓŁ** poszerza i wyłącza skalę. **MENU** ustawia bieżący odczyt jako punkt odniesienia. Wartość obok zoomu pokazuje zmianę od tego punktu, również poza zakresem paska. Ustawienie **Odświeżanie S-metru** reguluje uśrednianie odczytów.
+
 Na ekranie głównym przytrzymaj **MENU** i puść klawisz. Naciśnij `1`–`9` lub `0`, żeby otworzyć przypisane ustawienie albo aplikację. Możesz też wybrać pozycję strzałkami i uruchomić ją przez **MENU**.
 
 Zaznacz pozycję strzałkami i naciśnij `#`, żeby wybrać nowe przypisanie. Przejdź do ustawienia albo zainstalowanej aplikacji i zatwierdź przez **MENU**. `*` usuwa zaznaczony skrót, a naciśnięcie pustego numeru od razu otwiera listę wyboru. Radio zapamiętuje skróty po wyłączeniu.

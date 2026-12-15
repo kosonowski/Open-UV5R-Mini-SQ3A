@@ -4416,32 +4416,54 @@ static const AppDef_t *app_ready(const AppDef_t *a)
 	return a;
 }
 
+static int16_t s_signal_reference;
+static uint8_t s_signal_zoom;           /* radius, in dB: 0, 6 or 3 */
+
 static void signal_view_reset(void)
 {
 	s_signal_freq = 0;
+	s_signal_zoom = 0;
 }
 
 static AppsResult_t signal_view_key(KEY_Code_t key)
 {
-	return key == KEY_EXIT ? APPS_EXIT : APPS_STAY;
+	if (key == KEY_EXIT)
+		return APPS_EXIT;
+	uint8_t zoom = s_signal_zoom;
+	if (key == KEY_ACT_UP)
+		zoom = !zoom ? 6u : 3u;
+	else if (key == KEY_ACT_DOWN)
+		zoom = zoom == 3u ? 6u : 0u;
+	if ((!s_signal_zoom && zoom) || (key == KEY_ACT_MENU && zoom)) {
+		s_signal_reference = s_signal_level.shown;
+		s_redraw = true;
+	}
+	if (zoom != s_signal_zoom) {
+		s_signal_zoom = zoom;
+		s_redraw = true;
+	}
+	return APPS_STAY;
 }
 
 static AppsResult_t signal_view_tick(bool full)
 {
 	bool retuned = s_signal_freq != gVfo.freq || s_signal_side != s_active;
 	int16_t previous = s_signal_level.shown;
-	int16_t dbm = UI_DisplayDbm(&s_signal_level, (int16_t)rssi_dbm(RADIO_Rssi()),
-	                           gAppsUptimeMs, gSq3a.signal_window, retuned);
+	int16_t half_dbm = UI_DisplayHalfDbm(&s_signal_level, (int16_t)((int)RADIO_Rssi() - 320),
+	                                    gAppsUptimeMs, gSq3a.signal_window, retuned);
 	s_signal_freq = gVfo.freq;
 	s_signal_side = s_active;
-	if (full || retuned || dbm != previous)
-		UI_SignalView(gVfo.freq, APP_Side(), dbm, previous, full || retuned);
+	if (retuned)
+		s_signal_reference = half_dbm;
+	if (full || retuned || half_dbm != previous)
+		UI_SignalView(gVfo.freq, APP_Side(), half_dbm, previous, s_signal_reference, s_signal_zoom, full || retuned);
 	return APPS_STAY;
 }
 
 static const AppDef_t SIGNAL_VIEW = {
 	.name = "SIGNAL LEVEL", .enter = signal_view_reset, .leave = signal_view_reset,
 	.key = signal_view_key, .tick = signal_view_tick,
+	.help = "UP/DN  ZOOM\nMENU  SET REFERENCE\nEXIT  BACK",
 };
 
 static void app_open(const AppDef_t *a)
@@ -5793,8 +5815,9 @@ static void draw_help(void)
 			                 : (gSq3a.language ? HELP_MW_LIST_PL : HELP_MW_LIST);
 		title = UI_Local("SCAN LIST");
 	} else if (s_help_from == SCREEN_APP && s_app) {
-		title = s_app == &APP_UPDATE || s_app == &SIGNAL_VIEW ? UI_Local(s_app->name) : UI_AppName(s_app->name);
-		lines = s_app == &APP_UPDATE ? UI_Local(s_app->help) : UI_AppHelp(s_app->name, s_app->help);
+		bool builtin = s_app == &APP_UPDATE || s_app == &SIGNAL_VIEW;
+		title = builtin ? UI_Local(s_app->name) : UI_AppName(s_app->name);
+		lines = builtin ? UI_Local(s_app->help) : UI_AppHelp(s_app->name, s_app->help);
 		more = gSq3a.language ? HELP_APP_PL : HELP_APP;
 	}
 	UI_HelpBegin(title, s_help_top);
