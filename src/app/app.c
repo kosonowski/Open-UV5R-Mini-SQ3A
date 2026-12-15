@@ -1343,12 +1343,24 @@ static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT,
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
                                   SI(44), SI(45), M_DW_RESUME, SI(37), SI(38), SI(42), M_SCANLIST };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
-static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(43), SI(0), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
-                                   SI(14), M_NAME, SI(39), M_BTNMAP, M_TASKS,
+static const uint8_t SEC_SYS[] = {
+	/* Audio and receive */
+	M_VOL, SI(31), SI(1), SI(43), SI(28), SI(35),
+	/* Display and signal meter */
+	SI(0), SI(15), SI(16), SI(40), SI(46),
+	/* Battery, standby and sleep */
+	M_BATT, M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
+	/* Keys and menu */
+	SI(13), M_LOCKPTT, M_BTNMAP, SI(14), M_MENU_VERSION,
+	/* Language and startup */
+	SI(34), M_NAME, SI(39),
+	/* Diagnostics */
+	M_TASKS,
 #if KEYTEST_ENABLE
-                                   M_KEYTEST,
+	M_KEYTEST,
 #endif
-                                   M_MENU_VERSION, SI(34), SI(35), M_BATCAL, SI(40), SI(46), M_REGION, M_TXLOCK, M_PCINST };
+	M_REGION, M_TXLOCK, M_PCINST,
+};
 #define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 

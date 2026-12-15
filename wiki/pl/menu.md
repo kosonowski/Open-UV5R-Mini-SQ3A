@@ -78,21 +78,24 @@ Pierwsze ustawienie włącza łącze Bluetooth. Dalej są moduły BLE. [Bluetoot
 | --- | --- |
 | `VOLUME` | Głośność 0–15. |
 | `MIC GAIN` | Wzmocnienie od −15 do +15. Zero utrzymuje poziom z kalibracji. |
-| `BEEP` i typ dźwięku | Klawisze mogą wydawać cichy klik lub zwykły ton. Można je wyciszyć. |
+| `BEEP`, `KEY SOUND` | Klawisze mogą wydawać cichy klik lub zwykły ton. Można je wyciszyć. |
+| `AM FIX` | Stabilizacja wzmocnienia odbioru AM. |
+| `DTMF RX` | Przełącza dekodowanie DTMF i wywołania aplikacji odebranym kodem. |
 | `BACKLIGHT` | Stałe lub z limitem czasu. Pierwszy klawisz przy wygaszonym ekranie może tylko zapalić podświetlenie. |
 | `SHOW A AS`, `SHOW B AS` | Nazwa, częstotliwość lub numer. |
+| **S-METR**, **ODŚWIEŻANIE S-METRU** | Widok S, dBm, obu wartości lub klasycznych słupków oraz odczyt bieżący albo przedział uśredniania 100–1000 ms. |
 | `BATTERY`, **KALIBR. BATERII** | Ikona, procent lub napięcie. Możesz ustawić aktualne 100% po ładowaniu albo wrócić do skali domyślnej. |
 | `BAT SAVE` | Tryb oszczędzania, proporcje 1:1, 1:2, 1:4 lub wyłączony. |
-| `SLEEP`, `CHG SLEEP`, `SLEEP NOW` | Opóźnienie uśpienia, zachowanie podczas ładowania i ręczne uśpienie. |
+| `SLEEP`, `CHG SLEEP` | Opóźnienie uśpienia i zachowanie podczas ładowania. |
 | **PULS CZUWANIA**, **ODSTĘP BŁYSKÓW** | Wybierz zieloną diodę, podświetlenie, oba naraz lub wyłączenie. Ustaw odstęp 1–60 s. Podświetlenie błyska po wygaszeniu ekranu. |
 | **ALARM BATERII** | Dwa czerwone błyski przy słabej baterii. Alarm działa w czuwaniu poza ładowaniem. |
+| `SLEEP NOW` | Ręczne uśpienie radia. |
 | `AUTO LOCK`, `LOCK PTT` | Samoczynna blokada klawiszy i objęcie nią PTT. |
-| `AM FIX` | Stabilizacja wzmocnienia odbioru AM. |
-| `MENU EXIT` | Automatyczne wyjście z menu w zakresie 5–60 s. |
+| `BUTTON MAP` | Przypisania gestów klawiszy. |
+| `MENU EXIT`, **WERSJA MENU** | Automatyczne wyjście z menu w zakresie 5–60 s i wybór klasycznej listy lub menu z opisem. |
+| `LANGUAGE` | Polski lub angielski. |
 | `RADIO NAME`, **EKRAN STARTOWY** | Nazwa urządzenia i wybór tekstu lub obrazu po włączeniu radia. |
-| `LANGUAGE`, **S-METR** | Polski lub angielski oraz widok S, dBm, obu wartości lub samych słupków. |
-| `DTMF RX` | Przełącza dekodowanie DTMF i wywołania aplikacji odebranym kodem. |
-| `BUTTON MAP`, `TASK MANAGER` | Przypisania gestów oraz widok pamięci, zadań i modułów. |
+| `TASK MANAGER` | Widok pamięci, zadań i modułów. |
 
 Czerwona dioda błyska podczas uśpienia. Odebrany sygnał, klawisz, PTT lub podłączenie ładowarki może wznowić pracę.
 

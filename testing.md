@@ -164,6 +164,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] Power-off with the switch
 - [ ] MENU → SYSTEM: BATTERY, BAT SAVE, SLEEP, LOCK PTT, = PRESS, = DOUBLE, = HOLD keep what they were set to before this build, change, and stay after off and on (their code was rewritten for the Tools tab)
 - [ ] MENU → SYSTEM → BUTTON MAP: opens, EXIT goes back to its row; = PRESS, = DOUBLE, = HOLD are as they were set before this build
+- [ ] W **MENU → SYSTEM** sprawdzić, czy **S-METR** i **ODŚWIEŻANIE S-METRU** oraz **AKUMULATOR** i **KALIBR. BATERII** są parami obok siebie. Wpisać numer wskazany przy ustawieniu i otworzyć je w Menu v2.
 - [ ] BUTTON MAP: an app on LAMP PRESS, A/B HOLD, V/M HOLD, MENU HOLD and the = keys opens; still set after off and on
 - [x] Hold `*` 1 s: keys lock, and again unlocks (main screen, menu, in an app). Hold `#` on the main screen: scan. Tap `*`: W/N. Tap `#`: F (Sean, NRF, 2026-12-10: works)
 - [ ] BUTTON MAP: A/B, V/M and MENU tapped work as before, also with a hold set; the flashlight key held is still the help page

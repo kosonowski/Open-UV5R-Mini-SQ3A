@@ -16,7 +16,8 @@ mkdirSync('build/tmp', { recursive: true });
 class Emu extends LineLink {
   constructor(ext) {
     super();
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir', process.env.SQ3A_FW_DIR || 'build/fw',
+      '--serve', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
       else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');
@@ -132,7 +133,7 @@ check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, LAMP, NONE, NONE, NONE', 
 await r.key('MENU');
 for (let i = 0; i < 5; i++) await r.key('DOWN');
 await r.key('MENU');                     // SYSTEM
-for (let i = 0; i < 20; i++) await r.key('DOWN');   // include KEY SOUND, LED INTERVAL and BOOT SCREEN before BUTTON MAP
+for (let i = 0; i < 22; i++) await r.key('DOWN');   // BUTTON MAP follows AUTO LOCK and LOCK PTT
 await r.key('MENU');                     // BUTTON MAP
 for (let i = 0; i < 3; i++) await r.key('DOWN');
 await r.key('MENU');                     // LAMP PRESS: LAMP, one on

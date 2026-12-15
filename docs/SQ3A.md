@@ -36,6 +36,8 @@ Strzałki zmieniają wartość, **MENU** zatwierdza lub kończy edycję, a **EXI
 
 W **MENU → SYSTEM → WERSJA MENU** wybierz domyślne **V2 Z OPISEM** albo **V1 KLASYCZNE**, gdzie edycja odbywa się na liście. Zatwierdź wybór klawiszem **MENU**. Radio zapamięta go po wyłączeniu.
 
+W sekcji **SYSTEM** ustawienia dźwięku i odbioru są na początku. Dalej znajdziesz ekran i S-metr, zasilanie i czuwanie, klawisze i menu, język i start radia oraz diagnostykę. Numery skrótów odpowiadają aktualnej kolejności na liście.
+
 ## Skórki SQ3A
 
 Na stronie wybierz **Jasny**, **Ciemny OLED** lub **Według systemu**, aby przeglądarka używała jednej z tych dwóch palet zgodnie z ustawieniem urządzenia. Na telefonie lista **Motyw** jest w menu bocznym. Android stosuje jasny lub ciemny tryb systemu.

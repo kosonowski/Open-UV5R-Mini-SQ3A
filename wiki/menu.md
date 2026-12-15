@@ -101,10 +101,15 @@ start. Then the Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
 | VOLUME | 0 to 15 | The receiver's audio level |
 | MIC GAIN | -15 to +15 | How loud your voice is sent. 0 is the radio's calibrated level, and a step is about 0.5 dB |
 | BEEP | ON, OFF | The key beep |
+| KEY SOUND | TONE, CLICK | The sound used for key presses when BEEP is on |
+| AM FIX | ON, OFF | Holds the gain where AM does not distort, as airband does |
+| DTMF RX | ON, OFF | Decoding of received DTMF tones |
 | BACKLIGHT | ALWAYS, 5S, 10S, 15S, 20S | The first key press only lights the screen |
 | SHOW A AS | NAME, FREQ, NUMBER | What side A shows for a channel |
 | SHOW B AS | NAME, FREQ, NUMBER | The same for side B |
+| S-METER, S-METER RATE | S and/or dBm, live or 100–1000 ms | The signal reading and averaging window |
 | BATTERY | ICON, PERCENT, VOLTS | What the status bar shows |
+| BATTERY CAL | SET CURRENT 100%, RESET SCALE | Calibrates the battery percentage display |
 | BAT SAVE | OFF, 1:1, 1:2, 1:4 | After ten seconds idle the receiver listens 100 ms, then rests for n times that |
 | SLEEP | OFF, 1 to 30 min, 1 and 2 hours | Turns the screen and the receiver off when nothing happens |
 | CHG SLEEP | ON, OFF | OFF: the radio does not sleep by itself while it charges |
@@ -114,10 +119,12 @@ start. Then the Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
 | SLEEP NOW | | Sleeps once the keys are let go. The backlight blinks for ten seconds first |
 | AUTO LOCK | ON, OFF | Locks the keys by itself after a while |
 | LOCK PTT | ON, OFF | The key lock holds PTT too |
-| AM FIX | ON, OFF | Holds the gain where AM does not distort, as airband does |
+| BUTTON MAP | | Assigns actions to key gestures |
 | MENU EXIT | 5 to 60 s | How long the menu waits for a key |
+| MENU VERSION | V1, V2 | Classic menu or editing with descriptions |
+| LANGUAGE | ENGLISH, POLSKI | The radio's display language |
 | RADIO NAME | text | The name other radios and phones see |
-| BUTTON MAP | | The page that sets what six key gestures do |
+| BOOT SCREEN | TEXT, PICTURE | Shows the name and battery or a startup picture |
 | TASK MANAGER | | Memory, flash, what is running and the apps |
 
 A sleeping radio flashes the red LED every 5 s.

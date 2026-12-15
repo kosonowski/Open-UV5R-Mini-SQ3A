@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The **System** menu keeps related audio, display, power, key, language and startup settings together.
+
 ## SQ3A Edition 1.0.34 · 15 December 2026
 
 ### Clearer S-meter and adjustable refresh

@@ -6,6 +6,7 @@
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
 //   node tests/watch_emu.mjs --about          About pages and build information
+//   node tests/watch_emu.mjs --system-menu    System navigation and battery calibration
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -17,7 +18,8 @@ import { planRepeaterImport } from '../web/lib/repeaters.js';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
-const FILE = 'build/tmp/watch_ext.bin';
+const systemMenuOnly = process.argv.includes('--system-menu');
+const FILE = systemMenuOnly ? 'build/tmp/watch_system_menu.bin' : 'build/tmp/watch_ext.bin';
 mkdirSync('build/tmp', { recursive: true });
 mkdirSync('build/ui', { recursive: true });
 
@@ -453,8 +455,14 @@ await r.key('UP');
 await r.key('UP');
 await r.key('UP');   // the previous menu was SCAN
 await r.key('MENU'); // SYSTEM
-await r.key('UP');   // S-METER
-await r.key('UP');   // BATTERY CAL
+for (let i = 0; i < 12; i++) await r.key('DOWN');  // BATTERY CAL follows BATTERY
+const batteryMenu = (await r.cmd('screen')).join('\n');
+const batteryNumber = batteryMenu.match(/\b(\d{2})\/\d{2}\b/)?.[1];
+check(batteryNumber && batteryMenu.includes('BATTERY CAL'), 'the relocated battery calibration shows its item number');
+if (batteryNumber) {
+  await r.key('UP');
+  for (const digit of batteryNumber) await r.key(digit);
+}
 await r.key('MENU');
 await r.key('MENU');
 await r.key('EXIT');
@@ -470,6 +478,10 @@ check(await t.shot('restart') === oneA, 'and the screen shows one side');
 await t.control('BATT 752');
 await t.wait(9000);
 check((await t.cmd('screen')).join('\n').includes('100%'), 'battery display calibration survives power-off');
+if (systemMenuOnly) {
+  t.end();
+  process.exit(bad ? 1 : 0);
+}
 check(await t.mode(3) === 'MULTIWATCH VFO-B', 'Remote Tools lists and sets Multiwatch VFO-B');
 const empty = await t.samples(850);
 check(new Set(empty.map(x => /freq (\S+)/.exec(x)[1])).size === 1, 'with an empty scan list the receiver stays on A');

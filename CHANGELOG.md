@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Sekcja **System** grupuje ustawienia dźwięku i odbioru, ekranu i S-metru, zasilania i czuwania, klawiszy i menu oraz języka i startu radia.
+
 ## SQ3A Edition 1.0.34 · 15 grudnia 2026
 
 ### Czytelniejszy S-metr i ustawienie odświeżania
