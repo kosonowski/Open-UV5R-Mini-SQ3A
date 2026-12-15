@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- During reception on A, the Multiwatch scan row on B keeps the last displayed channel number and name. Before the first probe it shows **SCAN PAUSED**.
+
 - Opening **Signal Level** during Multiwatch reception on B holds the channel being heard. Closing the meter restores Multiwatch with the previous A/B selection.
 
 - The radio pauses reception and mutes the speaker during firmware, add-on, startup image and font uploads. Reception resumes after completion, cancellation or a transfer timeout.

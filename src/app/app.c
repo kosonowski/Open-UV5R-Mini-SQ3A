@@ -895,6 +895,9 @@ static void main_view(UiMain_t *v)
 	bool mw_scanning = mw && s_asc.running && !s_asc.resume_ms && !mw_a_carrier;
 	bool preview_b = !s_active && mw_scanning && !s_asc.replying &&
 	                 s_asc.map_ready && s_asc.candidate.ch >= 0;
+	bool scan_waits_for_a = mw_a_carrier && s_asc.running;
+	/* A owns the receiver. Keep the last visible scan label while the B list waits. */
+	bool show_preview_b = preview_b || (scan_waits_for_a && s_asc.map_ready && s_mw_display_ch >= 0);
 	/* A qualified signal on B takes precedence over the preview cadence. */
 	bool refresh_b = preview_b && (s_mw_display_ch < 0 || s_asc.clock.held ||
 	                               (s_mw_display_ch != s_asc.candidate.ch && gAppsUptimeMs - s_mw_display_at >= SCAN_DISPLAY_MS));
@@ -907,7 +910,7 @@ static void main_view(UiMain_t *v)
 		side_view(&v->side[s_active], s_active, &preview->vfo, true, preview->ch, preview->name);
 	else
 		side_view(&v->side[s_active], s_active, s_peek ? &s_side[s_active].vfo : &gVfo, s_mr, s_ch, s_ch_name);
-	if (!preview_b)
+	if (!show_preview_b)
 		s_mw_display_ch = -1;
 	v->side[0].multiwatch = false;
 	v->side[1].multiwatch = mw;
@@ -924,7 +927,7 @@ static void main_view(UiMain_t *v)
 			tuned = 1;
 		} else {
 			char label[sizeof u->label];
-			if (preview_b && !refresh_b)
+			if (show_preview_b && !refresh_b)
 				copy_text(label, u->label, sizeof label);
 			if (last) {
 				Vfo_t vfo = o->vfo;
@@ -945,8 +948,10 @@ static void main_view(UiMain_t *v)
 				UI_FormatDec(u->label, (unsigned)b->ch + 1u, 3);
 				u->label[3] = ' ';
 				copy_text(u->label + 4, b->name, sizeof u->label - 4u);
-			} else if (preview_b) {
+			} else if (show_preview_b) {
 				copy_text(u->label, label, sizeof u->label);
+			} else if (scan_waits_for_a) {
+				copy_text(u->label, UI_Local("SCAN PAUSED"), sizeof u->label);
 			}
 		}
 	} else {

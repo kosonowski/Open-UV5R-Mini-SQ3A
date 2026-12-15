@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Multiwatch keeps the B scan label while A receives": "Multiwatch zachowuje nazwę kanału skanu podczas odbioru A",
   "Signal Level keeps the heard Multiwatch channel": "Miernik zachowuje kanał słyszany w Multiwatch",
   "Receiver sleeps and speaker stays quiet during updates": "Odbiór i głośnik wyłączone podczas aktualizacji",
   "Key help has page navigation and shortcut editing": "Pomoc klawiszy z przewijaniem stron i edycją skrótów",

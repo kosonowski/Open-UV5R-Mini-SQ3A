@@ -152,6 +152,7 @@ static const struct {
 	{ "BATTERY BELOW 80%", "AKUMULATOR < 80%" },
 	{ "MENU: SAVE", "MENU: ZAPISZ" },
 	{ "SHOW SCAN CH", "POKA" PL_Z_DOT " KAN. SKANU" },
+	{ "SCAN PAUSED", "SKAN CZEKA" },
 	{ "LAST RX", "OST. RX" },
 	{ "MW: NO REPLY CH", "BRAK KANA" PL_L "U TX" },
 	{ "MW: B RX ONLY", "B: TYLKO ODBI" PL_O "R" },

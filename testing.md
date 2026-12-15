@@ -14,6 +14,8 @@ Transmit tests: into a dummy load or on a band you may use, lowest power.
 
 ## SQ3A Multiwatch return channel
 
+- [ ] With A selected and scanning running, note the small B label and start a call on A. Check that the small label keeps its channel name and the large B name stays visible. Repeat with A already receiving when enabling Multiwatch, so B shows **SCAN PAUSED** or **SKAN CZEKA** before its first probe.
+
 - [ ] Assign one repeater to B and receive a different repeater through Multiwatch. During the quiet countdown, confirm that PTT-B uses the input of the received repeater and listens on its output. After the countdown, check the panel and PTT-B with both **LAST HEARD** and **ASSIGNED VFO-B**. Repeat with a receive-only memory and hold PTT-B through the automatic return to confirm that the next channel requires a new press.
 
 ## SQ3A Bluetooth pairing screen

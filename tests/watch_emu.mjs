@@ -7,6 +7,7 @@
 //   node tests/watch_emu.mjs --mw-ptt-b       listen on the repeater output after PTT-B
 //   node tests/watch_emu.mjs --ptt-matrix     A/B receive and PTT across watch modes
 //   node tests/watch_emu.mjs --mw-tags        stable channel tags during Multiwatch scanning
+//   node tests/watch_emu.mjs --mw-a-label     B scan label while A is receiving
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --mw-meter       signal view follows the heard Multiwatch channel
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
@@ -250,6 +251,82 @@ async function checkMultiwatchTags() {
 }
 if (process.argv.includes('--mw-tags')) {
   await checkMultiwatchTags();
+  process.exit(bad ? 1 : 0);
+}
+
+if (process.argv.includes('--mw-a-label')) {
+  const memories = [
+    { name: 'BASE B', rx: 43350000 },
+    { name: 'SCAN TWO', rx: 14540000 },
+    { name: 'SCAN THREE', rx: 14545000 },
+  ];
+  const flash = Buffer.alloc(0x200000, 0xff);
+  memories.forEach((ch, n) => flash.set(encodeChannel(newChannel({ ...ch, squelch: 2, hasExt: true })), n * 32));
+  const file = `build/tmp/watch_mw_a_label_${process.pid}.bin`;
+  writeFileSync(file, flash);
+  const r = new Emu(file, true);
+  const screen = async () => (await r.cmd('screen')).join('\n');
+  const label = text => text.match(/^44\|([^|]+)/m)?.[1].slice(2, 14).trim() || '';
+  const large = text => text.match(/^58\|([^|]+)/m)?.[1].replace(/\s/g, '') || '';
+  const otherScanLabel = /^(?:002 SCAN TWO|003 SCAN THR)$/;
+  const rxA = text => text.includes('MW: RX ON VFO-A');
+  async function until(matches) {
+    const start = await r.up();
+    let text;
+    do {
+      text = await screen();
+      if (matches(text)) break;
+    } while (await r.up() - start < 3600);
+    return text;
+  }
+
+  try {
+    await r.cmd('ping');
+    await r.setting('BAT SAVE', 0);
+    await r.setting('S-METER', 1);
+    await r.setting('SHOW B AS', 0);
+    await r.setting('FREQUENCY', '145.200');
+    await r.key('AB');
+    await r.key('VM');
+    for (const key of '001') await r.key(key);
+    await r.key('AB');
+    await r.setting('MW RESUME', 1);
+
+    await r.control('RX 14520000 180');
+    await r.mode(3);
+    let displayed = await until(rxA);
+    check(rxA(displayed) && label(displayed) === 'SCAN PAUSED', 'B shows a pause when A receives before the first scan (' + label(displayed) + ')');
+    check(large(displayed) === 'BASEB', 'the assigned B name stays visible during the first A call (' + large(displayed) + ')');
+
+    await r.control('RX 0');
+    displayed = await until(text => otherScanLabel.test(label(text)));
+    check(otherScanLabel.test(label(displayed)), 'the B scan resumes and advances past the assigned channel (' + label(displayed) + ')');
+    await r.control('RX 14520000 180');
+    displayed = await until(rxA);
+    const frozen = label(displayed);
+    check(rxA(displayed) && otherScanLabel.test(frozen),
+      'B keeps a scanned channel name when A takes the receiver (' + frozen + ')');
+    await r.wait(1300);
+    displayed = await screen();
+    check(label(displayed) === frozen && large(displayed) === 'BASEB', 'B holds its scan label and assigned name for the duration of the A call');
+    if (process.argv.includes('--capture')) await r.shot('mw_a_scan_label');
+
+    await r.control('RX 14540000 180');
+    displayed = await until(text => text.includes('LAST RX'));
+    check(label(displayed) === '002 SCAN TWO' && large(displayed) === 'SCANTWO', 'an actual B call updates both the scan label and the last received name');
+    await r.control('RX 14520000 180');
+    displayed = await until(rxA);
+    check(rxA(displayed) && label(displayed) === '002 SCAN TWO' && large(displayed) === 'SCANTWO',
+      'A takes over and B still shows its last received name and frozen scan label (' + label(displayed) + ')');
+
+    await r.mode(1);
+    await r.wait(300);
+    await r.setting('LANGUAGE', 1);
+    await r.mode(3);
+    const rxPolish = text => text.includes('MW: ODBIOR NA VFO-A');
+    displayed = await until(rxPolish);
+    check(rxPolish(displayed) && label(displayed) === 'SKAN CZEKA', 'the waiting label is localized for Polish');
+  } finally { r.end(); }
   process.exit(bad ? 1 : 0);
 }
 

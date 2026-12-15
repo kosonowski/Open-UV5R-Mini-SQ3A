@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Podczas odbioru na A wiersz skanu Multiwatch na B zachowuje ostatni wyświetlony numer i nazwę kanału. Jeśli skan jeszcze się nie rozpoczął, pokazuje **SKAN CZEKA**.
+
 - Miernik **Siła sygnału** otwarty podczas odbioru na B w Multiwatch pozostaje na słyszanym kanale. Po wyjściu radio wraca do Multiwatch z dotychczasowym wyborem A/B.
 
 - Podczas wgrywania systemu, dodatków, obrazu startowego lub czcionki radio wstrzymuje nasłuch i wycisza głośnik. Odbiór wraca automatycznie po zakończeniu, anulowaniu lub przekroczeniu czasu bez danych.

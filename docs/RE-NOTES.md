@@ -426,6 +426,7 @@ numeric readout. The numeric row uses the current receiver side's sample and the
 The ST7735S shows a row clear before the replacement text arrives. Each glyph already writes its own opaque
 6 × 8 cell. In the PC preview a change from −83 to −82 dBm now writes 48 pixels instead of 1,504.
 Multiwatch keeps B's last sample during the 160 ms A check and 40 ms settling time on return.
+When A receives, the B scan label is held from the last displayed preview. Before the first preview, the label shows SCAN PAUSED.
 If A takes over, the B hold ends immediately. This only changes the display.
 The estimated level still needs comparison against an RF signal generator on physical hardware.
 

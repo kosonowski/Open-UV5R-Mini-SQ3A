@@ -173,6 +173,8 @@ Gdy wybrane jest **A**, działa Multiwatch. Lista skanu B pomija wszystkie kana�
 
 Po przełączeniu klawiszem **A/B** na **B** znika ikona Multiwatch, panel pokazuje przypisane VFO lub kanał B, a zwykły Dual Watch sprawdza obie strony. Obowiązuje ustawione opóźnienie **POWRÓT DUAL WATCH**. **A/B** z powrotem na **A** przywraca Multiwatch. Lista skanu na B dotyczy zwykłego skanowania.
 
+Podczas odbioru na A mały wiersz skanu na B zachowuje ostatni wyświetlony numer i nazwę kanału. Jeśli skan jeszcze nie pokazał żadnego kanału, wiersz wyświetla **SKAN CZEKA**. Po zwolnieniu odbiornika wiersz znów pokazuje kolejne pozycje. Duży napis nadal wskazuje kanał wybrany jako cel odpowiedzi na B.
+
 Na ekranie głównym **EXIT** wstrzymuje Multiwatch na A. Kolejne naciśnięcie wznawia skan. Ręczna pauza pozostaje po przejściu na B i z powrotem. **# (F) → EXIT** przełącza na **POJEDYNCZY ODSŁUCH** z widocznymi A i B oraz aktywnym A. **# (F) → 8** w trybie Multiwatch przełącza bezpośrednio na **JEDNO VFO** z aktywnym A. Dalsze użycie skrótu **F → 8** przechodzi przez kolejne tryby odsłuchu.
 
 **SKANOWANIE → CEL POWROTU MW** ustala, co panel B pokaże po przejściu z B na A, ręcznym wznowieniu skanu lub ponownym włączeniu trybu. **OSTATNI ODBIÓR** (domyślnie) zachowuje ostatni odebrany kanał, jeśli nadal jest na liście Multiwatch. **DOMYŚLNE VFO-B** przywraca kanał ustawiony na B. Radio wybiera go też przy braku ostatniego odbioru, m.in. po włączeniu radia. Jeśli docelowy kanał należy do listy, zostaje sprawdzony jako pierwszy. Po wykryciu kolejnej rozmowy panel B pokazuje nowy odbiór.
