@@ -9,7 +9,7 @@ import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
-import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=install-status';
+import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=startup-keys';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { transferScreen } from './lib/transfer-screen.js?v=0217';
 
@@ -173,6 +173,9 @@ async function pickVersion(ref) {
   try {
     const v = await loadVersion(BASE, index, ref, s => msg($('ver-msg'), preparationProgress(s)));
     version = v; feats = v.features;
+    const keyDefaults = v.files['src/app/app.c'] || '';
+    $('startup-keys').hidden = !/\[K_VM\]\s*=\s*KA_SIGNAL\b/.test(keyDefaults);
+    $('same-layout-notice').hidden = !/^#define MAP_LAYOUT[ \t]+4u?\b/m.test(v.files['src/module/map.h'] || '');
     const rel = index.releases.find(r => r.sha === v.sha && isSq3aRelease(r));
     if (rel) {
       try { localStorage.setItem('uv5r-version', latestSq3a(index).sha + ' ' + v.sha); } catch { /* private window */ }

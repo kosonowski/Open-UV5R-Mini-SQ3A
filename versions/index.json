@@ -1,12 +1,21 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "adeaac6b553d20ecccf9d391a0da99137a8a93bc",
- "built": "v1.0.50",
+ "head": "54e2dd9f0739c74a7979999b164f540c8956f372",
+ "built": "v1.2.1",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.2.1",
+   "sha": "54e2dd9f0739c74a7979999b164f540c8956f372",
+   "date": "2026-12-16",
+   "time": 1797447319,
+   "subject": "Release SQ3A S.1.2.1",
+   "buildStamp": "2026-12-16 18:54:49",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.50",
    "sha": "adeaac6b553d20ecccf9d391a0da99137a8a93bc",
@@ -403,6 +412,7 @@
   }
  ],
  "branches": [
+  "codex/addon-update-fullscreen",
   "codex/android-pixel-launcher",
   "codex/android-sq3a",
   "codex/ble-pairing-reliability",
@@ -414,9 +424,11 @@
   "codex/home-firmware-overview",
   "codex/lcd-standby-sleep",
   "codex/manual-battery-calibration",
+  "codex/mini5-hero",
   "codex/multiwatch-ptt-b-receive",
   "codex/mw-return-channel",
   "codex/quick-menu",
+  "codex/radio-backup",
   "codex/release-s-1-40",
   "codex/release-s-10-36",
   "codex/repeater-app",
@@ -426,6 +438,7 @@
   "codex/sq3a-version-labels",
   "codex/standby-black-panel",
   "codex/tx-mic-meter",
+  "codex/uv5r-visit-statistics",
   "codex/watch-ptt-matrix",
   "codex/website-bug-report",
   "gh-pages",
@@ -434,10 +447,10 @@
  ],
  "commits": [
   {
-   "sha": "adeaac6b553d20ecccf9d391a0da99137a8a93bc",
+   "sha": "54e2dd9f0739c74a7979999b164f540c8956f372",
    "date": "2026-12-16",
-   "time": 1797443329,
-   "subject": "radio: preserve menu positions and verify receive preferences",
+   "time": 1797447319,
+   "subject": "Release SQ3A S.1.2.1",
    "branches": [
     "codex/release-s-1-40"
    ],
@@ -446,185 +459,91 @@
    ],
    "edition": "SQ3A",
    "switches": 33,
+   "fw": "be42d22b9367eedc"
+  },
+  {
+   "sha": "208bc2b71b0eec1213a7bf6ba68ab3c81d7dff4c",
+   "date": "2026-12-16",
+   "time": 1797447275,
+   "subject": "Merge remote-tracking branch 'origin/codex/android-sq3a' into codex/release-s-1-40",
+   "same": "f68dbac85e767b6b76f693f4f751cac8427b3191",
+   "fw": "be42d22b9367eedc",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "f68dbac85e767b6b76f693f4f751cac8427b3191",
+   "date": "2026-12-16",
+   "time": 1797447021,
+   "subject": "Document first-boot shortcuts and restore the digit 4 meter",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "be42d22b9367eedc"
+  },
+  {
+   "sha": "e146f7b89902b2298dcd9046d6db75ff4121d905",
+   "date": "2026-12-16",
+   "time": 1797446787,
+   "subject": "web: save a backup directly from the connected radio",
+   "branches": [
+    "codex/radio-backup"
+   ],
+   "tips": [
+    "codex/radio-backup"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
    "fw": "58bbb752524b34d4"
   },
   {
-   "sha": "0fafff45f2b33898a67c586e7d605a631442d217",
+   "sha": "b6d3d7dbf427c846fa9264485f9cfb62893e5fad",
    "date": "2026-12-16",
-   "time": 1797443096,
-   "subject": "radio: add receive tuning and live squelch diagnostics",
+   "time": 1797446520,
+   "subject": "Gate moved radio tools on shelf support",
    "branches": [
     "codex/release-s-1-40"
    ],
    "edition": "SQ3A",
    "switches": 33,
-   "fw": "591e4376c8af6fd7"
+   "fw": "87002d66b0dab8b4"
   },
   {
-   "sha": "6d6836063e14fc12342fb2b4a39bc6fd4f47457f",
+   "sha": "30569bd44a4e7d3f056a0e19984123a6cc27f3f1",
    "date": "2026-12-16",
-   "time": 1797441288,
-   "subject": "Make the short star press configurable",
+   "time": 1797446326,
+   "subject": "Prepare SQ3A 1.2.1 with external radio add-ons",
    "branches": [
     "codex/release-s-1-40"
    ],
    "edition": "SQ3A",
    "switches": 33,
-   "fw": "3ae25b05c258ed0b"
+   "fw": "00e2789e37c07d23"
   },
   {
-   "sha": "5a9e1cf5e463df33871d1e929389d3b17c5e4be6",
+   "sha": "2fb0d1fc8d3c2e11a2781e8be6d8f04cfafbb967",
    "date": "2026-12-16",
-   "time": 1797440546,
-   "subject": "Make the next channel zone assignable to a shortcut",
+   "time": 1797446269,
+   "subject": "web: show the Baofeng MINI-5 alongside the UV-5R Mini",
    "branches": [
+    "codex/mini5-hero",
+    "codex/radio-backup",
     "codex/release-s-1-40"
+   ],
+   "tips": [
+    "codex/mini5-hero"
    ],
    "edition": "SQ3A",
    "switches": 33,
-   "fw": "363241f226982d66"
+   "fw": "58bbb752524b34d4"
   },
   {
-   "sha": "a32673c3d6e4bc48ea93cdbba6ec9a92bb9db86a",
+   "sha": "fa83647362464d694372e831489467b050876363",
    "date": "2026-12-16",
-   "time": 1797440099,
-   "subject": "Add channel zone switching and alternating frequency labels",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "fd5f6b7494b61f39"
-  },
-  {
-   "sha": "de3bbdad0ce8c19abb8a892c8dfd64cd63a2ccb3",
-   "date": "2026-12-16",
-   "time": 1797439250,
-   "subject": "Show the latest rapid adjustment on the radio",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "e72a5f4fa8116596"
-  },
-  {
-   "sha": "a80d954619f872e81ad71caaeb96e4332ddc5de9",
-   "date": "2026-12-16",
-   "time": 1797438813,
-   "subject": "Queue localized keypad feedback on the radio",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "4491631b2045e644"
-  },
-  {
-   "sha": "23631126ece07e480b14e8fafbb824fda4009ff6",
-   "date": "2026-12-16",
-   "time": 1797438085,
-   "subject": "web: right-align channel actions and backup option",
-   "same": "43379065031fb53b4ded5036441446a1ad8f230e",
-   "fw": "ff4cc1c1fe380bff",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "54f5aae1fbca616908bb3499a93b3165c63528a3",
-   "date": "2026-12-16",
-   "time": 1797437908,
-   "subject": "web: add repeaters directly from the channel list",
-   "same": "43379065031fb53b4ded5036441446a1ad8f230e",
-   "fw": "ff4cc1c1fe380bff",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "65f1d0b9d4660b1b9b9d9e97e7cd65801a896841",
-   "date": "2026-12-16",
-   "time": 1797437640,
-   "subject": "web: apply channel edits to the working copy automatically",
-   "same": "43379065031fb53b4ded5036441446a1ad8f230e",
-   "fw": "ff4cc1c1fe380bff",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "43379065031fb53b4ded5036441446a1ad8f230e",
-   "date": "2026-12-16",
-   "time": 1797437034,
-   "subject": "ui: show Dual Watch receive time only in the status bar",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "ff4cc1c1fe380bff"
-  },
-  {
-   "sha": "181da3cce9718134f28a0b7570f7c173e19dcc31",
-   "date": "2026-12-16",
-   "time": 1797436660,
-   "subject": "ui: enlarge the transmit audio meter",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "a1c81bbfc9ff5c80"
-  },
-  {
-   "sha": "e0a06c90bb6e27917eff23b6a0f395529c6b957b",
-   "date": "2026-12-16",
-   "time": 1797436660,
-   "subject": "test: compare APRS modem modes on the same frequency",
-   "same": "181da3cce9718134f28a0b7570f7c173e19dcc31",
-   "fw": "a1c81bbfc9ff5c80",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "1b68a47a00e153321bf2f4d04ca4a371d66dee09",
-   "date": "2026-12-16",
-   "time": 1797436025,
-   "subject": "radio: mute FM noise before the squelch releases",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "4e823ac033e8244a"
-  },
-  {
-   "sha": "df6933f44423b0418496df98e050a8dbb347e836",
-   "date": "2026-12-16",
-   "time": 1797435424,
-   "subject": "apps: install the repeater catalogue in external flash by default",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "13c5db6c248314c2"
-  },
-  {
-   "sha": "06f8c1b14c8e02deaf4504cb18c4676168e1a5b3",
-   "date": "2026-12-16",
-   "time": 1797434645,
-   "subject": "ui: apply appearance preferences to Large Names",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "c727d75fbc9e4340"
-  },
-  {
-   "sha": "839a457abf292557c1fd866756a4f0d4ed6349ef",
-   "date": "2026-12-16",
-   "time": 1797433798,
-   "subject": "Publish SQ3A Edition website for 2417dc7",
+   "time": 1797446269,
+   "subject": "web: publish the MINI-5 photos and sharing card",
    "branches": [
     "gh-pages"
    ],
@@ -635,82 +554,92 @@
    "fw": "44136fa355b3678a"
   },
   {
+   "sha": "facc2c6f2dc24c54410a59502791150005e5a529",
+   "date": "2026-12-16",
+   "time": 1797446080,
+   "subject": "web: count UV-5R page views with browser opt-out",
+   "branches": [
+    "codex/uv5r-visit-statistics"
+   ],
+   "tips": [
+    "codex/uv5r-visit-statistics"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "5db310b1a4975e80"
+  },
+  {
+   "sha": "36b4c923575be2e0f911e443ad78dd942716ba8d",
+   "date": "2026-12-16",
+   "time": 1797445733,
+   "subject": "web: show add-on updates in a full-screen dialog",
+   "branches": [
+    "codex/addon-update-fullscreen"
+   ],
+   "tips": [
+    "codex/addon-update-fullscreen"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "58bbb752524b34d4"
+  },
+  {
+   "sha": "2d8d455512c985f5139719939a148951cef3c1a4",
+   "date": "2026-12-16",
+   "time": 1797444950,
+   "subject": "radio: align the two VFO panels vertically",
+   "branches": [
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "5db310b1a4975e80"
+  },
+  {
+   "sha": "a933c0cc6d606181011b268cf9a38733e8b3317e",
+   "date": "2026-12-16",
+   "time": 1797444518,
+   "subject": "radio: keep the signal meter on the heard channel",
+   "branches": [
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "c39da90a75d4c55b"
+  },
+  {
+   "sha": "adeaac6b553d20ecccf9d391a0da99137a8a93bc",
+   "date": "2026-12-16",
+   "time": 1797443329,
+   "subject": "radio: preserve menu positions and verify receive preferences",
+   "branches": [
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "58bbb752524b34d4"
+  },
+  {
    "sha": "2417dc78c3e1827f9def37a584a23dd2f3e68840",
    "date": "2026-12-16",
    "time": 1797433548,
    "subject": "release: prepare S.1.49",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 33,
    "fw": "81f68898ff8d610a"
-  },
-  {
-   "sha": "3665de4b03e1e86d139bfc260448631fb27d2145",
-   "date": "2026-12-16",
-   "time": 1797433547,
-   "subject": "web: show all radio previews and explain firmware use",
-   "same": "69717f9872194738ad208756140de03a08d451fe",
-   "fw": "2eb67e5888294d2f",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "69717f9872194738ad208756140de03a08d451fe",
-   "date": "2026-12-16",
-   "time": 1797433265,
-   "subject": "ui: match thick S-meter colors to the thin scale",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "2eb67e5888294d2f"
-  },
-  {
-   "sha": "cb5e3dbec3975004462b23dbf789293ba9c74597",
-   "date": "2026-12-16",
-   "time": 1797432983,
-   "subject": "web: connect UV-5R to optional SQ3A visit statistics",
-   "same": "dcbba0e98f6a391568f4f1183e8b198ff98b2b88",
-   "fw": "64c6fe4d2727fa4e",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "dcbba0e98f6a391568f4f1183e8b198ff98b2b88",
-   "date": "2026-12-16",
-   "time": 1797432483,
-   "subject": "ui: strengthen the active VFO navy background",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "64c6fe4d2727fa4e"
-  },
-  {
-   "sha": "d74f650b97fb8d4888cbd1d67bab24954d18716c",
-   "date": "2026-12-16",
-   "time": 1797432314,
-   "subject": "radio: show active BLE links and remembered bonds",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "6a0158302156fb8d"
-  },
-  {
-   "sha": "589fecc6ba566ff6f84fec2980e11d59ded1b434",
-   "date": "2026-12-16",
-   "time": 1797430889,
-   "subject": "web: fix installer scrolling and simplify app selection",
-   "same": "d5da9f707bcaecda2d8baf3718f60d352759c794",
-   "fw": "66c4de1e81c116d9",
-   "switches": 33,
-   "edition": "SQ3A"
   },
   {
    "sha": "d5da9f707bcaecda2d8baf3718f60d352759c794",
@@ -718,35 +647,15 @@
    "time": 1797429933,
    "subject": "release: prepare S.1.48",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 33,
    "fw": "66c4de1e81c116d9"
-  },
-  {
-   "sha": "2983ade91d615949bb8f7dec9156bbb51a4f06fe",
-   "date": "2026-12-16",
-   "time": 1797429534,
-   "subject": "ui: honor Large Names highlighting and render dBm",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "1c0a90bcb27db20b"
-  },
-  {
-   "sha": "76b82c42363b7e55ccb7bd426185367aa78e38d3",
-   "date": "2026-12-16",
-   "time": 1797429505,
-   "subject": "radio: mute repeater tails when receive CTCSS drops",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "4afa86538b3618e9"
   },
   {
    "sha": "f29a391fe0bac9feb656c0e255acabaecfe1b003",
@@ -754,65 +663,15 @@
    "time": 1797428561,
    "subject": "release: prepare S.1.47",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 33,
    "fw": "9c132e04ff410b09"
-  },
-  {
-   "sha": "c2b5941f452e0abd28306e4057d53b5f30f672dc",
-   "date": "2026-12-16",
-   "time": 1797428444,
-   "subject": "menu: group microphone and received DTMF settings",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "bda6e14ded8dd137"
-  },
-  {
-   "sha": "c808738ef0fcec0bdbf71e818341de0c2cd4bf6e",
-   "date": "2026-12-16",
-   "time": 1797428177,
-   "subject": "ui: let VFO layouts share thin and thick S-meters",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "a0a4c7b079ebead1"
-  },
-  {
-   "sha": "467422cc5aed5e546dda83d796acef56fefbbbc9",
-   "date": "2026-12-16",
-   "time": 1797427352,
-   "subject": "Show radio screens in a homepage carousel",
-   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
-   "fw": "b53fbd81583fd480",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "0284ffc7eca5d24c3998a6e1a8930d15dc95860d",
-   "date": "2026-12-16",
-   "time": 1797426648,
-   "subject": "Give the desktop radio preview more space",
-   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
-   "fw": "b53fbd81583fd480",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "8f06bb41a98527b935c2ce27a701498ab5fc313b",
-   "date": "2026-12-16",
-   "time": 1797425906,
-   "subject": "Explain why the cable installer is disabled",
-   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
-   "fw": "b53fbd81583fd480",
-   "switches": 33,
-   "edition": "SQ3A"
   },
   {
    "sha": "018fc91544f798525105a7577b3a35b77cb521ce",
@@ -820,7 +679,11 @@
    "time": 1797425331,
    "subject": "Use the shared Android programmer and protect firmware updates",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 33,
@@ -832,59 +695,15 @@
    "time": 1797423708,
    "subject": "release: prepare S.1.46 and Android 0.2.16",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 33,
    "fw": "b53fbd81583fd480"
-  },
-  {
-   "sha": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
-   "date": "2026-12-16",
-   "time": 1797421885,
-   "subject": "Draw larger menu letters on a native pixel grid",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "b53fbd81583fd480"
-  },
-  {
-   "sha": "9bb0ca3e4b15979d108049b7a35c59bd74f80ab0",
-   "date": "2026-12-16",
-   "time": 1797421514,
-   "subject": "Use an intermediate size for larger menu text",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "4b24c88529b38e25"
-  },
-  {
-   "sha": "80721256f4b86f88b2854efc131c440470e68ddc",
-   "date": "2026-12-16",
-   "time": 1797421277,
-   "subject": "Separate large VFO meters from the channel name",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "c9649563bcf0f0ef"
-  },
-  {
-   "sha": "f4a96a93e5fbb3dc25016389add95ec7ecdac385",
-   "date": "2026-12-16",
-   "time": 1797421165,
-   "subject": "Add large dual VFO layout and FM voice controls",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "236e50bb30d6a8f7"
   },
   {
    "sha": "8a748b1c2b7ed534067a12fbf7f80be3906f646f",
@@ -892,71 +711,15 @@
    "time": 1797418849,
    "subject": "release: prepare S.1.45 and Android 0.2.15",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 33,
    "fw": "653c1903d2fadd99"
-  },
-  {
-   "sha": "eec18cbf7618a3e0c9cc67d5fb7428800a0b865d",
-   "date": "2026-12-16",
-   "time": 1797418717,
-   "subject": "Highlight the selected VFO with a panel background",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "653c1903d2fadd99"
-  },
-  {
-   "sha": "e106914280064fec1e5c615664811b0f41d62ed8",
-   "date": "2026-12-16",
-   "time": 1797417426,
-   "subject": "Keep VFO frequency visible in the channel name view",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "654c8ee95807d1d9"
-  },
-  {
-   "sha": "0e0c3a7e6a4251b30900756c3241ba6d435e55bc",
-   "date": "2026-12-16",
-   "time": 1797416879,
-   "subject": "Refresh Multiwatch after programming channels",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "b35cae3c8c15a57c"
-  },
-  {
-   "sha": "b2558d8564a4e2717d9524fe17d101b6875470b7",
-   "date": "2026-12-16",
-   "time": 1797414103,
-   "subject": "Include standard radio tools in the default firmware",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "2219c1d123a4efcc"
-  },
-  {
-   "sha": "10970c55fd08aa764bc21f4bd51533729cf5ca70",
-   "date": "2026-12-16",
-   "time": 1797413152,
-   "subject": "installer: preview and configure first-run VFO layouts",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 28,
-   "fw": "87a8c425072f1c58"
   },
   {
    "sha": "d613a82821ee622eb3c98ebbbeab9bd23437e25d",
@@ -964,23 +727,15 @@
    "time": 1797412032,
    "subject": "release: add VFO power-on modes and radio previews in S.1.44",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 25,
    "fw": "ffc631c98dc56ad5"
-  },
-  {
-   "sha": "f305969ce8b2514f472ea697e045b4bb3e79369f",
-   "date": "2026-12-16",
-   "time": 1797411459,
-   "subject": "ui: raise fine VFO frequency digits",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 25,
-   "fw": "4bbed6867ee5953f"
   },
   {
    "sha": "fa7e8a2bbdb2f5851484ec843d0183777148495d",
@@ -988,47 +743,15 @@
    "time": 1797410652,
    "subject": "web: version installer assets for the S.1.43 rollout",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 25,
    "fw": "8c59db198df58b27"
-  },
-  {
-   "sha": "dded2f21792122eb733f9b3eb44c94ec0e0609d4",
-   "date": "2026-12-16",
-   "time": 1797410228,
-   "subject": "release: add installer startup choices in S.1.43",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 25,
-   "fw": "8c59db198df58b27"
-  },
-  {
-   "sha": "9cb17460259e8579afbf833f7970c503601ae12f",
-   "date": "2026-12-16",
-   "time": 1797409232,
-   "subject": "web: document and prepare the SQ3A domain migration",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "ed978ab71c138950"
-  },
-  {
-   "sha": "09e1656c5fe12888f158080d8fcab139ac52bdaf",
-   "date": "2026-12-16",
-   "time": 1797408450,
-   "subject": "radio: add large menu text and return from Multiwatch reception",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "19ff5126d744da82"
   },
   {
    "sha": "b430714ffe7c3020d228d2186bc644ed65767018",
@@ -1036,7 +759,11 @@
    "time": 1797404988,
    "subject": "release: group display settings and control the TOT tone in S.1.42",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -1048,35 +775,15 @@
    "time": 1797402783,
    "subject": "release: prepare S.1.41 and Android 0.2.11",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 23,
    "fw": "7dd2e0c59fdee3b5"
-  },
-  {
-   "sha": "d2ecb4d6bb42301f87f81717d7e35f367ce9d790",
-   "date": "2026-12-16",
-   "time": 1797400975,
-   "subject": "Remember global or per-section radio menu numbering",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "73d1120536129654"
-  },
-  {
-   "sha": "3387f04057ce1aaadd5146b9d2ac0e9cd841a5be",
-   "date": "2026-12-16",
-   "time": 1797400432,
-   "subject": "Add regional scanning and guarded PTT to Repeaters",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "bbf33c78ecaeec64"
   },
   {
    "sha": "4fd4539e95d54d2dbfd8de1b3336086948b36777",
@@ -1084,7 +791,11 @@
    "time": 1797369760,
    "subject": "release: finish the Polish APRS notes and repeater smoke test",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -1096,8 +807,12 @@
    "time": 1797368412,
    "subject": "docs: document tall text scale in the app API",
    "branches": [
+    "codex/addon-update-fullscreen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
     "codex/release-s-1-40",
-    "codex/repeater-app"
+    "codex/repeater-app",
+    "codex/uv5r-visit-statistics"
    ],
    "tips": [
     "codex/repeater-app"
@@ -1112,8 +827,12 @@
    "time": 1797365751,
    "subject": "web: group the radio add-on catalogue",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/ble-pairing-screen",
-    "codex/release-s-1-40"
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/uv5r-visit-statistics"
    ],
    "tips": [
     "codex/ble-pairing-screen"
@@ -1128,9 +847,13 @@
    "time": 1797353468,
    "subject": "test: run real pairing ticks before the simulated PIN deadline",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/ble-pairing-screen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
     "codex/release-s-1-40",
-    "codex/repeater-app"
+    "codex/repeater-app",
+    "codex/uv5r-visit-statistics"
    ],
    "edition": "SQ3A",
    "switches": 23,
@@ -1142,9 +865,13 @@
    "time": 1797343979,
    "subject": "Document the Multiwatch shortcuts and update their regression check",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/ble-pairing-screen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1160,9 +887,13 @@
    "time": 1797340981,
    "subject": "Prepare the S.1.37 firmware and Android 0.2.7 release",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/ble-pairing-screen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "edition": "SQ3A",
@@ -1175,10 +906,14 @@
    "time": 1797340362,
    "subject": "Give the Android app a mint pixel-art radio icon",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1194,11 +929,15 @@
    "time": 1797339883,
    "subject": "Share a shorter antenna icon and show the idle S-meter scale",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
+    "codex/mini5-hero",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1214,12 +953,16 @@
    "time": 1797339587,
    "subject": "Feature the Android app on the project home page",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/mini5-hero",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1235,13 +978,17 @@
    "time": 1797338738,
    "subject": "Calibrate the battery display at a manually entered percentage",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1257,14 +1004,18 @@
    "time": 1797338226,
    "subject": "Choose the Multiwatch return channel",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/mw-return-channel",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1280,15 +1031,19 @@
    "time": 1797337729,
    "subject": "Add configurable radio Quick Menu",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1304,16 +1059,20 @@
    "time": 1797336542,
    "subject": "Use S.1.x labels for firmware releases",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1329,17 +1088,21 @@
    "time": 1797336065,
    "subject": "Drive the LCD black during standby backlight pulses",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1355,18 +1118,22 @@
    "time": 1797335452,
    "subject": "Improve Bluetooth discovery and pairing on radio, Android and web",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1382,19 +1149,23 @@
    "time": 1797333326,
    "subject": "Prepare S.10.36 and name the receiving VFO",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1410,13 +1181,16 @@
    "time": 1797332960,
    "subject": "Show the microphone level on the transmitting VFO",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1424,6 +1198,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/website-bug-report"
    ],
    "tips": [
@@ -1439,13 +1214,16 @@
    "time": 1797332502,
    "subject": "Fix Dual Watch reply windows and PTT handoffs",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1453,6 +1231,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1469,14 +1248,17 @@
    "time": 1797331672,
    "subject": "Keep Multiwatch on the B receive frequency after PTT-B",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1484,6 +1266,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1500,15 +1283,18 @@
    "time": 1797331041,
    "subject": "Sleep the LCD after the backlight times out",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1516,6 +1302,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1532,6 +1319,7 @@
    "time": 1797330349,
    "subject": "Show the SQ3A project URL on the startup screen",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
@@ -1539,9 +1327,11 @@
     "codex/feature-android-download",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1549,6 +1339,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1565,6 +1356,7 @@
    "time": 1797330274,
    "subject": "Separate firmware updates from add-on management",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
@@ -1572,9 +1364,11 @@
     "codex/feature-android-download",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1583,6 +1377,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1599,6 +1394,7 @@
    "time": 1797329582,
    "subject": "Show short firmware versions and collapse older releases",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
@@ -1606,9 +1402,11 @@
     "codex/feature-android-download",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1618,6 +1416,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1634,6 +1433,7 @@
    "time": 1797329059,
    "subject": "Show version, build time and author on the text startup screen",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
@@ -1642,9 +1442,11 @@
     "codex/feature-android-download",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1654,6 +1456,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1670,6 +1473,7 @@
    "time": 1797328919,
    "subject": "Link the RX-WIRE guide from app warnings",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
@@ -1679,9 +1483,11 @@
     "codex/firmware-update-view",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1691,6 +1497,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1707,6 +1514,7 @@
    "time": 1797328291,
    "subject": "Describe SQ3A firmware features and bug reporting on the home page",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
@@ -1717,9 +1525,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1729,6 +1539,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1745,6 +1556,7 @@
    "time": 1797327814,
    "subject": "Keep daylight shortcut feedback visible",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -1756,9 +1568,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1768,6 +1582,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1784,6 +1599,7 @@
    "time": 1797323031,
    "subject": "Stamp firmware as SQ3A Edition 1.0.34",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -1795,9 +1611,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1807,6 +1625,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1820,6 +1639,7 @@
    "time": 1797317924,
    "subject": "Keep Multiwatch on an active B reception",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -1831,9 +1651,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1843,6 +1665,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1856,6 +1679,7 @@
    "time": 1797315928,
    "subject": "Prepare SQ3A Edition 1.0.32 release",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -1867,9 +1691,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1879,6 +1705,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1892,6 +1719,7 @@
    "time": 1797286737,
    "subject": "Localize SQ3A update messages in Polish",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -1903,9 +1731,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1915,6 +1745,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1928,6 +1759,7 @@
    "time": 1797285543,
    "subject": "Release SQ3A 1.0.30 with accessible navigation and full changelog",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -1939,9 +1771,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1951,6 +1785,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -1964,6 +1799,7 @@
    "time": 1797272830,
    "subject": "release: SQ3A Edition 1.0.29",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -1975,9 +1811,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -1987,6 +1825,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -2000,6 +1839,7 @@
    "time": 1797271802,
    "subject": "release: SQ3A Edition 1.0.28",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2011,9 +1851,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2023,6 +1865,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -2036,6 +1879,7 @@
    "time": 1797270936,
    "subject": "release: SQ3A Edition 1.0.27",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2047,9 +1891,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2059,6 +1905,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -2072,6 +1919,7 @@
    "time": 1797269970,
    "subject": "release: SQ3A Edition 1.0.26",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2083,9 +1931,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2095,6 +1945,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report"
    ],
@@ -2108,6 +1959,7 @@
    "time": 1797252318,
    "subject": "web: localize apps and radio tools in Polish",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2119,9 +1971,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2131,6 +1985,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "sq3a"
@@ -2162,6 +2017,7 @@
    "time": 1797063249,
    "subject": "Merge pull request #69 from MegaTheLEGEND/release-1.0.25",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2173,9 +2029,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2185,6 +2043,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2199,6 +2058,7 @@
    "time": 1796860896,
    "subject": "version 1.0.24: release notes, news, and the wiki for zones, the CPS, the mic and the LEDs",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2210,9 +2070,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2222,6 +2084,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2236,6 +2099,7 @@
    "time": 1796722372,
    "subject": "Merge pull request #17 from MegaTheLEGEND/app-api",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2247,9 +2111,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2259,6 +2125,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2273,6 +2140,7 @@
    "time": 1796677913,
    "subject": "Merge pull request #9 from MegaTheLEGEND/release/1.0.22",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2284,9 +2152,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2296,6 +2166,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2310,6 +2181,7 @@
    "time": 1796338052,
    "subject": "version 1.0.21: DTMF from the keypad, smoother audio, channel mode keeps the channel, WEATHER 1.1, version from the tag",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2321,9 +2193,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2333,6 +2207,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2347,6 +2222,7 @@
    "time": 1796294888,
    "subject": "version: FW_VERSION 1.0.20 (1.0.19 and 1.0.20 were tagged without raising it)",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2358,9 +2234,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2370,6 +2248,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2384,6 +2263,7 @@
    "time": 1796291803,
    "subject": "version 1.0.19: AUDIO LINK, installed apps run from a cache of the main flash",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2395,9 +2275,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2407,6 +2289,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2421,6 +2304,7 @@
    "time": 1796288028,
    "subject": "version 1.0.18: apps installed, not built in; 64 of them; any app on BUTTON MAP",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2432,9 +2316,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2444,6 +2330,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2458,6 +2345,7 @@
    "time": 1796259873,
    "subject": "version 1.0.17: squelch, step and modulation follow the channel",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2469,9 +2357,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2481,6 +2371,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2495,6 +2386,7 @@
    "time": 1796259359,
    "subject": "version 1.0.16: one app, several modes; NXDN and P25",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2506,9 +2398,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2518,6 +2412,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2532,6 +2427,7 @@
    "time": 1796253944,
    "subject": "version 1.0.15: each radio its own Bluetooth address; modes with Bluetooth on",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2543,9 +2439,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2555,6 +2453,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2569,6 +2468,7 @@
    "time": 1796252400,
    "subject": "version 1.0.14: each channel keeps its own modulation, mode, step, squelch",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2580,9 +2480,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2592,6 +2494,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2606,6 +2509,7 @@
    "time": 1796247373,
    "subject": "version 1.0.13: POWER OFF, 10 Hz typing, VFO/MR fix, modes over dual watch",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2617,9 +2521,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2629,6 +2535,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2643,6 +2550,7 @@
    "time": 1796236532,
    "subject": "version 1.0.12: APRS as a mode, modes say who talks",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2654,9 +2562,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2666,6 +2576,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2680,6 +2591,7 @@
    "time": 1796208518,
    "subject": "version 1.0.11: modes from apps (RX-P25, NXDN48), whole app cards",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2691,9 +2603,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2703,6 +2617,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -2717,6 +2632,7 @@
    "time": 1796199586,
    "subject": "version 1.0.10: apps play sound, apps up to 48 KB, P25 and NXDN voice",
    "branches": [
+    "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/android-sq3a",
     "codex/ble-pairing-reliability",
@@ -2728,9 +2644,11 @@
     "codex/home-firmware-overview",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
+    "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
+    "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
@@ -2740,6 +2658,7 @@
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
     "codex/tx-mic-meter",
+    "codex/uv5r-visit-statistics",
     "codex/watch-ptt-matrix",
     "codex/website-bug-report",
     "main",
@@ -3071,5 +2990,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "adeaac6b553d20ecccf9d391a0da99137a8a93bc"
+ "installer": "54e2dd9f0739c74a7979999b164f540c8956f372"
 }
