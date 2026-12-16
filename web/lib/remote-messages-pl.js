@@ -75,6 +75,8 @@ export default {
   "Review the changes before deciding whether to install.": "Zobacz zmiany i zdecyduj, czy chcesz zainstalować aktualizację.",
   "Use the cable installer for this update.": "Do tej aktualizacji użyj instalatora i przewodu.",
   "Channel {0}": "Kanał {0}",
+  "Channel parameters": "Parametry kanału",
+  "Select a channel to see its parameters.": "Wybierz kanał, aby zobaczyć jego parametry.",
   "Edit channel": "Edytuj kanał",
   "Destination channel number": "Docelowy numer kanału",
   "An occupied destination swaps places with this channel.": "Jeśli docelowe miejsce jest zajęte, kanały zamienią się numerami.",

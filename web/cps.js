@@ -19,6 +19,7 @@ const WORK = 'cps.work';
 const EMPTY = Cps.blankCodeplug();
 const PANES = ['channels', 'repeaters', 'zones', 'settings', 'dtmf', 'vfo', 'radio', 'file'];
 const ROW_LIMIT = 400;
+const desktopChannels = matchMedia('(min-width: 75rem)');
 
 const state = {
   cp: null,            // the working codeplug
@@ -296,13 +297,19 @@ function buildChannelsPane() {
           </div>
         </div>
       </div>
-      <div id="cps-editor" class="cps-editor" hidden></div>
+      <aside class="cps-inspector" aria-label="${esc(t("Channel parameters"))}">
+        <div id="cps-editor" class="cps-editor" hidden></div>
+        <div id="cps-inspector-empty" class="cps-inspector-empty">
+          <h3>${esc(t("Channel parameters"))}</h3>
+          <p>${esc(t("Select a channel to see its parameters."))}</p>
+        </div>
+      </aside>
       <div id="cps-backdrop" hidden></div>
     </div>
     <div class="channel-foot">
       <span class="small">${esc(t("Drag the handle to reorder channels."))}</span>
     </div>
-    <div id="cps-bulk" class="cps-bulk" hidden></div>
+    <section id="cps-bulk" class="cps-bulk" aria-labelledby="cps-bulk-title" hidden></section>
     <p id="cps-pane-msg" class="msg" aria-live="polite"></p>`;
 
   $('cps-filter').addEventListener('click', () => {
@@ -329,8 +336,7 @@ function buildChannelsPane() {
     for (const r of state.shown) if (r.ch) {
       if ($('cps-all').checked) state.sel.add(r.slot); else state.sel.delete(r.slot);
     }
-    state.editorOpen = false;
-    hideEditor();
+    if (!desktopChannels.matches) closeEditor();
     paintSelection();
     syncToolbar();
   });
@@ -384,6 +390,23 @@ function buildChannelsPane() {
   });
   $('cps-backdrop').addEventListener('click', closeEditor);
   $('cps-menu').addEventListener('click', e => { if (e.target.closest('button')) $('cps-menu').open = false; });
+  desktopChannels.addEventListener('change', () => {
+    if (state.visible && state.pane === 'channels') renderChannels();
+  });
+  const bulk = $('cps-bulk'), channels = $('cps-channels'), main = channels.querySelector('.cps-main');
+  let layoutFrame = 0;
+  function measureChannelPanels() {
+    if (!desktopChannels.matches || channels.hidden || !state.visible || layoutFrame) return;
+    layoutFrame = requestAnimationFrame(() => {
+      layoutFrame = 0;
+      channels.style.setProperty('--cps-bulk-height', bulk.offsetHeight + 'px');
+      channels.style.setProperty('--cps-inspector-start', Math.ceil(main.getBoundingClientRect().top) + 'px');
+    });
+  }
+  const panels = new ResizeObserver(measureChannelPanels);
+  panels.observe(channels);
+  panels.observe(bulk);
+  window.addEventListener('scroll', measureChannelPanels, { passive: true });
 
   $('cps-add').addEventListener('click', () => {
     const at = Cps.firstFreeSlot(state.cp);
@@ -394,18 +417,7 @@ function buildChannelsPane() {
     render();
     openEditor(at);
   });
-  $('cps-dup').addEventListener('click', () => {
-    const from = currentSlot();
-    if (from < 0) return paneMsg(t("Pick one channel first."), 'bad');
-    const ch = Cps.getChannel(state.cp, from);
-    const at = Cps.firstFreeSlot(state.cp);
-    if (!ch) return paneMsg(t("That place is empty."), 'bad');
-    if (at < 0) return paneMsg(t("All 999 places are taken."), 'bad');
-    edit(() => Cps.setChannel(state.cp, at, { ...ch, name: (ch.name + ' 2').slice(0, 12) }));
-    state.cur = at;
-    paneMsg(t("Copied to {0}.", at + 1), 'good');
-    openEditor(at);
-  });
+  $('cps-dup').addEventListener('click', () => duplicateChannel(currentSlot()));
   $('cps-del').addEventListener('click', deleteSelected);
   $('cps-edit').addEventListener('click', () => openEditor(currentSlot()));
   $('cps-up').addEventListener('click', () => moveSelected({ direction: -1 }));
@@ -578,7 +590,7 @@ async function loadRepeaters() {
 /* -------------------------------------------------------------------------------------- the channel table */
 
 // Only the rows in view are in the page, between two filler rows, so all 999 slots scroll without a pause.
-let rowH = 0, editing = null;
+let rowH = 0, editing = null, editorSource = '';
 
 function openEditor(slot) {
   if (!Cps.getChannel(state.cp, slot)) return;
@@ -592,6 +604,7 @@ function openEditor(slot) {
 }
 
 function closeEditor() {
+  if (desktopChannels.matches) return;
   state.editorOpen = false;
   hideEditor();
 }
@@ -610,7 +623,7 @@ function selectRow(slot, e, focus = true) {
     s.clear(); s.add(slot); state.anchor = slot;
   }
   state.cur = slot;
-  if (state.editorOpen) closeEditor();
+  if (!desktopChannels.matches && state.editorOpen) closeEditor();
   paintSelection();
   syncToolbar();
   if (focus) $('cps-rows')?.querySelector(`tr[data-slot="${slot}"]`)?.focus({ preventScroll: true });
@@ -1099,11 +1112,11 @@ function renderChannels() {
   refreshZoneFilter();
   state.zidx = Cps.zoneIndex(state.cp);
   state.zoneNames = Cps.zonesOf(state.cp).map(z => z.name);
-  if (state.cur >= 0 && !Cps.getChannel(state.cp, state.cur)) state.cur = -1;
   state.shown = visibleRows();
+  if (!Cps.getChannel(state.cp, state.cur))
+    state.cur = desktopChannels.matches ? state.shown.find(row => row.ch)?.slot ?? -1 : -1;
   paintRows();
   syncToolbar();
-  if (state.editorOpen && state.cur >= 0) renderEditor(); else hideEditor();
 }
 
 function syncToolbar() {
@@ -1121,7 +1134,8 @@ function syncToolbar() {
     $('empty-action').textContent = total ? t("Clear filters") : t("Browse repeaters");
   }
   $('cps-filter').classList.toggle('filtered', state.used !== 'used' || [state.band, state.zone, state.scan].some(k => k !== 'all'));
-  $('cps-count').textContent = slots.length ? t("{0} selected", slots.length) : t("{0} shown of {1} used", shown, total);
+  $('cps-count').textContent = slots.length && !desktopChannels.matches
+    ? t("{0} selected", slots.length) : t("{0} shown of {1} used", shown, total);
   const shownSelected = rows.filter(r => r.ch && state.sel.has(r.slot)).length;
   $('cps-all').checked = shown > 0 && shownSelected === shown;
   $('cps-all').indeterminate = shownSelected > 0 && shownSelected < shown;
@@ -1136,13 +1150,17 @@ function syncToolbar() {
   $('cps-undo').disabled = !state.undo.length;
   $('cps-redo').disabled = !state.redo.length;
   renderBulk();
+  if (state.cur >= 0 && (desktopChannels.matches || state.editorOpen)) renderEditor();
+  else hideEditor();
 }
 
 function hideEditor() {
   const box = $('cps-editor');
   if (box) { box.hidden = true; box.dataset.slot = ''; }
+  $('cps-inspector-empty').hidden = false;
   const backdrop = $('cps-backdrop');
   if (backdrop) backdrop.hidden = true;
+  editorSource = '';
 }
 
 function renderEditor() {
@@ -1152,8 +1170,15 @@ function renderEditor() {
   const ch = Cps.getChannel(state.cp, slot);
   if (!ch) { hideEditor(); return; }
   box.hidden = false;
+  $('cps-inspector-empty').hidden = true;
   const backdrop = $('cps-backdrop');
-  if (backdrop) backdrop.hidden = false;
+  backdrop.hidden = desktopChannels.matches;
+  const zones = Cps.zonesOf(state.cp);
+  const zoneState = zones.map(z => [z.name, z.members.includes(slot)]);
+  const source = JSON.stringify([slot, [...ch.raw], zoneState]);
+  // Filters and selection-only redraws leave unfinished edits in the inspector.
+  if (source === editorSource) return;
+  editorSource = source;
   if (box.dataset.slot !== String(slot)) {
     box.dataset.slot = String(slot);
     box.innerHTML = `
@@ -1205,8 +1230,8 @@ function renderEditor() {
 
     $('ce-close').addEventListener('click', closeEditor);
     $('ce-save').addEventListener('click', saveEditor);
-    $('ce-dup').addEventListener('click', () => $('cps-dup').click());
-    $('ce-del').addEventListener('click', deleteSelected);
+    $('ce-dup').addEventListener('click', () => duplicateChannel(state.cur));
+    $('ce-del').addEventListener('click', () => deleteChannels([state.cur]));
     // the repeater helper: a changed shift or offset fills the transmit frequency, a typed one fills them back
     $('ce-shift').addEventListener('change', () => applyOffset());
     $('ce-off').addEventListener('change', () => applyOffset());
@@ -1241,7 +1266,7 @@ function renderEditor() {
   $('ce-step').value = ch.step;
   $('ce-sql').value = ch.squelch;
   $('ce-rv').value = ch.rxCorrection;
-  const zones = Cps.zonesOf(state.cp), sig = zones.map(z => z.name).join('|');
+  const sig = JSON.stringify(zones.map(z => z.name));
   const zbox = $('ce-zones');
   zbox.hidden = !zones.length;
   if (zbox.dataset.sig !== sig) {
@@ -1314,6 +1339,7 @@ function saveEditor() {
   if (v.errors.length) return paneMsg(v.errors.join(' '), 'bad', 'ce-msg');
   const zoneOn = [...document.querySelectorAll('#ce-zones input[data-zone]')]
     .map(cb => [+cb.dataset.zone, cb.checked]);
+  editorSource = '';
   edit(() => {
     Cps.setChannel(state.cp, state.cur, ch);
     for (const [z, on] of zoneOn) Cps.setZoneMember(state.cp, z, state.cur, on);
@@ -1321,15 +1347,32 @@ function saveEditor() {
   paneMsg(v.warnings.length ? v.warnings.join(' ') : t("Saved."), v.warnings.length ? 'warn' : 'good', 'ce-msg');
 }
 
-function deleteSelected() {
-  const slots = selectedSlots();
+function duplicateChannel(slot) {
+  if (slot < 0) return paneMsg(t("Pick one channel first."), 'bad');
+  const ch = Cps.getChannel(state.cp, slot);
+  const at = Cps.firstFreeSlot(state.cp);
+  if (!ch) return paneMsg(t("That place is empty."), 'bad');
+  if (at < 0) return paneMsg(t("All 999 places are taken."), 'bad');
+  edit(() => Cps.setChannel(state.cp, at, { ...ch, name: (ch.name + ' 2').slice(0, 12) }));
+  paneMsg(t("Copied to {0}.", at + 1), 'good');
+  openEditor(at);
+}
+
+function deleteSelected() { deleteChannels(selectedSlots()); }
+
+function deleteChannels(slots) {
   if (!slots.length) return paneMsg(t("Pick a channel first."), 'bad');
   if (!confirm(t("Delete {0} channel(s)?", slots.length))) return;
   edit(() => {
-    slots.forEach(s => Cps.clearChannel(state.cp, s));
-    state.sel.clear();
-    state.cur = state.anchor = -1;
-    state.editorOpen = false;
+    for (const slot of slots) {
+      Cps.clearChannel(state.cp, slot);
+      state.sel.delete(slot);
+    }
+    if (slots.includes(state.anchor)) state.anchor = -1;
+    if (slots.includes(state.cur)) {
+      state.cur = -1;
+      state.editorOpen = false;
+    }
   });
   paneMsg(t("{0} channel(s) deleted.", slots.length), 'good');
 }
@@ -1714,7 +1757,7 @@ function renderBulk() {
   if (!box.dataset.built) {
     box.dataset.built = '1';
     box.innerHTML = `
-      <h3 class="sub-h">${esc(t("Selected"))}</h3>
+      <h3 id="cps-bulk-title" class="sub-h">${esc(t("Selected"))}</h3>
       <div class="cps-grid">
         <label class="cps-field"><span>${esc(t("Power"))}</span><select id="cb-power">
           <option value="">${esc(t("Keep"))}</option><option value="0">${esc(t("High"))}</option><option value="1">${esc(t("Low"))}</option></select></label>
@@ -2034,7 +2077,7 @@ document.addEventListener('keydown', e => {
   if (!$('p-tools') || $('p-tools').hidden) return;
   const t = e.target;
   const typing = t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
-  if (e.key === 'Escape' && state.editorOpen && !typing && !$('cps-move-dialog')?.open) {
+  if (e.key === 'Escape' && !desktopChannels.matches && state.editorOpen && !typing && !$('cps-move-dialog')?.open) {
     closeEditor();
     return;
   }

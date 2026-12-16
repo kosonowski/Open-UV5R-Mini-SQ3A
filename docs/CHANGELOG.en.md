@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- On desktop, the channel editor uses the full workspace with a persistent details panel on the right and a dock for bulk changes at the bottom.
 - The installer lists published releases and their verified build times. Firmware and add-on transfers lock navigation until the operation ends.
 - Mini Siege has a Polish description and an in-game screenshot.
 - The default firmware build includes Repeaters, Battery, Signal Meter, Bluetooth Information and Bluetooth Programming.
