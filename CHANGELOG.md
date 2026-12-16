@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Przemienniki** pokazują siedem pozycji i jeden wiersz ikon skrótów. **MENU** skupia wyszukiwanie, skan, odsłuch, ustawienia oraz przypisanie do VFO lub pamięci.
+
 - Katalog **Dodatki** sprawdza zgodność z radiem przed importem danych. Instalacja i usuwanie pokazują okno z instrukcją potwierdzenia na radiu, a pasek postępu pozostaje widoczny przy przewijaniu. Komunikat po odczycie sam znika. Karta **Przemienniki** ma powiększany zrzut ekranu po polsku i angielsku.
 
 - **Przemienniki** skanują całą bazę lub wybrane okręgi. Skan wznawia się po ustawionym czasie, a tryb inteligentny częściej sprawdza ostatnio odebrane pozycje. Po zaniku nośnej można odpowiedzieć przez PTT lub wybrać VFO albo zapis do pamięci.

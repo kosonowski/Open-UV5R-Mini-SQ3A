@@ -15,7 +15,7 @@ const source = JSON.parse(readFileSync(site + '/apps/index.json')).apps.find(row
 const catalog = JSON.parse(readFileSync('web/data/repeaters.json')).repeaters;
 const chosen = catalog.find(row => row.name === 'SR3PO');
 const district = catalog.filter(row => row.name.startsWith('SR3'));
-assert(chosen && district.length >= 2);
+assert(chosen && district.length >= 7);
 
 mkdirSync(tmp, { recursive: true });
 const code = codeOf(source);
@@ -105,11 +105,20 @@ try {
   const original = await radio.frequency();
   await radio.open();
 
-  await radio.key('VM');
+  await radio.key('MENU');
+  assert.match(await radio.screen(), /ACTIONS/);
+  await radio.key('DOWN');
+  await radio.key('MENU');
+  assert.match(await radio.screen(), /SEARCH CALLSIGN/);
+  await radio.key('EXIT');
+  assert.match(await radio.screen(), /ACTIONS/, 'EXIT returns to the command menu');
+  await radio.key('4');
   assert.match(await radio.screen(), /CALLSIGN DISTRICT/);
   await radio.key('3');
-  assert.match(await radio.screen(), new RegExp(district[0].name));
-  assert.doesNotMatch(await radio.screen(), /SR0CK/);
+  const list = await radio.screen();
+  assert.match(list, new RegExp(district[0].name));
+  assert.match(list, new RegExp(district[6].name), 'seven repeaters fit above the icon bar');
+  assert.doesNotMatch(list, /SR0CK/);
 
   await radio.key('EQ');
   assert.equal(await radio.frequency(), district[0].rx);
@@ -139,6 +148,7 @@ try {
   assert.match(await radio.screen(), /SR3PO/, 'finds the repeater while typing');
   await radio.key('MENU');
   await radio.key('MENU');
+  await radio.key('6');
   await radio.key('3');
   assert.match(await radio.screen(), /SAVED IN CH 3/);
   await radio.control('EXT ' + saved);
@@ -151,6 +161,7 @@ try {
   assert.equal(added.txTone, chosen.txTone);
 
   await radio.key('MENU');
+  await radio.key('6');
   await radio.key('2');
   assert.match(await radio.state(), /screen MAIN.*VFO/);
   assert.equal(await radio.frequency(), chosen.rx);
@@ -163,6 +174,7 @@ try {
 
   await radio.open();
   await radio.key('MENU');
+  await radio.key('6');
   await radio.key('1');
   assert.equal(await radio.frequency(), district[0].rx);
   await radio.init();
@@ -185,7 +197,9 @@ try {
   await radio.open();
 
   async function configureRegions(toggle, delayChanges) {
+    await radio.key('MENU');
     await radio.key('3');
+    assert.match(await radio.screen(), /SCAN SETTINGS/);
     await radio.key('MENU');
     for (const key of toggle) await radio.key(key);
     await radio.key('MENU');
@@ -220,6 +234,11 @@ try {
 
   await configureRegions([other.name[2], '5'], 0);
   await detect();
+  await radio.key('MENU');
+  assert.match(await radio.screen(), /STOP SCAN/);
+  assert.equal(await radio.frequency(), chosen.rx, 'opening the menu keeps the found repeater tuned');
+  await radio.key('EXIT');
+  assert.match(await radio.screen(), /RECEIVING/, 'closing the menu continues the same scan');
   await radio.control('PTT a 12');
   await radio.wait(250);
   assert.deepEqual(radio.tx, [], 'PTT must not key while receiving');
@@ -254,6 +273,10 @@ try {
   assert.match(persisted, /RESUME DELAY 8 S/);
   assert.match(persisted, /SMART ON/);
   await radio.key('EXIT');
+  await radio.key('VM');
+  await radio.key('3');
+  await radio.control('LCD');
+  if (radio.pixels) writeFileSync(tmp + '/screen-en.hex', radio.pixels);
   await radio.key('EXIT');
 
   await radio.option('LANGUAGE', 'POLSKI');

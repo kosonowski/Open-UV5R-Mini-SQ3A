@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Repeaters** shows seven entries and a single row of shortcut icons. **MENU** groups search, scanning, listening, settings and assignment to a VFO or memory.
+
 - The **Add-ons** catalogue checks radio compatibility before importing data. Installing or deleting add-ons opens instructions for confirming on the radio, and transfer progress stays visible while scrolling. The import notice closes automatically after a successful read. **Repeaters** has an enlargeable screenshot in both languages.
 
 - **Repeaters** can scan the whole catalogue or selected districts, resume after a configurable delay and revisit recently heard repeaters more often. After the carrier drops, use PTT to reply, or open the menu to assign the repeater to a VFO or save it to memory.

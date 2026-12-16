@@ -111,6 +111,7 @@ export const updates = {
   P25: { '1.5': 'Poprawiono ciągłość dekodowanego dźwięku.' },
   PAGER: { '0.5': 'Poprawiono odbiór pełnych bloków POCSAG i usunięto szumy głośnika. FLEX pozostaje wyłączony.' },
   'RADIO ID': { '1.0': 'Nowa aplikacja.' },
+  REPEATERS: { '1.3': 'Siedem przemienników na ekranie, ikony skrótów i wspólne menu funkcji oraz ustawień skanu.' },
   RICKROLL: { '1.4': 'Dodano skrót RICKROLL PLAY w mapie klawiszy.' },
   SKINS: { '1.1': 'Edytuj kolory bezpośrednio na radiu i zapisz do sześciu własnych skórek z nazwami.' },
   SNAKE: { '1.1': 'Nowa gra zaczyna się po naciśnięciu klawisza.', '1.3': moved },

@@ -166,7 +166,8 @@ Zainstaluj **Przemienniki** w zakładce **Dodatki** wraz z firmware udostępniaj
 - **=** włącza lub wyłącza odsłuch. Po przewinięciu radio słucha wyjścia bieżącego przemiennika z bramką szumów. Wyjście z aplikacji przywraca poprzedni VFO.
 - **2** uruchamia skan bieżącej listy. **3** otwiera ustawienia skanu, w tym wybór kilku okręgów, przerwę od 0 do 60 sekund (domyślnie 10) i skan inteligentny. Tryb inteligentny przeplata pozycje z listy z ostatnio słyszanymi. **EXIT** zatrzymuje skan.
 - Gdy radio wykryje nośną, pozostaje na wyjściu przemiennika. Po zaniku nośnej odlicza czas do wznowienia. W tym czasie możesz nacisnąć PTT, aby odpowiedzieć na wejściu przemiennika z jego tonem dostępu i małą mocą. Radio stosuje blokady TX. Jeśli kilka skanowanych wpisów ma to samo wyjście i różne parametry TX, zawęź listę za pomocą okręgu lub znaku.
-- **MENU → 1 lub 2** ustawia odpowiednio VFO A lub B, zachowując częstotliwości RX i TX oraz ton dostępu z bazy. **MENU → 3** zapisuje pozycję w pierwszym wolnym kanale. Wpisy bez danych TX i splity poza zakresem ustawienia VFO można zapisać w pamięci.
+- Jeden pasek ikon pokazuje skróty **1**, **2**, **3** i **=**. Pod **MENU** znajdziesz wyszukiwanie, sterowanie skanem, ustawienia, wybór okręgu, odsłuch oraz pozycję **VFO lub pamięć**. Otwarcie MENU wstrzymuje przeskakiwanie między kanałami. **EXIT** z menu wznawia rozpoczęty skan.
+- **MENU → 6 → 1 lub 2** ustawia odpowiednio VFO A lub B, zachowując częstotliwości RX i TX oraz ton dostępu z bazy. **MENU → 6 → 3** zapisuje pozycję w pierwszym wolnym kanale. Wpisy bez danych TX i splity poza zakresem ustawienia VFO można zapisać w pamięci.
 
 Podczas działania dodatku radio rezerwuje oba przyciski PTT i wstrzymuje programowanie po przewodzie. Po wyjściu z dodatku przewód jest ponownie dostępny.
 

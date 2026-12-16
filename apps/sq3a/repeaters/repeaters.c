@@ -2,7 +2,8 @@
 #include "app/userapp.h"
 #include "app/rf.h"
 
-#define ROWS 5u
+#define ROWS 7u
+#define STATUS_ROW (ROWS + 1u)
 #define CALL_LEN 12u
 #define FILTER_LEN 12u
 #define ALL_DISTRICTS 10u
@@ -26,7 +27,8 @@ typedef struct {
 
 #define COUNT ((uint16_t)(sizeof repeaters / sizeof repeaters[0]))
 
-typedef enum { LIST, SEARCH, DISTRICT, OPTIONS, REGIONS, ACTIONS, SAVING } View_t;
+typedef enum { LIST, COMMANDS, SEARCH, DISTRICT, OPTIONS, REGIONS, ACTIONS, SAVING } View_t;
+typedef enum { CMD_SEARCH, CMD_SCAN, CMD_OPTIONS, CMD_DISTRICT, CMD_LISTEN, CMD_CHANNEL, CMD_COUNT } Command_t;
 typedef enum { QUIET, SAVED, MEMORY_FULL, WRITE_FAILED, USE_MEMORY, LISTEN_FAILED, TX_FAILED, TX_AMBIGUOUS } Message_t;
 typedef enum { SCAN_OFF, SCAN_SEEK, SCAN_RX, SCAN_HOLD, SCAN_TX } ScanState_t;
 
@@ -46,12 +48,12 @@ static uint16_t candidate, cursor, recent[RECENT_COUNT];
 static uint8_t recent_at, regular_steps, option_row, tx_handle, hold_seconds;
 static uint32_t scan_at, display_at, ptt_since, ptt_contact, save_at;
 static bool ptt_armed, ptt_reply, settings_dirty;
-static View_t view;
+static View_t view, submenu_back;
 static Message_t message;
 static TextEntry_t text;
 static char query[FILTER_LEN + 1u], draft[FILTER_LEN + 1u];
 static uint16_t selected, top, shown, slot;
-static uint8_t draft_district, action;
+static uint8_t draft_district, action, command_row, footer_state;
 static uint32_t listen_at;
 static bool polish, listening, tune_pending, redraw, new_view;
 
@@ -422,8 +424,86 @@ static AppsResult_t apply_action(void)
 	return APPS_STAY;
 }
 
+static bool channel_action_available(void)
+{
+	return selected != COUNT && scan_state != SCAN_SEEK;
+}
+
+static void cancel_submenu(void)
+{
+	switch_view(submenu_back);
+	if (submenu_back == LIST)
+		queue_listen();
+}
+
+static void choose_command(Command_t command, View_t back)
+{
+	if (command == CMD_CHANNEL && !channel_action_available())
+		return;
+	if (command == CMD_SCAN) {
+		if (view != LIST)
+			switch_view(LIST);
+		if (scan_state == SCAN_OFF)
+			start_scan();
+		else {
+			end_scan();
+			queue_listen();
+		}
+		return;
+	}
+	if (scan_state != SCAN_OFF)
+		end_scan();
+	else
+		stop_listening();
+
+	submenu_back = back;
+	message = QUIET;
+	switch (command) {
+	case CMD_SEARCH:
+		memcpy(draft, query, sizeof draft);
+		TEXT_Start(&text, draft, FILTER_LEN, TEXT_NAME);
+		switch_view(SEARCH);
+		break;
+	case CMD_OPTIONS:
+		draft_options = options;
+		option_row = 0;
+		switch_view(OPTIONS);
+		break;
+	case CMD_DISTRICT:
+		draft_district = single_district();
+		switch_view(DISTRICT);
+		break;
+	case CMD_LISTEN:
+		listening = !listening;
+		if (view != LIST)
+			switch_view(LIST);
+		redraw = true;
+		queue_listen();
+		break;
+	case CMD_CHANNEL:
+		action = 0;
+		switch_view(ACTIONS);
+		break;
+	default:
+		break;
+	}
+}
+
 static AppsResult_t key(KEY_Code_t k)
 {
+	if (view == COMMANDS) {
+		int digit = KEY_Digit(k);
+		if (k == KEY_EXIT) {
+			switch_view(LIST);
+			if (scan_state == SCAN_OFF)
+				queue_listen();
+		} else if (k == KEY_UP || k == KEY_DOWN) {
+			command_row = (uint8_t)((command_row + (k == KEY_UP ? CMD_COUNT - 1u : 1u)) % CMD_COUNT);
+			redraw = true;
+		} else if (k == KEY_MENU || (digit >= 1 && digit <= (int)CMD_COUNT))
+			choose_command(k == KEY_MENU ? (Command_t)command_row : (Command_t)(digit - 1), COMMANDS);
+		return APPS_STAY;
+	}
 	if (view == REGIONS) {
 		int digit = KEY_Digit(k);
 		if (digit >= 0) {
@@ -459,10 +539,8 @@ static AppsResult_t key(KEY_Code_t k)
 			if ((unsigned)delay <= SCAN_MAX_DELAY)
 				draft_options.delay = (uint8_t)delay;
 			redraw = true;
-		} else if (k == KEY_EXIT) {
-			switch_view(LIST);
-			queue_listen();
-		}
+		} else if (k == KEY_EXIT)
+			cancel_submenu();
 		return APPS_STAY;
 	}
 	if (view == SEARCH) {
@@ -470,10 +548,9 @@ static AppsResult_t key(KEY_Code_t k)
 		if (result == TEXT_DONE) {
 			memcpy(query, draft, sizeof query);
 			apply_filter();
-		} else if (result == TEXT_CANCEL) {
-			switch_view(LIST);
-			queue_listen();
-		} else
+		} else if (result == TEXT_CANCEL)
+			cancel_submenu();
+		else
 			redraw = true;
 		return APPS_STAY;
 	}
@@ -485,10 +562,9 @@ static AppsResult_t key(KEY_Code_t k)
 		return APPS_STAY;
 	}
 	if (view == ACTIONS) {
-		if (k == KEY_EXIT) {
-			switch_view(LIST);
-			queue_listen();
-		} else if (k == KEY_UP || k == KEY_DOWN) {
+		if (k == KEY_EXIT)
+			cancel_submenu();
+		else if (k == KEY_UP || k == KEY_DOWN) {
 			action = (uint8_t)((action + (k == KEY_UP ? 2u : 1u)) % 3u);
 			redraw = true;
 		} else if (k >= KEY_1 && k <= KEY_3) {
@@ -508,55 +584,33 @@ static AppsResult_t key(KEY_Code_t k)
 		} else if (k == KEY_UP || k == KEY_DOWN) {
 			draft_district = (uint8_t)((draft_district + (k == KEY_UP ? 10u : 1u)) % 11u);
 			redraw = true;
-		} else if (k == KEY_EXIT) {
-			switch_view(LIST);
-			queue_listen();
-		}
+		} else if (k == KEY_EXIT)
+			cancel_submenu();
 		return APPS_STAY;
 	}
 	if (scan_state == SCAN_TX && k != KEY_EXIT)
 		return APPS_STAY;
-	if (scan_state != SCAN_OFF) {
-		if (k == KEY_EXIT || k == KEY_2) {
-			end_scan();
-			queue_listen();
-			return APPS_STAY;
-		}
-		if (k != KEY_MENU || (scan_state != SCAN_RX && scan_state != SCAN_HOLD))
-			return APPS_STAY;
-		end_scan();
-	}
-	if (k == KEY_EXIT)
-		return APPS_EXIT;
-	if (k == KEY_UP || k == KEY_DOWN) {
-		if (selected != COUNT)
-			move(k);
-	} else if (k == KEY_EQUALS) {
-		listening = !listening;
-		message = QUIET;
-		queue_listen();
-		redraw = true;
-	} else if (k == KEY_1) {
-		stop_listening();
-		memcpy(draft, query, sizeof draft);
-		TEXT_Start(&text, draft, FILTER_LEN, TEXT_NAME);
-		switch_view(SEARCH);
-	} else if (k == KEY_2) {
-		start_scan();
-	} else if (k == KEY_3) {
-		stop_listening();
-		draft_options = options;
-		option_row = 0;
-		switch_view(OPTIONS);
-	} else if (k == KEY_VM) {
-		stop_listening();
-		draft_district = single_district();
-		switch_view(DISTRICT);
-	} else if (k == KEY_MENU && selected != COUNT) {
-		stop_listening();
-		action = 0;
-		message = QUIET;
-		switch_view(ACTIONS);
+	if (k == KEY_MENU) {
+		if (scan_state == SCAN_OFF)
+			stop_listening();
+		command_row = channel_action_available() ? CMD_CHANNEL : CMD_SEARCH;
+		switch_view(COMMANDS);
+	} else if (k == KEY_2 || (k == KEY_EXIT && scan_state != SCAN_OFF)) {
+		choose_command(CMD_SCAN, LIST);
+	} else if (scan_state == SCAN_OFF) {
+		if (k == KEY_EXIT)
+			return APPS_EXIT;
+		if (k == KEY_UP || k == KEY_DOWN) {
+			if (selected != COUNT)
+				move(k);
+		} else if (k == KEY_1)
+			choose_command(CMD_SEARCH, LIST);
+		else if (k == KEY_3)
+			choose_command(CMD_OPTIONS, LIST);
+		else if (k == KEY_VM)
+			choose_command(CMD_DISTRICT, LIST);
+		else if (k == KEY_EQUALS)
+			choose_command(CMD_LISTEN, LIST);
 	}
 	return APPS_STAY;
 }
@@ -569,7 +623,47 @@ static void district_text(char *out, uint8_t area)
 		PutInt(Put(out, "SR"), area);
 }
 
-static void draw_list(void)
+/* Compact 7 x 7 bitmaps. Each row is stored from the leftmost pixel in bit 6. */
+static const uint8_t ICON_SEARCH[] = { 0x38, 0x44, 0x44, 0x44, 0x38, 0x06, 0x03 };
+static const uint8_t ICON_SCAN[]   = { 0x1C, 0x22, 0x41, 0x55, 0x41, 0x22, 0x1C };
+static const uint8_t ICON_STOP[]   = { 0x00, 0x3E, 0x3E, 0x3E, 0x3E, 0x3E, 0x00 };
+static const uint8_t ICON_CONFIG[] = { 0x08, 0x2A, 0x36, 0x63, 0x36, 0x2A, 0x08 };
+static const uint8_t ICON_AUDIO[]  = { 0x08, 0x1A, 0x3D, 0x3D, 0x3D, 0x1A, 0x08 };
+static const uint8_t ICON_LIST[]   = { 0x00, 0x7F, 0x00, 0x7F, 0x00, 0x7F, 0x00 };
+static const uint8_t ICON_REPLY[]  = { 0x22, 0x14, 0x08, 0x08, 0x08, 0x08, 0x1C };
+
+static void footer_key(uint8_t x, const char *key, const uint8_t icon[7], uint16_t color)
+{
+	uint8_t end = UI_PrintString(key, x, 118, color, COLOR_BG, 1);
+	ST7735S_SetWindow((uint8_t)(end + 2u), 118, 7, 7);
+	for (unsigned y = 0; y < 7u; ++y)
+		for (unsigned col = 0; col < 7u; ++col)
+			ST7735S_PushPixel(icon[y] & (0x40u >> col) ? color : COLOR_BG);
+	ST7735S_End();
+}
+
+static void draw_footer(bool full)
+{
+	uint8_t state = (uint8_t)(2u * scan_state + listening);
+	if (!full && state == footer_state)
+		return;
+	footer_state = state;
+	ST7735S_FillRect(0, 115, LCD_WIDTH, 13, COLOR_BG);
+	ST7735S_FillRect(2, 114, LCD_WIDTH - 4, 1, COLOR_FAINT);
+	if (scan_state == SCAN_OFF) {
+		footer_key(4, "1", ICON_SEARCH, COLOR_INFO);
+		footer_key(24, "2", ICON_SCAN, COLOR_INFO);
+		footer_key(44, "3", ICON_CONFIG, COLOR_INFO);
+		footer_key(64, "=", ICON_AUDIO, listening ? COLOR_RX : COLOR_DIM);
+	} else {
+		footer_key(4, "2", ICON_STOP, scan_state == SCAN_TX ? COLOR_DIM : COLOR_INFO);
+		if (scan_state == SCAN_HOLD)
+			footer_key(32, "PTT", ICON_REPLY, COLOR_RX);
+	}
+	footer_key(88, "MENU", ICON_LIST, scan_state == SCAN_TX ? COLOR_DIM : COLOR_TEXT);
+}
+
+static void draw_list(bool full)
 {
 	char line[24], area[11];
 	if (options.regions == EVERY_DISTRICT || single_district() != ALL_DISTRICTS)
@@ -598,45 +692,62 @@ static void draw_list(void)
 	}
 	if (selected == COUNT)
 		Print(2, label("BRAK WYNIK\205W", "NO RESULTS"), COLOR_WARN);
-	Print(6, selected == COUNT ? "" : repeaters[selected].qth, COLOR_INFO);
 	if (scan_state != SCAN_OFF) {
 		if (message == TX_FAILED)
-			Print(7, label("TX NIEDOST\202PNE", "TX UNAVAILABLE"), COLOR_WARN);
+			Print(STATUS_ROW, label("TX NIEDOST\202PNE", "TX UNAVAILABLE"), COLOR_WARN);
 		else if (message == TX_AMBIGUOUS)
-			Print(7, label("NIEPEWNY KANA\203 TX", "AMBIGUOUS TX"), COLOR_WARN);
+			Print(STATUS_ROW, label("NIEPEWNY KANA\203 TX", "AMBIGUOUS TX"), COLOR_WARN);
 		else if (scan_state == SCAN_HOLD) {
 			Put(PutInt(Put(line, label("WZNOWIENIE ZA ", "RESUME IN ")), hold_seconds), " S");
-			Print(7, line, COLOR_INFO);
+			Print(STATUS_ROW, line, COLOR_INFO);
 		} else if (scan_state == SCAN_RX)
-			Print(7, label("ODBI\205R", "RECEIVING"), COLOR_ACCENT);
+			Print(STATUS_ROW, label("ODBI\205R", "RECEIVING"), COLOR_ACCENT);
 		else if (scan_state == SCAN_TX)
-			Print(7, label("NADAWANIE", "TRANSMITTING"), COLOR_WARN);
+			Print(STATUS_ROW, label("NADAWANIE", "TRANSMITTING"), COLOR_WARN);
 		else
-			Print(7, label("SKANOWANIE", "SCANNING"), COLOR_INFO);
-		Print(8, scan_state == SCAN_HOLD ? label("PTT ODPOWIEDZ", "PTT REPLY") : "", COLOR_DIM);
-		Print(9, scan_state == SCAN_SEEK ? label("EXIT ZATRZYMAJ", "EXIT STOP") :
-		      label("MENU WYB.  EXIT STOP", "MENU PICK  EXIT STOP"), COLOR_DIM);
-		return;
-	}
-	switch (message) {
+			Print(STATUS_ROW, label("SKANOWANIE", "SCANNING"), COLOR_INFO);
+	} else switch (message) {
 	case SAVED:
 		PutInt(Put(line, label("ZAPISANO W KAN. ", "SAVED IN CH ")), slot + 1);
-		Print(7, line, COLOR_ACCENT);
+		Print(STATUS_ROW, line, COLOR_ACCENT);
 		break;
-	case MEMORY_FULL: Print(7, label("BRAK WOLNEGO KANA\203U", "NO FREE MEMORY"), COLOR_WARN); break;
-	case WRITE_FAILED: Print(7, label("B\203\200D ZAPISU", "SAVE FAILED"), COLOR_WARN); break;
-	case LISTEN_FAILED: Print(7, label("ODS\203UCH NIEDOST\202PNY", "LISTEN UNAVAILABLE"), COLOR_WARN); break;
-	default: Print(7, listening ? label("ODS\203UCH W\203.", "LISTEN ON") : label("ODS\203UCH WY\203.", "LISTEN OFF"), COLOR_DIM); break;
+	case MEMORY_FULL: Print(STATUS_ROW, label("BRAK WOLNEGO KANA\203U", "NO FREE MEMORY"), COLOR_WARN); break;
+	case WRITE_FAILED: Print(STATUS_ROW, label("B\203\200D ZAPISU", "SAVE FAILED"), COLOR_WARN); break;
+	case LISTEN_FAILED: Print(STATUS_ROW, label("ODS\203UCH NIEDOST\202PNY", "LISTEN UNAVAILABLE"), COLOR_WARN); break;
+	default: Print(STATUS_ROW, selected == COUNT ? "" : repeaters[selected].qth, COLOR_INFO); break;
 	}
-	Print(8, label("1 SZUKAJ   2 SKAN", "1 SEARCH   2 SCAN"), COLOR_DIM);
-	Print(9, label("3 UST. SKANU  = RX", "3 SCAN SETUP  = RX"), COLOR_DIM);
+	draw_footer(full);
 }
 
-static void draw(void)
+static void draw_commands(void)
+{
+	const char *const names[CMD_COUNT] = {
+		label("SZUKAJ ZNAKU", "SEARCH CALLSIGN"),
+		scan_state == SCAN_OFF ? label("URUCHOM SKAN", "START SCAN") : label("ZATRZYMAJ SKAN", "STOP SCAN"),
+		label("USTAWIENIA SKANU", "SCAN SETTINGS"),
+		label("OKR\202G ZNAKU", "CALLSIGN DISTRICT"),
+		listening ? label("WY\203. ODS\203UCH", "LISTEN OFF") : label("W\203. ODS\203UCH", "LISTEN ON"),
+		label("VFO LUB PAMI\202\201", "VFO OR MEMORY"),
+	};
+
+	Print(0, label("FUNKCJE", "ACTIONS"), COLOR_ACCENT);
+	for (unsigned i = 0; i < CMD_COUNT; ++i) {
+		char row[22];
+		Put(Put(PutInt(row, (int)i + 1), " "), names[i]);
+		uint16_t color = i == CMD_CHANNEL && !channel_action_available() ? COLOR_DIM :
+		                 i == command_row ? COLOR_ACCENT : COLOR_TEXT;
+		Print((int)i + 1, row, color);
+	}
+	Print(9, label("MENU WYBIERZ  EXIT", "MENU PICK  EXIT"), COLOR_DIM);
+}
+
+static void draw(bool full)
 {
 	char line[22];
 	if (view == LIST) {
-		draw_list();
+		draw_list(full);
+	} else if (view == COMMANDS) {
+		draw_commands();
 	} else if (view == SEARCH) {
 		Print(0, label("SZUKAJ ZNAKU", "SEARCH CALLSIGN"), COLOR_ACCENT);
 		TEXT_Line(&text, line, 21);
@@ -725,9 +836,10 @@ static void save_tick(void)
 static AppsResult_t tick(bool full)
 {
 	ptt_tick();
-	if (scan_state != SCAN_OFF)
-		scan_tick();
-	else if (due(gAppsUptimeMs, save_at))
+	if (scan_state != SCAN_OFF) {
+		if (view == LIST)
+			scan_tick();
+	} else if (due(gAppsUptimeMs, save_at))
 		save_options();
 	if (view == SAVING && !new_view)
 		save_tick();
@@ -743,7 +855,7 @@ static AppsResult_t tick(bool full)
 	if (full || new_view)
 		Clear(label("PRZEMIENNIKI", "REPEATERS"), "");
 	if (full || redraw) {
-		draw();
+		draw(full || new_view);
 		redraw = new_view = false;
 	}
 	return APPS_STAY;

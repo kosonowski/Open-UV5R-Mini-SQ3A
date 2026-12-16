@@ -1,7 +1,7 @@
 {
   "name": "REPEATERS",
   "title": "Repeaters",
-  "version": "1.2",
+  "version": "1.3",
   "category": "Listen",
   "description": "Scan the Polish FM repeater catalogue offline, across all districts or selected regions. Set the resume delay, reply by PTT, assign a repeater to VFO A or B, or save it to a free memory.",
   "needs": "APP_RepeaterScan",
@@ -9,5 +9,5 @@
     "repeaters.c",
     "repeater_db.h"
   ],
-  "news": "Regional scanning, adjustable resume delay, smart scan and PTT reply."
+  "news": "Seven repeater rows, compact shortcut icons and a single menu for actions and scan settings."
 }
