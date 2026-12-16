@@ -14,7 +14,8 @@ import assert from 'node:assert/strict';
 class Emu extends LineLink {
   constructor(ext) {
     super();
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--lcd', '--ext', ext]);
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--lcd', '--ext', ext,
+      '--dir', process.env.SQ3A_FW_DIR || 'build/fw']);
     createInterface({ input: this.p.stdout }).on('line', l => {
       assert(!l.startsWith('EXT WRITE OUTSIDE'), l);
       if (l.startsWith('#tuned ')) this.tuned = Number(l.split(' ')[1]);
@@ -100,12 +101,16 @@ async function tncPacket(radio, expected) {
   assert.deepEqual(await radio.cmd(`tnc rx ${cursor}`), ['tnc none']);
 }
 
-const catalog = JSON.parse(readFileSync(process.env.UV5R_TEST_APP_CATALOG || 'build/site/apps/index.json', 'utf8'));
+const site = process.env.UV5R_TEST_SITE || 'build/site';
+const catalog = JSON.parse(readFileSync(process.env.UV5R_TEST_APP_CATALOG || site + '/apps/index.json', 'utf8'));
 const entry = catalog.apps.find(item => item.path === 'aprs/aprs.c');
-assert(entry?.pinned && entry.manifest.version === '1.7', 'SQ3A 1.7 comes from the site catalog');
-const code = codeOf(entry), sq3a = await buildCode(code);
-assert(sq3a.name === 'APRS' && sq3a.ver === 0x0107);
-console.log(`APRS SQ3A 1.7 built from the site's sources (${sq3a.size} bytes)`);
+const manifest = JSON.parse(readFileSync('apps/sq3a/aprs/manifest.json', 'utf8'));
+assert(entry?.pinned && entry.manifest.version === manifest.version, 'the site catalog contains the current SQ3A APRS');
+const [major, minor] = manifest.version.split('.').map(Number);
+const appVersion = major * 256 + minor;
+const code = codeOf(entry), sq3a = await buildCode(code, site);
+assert(sq3a.name === 'APRS' && sq3a.ver === appVersion);
+console.log(`APRS SQ3A ${manifest.version} built from the site's sources (${sq3a.size} bytes)`);
 
 let r = new Emu(extImage([sq3a], 'build/tmp/aprs_sq3a_empty.bin', null, true));
 try {
@@ -139,6 +144,20 @@ try {
   await r.injectFsk(encodeFifo(status));
   assert.match((await r.cmd('screen')).join('\n'), /SQ3TST/);
   await tncPacket(r, status);
+  const [m0] = await r.cmd('fsk');
+  await r.key('0');
+  await r.rx('144.800', true);
+  const [m1] = await r.cmd('fsk');
+  assert.equal(m1, m0.replace(' mode=0 ', ' mode=1 '), 'changing the modem mode keeps frequency and counters');
+  await r.injectFsk(encodeFifo(status, true));
+  assert.deepEqual(await r.cmd('tnc rx 0000'), ['tnc none']);
+  const rejected = Number(/ bad=(\d+)$/.exec(m1)[1]);
+  assert.equal(Number(/ bad=(\d+)$/.exec((await r.cmd('fsk'))[0])[1]), rejected + 1);
+  await r.injectFsk(encodeFifo(status));
+  await tncPacket(r, status);
+  await r.key('0');
+  assert.match((await r.cmd('fsk'))[0], / active=1 mode=0 /);
+  console.log('APRS M0 and M1 on 144.800 MHz pass the synthetic FIFO and FCS checks in one session');
   const message = packet(`:${'N0CALL'.padEnd(9)}:TEST WIADOMOSC`);
   await r.injectFsk(encodeFifo(message));
   assert.match((await r.cmd('screen')).join('\n'), /TEST WIADOMOSC/);
@@ -182,7 +201,7 @@ try {
 console.log('APRS app and VFO received AX.25, including a message, with checked FCS and binary TNC snapshots');
 console.log('PL/EU default, US AUTO, manual value, restart, original VFO and APRS modulation passed');
 
-const legacy = await buildExtra('aprs');
+const legacy = await buildExtra('aprs', site);
 const legacyFile = extImage([legacy], 'build/tmp/aprs_legacy.bin', null, true);
 const flash = readFileSync(legacyFile), app = 0x101000;
 const record = app + (flash[app + 14] - 2) * 0x1000;
@@ -213,7 +232,7 @@ try {
 }
 r = new Emu('build/tmp/aprs_migration.bin');
 try {
-  assert.equal((await radioInfo(r)).ext.find(m => m.name === 'APRS').ver, 0x0107);
+  assert.equal((await radioInfo(r)).ext.find(m => m.name === 'APRS').ver, appVersion);
   await r.select('LAMP PRESS', 'APRS');
   await r.key('LAMP');
   await r.rx('144.812', true);
