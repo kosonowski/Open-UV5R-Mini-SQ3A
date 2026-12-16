@@ -14,12 +14,12 @@ import { APP_ROOM, RUN_KB, appPicture, appAuthor, appTile } from './lib/appinfo.
 import { KINDS } from './lib/ufw.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
 import { t, textIn } from './lib/remote-locale.js';
-import { androidProgrammer } from './lib/android-link.js';
+import { androidProgrammer } from './lib/android-link.js?v=0217';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { language, number } from './lib/locale.js';
 import { catalogue, updates, warnings } from './lib/catalog-pl.js';
 import './lib/screenshot-preview.js';
-import { transferScreen } from './lib/transfer-screen.js';
+import { transferScreen } from './lib/transfer-screen.js?v=0217';
 
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
@@ -478,7 +478,7 @@ async function run(hostId, fn) {
   feedbackIn(hostId);
   document.dispatchEvent(new Event('radio-update-start'));
   busy = true; render();
-  transfer.start();
+  transfer.start(hostId === 'a-system-feedback');
   $('alog').textContent = '';
   $('a-transfer-details').hidden = true;
   msg('');
@@ -821,6 +821,7 @@ window.addEventListener('hashchange', () => {
 });
 window.addEventListener('pageshow', event => { if (event.persisted) refreshReleases(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshReleases(); });
+window.addEventListener('online', refreshReleases);
 
 // Only show the browser prompt for a known upgrade. Don't open a simultaneous
 // request on the radio or start writing when the user asks to see its details.

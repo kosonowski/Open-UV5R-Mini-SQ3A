@@ -119,6 +119,8 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .radio-import-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .radio-import[data-phase="good"] h2, .radio-import[data-phase="bad"] h2 { color: var(--import-tone); }
 .radio-transfer-active #a-activity { display: none; }
+#android-actions { flex-wrap: wrap; margin-block: .5rem; }
+#android-actions[hidden] { display: none; }
 .workspace-frame body { padding-inline-start: 0; }
 .workspace-frame :is(.site-nav, header[data-site]) { display: none; }
 #project-frame { display: block; border: 0; width: 100%; height: max(28rem, calc(100dvh - var(--head) - 5rem)); }
@@ -129,6 +131,22 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   background: var(--surface); color: var(--ink); box-shadow: 0 .45rem 1.8rem rgb(0 0 0 / .24);
 }
 .transfer-screen-body { padding: .8rem 1rem; }
+.transfer-screen-icon { display: none; }
+.firmware-transfer-active { overflow: hidden; overscroll-behavior: none; }
+.transfer-screen.full-transfer[open] {
+  display: grid; align-items: center; justify-items: center;
+  inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none;
+  border: 0; border-radius: 0; box-shadow: none; overflow: auto; overscroll-behavior: contain;
+  box-sizing: border-box; padding: max(1.25rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right))
+    max(1.25rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  background: var(--paper);
+}
+.full-transfer::backdrop { background: var(--paper); }
+.full-transfer .transfer-screen-body { inline-size: min(100%, 32rem); padding: 0; text-align: center; }
+.full-transfer .transfer-screen-icon { display: block; margin: 0 auto 1.25rem; border-radius: .9rem; }
+.full-transfer h2 { font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.2; margin-block-end: 1.5rem; }
+.full-transfer .transfer-screen-stage { min-block-size: 1.5em; margin-block-end: .65rem; }
+.full-transfer .transfer-screen-percent { text-align: center; font-weight: 650; color: var(--accent); }
 .transfer-screen h2 { margin: 0 0 .6rem; font-size: 1.1rem; }
 .transfer-screen-stage { font-weight: 650; }
 .transfer-screen progress { display: block; inline-size: 100%; block-size: .75rem; accent-color: var(--accent); }

@@ -1,0 +1,16 @@
+.app-splash { display: none; }
+.app-loading body > :not(.app-splash) { visibility: hidden; }
+.app-loading { overflow: hidden; }
+.app-loading .app-splash {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center;
+  gap: .8rem; background: var(--paper, #f4f7fb); color: var(--ink, #17253a);
+  font: 650 1.15rem system-ui, sans-serif;
+}
+.app-splash img { border-radius: 1.15rem; }
+.app-splash-spinner {
+  width: 1.3rem; height: 1.3rem; border: 2px solid var(--rule, #d6dfea);
+  border-top-color: var(--accent, #3358b8); border-radius: 50%; animation: splash-spin .8s linear infinite;
+}
+.app-splash-retry[hidden] { display: none; }
+@keyframes splash-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .app-splash-spinner { animation: none; } }

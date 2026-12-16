@@ -11,7 +11,7 @@ import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
 import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
-import { transferScreen } from './lib/transfer-screen.js';
+import { transferScreen } from './lib/transfer-screen.js?v=0217';
 
 initFlashLocale();
 const $ = id => document.getElementById(id);
@@ -549,10 +549,11 @@ $('b-flash').addEventListener('click', async () => {
   $('flash-log').textContent = '';
   state.trace = []; state.flashing = true; $('progress').value = 0; refresh();
   let link;
+  transfer.start(true);
+  transfer.stage(language === 'pl' ? 'Wybierz przewód programujący…' : 'Choose the programming cable…');
   try {
     const port = await navigator.serial.requestPort();
     link = new WebSerialLink(port);
-    transfer.start();
     transfer.stage(tr('sendingFirmware', 'Sending firmware to the radio…'));
     await link.open(APP_BAUD);
     const [ok, text] = await flashRadio(link, state.img, {
@@ -702,3 +703,4 @@ function status() {
 })();
 
 $('phone-note').hidden = 'serial' in navigator;
+document.dispatchEvent(new Event('sq3a-ready'));

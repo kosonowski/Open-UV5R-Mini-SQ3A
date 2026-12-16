@@ -34,3 +34,4 @@ if (!redirectOldLink()) {
     }
   }
 }
+document.dispatchEvent(new Event('sq3a-ready'));

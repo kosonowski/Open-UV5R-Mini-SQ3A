@@ -25,8 +25,16 @@
 <meta name="apple-mobile-web-app-title" content="SQ3A Edition">
 <meta name="theme-color" content="#f4f7fb">
 <script src="theme.js"></script>
+<link rel="stylesheet" href="startup.css?v=1">
+<script src="startup.js?v=1"></script>
 </head>
 <body>
+<div class="app-splash" role="status" aria-label="UV-5R Mini">
+  <img src="img/app-192.png" width="76" height="76" alt="">
+  <strong>UV-5R Mini</strong>
+  <span class="app-splash-spinner" aria-hidden="true"></span>
+  <button type="button" class="app-splash-retry" hidden></button>
+</div>
 <header class="top" data-site="about"></header>
 
 <main class="wrap about-page">
@@ -192,7 +200,7 @@
     </div>
   </section>
 </main>
-<script type="module" src="about.js"></script>
+<script type="module" src="about.js?v=app-start"></script>
 <script type="module" src="lib/pwa.js"></script>
 </body>
 </html>
