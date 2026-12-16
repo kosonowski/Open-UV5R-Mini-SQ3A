@@ -654,19 +654,37 @@ static void copy_text(char *d, const char *s, unsigned n)
 
 #define KEY_NOTE_COUNT 4u
 #define KEY_NOTE_MS 2200u
-static struct {
-	char text[KEY_NOTE_COUNT][sizeof ((UiMain_t *)0)->bottom];
+typedef struct {
+	char text[sizeof ((UiMain_t *)0)->bottom];
 	uint16_t visible_ms;
-	uint8_t first, count;
+} KeyNote_t;
+static struct {
+	KeyNote_t items[KEY_NOTE_COUNT + 1u];
+	uint8_t read_index, write_index;
 } s_key_notes __attribute__((section(".ui_bss.notifications")));
+
+#define LATEST_KEY_NOTE s_key_notes.items[KEY_NOTE_COUNT]
+
+static void key_note_text(KeyNote_t *item, const char *text)
+{
+	copy_text(item->text, UI_Local(text), sizeof item->text);
+}
 
 static __attribute__((noinline)) void key_note(const char *text)
 {
-	/* Keep the current and oldest waiting messages. On overflow, retain the newest result as well. */
-	if (s_key_notes.count < KEY_NOTE_COUNT)
-		s_key_notes.count++;
-	unsigned slot = (s_key_notes.first + s_key_notes.count - 1u) % KEY_NOTE_COUNT;
-	copy_text(s_key_notes.text[slot], UI_Local(text), sizeof s_key_notes.text[slot]);
+	/* On overflow keep the current, oldest waiting and newest results. */
+	if ((uint8_t)(s_key_notes.write_index - s_key_notes.read_index) < KEY_NOTE_COUNT)
+		s_key_notes.write_index++;
+	unsigned slot = (s_key_notes.write_index - 1u) % KEY_NOTE_COUNT;
+	KeyNote_t *item = &s_key_notes.items[slot];
+	item->visible_ms = 0;
+	key_note_text(item, text);
+}
+
+static void key_note_latest(const char *text)
+{
+	LATEST_KEY_NOTE.visible_ms = 1u;
+	key_note_text(&LATEST_KEY_NOTE, text);
 }
 
 /* Broadcast FM in the VFO (release 1.0.0, ROADMAP 3.13): the WFM bandwidth on a frequency the MCU's FM receiver
@@ -1147,14 +1165,15 @@ static void main_view(UiMain_t *v, uint16_t elapsed)
 	} else if (st == RADIO_TX && RADIO_TxToneOn() && s_key_held == KEY_EQUALS) {
 		copy_text(v->bottom, "1750 HZ", sizeof v->bottom);
 		v->bottom_color = COLOR_WARN;
-	} else if (s_key_notes.count && st != RADIO_TX && !s_entry_len) {
-		copy_text(v->bottom, s_key_notes.text[s_key_notes.first], sizeof v->bottom);
+	} else if ((LATEST_KEY_NOTE.visible_ms || s_key_notes.read_index != s_key_notes.write_index) && st != RADIO_TX && !s_entry_len) {
+		/* Rapid adjustments use their own slot and pause the normal queue while visible. */
+		unsigned slot = LATEST_KEY_NOTE.visible_ms ? KEY_NOTE_COUNT : s_key_notes.read_index % KEY_NOTE_COUNT;
+		KeyNote_t *item = &s_key_notes.items[slot];
+		copy_text(v->bottom, item->text, sizeof v->bottom);
 		v->bottom_color = COLOR_INFO;
-		s_key_notes.visible_ms += elapsed;
-		if (s_key_notes.visible_ms >= KEY_NOTE_MS) {
-			s_key_notes.visible_ms = 0;
-			s_key_notes.first = (s_key_notes.first + 1u) % KEY_NOTE_COUNT;
-			s_key_notes.count--;
+		if ((item->visible_ms += elapsed) >= KEY_NOTE_MS) {
+			item->visible_ms = 0;
+			s_key_notes.read_index += slot != KEY_NOTE_COUNT;
 		}
 	} else if (RADIO_MonitorOn() && st != RADIO_TX) {
 		copy_text(v->bottom, UI_Local("MONITOR"), sizeof v->bottom);
@@ -1950,8 +1969,8 @@ static bool set_setting(const SetItem_t *it, int at)
 			s_dtmf[0] = 0;
 			s_dtmf_ms = 0;
 		} else if (it->var == &gSq3a.language) {
-			s_key_notes.count = 0;
-			s_key_notes.visible_ms = 0;
+			s_key_notes.read_index = s_key_notes.write_index;
+			LATEST_KEY_NOTE.visible_ms = 0;
 		} else if (it->var == &gSq3a.dw_resume_s && DW_ManualActive())
 			DW_ManualDelay((uint16_t)(gSq3a.dw_resume_s * 1000u));
 		else if (it->var == &gSq3a.mw_return && mw_on_a() && !s_scan_paused && !s_asc.clock.held && !s_asc.reply_listen)
@@ -3894,7 +3913,7 @@ static void lamp_step(void)
 	s_lamp_ms = 0;
 	IO_Lamp(s_lamp_mode != LAMP_OFF);
 	if (s_screen == SCREEN_MAIN)
-		key_note(LAMP_MODES[s_lamp_mode].label);
+		key_note_latest(LAMP_MODES[s_lamp_mode].label);
 }
 
 static void lamp_tick(void)
@@ -3932,7 +3951,7 @@ static bool key_fn(KEY_Code_t k, bool held)
 		menu_change(M_STEP, +1);
 		copy_text(t, UI_Local("STEP "), sizeof t);
 		copy_text(t + 5, fmt_step(b, RADIO_Step()), sizeof t - 5u);
-		key_note(t);
+		key_note_latest(t);
 		changed();
 #if SETTINGS_ENABLE_SAVE
 		save_soon();
@@ -7312,7 +7331,7 @@ static void key_action(uint8_t a)
 		copy_text(t, UI_Local("SQUELCH "), sizeof t);
 		t[8] = (char)('0' + gVfo.squelch);
 		t[9] = 0;
-		key_note(t);
+		key_note_latest(t);
 		break;
 	}
 	case KA_REVERSE:                     /* listen on a repeater's input, send on its output; again: back */

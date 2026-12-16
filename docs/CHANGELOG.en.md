@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Key shortcuts such as Reverse, VFO selection, squelch and flashlight mode show brief confirmations on the bottom bar in the radio’s display language. A queue displays them in order, while the transmit timeout and system messages take priority.
+- Key shortcuts such as Reverse, VFO selection, squelch and flashlight mode show brief confirmations on the bottom bar in the radio’s display language. Flashlight mode, squelch and tuning step immediately show the latest value. Other confirmations appear in order. The transmit timeout and system messages pause confirmation display timers.
 
 - The programmer's buttons and the **Back up first** checkbox share the same right edge.
 

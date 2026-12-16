@@ -336,8 +336,8 @@ if (process.argv.includes('--key-notes')) {
     await r.wait(5000);
 
     const messages = [
-      ['REVERSE', 'REVERSE OFF', 'SQUELCH 4', 'SQUELCH 5'],
-      ['ZAMIANA RX/TX', 'POWR\x85T RX/TX', 'BRAMKA  4', 'BRAMKA  5'],
+      ['REVERSE', 'REVERSE OFF', 'MONITOR ON', 'MONITOR OFF'],
+      ['ZAMIANA RX/TX', 'POWR\x85T RX/TX', 'MONITOR W\x83.', 'MONITOR WY\x83.'],
     ];
     for (const [language, expected] of messages.entries()) {
       await r.setting('LANGUAGE', language);
@@ -347,13 +347,19 @@ if (process.argv.includes('--key-notes')) {
       await shortcut('AB');
       check(notices().at(-1) === expected[0],
         `Reverse stays visible when the next shortcut is pressed (language ${language})`);
-      await shortcut('UP');
-      await shortcut('UP');
+      await shortcut('9');
+      await shortcut('9');
       await r.wait(9500);
       const drawn = [...new Set(notices().filter(text => expected.includes(text)))];
       check(drawn.join('|') === expected.join('|'),
-        `four confirmations appear in order with each squelch value preserved (language ${language}): ${drawn.join(' / ')}`);
+        `four confirmations appear in order (language ${language}): ${drawn.join(' / ')}`);
       check(!expected.includes(notices().at(-1)), 'the last confirmation expires');
+      for (const value of [4, 5]) {
+        await shortcut('UP');
+        check(notices().at(-1) === (language ? 'BRAMKA  ' : 'SQUELCH ') + value,
+          `squelch immediately shows the latest value ${value} (language ${language})`);
+      }
+      await r.wait(2600);
     }
 
     r.displayEvents.length = 0;
@@ -368,11 +374,22 @@ if (process.argv.includes('--key-notes')) {
 
     await r.setting('LANGUAGE', 0);
     r.displayEvents.length = 0;
-    for (let i = 0; i < 5; i++) await r.key('LAMP');
-    await r.wait(9500);
-    const lamp = [...new Set(notices().filter(text => text.startsWith('FLASHLIGHT')))];
-    check(lamp.join('|') === 'FLASHLIGHT ON|FLASHLIGHT: 5S|FLASHLIGHT: 3S|FLASHLIGHT OFF',
-      `a burst keeps the active message, earlier waiting entries and the final lamp state: ${lamp.join(' / ')}`);
+    await shortcut('AB');
+    for (const mode of ['ON', ': 5S', ': 3S', ': 1S', 'OFF']) {
+      const expected = 'FLASHLIGHT' + (mode.startsWith(':') ? mode : ' ' + mode);
+      await r.key('LAMP');
+      check(notices().at(-1) === expected, `flashlight immediately shows ${expected}`);
+    }
+
+    await r.control('PTT a 100');
+    await r.wait(6500);
+    const afterLamp = notices();
+    const tx = afterLamp.findIndex(text => text.startsWith('TOT '));
+    const lamp = afterLamp.lastIndexOf('FLASHLIGHT OFF');
+    check(tx >= 0 && lamp > tx, 'the current flashlight message returns after TOT');
+    check(afterLamp.lastIndexOf('REVERSE') > lamp, 'the earlier Reverse message returns when the flashlight message expires');
+    check(afterLamp.slice(tx).filter(text => text.startsWith('FLASHLIGHT')).every(text => text === 'FLASHLIGHT OFF'),
+      'no old flashlight mode appears after the interruption');
   } finally { r.end(); }
   process.exit(bad ? 1 : 0);
 }
