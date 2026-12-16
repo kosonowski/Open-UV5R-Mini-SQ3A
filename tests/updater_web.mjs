@@ -1,5 +1,6 @@
 // The web page's updater (web/lib/updater.js over lib/remote.js's line protocol) against the real updater on the PC
 // (tests/updater_host.c), over a link that loses and damages lines. Run by tests/updater_host.py.
+import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
@@ -9,6 +10,28 @@ import { shelf } from '../web/lib/market.js';
 import { systemOf, modulesOf } from '../web/lib/patch.js';
 import { cfgCode, cfgSwitches } from '../web/lib/cfg.js';
 import { buildName } from '../web/lib/versions.js';
+
+// An interrupted move can be retried while the old copy is still installed.
+const original = { id: 42, name: 'REPEATERS', at: 0x1E5D000, size: 22792 };
+const replacement = { ...original, ext: true, api: 0x10000, size: 3, crc: 1,
+  data: Uint8Array.of(1, 2, 3), gone: [original] };
+const radio = { layout: 4, api: replacement.api, mods: [original] };
+const seen = [];
+const stub = {
+  async cmd(line) {
+    seen.push(line);
+    if (line === 'up end' && this.fail) throw new Error('flash error');
+  },
+  exclusive: run => run(),
+  async send() { this.onReply('ok'); },
+};
+stub.fail = true;
+await assert.rejects(install(stub, radio, null, { mods: [replacement] }), /flash error/);
+assert(!seen.some(line => line.startsWith('up rm')));
+stub.fail = false;
+seen.length = 0;
+await install(stub, radio, null, { mods: [replacement] });
+assert.deepEqual(seen, ['up xmod 3 1', 'up end', 'up rm 1E5D000', 'up done']);
 
 const [, , exe, image, out, next] = process.argv;
 const p = spawn(exe, [image, out]);

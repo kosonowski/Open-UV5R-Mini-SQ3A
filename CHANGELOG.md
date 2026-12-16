@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Przemienniki** instaluje się domyślnie jako dodatek w pamięci zewnętrznej. Przeniesienie wcześniejszej kopii wbudowanej zwalnia 32 KiB w głównej pamięci flash. Instalator podaje limit 76 KiB dla aplikacji wbudowanych we współczesnym układzie pamięci.
+
 - Układ **Duże nazwy** obsługuje styl ikon VFO, wyłączenie i styl S-metru oraz odczyt dBm. Oznaczenie aktywnego VFO korzysta z granatowego tła, jasnoniebieskiego w trybie dziennym lub przyciemnienia drugiej strony.
 
 ## S.1.49 · 16 grudnia 2026

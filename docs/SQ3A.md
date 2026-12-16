@@ -195,9 +195,9 @@ Na stronie jest widoczna data danych z [Przemienniki.eu](https://przemienniki.eu
 
 ### Przemienniki na radiu
 
-Domyślna kompilacja zawiera **Przemienniki**, **Baterię**, **Miernik sygnału**, **Informacje o Bluetooth** i **Programowanie przez Bluetooth**. Po pełnej instalacji otwórz je z listy aplikacji w radiu. Zestaw można zmienić w opcjach kompilacji instalatora. Narzędzia Bluetooth wymagają kompilacji z BLE, a programowanie korzysta z domyślnie włączonej obsługi CHIRP i sparowanego urządzenia.
+Domyślna kompilacja zawiera **Baterię**, **Miernik sygnału**, **Informacje o Bluetooth** i **Programowanie przez Bluetooth**. Po pełnej instalacji otwórz je z listy aplikacji w radiu. W ustawieniach kompilacji można także wybrać wbudowaną kopię przemienników. Narzędzia Bluetooth wymagają kompilacji z BLE, a programowanie korzysta z domyślnie włączonej obsługi CHIRP i sparowanego urządzenia.
 
-Na radiu ze starszym firmware obsługującym katalog aplikację **Przemienniki** można doinstalować z zakładki **Dodatki**. Katalog działa bez internetu. Obejmuje polskie przemienniki analogowe FM 2 m i 70 cm oznaczone w źródle jako działające lub testowane.
+W programatorze otwórz **Dodatki → Przemienniki** i wybierz **Zainstaluj**. Jeśli radio ma kopię wbudowaną, wybierz **Przenieś**. Programator zwalnia 32 KiB w głównej pamięci dopiero po przyjęciu dodatku przez radio. Przy przeniesieniu ustawienia skanowania mogą wymagać ponownego ustawienia. Katalog działa w radiu bez internetu. Obejmuje polskie przemienniki analogowe FM 2 m i 70 cm oznaczone w źródle jako działające lub testowane.
 
 - **GÓRA/DÓŁ** wybiera pozycję. **1** otwiera wyszukiwanie po fragmencie znaku. Klawisz **#** w polu tekstowym przełącza litery i cyfry.
 - **V/M** otwiera listę okręgów znaków **SR0–SR9**. Wybierz cyfrę lub użyj strzałek i zatwierdź przez **MENU**. Tu widać datę katalogu.

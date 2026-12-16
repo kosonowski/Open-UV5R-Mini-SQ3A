@@ -8,10 +8,10 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { baseFS, compile, link } from '../web/lib/buildcore.js';
 import { SDK_LIBS, BUILTINS } from '../web/lib/plan.js';
-import { hasNeeds, buildUser, forShelf, place, pickId, siteSlots, versionOf, nameOf, complaints, unitsOf } from '../web/lib/userapp.js';
+import { hasNeeds, buildUser, forShelf, shelfId, place, pickId, siteSlots, versionOf, nameOf, complaints, unitsOf } from '../web/lib/userapp.js';
 import { splitFiles, joinFiles, sourcesOf } from '../web/lib/appfiles.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
-import { APPS } from '../web/lib/appinfo.js';
+import { APPS, appRoomOf, roomOfVersion } from '../web/lib/appinfo.js';
 import { entry, ourRows, fetchOurs, sumOf, OURS } from '../web/lib/ours.js';
 import { withApp } from '../web/lib/ownbuild.js';
 import { appNames, appCode, buildCode, extImage, manifestOf, sourcesOfApp, APPS_DIR } from './userbuild.mjs';
@@ -86,6 +86,11 @@ for (const [n, name, id] of [['calc', 'CALC', 33], ['breakout', 'BREAKOUT', 9], 
 let full = '';
 try { forShelf(built.bitchat.m.data, { ...radio, shelf: { ...radio.shelf, free: 0 }, ext: [], all: [] }, 'BITCHAT', ''); } catch (e) { full = e.message; }
 check(/no room for BITCHAT in the external/.test(full), 'full: ' + full);
+const builtInRepeaters = { id: 42, name: 'REPEATERS', at: 0x1E5D000, ver: 0x103, size: 22792 };
+const repeatersId = shelfId([builtInRepeaters], 'REPEATERS');
+check(repeatersId.id === 42 && repeatersId.gone[0] === builtInRepeaters, 'Repeaters keeps its ID when moved out of main flash');
+check(shelfId([], 'REPEATERS', '#define APP_ID 42').id === 42, 'fresh external Repeaters uses its reserved ID');
+check(roomOfVersion(files) === 76 && appRoomOf(4, true) === 76 && appRoomOf(3, true) === 84, 'each layout reports its own flash capacity');
 // the page's rows
 const market = { versions: [{ sha: 'a', api: 0x10000 | 5, apps: [] }, { sha: 'b', api: 0x10000 | 4, apps: [], extra: ents.filter(e => e.name !== 'SAT').map(e => ({ name: e.name, sum: e.sum, size: 900, crc: 1, api: 1, file: 'f' })) }] };
 const st = have => Object.fromEntries(ourRows(ents, market, have).map(x => [x.name, x.state + (x.move ? ' move' : '')]));
@@ -167,9 +172,11 @@ check(n >= 1, 'at least one');
 check(place(mods, 4, slots) === null, 'no room: none');
 check(place(mods.filter(m => !m.name.startsWith('OWN')), 4, slots) !== null, 'people\'s own out: room again');
 const def = slots.filter(s => !s.off).map(s => ({ at: s.at, id: s.id, size: s.units * UNIT, name: 'X' + s.id }));
-const pads = []; for (const at of [0x1E55000, 0x1E5A000]) pads.push({ at, id: 30, size: 9, name: 'A' });
-for (let at = 0x1E56000; at < 0x1E5A000; at += UNIT) pads.push({ at, id: 30, size: 9, name: 'A' });
-if (slots.some(s => s.off)) check(place(def, 6, slots) === 0x1E56000 && slots.find(s => s.at === place([...def, ...pads], 1, slots))?.off, 'the next one where an app sits that is off by default, 12 KB in one piece without it');
+const repeaterSlot = slots.find(s => s.id === 42);
+const earlier = { at: MODULES, size: repeaterSlot.at - MODULES };
+check(repeaterSlot.off && place(def, 6, slots) !== null &&
+  place([...def, earlier], repeaterSlot.units, slots) === repeaterSlot.at,
+  'the former Repeaters slot makes 32 KB available for other apps');
 mods = [{ at: MODULES, id: 30, size: 900, name: 'HELLO' }];
 check(pickId(mods, 'HELLO').id === 30 && pickId(mods, 'OTHER').id === 31 && place(mods, 1, slots, mods[0]) === MODULES, 'the same app again: its id and place');
 check(place([...mods, { at: MODULES + UNIT, id: 1, size: 800, name: 'B' }], 2, slots, mods[0]) !== MODULES, 'grown: another place');

@@ -70,7 +70,8 @@ ENABLE_APP_WEATHER  ?= 1
 ENABLE_APP_HEARD    ?= 1
 # Standard SQ3A tools in main flash. Add-ons with the same names can still be updated on the external shelf.
 ENABLE_APP_STD_BATTERY   ?= 1
-ENABLE_APP_STD_REPEATERS ?= 1
+# REPEATERS is installed from Add-ons by default. Keep the built-in switch for custom images.
+ENABLE_APP_STD_REPEATERS ?= 0
 ENABLE_APP_STD_SIGNAL    ?= 1
 ENABLE_APP_STD_BTINFO    ?= 1
 ENABLE_APP_STD_BTCPS     ?= 1

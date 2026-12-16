@@ -9,7 +9,8 @@ export const HEADER = 'src/app/userapp.h';
 export const ID_MIN = 30, ID_MAX = 39;              // the ids of apps that aren't in a build: the site's are below
 const ID_MORE = [64, 127];                          // and these, when the radio has a shelf (95 until 1.0.18; BUTTON MAP takes up to 127 since)
 const MOVED = [9, 10, 22, 25, 26,                     // apps that were in a build once and kept their ids
-  3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 23, 24, 27, 28];   // and those moved for 1.0.18 (Sean, 2026-12-03)
+  3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 23, 24, 27, 28,
+  42];                                             // the SQ3A repeater catalogue
 const F_BT = 1, F_SHARED = 4, F_RUN = 8, F_QUIET = 16, F_MODE = 64;   // src/module/map.h
 export const MAX_SIZE = 0x4000;                     // what a radio takes in one go (SCRATCH_LEN)
 const RAM = 0x2A900, RAM_LEN = 1536;                // the RAM apps share, cleared when one opens
