@@ -6,9 +6,9 @@ import { complaints, nameOf } from './lib/userapp.js';
 import { splitFiles, joinFiles, mainOf, checkNames, NAME_OK } from './lib/appfiles.js';
 import { applyManifest } from './lib/repos.js';
 import { verText } from './lib/patch.js';
-import { installOwn, radioApps, radioHave, ourNames, marketVersion } from './apps.js';
+import { installOwn, radioApps, radioHave, ourNames, marketVersion } from './apps.js?v=0217';
 import { t } from './lib/remote-locale.js';
-import { downloadFile } from './lib/android-link.js';
+import { downloadFile } from './lib/android-link.js?v=0217';
 
 const $ = id => document.getElementById(id);
 const STORE = 'uv5r-own-apps';                      // {draft, apps: {NAME: code}}

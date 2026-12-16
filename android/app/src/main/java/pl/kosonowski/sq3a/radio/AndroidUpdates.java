@@ -24,6 +24,7 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.function.BooleanSupplier;
 
 /** GitHub Pages release discovery and a signature-preserving, user-confirmed Android update. */
 final class AndroidUpdates implements AutoCloseable {
@@ -32,6 +33,8 @@ final class AndroidUpdates implements AutoCloseable {
     private final Activity activity;
     private final java.util.concurrent.ExecutorService worker = Executors.newSingleThreadExecutor();
     private final long installedCode;
+    private final BooleanSupplier blocked;
+    private long offered;
     private boolean running;
     private volatile boolean closed;
 
@@ -49,8 +52,9 @@ final class AndroidUpdates implements AutoCloseable {
 
     record Firmware(String current, String newer) {}
 
-    AndroidUpdates(Activity activity) {
+    AndroidUpdates(Activity activity, BooleanSupplier blocked) {
         this.activity = activity;
+        this.blocked = blocked;
         try {
             installedCode = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).getLongVersionCode();
         } catch (PackageManager.NameNotFoundException ex) { throw new IllegalStateException(ex); }
@@ -77,8 +81,11 @@ final class AndroidUpdates implements AutoCloseable {
                 activity.runOnUiThread(() -> {
                     running = false;
                     if (closed || activity.isFinishing()) return;
-                    if (release.code() > installedCode) offer(release);
-                    else if (manual) message(R.string.apk_current);
+                    if (release.code() > installedCode) {
+                        if ((!manual && release.code() == offered) || blocked.getAsBoolean()) return;
+                        offered = release.code();
+                        offer(release);
+                    } else if (manual) message(R.string.apk_current);
                 });
             } catch (Exception ex) {
                 activity.runOnUiThread(() -> { running = false; if (manual && !closed) message(R.string.apk_check_failed); });

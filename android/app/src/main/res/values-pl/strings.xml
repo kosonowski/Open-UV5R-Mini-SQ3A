@@ -116,4 +116,6 @@
     <string name="support">Zgłoszenia SQ3A na GitHubie</string>
     <string name="increase">W górę</string>
     <string name="decrease">W dół</string>
+    <string name="radio_connection_channel">Połączenie z radiem</string>
+    <string name="radio_session_active">Sesja radia jest aktywna</string>
 </resources>

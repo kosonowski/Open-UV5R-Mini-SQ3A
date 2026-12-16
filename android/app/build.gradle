@@ -9,8 +9,8 @@ android {
         applicationId 'pl.kosonowski.sq3a.radio'
         minSdk 31
         targetSdk 36
-        versionCode 18
-        versionName '0.2.16'
+        versionCode 19
+        versionName '0.2.17'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -28,10 +28,23 @@ tasks.register('copyRadioLabels', Sync) {
 }
 android.sourceSets.main.assets.srcDir(radioLabels)
 def programmerAssets = layout.buildDirectory.dir('generated/programmer')
+def offlineSite = providers.gradleProperty('programmerOfflineSite')
 tasks.register('copyProgrammer', Sync) {
     from(rootProject.file('../web')) {
         include 'remote.html', 'app.webmanifest', '*.js', '*.css', 'lib/**', 'data/**', 'img/**', 'examples/**', 'vendor/**'
-        exclude 'sw.js', 'home.js', 'app.js'
+        include 'index.html'
+        exclude 'sw.js', 'app.js'
+    }
+    if (offlineSite.isPresent()) {
+        def site = file(offlineSite.get())
+        def meta = new groovy.json.JsonSlurper().parse(new File(site, 'meta.json'))
+        from(site) {
+            include 'versions/index.json', "versions/${meta.head}.json", 'apps/index.json',
+                    'market/index.json', "market/${meta.head}/**", 'toolchain/llvm.wasm.gz',
+                    'toolchain/clang-include.json', 'toolchain/libclang_rt.builtins.a', 'sdk/*.a'
+            // AAPT strips a trailing .gz when packaging assets. Keep the WASM bytes compressed.
+            rename { it == 'llvm.wasm.gz' ? 'llvm.wasm.gz.asset' : it }
+        }
     }
     into programmerAssets.map { it.dir('programmer') }
 }

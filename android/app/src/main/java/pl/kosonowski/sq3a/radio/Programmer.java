@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.net.ConnectivityManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.print.PrintManager;
@@ -28,6 +29,8 @@ import java.net.URL;
 import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 
 /** Runs the packaged programmer on a private HTTPS origin. Only the local page receives the radio port. */
@@ -41,16 +44,16 @@ final class Programmer {
             + "|sdk/[A-Za-z0-9_.-]+\\.a|toolchain/(?:[A-Za-z0-9_.-]+/)?(?:llvm\\.wasm\\.gz|clang-include\\.json|libclang_rt\\.builtins\\.a))$");
     private static final String CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
             + "img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; "
-            + "worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+            + "worker-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
     private static final int PICK_FILE = 31, SAVE_FILE = 32;
     private final Activity activity;
-    private final RadioSession link;
+    private final BiConsumer<byte[], Consumer<Boolean>> transport;
     private final Executor worker;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private final Runnable disconnect;
+    private final Consumer<String> action;
     private final WebView view;
     private final String language;
-    private final boolean ble;
+    private String connection = "offline";
     private WebMessagePort endpoint;
     private ValueCallback<Uri[]> filePicker;
     private byte[] exportBytes;
@@ -58,13 +61,13 @@ final class Programmer {
     private boolean closed;
 
     @SuppressLint("SetJavaScriptEnabled")
-    Programmer(Activity activity, RadioSession link, Executor worker, boolean ble, String language, Runnable disconnect) {
+    Programmer(Activity activity, Executor worker, String language, BiConsumer<byte[], Consumer<Boolean>> transport,
+               Consumer<String> action) {
         this.activity = activity;
-        this.link = link;
+        this.transport = transport;
         this.worker = worker;
-        this.ble = ble;
         this.language = language;
-        this.disconnect = disconnect;
+        this.action = action;
         view = new WebView(activity);
         var settings = view.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -97,17 +100,28 @@ final class Programmer {
 
             @Override public boolean shouldOverrideUrlLoading(WebView web, WebResourceRequest request) {
                 var url = request.getUrl();
-                if (!request.isForMainFrame()) return true;
+                if (!request.isForMainFrame()) return !HOST.equals(url.getHost()) || !"/index.html".equals(url.getPath());
                 if (localPage(url)) return false;
-                if ("https".equals(url.getScheme()) && !HOST.equals(url.getHost())) {
+                if ("https".equals(url.getScheme())) {
+                    if (HOST.equals(url.getHost())) url = url.buildUpon().authority("uv5r.sq3a.pl").build();
                     try { activity.startActivity(new Intent(Intent.ACTION_VIEW, url)); }
                     catch (android.content.ActivityNotFoundException ignored) { /* no external browser */ }
                 }
                 return true;
             }
 
+            @Override public void onPageStarted(WebView web, String url, android.graphics.Bitmap favicon) {
+                if (endpoint != null) endpoint.close();
+                endpoint = null;
+            }
+
             @Override public void onPageFinished(WebView web, String url) {
                 if (closed || endpoint != null || !localPage(Uri.parse(url))) return;
+                var selected = Uri.parse(url).getQueryParameter("lang");
+                if (("pl".equals(selected) || "en".equals(selected)) && !selected.equals(language)) {
+                    AppLanguage.select(activity, selected);
+                    return;
+                }
                 var ports = view.createWebMessageChannel();
                 endpoint = ports[0];
                 endpoint.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
@@ -117,14 +131,25 @@ final class Programmer {
                         }
                     }
                 });
-                view.postWebMessage(new WebMessage(ble ? "sq3a-ble" : "sq3a-usb", new WebMessagePort[]{ports[1]}), ORIGIN);
+                view.postWebMessage(new WebMessage("sq3a-host", new WebMessagePort[]{ports[1]}), ORIGIN);
             }
         });
     }
 
     WebView view() { return view; }
 
-    void start(boolean review) { view.loadUrl(ORIGIN + "/remote.html?lang=" + language + (review ? "#updates" : "#tools")); }
+    void start(String route) { view.loadUrl(ORIGIN + "/remote.html?lang=" + language + "#" + route); }
+
+    String route() {
+        return view.getUrl() == null ? "remote" : Uri.parse(view.getUrl()).getFragment();
+    }
+
+    void connection(String state) {
+        connection = state;
+        send("connection", 0, connection);
+    }
+
+    void gps(String position) { send("gps", 0, position); }
 
     private static boolean localPage(Uri uri) {
         return "https".equals(uri.getScheme()) && HOST.equals(uri.getHost()) && "/remote.html".equals(uri.getPath())
@@ -135,17 +160,16 @@ final class Programmer {
         if (path == null || !PATH.matcher(path).matches() || path.contains("..")) return missing();
         String mime = mime(path);
         Map<String, String> headers = Map.of("Content-Security-Policy", CSP, "X-Content-Type-Options", "nosniff");
-        try {
-            return new WebResourceResponse(mime, encoding(mime), 200, "OK", headers, activity.getAssets().open("programmer" + path));
-        } catch (IOException ignored) { /* metadata and firmware are fetched as data only */ }
-        if (!DATA.matcher(path).matches()) return missing();
+        if (!DATA.matcher(path).matches()) return bundled(path, mime, headers);
+        var network = activity.getSystemService(ConnectivityManager.class);
+        if (network == null || network.getActiveNetwork() == null) return bundled(path, mime, headers);
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(SITE + path.substring(1)).openConnection();
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(8000);
             connection.setReadTimeout(15000);
-            if (connection.getResponseCode() != 200) { connection.disconnect(); return missing(); }
+            if (connection.getResponseCode() != 200) { connection.disconnect(); return bundled(path, mime, headers); }
             var source = connection;
             var stream = new FilterInputStream(source.getInputStream()) {
                 @Override public void close() throws IOException {
@@ -157,6 +181,16 @@ final class Programmer {
             return new WebResourceResponse(mime, encoding(mime), 200, "OK", headers, stream);
         } catch (IOException ex) {
             if (connection != null) connection.disconnect();
+            return bundled(path, mime, headers);
+        }
+    }
+
+    private WebResourceResponse bundled(String path, String mime, Map<String, String> headers) {
+        String asset = path.equals("/toolchain/llvm.wasm.gz") ? path + ".asset" : path;
+        try {
+            return new WebResourceResponse(mime, encoding(mime), 200, "OK", headers,
+                    activity.getAssets().open("programmer" + asset));
+        } catch (IOException absent) {
             return missing();
         }
     }
@@ -194,16 +228,10 @@ final class Programmer {
                     String encoded = message.getString("data");
                     if (encoded.length() > 22_000) { send("error", id, "write"); return; }
                     byte[] bytes = Base64.getDecoder().decode(encoded);
-                    worker.execute(() -> {
-                        try {
-                            link.writeRaw(bytes);
-                            ui.post(() -> send("ok", id, ""));
-                        } catch (IOException | SecurityException ex) {
-                            ui.post(() -> send("error", id, "write"));
-                        }
-                    });
+                    transport.accept(bytes, success -> send(success ? "ok" : "error", id, success ? "" : "write"));
                 }
-                case "disconnect" -> disconnect.run();
+                case "ready" -> send("connection", 0, connection);
+                case "disconnect", "ble", "usb", "gps", "apk-update", "pairing-help", "screen-on", "screen-off" -> action.accept(message.getString("type"));
                 case "save" -> save(id, message);
                 case "print" -> {
                     var printing = activity.getSystemService(PrintManager.class);

@@ -1,6 +1,17 @@
 // Android app versions, newest first. These entries are independent of firmware releases.
 export default [
   {
+    version: '0.2.17',
+    pl: { topic: 'Wspólny programator i praca offline', changes: [
+      'Programator WWW otwiera się od razu. Kanały, strefy, kopie i dołączony katalog działają także bez internetu.',
+      'Usługa Androida utrzymuje połączenie z radiem w tle i ponawia je po utracie zasięgu. Aktualizacja firmware ma pełnoekranowy postęp.',
+    ] },
+    en: { topic: 'Shared programmer and offline use', changes: [
+      'The web programmer opens directly. Channels, zones, backups and the bundled catalogue also work offline.',
+      'An Android service keeps the radio session in the background and retries after a connection loss. Firmware updates use a full-screen progress view.',
+    ] },
+  },
+  {
     version: '0.2.16',
     pl: { topic: 'Diagnostyka radia i aktualizacje dodatków', changes: [
       'Zakładka Diagnostyka pokazuje na żywo pomiary APRS i dziennik komunikacji z radiem.',

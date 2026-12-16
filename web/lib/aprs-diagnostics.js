@@ -1,4 +1,4 @@
-import { downloadFile } from './android-link.js';
+import { downloadFile } from './android-link.js?v=0217';
 import { language } from './locale.js';
 import { t } from './remote-locale.js';
 import { diagnosticsTimeline } from './radio-diagnostics.js';

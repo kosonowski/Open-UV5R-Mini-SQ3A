@@ -1,19 +1,20 @@
 // remote.html: the link to the radio, the Apps tab (apps.js) and the remote control. lib/remote.js does the protocol.
 import { SerialRemote, BleRemote, parseScreen, Picture } from './lib/remote.js';
-import { androidProgrammer, attachAndroidRadio, AndroidRadioLink } from './lib/android-link.js';
+import { androidProgrammer, attachAndroidRadio, AndroidRadioLink, androidAction } from './lib/android-link.js?v=0217';
 import { Player } from './lib/audio.js';
-import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js';
-import * as tools from './tools.js';
-import * as cps from './cps.js?v=channel-scroll';
-import * as make from './make.js';
-import * as sources from './sources.js';
+import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js?v=0217';
+import * as tools from './tools.js?v=0217';
+import * as cps from './cps.js?v=0217';
+import * as make from './make.js?v=0217';
+import * as sources from './sources.js?v=0217';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
 import { initRemoteLocale, t } from './lib/remote-locale.js';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
-import { aprsDiagnostics } from './lib/aprs-diagnostics.js';
+import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=0217';
 import { radioDiagnostics } from './lib/radio-diagnostics.js';
 import { projectViews } from './lib/site.js';
+import { readConf, readSection, putSetting } from './lib/settings.js';
 
 initRemoteLocale();
 cps.start();
@@ -47,6 +48,7 @@ let link = null, timer = null, polling = false, connecting = false;
 const aprs = aprsDiagnostics({ getLink: () => link, poll });
 const radioTrace = radioDiagnostics();
 let want = null;
+let nativeConnecting = false, writingPosition = false;
 let pic = null, noPic = false, stateAt = 0, stream = false, streamAt = 0, seq = -1, dirty = false, noStream = false;   // noPic: the radio's firmware only knows the text screen
 
 function connectionChoices(open) {
@@ -60,12 +62,12 @@ function connectionChoices(open) {
 
 // the compact top bar: the state of the link and one button, Connect or Disconnect
 function connBar() {
-  $('conn').textContent = link ? t(link.ble ? "Connected via Bluetooth" : "Connected via cable") : t(want ? "Reconnecting…" : "Not connected");
+  $('conn').textContent = link ? t(link.ble ? "Connected via Bluetooth" : "Connected via cable") : t(want || nativeConnecting ? "Reconnecting…" : "Not connected");
   $('conn').classList.toggle('on', !!link);
-  $('b-one').textContent = t(link ? "Disconnect" : want ? "Cancel" : "Connect");
+  $('b-one').textContent = t(link ? "Disconnect" : want || nativeConnecting ? "Cancel" : "Connect");
   $('a-off').textContent = t(link ? "Waiting for version details…" : "Connect the radio");
   $('b-one').classList.toggle('primary', !link && !want);
-  if (link || want) connectionChoices(false);
+  if (link || want || nativeConnecting) connectionChoices(false);
 }
 function msg(t, kind = '') { $('rmsg').textContent = t; $('rmsg').className = 'msg ' + kind; connBar(); }
 function log(t) { const l = $('rlog'); l.textContent += t + '\n'; if (l.textContent.length > 20000) l.textContent = l.textContent.slice(-15000); l.scrollTop = l.scrollHeight; }
@@ -156,7 +158,7 @@ async function pollBody() {
 // keys and the apps' buttons are held off (body.cps-link in style.css). release() puts all of that back, after an error
 // or a cancel too.
 let cpsRaw = null, cpsHeard = false, active = null;
-const radioBusy = () => cps.busy() || !!cpsRaw || tools.busy();
+const radioBusy = () => writingPosition || cps.busy() || !!cpsRaw || tools.busy();
 useRadioBusy(radioBusy);
 function preventReload(event) { event.preventDefault(); event.returnValue = ''; }
 async function cpsBorrow() {
@@ -455,7 +457,7 @@ async function disconnect(gone) {
   sources.render();
   tools.disconnected();
   cps.linkChanged();
-  if (l) await l.close();
+  if (l) await l.close(gone === true);
   keepAwake();
   $('b-off').disabled = true;
   listenOff();
@@ -484,10 +486,11 @@ $('b-listen').addEventListener('click', async () => {
     if (!/1/.test(r.join(' '))) throw new TransferMessage(t("no AUDIO LINK in this build"));
   } catch (e) { listenOff(); msg(t("Listen: ") + transferProblem(e, 'The radio did not respond. Check its power and connection.'), 'bad'); }
 });
-$('b-cable').addEventListener('click', () => { connectionChoices(false); connect('cable'); });
-$('b-ble').addEventListener('click', () => { connectionChoices(false); connect('ble'); });
+$('b-cable').addEventListener('click', () => { connectionChoices(false); if (androidProgrammer) androidAction('usb'); else connect('cable'); });
+$('b-ble').addEventListener('click', () => { connectionChoices(false); if (androidProgrammer) androidAction('ble'); else connect('ble'); });
 // the top bar's one button: Disconnect while linked; Connect asks which kind if there are two, else it just connects
 $('b-one').addEventListener('click', () => {
+  if (nativeConnecting && !transferLocked() && !updating()) { androidAction('disconnect'); return; }
   if (want && !link) {
     set('last', '');
     disconnect();
@@ -543,8 +546,24 @@ draw([]);
 $('b-cable').hidden = !navigator.serial && !!navigator.bluetooth;
 $('b-ble').hidden = !navigator.bluetooth && !!navigator.serial;
 if (androidProgrammer) {
-  $('link-row').hidden = true;
-  $('b-one').disabled = true;
+  $('b-cable').hidden = $('b-ble').hidden = false;
+  const actions = $('android-actions');
+  actions.hidden = false;
+  for (const [action, pl, en] of [
+    ['gps', 'Przekaż pozycję GPS do radia', 'Send GPS position to the radio'],
+    ['apk-update', 'Sprawdź aktualizację APK', 'Check for Android updates'],
+    ['pairing-help', 'Pomoc przy parowaniu', 'Pairing help'],
+  ]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = language === 'pl' ? pl : en;
+    button.addEventListener('click', () => {
+      if (radioBusy() || updating() || transferLocked()) return;
+      if (action === 'gps' && !link) { msg(t('Connect first.'), 'bad'); return; }
+      androidAction(action);
+    });
+    actions.append(button);
+  }
 } else if (!navigator.serial && !navigator.bluetooth) {
   $('link-row').hidden = true;
   $('b-one').disabled = true;
@@ -586,6 +605,11 @@ frame.addEventListener('load', () => {
     if (url.pathname === doc.location.pathname && url.hash) return;
     const route = url.pathname === location.pathname ? url.hash.slice(1) || 'remote' : projectByPath.get(url.pathname);
     if (!Object.hasOwn(TABS, route) && !Object.hasOwn(projectViews, route)) return;
+    if (androidProgrammer && Object.hasOwn(projectViews, route) && route !== 'home') {
+      event.preventDefault();
+      location.assign(new URL(url.pathname + url.search + url.hash, 'https://uv5r.sq3a.pl/'));
+      return;
+    }
     event.preventDefault();
     location.hash = route;
   });
@@ -593,7 +617,7 @@ frame.addEventListener('load', () => {
 
 function tab() {
   const hash = location.hash.slice(1);
-  const project = !androidProgrammer && Object.hasOwn(projectViews, hash) ? projectViews[hash] : null;
+  const project = (!androidProgrammer || hash === 'home') && Object.hasOwn(projectViews, hash) ? projectViews[hash] : null;
   const now = project || Object.hasOwn(TABS, hash) ? hash : FIRST;
   for (const id in TABS) {
     $('p-' + id).hidden = id !== now;
@@ -627,6 +651,7 @@ function tab() {
 window.addEventListener('hashchange', tab);
 tab();
 connBar();
+document.dispatchEvent(new Event('sq3a-ready'));
 
 // The advanced controls of the remote still use a bottom sheet on phones.
 const back = $('sheet-back');
@@ -690,19 +715,52 @@ if (entry.searchParams.get('connect') === '1') {
 } else if (!androidProgrammer) {
   again().catch(() => {});
 }
-attachAndroidRadio(l => {
-  link = l;
-  l.onTrace = radioTrace.trace;
-  radioTrace.connected(l.ble ? 'ble' : 'cable');
-  l.onEvent = e => log('# ' + e);
-  l.onPic = gotPic;
-  document.body.classList.add('linked');
-  $('link-row').hidden = false;
-  $('b-one').disabled = false;
-  $('b-listen').disabled = false;
-  connBar();
-  cps.linkChanged();
-  finishConnection(l).catch(e => msg(transferProblem(e, 'Could not read the radio data. Check the connection and try again.'), 'bad'));
+let nativeConnectedOnce = false;
+attachAndroidRadio({
+  state(state) {
+    nativeConnecting = state === 'connecting' || state === 'reconnecting';
+    if (link instanceof AndroidRadioLink && (state === 'offline' || nativeConnecting)) disconnect(true);
+    else connBar();
+  },
+  async gps(position) {
+    const radio = link;
+    if (!radio || updating() || transferLocked() || radioBusy() || !/^-?\d{1,2}\.\d{5},-?\d{1,3}\.\d{5}$/.test(position)) return;
+    const pl = language === 'pl';
+    writingPosition = true;
+    try {
+      const conf = await readConf(radio);
+      for (const section of conf.sections) {
+        const row = (await readSection(radio, section.id)).find(row => row.name === 'APRS POSITION' && row.kind === 'text');
+        if (!row) continue;
+        if (radio !== link || updating() || transferLocked()) return;
+        const saved = await putSetting(radio, row.id, position);
+        if (saved?.id !== row.id) throw new Error('Position confirmation missing');
+        msg(pl ? 'Pozycja APRS zapisana w radiu.' : 'APRS position saved in the radio.', 'good');
+        return;
+      }
+      msg(pl ? 'Firmware radia nie obsługuje zapisu pozycji APRS.' : 'The firmware does not support saving an APRS position.', 'bad');
+    } catch (e) {
+      msg(transferProblem(e, 'Could not read the radio data. Check the connection and try again.'), 'bad');
+    } finally {
+      writingPosition = false;
+    }
+  },
+  attach(l) {
+    link = l;
+    l.onTrace = radioTrace.trace;
+    radioTrace.connected(l.ble ? 'ble' : 'cable');
+    l.onEvent = e => log('# ' + e);
+    l.onPic = gotPic;
+    document.body.classList.add('linked');
+    $('link-row').hidden = false;
+    $('b-one').disabled = false;
+    $('b-listen').disabled = false;
+    connBar();
+    cps.linkChanged();
+    const returned = nativeConnectedOnce;
+    nativeConnectedOnce = true;
+    finishConnection(l, returned).catch(e => msg(transferProblem(e, 'Could not read the radio data. Check the connection and try again.'), 'bad'));
+  },
 });
 navigator.serial?.addEventListener('disconnect', async e => {    // the cable is pulled out of the PC, and put back
   if (link instanceof SerialRemote && e.target === link.port && !awaitingRestart(link)) {

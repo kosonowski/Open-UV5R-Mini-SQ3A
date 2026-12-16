@@ -1,3 +1,5 @@
+import { androidAction } from './android-link.js?v=0217';
+
 // The radio may still be writing when the browser stops reporting progress.
 export const STALLED_MS = 60_000;
 
@@ -5,6 +7,7 @@ export function transferScreen(locale) {
   const pl = locale === 'pl';
   const text = (polish, english) => pl ? polish : english;
   const windowTitle = text('Trwa operacja na radiu', 'Radio operation in progress');
+  const firmwareTitle = text('Aktualizacja oprogramowania radia', 'Radio firmware update');
   const protection = text('Nie odłączaj radia, nie wyłączaj go i nie zamykaj tej karty.',
     'Keep the radio connected and powered on, and leave this tab open.');
   const dialog = document.createElement('dialog');
@@ -12,6 +15,7 @@ export function transferScreen(locale) {
   dialog.setAttribute('aria-labelledby', 'transfer-screen-title');
   dialog.innerHTML = `
     <div class="transfer-screen-body">
+      <img class="transfer-screen-icon" src="img/app-192.png" width="64" height="64" alt="">
       <h2 id="transfer-screen-title" tabindex="-1">${windowTitle}</h2>
       <div class="transfer-screen-details">
         <p class="transfer-screen-stage" role="status"></p>
@@ -51,7 +55,7 @@ export function transferScreen(locale) {
     clearTimeout(timer);
     timer = setTimeout(() => {
       stalled.hidden = false;
-      hide.hidden = details.hidden;
+      hide.hidden = details.hidden || dialog.classList.contains('full-transfer');
     }, STALLED_MS);
   }
   function display(minimized) {
@@ -62,7 +66,7 @@ export function transferScreen(locale) {
     (minimized ? show : title).focus();
   }
   function askToHide() {
-    if (details.hidden || stalled.hidden || performance.now() - last < STALLED_MS) return;
+    if (dialog.classList.contains('full-transfer') || details.hidden || stalled.hidden || performance.now() - last < STALLED_MS) return;
     hide.hidden = true;
     confirmation.hidden = false;
     part('keep').focus();
@@ -80,13 +84,19 @@ export function transferScreen(locale) {
   });
   return {
     get active() { return active; },
-    start() {
+    start(full = false) {
       if (active) return;
       active = true;
+      dialog.classList.toggle('full-transfer', full);
+      title.textContent = full ? firmwareTitle : windowTitle;
       part('stage').textContent = part('instruction').textContent = part('percent').textContent = '';
       part('instruction').hidden = true;
       bar.removeAttribute('value');
-      dialog.show();
+      if (full) {
+        dialog.showModal();
+        androidAction('screen-on');
+        document.documentElement.classList.add('firmware-transfer-active');
+      } else dialog.show();
       document.documentElement.classList.add('radio-transfer-active');
       window.addEventListener('beforeunload', preventLeave);
       heartbeat();
@@ -117,7 +127,8 @@ export function transferScreen(locale) {
       active = false;
       clearTimeout(timer);
       window.removeEventListener('beforeunload', preventLeave);
-      document.documentElement.classList.remove('radio-transfer-active');
+      if (dialog.classList.contains('full-transfer')) androidAction('screen-off');
+      document.documentElement.classList.remove('radio-transfer-active', 'firmware-transfer-active');
       dialog.close();
     },
   };

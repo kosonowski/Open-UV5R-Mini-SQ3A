@@ -116,4 +116,6 @@
     <string name="support">SQ3A issues on GitHub</string>
     <string name="increase">Up</string>
     <string name="decrease">Down</string>
+    <string name="radio_connection_channel">Radio connection</string>
+    <string name="radio_session_active">Radio session active</string>
 </resources>

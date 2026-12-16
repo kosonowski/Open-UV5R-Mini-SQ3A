@@ -124,3 +124,5 @@ switch (document.querySelector('header[data-site]').dataset.site) {
     initBugReport(language === 'pl' ? page : undefined);
     break;
 }
+
+document.dispatchEvent(new Event('sq3a-ready'));

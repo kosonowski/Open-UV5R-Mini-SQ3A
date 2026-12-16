@@ -8,7 +8,7 @@
 // whose first block empties a whole sector on the radio, so lib/cps.js sends its blocks as a whole and last.
 
 import * as Cps from './lib/cps.js';
-import { androidProgrammer, downloadFile, printAndroidPage } from './lib/android-link.js';
+import { androidProgrammer, downloadFile, printAndroidPage } from './lib/android-link.js?v=0217';
 import { cpsWriteConfirmation, t } from './lib/remote-locale.js';
 import { SOURCE_URL, findRepeaters, planRepeaterImport } from './lib/repeaters.js';
 import { language, number } from './lib/locale.js';

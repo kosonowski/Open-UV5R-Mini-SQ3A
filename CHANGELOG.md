@@ -1,5 +1,11 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Niewydane
+
+- Telefon pokazuje pełnoekranowy widok od przygotowania aktualizacji firmware do potwierdzenia po restarcie radia.
+- Logo UV-5R Mini zasłania ekran do czasu wczytania wybranego języka na stronie głównej, w instalatorze i programatorze.
+- **Baofeng UV5R 0.2.17** otwiera wspólny programator, ma lokalny katalog do pracy offline oraz usługę Androida do utrzymania sesji z radiem.
+
 ## S.1.46 · 16 grudnia 2026
 
 - Zbliżenie na stronie głównej pokazuje zrzut ekranu radia z aktywnym Multiwatch.
