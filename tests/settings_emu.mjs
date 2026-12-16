@@ -49,7 +49,7 @@ for (const group of [
   check(first >= 0 && group.every((name, i) => system[first + i] === name), `SYSTEM keeps ${group.join(', ')} together`);
 }
 const display = conf.sections.find(s => s.name === 'APPEARANCE').rows.map(r => r.name);
-check(['BACKLIGHT', 'DAYLIGHT DISPLAY', 'SHOW A AS', 'SHOW B AS', 'CHANNEL TAGS', 'SINGLE VFO VIEW',
+check(['BACKLIGHT', 'DAYLIGHT DISPLAY', 'SHOW A AS', 'SHOW B AS', 'CHANNEL TAGS', 'VFO HIGHLIGHT', 'SINGLE VFO VIEW',
   'S-METER', 'S-METER RATE', 'MIC METER', 'SHOW SCAN CH', 'BATTERY', 'BOOT SCREEN', 'RADIO NAME', 'LANGUAGE']
   .every((name, i) => display[i] === name && !system.includes(name)), 'display settings are in DISPLAY only');
 check((await readOptions(link, row('BACKLIGHT'))).join(',') === 'ALWAYS,5S,10S,15S,20S,30S,1 MIN,2 MIN,3 MIN',

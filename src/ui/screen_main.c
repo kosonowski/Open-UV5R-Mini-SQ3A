@@ -77,9 +77,9 @@ static uint8_t pill_on(uint8_t x, uint8_t y, const char *text, uint16_t fill, ui
 	return (uint8_t)(x + w + 3);
 }
 
-static uint8_t tag_next(uint8_t x, uint8_t y, const char *text, uint16_t color, uint8_t gap, bool soft)
+static uint8_t tag_next(uint8_t x, uint8_t y, const char *text, uint16_t color, uint8_t gap, bool soft, uint16_t bg)
 {
-	uint16_t bg = COLOR_BG, ink = bg, fill = color;
+	uint16_t ink = bg, fill = color;
 	if (soft) {
 		ink = brightness_gap(color, bg) >= 70u ? color : COLOR_TEXT;
 		/* Keep most of the skin's background so even a bright label has a quiet fill. */
@@ -168,11 +168,11 @@ static void draw_status(const UiMain_t *v, bool full)
 /* ------------------------------------------------------------------------------------------- side panels */
 static uint8_t panel_y(uint8_t side) { return (uint8_t)(PANEL_Y0 + side * (PANEL_H + PANEL_GAP)); }
 
-static void draw_meter(uint8_t y, const UiSide_t *s, const UiSide_t *old)
+static void draw_meter(uint8_t y, const UiSide_t *s, const UiSide_t *old, uint16_t bg)
 {
 	if (s->meter < 0) {
 		if (old && old->meter >= 0)
-			ST7735S_FillRect(104, y, 22, 9, COLOR_BG);
+			ST7735S_FillRect(104, y, 22, 9, bg);
 		return;
 	}
 	for (int i = 0; i < UI_METER_BARS; i++) {
@@ -247,12 +247,12 @@ static void signal_text(SignalText_t *out, const UiSide_t *s)
 }
 
 /* Each opaque glyph replaces all 6 x 8 pixels, including its background. Never blank the row first. */
-static void signal_cells(const char *now, const char *old, uint8_t x, uint8_t y, uint16_t color)
+static void signal_cells(const char *now, const char *old, uint8_t x, uint8_t y, uint16_t color, uint16_t bg)
 {
 	for (; *now; now++, old++, x += 6) {
 		if (*now != *old) {
 			char cell[2] = { *now, 0 };
-			UI_PrintString(cell, x, y, color, COLOR_BG, 1);
+			UI_PrintString(cell, x, y, color, bg, 1);
 		}
 	}
 }
@@ -308,7 +308,7 @@ static void scale_fill(int left, int right, int low, int high, uint8_t y, uint8_
 		ST7735S_FillRect((uint8_t)low, y, (uint8_t)(high - low), height, color);
 }
 
-static void draw_signal_scale(int delta, int previous, uint8_t y, uint8_t height, bool compact, bool fresh)
+static void draw_signal_scale(int delta, int previous, uint8_t y, uint8_t height, bool compact, bool fresh, uint16_t bg)
 {
 	int right = compact ? 72 : 123;
 	int label_right = compact ? right + 3 : right; /* center 60 without entering the dBm column */
@@ -335,7 +335,7 @@ static void draw_signal_scale(int delta, int previous, uint8_t y, uint8_t height
 		uint16_t color = falling ? COLOR_FAINT : SCALE_MARKS[i].offset < 48 ? COLOR_RX : COLOR_WARN;
 		scale_fill(left, next, low, high, y, height, color);
 		if (fresh && i)
-			ST7735S_FillRect((uint8_t)(left - 1), y, 1, height, COLOR_BG);
+			ST7735S_FillRect((uint8_t)(left - 1), y, 1, height, bg);
 	}
 }
 
@@ -388,7 +388,7 @@ static void draw_signal_zoom(int delta, int previous, uint8_t zoom, bool full)
 			ST7735S_FillRect((uint8_t)(old_x - 1), 96, 3, 4, COLOR_BG);
 	}
 	half_db_text(difference, delta, true);
-	signal_cells(difference, before, 70, 86, COLOR_RX);
+	signal_cells(difference, before, 70, 86, COLOR_RX, COLOR_BG);
 	ST7735S_FillRect((uint8_t)(x - 1), 96, 3, 4, delta < -2 * zoom || delta > 2 * zoom ? COLOR_WARN : COLOR_RX);
 }
 
@@ -412,20 +412,20 @@ void UI_SignalView(uint32_t freq, char side, int16_t half_dbm, int16_t previous,
 	level[4] = 0;
 	UI_PrintString(level, 4, 28, COLOR_TEXT, COLOR_BG, 3);
 	UI_PrintString(units, 8, 54, COLOR_RX, COLOR_BG, 2);
-	draw_signal_scale(delta, signal_delta(freq, previous), 72, 3, false, full);
+	draw_signal_scale(delta, signal_delta(freq, previous), 72, 3, false, full, COLOR_BG);
 	if (zoom)
 		draw_signal_zoom(half_dbm - reference, previous - reference, zoom, full);
 }
 
-static void draw_signal_text(const UiSide_t *s, const UiSide_t *prev, uint8_t mode, uint8_t y, bool header_cleared)
+static void draw_signal_text(const UiSide_t *s, const UiSide_t *prev, uint8_t mode, uint8_t y, bool header_cleared, uint16_t bg)
 {
 	SignalText_t now, old;
 	signal_text(&now, s);
 	signal_text(&old, prev);
 	if (mode != SQ3A_SIGNAL_S)
-		signal_cells(now.dbm, old.dbm, SIGNAL_R - 8u * 6u, (uint8_t)(y + SIGNAL_Y), COLOR_TEXT);
+		signal_cells(now.dbm, old.dbm, SIGNAL_R - 8u * 6u, (uint8_t)(y + SIGNAL_Y), COLOR_TEXT, bg);
 	if (mode != SQ3A_SIGNAL_DBM)
-		signal_cells(now.units, header_cleared ? "     " : old.units, SIGNAL_R - 5u * 6u, (uint8_t)(y + 2), COLOR_RX);
+		signal_cells(now.units, header_cleared ? "     " : old.units, SIGNAL_R - 5u * 6u, (uint8_t)(y + 2), COLOR_RX, bg);
 }
 
 static void draw_mic(uint8_t y, int level, int old)
@@ -441,7 +441,7 @@ static void draw_mic(uint8_t y, int level, int old)
 	}
 }
 
-static void draw_ago(const UiSide_t *s, uint8_t y)
+static void draw_ago(const UiSide_t *s, uint8_t y, uint16_t bg)
 {
 	char b[7] = "      ";
 	unsigned n = 0;
@@ -450,7 +450,7 @@ static void draw_ago(const UiSide_t *s, uint8_t y)
 		n++;
 	for (unsigned i = 0; i < n; i++)
 		b[6u - n + i] = s->since[i];
-	UI_PrintString(b, 91, y, s->since_new ? COLOR_RX : COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(b, 91, y, s->since_new ? COLOR_RX : COLOR_DIM, bg, 1);
 }
 
 static uint16_t freq_color(const UiSide_t *s, bool active)
@@ -533,7 +533,7 @@ static const char *split_name(const char *text, unsigned len, char first[13])
 	return text + cut + (text[cut] == ' ');
 }
 
-static void draw_frequency(uint32_t freq, uint8_t x, uint8_t y, unsigned width, uint8_t scale, uint16_t color)
+static void draw_frequency(uint32_t freq, uint8_t x, uint8_t y, unsigned width, uint8_t scale, uint16_t color, uint16_t bg)
 {
 	char text[12], fraction[3];
 	unsigned digits = freq < 100000000u ? 7u : 8u; /* MHz, dot and three decimals */
@@ -547,23 +547,23 @@ static void draw_frequency(uint32_t freq, uint8_t x, uint8_t y, unsigned width, 
 		if (scale == UI_SCALE_TALL)
 			y += 8u;
 	}
-	x = UI_PrintString(text, x, y, color, COLOR_BG, 2u | (scale & UI_SCALE_Y3));
+	x = UI_PrintString(text, x, y, color, bg, 2u | (scale & UI_SCALE_Y3));
 	if (fine)
-		UI_PrintString(UI_FormatDec(fraction, fine, 2), x, y, color, COLOR_BG, 1);
+		UI_PrintString(UI_FormatDec(fraction, fine, 2), x, y, color, bg, 1);
 }
 
-static void tall_name(const char *text, uint8_t y, unsigned width, uint8_t scale, uint16_t color)
+static void tall_name(const char *text, uint8_t y, unsigned width, uint8_t scale, uint16_t color, uint16_t bg)
 {
 	unsigned len = length(text);
 	if (UFONT_Ready() && len * UFONT_Width() <= width) {
 		unsigned height = 16u + (scale >> 3);
 		UFONT_Print(text, (uint8_t)(2u + (width - len * UFONT_Width()) / 2u),
-		            (uint8_t)(y + (height - UFONT_Height()) / 2u), color, COLOR_BG, (uint8_t)len);
+		            (uint8_t)(y + (height - UFONT_Height()) / 2u), color, bg, (uint8_t)len);
 		return;
 	}
 	uint8_t size = len * 18u <= width ? 3u : len * 12u <= width ? 2u : 0u;
 	uint8_t cell = size ? size * 6u : 9u;
-	UI_PrintString(text, (uint8_t)(2u + (width - len * cell) / 2u), y, color, COLOR_BG, size | scale);
+	UI_PrintString(text, (uint8_t)(2u + (width - len * cell) / 2u), y, color, bg, size | scale);
 }
 
 static int graph_height(uint8_t point)
@@ -621,7 +621,7 @@ static void draw_single_history(const UiMain_t *v, bool full)
 			draw_history_graph(v->graph);
 	}
 }
-static void draw_tags(const UiSide_t *s, uint8_t y, bool active, bool soft)
+static void draw_tags(const UiSide_t *s, uint8_t y, bool active, bool soft, uint16_t bg)
 {
 	uint16_t c = active ? COLOR_INFO : COLOR_DIM;
 	const char *mode = s->wfm ? "WFM" : s->mode[0] ? s->mode : s->am > 1 ? "USB" : s->am ? "AM" : "FM";
@@ -657,24 +657,24 @@ static void draw_tags(const UiSide_t *s, uint8_t y, bool active, bool soft)
 		sq_x = LCD_WIDTH - 9;
 	}
 
-	ST7735S_FillRect(0, y, LCD_WIDTH, 9, COLOR_BG);
-	x = tag_next(x, y, mode, c, gap, soft);
+	ST7735S_FillRect(0, y, LCD_WIDTH, 9, bg);
+	x = tag_next(x, y, mode, c, gap, soft, bg);
 	if (!s->wfm) {                       /* WFM is receive only: no power letter, and no squelch */
-		x = tag_next(x, y, s->narrow ? "N" : "W", c, gap, soft);
-		x = tag_next(x, y, s->high_power ? "H" : "L", active && s->high_power ? COLOR_WARN : c, gap, soft);
+		x = tag_next(x, y, s->narrow ? "N" : "W", c, gap, soft, bg);
+		x = tag_next(x, y, s->high_power ? "H" : "L", active && s->high_power ? COLOR_WARN : c, gap, soft, bg);
 	}
 	if (s->shift)
-		x = tag_next(x, y, s->shift > 0 ? "+" : "-", c, gap, soft);
+		x = tag_next(x, y, s->shift > 0 ? "+" : "-", c, gap, soft, bg);
 	if (tone[0])
-		tag_next(x, y, tone, c, gap, soft);
+		tag_next(x, y, tone, c, gap, soft, bg);
 	if (!s->wfm)
-		tag_next(sq_x, y, sq_x == LCD_WIDTH - 9 ? sq + 2 : sq, active ? COLOR_TEXT : COLOR_DIM, gap, soft);
+		tag_next(sq_x, y, sq_x == LCD_WIDTH - 9 ? sq + 2 : sq, active ? COLOR_TEXT : COLOR_DIM, gap, soft, bg);
 }
 
 /* Two 1-bit icons drawn together so that the TX text and its strike have their own colours. */
 #define NOTX_RIGHT 126u
 
-static void draw_no_tx(uint8_t y)
+static void draw_no_tx(uint8_t y, uint16_t bg)
 {
 	const Icon_t *t = &ICON_NOTX_TEXT, *x = &ICON_NOTX_CROSS;
 	uint8_t stride = (uint8_t)((t->w + 7u) / 8u);
@@ -683,7 +683,7 @@ static void draw_no_tx(uint8_t y)
 	for (uint8_t row = 0; row < t->h; row++)
 		for (uint8_t col = 0; col < t->w; col++) {
 			unsigned i = row * stride + col / 8u, bit = 7u - col % 8u;
-			ST7735S_PushPixel(x->bits[i] >> bit & 1u ? COLOR_TX : t->bits[i] >> bit & 1u ? COLOR_TEXT : COLOR_BG);
+			ST7735S_PushPixel(x->bits[i] >> bit & 1u ? COLOR_TX : t->bits[i] >> bit & 1u ? COLOR_TEXT : bg);
 		}
 	ST7735S_End();
 }
@@ -692,6 +692,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 {
 	const UiSide_t *s = &v->side[n], *o = &s_shown.side[n];
 	bool active = v->active == n, was = s_shown.active == n;
+	bool highlight = !v->single && v->vfo_background, bright_side = active || highlight;
 	bool typing = active && v->entry[0], typed = was && s_shown.entry[0];
 	bool expanded = v->single && v->single_view != SQ3A_VFO_CLASSIC;
 	bool tags_off = !v->single && v->channel_tags == SQ3A_TAGS_OFF;
@@ -702,10 +703,22 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	uint8_t big = tags_off ? (v->signal_readout ? (n ? 24u : 26u) : 21u)
 	             : expanded ? SINGLE_BIG : v->single ? (v->signal_readout ? 28u : 22u) : v->signal_readout ? PANEL_BIG : 14u;
 	uint8_t tags = expanded ? SINGLE_TAGS : v->single ? 52u : v->signal_readout ? PANEL_TAGS : 35u;
+	uint16_t bg = COLOR_BG;
 
+	if (highlight) {
+		if (active) {
+			uint16_t tint = COLOR_BAR; /* navy in the default theme, light blue in daylight */
+			bg = tint != bg ? tint : bg ^ RGB565(24, 28, 40);
+		}
+		if (full ? active : active != was) {
+			uint8_t split = panel_y(1);
+			ST7735S_FillRect(0, n ? split : BAR_H, LCD_WIDTH, n ? BOTTOM_Y - split : split - BAR_H, bg);
+			full = true;
+		}
+	}
 	if (full || active != was || s->multiwatch != o->multiwatch) {
 		const Icon_t *badge = s->multiwatch ? &ICON_SIDE_MULTI : n ? &ICON_SIDE_B : &ICON_SIDE_A;
-		UI_DrawIcon(badge, 2, (uint8_t)(y + 1), s->multiwatch ? COLOR_WARN : active ? COLOR_ACCENT : COLOR_DIM, COLOR_BG);
+		UI_DrawIcon(badge, 2, (uint8_t)(y + 1), s->multiwatch ? COLOR_WARN : bright_side ? COLOR_ACCENT : COLOR_DIM, bg);
 	}
 	uint8_t remaining = s->state == UI_STATE_TX ? v->tot_fill : 0;
 	uint8_t previous = o->state == UI_STATE_TX ? s_shown.tot_fill : 0;
@@ -716,14 +729,14 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			if (remaining < UI_TOT_WIDTH)
 				ST7735S_FillRect(remaining, (uint8_t)line, UI_TOT_WIDTH - remaining, 1, COLOR_FAINT);
 		} else
-			ST7735S_FillRect(0, (uint8_t)line, LCD_WIDTH, 1, !v->single && active ? COLOR_ACCENT : COLOR_BAR);
+			ST7735S_FillRect(0, (uint8_t)line, LCD_WIDTH, 1, !v->single && active && !highlight ? COLOR_ACCENT : COLOR_BAR);
 	}
 	if (full || active != was || differ(s->label, o->label) || (tags_off && s->reverse != o->reverse)) {
 		bool reverse = tags_off && s->reverse;
 		UI_PrintPadded(s->label[0] ? s->label : "VFO", 14, (uint8_t)(y + 2),
-		               active ? COLOR_TEXT : COLOR_DIM, COLOR_BG, reverse ? 11 : 12);
+		               bright_side ? COLOR_TEXT : COLOR_DIM, bg, reverse ? 11 : 12);
 		if (reverse)
-			UI_PrintString("R", 80, (uint8_t)(y + 2), COLOR_WARN, COLOR_BG, 1);
+			UI_PrintString("R", 80, (uint8_t)(y + 2), COLOR_WARN, bg, 1);
 	}
 	bool mic = v->mic && s->state == UI_STATE_TX;
 	bool old_mic = s_shown.mic && o->state == UI_STATE_TX;
@@ -737,52 +750,53 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	bool old_bars = !old_mic && !old_scaled && !old_a && (!old_scale || o->state != UI_STATE_IDLE || o->meter > 0);
 	bool changed = full || scaled != old_scaled || mic != old_mic || a != old_a || bars != old_bars;
 	if (changed)
-		ST7735S_FillRect(86, (uint8_t)(y + 1), 42, 9, COLOR_BG);
+		ST7735S_FillRect(86, (uint8_t)(y + 1), 42, 9, bg);
 	if (a && (changed || differ(s->since, o->since) || s->since_new != o->since_new))
-		draw_ago(s, (uint8_t)(y + 2));
+		draw_ago(s, (uint8_t)(y + 2), bg);
 	if (!a && (changed || s->state != o->state)) {
 		uint8_t antenna_x = scaled ? 86u : 92u;
 		if (s->state == UI_STATE_IDLE)
-			ST7735S_FillRect(antenna_x, (uint8_t)(y + 1), 9, 9, COLOR_BG);
+			ST7735S_FillRect(antenna_x, (uint8_t)(y + 1), 9, 9, bg);
 		else
 			UI_DrawIcon(&ICON_STATE_ANTENNA, antenna_x, (uint8_t)(y + 1),
-			            s->state == UI_STATE_TX ? COLOR_TX : COLOR_RX, COLOR_BG);
+			            s->state == UI_STATE_TX ? COLOR_TX : COLOR_RX, bg);
 	}
 	if (mic && changed)
-		UI_PrintPadded(UI_Local("MIC"), 104, (uint8_t)(y + 2), COLOR_TX, COLOR_BG, 4);
+		UI_PrintPadded(UI_Local("MIC"), 104, (uint8_t)(y + 2), COLOR_TX, bg, 4);
 	if (bars && (changed || s->meter != o->meter || s->state != o->state))
-		draw_meter((uint8_t)(y + 1), s, changed ? 0 : o);
+		draw_meter((uint8_t)(y + 1), s, changed ? 0 : o, bg);
 	if (!full && mic != old_mic)
-		ST7735S_FillRect(0, (uint8_t)(y + SIGNAL_Y), LCD_WIDTH, old_scale ? (uint8_t)(track + 6u) : 3, COLOR_BG);
+		ST7735S_FillRect(0, (uint8_t)(y + SIGNAL_Y), LCD_WIDTH, old_scale ? (uint8_t)(track + 6u) : 3, bg);
 	if (mic && (changed || v->mic != s_shown.mic))
 		draw_mic((uint8_t)(y + SIGNAL_Y), v->mic - 1, changed ? -1 : s_shown.mic - 1);
 	else if (scale && (changed || s->signal_dbm != o->signal_dbm || (scaled && s->freq != o->freq))) {
 		const UiSide_t *reading = scaled ? s : 0;
 		const UiSide_t *previous = !full && old_scaled ? o : 0;
-		draw_signal_text(reading, previous, v->signal_readout, y, changed);
+		draw_signal_text(reading, previous, v->signal_readout, y, changed, bg);
 		draw_signal_scale(side_signal_delta(reading), side_signal_delta(previous), (uint8_t)(y + SIGNAL_Y),
-		                  track, v->signal_readout != SQ3A_SIGNAL_S, full || !old_scale);
+		                  track, v->signal_readout != SQ3A_SIGNAL_S, full || !old_scale, bg);
 	}
 	if (typing) {
 		if (!full && !typed && (expanded || tags_off || o->rx_only))
-			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, name_height, COLOR_BG);
+			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, name_height, bg);
 		if (full || !typed || differ(v->entry, s_shown.entry))
-			UI_PrintString(v->entry, 10, (uint8_t)(y + big), COLOR_WARN, COLOR_BG, 2);
+			UI_PrintString(v->entry, 10, (uint8_t)(y + big), COLOR_WARN, bg, 2);
 	} else if (full || typed || active != was || (!s->big[0] && s->freq != o->freq) || differ(s->big, o->big) || s->state != o->state
 	           || s->rx_only != o->rx_only || (tags_off && (s->high_power != o->high_power || s->wfm != o->wfm))) {
 		uint8_t bx = s->rx_only ? 2u : 10u;
 		unsigned width = s->rx_only ? NOTX_RIGHT - ICON_NOTX_TEXT.w - bx - 2u : LCD_WIDTH - bx - 2u;
 		unsigned tall_width = s->rx_only || tags_off ? NOTX_RIGHT - ICON_NOTX_TEXT.w - 4u : LCD_WIDTH - 4u;
 		const char *t = s->big;
+		uint16_t color = freq_color(s, bright_side);
 		if (!full)                           /* clear the previous name and icon together */
-			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, name_height, COLOR_BG);
+			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, name_height, bg);
 		unsigned len = length(t);
 		if (!len) {
-			draw_frequency(s->freq, bx, (uint8_t)(y + big), tall_width, name_scale, freq_color(s, active));
+			draw_frequency(s->freq, bx, (uint8_t)(y + big), tall_width, name_scale, color, bg);
 		} else if (name_scale) {
-			tall_name(t, (uint8_t)(y + big), tall_width, name_scale, freq_color(s, active));
+			tall_name(t, (uint8_t)(y + big), tall_width, name_scale, color, bg);
 		} else if (UFONT_Ready() && len * UFONT_Width() <= width) {
-			UFONT_Print(t, bx, (uint8_t)(y + big + (14u - UFONT_Height()) / 2u), freq_color(s, active), COLOR_BG,
+			UFONT_Print(t, bx, (uint8_t)(y + big + (14u - UFONT_Height()) / 2u), color, bg,
 			            (uint8_t)len);
 		} else if (len <= 9) {                  /* large, 9 characters */
 			char p[10];
@@ -792,20 +806,20 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			for (; i < 9; i++)
 				p[i] = ' ';
 			p[9] = 0;
-			UI_PrintString(p, bx, (uint8_t)(y + big), freq_color(s, active), COLOR_BG, 2);
+			UI_PrintString(p, bx, (uint8_t)(y + big), color, bg, 2);
 		} else {
 			/* too long for large: two lines of small text, split at the space nearest the middle (dropped), or
 			 * half way through a name with no space */
 			char l1[13];
 			const char *l2 = split_name(t, len, l1);
-			UI_PrintString(l1, bx, (uint8_t)(y + big), freq_color(s, active), COLOR_BG, 1);
-			UI_PrintString(l2, bx, (uint8_t)(y + big + 8), freq_color(s, active), COLOR_BG, 1);
+			UI_PrintString(l1, bx, (uint8_t)(y + big), color, bg, 1);
+			UI_PrintString(l2, bx, (uint8_t)(y + big + 8), color, bg, 1);
 		}
 		if (s->rx_only)
-			draw_no_tx((uint8_t)(y + big + (tags_off ? 6u : expanded ? 10u : 1u)));
+			draw_no_tx((uint8_t)(y + big + (tags_off ? 6u : expanded ? 10u : 1u)), bg);
 		else if (tags_off && !s->wfm)
 			UI_PrintString(s->high_power ? "H" : "L", 119, (uint8_t)(y + big + 8u),
-			               active ? s->high_power ? COLOR_WARN : COLOR_INFO : COLOR_DIM, COLOR_BG, 1);
+			               bright_side ? s->high_power ? COLOR_WARN : COLOR_INFO : COLOR_DIM, bg, 1);
 	}
 	if (tags_off)
 		return;
@@ -814,14 +828,15 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	    || s->squelch != o->squelch
 	    || differ(s->mode, o->mode)
 	    || s->shift != o->shift || s->tone_kind != o->tone_kind || differ(s->tone, o->tone))
-		draw_tags(s, (uint8_t)(y + tags), active, v->channel_tags == SQ3A_TAGS_SUBTLE);
+		draw_tags(s, (uint8_t)(y + tags), bright_side, v->channel_tags == SQ3A_TAGS_SUBTLE, bg);
 }
 
 /* ------------------------------------------------------------------------------------------- whole screen */
 void UI_MainDraw(const UiMain_t *v, bool full)
 {
 	/* the one side shown has changed, or the layout has: everything again */
-	if (v->channel_tags != s_shown.channel_tags || v->single != s_shown.single || v->signal_readout != s_shown.signal_readout ||
+	if (v->channel_tags != s_shown.channel_tags || v->vfo_background != s_shown.vfo_background ||
+	    v->single != s_shown.single || v->signal_readout != s_shown.signal_readout ||
 	    (v->single && (v->active != s_shown.active || v->single_view != s_shown.single_view)))
 		full = true;
 	if (full)

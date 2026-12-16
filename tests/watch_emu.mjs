@@ -18,6 +18,7 @@
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
 //   node tests/watch_emu.mjs --tx-display     repeater input on the transmitting side
 //   node tests/watch_emu.mjs --zone-freq      VFO-A RX/TX labels in a zone while Multiwatch scans B
+//   node tests/watch_emu.mjs --vfo-highlight selected background, full-bright panels and persistence
 //   node tests/watch_emu.mjs --about          About pages and build information
 //   node tests/watch_emu.mjs --system-menu    System navigation and battery calibration
 //   node tests/watch_emu.mjs --single-history Single VFO layout, activity and graph
@@ -112,6 +113,76 @@ class Emu extends LineLink {
 
 
 const freqs = rows => rows.map(x => /freq (\S+)/.exec(x)[1]).filter((f, i, all) => i === 0 || f !== all[i - 1]);
+
+if (process.argv.includes('--vfo-highlight')) {
+  const file = `build/tmp/watch_vfo_highlight_${process.pid}.bin`, saved = file.replace('.bin', '_saved.bin');
+  const flash = Buffer.alloc(0x200000, 0xff);
+  flash.set(encodeChannel(newChannel({ name: 'SR3PO', rx: 43920000, tx: 43160000 })));
+  flash.set(encodeChannel(newChannel({ name: 'DIRECT', rx: 14555000 })), 32);
+  writeFileSync(file, flash);
+  let r = new Emu(file, true, false, true);
+  const getFrame = async name => {
+    await r.shot('vfo_highlight_' + name + '_' + process.pid);
+    return Buffer.from(r.last, 'hex');
+  };
+  const pixel = (frame, x, y) => frame.readUInt16BE((128 * y + x) * 2);
+  const colorIn = (frame, y, color) => {
+    for (let dy = 0; dy < 16; dy++)
+      for (let x = 10; x < 82; x++)
+        if (pixel(frame, x, y + dy) === color) return true;
+    return false;
+  };
+  const panels = (frame, a, b) => pixel(frame, 1, 45) === a && pixel(frame, 1, 97) === b;
+  const navy = 0x10c4, daylightBlue = 0xe77e;
+
+  try {
+    await r.setting('BAT SAVE', 0);
+    await r.setting('BACKLIGHT', 0);
+    await r.mode(1);
+    await r.setting('A/B', 0);
+    await r.key('VM');
+    await r.setting('A/B', 1);
+    await r.key('VM');
+    for (const digit of '002') await r.key(digit);
+    await r.setting('A/B', 0);
+    check((await r.row('VFO HIGHLIGHT')).value === 'DIM', 'older settings default to dimming the secondary VFO');
+    const classic = await getFrame('classic');
+    check(panels(classic, 0, 0) && !colorIn(classic, 86, 0xffff), 'the dimming option keeps the classic two-VFO appearance');
+
+    check(await r.setting('VFO HIGHLIGHT', 1) === 'BACKGROUND', 'the appearance setting offers Background');
+    const dark = await getFrame('dark');
+    check(panels(dark, navy, 0) && colorIn(dark, 34, 0xffff) && colorIn(dark, 86, 0xffff),
+      'A uses navy and both names retain full white text');
+
+    await r.mode(2);
+    await r.control('RX 14555000 174');
+    await r.wait(1000);
+    const receiving = await getFrame('dual_rx');
+    check(r.speaker && panels(receiving, navy, 0) && colorIn(receiving, 86, 0x06ea),
+      'B can receive in green while A keeps its selected background');
+    await r.control('RX 0');
+    await r.mode(1);
+    await r.key('AB');
+    check(panels(await getFrame('switched'), 0, navy), 'A/B moves the tint and repaints the previous panel');
+
+    await r.setting('DAYLIGHT DISPLAY', 1);
+    await r.setting('CHANNEL TAGS', 2);
+    const day = await getFrame('day');
+    check(panels(day, 0xffff, daylightBlue) && colorIn(day, 38, 0x10a4) && colorIn(day, 88, 0x10a4),
+      'Daylight keeps both names dark and highlights B with pale blue with its tags off');
+    await r.mode(0);
+    check(panels(await getFrame('single'), 0xffff, 0xffff), 'Single VFO uses the normal background');
+    await r.mode(1);
+    await r.setting('S-METER', 0);
+    await r.save(saved);
+  } finally { r.end(); }
+  r = new Emu(saved, true);
+  try {
+    check((await r.row('VFO HIGHLIGHT')).value === 'BACKGROUND' && (await r.row('S-METER')).value === 'OFF',
+      'Background and the disabled S-meter both survive a reboot');
+  } finally { r.end(); }
+  process.exit(bad ? 1 : 0);
+}
 
 if (process.argv.includes('--mw-reload')) {
   const file = `build/tmp/watch_mw_reload_${process.pid}.bin`;

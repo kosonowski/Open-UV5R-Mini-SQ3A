@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Appearance → VFO Highlight → Background** tints the selected panel and keeps both VFOs at full brightness.
 - The add-on catalogue checks the connected radio when opened and offers a manual refresh, a list view, and more previews and Polish translations. The catalogue calls SKINS **Themes**.
 - In the channel name view, the VFO header shows the frequency while a zone is selected. Repeater transmission shows the TX frequency, then restores RX when PTT is released.
 - Pausing Multiwatch shows a red status with an **EXIT** hint on the right. Writing channels or zones through the programmer immediately refreshes the scan list.

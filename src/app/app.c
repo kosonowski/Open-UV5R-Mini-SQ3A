@@ -1085,6 +1085,7 @@ static void main_view(UiMain_t *v)
 	}
 	v->signal_readout = gSq3a.signal_readout;
 	v->channel_tags = gSq3a.channel_tags;
+	v->vfo_background = gSq3a.vfo_background;
 	v->saved = s_saved_ms != 0;
 	v->mic = 0;
 	if (st == RADIO_TX && s_mic_on) {
@@ -1388,6 +1389,7 @@ static const SetItem_t SET_ITEMS[] = {
 };
 static const char *const L_MW_RETURN[] = { "LAST HEARD", "ASSIGNED VFO-B" };
 static const char *const L_CHANNEL_TAGS[] = { "CLASSIC", "SUBTLE", "OFF" };
+static const char *const L_VFO_HIGHLIGHT[] = { "DIM", "BACKGROUND" };
 static const char *const L_SINGLE_VIEW[] = { "RX/TX HISTORY", "CLASSIC", "HISTORY + GRAPH" };
 static const char *const L_MENU_VERSION[] = { "V1 CLASSIC", "V2 DETAILS" };
 static const char *const L_MENU_NUMBER[] = { "GLOBAL", "BY SECTION" };
@@ -1433,7 +1435,8 @@ static const char *const L_MENU_TEXT[] = { "STANDARD", "LARGE" };
 #define M_MENU_NUMBER (M_MW_FAST + 1)
 #define M_TOT_SOUND (M_MENU_NUMBER + 1)
 #define M_MENU_TEXT (M_TOT_SOUND + 1)
-#define M_COUNT     (M_MENU_TEXT + 1)
+#define M_VFO_HIGHLIGHT (M_MENU_TEXT + 1)
+#define M_COUNT         (M_VFO_HIGHLIGHT + 1)
 
 #define EXTRA_ITEM(id) [id - M_MENU_VERSION]
 static const SetItem_t EXTRA_ITEMS[] = {
@@ -1449,6 +1452,7 @@ static const SetItem_t EXTRA_ITEMS[] = {
 	EXTRA_ITEM(M_MENU_NUMBER)   = CHOICES("MENU NUMBERING", &gSq3a.menu_by_section, 2, L_MENU_NUMBER),
 	EXTRA_ITEM(M_TOT_SOUND)     = CHOICES("TOT SOUND", &gSq3a.tot_sound, 2, L_ONOFF),
 	EXTRA_ITEM(M_MENU_TEXT)     = CHOICES("MENU TEXT", &gSq3a.menu_large, 2, L_MENU_TEXT),
+	EXTRA_ITEM(M_VFO_HIGHLIGHT) = CHOICES("VFO HIGHLIGHT", &gSq3a.vfo_background, 2, L_VFO_HIGHLIGHT),
 };
 #undef NUMBER
 #undef BUTTON
@@ -1480,7 +1484,7 @@ static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCA
 	                                  SI(44), SI(45), M_MW_FAST, M_DW_RESUME, SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12) };
 static const uint8_t SEC_DISPLAY[] = {
-	SI(0), M_DAYLIGHT, SI(15), SI(16), M_CHANNEL_TAGS, M_SINGLE_VIEW,
+	SI(0), M_DAYLIGHT, SI(15), SI(16), M_CHANNEL_TAGS, M_VFO_HIGHLIGHT, M_SINGLE_VIEW,
 	SI(40), SI(46), SI(32), SI(38), M_BATT, SI(39), M_NAME, SI(34), M_MENU_VERSION, M_MENU_TEXT,
 };
 static const uint8_t SEC_SYS[] = {

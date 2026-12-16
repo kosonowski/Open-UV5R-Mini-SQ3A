@@ -78,6 +78,8 @@ void SQ3A_Load(bool watch_saved)
 	gSq3a.signal_readout = r[11] == 1 ? SQ3A_SIGNAL_OFF : SQ3A_SIGNAL_BOTH;
 	if (r[12] == SQ3A_SIGNAL_S || r[12] == SQ3A_SIGNAL_DBM)
 		gSq3a.signal_readout = r[12];
+	/* Keep the S-meter mode readable by older versions: byte 11 must stay 1 when the meter is off. */
+	gSq3a.vfo_background = r[11] == 2u || (r[11] == 1u && r[12] == 0x80u);
 	if (r[13] && r[13] <= SQ3A_AWAKE_LED_MAX)
 		gSq3a.awake_led_period = (uint8_t)(r[13] - 1u);
 	if (r[14] && r[14] <= SQ3A_MW_RESUME_MAX + 1u)
@@ -108,12 +110,14 @@ void SQ3A_Load(bool watch_saved)
 bool SQ3A_Save(void)
 {
 #if SETTINGS_ENABLE_SAVE
+	uint8_t meter = gSq3a.signal_readout, highlight = gSq3a.vfo_background;
 	const uint8_t r[CHANNEL_SIZE] = { 'S', 'Q', 'L', '1', gSq3a.language, !gSq3a.dtmf_rx,
 	                                 (uint8_t)(gSq3a.dw_resume_s + 1u), gSq3a.battery_full,
 	                                 (uint8_t)(gSq3a.menu_by_section * 2u + !gSq3a.tot_sound * 4u +
 	                                           gSq3a.menu_large * 8u + (gSq3a.pending_watch << 4)),
 	                                 !gSq3a.scan_preview, gSq3a.boot_screen,
-	                                 !gSq3a.signal_readout, gSq3a.signal_readout, (uint8_t)(gSq3a.awake_led_period + 1u),
+	                                 meter ? 2u * highlight : 1u, meter ? meter : 0x80u * highlight,
+	                                 (uint8_t)(gSq3a.awake_led_period + 1u),
 	                                 (uint8_t)(gSq3a.mw_resume_s + 1u), gSq3a.key_tone,
 	                                 gSq3a.mw_a_interval, gSq3a.mw_smart, (uint8_t)(gSq3a.menu_details + 1u),
 	                                 (uint8_t)(gSq3a.awake_pulse + 1u), gSq3a.low_battery_led, gSq3a.signal_window,
