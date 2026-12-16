@@ -106,6 +106,11 @@ let radio = new Radio(flash);
 try {
   await radio.init();
   await radio.option('WATCH MODE', 'SINGLE WATCH');
+  const shortcuts = await readOptions(radio, radio.settings.get('= PRESS'));
+  assert.equal(shortcuts.filter(name => name === 'REPEATERS').length, 1, 'one repeater entry even with a shelf copy');
+  if (bundled)
+    for (const name of ['BATTERY', 'SIGNAL METER', 'BT INFO', 'BT CPS'])
+      assert(shortcuts.includes(name), name + ' is available without an installed add-on');
   await radio.option('= PRESS', 'REPEATERS');
   const original = await radio.frequency();
   await radio.open();

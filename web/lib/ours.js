@@ -5,6 +5,7 @@ import { nameOf, versionOf, authorOf, warnOf, rfOf, word, forShelf } from './use
 import { aboutOf, applyManifest, fetchRepo } from './repos.js';
 import { joinFiles } from './appfiles.js';
 import { crc32 } from './patch.js';
+import { appById } from './appinfo.js';
 
 export const OURS = { owner: 'MegaTheLEGEND', name: 'UV-5R-Mini-Apps', ref: '', path: '' };
 const STORE = 'uv5r-ours', EVERY = 10 * 60e3;
@@ -90,7 +91,8 @@ export function ourRows(apps, market, have) {
   return apps.map(a => {
     const mod = have?.all.find(m => m.name === a.name && m.ext) || have?.all.find(m => m.name === a.name) || null, built = builtOf(v, a);
     const missing = !built && v?.extra?.every(x => x.name !== a.name) && !a.fresh;     // this version can't have it (APP_NEEDS)
-    const can = !!v && !missing && (!have || !!have.shelf), move = can && !!mod && !mod.ext;
+    const can = !!v && !missing && (!have || !!have.shelf);
+    const move = can && !!mod && !mod.ext && !appById(mod.id)?.bundled;
     return { ...a, id: 'o:' + a.name, ours: true, img: null, mod, move, app: { id: mod?.id || 0, ver: a.ver, size: built?.size || mod?.size || 0, crc: a.sum },
       state: !have ? 'available' : mod ? (can && (move || mod.ver < a.ver) ? 'update' : 'installed') : can ? 'available' : 'old' };
   });
