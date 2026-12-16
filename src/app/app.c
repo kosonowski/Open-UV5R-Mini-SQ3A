@@ -4043,7 +4043,11 @@ static bool key_fn(KEY_Code_t k, bool held)
 	}
 	case KEY_2: key_action(KA_AB); return true;
 	case KEY_3: key_action(KA_VM); return true;
-	case KEY_4: app_open(MODULES_Find(APP_FCOPY_ENABLE ? MOD_FCOPY : MOD_METER)); return true;   /* as the UV-K5 */
+	case KEY_4: {
+		const AppDef_t *app = MODULES_Find(held ? MOD_METER : MOD_FCOPY);
+		app_open(held && !app ? &SIGNAL_VIEW : app);
+		return true;
+	}
 	case KEY_5: app_open(MODULES_Find(MOD_SPECTRUM)); return true;
 	case KEY_6:
 		key_action(KA_POWER);
@@ -8253,7 +8257,7 @@ static bool key_keeps_call(KEY_Code_t k)
 			return !s_entry_len && signal_action(s_key_act[K_LAMP]);
 		unsigned slot = held_button_slot(KEY_BASE(k));
 		return KEY_IS_LONG(k) && !s_entry_len && !s_tscan && !SCAN_Active() &&
-		       slot < K_COUNT && signal_action(s_key_act[slot]);
+		       (KEY_BASE(k) == KEY_4 || (slot < K_COUNT && signal_action(s_key_act[slot])));
 	}
 	if (s_screen != SCREEN_APP || !s_app || KEY_BASE(k) == KEY_ACT_EXIT)
 		return false;

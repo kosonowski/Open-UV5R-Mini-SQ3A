@@ -155,6 +155,18 @@
             <option value="0" lang="en">English</option>
           </select>
         </div>
+        <details id="startup-keys" hidden>
+          <summary data-i18n="startupKeys">Default radio shortcuts</summary>
+          <p data-i18n="startupKeysNote" class="small">Use these on the main screen. You can change their assignments under Menu → System → Button Map.</p>
+          <ul class="small">
+            <li data-i18n="startupKeyVm">Hold V/M to open the signal meter.</li>
+            <li data-i18n="startupKeyAb">Hold A/B to choose a watch mode.</li>
+            <li data-i18n="startupKeyMenu">Hold MENU to open Quick Menu.</li>
+            <li data-i18n="startupKeyScan">Press = twice to open the scan list.</li>
+            <li data-i18n="startupKeyMonitor">Hold = to monitor the current frequency.</li>
+            <li data-i18n="startupKeyZone">Press * to switch zones when browsing memory channels with zones configured.</li>
+          </ul>
+        </details>
         <fieldset class="startup-layout" id="startup-layout" hidden>
           <legend data-i18n="startupLayout">VFO layout after startup</legend>
           <div class="startup-layout-grid">
@@ -345,7 +357,7 @@
     (<a href="sdk/LICENSE.jieli">Apache-2.0</a>). Source:
     <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">github.com/MegaTheLEGEND/Open-UV5R-Mini</a>.</p>
 </footer>
-<script type="module" src="app.js?v=flash-layout-4"></script>
+<script type="module" src="app.js?v=startup-keys"></script>
 <script type="module" src="lib/pwa.js"></script>
 </body>
 </html>

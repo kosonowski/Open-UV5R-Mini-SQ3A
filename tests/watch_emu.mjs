@@ -1454,7 +1454,10 @@ if (process.argv.includes('--mw-meter')) {
     await r.key('EXIT');
     await checkReceive('145.350', true, 'EXIT keeps a B call that is still in progress');
     check(r.rxOpen, 'the receive indicator stays lit after EXIT while the carrier is still audible');
-    await r.key('VM', 900);
+    r.displayEvents = [];
+    await r.key('4', 900);
+    check(meterOn('B', '145.350'), 'long 4 also opens the meter on the currently heard channel');
+    await checkReceive('145.350', true, 'long 4 keeps the B call audible');
     await r.control('PTT b 100');
     await r.wait(300);
     check(r.pttTx.join() === '14475000', 'PTT-B from the meter uses the measured repeater input');

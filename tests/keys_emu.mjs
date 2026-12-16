@@ -1,6 +1,6 @@
 // BUTTON MAP in the built image in the emulator: the flashlight key's press and the holds of A/B, V/M and MENU, apps and
 // actions, kept over power-off; what older builds saved; the page itself.
-//   node tests/keys_emu.mjs
+//   node tests/keys_emu.mjs [--first-boot]
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -54,7 +54,7 @@ class Emu extends LineLink {
 const at = async (r, what, why) => { const s = await r.state(); check(s.includes(what), `${why}: ${s}`); };
 const values = rows => rows.map(x => x.value).join(', ');
 
-const defaults = 'NONE, SCAN LIST, MONITOR, LAMP, WATCH MODE MENU, SIGNAL LEVEL, QUICK MENU';
+const defaults = 'NONE, SCAN LIST, MONITOR, LAMP, WATCH MODE MENU, SIGNAL LEVEL, QUICK MENU, NEXT ZONE';
 let r = new Emu(null);
 await r.cmd('ping');
 check(values(await r.rows()) === defaults, 'defaults with an empty settings log');
@@ -71,7 +71,7 @@ writeFileSync(STOCK, stock);
 r = new Emu(STOCK, true);
 await r.cmd('ping');
 let rows = await r.rows();
-check(rows.map(x => x.name).join(', ') === '= PRESS, = DOUBLE, = HOLD, LAMP PRESS, A/B HOLD, V/M HOLD, MENU HOLD', 'the page: ' + rows.map(x => x.name).join(', '));
+check(rows.map(x => x.name).join(', ') === '= PRESS, = DOUBLE, = HOLD, LAMP PRESS, A/B HOLD, V/M HOLD, MENU HOLD, * PRESS', 'the page: ' + rows.map(x => x.name).join(', '));
 check(values(rows) === defaults, 'a stock settings record gets the button defaults: ' + values(rows));
 const display = await r.rows('APPEARANCE');
 check(display.find(x => x.name === 'BACKLIGHT').value === '5S', 'stock backlight is imported');
@@ -101,6 +101,9 @@ await r.key('DOWN');
 check(!/ZOOM (6|12) DB/i.test(await r.screen()), 'DOWN hides the zoom at the widest setting');
 r.p.stdin.write('RX 0\n');
 await r.key('EXIT');
+await r.key('4', 900);
+await at(r, 'app SIGNAL_LEVEL', 'holding 4 opens the signal meter without an optional add-on');
+await r.key('EXIT');
 await r.cmd('key EQ 70');
 const firstTap = await r.up();
 while (await r.up() - firstTap < 120) await r.idle(1);
@@ -115,6 +118,20 @@ const quick = await r.screen();
 check(['1 SCAN LIST', '6 BACKLIGHT', '7 S-METER', '8 BATTERY', '0 EMPTY'].every(x => quick.includes(x)), 'quick menu shows first and last slots');
 await r.key('1');
 await at(r, 'screen SCAN LIST', 'digit 1 opens the scan list directly');
+if (process.argv.includes('--first-boot')) {
+  await r.home();
+  await r.set('A/B HOLD', 'NONE');
+  await r.set('V/M HOLD', 'WATCH MODE MENU');
+  const saved = `${dir}/first_boot_keys_saved.bin`;
+  await r.save(saved);
+  r.end();
+  r = new Emu(saved);
+  const savedRows = await r.rows();
+  check(savedRows.find(row => row.name === 'A/B HOLD')?.value === 'NONE', 'explicitly disabled A/B stays disabled after restart');
+  check(savedRows.find(row => row.name === 'V/M HOLD')?.value === 'WATCH MODE MENU', 'the custom V/M shortcut survives a restart');
+  r.end();
+  process.exit(bad ? 1 : 0);
+}
 await r.home();
 await r.key('MENU', 900);
 await r.key('9');
@@ -176,7 +193,7 @@ r.end();
 
 r = new Emu(QUICK_FILE);
 await r.cmd('ping');
-check((await r.rows()).slice(-3).every(row => row.value === 'NONE'), 'explicitly disabling the three holds survives a reboot');
+check((await r.rows()).slice(4, 7).every(row => row.value === 'NONE'), 'explicitly disabling the three holds survives a reboot');
 await r.key('MENU', 900);
 await at(r, 'screen MENU', 'disabled long MENU still permits opening the ordinary menu');
 await r.home();

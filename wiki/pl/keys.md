@@ -41,7 +41,7 @@ Krótkie {{#}} włącza symbol `F`. Następny klawisz wykonuje funkcję dodatkow
 | `1` | Następny krok strojenia |
 | `2` | Zmiana A/B |
 | `3` | VFO lub kanały |
-| `4` | Miernik sygnału |
+| `4` | Miernik sygnału. Gdy osobny miernik jest niedostępny, otwiera wbudowany podgląd. |
 | `5` | Analizator widma |
 | `6` | Moc nadawania |
 | `F → 7` | VOX |

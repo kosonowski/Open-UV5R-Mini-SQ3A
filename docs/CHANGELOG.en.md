@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The installer lists the radio’s default shortcuts. Holding **4** opens the built-in signal meter when the optional meter is unavailable. **F → 4** opens the installed FREQ COPY app.
 - **Weather channels** and **Last heard** now install as add-ons in external flash by default. Existing copies can be moved through Add-ons after upgrading. Their shortcuts retain the same assignments.
 - Both VFO panels now have the same height and align the channel name, signal scale and TOT bar in the dual-VFO layouts.
 - Opening Signal Meter during reception keeps the heard channel in Dual Watch and Multiwatch. The dBm reading, S-units and graph update during the transmission.

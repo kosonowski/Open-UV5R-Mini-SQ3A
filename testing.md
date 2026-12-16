@@ -62,7 +62,7 @@ Transmit tests: into a dummy load or on a band you may use, lowest power.
 
 - [ ] With Daylight Display enabled, check that the display stays black during standby flashes and restores the correct colours on a key press or incoming signal.
 - [ ] In the built-in Signal Level view, vary a strong signal in small steps and check the half-dB digits and the full S-meter. Use UP/DOWN to switch the zoom between 12 dB, 6 dB and off. Check that the signed difference stays relative to the reference until MENU sets a new one.
-- [ ] After a stock-to-Open installation, hold V/M for the live signal reading, hold A/B for the watch mode list, hold MENU for Quick Menu, and double-press = for the scan list. Check the original short presses. Customize the map, set one action to NONE, and verify both settings after an update.
+- [ ] After a stock-to-Open installation, hold V/M and 4 for the live signal reading, hold A/B for the watch mode list, hold MENU for Quick Menu, and double-press = for the scan list. Check the original short presses. Customize the map, set one action to NONE, and verify both settings after an update.
 - [ ] Hold the flashlight key on the main screen. Edit a numbered shortcut, check that EXIT discards the choice, then confirm a change with MENU and check it after a reboot. In help, press UP or DOWN once to move a full page and use MENU to open Button Map.
 - [ ] In Polish, set a key to Kalkulator or to Rickroll's Odtwórz action in the shortcut editor. Check the selection and run it. Change the radio to English and check the same assignment.
 - [ ] Hold MENU to open Quick Menu. Assign a setting and an installed app to number keys. Check both shortcuts and persistence across a restart.
