@@ -1615,7 +1615,7 @@ static const Section_t SECTIONS[] = {
 #define SEC_RECEIVE (SEC_COUNT - 3)
 #define SEC_LOOK    (SEC_COUNT - 4)
 #define SEC_SYSTEM  (SEC_COUNT - 5)
-static const uint8_t MENU_CATEGORIES[] = { 0, SEC_RECEIVE, 1, 2, 3, 4, SEC_LOOK, SEC_SYSTEM };
+static const uint8_t MENU_CATEGORIES[] = { 0, 1, 2, 3, 4, SEC_LOOK, SEC_SYSTEM, SEC_RECEIVE };
 #define SEC_TOP ((int)sizeof MENU_CATEGORIES)
 static int category_section(int row)
 {
@@ -2300,7 +2300,7 @@ static const char *menu_value(int i, char *b)
 #endif
 	case M_SLEEPNOW: case M_BTNMAP: case M_SCANLIST: case M_BT_PAIR: case M_BT_LINK: case M_BT_BONDS:
 	case M_QUICK: case M_SQL_ADV: return "PRESS MENU";
-	case M_SQL_RESET: return s_menu_edit ? "CONFIRM WITH MENU" : "PRESS MENU";
+	case M_SQL_RESET: return s_menu_edit ? "MENU YES  EXIT NO" : "PRESS MENU";
 	case M_NAME:
 		return s_menu_edit ? s_name_buf : gRadioName;
 	case M_ZONE:
@@ -5490,7 +5490,7 @@ static __attribute__((noinline)) void menu_enter(void)
 	case M_SQL_RESET:
 		if (s_menu_edit) {
 			bool saved = replace_squelch(RADIO_SquelchStandard);
-			note(saved ? "SAVED" : "SAVE FAILED", saved ? COLOR_ACCENT : COLOR_TX);
+			s_menu_say = saved ? "STANDARD" : "SAVE FAILED";
 		}
 		s_menu_edit = !s_menu_edit;
 		return;

@@ -44,13 +44,24 @@ const transmit = conf.sections.find(s => s.name === 'TRANSMIT').rows.map(r => r.
 check(transmit.slice(-2).join(',') === 'MIC GAIN,MIC COMPRESSOR',
   'TRANSMIT groups microphone gain and compression');
 for (const group of [
-  ['VOLUME', 'RX LEVELING', 'BEEP', 'KEY SOUND', 'AM FIX', 'DTMF RX', 'DTMF HOLD', 'TOT SOUND'],
+  ['BEEP', 'KEY SOUND', 'DTMF RX', 'DTMF HOLD', 'TOT SOUND'],
   ['BAT SAVE', 'SLEEP', 'CHG SLEEP', 'AWAKE LED', 'LED INTERVAL', 'LOW BATTERY LED'],
   ['AUTO LOCK', 'LOCK PTT', 'MENU EXIT'],
 ]) {
   const first = system.indexOf(group[0]);
   check(first >= 0 && group.every((name, i) => system[first + i] === name), `SYSTEM keeps ${group.join(', ')} together`);
 }
+const receive = conf.sections.find(s => s.name === 'RECEIVE');
+const rxAdvanced = conf.sections.find(s => s.name === 'RX ADVANCED');
+check(receive.rows.map(r => r.name).join(',') === 'SQUELCH,RX TONE,VOLUME,RX LEVELING,AM FIX,SQL PROFILE,CTCSS MUTE,NOISE MUTE',
+  'RECEIVE groups audio, tone and squelch settings');
+check(rxAdvanced.rows.some(r => r.name === 'RX AUDIO RETURN'), 'advanced RX timings are visible');
+check((await readOptions(link, row('CTCSS MUTE'))).join(',') === Array.from({length: 15}, (_, i) => (10 + i * 10) + 'MS').join(','),
+  'CTCSS cut delay covers 10 to 150 ms in 10 ms steps');
+await putSetting(link, row('CTCSS MUTE').id, 1);
+check((await readSection(link, receive.id)).find(r => r.name === 'SQL PROFILE').value === 'CUSTOM',
+  'editing a delay selects the custom profile');
+await putSetting(link, row('SQL PROFILE').id, 0);
 const display = conf.sections.find(s => s.name === 'APPEARANCE').rows.map(r => r.name);
 check(['BACKLIGHT', 'DAYLIGHT DISPLAY', 'SHOW A AS', 'SHOW B AS', 'CHANNEL TAGS', 'VFO HIGHLIGHT', 'DUAL VFO LAYOUT', 'SINGLE VFO VIEW',
   'S-METER', 'S-METER RATE', 'MIC METER', 'SHOW SCAN CH', 'BATTERY', 'BOOT SCREEN', 'RADIO NAME', 'LANGUAGE']

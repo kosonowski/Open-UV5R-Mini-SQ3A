@@ -204,15 +204,52 @@ if (numbering) {
   process.exit(0);
 }
 
+if (process.argv.includes('--receive')) {
+  const saved = dir + '/receive.bin';
+  let radio = new Radio(legacy);
+  const settings = async () => {
+    const { sections } = await readConf(radio);
+    const section = sections.find(s => s.name === 'RECEIVE');
+    return await readSection(radio, section.id);
+  };
+  try {
+    await radio.keys('MENU', '8');
+    await radio.screen('ODBIOR', 'BLOKADA SZUM', 'GLOSNOSC', 'WYROW');
+    await radio.keys('9', 'MENU');
+    await radio.screen('ZAAWANSOWANE RX', 'RSSI');
+    await radio.keys('EXIT');
+    await radio.screen('ODBIOR', 'ZAAWANSOWANE RX');
+    await radio.keys('EXIT', 'EXIT');
+    assert.equal((await settings()).find(row => row.name === 'SQL PROFILE').value, 'STANDARD');
+    await radio.configure({ 'CTCSS MUTE': 1, 'RX AUDIO RETURN': 3 });
+    assert.equal((await settings()).find(row => row.name === 'SQL PROFILE').value, 'CUSTOM');
+    await radio.save(saved);
+  } finally { radio.stop(); }
+  radio = new Radio(saved);
+  try {
+    const rows = await settings();
+    assert.equal(rows.find(row => row.name === 'CTCSS MUTE').value, '20MS');
+    assert.equal(rows.find(row => row.name === 'SQL PROFILE').value, 'CUSTOM');
+    assert.deepEqual(await radio.cmd('rxdiag start'), ['rxdiag 1']);
+    assert((await radio.cmd('rxdiag read')).includes('rxdiag 1'));
+    assert.deepEqual(await radio.cmd('rxdiag stop'), ['rxdiag 1']);
+    await radio.keys('MENU', '8', '9', 'MENU', '8', 'MENU', 'MENU');
+    assert.equal((await settings()).find(row => row.name === 'CTCSS MUTE').value, '50MS');
+    assert.equal((await settings()).find(row => row.name === 'SQL PROFILE').value, 'STANDARD');
+    console.log('ok: RX menu, custom profile, persistence, restore and live diagnostic command');
+  } finally { radio.stop(); }
+  process.exit(0);
+}
+
 if (allMenu) {
   const radio = new Radio(legacy);
   try {
     await radio.keys('MENU', '7');
-    await radio.screen('SYSTEM', '01/', 'WZMOCN. MIKR.');
+    await radio.screen('SYSTEM', '01/', 'DZWIEK KLAW');
     await radio.keys('AB');
-    await radio.screen('CALE MENU', 'GLOSNOSC');
+    await radio.screen('CALE MENU', 'DZWIEK KLAW');
     await radio.keys('AB');
-    await radio.screen('SYSTEM', '01/', 'WZMOCN. MIKR.');
+    await radio.screen('SYSTEM', '01/', 'DZWIEK KLAW');
     await radio.keys('AB', '8', '8');
     const flat = await radio.screen('CALE MENU');
     assert.match(flat, /0?88\/\d{2,3}/);
