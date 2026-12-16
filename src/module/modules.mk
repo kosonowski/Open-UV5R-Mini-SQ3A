@@ -3,7 +3,7 @@
 MODULE_LIST :=
 MODULE_SRC :=
 
-MODULE_SRC += src/app/weather.c 
+MODULE_SRC += src/app/weather.c
 ifneq ($(ENABLE_APP_WEATHER),0)
 MODULE_LIST += weather
 endif
@@ -11,7 +11,7 @@ $(BUILD)/mod/weather.elf: MOD_ARGS := --defsym=APP_DEF=APP_WEATHER --defsym=APP_
 $(BUILD)/mod/weather.elf: $(BUILD)/src/app/weather.o
 MOD_OBJ_weather := $(BUILD)/src/app/weather.o
 
-MODULE_SRC += src/app/heard.c 
+MODULE_SRC += src/app/heard.c
 ifneq ($(ENABLE_APP_HEARD),0)
 MODULE_LIST += heard
 endif
@@ -19,7 +19,7 @@ $(BUILD)/mod/heard.elf: MOD_ARGS := --defsym=APP_DEF=APP_HEARD --defsym=APP_AT=0
 $(BUILD)/mod/heard.elf: $(BUILD)/src/app/heard.o
 MOD_OBJ_heard := $(BUILD)/src/app/heard.o
 
-MODULE_SRC += src/app/fmradio.c 
+MODULE_SRC += src/app/fmradio.c
 ifneq ($(ENABLE_APP_FM),0)
 MODULE_LIST += fmradio
 endif
@@ -27,7 +27,7 @@ $(BUILD)/mod/fmradio.elf: MOD_ARGS := --defsym=APP_DEF=APP_FM --defsym=APP_AT=0x
 $(BUILD)/mod/fmradio.elf: $(BUILD)/src/app/fmradio.o
 MOD_OBJ_fmradio := $(BUILD)/src/app/fmradio.o
 
-MODULE_SRC += src/app/sysinfo.c 
+MODULE_SRC += src/app/sysinfo.c
 ifneq ($(ENABLE_APP_SYSINFO),0)
 MODULE_LIST += sysinfo
 endif
@@ -35,10 +35,50 @@ $(BUILD)/mod/sysinfo.elf: MOD_ARGS := --defsym=APP_DEF=APP_SYSINFO --defsym=APP_
 $(BUILD)/mod/sysinfo.elf: $(BUILD)/src/app/sysinfo.o
 MOD_OBJ_sysinfo := $(BUILD)/src/app/sysinfo.o
 
-MODULE_SRC += src/app/taskman.c 
+MODULE_SRC += src/app/taskman.c
 ifneq ($(ENABLE_APP_TASKS),0)
 MODULE_LIST += taskman
 endif
 $(BUILD)/mod/taskman.elf: MOD_ARGS := --defsym=APP_DEF=APP_TASKS --defsym=APP_AT=0x01E66000 --defsym=APP_UNITS=2 --defsym=APP_RAM=0x0002A900 --defsym=APP_RAM_LEN=1536 --defsym=APP_ID=40 --defsym=APP_FLAGS=6 --defsym=APP_VER=0x0101
 $(BUILD)/mod/taskman.elf: $(BUILD)/src/app/taskman.o
 MOD_OBJ_taskman := $(BUILD)/src/app/taskman.o
+
+MODULE_SRC += src/app/std_battery.c
+ifneq ($(ENABLE_APP_STD_BATTERY),0)
+MODULE_LIST += std_battery
+endif
+$(BUILD)/mod/std_battery.elf: MOD_ARGS := --defsym=APP_DEF=APP_STD_BATTERY --defsym=APP_AT=0x01E65000 --defsym=APP_UNITS=2 --defsym=APP_RAM=0x0002A900 --defsym=APP_RAM_LEN=1536 --defsym=APP_ID=41 --defsym=APP_FLAGS=4 --defsym=APP_VER=0x0100
+$(BUILD)/mod/std_battery.elf: $(BUILD)/src/app/std_battery.o
+MOD_OBJ_std_battery := $(BUILD)/src/app/std_battery.o
+
+MODULE_SRC += src/app/std_repeaters.c
+ifneq ($(ENABLE_APP_STD_REPEATERS),0)
+MODULE_LIST += std_repeaters
+endif
+$(BUILD)/mod/std_repeaters.elf: MOD_ARGS := --defsym=APP_DEF=APP_STD_REPEATERS --defsym=APP_AT=0x01E5D000 --defsym=APP_UNITS=16 --defsym=APP_RAM=0x0002A900 --defsym=APP_RAM_LEN=1536 --defsym=APP_ID=42 --defsym=APP_FLAGS=4 --defsym=APP_VER=0x0103 --defsym=APP_RF_TAG=0x4652
+$(BUILD)/mod/std_repeaters.elf: $(BUILD)/src/app/std_repeaters.o
+MOD_OBJ_std_repeaters := $(BUILD)/src/app/std_repeaters.o
+
+MODULE_SRC += src/app/std_signal.c
+ifneq ($(ENABLE_APP_STD_SIGNAL),0)
+MODULE_LIST += std_signal
+endif
+$(BUILD)/mod/std_signal.elf: MOD_ARGS := --defsym=APP_DEF=APP_STD_SIGNAL --defsym=APP_AT=0x01E53800 --defsym=APP_UNITS=1 --defsym=APP_RAM=0x0002A900 --defsym=APP_RAM_LEN=1536 --defsym=APP_ID=43 --defsym=APP_FLAGS=4 --defsym=APP_VER=0x0103
+$(BUILD)/mod/std_signal.elf: $(BUILD)/src/app/std_signal.o
+MOD_OBJ_std_signal := $(BUILD)/src/app/std_signal.o
+
+MODULE_SRC += src/app/std_btinfo.c
+ifneq ($(ENABLE_APP_STD_BTINFO),0)
+MODULE_LIST += std_btinfo
+endif
+$(BUILD)/mod/std_btinfo.elf: MOD_ARGS := --defsym=APP_DEF=APP_STD_BTINFO --defsym=APP_AT=0x01E54000 --defsym=APP_UNITS=1 --defsym=APP_RAM=0x0002A900 --defsym=APP_RAM_LEN=1536 --defsym=APP_ID=44 --defsym=APP_FLAGS=5 --defsym=APP_VER=0x0103
+$(BUILD)/mod/std_btinfo.elf: $(BUILD)/src/app/std_btinfo.o
+MOD_OBJ_std_btinfo := $(BUILD)/src/app/std_btinfo.o
+
+MODULE_SRC += src/app/std_btcps.c
+ifneq ($(ENABLE_APP_STD_BTCPS),0)
+MODULE_LIST += std_btcps
+endif
+$(BUILD)/mod/std_btcps.elf: MOD_ARGS := --defsym=APP_DEF=APP_STD_BTCPS --defsym=APP_AT=0x01E54800 --defsym=APP_UNITS=1 --defsym=APP_RAM=0x0002A900 --defsym=APP_RAM_LEN=1536 --defsym=APP_ID=45 --defsym=APP_FLAGS=5 --defsym=APP_VER=0x0105
+$(BUILD)/mod/std_btcps.elf: $(BUILD)/src/app/std_btcps.o
+MOD_OBJ_std_btcps := $(BUILD)/src/app/std_btcps.o

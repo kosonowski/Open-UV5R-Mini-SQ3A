@@ -33,7 +33,7 @@ MODS, MODS_END = 0x01E52000, 0x01E69000
 RUN, RUN_END = 0x01E56000, 0x01E5A000          # the run slot (module/shelf.h): between the small ones and the big ones
 UNIT = 0x800
 RAM, RAM_SHARED, RAM_END = 0x0002A900, 0x600, 0x0002BDC0
-FLAGS = {'radio': 0, 'bt': 1, 'hidden': 2, 'mode': 64}   # mode: a radio app that offers a mode for MODULATION (map.h MOD_F_MODE)
+FLAGS = {'radio': 0, 'radio_rf': 0, 'bt': 1, 'hidden': 2, 'mode': 64}
 NOTE = 'made by tools/mkapi.py from modules.def: do not edit'
 
 # What an app sees of the system's memory. Each struct's size and its fields' offsets, as the modules' compiler lays
@@ -137,7 +137,8 @@ def parse(text):
             hi, lo = (int(x) for x in ver.split('.'))
             assert 0 < hi < 256 and 0 <= lo < 256, name + ': version'
             d['module'].append({'name': name, 'id': int(mid), 'units': int(sec), 'ram': int(ram), 'def': df,
-                                'flags': FLAGS[fl], 'ver': hi << 8 | lo, 'more': [] if w[8] == '-' else w[8:]})
+                                'flags': FLAGS[fl], 'rf': fl == 'radio_rf',
+                                'ver': hi << 8 | lo, 'more': [] if w[8] == '-' else w[8:]})
         else:
             raise SystemExit('modules.def: ' + ln)
     d['slots'] = [{'gap': True} if 'gap' in m else {'id': m['id'], 'name': m['name']} for m in d['module']]
@@ -228,11 +229,12 @@ def files(d):
     s = ['# %s' % NOTE, '# the modules: where each is linked, its sources and its switch', 'MODULE_LIST :=', 'MODULE_SRC :=']
     for m in d['module']:
         n, swt = m['name'], m['def']
-        s += ['', 'MODULE_SRC += src/app/%s.c %s' % (n, ' '.join(m['more'])),
+        s += ['', ('MODULE_SRC += src/app/%s.c %s' % (n, ' '.join(m['more']))).rstrip(),
               'ifneq ($(ENABLE_APP_%s),0)' % swt, 'MODULE_LIST += %s' % n, 'endif',
               '$(BUILD)/mod/%s.elf: MOD_ARGS := --defsym=APP_DEF=APP_%s --defsym=APP_AT=0x%08X --defsym=APP_UNITS=%d '
               '--defsym=APP_RAM=0x%08X --defsym=APP_RAM_LEN=%d --defsym=APP_ID=%d --defsym=APP_FLAGS=%d --defsym=APP_VER=0x%04X'
-              % (n, swt, m['at'], m['units'], m['ram_at'], m['ram_len'], m['id'], m['flags'], m['ver']),
+              % (n, swt, m['at'], m['units'], m['ram_at'], m['ram_len'], m['id'], m['flags'], m['ver'])
+              + (' --defsym=APP_RF_TAG=0x4652' if m['rf'] else ''),
               ('$(BUILD)/mod/%s.elf: $(BUILD)/src/app/%s.o %s' % (n, n, ' '.join('$(BUILD)/%so' % x[:-1] for x in m['more']))).rstrip(),
               'MOD_OBJ_%s := %s' % (n, ' '.join(['$(BUILD)/src/app/%s.o' % n] + ['$(BUILD)/%so' % x[:-1] for x in m['more']]))]
     out['modules.mk'] = '\n'.join(s) + '\n'

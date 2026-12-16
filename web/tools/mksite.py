@@ -79,7 +79,7 @@ BUILD_EXT = ('.c', '.h', '.S', '.s', '.ld', '.inc', '.mk')
 def is_build_file(path):
     if '/' not in path:
         return path == 'Makefile' or path.endswith('.mk')
-    return path.startswith('src/') and path.endswith(BUILD_EXT)
+    return path.startswith(('src/', 'apps/sq3a/battery/', 'apps/sq3a/repeaters/')) and path.endswith(BUILD_EXT)
 
 
 def git(*args, **kw):

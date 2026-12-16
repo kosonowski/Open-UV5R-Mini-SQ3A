@@ -175,7 +175,9 @@ Na stronie jest widoczna data danych z [Przemienniki.eu](https://przemienniki.eu
 
 ### Przemienniki na radiu
 
-Zainstaluj **Przemienniki** w zakładce **Dodatki** wraz z firmware udostępniającym obsługę katalogu. Dodatek działa bez internetu. Obejmuje polskie przemienniki analogowe FM 2 m i 70 cm oznaczone w źródle jako działające lub testowane.
+Domyślna kompilacja zawiera **Przemienniki**, **Baterię**, **Miernik sygnału**, **Informacje o Bluetooth** i **Programowanie przez Bluetooth**. Po pełnej instalacji otwórz je z listy aplikacji w radiu. Zestaw można zmienić w opcjach kompilacji instalatora. Narzędzia Bluetooth wymagają kompilacji z BLE, a programowanie korzysta z domyślnie włączonej obsługi CHIRP i sparowanego urządzenia.
+
+Na radiu ze starszym firmware obsługującym katalog aplikację **Przemienniki** można doinstalować z zakładki **Dodatki**. Katalog działa bez internetu. Obejmuje polskie przemienniki analogowe FM 2 m i 70 cm oznaczone w źródle jako działające lub testowane.
 
 - **GÓRA/DÓŁ** wybiera pozycję. **1** otwiera wyszukiwanie po fragmencie znaku. Klawisz **#** w polu tekstowym przełącza litery i cyfry.
 - **V/M** otwiera listę okręgów znaków **SR0–SR9**. Wybierz cyfrę lub użyj strzałek i zatwierdź przez **MENU**. Tu widać datę katalogu.
@@ -187,7 +189,7 @@ Zainstaluj **Przemienniki** w zakładce **Dodatki** wraz z firmware udostępniaj
 
 Podczas działania dodatku radio rezerwuje oba przyciski PTT i wstrzymuje programowanie po przewodzie. Po wyjściu z dodatku przewód jest ponownie dostępny.
 
-Przy przygotowaniu wydania pobierz świeży eksport poleceniem `node web/tools/mkrepeaters.mjs YYYY-MM-DD` i zapisz wspólny plik `web/data/repeaters.json` w Git. Publikacja Pages pobiera świeży eksport i używa go jednocześnie w programatorze i dodatku. Gdy źródło jest niedostępne, używa katalogu zapisanego w repozytorium. Lokalne wydanie odtwarza zapisany katalog lub przyjmuje nowszy plik przez opcję `--repeaters`. Nowsza data podnosi wersję dodatku w katalogu. Jeżeli dodatek jest już w radiu, instalator dołącza nowszą bazę podczas aktualizacji systemu wybranego z listy wydań. Samą bazę można też odświeżyć z karty **Przemienniki** w **Dodatkach**.
+Przy przygotowaniu wydania pobierz świeży eksport poleceniem `node web/tools/mkrepeaters.mjs YYYY-MM-DD`, a następnie uruchom `python web/tools/repeater_catalog.py`. Zapisz w Git katalog `web/data/repeaters.json` i wygenerowany nagłówek `apps/sq3a/repeaters/repeater_db.h` używany podczas kompilacji firmware. Publikacja Pages pobiera świeży eksport i używa go w programatorze oraz wersji aplikacji dostępnej w **Dodatkach**. Gdy źródło jest niedostępne, używa katalogu zapisanego w repozytorium. Lokalne wydanie strony odtwarza zapisany katalog lub przyjmuje nowszy plik przez opcję `--repeaters`. Nowsza data podnosi wersję aplikacji w **Dodatkach**, gdzie można osobno odświeżyć katalog. Aktualizacja systemu z tej samej strony dołącza nowszą bazę, jeśli radio ma już wersję aplikacji zainstalowaną jako dodatek.
 
 
 ## Przesunięcie przemiennika w pamięci kanałów

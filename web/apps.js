@@ -134,7 +134,8 @@ function apps() {
   const std = shelf(version, have, !!(h && v && h.time >= v.time));
   // some of ours are a part of older versions: those count while the radio has no room for apps in the external flash
   const here_ = have ? !!have.shelf : !!shelfVersion(market, null), mine = ourRows(ours, market, have)
-    .filter(o => o.name !== 'NEAR RPTRS' && (!o.hidden || o.mod || SHOW_MODS));
+    .filter(o => o.name !== 'NEAR RPTRS' && (!o.hidden || o.mod || SHOW_MODS))
+    .filter(o => o.mod?.ext || !std.some(a => a.bundled && (!have || a.mod) && a.name === o.name && a.app.ver >= o.ver));
   return here_ ? [...std.filter(x => !mine.some(o => o.name === x.name)), ...mine]
     : [...std.filter(x => !(x.state === 'unknown' && mine.some(o => o.name === x.name))), ...mine.filter(o => !std.some(x => x.name === o.name && x.state !== 'unknown'))];
 }

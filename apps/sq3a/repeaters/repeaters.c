@@ -2,6 +2,10 @@
 #include "app/userapp.h"
 #include "app/rf.h"
 
+#ifndef SQ3A_REPEATER_STORE
+#define SQ3A_REPEATER_STORE SYS_Feature(SYS_FEATURE_STORE, APPDATA_FEATURE_REV)
+#endif
+
 #define ROWS 7u
 #define STATUS_ROW (ROWS + 1u)
 #define CALL_LEN 12u
@@ -156,7 +160,7 @@ static void enter(void)
 	rf = SYS_Feature(SYS_FEATURE_RF, RF_FEATURE_REV);
 	if (!rf || !input || !input->claim(INPUT_PTT))
 		input = 0;
-	store = SYS_Feature(SYS_FEATURE_STORE, APPDATA_FEATURE_REV);
+	store = SQ3A_REPEATER_STORE;
 	polish = radio->polish();
 	options = (ScanOptions_t){ EVERY_DISTRICT, SCAN_DEFAULT_DELAY, 0 };
 	if (store && store->load(SCAN_SETTINGS_KEY, &draft_options, sizeof draft_options) == sizeof draft_options &&

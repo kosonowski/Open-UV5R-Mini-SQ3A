@@ -8,7 +8,8 @@
 #define QUICK_REC (STORE_LO + 15u * CHANNEL_SIZE)
 #define QUICK_PAYLOAD (4u + 4u * SQ3A_QUICK_SLOTS)
 _Static_assert(MW_REC + MW_PAYLOAD + 2u <= QUICK_REC, "Multiwatch overlaps quick menu");
-_Static_assert(QUICK_REC + QUICK_PAYLOAD + 2u <= STORE_HI, "quick menu outside settings");
+_Static_assert(QUICK_REC + QUICK_PAYLOAD + 2u <= SQ3A_REPEATER_PREFS_ADDR, "quick menu overlaps repeater settings");
+_Static_assert(SQ3A_REPEATER_PREFS_ADDR + CHANNEL_SIZE <= STORE_HI, "repeater settings outside settings area");
 
 #ifndef DEFAULT_LANGUAGE
 #define DEFAULT_LANGUAGE 0

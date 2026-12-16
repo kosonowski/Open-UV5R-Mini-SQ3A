@@ -3,11 +3,11 @@
 // A version is {sha, date, subject, files: {path: text}, features: [...], from: 'site' | 'github'}.
 import { parseFeatures } from './features.js?v=1.43';
 
-// the same files mksite.py takes from a commit: the Makefile and .mk files at the top, src/'s sources
+// Keep in sync with mksite.py, including the shared sources of bundled apps.
 const BUILD_EXT = /\.(c|h|S|s|ld|inc|mk)$/;
 export function isBuildFile(path) {
   if (!path.includes('/')) return path === 'Makefile' || path.endsWith('.mk');
-  return path.startsWith('src/') && BUILD_EXT.test(path);
+  return ['src/', 'apps/sq3a/battery/', 'apps/sq3a/repeaters/'].some(dir => path.startsWith(dir)) && BUILD_EXT.test(path);
 }
 
 export async function loadIndex(base) {

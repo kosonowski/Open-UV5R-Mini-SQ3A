@@ -217,6 +217,8 @@ const DEPS = {     // shown as hints; the Makefile's own overrides apply in the 
   ENABLE_SCREEN_TEST: [['ENABLE_CHIRP', 1]],
   ENABLE_BT_LE: [['ENABLE_APP_FM', 1]],
   ENABLE_APP_BTCHIRP: [['ENABLE_CHIRP', 1], ['ENABLE_BT_LE', 1]],
+  ENABLE_APP_STD_BTINFO: [['ENABLE_BT_LE', 1], ['ENABLE_APP_FM', 1]],
+  ENABLE_APP_STD_BTCPS: [['ENABLE_CHIRP', 1], ['ENABLE_BT_LE', 1], ['ENABLE_APP_FM', 1]],
   ENABLE_BT_PAIRED_ONLY: [['ENABLE_BT_LE', 1]],
   REGION: [['ENABLE_REGIONS', 1]],
 };
@@ -398,7 +400,10 @@ function appRoom() {
 }
 $('app-picker').addEventListener('change', e => {
   const sw = e.target.id.replace(/^ft-/, ''), a = appBySwitch(sw);
-  if (a?.bt && e.target.checked) for (const n of ['ENABLE_BT_LE', 'ENABLE_APP_FM']) if ($('ft-' + n)) $('ft-' + n).checked = true;   // they need it
+  if (a?.bt && e.target.checked) {
+    for (const [n, value] of DEPS[sw] || [['ENABLE_BT_LE', 1], ['ENABLE_APP_FM', 1]])
+      if ($('ft-' + n)) $('ft-' + n).checked = !!value;
+  }
   saveFeatures(); state.bin = null; state.img = null; state.checks = null; showChecks(); refresh();
 });
 for (const [id, pick] of [['b-apps-all', () => 1], ['b-apps-none', () => 0], ['b-apps-def', f => pageDefault(f)]]) $(id).addEventListener('click', () => {

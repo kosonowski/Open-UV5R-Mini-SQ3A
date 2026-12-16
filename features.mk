@@ -68,6 +68,12 @@ ENABLE_APP_SYSINFO  ?= 1
 ENABLE_APP_WEATHER  ?= 1
 # HEARD: the last receptions, with how long and how long ago (src/app/heard.c).
 ENABLE_APP_HEARD    ?= 1
+# Standard SQ3A tools in main flash. Add-ons with the same names can still be updated on the external shelf.
+ENABLE_APP_STD_BATTERY   ?= 1
+ENABLE_APP_STD_REPEATERS ?= 1
+ENABLE_APP_STD_SIGNAL    ?= 1
+ENABLE_APP_STD_BTINFO    ?= 1
+ENABLE_APP_STD_BTCPS     ?= 1
 # FM broadcast radio, 64-108 MHz through the speaker (src/app/fmradio.c, src/platform/jl_sdk/fmrx.c). Needs JieLi's
 # FM and DAC libraries from their public SDK in build/sdk/ (sh tools/sdk/fm_libs.sh <sdk clone>); without them it is
 # left out with a warning. The image then holds JieLi's closed (Apache-2.0) library code: docs/THIRD-PARTY.md.
@@ -103,6 +109,13 @@ else ifeq ($(wildcard build/sdk/btctrler.a),)
 $(warning ENABLE_BT_LE: build/sdk/btctrler.a not found (tools/sdk/fm_libs.sh); Bluetooth is left out)
 override ENABLE_BT_LE := 0
 endif
+endif
+
+ifneq ($(ENABLE_BT_LE),1)
+override ENABLE_APP_STD_BTINFO := 0
+endif
+ifneq ($(ENABLE_BT_LE)$(ENABLE_CHIRP),11)
+override ENABLE_APP_STD_BTCPS := 0
 endif
 
 # Debugging aids for bring-up: the FM app's debug lines (step trace, heartbeat, live counters), the FM cable monitor

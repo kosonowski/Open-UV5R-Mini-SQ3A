@@ -276,6 +276,11 @@ gap
 gap
 gap
 mod 40 taskman
+mod 41 std_battery
+mod 42 std_repeaters
+mod 43 std_signal
+mod 44 std_btinfo
+mod 45 std_btcps
 table SYS_FEATURE_INPUT 1 1 4 20 size rev down edges claim release
 table SYS_FEATURE_SERIAL 2 1 4 20 size rev claim read write release
 table SYS_FEATURE_IO 3 1 7 32 size rev pin_claim pin_read pin_write pin_release analog_stream analog_read analog_stop

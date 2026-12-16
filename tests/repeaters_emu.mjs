@@ -11,18 +11,13 @@ import { buildCode, extImage } from './userbuild.mjs';
 const site = process.env.SQ3A_SITE_DIR || 'build/repeater-site';
 const dir = process.env.SQ3A_FW_DIR || 'build/fw';
 const tmp = process.env.SQ3A_REPEATER_QA || 'build/tmp/repeaters';
-const source = JSON.parse(readFileSync(site + '/apps/index.json')).apps.find(row => row.manifest.name === 'REPEATERS');
+const bundled = process.argv.includes('--bundled');
 const catalog = JSON.parse(readFileSync('web/data/repeaters.json')).repeaters;
 const chosen = catalog.find(row => row.name === 'SR3PO');
 const district = catalog.filter(row => row.name.startsWith('SR3'));
 assert(chosen && district.length >= 7);
 
 mkdirSync(tmp, { recursive: true });
-const code = codeOf(source);
-const module = await buildCode(code, site);
-writeFileSync(tmp + '/Repeaters.app.txt', code);
-writeFileSync(tmp + '/Repeaters.bin', module.data);
-
 const ext = Buffer.alloc(0x200000, 0xFF);
 ext.set(encodeChannel(newChannel({ name: 'KEEP', rx: 14555000, tx: 14555000 })), 0);
 ext[32] = 0xAA;        // An occupied record that cannot be decoded must not be overwritten.
@@ -35,7 +30,17 @@ for (let i = 0; i < 2; ++i) {
   ext.set(vfo, 0x8010 + i * 32);
 }
 ext.writeUInt16LE(crc16(ext.subarray(0x8010, 0x8050)), 0x8050);
-const flash = extImage([module], tmp + '/initial.bin', ext, true);
+const flash = tmp + '/initial.bin';
+if (bundled) {
+  writeFileSync(flash, ext);
+} else {
+  const source = JSON.parse(readFileSync(site + '/apps/index.json')).apps.find(row => row.manifest.name === 'REPEATERS');
+  const code = codeOf(source);
+  const module = await buildCode(code, site);
+  writeFileSync(tmp + '/Repeaters.app.txt', code);
+  writeFileSync(tmp + '/Repeaters.bin', module.data);
+  extImage([module], flash, ext, true);
+}
 const saved = tmp + '/saved.bin';
 
 class Radio extends LineLink {

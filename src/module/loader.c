@@ -317,13 +317,27 @@ void MODULES_Reshelve(void)
 	uint8_t n = 0;
 
 	for (uint8_t i = 0; i < s_n; i++)
-		if (!s_app[i].shelf)
+		if (!s_app[i].shelf) {
 			s_app[n++] = s_app[i];
+			if (s_app[n - 1u].head)
+				s_app[n - 1u].flags = s_app[n - 1u].head->flags;
+		}
 	s_n = n;
 	for (int k = 0; SHELF_App(k); k++) {
 		const ShelfApp_t *x = SHELF_App(k);
 		if (MODULES_Find(x->id) || s_n >= MODULES_MAX)   /* the main flash has it too: that one */
 			continue;
+		/* Keep the installed add-on visible and its original ID, settings and shortcuts usable.
+		 * The compiled copy remains available by ID and reappears if the add-on is removed. */
+		for (uint8_t i = 0; i < s_n; i++) {
+			if (s_app[i].shelf || s_app[i].id < MOD_STD_BATTERY || s_app[i].id > MOD_STD_BTCPS)
+				continue;
+			const char *a = s_app[i].def->name, *b = x->name;
+			while (*a && *a == *b)
+				a++, b++;
+			if (*a == *b || (s_app[i].id == MOD_STD_BTCPS && x->id == MOD_BTCHIRP))
+				s_app[i].flags |= MOD_F_HIDDEN;
+		}
 		add((const AppDef_t *)(const void *)x, 0, x->id, x->flags);
 		for (uint8_t i = 0; i < s_n; i++)
 			if (s_app[i].def == (const AppDef_t *)(const void *)x)
