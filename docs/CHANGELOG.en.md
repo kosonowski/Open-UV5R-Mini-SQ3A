@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The installer previews the VFO layout after startup. On first installation you can choose the VFO mode, S-meter display and icon strip style. The welcome screen has separate settings.
+- The home page has a new radio cutout with an overlapping LCD close-up. The sharing image shows key features and two firmware screen previews.
+
 ## S.1.44 · 16 December 2026
 
 - Hold **1** at power-on for Single VFO, **2** for two VFOs, **3** for Dual Watch or **4** for Multiwatch VFO-B. The radio remembers the selection.

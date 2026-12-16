@@ -16,31 +16,47 @@ _Static_assert(QUICK_REC + QUICK_PAYLOAD + 2u <= STORE_HI, "quick menu outside s
 #ifndef DEFAULT_BOOT_SCREEN
 #define DEFAULT_BOOT_SCREEN 0
 #endif
+#ifndef DEFAULT_S_METER
+#define DEFAULT_S_METER 1
+#endif
+#ifndef DEFAULT_VFO_ICONS
+#define DEFAULT_VFO_ICONS 0
+#endif
+#ifndef DEFAULT_WATCH_MODE
+#define DEFAULT_WATCH_MODE 0
+#endif
 _Static_assert(DEFAULT_LANGUAGE == 0 || DEFAULT_LANGUAGE == 1, "bad default language");
 _Static_assert(DEFAULT_BOOT_SCREEN >= SQ3A_BOOT_TEXT && DEFAULT_BOOT_SCREEN <= SQ3A_BOOT_MAIN,
                "bad default startup screen");
+_Static_assert(DEFAULT_S_METER >= SQ3A_SIGNAL_OFF && DEFAULT_S_METER <= SQ3A_SIGNAL_DBM, "bad default S-meter");
+_Static_assert(DEFAULT_VFO_ICONS >= SQ3A_TAGS_CLASSIC && DEFAULT_VFO_ICONS <= SQ3A_TAGS_OFF, "bad default VFO icons");
+_Static_assert(DEFAULT_WATCH_MODE >= 0 && DEFAULT_WATCH_MODE <= 4, "bad default watch mode");
 
 Sq3aPrefs_t gSq3a = {
 	.language = DEFAULT_LANGUAGE, .boot_screen = DEFAULT_BOOT_SCREEN,
 	.dtmf_rx = 1, .dw_resume_s = 5, .battery_full = 100, .scan_preview = 1,
-	.signal_readout = SQ3A_SIGNAL_BOTH, .awake_led_period = 4, .mw_resume_s = 5, .menu_details = 1,
+	.signal_readout = DEFAULT_S_METER, .channel_tags = DEFAULT_VFO_ICONS,
+	.awake_led_period = 4, .mw_resume_s = 5, .menu_details = 1,
 	.awake_pulse = SQ3A_PULSE_LEGACY, .mw_skip = 2, .tot_sound = 1,
 };
 
-void SQ3A_Load(void)
+void SQ3A_Load(bool watch_saved)
 {
 	uint8_t r[32];
 	EXTFLASH_Read(SQ3A_PREFS_ADDR, r, sizeof r);
 	if (r[0] != 'S' || r[1] != 'Q' || r[2] != 'L' || r[3] != '1') {
-#if SETTINGS_ENABLE_SAVE
-		/* Install initial preferences only into an erased record, using a program without sector erase. */
-		if (DEFAULT_LANGUAGE || DEFAULT_BOOT_SCREEN) {
+		/* Install initial preferences only into an erased record. Keep the requested watch mode
+		 * pending so a restart between this write and the mode/stock writes retries it. */
+		if (DEFAULT_LANGUAGE || DEFAULT_BOOT_SCREEN || DEFAULT_S_METER != SQ3A_SIGNAL_BOTH ||
+		    DEFAULT_VFO_ICONS != SQ3A_TAGS_CLASSIC || DEFAULT_WATCH_MODE) {
 			for (unsigned i = 0; i < sizeof r; i++)
 				if (r[i] != 0xffu)
 					return;
+			gSq3a.pending_watch = watch_saved ? 0u : DEFAULT_WATCH_MODE;
+#if SETTINGS_ENABLE_SAVE
 			SQ3A_Save();
-		}
 #endif
+		}
 		return;
 	}
 	/* The original language record zero-filled bytes 5 and 6. These defaults also apply to that record. */
@@ -50,11 +66,12 @@ void SQ3A_Load(void)
 		gSq3a.dw_resume_s = (uint8_t)(r[6] - 1u);
 	if (r[7] >= SQ3A_BAT_FULL_MIN && r[7] <= 100u)
 		gSq3a.battery_full = r[7];
-	/* 0 and 1 predate menu numbering. Ignore erased and reserved bits. */
-	uint8_t menu = r[8] <= 15u ? r[8] : 0;
+	/* 0 and 1 predate menu numbering. The upper nibble is a pending first-install watch mode. */
+	uint8_t menu = r[8] >> 4 <= 4 ? r[8] : 0;
 	gSq3a.menu_by_section = (menu & 2u) != 0;
 	gSq3a.tot_sound = (menu & 4u) == 0;
 	gSq3a.menu_large = (menu & 8u) != 0;
+	gSq3a.pending_watch = menu >> 4;
 	gSq3a.scan_preview = r[9] != 1;
 	gSq3a.boot_screen = r[10] <= SQ3A_BOOT_MAIN ? r[10] : SQ3A_BOOT_TEXT;
 	gSq3a.signal_readout = r[11] == 1 ? SQ3A_SIGNAL_OFF : SQ3A_SIGNAL_BOTH;
@@ -92,7 +109,8 @@ bool SQ3A_Save(void)
 #if SETTINGS_ENABLE_SAVE
 	const uint8_t r[CHANNEL_SIZE] = { 'S', 'Q', 'L', '1', gSq3a.language, !gSq3a.dtmf_rx,
 	                                 (uint8_t)(gSq3a.dw_resume_s + 1u), gSq3a.battery_full,
-	                                 (uint8_t)(gSq3a.menu_by_section * 2u + !gSq3a.tot_sound * 4u + gSq3a.menu_large * 8u),
+	                                 (uint8_t)(gSq3a.menu_by_section * 2u + !gSq3a.tot_sound * 4u +
+	                                           gSq3a.menu_large * 8u + (gSq3a.pending_watch << 4)),
 	                                 !gSq3a.scan_preview, gSq3a.boot_screen,
 	                                 !gSq3a.signal_readout, gSq3a.signal_readout, (uint8_t)(gSq3a.awake_led_period + 1u),
 	                                 (uint8_t)(gSq3a.mw_resume_s + 1u), gSq3a.key_tone,

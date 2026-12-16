@@ -100,7 +100,9 @@ Biblioteka i używana skórka są dostępne po restarcie radia. Usunięcie aplik
 
 ## Ekran startowy
 
-W **kroku 2 instalatora → Pierwsze uruchomienie** wybierz język menu radia (polski lub angielski) i ekran startowy, który zobaczysz w podglądzie LCD. Wybór trafia do kompilacji z instalatora i działa na radiu bez zapisanych ustawień SQ3A. Przy aktualizacji radio odczytuje własne ustawienia.
+W **kroku 2 instalatora → Pierwsze uruchomienie** wybierz język menu oraz **Układ VFO po uruchomieniu**. Podgląd LCD reaguje na wybór trybu VFO, S-metru i dolnej belki ikon. Przy opcji **Zachowaj tryb radia** podgląd pokazuje przykład z dwoma VFO. **Ekran powitalny** to osobny wybór.
+
+Ustawienia trafiają do kompilacji z instalatora i służą do pierwszej konfiguracji radia bez zapisanych preferencji SQ3A. Aktualizacja zachowuje zapisane preferencje i tryb VFO. Opcja wyłączenia dolnej belki ikon działa w widoku dwóch VFO.
 
 Wybierz **Nazwa i bateria**, **Logo projektu** albo **Od razu ekran VFO**. Po instalacji możesz zmienić te ustawienia w **MENU → WYŚWIETLANIE → JĘZYK** i **EKRAN STARTOWY**. Własny obraz wgrasz z instalatora po podłączeniu radia.
 

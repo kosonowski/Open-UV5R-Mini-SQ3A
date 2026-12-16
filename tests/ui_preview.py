@@ -4,6 +4,7 @@ draws as PNGs (4x size) into build/ui/, to look at before anything goes on a rad
 
   python tests/ui_preview.py
   python tests/ui_preview.py --screenshots     # also copy them to docs/screenshots/ (README pictures)
+  python tests/ui_preview.py --installer-layouts  # render the installer LCD atlases at their native resolution
 """
 import os
 import struct
@@ -17,7 +18,7 @@ OUT = os.path.join(ROOT, 'build', 'ui')
 SCALE = 4
 
 
-def ppm_to_png(ppm, png):
+def ppm_to_png(ppm, png, scale=SCALE):
     data = open(ppm, 'rb').read()
     parts = data.split(b'\n', 3)
     w, h = map(int, parts[1].split())
@@ -25,13 +26,13 @@ def ppm_to_png(ppm, png):
     rows = []
     for y in range(h):
         row = px[y * w * 3:(y + 1) * w * 3]
-        big = b''.join(row[x * 3:x * 3 + 3] * SCALE for x in range(w))
-        rows.extend([b'\x00' + big] * SCALE)
+        big = b''.join(row[x * 3:x * 3 + 3] * scale for x in range(w))
+        rows.extend([b'\x00' + big] * scale)
 
     def chunk(t, d):
         return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xFFFFFFFF)
     with open(png, 'wb') as f:
-        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w * SCALE, h * SCALE, 8, 2, 0, 0, 0))
+        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w * scale, h * scale, 8, 2, 0, 0, 0))
                 + chunk(b'IDAT', zlib.compress(b''.join(rows), 9)) + chunk(b'IEND', b''))
 
 
@@ -47,10 +48,12 @@ def main():
                     os.path.join(SRC, 'ui', 'icons.c'),
                     os.path.join(SRC, 'app', 'weather.c'), os.path.join(SRC, 'app', 'heard.c'),
                     '-o', exe], check=True)
-    r = subprocess.run([exe, OUT])
+    layouts = '--installer-layouts' in sys.argv[1:]
+    r = subprocess.run([exe, OUT] + (['--installer-layouts'] if layouts else []))
     for fn in sorted(os.listdir(OUT)):
         if fn.endswith('.ppm'):
-            ppm_to_png(os.path.join(OUT, fn), os.path.join(OUT, fn[:-4] + '.png'))
+            ppm_to_png(os.path.join(OUT, fn), os.path.join(OUT, fn[:-4] + '.png'),
+                       1 if fn.startswith('installer-layouts-') else SCALE)
             os.remove(os.path.join(OUT, fn))
     print('previews in %s' % os.path.relpath(OUT, ROOT))
     if '--screenshots' in sys.argv[1:] and r.returncode == 0:

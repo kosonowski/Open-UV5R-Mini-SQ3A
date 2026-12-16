@@ -5,7 +5,8 @@ const SHELL = ['remote.html', 'remote.js', 'apps.js', 'style.css', 'site.css', '
   'lib/remote-locale.js', 'lib/remote-page-pl.js', 'lib/remote-messages-pl.js', 'lib/android-link.js', 'lib/ours.js', 'lib/appinfo.js',
   'tools.js', 'lib/radio-settings-guide.js', 'data/repeaters.json', 'img/app-192.png',
   'img/app_skins_pl.png', 'img/app_skins_en.png', 'img/app_taskman_pl.png', 'img/app_taskman_en.png', 'img/app_repeaters_pl.png', 'img/app_repeaters_en.png',
-  'img/app_battery_pl.png', 'img/app_battery_en.png', 'img/main_sr3po_direct.png', 'img/uv5r-radio-sq3a.webp'];
+  'img/app_battery_pl.png', 'img/app_battery_en.png', 'img/main_sr3po_direct.png', 'img/uv5r-radio-sq3a.webp',
+  'img/uv5r-radio-cutout.png', 'img/installer-layouts-pl.png', 'img/installer-layouts-en.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();

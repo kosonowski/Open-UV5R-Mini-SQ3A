@@ -53,10 +53,11 @@ typedef struct {
 	uint8_t menu_by_section;
 	uint8_t tot_sound;
 	uint8_t menu_large;
+	uint8_t pending_watch;           /* first-install mode + 1, cleared after both settings writes */
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;
-void SQ3A_Load(void);
+void SQ3A_Load(bool watch_saved);
 bool SQ3A_Save(void);
 
 #define SQ3A_MW_BYTES ((CHANNEL_COUNT + 7u) / 8u)

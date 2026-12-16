@@ -10,6 +10,7 @@ import { radioVersionLabel } from '../web/lib/versions.js';
 
 const nameAddr = 0xA800;
 const prefsAddr = 0xA920;
+const modeAddr = prefsAddr - 32;
 const pictureAddr = 0x0C0000;
 const pictureEnd = pictureAddr + PIC_BYTES;
 const dir = 'build/tmp/boot-screen';
@@ -81,6 +82,51 @@ const initial = writeFixture(`${dir}/initial.bin`, stock);
 const pictureSelected = `${dir}/picture.bin`;
 const textSelected = `${dir}/text.bin`;
 let bootSetting;
+
+if (process.argv.includes('--installer-layout-defaults')) {
+  const clean = Buffer.from(stock);
+  clean.fill(0xFF, prefsAddr, prefsAddr + 32);
+  const initialLayout = writeFixture(dir + '/layout-empty.bin', clean);
+  const saved = dir + '/layout-saved.bin';
+  const layout = async radio => {
+    const config = await readConf(radio);
+    const scan = await readSection(radio, config.sections.find(s => s.name === 'SCAN').id);
+    const appearance = await readSection(radio, config.sections.find(s => s.name === 'APPEARANCE').id);
+    return [scan.find(row => row.name === 'WATCH MODE'), ...['S-METER', 'CHANNEL TAGS'].map(name =>
+      appearance.find(row => row.name === name))];
+  };
+  const values = rows => rows.map(row => row.value);
+  await boot(initialLayout, 752, async radio => {
+    assert.deepEqual(values(await layout(radio)), ['MULTIWATCH VFO-B', 'OFF', 'OFF']);
+    await radio.dump(saved);
+  });
+  assert.equal(readFileSync(saved)[prefsAddr + 8] >> 4, 0, 'successful saves consume the pending watch mode');
+  await boot(saved, 752, async radio => {
+    const rows = await layout(radio);
+    assert.deepEqual(values(rows), ['MULTIWATCH VFO-B', 'OFF', 'OFF']);
+    await putSetting(radio, rows[0].id, 1);
+    await putSetting(radio, rows[1].id, 2);
+    await putSetting(radio, rows[2].id, 1);
+    await radio.dump(saved);
+  });
+  await boot(saved, 752, async radio => {
+    assert.deepEqual(values(await layout(radio)), ['SINGLE WATCH', 'S ONLY', 'SUBTLE']);
+  });
+  const legacy = Buffer.from(clean);
+  legacy[modeAddr + 25] = 1;
+  legacy[modeAddr + 26] = 'V'.charCodeAt(0);
+  await boot(writeFixture(dir + '/layout-old-watch.bin', legacy), 752, async radio => {
+    assert.deepEqual(values(await layout(radio)), ['SINGLE VFO', 'OFF', 'OFF']);
+  });
+  // Preferences may have been written before a power loss without the corresponding mode record.
+  const pending = Buffer.from(stock);
+  pending[prefsAddr + 8] = 4 << 4;
+  await boot(writeFixture(dir + '/layout-pending.bin', pending), 752, async radio => {
+    assert.equal(values(await layout(radio))[0], 'MULTIWATCH VFO-B');
+  });
+  console.log('Installer layout settings persist, preserve an existing mode, and resume an interrupted first save.');
+  process.exit(0);
+}
 
 if (process.argv.includes('--watch-keys')) {
   const fixture = Buffer.from(stock);

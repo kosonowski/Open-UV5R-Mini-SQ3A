@@ -12,18 +12,18 @@
 <meta property="og:title" content="Instalator UV-5R Mini · SQ3A Edition">
 <meta property="og:description" content="Zainstaluj firmware SQ3A Edition na UV-5R Mini. Wybierz wariant NRF lub NRFB i przygotuj aktualizację w przeglądarce.">
 <meta property="og:url" content="https://uv5r.sq3a.pl/flash.html">
-<meta property="og:image" content="https://uv5r.sq3a.pl/img/sq3a-og-v2.jpg">
+<meta property="og:image" content="https://uv5r.sq3a.pl/img/sq3a-og-v3.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Zielony UV-5R Mini, powiększony ekran radia oraz podpis SQ3A Edition.">
+<meta property="og:image:alt" content="UV-5R Mini SQ3A Edition. Multiwatch VFO-B, S-metr, bateria, przemienniki i APRS. Podglądy VFO i listy przemienników.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="img/app-180.png">
 <meta name="apple-mobile-web-app-title" content="UV-5R Mini">
 <meta name="theme-color" content="#f4f7fb">
-<link rel="stylesheet" href="site.css?v=1.43">
+<link rel="stylesheet" href="site.css?v=vfo-layout">
 <script src="theme.js"></script>
 </head>
 <body class="flash-page">
@@ -142,7 +142,7 @@
       </div>
       <fieldset id="startup-options" class="startup-options" aria-describedby="startup-note" hidden>
         <legend data-i18n="startupHeading">First startup</legend>
-        <p id="startup-note" data-i18n="startupNote">These choices apply when you build firmware here and the radio has no saved SQ3A preferences. Updates keep the language and startup screen already saved on the radio.</p>
+        <p id="startup-note" data-i18n="startupNote">A build made here uses these choices when the radio has no saved SQ3A preferences. Updates keep the radio's saved settings.</p>
         <div class="startup-language">
           <label for="ft-DEFAULT_LANGUAGE" data-i18n="startupLang">Radio menu language</label>
           <select id="ft-DEFAULT_LANGUAGE">
@@ -150,8 +150,42 @@
             <option value="0" lang="en">English</option>
           </select>
         </div>
-        <div class="startup-choices" role="radiogroup" aria-labelledby="startup-screen-title">
-          <p id="startup-screen-title" data-i18n="startupScreen">Startup screen</p>
+        <fieldset class="startup-layout" id="startup-layout" hidden>
+          <legend data-i18n="startupLayout">VFO layout after startup</legend>
+          <div class="startup-layout-grid">
+            <div class="startup-controls">
+              <label for="ft-DEFAULT_WATCH_MODE" data-i18n="startupWatch">VFO mode</label>
+              <select id="ft-DEFAULT_WATCH_MODE">
+                <option value="0" data-i18n="startupKeepWatch">Keep radio mode</option>
+                <option value="1" data-i18n="startupSingleVfo">Single VFO</option>
+                <option value="2" data-i18n="startupTwoVfos">Two VFOs</option>
+                <option value="3">Dual Watch</option>
+                <option value="4">Multiwatch VFO-B</option>
+              </select>
+              <label for="ft-DEFAULT_S_METER" data-i18n="startupSignal">S-meter</label>
+              <select id="ft-DEFAULT_S_METER">
+                <option value="0" data-i18n="startupMeterOff">Off</option>
+                <option value="1">S + dBm</option>
+                <option value="2">S</option>
+                <option value="3">dBm</option>
+              </select>
+              <label for="ft-DEFAULT_VFO_ICONS" data-i18n="startupIcons">VFO icon strip</label>
+              <select id="ft-DEFAULT_VFO_ICONS" aria-describedby="startup-icon-note">
+                <option value="0" data-i18n="startupIconsClassic">Classic</option>
+                <option value="1" data-i18n="startupIconsSubtle">Subtle</option>
+                <option value="2" data-i18n="startupIconsOff">Off in two-panel view</option>
+              </select>
+              <p id="startup-icon-note" data-i18n="startupIconNote" hidden>In Single VFO, the icon strip remains visible.</p>
+            </div>
+            <figure class="startup-layout-figure">
+              <div id="startup-vfo-preview" role="img" aria-labelledby="startup-preview-caption"></div>
+              <figcaption id="startup-preview-caption" aria-live="polite"></figcaption>
+            </figure>
+          </div>
+        </fieldset>
+        <details id="startup-welcome">
+          <summary id="startup-screen-title" data-i18n="startupScreen">Welcome screen</summary>
+          <div class="startup-choices" role="radiogroup" aria-labelledby="startup-screen-title">
           <label class="startup-choice">
             <input id="startup-text" type="radio" name="startup-screen" value="0" checked>
             <strong data-i18n="startupText">Name and battery</strong>
@@ -167,10 +201,10 @@
           <label class="startup-choice">
             <input type="radio" name="startup-screen" value="3">
             <strong data-i18n="startupMain">Go straight to VFO</strong>
-            <img class="pic" data-startup-preview="main" src="wiki/img/pl/main-names.png" width="128" height="128" alt="" loading="lazy">
             <span data-i18n="startupMainDetail">Open the main radio display as soon as the radio starts.</span>
           </label>
-        </div>
+          </div>
+        </details>
       </fieldset>
       <div id="apps-h">
         <h3 data-i18n="appsHeading" class="sub-h">Apps</h3>
@@ -303,7 +337,7 @@
     (<a href="sdk/LICENSE.jieli">Apache-2.0</a>). Source:
     <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">github.com/MegaTheLEGEND/Open-UV5R-Mini</a>.</p>
 </footer>
-<script type="module" src="app.js?v=1.43"></script>
+<script type="module" src="app.js?v=vfo-layout"></script>
 <script type="module" src="lib/pwa.js"></script>
 </body>
 </html>

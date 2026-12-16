@@ -383,9 +383,10 @@ static const char *mode_name(uint16_t m) /* 0: none; the name stays until the ne
 	return k >= 0 && mode_at(k, name) ? name : 0;
 }
 
-static void mode_load(void)
+static bool mode_load(void)
 {
 	uint8_t r[4];
+	bool watch_saved;
 
 	EXTFLASH_Read(MODE_REC, r, sizeof r);
 	uint8_t x[2];
@@ -398,8 +399,9 @@ static void mode_load(void)
 	{
 		uint8_t v[2];
 		EXTFLASH_Read(MODE_REC + 25u, v, sizeof v);
-		s_one = v[1] == 'V' && v[0] == 1u;
-		s_active_scan = v[1] == 'V' && v[0] == 2u;
+		watch_saved = v[1] == 'V' && v[0] <= 2u;
+		s_one = watch_saved && v[0] == 1u;
+		s_active_scan = watch_saved && v[0] == 2u;
 	}
 	{
 		uint8_t z[3];
@@ -416,6 +418,7 @@ static void mode_load(void)
 		if (f[0] == 'F' && (n == APRS_FREQ_PL_EU || n == APRS_FREQ_AUTO || APRS_FreqManual(n)))
 			s_aprs_freq = n;
 	}
+	return watch_saved;
 }
 
 static bool     s_peek;                  /* dual watch: tuned to the other side for a moment */
@@ -6874,7 +6877,7 @@ static bool     s_save_due;
 static void save_now(void)
 {
 	s_save_due = false;
-	mode_save();                         /* BUTTON MAP's whole bytes (and the modes) in MODE_REC */
+	bool mode_saved = mode_save();       /* BUTTON MAP's whole bytes (and the modes) in MODE_REC */
 	side_save();
 	gStock.ext[EXT_MAGIC] = EXT_MAGIC_VALUE;
 	gStock.ext[EXT_VOLUME] = gVfo.volume;
@@ -6925,6 +6928,12 @@ static void save_now(void)
 	}
 	int rs = s_xf_ok ? SETTINGS_SaveSettings() : -1;
 	int rv = s_xf_ok && gStock.have_vfo ? SETTINGS_SaveVfos() : 0;
+	if (mode_saved && !rs && !rv && gSq3a.pending_watch) {
+		uint8_t pending = gSq3a.pending_watch;
+		gSq3a.pending_watch = 0;
+		if (!SQ3A_Save())
+			gSq3a.pending_watch = pending;
+	}
 	if (rs || rv) {
 		/* "SAVE FAIL S1 V0 E5 ST1C": which log failed, the flash driver's reason (extflash.h), status register */
 		static char m[24];
@@ -6993,7 +7002,7 @@ void APP_Init(void)
 	EXTFLASH_Init();
 	s_xf_ok = EXTFLASH_ReadId() == EXTFLASH_ID;
 	if (s_xf_ok)
-		SQ3A_Load();
+		SQ3A_Load(mode_load());
 #if KEYTEST_ENABLE
 	/* a top-row key (wired to GND) held at power-on, PTT not held: the key test */
 	if (!hidden_menu && !KEYBOARD_IsPttPressed()) {
@@ -7010,8 +7019,6 @@ void APP_Init(void)
 	SHELF_Init();
 	MODULES_Reshelve();
 	gAppsFlashOk = s_xf_ok;
-	if (gAppsFlashOk)
-		mode_load();
 	if (s_xf_ok) {
 		uint8_t *cal = gScratch;         /* copied by CALIB_Set; nothing has the scratch RAM yet at power-on */
 		EXTFLASH_Read(CALIB_ADDR, cal, CALIB_LEN);
@@ -7025,15 +7032,16 @@ void APP_Init(void)
 	RADIO_SetDtmfReceive(gSq3a.dtmf_rx);
 	start_from_stock();
 	if (!CRASH_Safe() && !hidden_menu && !KEYBOARD_IsPttPressed() && !KEYBOARD_IsPtt2Pressed()) {
-		unsigned mode = boot_key == KEY_4 ? 3u : (unsigned)boot_key - KEY_1;
-		if (mode < WATCH_COUNT && boot_key != KEY_STAR) {
+		unsigned key_mode = boot_key == KEY_4 ? 3u : (unsigned)boot_key - KEY_1;
+		bool key_selects_mode = key_mode < WATCH_COUNT && boot_key != KEY_STAR;
+		if (key_selects_mode)
 			s_wait_release = true;
-			if (mode != watch_mode()) {
-				watch_set(mode);
+		unsigned mode = key_selects_mode ? key_mode : (unsigned)gSq3a.pending_watch - 1u;
+		if (mode < WATCH_COUNT && (gSq3a.pending_watch || mode != watch_mode())) {
+			watch_set(mode);
 #if SETTINGS_ENABLE_SAVE
-				save_soon();
+			save_soon();
 #endif
-			}
 		}
 	}
 	{

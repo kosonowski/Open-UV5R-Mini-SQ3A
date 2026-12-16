@@ -113,17 +113,20 @@ bool APP_Heard(int i, Reception_t *h)
 }
 void APP_HeardClear(void) { n_heard = 0; }
 
+static void dump_pixel(FILE *f, uint16_t c)
+{
+	unsigned char px[3] = { (unsigned char)((c >> 11) << 3), (unsigned char)(((c >> 5) & 63) << 2),
+	                        (unsigned char)((c & 31) << 3) };
+	fwrite(px, 1, sizeof px, f);
+}
+
 static void dump(const char *path)
 {
 	FILE *f = fopen(path, "wb");
 	fprintf(f, "P6\n%d %d\n255\n", LCD_WIDTH, LCD_HEIGHT);
 	for (int y = 0; y < LCD_HEIGHT; y++)
-		for (int x = 0; x < LCD_WIDTH; x++) {
-			uint16_t c = fb[y][x];
-			unsigned char px[3] = { (unsigned char)((c >> 11) << 3), (unsigned char)(((c >> 5) & 63) << 2),
-			                        (unsigned char)((c & 31) << 3) };
-			fwrite(px, 1, 3, f);
-		}
+		for (int x = 0; x < LCD_WIDTH; x++)
+			dump_pixel(f, fb[y][x]);
 	fclose(f);
 }
 
@@ -138,10 +141,58 @@ static void side(UiSide_t *s, uint32_t f, const char *label, int tone_kind, cons
 	s->signal_dbm = UI_SIGNAL_NONE;
 }
 
+/* Atlas for the installer: watch modes left to right, then one row per S-meter and icon-strip choice. */
+static int installer_layouts(const char *dir, bool polish)
+{
+	static uint16_t views[4][LCD_HEIGHT][LCD_WIDTH];
+	char path[512];
+	snprintf(path, sizeof path, "%s/installer-layouts-%s.ppm", dir, polish ? "pl" : "en");
+	FILE *f = fopen(path, "wb");
+	if (!f)
+		return 1;
+	fprintf(f, "P6\n%d %d\n255\n", LCD_WIDTH * 4, LCD_HEIGHT * 12);
+
+	gSq3a.language = polish;
+	UiMain_t m = { .single_view = SQ3A_VFO_HISTORY };
+	strcpy(m.battery_text, "85%");
+	side(&m.side[0], 43920000u, "020 439.200", UI_TONE_CTCSS, "123.0");
+	m.side[0].shift = -1;
+	m.side[0].state = UI_STATE_RX;
+	m.side[0].signal_dbm = -83;
+	m.side[0].meter = 5;
+	strcpy(m.side[0].big, "SR3PO");
+	side(&m.side[1], 14555000u, "", UI_TONE_NONE, "");
+	m.activity.rx_age = m.activity.tx_age = UI_HISTORY_NONE;
+	for (unsigned signal = SQ3A_SIGNAL_OFF; signal <= SQ3A_SIGNAL_DBM; signal++) {
+		m.signal_readout = signal;
+		for (unsigned tags = SQ3A_TAGS_CLASSIC; tags <= SQ3A_TAGS_OFF; tags++) {
+			m.channel_tags = tags;
+			for (unsigned watch = 0; watch < 4; watch++) {
+				m.single = watch == 0;
+				m.dual_watch = watch == 2;
+				m.side[1].multiwatch = watch == 3;
+				m.mw_badge_role = watch == 3 ? THEME_RX : 0;
+				m.mw_elapsed_s = watch == 3 ? 18 : 0;
+				strcpy(m.bottom, watch == 3 ? UI_Local("MW: RX ON VFO-A") : "");
+				m.bottom_color = COLOR_RX;
+				UI_MainDraw(&m, true);
+				memcpy(views[watch], fb, sizeof fb);
+			}
+			for (unsigned y = 0; y < LCD_HEIGHT; y++)
+				for (unsigned watch = 0; watch < 4; watch++)
+					for (unsigned x = 0; x < LCD_WIDTH; x++)
+						dump_pixel(f, views[watch][y][x]);
+		}
+	}
+	return fclose(f) != 0 || bad;
+}
+
 int main(int argc, char **argv)
 {
 	gUiStatus.battery = 3;                   /* the apps' bars: battery icon, F on in the FM radio */
 	const char *dir = argc > 1 ? argv[1] : ".";
+	if (argc > 2 && !strcmp(argv[2], "--installer-layouts"))
+		return installer_layouts(dir, false) || installer_layouts(dir, true);
 	char path[512];
 	UiMain_t v;
 

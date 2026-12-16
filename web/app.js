@@ -9,7 +9,7 @@ import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
-import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=1.43';
+import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=vfo-layout';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 
 initFlashLocale();
@@ -227,17 +227,26 @@ const EXPERIMENTAL = new Set(['ENABLE_APP_BTSCAN', 'ENABLE_APP_BTINFO',
   'ENABLE_APP_TEXT']);
 const pageDefault = f => (EXPERIMENTAL.has(f.name) ? 0 : f.default);
 const STARTUP_LANGUAGE = 'DEFAULT_LANGUAGE', STARTUP_SCREEN = 'DEFAULT_BOOT_SCREEN';
+const STARTUP_LAYOUT = ['DEFAULT_WATCH_MODE', 'DEFAULT_S_METER', 'DEFAULT_VFO_ICONS'];
 const startupSettings = $('startup-options');
+const startupLayout = $('startup-layout');
 const startupPickers = Array.from(startupSettings.querySelectorAll('input[name=startup-screen]'));
 
 function updateStartupPreviews() {
   const locale = $('ft-' + STARTUP_LANGUAGE).value === '1' ? 'pl' : 'en';
-  for (const img of startupSettings.querySelectorAll('[data-startup-preview]')) {
-    const mode = img.dataset.startupPreview;
-    img.src = mode === 'main'
-      ? (locale === 'pl' ? 'wiki/img/pl/main-names.png' : 'img/main_names.png')
-      : 'img/startup-' + mode + '-' + locale + '.png';
-  }
+  for (const img of startupSettings.querySelectorAll('[data-startup-preview]'))
+    img.src = 'img/startup-' + img.dataset.startupPreview + '-' + locale + '.png';
+  if (startupLayout.hidden) return;
+  const [watch, meter, icons] = STARTUP_LAYOUT.map(name => $('ft-' + name));
+  // Both atlases use the radio renderer and the same order as the firmware enums.
+  const mode = +watch.value || 2, row = +meter.value * 3 + +icons.value;
+  const preview = $('startup-vfo-preview');
+  preview.style.backgroundImage = `url("img/installer-layouts-${locale}.png")`;
+  preview.style.backgroundPosition = `${(mode - 1) * 100 / 3}% ${row * 100 / 11}%`;
+  $('startup-icon-note').hidden = mode !== 1 || icons.value !== '2';
+  $('startup-preview-caption').textContent = (+watch.value ? watch.selectedOptions[0].textContent :
+    tr('startupExample', 'Example with two VFOs')) + ' · ' + (meter.value === '0' ?
+    tr('startupNoMeter', 'S-meter off') : meter.selectedOptions[0].textContent);
 }
 
 function renderStartupSettings(saved, byName) {
@@ -246,6 +255,15 @@ function renderStartupSettings(saved, byName) {
   $('ft-' + STARTUP_LANGUAGE).value = String(saved[STARTUP_LANGUAGE] ?? (language === 'pl' ? 1 : 0));
   const mode = String(saved[STARTUP_SCREEN] ?? byName[STARTUP_SCREEN].default);
   (startupPickers.find(input => input.value === mode) ?? startupPickers[0]).checked = true;
+  startupLayout.hidden = !STARTUP_LAYOUT.every(name => byName[name]?.values);
+  if (startupLayout.hidden) $('startup-welcome').open = true;
+  for (const name of STARTUP_LAYOUT) {
+    if (byName[name]) {
+      const control = $('ft-' + name);
+      const value = saved[name];
+      control.value = String(Object.hasOwn(byName[name].values, value) ? value : byName[name].default);
+    }
+  }
   updateStartupPreviews();
 }
 
@@ -305,7 +323,7 @@ function renderFeatures() {
   const byName = Object.fromEntries(feats.map(f => [f.name, f]));
   renderStartupSettings(saved, byName);
   renderApps(saved, byName);
-  const known = new Set([STARTUP_LANGUAGE, STARTUP_SCREEN, ...GROUPS.flatMap(g => g[1]), ...feats.filter(isApp).map(f => f.name)]);
+  const known = new Set([STARTUP_LANGUAGE, STARTUP_SCREEN, ...STARTUP_LAYOUT, ...GROUPS.flatMap(g => g[1]), ...feats.filter(isApp).map(f => f.name)]);
   const groups = [...GROUPS, ['Other', feats.map(f => f.name).filter(n => !known.has(n))]];
   const box = $('features'); box.textContent = '';
   for (const [title, names] of groups) {

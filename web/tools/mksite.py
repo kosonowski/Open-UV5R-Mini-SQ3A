@@ -53,6 +53,12 @@ def parse_features(path):
                 item['values'] = {'0': 'English', '1': 'Polski'}
             elif item['name'] == 'DEFAULT_BOOT_SCREEN':
                 item['values'] = {'0': 'Text', '1': 'Custom picture', '2': 'Project logo', '3': 'Main screen'}
+            elif item['name'] == 'DEFAULT_S_METER':
+                item['values'] = {'0': 'Off', '1': 'S + dBm', '2': 'S', '3': 'dBm'}
+            elif item['name'] == 'DEFAULT_VFO_ICONS':
+                item['values'] = {'0': 'Classic', '1': 'Subtle', '2': 'Off'}
+            elif item['name'] == 'DEFAULT_WATCH_MODE':
+                item['values'] = {'0': 'Keep radio mode', '1': 'Single VFO', '2': 'Two VFOs', '3': 'Dual Watch', '4': 'Multiwatch VFO-B'}
             out.append(item)
             comment = []
         elif s.startswith('#'):

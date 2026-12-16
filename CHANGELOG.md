@@ -2,6 +2,9 @@
 
 ## Niewydane
 
+- Instalator pokazuje układ VFO po uruchomieniu. Przy pierwszej instalacji można ustawić tryb VFO, S-metr i styl dolnej belki ikon. Ekran powitalny ma osobny wybór.
+- Strona główna ma nowe wycięte zdjęcie radia i nakładkę ze zbliżeniem LCD. Grafika udostępniania pokazuje najważniejsze funkcje i dwa podglądy firmware.
+
 ## S.1.44 · 16 grudnia 2026
 
 - Przy włączaniu radia przytrzymaj **1** dla jednego VFO, **2** dla dwóch VFO, **3** dla Dual Watch albo **4** dla Multiwatch VFO-B. Radio zapamiętuje wybrany tryb.

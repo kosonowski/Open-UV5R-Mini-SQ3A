@@ -40,7 +40,7 @@ def unpack(sha, dest):
 
 def cfg_block(text):
     """The lines that compute the settings code: a commit that changed them is history, not a build to keep in step."""
-    return '\n'.join(l for l in text.splitlines() if l.startswith(('CFG_', 'cfgdef', 'cfgval')))
+    return '\n'.join(l for l in text.splitlines() if l.startswith(('CFG_', 'cfgdef', 'cfgval', 'cfgbit')))
 
 
 def make_var(d, name, sw):
@@ -84,6 +84,8 @@ def main():
             names = [f['name'] for f in feats]
             choices = {f['name']: [int(k) for k in f.get('values', {'0': '', '1': ''})] for f in feats}
             sets = [{}, {n: 0 for n in names if n != 'REGION'}]
+            if 'DEFAULT_WATCH_MODE' in names and a.sets > len(sets):
+                sets.append({'DEFAULT_WATCH_MODE': 4, 'DEFAULT_S_METER': 0, 'DEFAULT_VFO_ICONS': 2})
             while len(sets) < a.sets:
                 sets.append({n: rnd.choice(choices[n]) for n in names})
             if not names:
