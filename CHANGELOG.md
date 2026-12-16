@@ -6,6 +6,8 @@
 
 - Pola potwierdzeń w instalatorze przewodowym są wyrównane do treści. Cały wiersz reaguje na dotknięcie lub kliknięcie.
 
+- Instalator przewodowy odróżnia problem z otwarciem portu COM od przerwanej transmisji. Zapis błędu można pobrać także przed rozpoczęciem przesyłania firmware.
+
 ## S.1.2.1 · 16 grudnia 2026
 
 - Instalator pokazuje domyślne skróty radia. Przytrzymanie **4** otwiera wbudowany miernik sygnału, jeśli osobny miernik jest niedostępny. **F → 4** uruchamia zainstalowany FREQ COPY.

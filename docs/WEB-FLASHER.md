@@ -93,8 +93,10 @@ python -m http.server 8770 -d build/site                   # then open http://12
 
 **On a radio (Sean, 2026-11-27):** the page flashed one NRF radio from stock to our firmware over the K1
 cable (Chrome, Web Serial). One radio, one update: that says the page's update session works, not that any build
-is safe. "Failed to open port" means another program has the cable's COM port open (`tools/radiomon.py serve`,
-CHIRP, `uv5r_flasher.py`): close it first.
+is safe. Before flashing, disconnect the cable connection in the programmer and close any application using the same
+COM port. If the installer cannot open the port, the attempt stops before sending firmware. Verify that the selected
+COM port is the USB adapter for the K1 cable. The transmission log is available for failed port opens and records the
+browser error and whether it happened while opening the port or during the transfer.
 
 ## Limits
 

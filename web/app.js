@@ -9,7 +9,7 @@ import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
-import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=flash-ack';
+import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=serial-diagnosis';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { transferScreen } from './lib/transfer-screen.js?v=0217';
 
@@ -581,13 +581,18 @@ $('b-flash').addEventListener('click', async () => {
   $('flash-log').textContent = '';
   state.trace = []; state.flashing = true; $('progress').value = 0; refresh();
   let link;
+  let stage = 'select';
+  let failure;
   transfer.start(true);
   transfer.stage(language === 'pl' ? 'Wybierz przewód programujący…' : 'Choose the programming cable…');
   try {
     const port = await navigator.serial.requestPort();
+    stage = 'open';
     link = new WebSerialLink(port);
-    transfer.stage(tr('sendingFirmware', 'Sending firmware to the radio…'));
+    transfer.stage(tr('openingCablePort', 'Opening the programming cable port…'));
     await link.open(APP_BAUD);
+    stage = 'transfer';
+    transfer.stage(tr('sendingFirmware', 'Sending firmware to the radio…'));
     const [ok, text] = await flashRadio(link, state.img, {
       log: s => log(cableProgress(s)),
       progress: p => { $('progress').value = p; transfer.progress(p); },
@@ -595,12 +600,24 @@ $('b-flash').addEventListener('click', async () => {
     });
     log((ok ? 'OK: ' : tr('notFinished', 'NOT DONE: ')) + flashResult(text));
   } catch (e) {
-    log(tr('stopped', 'Stopped: ') + transferProblem(e));
-    if (/open/i.test(e.message)) log(tr('portBusy', 'Another program probably has the cable port open (CHIRP, a serial monitor, another flasher, or this page in a second tab). Close it and press Flash again.'));
+    const portError = e?.name === 'NetworkError' || e?.name === 'InvalidStateError';
+    if (stage === 'open') {
+      failure = tr('portOpenFailed', 'Could not open the selected cable port. This attempt stopped before sending any firmware.');
+      log(failure);
+      if (portError) log(tr('portBusy', 'If the programmer is connected by cable, click Disconnect in its tab. Close CHIRP, a serial monitor or any other installer using this port, then try again.'));
+      else log(transferProblem(e));
+    } else {
+      failure = portError && stage === 'transfer'
+        ? tr('portTransferFailed', 'Communication stopped after the cable port was opened. Leave the radio powered on and download the transmission log.')
+        : tr('stopped', 'Stopped: ') + transferProblem(e);
+      log(failure);
+    }
+    if (stage !== 'select') state.trace.push(`error stage=${stage} ${e?.name ?? 'Error'}: ${e?.message ?? String(e)}`);
   } finally {
     try { await link?.close(); } catch { /* The cable may have been disconnected. */ }
     transfer.end();
     state.flashing = false; refresh();
+    if (failure) msg($('serial-msg'), failure, 'bad');
   }
 });
 $('b-dl-trace').addEventListener('click', () => download(state.trace.join('\n') + '\n', 'flash-log.txt', 'text/plain'));
