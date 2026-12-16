@@ -186,18 +186,70 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .sq3a-radio-shot {
   display: grid;
   justify-items: center;
-  gap: .55rem;
-  background: #12253c;
+  width: 100%;
+  padding: clamp(.55rem, 2vw, 1rem);
+  gap: .45rem;
+  background: #0c192c;
   box-shadow: 0 1rem 2rem rgb(16 37 60 / 16%);
 }
+.sq3a-radio-visual {
+  position: relative;
+  width: 100%;
+  height: clamp(14rem, 54vw, 22rem);
+  background: radial-gradient(ellipse at 38% 68%, #183f68, #0c192c 72%);
+}
 .sq3a-radio-shot .sq3a-radio-photo {
+  position: absolute;
+  inset: 0 auto 0 25%;
   width: auto;
-  max-width: 100%;
-  height: clamp(14rem, 43vw, 22rem);
-  object-fit: contain;
+  max-width: none;
+  height: 100%;
+  transform: translateX(-50%);
   image-rendering: auto;
 }
+.sq3a-radio-lens {
+  position: absolute;
+  top: 53%;
+  right: 3%;
+  width: min(52%, 11.5rem);
+  padding: .18rem;
+  border: 2px solid #bcf343;
+  border-radius: .85rem;
+  background: #10191e;
+  box-shadow: 0 .45rem 1.1rem #0009;
+  transform: translateY(-30%);
+}
+.sq3a-radio-lens::before {
+  position: absolute;
+  right: 100%;
+  top: 41%;
+  width: clamp(1.3rem, 5vw, 2.8rem);
+  height: 2px;
+  background: #bcf343;
+  content: "";
+}
 .sq3a-radio-shot figcaption a { color: #e5f1ff; text-decoration: underline; text-underline-offset: .2em; }
+.sq3a-screen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+.sq3a-screen-grid figure {
+  display: grid;
+  justify-items: center;
+  gap: .7rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: .85rem;
+  background: var(--surface);
+  text-align: center;
+}
+.sq3a-screen-grid a { display: block; width: min(100%, 12rem); border-radius: .4rem; overflow: hidden; }
+.sq3a-screen-grid img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+@media (min-width: 48rem) {
+  .sq3a-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+}
 .sq3a-android {
   display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem;
   margin-bottom: 2rem; padding: clamp(1rem, 3vw, 1.65rem);

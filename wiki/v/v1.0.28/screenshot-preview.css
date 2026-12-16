@@ -67,3 +67,29 @@ html:has(.screenshot-preview[open]) { overflow: hidden; }
   object-fit: contain;
   image-rendering: pixelated;
 }
+
+/* The magnifier displays the original photo's LCD without altering its pixels. */
+.radio-lcd-crop {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: .55rem;
+}
+
+.radio-lcd-crop img {
+  position: absolute;
+  top: -276.77%;
+  left: -92.93%;
+  width: 290.91%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  image-rendering: auto;
+}
+
+.screenshot-preview .radio-lcd-crop {
+  width: min(100%, 72dvh);
+  margin-inline: auto;
+}

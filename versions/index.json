@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "fa7e8a2bbdb2f5851484ec843d0183777148495d",
- "built": "v1.0.43",
+ "head": "d613a82821ee622eb3c98ebbbeab9bd23437e25d",
+ "built": "v1.0.44",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.44",
+   "sha": "d613a82821ee622eb3c98ebbbeab9bd23437e25d",
+   "date": "2026-12-16",
+   "time": 1797412032,
+   "subject": "release: add VFO power-on modes and radio previews in S.1.44",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.43",
    "sha": "fa7e8a2bbdb2f5851484ec843d0183777148495d",
@@ -359,14 +367,52 @@
  ],
  "commits": [
   {
+   "sha": "d613a82821ee622eb3c98ebbbeab9bd23437e25d",
+   "date": "2026-12-16",
+   "time": 1797412032,
+   "subject": "release: add VFO power-on modes and radio previews in S.1.44",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "tips": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 25,
+   "fw": "8fe8642ee0b5601d"
+  },
+  {
+   "sha": "f305969ce8b2514f472ea697e045b4bb3e79369f",
+   "date": "2026-12-16",
+   "time": 1797411459,
+   "subject": "ui: raise fine VFO frequency digits",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 25,
+   "fw": "0e7969a5926b7011"
+  },
+  {
+   "sha": "4dc5998525955f6103f62d4e6aac160125672f08",
+   "date": "2026-12-16",
+   "time": 1797410950,
+   "subject": "Publish SQ3A Edition website for fa7e8a2",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
    "sha": "fa7e8a2bbdb2f5851484ec843d0183777148495d",
    "date": "2026-12-16",
    "time": 1797410652,
    "subject": "web: version installer assets for the S.1.43 rollout",
    "branches": [
-    "codex/release-s-1-40"
-   ],
-   "tips": [
     "codex/release-s-1-40"
    ],
    "edition": "SQ3A",
@@ -408,20 +454,6 @@
    "fw": "c430844391ce385f"
   },
   {
-   "sha": "fc5342953f631fb73fc29bc4db74c576af25d9fe",
-   "date": "2026-12-16",
-   "time": 1797409087,
-   "subject": "Route browser visits to uv5r.sq3a.pl with a health check",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
-  },
-  {
    "sha": "09e1656c5fe12888f158080d8fcab139ac52bdaf",
    "date": "2026-12-16",
    "time": 1797408450,
@@ -432,16 +464,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "af963bab4eadea46"
-  },
-  {
-   "sha": "434a947e56070e6139442cd096b992fb64f36999",
-   "date": "2026-12-16",
-   "time": 1797405712,
-   "subject": "web: pin mobile firmware update action and progress",
-   "same": "b430714ffe7c3020d228d2186bc644ed65767018",
-   "fw": "976feeead614d4cf",
-   "switches": 23,
-   "edition": "SQ3A"
   },
   {
    "sha": "b430714ffe7c3020d228d2186bc644ed65767018",
@@ -466,30 +488,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "7cc2d44396a62d4b"
-  },
-  {
-   "sha": "d2ecb4d6bb42301f87f81717d7e35f367ce9d790",
-   "date": "2026-12-16",
-   "time": 1797400975,
-   "subject": "Remember global or per-section radio menu numbering",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "da022db09312cf4a"
-  },
-  {
-   "sha": "3387f04057ce1aaadd5146b9d2ac0e9cd841a5be",
-   "date": "2026-12-16",
-   "time": 1797400432,
-   "subject": "Add regional scanning and guarded PTT to Repeaters",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "e2808834524754ac"
   },
   {
    "sha": "4fd4539e95d54d2dbfd8de1b3336086948b36777",
@@ -2491,5 +2489,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "fa7e8a2bbdb2f5851484ec843d0183777148495d"
+ "installer": "d613a82821ee622eb3c98ebbbeab9bd23437e25d"
 }

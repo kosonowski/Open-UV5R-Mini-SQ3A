@@ -1,0 +1,95 @@
+.screenshot-link {
+  display: block;
+  cursor: zoom-in;
+  border-radius: 6px;
+}
+
+.sq3a-radio-shot .screenshot-link {
+  color: #e7f1ff;
+  text-align: center;
+}
+
+.sq3a-radio-shot .screenshot-link span {
+  display: inline-block;
+  margin-block-start: .65rem;
+  font-size: .85rem;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+html:has(.screenshot-preview[open]) { overflow: hidden; }
+
+.screenshot-preview {
+  width: min(36rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  overflow: auto;
+  color: var(--ink, CanvasText);
+  background: var(--surface, var(--panel, Canvas));
+  border: 1px solid var(--rule, var(--line-2, GrayText));
+  border-radius: 12px;
+}
+
+.screenshot-preview::backdrop { background: rgb(5 12 23 / 82%); }
+
+.screenshot-preview header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .65rem .85rem;
+}
+
+.screenshot-preview h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.screenshot-preview button {
+  flex: none;
+  min-height: 44px;
+  padding: .45rem .7rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: .45rem;
+  cursor: pointer;
+}
+
+.screenshot-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 76dvh;
+  background: #000;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* The magnifier displays the original photo's LCD without altering its pixels. */
+.radio-lcd-crop {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: .55rem;
+}
+
+.radio-lcd-crop img {
+  position: absolute;
+  top: -276.77%;
+  left: -92.93%;
+  width: 290.91%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  image-rendering: auto;
+}
+
+.screenshot-preview .radio-lcd-crop {
+  width: min(100%, 72dvh);
+  margin-inline: auto;
+}

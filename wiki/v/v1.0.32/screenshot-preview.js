@@ -12,8 +12,10 @@ function initScreenshotPreviews() {
   close.autofocus = true;
   const image = document.createElement('img');
   image.alt = '';
+  const media = document.createElement('div');
+  media.append(image);
   header.append(title, close);
-  dialog.append(header, image);
+  dialog.append(header, media);
   document.body.append(dialog);
 
   let opener;
@@ -26,8 +28,9 @@ function initScreenshotPreviews() {
     opener = link;
     const polish = document.documentElement.lang === 'pl';
     const fallbackTitle = polish ? 'Podgląd obrazu' : 'Image preview';
-    title.textContent = link.dataset.screenshotPreview || link.querySelector('img')?.alt || fallbackTitle;
+    title.textContent = link.dataset.screenshotPreview || link.querySelector('img')?.alt || link.textContent.trim() || fallbackTitle;
     close.textContent = polish ? 'Zamknij' : 'Close';
+    media.classList.toggle('radio-lcd-crop', link.hasAttribute('data-radio-lcd'));
     image.src = link.href;
     dialog.showModal();
   });
