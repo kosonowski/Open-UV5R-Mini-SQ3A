@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Układ **Duże nazwy** obsługuje styl ikon VFO, wyłączenie i styl S-metru oraz odczyt dBm. Oznaczenie aktywnego VFO korzysta z granatowego tła, jasnoniebieskiego w trybie dziennym lub przyciemnienia drugiej strony.
+
 ## S.1.49 · 16 grudnia 2026
 
 - Karuzela na stronie głównej pokazuje 41 widoków radia w ośmiu kategoriach. Przy zrzutach zostały krótkie podpisy. Opis funkcji firmware zawiera przykłady użycia.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Large Names** supports the VFO icon strip style, S-meter visibility and style, and the dBm reading. The active VFO can use a navy or daylight-blue background, or dim the other side.
+
 ## S.1.49 · 16 December 2026
 
 - The home page carousel shows 41 radio screens in eight categories with short captions. The firmware overview gives practical examples.

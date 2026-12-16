@@ -306,6 +306,8 @@ int main(int argc, char **argv)
 	{
 		UiMain_t m = v;
 		m.vfo_large = m.dual_watch = true;
+		m.channel_tags = SQ3A_TAGS_OFF;
+		m.signal_readout = SQ3A_SIGNAL_S;
 		m.vfo_background = true;
 		strcpy(m.battery_text, "93%");
 		side(&m.side[0], 43920000u, "001", UI_TONE_NONE, "");
@@ -388,6 +390,89 @@ int main(int argc, char **argv)
 		}
 		snprintf(path, sizeof path, "%s/large_vfo_tx.ppm", dir);
 		dump(path);
+		UI_MainDraw(&v, true);
+	}
+	{
+		static const char *const tags[] = { "classic", "subtle", "off" };
+		static const char *const scales[] = { "auto", "thin", "thick" };
+		static uint16_t incremental[LCD_HEIGHT][LCD_WIDTH];
+		const uint16_t navy = RGB565(16, 48, 112);
+		UiMain_t m = { .vfo_large = true, .dual_watch = true };
+		strcpy(m.battery_text, "93%");
+		side(&m.side[0], 43920000u, "020", UI_TONE_CTCSS, "110.9");
+		side(&m.side[1], 43890000u, "024", UI_TONE_NONE, "");
+		strcpy(m.side[0].big, "SR3PO");
+		strcpy(m.side[1].big, "SR3PX");
+		m.side[0].channel = 20;
+		m.side[0].state = UI_STATE_RX;
+		m.side[0].signal_dbm = -63;
+		m.side[0].high_power = true;
+		m.side[0].shift = -1;
+		m.side[0].squelch = 3;
+		m.side[1].channel = 24;
+		m.side[1].squelch = 3;
+		m.mw_elapsed_s = 18;
+
+		for (unsigned highlight = 0; highlight <= 1; highlight++) {
+			m.vfo_background = highlight;
+			uint16_t bg = highlight ? navy : COLOR_BG;
+			for (unsigned tag = 0; tag < sizeof tags / sizeof tags[0]; tag++) {
+				m.channel_tags = tag;
+				for (unsigned style = 0; style < sizeof scales / sizeof scales[0]; style++) {
+					m.signal_style = style;
+					for (unsigned mode = 0; mode <= SQ3A_SIGNAL_DBM; mode++) {
+						m.signal_readout = mode;
+						UI_MainDraw(&m, false);
+						memcpy(incremental, fb, sizeof fb);
+						UI_MainDraw(&m, true);
+						unsigned dbm = 0;
+						for (unsigned y = 13; y < 21; y++)
+							for (unsigned x = 79; x < 128; x++)
+								dbm += fb[y][x] == COLOR_TEXT;
+						uint16_t tag_fill = fb[53][13];
+						bool compact = mode == SQ3A_SIGNAL_BOTH || mode == SQ3A_SIGNAL_DBM;
+						bool scale = mode == SQ3A_SIGNAL_BOTH || mode == SQ3A_SIGNAL_S;
+						bool tag_ok = tag == SQ3A_TAGS_CLASSIC ? tag_fill == COLOR_INFO :
+						              tag == SQ3A_TAGS_SUBTLE ? tag_fill != bg && tag_fill != COLOR_INFO : tag_fill == bg;
+						if (memcmp(incremental, fb, sizeof fb) || fb[21][0] != bg ||
+						    fb[13][4] != (scale ? COLOR_RX : bg) ||
+						    fb[19][4] != (!scale || style == SQ3A_SCALE_THIN ? bg : COLOR_RX) ||
+						    (compact && !dbm) || (mode == SQ3A_SIGNAL_S && fb[13][78] == bg) || !tag_ok) {
+							printf("FAIL: Large Names options %u/%u/%u/%u (dBm %u, tag %04x)\n",
+							       highlight, tag, style, mode, dbm, tag_fill);
+							return 1;
+						}
+						if (style != SQ3A_SCALE_AUTO && (mode == SQ3A_SIGNAL_OFF || mode == SQ3A_SIGNAL_BOTH)) {
+							snprintf(path, sizeof path, "%s/large_options_%s_%s_%s_%s.ppm", dir,
+							         tags[tag], scales[style], highlight ? "background" : "dim", mode ? "dbm" : "off");
+							dump(path);
+						}
+					}
+				}
+			}
+		}
+
+		/* Dropping the signal, switching sides and changing the only visible tags must not leave stale pixels. */
+		m.channel_tags = SQ3A_TAGS_SUBTLE;
+		m.signal_readout = SQ3A_SIGNAL_BOTH;
+		UI_MainDraw(&m, true);
+		m.active = 1;
+		m.side[0].signal_dbm = UI_SIGNAL_NONE;
+		m.side[0].state = UI_STATE_IDLE;
+		m.side[1].signal_dbm = -83;
+		m.side[1].state = UI_STATE_RX;
+		m.side[1].rx_only = true;
+		UI_MainDraw(&m, false);
+		m.side[1].squelch = 6;
+		strcpy(m.side[1].tone, "88.5");
+		m.side[1].tone_kind = UI_TONE_CTCSS;
+		UI_MainDraw(&m, false);
+		memcpy(incremental, fb, sizeof fb);
+		UI_MainDraw(&m, true);
+		if (memcmp(incremental, fb, sizeof fb) || fb[21][0] != COLOR_BG || fb[73][0] != navy) {
+			puts("FAIL: Large Names left stale pixels after changing side or tags");
+			return 1;
+		}
 		UI_MainDraw(&v, true);
 	}
 	{
@@ -847,6 +932,7 @@ int main(int argc, char **argv)
 		m.single = false;
 		m.vfo_large = true;
 		m.vfo_background = true;
+		m.signal_readout = SQ3A_SIGNAL_S;
 		m.side[1].signal_dbm = UI_SIGNAL_NONE;
 		UI_MainDraw(&m, false);
 		if (fb[12][4] != RGB565(16, 48, 112) || fb[19][4] != COLOR_RX) {
@@ -855,7 +941,7 @@ int main(int argc, char **argv)
 		}
 		m.signal_style = SQ3A_SCALE_THIN;
 		UI_MainDraw(&m, false);
-		if (fb[12][4] != COLOR_RX || fb[21][4] != RGB565(16, 48, 112)) {
+		if (fb[13][4] != COLOR_RX || fb[21][4] != RGB565(16, 48, 112)) {
 			puts("FAIL: thin meter in Large Names");
 			return 1;
 		}
