@@ -10,7 +10,7 @@ import { roomOf, verText, systemOf, sectorSum, headOf } from './lib/patch.js';
 import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, marketFits, repeaterCatalogueUpdate, CATS, HW, RF_WARN } from './lib/ours.js';
 import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js?v=1.43';
-import { APP_ROOM, RUN_KB, appPicture, appAuthor, appTile } from './lib/appinfo.js';
+import { appRoomOf, appPicture, appAuthor, appTile } from './lib/appinfo.js';
 import { KINDS } from './lib/ufw.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
 import { t, textIn } from './lib/remote-locale.js';
@@ -411,13 +411,18 @@ function render() {
     : infoError ? 'The radio is connected, but its add-on list could not be read.' : 'Connect the radio');
   $('a-sysnow').hidden = $('a-on').hidden = $('a-build').hidden = $('a-build-details').hidden = !have;
   if (have) {
-    const room = APP_ROOM - (have.shelf ? RUN_KB : 0), used = have.mods.filter(m => !have.shelf || !inSlot(m)).reduce((a, m) => a + roomOf(m.size) / 1024, 0);
-    const taken = m => m.sectors || Math.ceil((m.size + 256) / 4096), ext0 = have.ext.reduce((a, m) => a + taken(m), 0);
-    let after = used, ext = ext0;
+    const room = appRoomOf(have.layout, !!have.shelf);
+    const currentBuild = here()?.sha;
+    const built = market?.versions.find(v => v.sha === currentBuild)?.apps ?? [];
+    const mainKiB = mod => (built.find(a => a.id === mod.id && a.at === mod.at)?.room || roomOf(mod.size)) / 1024;
+    const countsTowardMain = m => !have.shelf || !inSlot(m);
+    let after = have.mods.filter(countsTowardMain).reduce((a, m) => a + mainKiB(m), 0);
+    const taken = m => m.sectors || Math.ceil((m.size + 256) / 4096);
+    let ext = have.ext.reduce((a, m) => a + taken(m), 0);
     for (const x of list) if (picked.has(x.id)) {
       const gone = picked.get(x.id) === 'remove';
-      if (x.mod) x.mod.ext ? ext -= taken(x.mod) : after -= have.shelf && inSlot(x.mod) ? 0 : roomOf(x.mod.size) / 1024;
-      if (!gone) x.ours ? ext += taken(x.app) : after += roomOf(x.app.size) / 1024;
+      if (x.mod) x.mod.ext ? ext -= taken(x.mod) : after -= countsTowardMain(x.mod) ? mainKiB(x.mod) : 0;
+      if (!gone) x.ours ? ext += taken(x.app) : after += (x.app.room || roomOf(x.app.size)) / 1024;
     }
     $('a-fill').style.width = Math.min(100, 100 * after / room) + '%';
     $('a-space').textContent = t("Main flash: {0} apps, {1} of {2} KB.", have.mods.length, after, room) + (have.shelf?.cache ? t(" The rest holds copies of installed apps, so they open at once.") : '');
@@ -555,7 +560,7 @@ function addonsMatch(radio, { mods, removed }) {
   return mods.every(mod => {
     const app = installed(mod);
     return app && (mod.ext ? app.size === mod.size && app.ver === mod.ver : app.at === mod.at && app.crc === mod.crc);
-  }) && removed.every(mod => !installed(mod));
+  }) && [...removed, ...mods.flatMap(mod => mod.gone ?? [])].every(mod => !installed(mod));
 }
 
 // Both views use the same path for preparation, radio confirmation and verification after restart.

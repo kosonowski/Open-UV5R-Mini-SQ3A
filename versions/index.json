@@ -1,12 +1,21 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "2417dc78c3e1827f9def37a584a23dd2f3e68840",
- "built": "v1.0.49",
+ "head": "adeaac6b553d20ecccf9d391a0da99137a8a93bc",
+ "built": "v1.0.50",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.50",
+   "sha": "adeaac6b553d20ecccf9d391a0da99137a8a93bc",
+   "date": "2026-12-16",
+   "time": 1797443329,
+   "subject": "radio: preserve menu positions and verify receive preferences",
+   "buildStamp": "2026-12-16 17:41:30",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.49",
    "sha": "2417dc78c3e1827f9def37a584a23dd2f3e68840",
@@ -425,14 +434,212 @@
  ],
  "commits": [
   {
+   "sha": "adeaac6b553d20ecccf9d391a0da99137a8a93bc",
+   "date": "2026-12-16",
+   "time": 1797443329,
+   "subject": "radio: preserve menu positions and verify receive preferences",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "tips": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "58bbb752524b34d4"
+  },
+  {
+   "sha": "0fafff45f2b33898a67c586e7d605a631442d217",
+   "date": "2026-12-16",
+   "time": 1797443096,
+   "subject": "radio: add receive tuning and live squelch diagnostics",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "591e4376c8af6fd7"
+  },
+  {
+   "sha": "6d6836063e14fc12342fb2b4a39bc6fd4f47457f",
+   "date": "2026-12-16",
+   "time": 1797441288,
+   "subject": "Make the short star press configurable",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "3ae25b05c258ed0b"
+  },
+  {
+   "sha": "5a9e1cf5e463df33871d1e929389d3b17c5e4be6",
+   "date": "2026-12-16",
+   "time": 1797440546,
+   "subject": "Make the next channel zone assignable to a shortcut",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "363241f226982d66"
+  },
+  {
+   "sha": "a32673c3d6e4bc48ea93cdbba6ec9a92bb9db86a",
+   "date": "2026-12-16",
+   "time": 1797440099,
+   "subject": "Add channel zone switching and alternating frequency labels",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "fd5f6b7494b61f39"
+  },
+  {
+   "sha": "de3bbdad0ce8c19abb8a892c8dfd64cd63a2ccb3",
+   "date": "2026-12-16",
+   "time": 1797439250,
+   "subject": "Show the latest rapid adjustment on the radio",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "e72a5f4fa8116596"
+  },
+  {
+   "sha": "a80d954619f872e81ad71caaeb96e4332ddc5de9",
+   "date": "2026-12-16",
+   "time": 1797438813,
+   "subject": "Queue localized keypad feedback on the radio",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "4491631b2045e644"
+  },
+  {
+   "sha": "23631126ece07e480b14e8fafbb824fda4009ff6",
+   "date": "2026-12-16",
+   "time": 1797438085,
+   "subject": "web: right-align channel actions and backup option",
+   "same": "43379065031fb53b4ded5036441446a1ad8f230e",
+   "fw": "ff4cc1c1fe380bff",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "54f5aae1fbca616908bb3499a93b3165c63528a3",
+   "date": "2026-12-16",
+   "time": 1797437908,
+   "subject": "web: add repeaters directly from the channel list",
+   "same": "43379065031fb53b4ded5036441446a1ad8f230e",
+   "fw": "ff4cc1c1fe380bff",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "65f1d0b9d4660b1b9b9d9e97e7cd65801a896841",
+   "date": "2026-12-16",
+   "time": 1797437640,
+   "subject": "web: apply channel edits to the working copy automatically",
+   "same": "43379065031fb53b4ded5036441446a1ad8f230e",
+   "fw": "ff4cc1c1fe380bff",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "43379065031fb53b4ded5036441446a1ad8f230e",
+   "date": "2026-12-16",
+   "time": 1797437034,
+   "subject": "ui: show Dual Watch receive time only in the status bar",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "ff4cc1c1fe380bff"
+  },
+  {
+   "sha": "181da3cce9718134f28a0b7570f7c173e19dcc31",
+   "date": "2026-12-16",
+   "time": 1797436660,
+   "subject": "ui: enlarge the transmit audio meter",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "a1c81bbfc9ff5c80"
+  },
+  {
+   "sha": "e0a06c90bb6e27917eff23b6a0f395529c6b957b",
+   "date": "2026-12-16",
+   "time": 1797436660,
+   "subject": "test: compare APRS modem modes on the same frequency",
+   "same": "181da3cce9718134f28a0b7570f7c173e19dcc31",
+   "fw": "a1c81bbfc9ff5c80",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "1b68a47a00e153321bf2f4d04ca4a371d66dee09",
+   "date": "2026-12-16",
+   "time": 1797436025,
+   "subject": "radio: mute FM noise before the squelch releases",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "4e823ac033e8244a"
+  },
+  {
+   "sha": "df6933f44423b0418496df98e050a8dbb347e836",
+   "date": "2026-12-16",
+   "time": 1797435424,
+   "subject": "apps: install the repeater catalogue in external flash by default",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "13c5db6c248314c2"
+  },
+  {
+   "sha": "06f8c1b14c8e02deaf4504cb18c4676168e1a5b3",
+   "date": "2026-12-16",
+   "time": 1797434645,
+   "subject": "ui: apply appearance preferences to Large Names",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "c727d75fbc9e4340"
+  },
+  {
+   "sha": "839a457abf292557c1fd866756a4f0d4ed6349ef",
+   "date": "2026-12-16",
+   "time": 1797433798,
+   "subject": "Publish SQ3A Edition website for 2417dc7",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
    "sha": "2417dc78c3e1827f9def37a584a23dd2f3e68840",
    "date": "2026-12-16",
    "time": 1797433548,
    "subject": "release: prepare S.1.49",
    "branches": [
-    "codex/release-s-1-40"
-   ],
-   "tips": [
     "codex/release-s-1-40"
    ],
    "edition": "SQ3A",
@@ -504,20 +711,6 @@
    "fw": "66c4de1e81c116d9",
    "switches": 33,
    "edition": "SQ3A"
-  },
-  {
-   "sha": "128694b5f9eea34aa90017121b312ecad9740ac2",
-   "date": "2026-12-16",
-   "time": 1797430152,
-   "subject": "Publish SQ3A Edition website for d5da9f7",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
   },
   {
    "sha": "d5da9f707bcaecda2d8baf3718f60d352759c794",
@@ -646,46 +839,6 @@
    "fw": "b53fbd81583fd480"
   },
   {
-   "sha": "513893f74c2e841ae603fed29feaf798c45a9ee1",
-   "date": "2026-12-16",
-   "time": 1797423493,
-   "subject": "Use the captured radio LCD in the home page magnifier",
-   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
-   "fw": "b53fbd81583fd480",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "c825ad34e2cbb6e7befecb530a2e02bf5206fe2b",
-   "date": "2026-12-16",
-   "time": 1797423265,
-   "subject": "Install add-on updates from the firmware updates tab",
-   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
-   "fw": "b53fbd81583fd480",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "c981e2c62bd8d5f11bfd7e278394671d6caed34c",
-   "date": "2026-12-16",
-   "time": 1797422830,
-   "subject": "Show live APRS and radio traffic in diagnostics",
-   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
-   "fw": "b53fbd81583fd480",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "4acce5ca4378adff33b1d88e183cd43d528e6789",
-   "date": "2026-12-16",
-   "time": 1797422285,
-   "subject": "Align channel workspace and stabilize list scrolling",
-   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
-   "fw": "b53fbd81583fd480",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
    "sha": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
    "date": "2026-12-16",
    "time": 1797421885,
@@ -734,26 +887,6 @@
    "fw": "236e50bb30d6a8f7"
   },
   {
-   "sha": "4b54bc9e2398e361af4a78260590d5141a6d52d5",
-   "date": "2026-12-16",
-   "time": 1797421165,
-   "subject": "Keep radio transfers running across programmer views",
-   "same": "f4a96a93e5fbb3dc25016389add95ec7ecdac385",
-   "fw": "236e50bb30d6a8f7",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "8a9f4465066f4d83e1f8b6553d86321b79e7648b",
-   "date": "2026-12-16",
-   "time": 1797419938,
-   "subject": "web: show live APRS receive diagnostics",
-   "same": "eec18cbf7618a3e0c9cc67d5fb7428800a0b865d",
-   "fw": "653c1903d2fadd99",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
    "sha": "8a748b1c2b7ed534067a12fbf7f80be3906f646f",
    "date": "2026-12-16",
    "time": 1797418849,
@@ -778,16 +911,6 @@
    "fw": "653c1903d2fadd99"
   },
   {
-   "sha": "4fcfe45589cc4f6fa1a2b0771922c65f0760587b",
-   "date": "2026-12-16",
-   "time": 1797418233,
-   "subject": "Refresh the radio add-on catalogue and add list view",
-   "same": "e106914280064fec1e5c615664811b0f41d62ed8",
-   "fw": "654c8ee95807d1d9",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
    "sha": "e106914280064fec1e5c615664811b0f41d62ed8",
    "date": "2026-12-16",
    "time": 1797417426,
@@ -798,16 +921,6 @@
    "edition": "SQ3A",
    "switches": 33,
    "fw": "654c8ee95807d1d9"
-  },
-  {
-   "sha": "bcaed24d06a71c81527ad5644af84194e38d0202",
-   "date": "2026-12-16",
-   "time": 1797417126,
-   "subject": "Float a compact channel selection bar",
-   "same": "0e0c3a7e6a4251b30900756c3241ba6d435e55bc",
-   "fw": "b35cae3c8c15a57c",
-   "switches": 33,
-   "edition": "SQ3A"
   },
   {
    "sha": "0e0c3a7e6a4251b30900756c3241ba6d435e55bc",
@@ -966,82 +1079,10 @@
    "fw": "bbf33c78ecaeec64"
   },
   {
-   "sha": "bb7a5f137e150e20ac671d9a818c4cbf212794a0",
-   "date": "2026-12-16",
-   "time": 1797399010,
-   "subject": "ui: show Multiwatch state by color and keep the scan magnifier separate",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "aee7548e68616fe5"
-  },
-  {
-   "sha": "32bfb5336009bb12fe3bf4b61680f28da8271322",
-   "date": "2026-12-16",
-   "time": 1797398687,
-   "subject": "ui: show TX timeout in the transmitting VFO underline",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "81a14fe46d26eb6f"
-  },
-  {
-   "sha": "f4117b5bc3cbd0b027c7bd92a0a10d0c91251e32",
-   "date": "2026-12-16",
-   "time": 1797398196,
-   "subject": "ui: show TX power with compact VFO panels and confirm saves with an icon",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "25f1732484df655f"
-  },
-  {
-   "sha": "376b3043ed0f46da1542ee4d176d95af46c0f6c2",
-   "date": "2026-12-16",
-   "time": 1797397644,
-   "subject": "ui: add VFO Focus, full menu navigation and QR pages",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "d541a3990298040d"
-  },
-  {
-   "sha": "72d2052a83e83314a590e87960f4b5f094eef9ff",
-   "date": "2026-12-15",
-   "time": 1797372414,
-   "subject": "Add an off mode for channel tags on the radio display",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "a23584aeb8403b69"
-  },
-  {
    "sha": "4fd4539e95d54d2dbfd8de1b3336086948b36777",
    "date": "2026-12-15",
    "time": 1797369760,
    "subject": "release: finish the Polish APRS notes and repeater smoke test",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "195935069da3303c"
-  },
-  {
-   "sha": "28d8f79fd44db16249d8967b398a726ae4ff24f8",
-   "date": "2026-12-15",
-   "time": 1797369306,
-   "subject": "release: integrate firmware, programmer and Android for S.1.40",
    "branches": [
     "codex/release-s-1-40"
    ],
@@ -1066,58 +1107,6 @@
    "fw": "4a92852393a06cbe"
   },
   {
-   "sha": "b52bdf33a130f7cc33568c563c5edb50397014db",
-   "date": "2026-12-15",
-   "time": 1797368328,
-   "subject": "display: fit tall channel names on one VFO row",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "c9a2f710d46afc21"
-  },
-  {
-   "sha": "8bd5bef179f8ae0b39d97ff59d8494a6e0d4e0e8",
-   "date": "2026-12-15",
-   "time": 1797367898,
-   "subject": "display: add single VFO activity and signal history",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "319ad3d110eff7e3"
-  },
-  {
-   "sha": "c2d4f9ff6aa2e95ce04f5727fde4e491226b438e",
-   "date": "2026-12-15",
-   "time": 1797366798,
-   "subject": "display: color the Multiwatch receive and transmit timer",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "7fe1f6e121cb7840"
-  },
-  {
-   "sha": "16630b716410b502cfa53c261afbe8c76d40d5ce",
-   "date": "2026-12-15",
-   "time": 1797366464,
-   "subject": "channels: add per-memory receive volume correction",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "5efb824492ea72ee"
-  },
-  {
    "sha": "bae76e56c72934106ee9d6d8f81a2a93a4c068a4",
    "date": "2026-12-15",
    "time": 1797365751,
@@ -1132,19 +1121,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "477ca3be15ce3c8c"
-  },
-  {
-   "sha": "4957b3acf31b9d30522a9faf40958e7663ecd6ec",
-   "date": "2026-12-15",
-   "time": 1797365633,
-   "subject": "locale: translate app choices and actions in radio shortcuts",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "dddd6f55e5ba722b"
   },
   {
    "sha": "619dce07d404a7658546f457865a94bdb2f63ee2",
@@ -3095,5 +3071,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "2417dc78c3e1827f9def37a584a23dd2f3e68840"
+ "installer": "adeaac6b553d20ecccf9d391a0da99137a8a93bc"
 }

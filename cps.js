@@ -199,9 +199,11 @@ function build() {
   render();
 }
 
-function showPane(name) {
+function showPane(name, pickingRepeater = false) {
   if (!PANES.includes(name)) name = 'channels';
   if (name !== 'channels') $('cps-bulk-dialog').close();
+  repeaters.fromChannels = name === 'repeaters' && pickingRepeater;
+  $('rpt-cancel').hidden = !repeaters.fromChannels;
   state.pane = name;
   $('p-tools').dataset.cpsPane = name;
   $('tool-picker').value = name;
@@ -220,7 +222,10 @@ function buildChannelsPane() {
     <div class="channel-search">
       <input id="cps-q" type="search" placeholder="${esc(t("Search channels"))}…" aria-label="${esc(t("Search channels"))}">
       <button id="cps-filter" type="button" aria-expanded="false" aria-controls="cps-filters">${esc(t("Filters"))}</button>
-      <button id="cps-add" class="primary" type="button">${esc(t("Add channel"))}</button>
+      <div class="channel-add-actions">
+        <button id="cps-add" class="primary" type="button">${esc(t("Add channel"))}</button>
+        <button id="cps-add-repeater" type="button">${esc(t("Add repeater"))}</button>
+      </div>
     </div>
     <div class="cps-toolbar" role="group" aria-label="${esc(t("Channels"))}">
       <div id="selection-actions" hidden>
@@ -326,9 +331,7 @@ function buildChannelsPane() {
   });
   $('empty-action').addEventListener('click', () => {
     if (!Cps.channelList(state.cp).length) { showPane('repeaters'); return; }
-    $('cps-q').value = state.q = '';
-    for (const k of ['used', 'band', 'scan', 'zone']) $('cps-' + k).value = state[k] = k === 'used' ? 'used' : 'all';
-    renderFilteredChannels();
+    clearChannelFilters();
   });
   const preset = $('cps-preset');
   for (const p of Cps.PRESETS) preset.append(new Option(t(p.name), p.id));
@@ -442,6 +445,16 @@ function buildChannelsPane() {
     render();
     openEditor(at);
   });
+  $('cps-add-repeater').addEventListener('click', () => {
+    repeaters.picked.clear();
+    $('rpt-q').value = '';
+    $('rpt-band').value = 'all';
+    $('rpt-channels').hidden = true;
+    paneMsg('', '', 'rpt-msg');
+    showPane('repeaters', true);
+    renderRepeaterList();
+    $('rpt-q').focus();
+  });
   $('cps-dup').addEventListener('click', () => duplicateChannel(currentSlot()));
   $('cps-del').addEventListener('click', deleteSelected);
   $('cps-edit').addEventListener('click', () => openEditor(currentSlot()));
@@ -493,7 +506,7 @@ function presetChanged() {
 
 /* --------------------------------------------------------------------------------------- repeater directory */
 
-const repeaters = { rows: null, picked: new Set(), shown: [], loading: false };
+const repeaters = { rows: null, picked: new Set(), shown: [], loading: false, fromChannels: false };
 
 function buildRepeatersPane() {
   $('cps-repeaters').innerHTML = `
@@ -504,6 +517,7 @@ function buildRepeatersPane() {
       <label class="cps-field">${esc(t("Band"))}
         <select id="rpt-band"><option value="all">${esc(t("All bands"))}</option><option value="2m">2 m</option><option value="70cm">70 cm</option></select>
       </label>
+      <button id="rpt-cancel" type="button" hidden>${esc(t("Back to channels"))}</button>
     </div>
     <p class="small"><a id="rpt-source">Przemienniki.eu</a> <span id="rpt-date"></span></p>
     <p id="rpt-status" class="msg" role="status"></p>
@@ -520,6 +534,12 @@ function buildRepeatersPane() {
   $('rpt-q').addEventListener('input', renderRepeaterList);
   $('rpt-band').addEventListener('change', renderRepeaterList);
   $('rpt-retry').addEventListener('click', loadRepeaters);
+  $('rpt-cancel').addEventListener('click', () => {
+    repeaters.picked.clear();
+    renderRepeaterList();
+    showPane('channels');
+    $('cps-add-repeater').focus();
+  });
   $('rpt-channels').addEventListener('click', () => { showPane('channels'); $('ct-channels').focus(); });
   $('rpt-all').addEventListener('change', () => {
     for (const row of repeaters.shown) {
@@ -547,9 +567,18 @@ function buildRepeatersPane() {
     });
     repeaters.picked.clear();
     renderRepeaterList();
+    const result = t("Added to the draft: {0}. Already present: {1}.", number.format(additions.length), number.format(duplicate));
+    if (additions.length && repeaters.fromChannels) {
+      showPane('channels');
+      const visible = new Set(state.shown.map(row => row.slot));
+      if (additions.some(({ slot }) => !visible.has(slot))) clearChannelFilters();
+      revealChannel(state.cur);
+      $('cps-rows').querySelector(`tr[data-slot="${state.cur}"]`)?.focus();
+      paneMsg(result, 'good');
+      return;
+    }
     if (additions.length) $('rpt-channels').hidden = false;
-    paneMsg(t("Added to the draft: {0}. Already present: {1}.", number.format(additions.length), number.format(duplicate)),
-      additions.length ? 'good' : '', 'rpt-msg');
+    paneMsg(result, additions.length ? 'good' : '', 'rpt-msg');
   });
 }
 
@@ -1155,6 +1184,12 @@ function renderFilteredChannels() {
   render();
 }
 
+function clearChannelFilters() {
+  $('cps-q').value = state.q = '';
+  for (const k of ['used', 'band', 'scan', 'zone']) $('cps-' + k).value = state[k] = k === 'used' ? 'used' : 'all';
+  renderFilteredChannels();
+}
+
 function renderChannels() {
   if (!$('cps-rows')) return;
   refreshZoneFilter();
@@ -1210,6 +1245,18 @@ function hideEditor() {
   editorSource = '';
 }
 
+function editorSnapshot(slot, ch, zones) {
+  return JSON.stringify([slot, [...ch.raw], zones.map(z => [z.name, z.members.includes(slot)])]);
+}
+
+function editorFrequencies(ch) {
+  $('ce-rx').value = Cps.freqText(ch.rx);
+  $('ce-tx').value = Cps.freqText(ch.tx);
+  $('ce-shift').value = !ch.tx ? 'off' : ch.tx === ch.rx ? '0' : ch.tx > ch.rx ? '1' : '-1';
+  $('ce-off').value = ch.tx ? Cps.freqText(Math.abs(ch.tx - ch.rx)) : '';
+  for (const id of ['ce-rx', 'ce-tx', 'ce-shift', 'ce-off']) $(id).removeAttribute('aria-invalid');
+}
+
 function renderEditor() {
   const box = $('cps-editor');
   if (!box) return;
@@ -1221,8 +1268,7 @@ function renderEditor() {
   const backdrop = $('cps-backdrop');
   backdrop.hidden = desktopChannels.matches;
   const zones = Cps.zonesOf(state.cp);
-  const zoneState = zones.map(z => [z.name, z.members.includes(slot)]);
-  const source = JSON.stringify([slot, [...ch.raw], zoneState]);
+  const source = editorSnapshot(slot, ch, zones);
   // Filters and selection-only redraws leave unfinished edits in the inspector.
   if (source === editorSource) return;
   editorSource = source;
@@ -1261,7 +1307,7 @@ function renderEditor() {
       </div>
       <p id="ce-msg" class="msg" aria-live="polite"></p>
       <div class="actions">
-        <button id="ce-save" type="button" class="primary">${esc(t("Save channel"))}</button>
+        <button id="ce-copy" type="button">${esc(t("Copy as CSV"))}</button>
         <button id="ce-dup" type="button">${esc(t("Duplicate"))}</button>
         <button id="ce-del" type="button">${esc(t("Delete"))}</button>
       </div>`;
@@ -1276,33 +1322,25 @@ function renderEditor() {
     Cps.PTT_ID.forEach((label, i) => $('ce-ptt').append(new Option(t(label), i)));
 
     $('ce-close').addEventListener('click', closeEditor);
-    $('ce-save').addEventListener('click', saveEditor);
+    $('ce-copy').addEventListener('click', () => copyChannel(state.cur));
     $('ce-dup').addEventListener('click', () => duplicateChannel(state.cur));
     $('ce-del').addEventListener('click', () => deleteChannels([state.cur]));
-    // the repeater helper: a changed shift or offset fills the transmit frequency, a typed one fills them back
-    $('ce-shift').addEventListener('change', () => applyOffset());
-    $('ce-off').addEventListener('change', () => applyOffset());
-    $('ce-rx').addEventListener('change', () => applyOffset());
-    $('ce-tx').addEventListener('input', () => {
-      const rx = Cps.parseFreq($('ce-rx').value), tx = Cps.parseFreq($('ce-tx').value);
-      if (rx <= 0 || tx <= 0) return;
-      $('ce-shift').value = tx === rx ? '0' : tx > rx ? '1' : '-1';
-      $('ce-off').value = Cps.freqText(Math.abs(tx - rx));
+    let nameEdit = {};
+    $('ce-name').addEventListener('focus', () => { nameEdit = {}; });
+    $('ce-name').addEventListener('input', e => {
+      if (!e.isComposing) applyEditorChange(slot, e.target, nameEdit);
     });
-    for (const id of ['ce-name', 'ce-rx', 'ce-tx', 'ce-off']) {
-      $(id).addEventListener('keydown', e => {
-        if (e.key !== 'Enter') return;
-        e.preventDefault();
-        // Enter can save before the input's change event has run.
-        if (id === 'ce-rx' || id === 'ce-off') applyOffset();
-        saveEditor();
-      });
-    }
+    box.onchange = e => applyEditorChange(slot, e.target);
+    box.onkeydown = e => {
+      if (e.key !== 'Enter' || e.isComposing || !e.target.matches('input:not([type="checkbox"])')) return;
+      e.preventDefault();
+      applyEditorChange(slot, e.target);
+    };
   }
   // the values, from the working copy
   $('ce-name').value = ch.name;
-  $('ce-rx').value = Cps.freqText(ch.rx);
-  $('ce-tx').value = ch.tx ? Cps.freqText(ch.tx) : '';
+  $('ce-name').removeAttribute('aria-invalid');
+  editorFrequencies(ch);
   $('ce-rt').value = ch.rxTone;
   $('ce-tt').value = ch.txTone;
   $('ce-power').value = ch.lowPower ? '1' : '0';
@@ -1333,65 +1371,106 @@ function renderEditor() {
     const z = zones[+cb.dataset.zone];
     cb.checked = !!z && z.members.includes(slot);
   }
-  const shift = ch.tx === 0 ? 'off' : ch.tx === ch.rx ? '0' : ch.tx > ch.rx ? '1' : '-1';
-  $('ce-shift').value = shift;
-  $('ce-off').value = ch.tx && ch.tx !== ch.rx ? Cps.freqText(Math.abs(ch.tx - ch.rx)) : '';
+  paneMsg(t("Changes apply to the working copy."), '', 'ce-msg');
 }
 
-function applyOffset() {
-  const rx = Cps.parseFreq($('ce-rx').value);
-  const shift = $('ce-shift').value;
-  const off = Cps.parseFreq($('ce-off').value) || 0;
-  if (shift === 'off') { $('ce-tx').value = ''; return; }
-  if (rx <= 0) return;
-  if (shift === '0') { $('ce-tx').value = Cps.freqText(rx); return; }
-  const tx = shift === '1' ? rx + off : rx - off;
-  $('ce-tx').value = tx > 0 ? Cps.freqText(tx) : '';
-}
-
-function readEditor() {
-  const old = Cps.getChannel(state.cp, state.cur) || Cps.newChannel();
-  const rx = Cps.parseFreq($('ce-rx').value);
-  const shift = $('ce-shift').value;
-  let tx = Cps.parseFreq($('ce-tx').value);
-  if (shift === 'off') tx = 0;
-  else if (tx <= 0) {
-    const off = Cps.parseFreq($('ce-off').value) || 0;
-    tx = shift === '1' ? rx + off : shift === '-1' ? rx - off : rx;
-  }
-  const name = $('ce-name').value.trim().slice(0, 12);
-  const touchedExt = +$('ce-mod').value !== old.mod || +$('ce-step').value !== old.step || +$('ce-sql').value !== old.squelch;
-  return {
-    ...old, rx, tx, name,
-    rxTone: +$('ce-rt').value,
-    txTone: +$('ce-tt').value,
-    lowPower: $('ce-power').value === '1',
-    narrow: $('ce-bw').value === '1',
-    scan: !$('ce-scan').checked,
-    pttId: +$('ce-ptt').value,
-    mod: +$('ce-mod').value,
-    step: +$('ce-step').value,
-    squelch: +$('ce-sql').value,
-    rxCorrection: +$('ce-rv').value,
-    hasExt: old.hasExt || touchedExt,
+function editFromInspector(slot, apply, group) {
+  const update = () => {
+    apply();
+    // Keep focus and any unfinished values in the other fields during a table refresh.
+    editorSource = editorSnapshot(slot, Cps.getChannel(state.cp, slot), Cps.zonesOf(state.cp));
   };
+  if (group?.undo && group.undo === state.undo.at(-1)) {
+    update();
+    changed();
+  } else {
+    edit(update);
+    if (group) group.undo = state.undo.at(-1);
+  }
 }
 
-function saveEditor() {
-  const ch = readEditor();
-  if (ch.rx <= 0) return paneMsg(t("Give a receive frequency, as MHz with a dot: 145.500."), 'bad', 'ce-msg');
-  if ($('ce-shift').value !== 'off' && ch.tx <= 0)
-    return paneMsg(t("Check the offset and transmit frequency."), 'bad', 'ce-msg');
+const editorFields = {
+  'ce-rt': 'rxTone', 'ce-tt': 'txTone', 'ce-ptt': 'pttId', 'ce-rv': 'rxCorrection',
+  'ce-mod': 'mod', 'ce-step': 'step', 'ce-sql': 'squelch', 'ce-power': 'lowPower', 'ce-bw': 'narrow',
+};
+
+function editorError(field, text) {
+  field.setAttribute('aria-invalid', 'true');
+  paneMsg(text, 'bad', 'ce-msg');
+}
+
+function applyEditorChange(slot, field, group) {
+  const box = $('cps-editor');
+  // Removing a focused field while switching channels can still dispatch its change event.
+  if (slot !== state.cur || box.dataset.slot !== String(slot) || !box.contains(field)) return;
+  const old = Cps.getChannel(state.cp, slot);
+  if (!old) return;
+  if (state.busy) {
+    editorSource = '';
+    renderEditor();
+    return paneMsg(t("The radio link is busy. Try again when the transfer finishes."), 'bad', 'ce-msg');
+  }
+  if (field.hasAttribute('data-zone')) {
+    const zone = Number(field.dataset.zone);
+    if (Cps.zonesOf(state.cp)[zone]?.members.includes(slot) === field.checked) return;
+    editFromInspector(slot, () => Cps.setZoneMember(state.cp, zone, slot, field.checked));
+    return paneMsg(t("Updated in the working copy."), 'good', 'ce-msg');
+  }
+  const id = field.id;
+  const frequency = ['ce-rx', 'ce-tx', 'ce-shift', 'ce-off'].includes(id);
+  let ch = { ...old };
+  if (id === 'ce-name') ch.name = field.value.trim().slice(0, 12);
+  else if (id === 'ce-scan') ch.scan = !field.checked;
+  else if (Object.hasOwn(editorFields, id)) {
+    const key = editorFields[id];
+    ch[key] = id === 'ce-power' || id === 'ce-bw' ? field.value === '1' : Number(field.value);
+    if (ch[key] !== old[key] && ['mod', 'step', 'squelch'].includes(key)) ch.hasExt = true;
+  } else if (frequency) {
+    if (id === 'ce-rx') {
+      const rx = Cps.parseFreq(field.value);
+      if (Cps.freqProblem(rx)) return editorError(field, t("Enter a valid receive frequency in MHz."));
+      ch = Cps.retuneChannel(old, rx);
+      if (old.tx && Cps.freqProblem(ch.tx)) return editorError(field, t("Check the offset and transmit frequency."));
+    } else if (id === 'ce-tx') {
+      const tx = Cps.parseFreq(field.value);
+      if ((old.tx || tx !== 0) && Cps.freqProblem(tx)) return editorError(field, t("Enter a valid transmit frequency in MHz."));
+      ch.tx = tx;
+    } else {
+      const shift = $('ce-shift').value;
+      const offset = Cps.parseFreq($('ce-off').value);
+      if (id === 'ce-off' && offset !== 0 && (shift === 'off' || shift === '0'))
+        return editorError(field, t("Choose a positive or negative shift for this offset."));
+      if (shift === 'off') ch.tx = 0;
+      else if (shift === '0') ch.tx = old.rx;
+      else {
+        if (offset < 0 || !$('ce-off').value.trim()) return editorError($('ce-off'), t("Enter an offset in MHz."));
+        ch.tx = old.rx + Number(shift) * offset;
+        if (Cps.freqProblem(ch.tx)) return editorError(field, t("Check the offset and transmit frequency."));
+      }
+    }
+  } else return;
+
   const v = Cps.validateChannel(ch, txLock);
-  if (v.errors.length) return paneMsg(v.errors.join(' '), 'bad', 'ce-msg');
-  const zoneOn = [...document.querySelectorAll('#ce-zones input[data-zone]')]
-    .map(cb => [+cb.dataset.zone, cb.checked]);
-  editorSource = '';
-  edit(() => {
-    Cps.setChannel(state.cp, state.cur, ch);
-    for (const [z, on] of zoneOn) Cps.setZoneMember(state.cp, z, state.cur, on);
-  });
-  paneMsg(v.warnings.length ? v.warnings.join(' ') : t("Saved."), v.warnings.length ? 'warn' : 'good', 'ce-msg');
+  if (v.errors.length) return editorError(field, v.errors.map(error => t(error)).join(' '));
+  field.removeAttribute('aria-invalid');
+  if (frequency) editorFrequencies(ch);
+  if (id === 'ce-name' && !group) field.value = ch.name;
+  if (Object.keys(ch).some(key => ch[key] !== old[key]))
+    editFromInspector(slot, () => Cps.setChannel(state.cp, slot, ch), group);
+  const feedback = v.warnings.length ? v.warnings.join(' ') : t("Updated in the working copy.");
+  if (!group || $('ce-msg').textContent !== feedback)
+    paneMsg(feedback, v.warnings.length ? 'warn' : 'good', 'ce-msg');
+}
+
+async function copyChannel(slot) {
+  const ch = Cps.getChannel(state.cp, slot);
+  if (!ch) return;
+  try {
+    await navigator.clipboard.writeText(Cps.csvFromCodeplug(state.cp, [slot]));
+    if (state.cur === slot) paneMsg(t("Channel copied as CSV."), 'good', 'ce-msg');
+  } catch {
+    if (state.cur === slot) paneMsg(t("Could not copy the channel to the clipboard."), 'bad', 'ce-msg');
+  }
 }
 
 function duplicateChannel(slot) {
