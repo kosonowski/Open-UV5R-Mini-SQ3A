@@ -277,6 +277,8 @@ async function checkScanDisplay() {
   writeFileSync(file, flash);
   const r = new Emu(file);
   const focused = async () => (await r.cmd('screen')).join('\n');
+  const topPixel = x => r.last.slice((128 + x) * 4, (129 + x) * 4);
+  const scanIcon = () => topPixel(59) !== topPixel(58);
 
   async function observe(regex) {
     const start = await r.up(), changes = [], radio = [];
@@ -299,6 +301,8 @@ async function checkScanDisplay() {
     await r.mode(1);
     await r.key('VM');
     await r.key('#', 900);
+    await r.shot('ordinary_scan_badge');
+    check(scanIcon(), 'ordinary scanning shows the magnifier');
     const ordinary = await observe(/\bSCAN (\d{3})\b/);
     check(new Set(ordinary.hops).size === channelCount && ordinary.hops.length > 30,
       'ordinary scan checks all channels quickly (' + ordinary.hops.length + ' frequency changes)');
@@ -339,7 +343,10 @@ async function checkScanDisplay() {
     await r.key('AB');
     await r.key('VM');
     await r.key('AB');
+    await r.setting('MW RESUME', 5);
     await r.mode(3);
+    await r.shot('mw_badge_scanning');
+    check(!scanIcon() && topPixel(13) === '7e5f', 'Multiwatch scans with a blue badge and no magnifier');
     const multiwatch = await observe(/\b(\d{3}) VIS[1-7]\b/);
     check(multiwatch.hops.includes('145.200') && new Set(multiwatch.hops.filter(f => f !== '145.200')).size === channelCount,
       'Multiwatch keeps cycling through B and checking priority A (' + multiwatch.hops.slice(0, 20).join(', ') + ')');
@@ -356,6 +363,14 @@ async function checkScanDisplay() {
       }
     }
     check(received, 'Multiwatch still shows the last received B channel as soon as reception is qualified');
+    await r.shot('mw_badge_receiving');
+    check(!scanIcon() && topPixel(13) === '06ea', 'the MW badge is green while B is receiving');
+    await r.control('RX 0');
+    await r.shot('mw_badge_waiting');
+    check(!scanIcon() && topPixel(13) === 'fe40', 'the MW badge is amber while waiting to resume');
+    await r.key('EXIT');
+    await r.shot('mw_badge_paused');
+    check(!scanIcon() && topPixel(13) === '2987', 'the MW badge is grey while manually paused');
   } finally { r.end(); }
 }
 if (process.argv.includes('--scan-display')) {

@@ -21,6 +21,14 @@
 void EXTFLASH_Read(uint32_t addr, uint8_t *b, uint32_t n) { (void)addr; memset(b, 0xFF, n); }
 unsigned THEME_FontGet(void) { return 0; }
 unsigned THEME_SysFontGet(void) { return 0; }
+uint16_t THEME_DrawColor(unsigned role)
+{
+	static const uint16_t colors[THEME_COUNT] = {
+		COLOR_BG, COLOR_BAR, COLOR_TEXT, COLOR_DIM, COLOR_FAINT,
+		COLOR_ACCENT, COLOR_INFO, COLOR_RX, COLOR_TX, COLOR_WARN,
+	};
+	return role < THEME_COUNT ? colors[role] : 0;
+}
 
 bool test_pins[128];
 Sq3aPrefs_t gSq3a;
@@ -261,7 +269,7 @@ int main(int argc, char **argv)
 		m.mic = 7;
 		m.side[1].multiwatch = true;
 		m.mw_elapsed_s = 9;
-		m.mw_transmitting = true;
+		m.mw_badge_role = THEME_TX;
 		strcpy(m.side[1].label, "TX 144.750");
 		strcpy(m.side[1].big, "SR3XX");
 		strcpy(m.bottom, "TOT 0:07 VFO-B");
@@ -360,6 +368,8 @@ int main(int argc, char **argv)
 		UiMain_t m = v;
 		m.dual_watch = false;
 		m.side[1].multiwatch = true;
+		m.scan = false;
+		m.mw_badge_role = THEME_RX;
 		m.mw_elapsed_s = 18;
 		strcpy(m.bottom, "MW: RX ON VFO-A");
 		m.bottom_color = COLOR_RX;
@@ -378,7 +388,7 @@ int main(int argc, char **argv)
 		for (unsigned y = 2; y < 10; y++)
 			for (unsigned x = 28; x < 58; x++)
 				rx_ink += fb[y][x] == COLOR_RX;
-		m.mw_transmitting = true;
+		m.mw_badge_role = THEME_TX;
 		drawn = 0;
 		UI_MainDraw(&m, false);
 		unsigned tx_ink = 0, stale_rx_ink = 0;
@@ -387,9 +397,19 @@ int main(int argc, char **argv)
 				tx_ink += fb[y][x] == COLOR_TX;
 				stale_rx_ink += fb[y][x] == COLOR_RX;
 			}
-		if (drawn != 5u * 6u * 8u || !rx_ink || tx_ink != rx_ink || stale_rx_ink) {
+		if (!rx_ink || tx_ink != rx_ink || stale_rx_ink || fb[1][13] != COLOR_TX || fb[4][61] != COLOR_BAR) {
 			puts("FAIL: the MW counter did not change from RX to TX color at the same second");
 			return 1;
+		}
+		const uint8_t roles[] = { THEME_INFO, THEME_WARN, THEME_FAINT };
+		m.mw_elapsed_s = 0;
+		for (unsigned i = 0; i < sizeof roles; i++) {
+			m.mw_badge_role = roles[i];
+			UI_MainDraw(&m, false);
+			if (fb[1][13] != THEME_DrawColor(roles[i]) || fb[4][61] != COLOR_BAR) {
+				puts("FAIL: the MW badge color or ordinary scan icon is wrong");
+				return 1;
+			}
 		}
 		UI_MainDraw(&v, true);
 	}

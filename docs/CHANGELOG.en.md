@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The magnifier marks ordinary scanning. The **MW** badge changes colour for scanning, receiving, transmitting, waiting to resume, and pause.
 - The transmit timeout countdown starts with transmission and shrinks the transmitting VFO's underline. The red LED flashes four times per second over the last 10 seconds.
 - Tap **# (F)** and hold **A/B** to enlarge one VFO while Dual Watch or Multiwatch keeps running.
 - In the menu, **A/B** switches between categories and a single numbered list. Type the item number to select it.

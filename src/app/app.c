@@ -915,8 +915,9 @@ static void main_view(UiMain_t *v)
 	/* A qualified signal on B takes precedence over the preview cadence. */
 	bool refresh_b = preview_b && (s_mw_display_ch < 0 || s_asc.clock.held ||
 	                               (s_mw_display_ch != s_asc.candidate.ch && gAppsUptimeMs - s_mw_display_at >= SCAN_DISPLAY_MS));
-	bool ordinary = SCAN_Active() && s_mr && s_ch >= 0;
-	const Side_t *preview = ordinary && !SCAN_Holding() && s_scan_display.ch >= 0 ? &s_scan_display : 0;
+	bool scanning = SCAN_Active(), scan_holding = SCAN_Holding();
+	bool ordinary = scanning && s_mr && s_ch >= 0;
+	const Side_t *preview = ordinary && !scan_holding && s_scan_display.ch >= 0 ? &s_scan_display : 0;
 	char b[12];
 
 	/* while dual watch looks at the other side, gVfo is that side's; the active side is in s_side[] */
@@ -1046,9 +1047,13 @@ static void main_view(UiMain_t *v)
 
 	v->dual_watch = s_dw_runs;           /* gone while it is paused (Sean, 2026-11-28) */
 	v->dual_wait_s = dual_watch() ? (uint8_t)((DW_ManualRemaining() + 999u) / 1000u) : 0;
-	v->mw_paused = mw && (s_scan_paused || SCAN_Active());
+	v->scan = scanning;
+	v->scan_hold = scan_holding;
+	v->mw_badge_role = st == RADIO_TX ? THEME_TX
+	                 : (s_scan_paused || scanning || s_asc.empty) ? THEME_FAINT
+	                 : (st == RADIO_RX_OPEN || (keep_b && b_state == UI_STATE_RX)) ? THEME_RX
+	                 : (s_asc.resume_ms || s_asc.clock.silence || s_asc.clock.wait_a) ? THEME_WARN : THEME_INFO;
 	v->mw_elapsed_s = 0;
-	v->mw_transmitting = mw && st == RADIO_TX;
 	if (mw && (st == RADIO_RX_OPEN || st == RADIO_TX)) {
 		unsigned seconds = s_trx_ms / 1000u;
 		v->mw_elapsed_s = (uint16_t)(1u + (seconds <= 5999u ? seconds : 5999u));   /* MM:SS up to 99:59 */
@@ -1075,8 +1080,6 @@ static void main_view(UiMain_t *v)
 		unsigned lit = s_mic / 4u;
 		v->mic = (uint8_t)(1u + (lit > UI_MIC_SEGS ? UI_MIC_SEGS : lit));
 	}
-	v->scan = SCAN_Active() || SCAN_Holding() || (mw_scanning && !s_asc.empty);
-	v->scan_hold = SCAN_Holding() || (mw && s_asc.running && s_peek_held);
 	v->lamp = s_lamp_mode != LAMP_OFF;
 	v->strobe = s_lamp_mode > LAMP_ON;
 	v->warning = !CALIB_Present();
@@ -1124,7 +1127,7 @@ static void main_view(UiMain_t *v)
 			*p++ = *q++;
 		copy_text(p, s_tscan_last ? TONE_Format(b, s_tscan_last) : "...", 8);
 		v->bottom_color = COLOR_WARN;
-	} else if (mw && !SCAN_Active() && !s_dtmf_len && !cw_shown()) {
+	} else if (mw && !scanning && !s_dtmf_len && !cw_shown()) {
 		unsigned wait = s_asc.resume_ms;
 		const char *status;
 		if (s_asc.replying) {

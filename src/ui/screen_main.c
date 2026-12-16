@@ -120,14 +120,16 @@ static void draw_status(const UiMain_t *v, bool full)
 	if (full || v->fkey != o->fkey)
 		UI_DrawFKey(v->fkey);
 	bool mw = v->side[1].multiwatch;
-	bool watch_changed = full || mw != o->side[1].multiwatch || v->mw_paused != o->mw_paused ||
+	bool watch_changed = full || mw != o->side[1].multiwatch ||
 	                     v->dual_watch != o->dual_watch || v->dual_wait_s != o->dual_wait_s;
-	if (watch_changed) {
+	if (watch_changed)
 		ST7735S_FillRect(12, 1, 46, 9, COLOR_BAR);
-		if (mw)
-			pill_on(12, 1, "MW", v->mw_paused ? COLOR_FAINT : COLOR_INFO,
-			        v->mw_paused ? COLOR_TEXT : COLOR_BG, COLOR_BAR);
-		else if (v->dual_wait_s) {
+	if (mw) {
+		if (watch_changed || v->mw_badge_role != o->mw_badge_role)
+			pill_on(12, 1, "MW", THEME_DrawColor(v->mw_badge_role),
+			        v->mw_badge_role == THEME_FAINT ? COLOR_TEXT : COLOR_BG, COLOR_BAR);
+	} else if (watch_changed) {
+		if (v->dual_wait_s) {
 			char text[7] = "DW ";
 			uint8_t digits = v->dual_wait_s < 10u ? 1u : 2u;
 			UI_FormatDec(text + 3, v->dual_wait_s, digits);
@@ -137,8 +139,9 @@ static void draw_status(const UiMain_t *v, bool full)
 		} else if (v->dual_watch)
 			pill_on(12, 1, "DW", COLOR_INFO, COLOR_BG, COLOR_BAR);
 	}
+	bool mw_tx = v->mw_badge_role == THEME_TX;
 	if (mw && (watch_changed || v->mw_elapsed_s != o->mw_elapsed_s ||
-	           v->mw_transmitting != o->mw_transmitting)) {
+	           mw_tx != (o->mw_badge_role == THEME_TX))) {
 		char text[6] = "";
 		if (v->mw_elapsed_s) {
 			unsigned elapsed = v->mw_elapsed_s - 1u;
@@ -146,7 +149,7 @@ static void draw_status(const UiMain_t *v, bool full)
 			text[2] = ':';
 			UI_FormatDec(text + 3, elapsed % 60u, 2);
 		}
-		UI_PrintPadded(text, 28, 2, v->mw_transmitting ? COLOR_TX : COLOR_RX, COLOR_BAR, 5);
+		UI_PrintPadded(text, 28, 2, mw_tx ? COLOR_TX : COLOR_RX, COLOR_BAR, 5);
 	}
 	/* the icons sit left of x 102 so a battery percentage ("100%", from x 103) has room */
 	if (full || v->scan != o->scan || v->scan_hold != o->scan_hold)
