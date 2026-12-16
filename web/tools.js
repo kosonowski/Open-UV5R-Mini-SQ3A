@@ -120,7 +120,7 @@ function rowEl(sec, r, help) {
 function renderSettings() {
   const panel = $('s-rows');
   const focus = document.activeElement?.id;
-  const current = new Map([...panel.children].map(card => [card.dataset.group, card]));
+  const current = new Map([...panel.querySelectorAll('.set-group')].map(card => [card.dataset.group, card]));
   const rows = new Map(radioGroups.map(([key]) => [key, []]));
   for (const section of conf.sections) {
     for (const row of section.rows) {
@@ -145,9 +145,10 @@ function renderSettings() {
       heading.append(el('strong', '', title), el('small', '', info));
       summary.append(heading, el('span', 'set-group-count'));
       card.append(summary, el('div', 'set-group-rows'));
+      const column = $('s-' + (['channel', 'receive', 'watch', 'transmit'].includes(key) ? 'operation' : 'device'));
       const next = radioGroups.slice(radioGroups.findIndex(group => group[0] === key) + 1)
-        .map(([k]) => current.get(k)).find(Boolean);
-      panel.insertBefore(card, next || null);
+        .map(([k]) => current.get(k)).find(candidate => candidate?.parentElement === column);
+      column.insertBefore(card, next || null);
     }
     card.lastElementChild.replaceChildren(...list);
   }
@@ -158,7 +159,7 @@ function renderSettings() {
 
 function filterSettings() {
   const words = searchText($('s-search').value.trim()).split(/\s+/).filter(Boolean);
-  const cards = [...$('s-rows').children];
+  const cards = [...$('s-rows').querySelectorAll('.set-group')];
   if (words.length && !openBeforeSearch) {
     openBeforeSearch = new Set(cards.filter(card => card.open).map(card => card.dataset.group));
   }
@@ -561,7 +562,8 @@ export function connected(l) { link = l; conf = null; scheduleSettings(); }
 export function disconnected() {
   link = conf = null;
   opts.clear();
-  $('s-rows').textContent = '';
+  $('s-operation').replaceChildren();
+  $('s-device').replaceChildren();
   $('s-search').value = '';
   $('s-controls').hidden = $('s-find').hidden = $('s-empty').hidden = $('s-no-match').hidden = true;
   $('s-results').textContent = '';

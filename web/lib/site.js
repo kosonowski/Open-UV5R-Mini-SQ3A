@@ -40,8 +40,6 @@ export function mountSite(language) {
   const tr = (pl, en) => language === 'pl' ? pl : en;
   const workspace = page === 'remote';
   const embedded = location.hostname === 'appassets.androidplatform.net';
-  const desktopInstaller = workspace && !embedded &&
-    (navigator.serial || !matchMedia('(pointer: coarse) and (max-width: 60rem)').matches);
   const showStats = location.origin === 'https://uv5r.sq3a.pl' && window === window.top;
   const sections = [
     ['home', ...projectViews.home],
@@ -64,18 +62,15 @@ export function mountSite(language) {
     let href = workspace && (!embedded || id === 'home') && Object.hasOwn(projectViews, id) ? '#' + id
       : workspace && url.startsWith('remote.html#') ? url.slice('remote.html'.length)
         : id === 'wiki' && embedded && language === 'en' ? 'wiki/en/index.html' : url;
-    const openInstaller = id === 'flash' && desktopInstaller;
-    if (openInstaller) href = url + '?lang=' + language;
+    if (id === 'flash' && !embedded && !workspace && page !== 'flash') href = 'remote.html#flash';
     if (embedded && !href.startsWith('#') && !href.startsWith('https://')) {
       const publicUrl = new URL(href, 'https://uv5r.sq3a.pl/');
       if (['flash', 'android', 'about', 'changes', 'report'].includes(id)) publicUrl.searchParams.set('lang', language);
       href = publicUrl.href;
     }
-    const newTab = openInstaller || (workspace && id === 'source');
-    const installerLabel = openInstaller
-      ? ` aria-label="${tr('Instalacja (otwiera się w nowej karcie)', 'Installer (opens in a new tab)')}"` : '';
+    const newTab = workspace && id === 'source';
     return (id === 'about' ? `<span class="nav-label">${tr('Informacje', 'Information')}</span>` : '') +
-      `<a id="n-${id}" href="${href}"${id === 'wiki' && !embedded && !workspace ? ' data-wiki-link' : ''}${newTab ? ' target="_blank" rel="noopener"' : ''}${installerLabel}>${icon(id)}${tr(pl, en)}</a>`;
+      `<a id="n-${id}" href="${href}"${id === 'wiki' && !embedded && !workspace ? ' data-wiki-link' : ''}${newTab ? ' target="_blank" rel="noopener"' : ''}>${icon(id)}${tr(pl, en)}</a>`;
   });
   const support = `<a id="n-coffee" class="site-support" href="https://buycoffee.to/kosonowski" target="_blank" rel="noopener noreferrer"
     aria-label="${tr('Postaw kawę (otwiera się w nowej karcie)', 'Buy me a coffee (opens in a new tab)')}">

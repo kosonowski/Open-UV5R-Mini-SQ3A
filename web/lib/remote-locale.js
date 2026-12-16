@@ -1,9 +1,11 @@
 import { initLocale, language } from './locale.js';
-import page from './remote-page-pl.js?v=cable-entry';
-import messages from './remote-messages-pl.js?v=rxdiag';
+import page from './remote-page-pl.js?v=workspace-layout';
+import messages from './remote-messages-pl.js?v=radio-backup';
 import systemNotes from './system-news-pl.js?v=1.43';
 
 const attributes = {
+  'Write options': 'Opcje zapisu',
+  'Radio and file operations': 'Operacje na plikach i radiu',
   'For example Multiwatch or DTMF': 'Np. Multiwatch lub DTMF',
   Pages: 'Strony',
   'Search apps': 'Szukaj aplikacji',
