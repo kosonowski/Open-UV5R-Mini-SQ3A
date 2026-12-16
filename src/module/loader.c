@@ -7,6 +7,11 @@
 static struct { const AppDef_t *def; const ModHead_t *head; const ShelfApp_t *shelf; uint8_t id, flags, use; } s_app[MODULES_MAX];
 static uint8_t s_n;
 
+static bool meter_id(uint8_t id)
+{
+	return id == MOD_STD_SIGNAL || id == MOD_METER || id == 43u;  /* v1 of the bundled meter */
+}
+
 static void add(const AppDef_t *def, const ModHead_t *head, uint8_t id, uint8_t flags)
 {
 	uint8_t i;
@@ -177,7 +182,8 @@ static int nth(bool bt, int i)
 {
 	for (int k = 0; k < s_n; k++)
 		if (!(s_app[k].flags & MOD_F_HIDDEN) && !!(s_app[k].flags & MOD_F_BT) == bt &&
-		    (s_app[k].def == &APP_SIGNAL_VIEW || (s_app[k].id != MOD_METER && s_app[k].id != MOD_STD_SIGNAL)) && i-- == 0)
+		    (!meter_id(s_app[k].id) ||
+		     s_app[k].def == MODULES_Find(MOD_STD_SIGNAL)) && i-- == 0)
 			return k;
 	return -1;
 }
@@ -200,8 +206,20 @@ const AppDef_t *MODULES_At(bool bt, int i)
 
 const AppDef_t *MODULES_Find(uint8_t id)
 {
-	if (id == MOD_METER)
-		id = MOD_STD_SIGNAL;           /* saved shortcuts can still use the old add-on's ID */
+	if (meter_id(id)) {
+		const AppDef_t *meter = &APP_SIGNAL_VIEW;
+		uint16_t version = 0;           /* the old app and saved shortcuts share one entry */
+		for (uint8_t i = 0; i < s_n; i++) {
+			if (!meter_id(s_app[i].id))
+				continue;
+			uint16_t v = s_app[i].shelf ? s_app[i].shelf->ver : s_app[i].head ? s_app[i].head->ver : 0;
+			if (v >= 0x0200u && (v > version || (v == version && !s_app[i].shelf))) {
+				meter = s_app[i].def;
+				version = v;
+			}
+		}
+		return meter;
+	}
 	for (uint8_t i = 0; i < s_n; i++)
 		if (s_app[i].id == id)     /* 0: FM RADIO (an app module since 1.0.22; the apps of the external flash are 30 and up) */
 			return s_app[i].def;
@@ -330,12 +348,13 @@ void MODULES_Reshelve(void)
 	s_n = n;
 	for (int k = 0; SHELF_App(k); k++) {
 		const ShelfApp_t *x = SHELF_App(k);
-		if (MODULES_Find(x->id) || s_n >= MODULES_MAX)   /* the main flash has it too: that one */
+		bool meter = meter_id(x->id);
+		if (s_n >= MODULES_MAX || (meter ? x->ver < 0x0200u : MODULES_Find(x->id) != 0))
 			continue;
 		/* Keep the installed add-on visible and its original ID, settings and shortcuts usable.
 		 * The compiled copy remains available by ID and reappears if the add-on is removed. */
 		for (uint8_t i = 0; i < s_n; i++) {
-			if (s_app[i].shelf || s_app[i].id < MOD_STD_BATTERY || s_app[i].id > MOD_STD_BTCPS)
+			if (meter || s_app[i].shelf || s_app[i].id < MOD_STD_BATTERY || s_app[i].id > MOD_STD_BTCPS)
 				continue;
 			const char *a = s_app[i].def->name, *b = x->name;
 			while (*a && *a == *b)

@@ -1,255 +1,308 @@
-/* UV-5R-Mini-Apps feb35944acd9829b64df3518bbebba12ce153145, meter/meter.c. Licence: apps/sq3a/localization/LICENSE-UV5R-Mini-Apps.md. */
+/* Extended from the UV-5R-Mini-Apps meter (feb35944acd9829b64df3518bbebba12ce153145).
+ * Licence: apps/sq3a/localization/LICENSE-UV5R-Mini-Apps.md. */
+#ifndef SQ3A_EXTERNAL_METER
 #define APP_USER APP_STD_SIGNAL
-/* Open-UV5R-Mini: signal meter (ENABLE_APP_METER), for fox hunting, after F4HWN's Fox Hunt app.
- *
- * It works on the selected side, as the main screen does (APP_* in app/apps.h), so the receiver, squelch and
- * audio are as usual and PTT (A or B) transmits on what it shows, with the channel's tones and shift; the meter
- * stays open while transmitting (Sean, 2026-11-24). Every METER_SAMPLE_MS the RSSI is read: shown large in dBm,
- * as S-units (IARU Region 1 for VHF: S9 = -93 dBm, 6 dB an S-unit), as a bar with the peak held, and in a history
- * graph scrolling left.
- *
- * Keys: VM switches channel mode (the title shows "MR 005" and the channel's name) and VFO mode (the frequency);
- * UP/DOWN the next channel or a frequency step; digits a channel number (3) or a frequency (6, MHz then kHz), MENU
- * takes fewer, EXIT drops them; * the tick sound (a short beep, faster as the signal gets stronger); # clears the
- * peak; EXIT goes back. The beep takes the receiver off for its 15 ms (radio.c), so the reading skips then. */
+#endif
 #include "app/userapp.h"
-#include "app/app.h"
-#include "app/keys.h"
-#include "radio/radio.h"
-#include "ui/screen_apps.h"
-#include "ui/screen_main.h"
+#include "ui/font.h"
+#include "ui/lang.h"
+#include "ui/signal_level.h"
 
-#define METER_SAMPLE_MS 100u
-#define METER_SAY_MS    2000u
+#ifndef SYS_FEATURE_SIGNAL
+#define SYS_FEATURE_SIGNAL 12u
+typedef struct {
+	uint16_t size, rev;
+	uint8_t (*rate)(void);
+	bool (*save)(uint8_t);
+	void (*activity)(void);
+} SignalFeature_t;
+#endif
 
-static UiMeter_t s_m;
-static uint16_t  s_ms, s_tick_ms;
-static uint32_t  s_typed_v, s_freq;
-static int      s_channel;
-static uint8_t   s_typed;
-static uint16_t  s_say_ms;               /* a message on the bottom line, for this long */
+#define HISTORY_COUNT 120u
+#define HISTORY_MS 500u
+#define FLOOR_Y 109u
+#define GRAPH_HEIGHT 32u
+#define MIN_HALF_DBM (-260)
 
-static int16_t dbm_now(void)
+static const SignalFeature_t *s_feature;
+static const StorageFeature_t *s_store;
+static UiSignalLevel_t s_level;
+static int16_t s_ref;
+static uint32_t s_freq, s_sample, s_graph_at;
+static char s_side;
+static uint8_t s_history[HISTORY_COUNT], s_window, s_zoom;
+static int8_t s_edit;
+static bool s_details, s_full, s_tx;
+
+static char receiving_side(void)
 {
-	uint16_t raw = RADIO_Rssi();
-	return raw ? (int16_t)((int)(raw / 2u) - 160) : -160;
+	char side = APP_Side();
+	return APP_Vfo() == &gVfo ? side : side == 'A' ? 'B' : 'A';
 }
 
-/* S-units from dBm: S9 = -93, 6 dB each below; "S9+10" above */
-static void sunits(char *b, int16_t dbm)
+static int s_delta(int level)
 {
-	if (dbm >= -93) {
-		int over = (dbm + 93) / 10 * 10;
-		*b++ = 'S'; *b++ = '9';
-		if (over > 0) {
-			*b++ = '+';
-			b = APPS_PutInt(b, over > 60 ? 60 : over);
-		}
-		*b = 0;
-		return;
+	return level + (s_freq < 3000000u ? 146 : 186);
+}
+
+static int bounded(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+static unsigned length(const char *text)
+{
+	const char *end = text;
+	while (*end)
+		end++;
+	return (unsigned)(end - text);
+}
+
+static void centered(const char *text, uint8_t y, uint16_t color, uint8_t scale)
+{
+	UI_PrintString(text, (uint8_t)((LCD_WIDTH - length(text) * 6u * scale) / 2u), y, color, COLOR_BG, scale);
+}
+
+static char *level_text(char *text, int halves)
+{
+	unsigned a = (unsigned)(halves < 0 ? -halves : halves);
+	char *p = text;
+	if (halves < 0)
+		*p++ = '-';
+	p = PutInt(p, (int)(a / 2u));
+	*p++ = '.';
+	*p++ = (a & 1u) ? '5' : '0';
+	*p = 0;
+	return p;
+}
+
+static void readout(int level, int before, bool full)
+{
+	char value[7], old[7], s[6] = "S9";
+	int delta = s_delta(level), past = s_delta(before);
+	unsigned size = (unsigned)(level_text(value, level) - value);
+	unsigned old_size = (unsigned)(level_text(old, before) - old);
+	uint8_t x = (uint8_t)((LCD_WIDTH - (12u * size + 24u)) / 2u);
+	if (full || size != old_size) {
+		if (!full)
+			ST7735S_FillRect(0, 25, LCD_WIDTH, 16, COLOR_BG);
+		uint8_t end = UI_PrintString(value, x, 25, COLOR_TEXT, COLOR_BG, 2);
+		UI_PrintString(UI_UNIT_DBM, (uint8_t)(end + 6u), 31, COLOR_DIM, COLOR_BG, 1);
+	} else {
+		for (unsigned i = 0; i < size; i++)
+			if (value[i] != old[i]) {
+				char cell[2] = { value[i], 0 };
+				UI_PrintString(cell, (uint8_t)(x + 12u * i), 25, COLOR_TEXT, COLOR_BG, 2);
+			}
 	}
-	{
-		int s = 9 - (-93 - dbm + 5) / 6;
-		if (s < 0)
-			s = 0;
-		*b++ = 'S';
-		*b++ = (char)('0' + s);
-		*b = 0;
+	if (delta < 0)
+		s[1] = (char)('0' + bounded(9 - (11 - delta) / 12, 0, 9));
+	else if (delta >= 20) {
+		s[2] = '+';
+		PutInt(s + 3, bounded(delta / 20 * 10, 0, 60));
+	}
+	if (!full && (delta >= 20) != (past >= 20))
+		ST7735S_FillRect(0, 44, LCD_WIDTH, 8, COLOR_BG);
+	centered(s, 44, COLOR_RX, 1);
+}
+
+static unsigned bar_column(int delta) { return (unsigned)bounded(delta + 96, 0, 216) * 120u / 216u; }
+
+static void scale_bar(int level, int before, bool full)
+{
+	static const uint8_t marks[] = { 0, 12, 24, 36, 48, 68, 88, 108 };
+	static const char *const labels[] = { "1", "3", "5", "7", "9", "20", "40", "60" };
+	unsigned end = bar_column(s_delta(level)), prior = full ? 0u : bar_column(s_delta(before));
+	if (full) {
+		ST7735S_FillRect(4, 55, 120, 4, COLOR_FAINT);
+		for (unsigned i = 0; i < sizeof marks; i++)
+			UI_PrintString(labels[i], (uint8_t)bounded((int)(4u + marks[i] * 120u / 108u) - 3, 4, 112),
+			               62, i == 4u ? COLOR_TEXT : COLOR_DIM, COLOR_BG, 1);
+	}
+	for (unsigned i = end < prior ? end : prior; i < (end > prior ? end : prior);) {
+		bool green = i < bar_column(0);
+		unsigned next = end > prior && green && end > bar_column(0) ? bar_column(0) : end > prior ? end : prior;
+		ST7735S_FillRect((uint8_t)(4u + i), 55, (uint8_t)(next - i), 4, end < prior ? COLOR_FAINT : green ? COLOR_RX : COLOR_WARN);
+		i = next;
 	}
 }
 
-static uint8_t hist_h(int16_t dbm)        /* -130..-40 dBm -> 0..50 */
+static uint8_t graph_height(int level)
 {
-	int v = dbm < -130 ? -130 : dbm > -40 ? -40 : dbm;
-	return (uint8_t)((v + 130) * 50 / 90);
+	return (uint8_t)(bounded(level - MIN_HALF_DBM, 0, 180) * GRAPH_HEIGHT / 180);
 }
 
-static void copy(char *d, const char *s, unsigned n)
+static void graph_col(unsigned x, uint8_t height, uint8_t old)
 {
-	while (n-- > 1 && *s)
-		*d++ = *s++;
-	*d = 0;
-}
-
-/* the title: "MR 005" and the name (or the frequency), or "VFO" and the frequency */
-static void title(void)
-{
-	int ch = APP_Channel();
-	const char *n = APP_ChannelName();
-
-	if (ch >= 0) {
-		unsigned k = (unsigned)ch + 1u;
-		char *p = s_m.left;
-		*p++ = 'M'; *p++ = 'R'; *p++ = ' ';
-		*p++ = (char)('0' + k / 100u);
-		*p++ = (char)('0' + k / 10u % 10u);
-		*p++ = (char)('0' + k % 10u);
-		*p = 0;
-		if (n && n[0] && n[0] != ' ') {
-			copy(s_m.right, n, sizeof s_m.right);
-			return;
-		}
-	} else
-		copy(s_m.left, "VFO", sizeof s_m.left);
-	UI_FormatFreq(s_m.right, gVfo.freq);
-}
-
-/* a new channel or frequency: the peak and the history start again */
-static void fresh(void)
-{
-	s_freq = gVfo.freq;
-	s_channel = APP_Channel();
-	title();
-	s_m.open = RADIO_State() == RADIO_RX_OPEN;
-	s_m.dbm = dbm_now();
-	s_m.peak_dbm = s_m.dbm;
-	s_m.hist_n = 0;
-	sunits(s_m.sunits, s_m.dbm);
-}
-
-static void say(const char *t)
-{
-	copy(s_m.bottom, t, sizeof s_m.bottom);
-	s_say_ms = METER_SAY_MS;
-}
-
-/* "TUNE CH 01_" or "TUNE 145.5__" while digits are typed */
-static void typed_text(void)
-{
-	char *p = s_m.bottom;
-	uint32_t v = s_typed_v;
-	bool ch = APP_ChannelMode();
-	int n = ch ? 3 : 7;
-
-	copy(p, ch ? "TUNE CH " : "TUNE ", sizeof s_m.bottom);
-	while (*p)
-		p++;
-	for (int k = 0; k < n; k++)
-		p[k] = (!ch && k == 3) ? '.' : '_';
-	for (int k = s_typed - 1; k >= 0; k--) {
-		p[(ch || k < 3) ? k : k + 1] = (char)('0' + v % 10u);
-		v /= 10u;
+	if (height != old) {
+		uint8_t high = height > old ? height : old;
+		ST7735S_FillRect((uint8_t)(4u + x), (uint8_t)(FLOOR_Y - high), 1,
+		                 height > old ? height - old : old - height, height > old ? COLOR_ACCENT : COLOR_BG);
 	}
-	p[n] = 0;
-	s_say_ms = 0;
 }
 
-/* the digits typed: a channel (3) or a frequency (6; fewer with MENU, the rest 0) */
-static void typed_tune(void)
+static void draw_graph(bool visible, bool full, bool sample)
 {
-	bool ch = APP_ChannelMode(), ok;
-
-	if (ch)
-		ok = APP_TuneChannel((int)s_typed_v - 1);
-	else {
-		uint32_t khz = s_typed_v;
-		for (int k = s_typed; k < 6; k++)
-			khz *= 10u;
-		ok = APP_TuneFreq(khz * 100u);
+	if (visible && full)
+		ST7735S_FillRect(4, FLOOR_Y, 120, 1, COLOR_FAINT);
+	uint8_t next = graph_height(s_level.shown);
+	for (unsigned i = 0; i < HISTORY_COUNT; i++) {
+		uint8_t old = s_history[i];
+		if (sample)
+			s_history[i] = i + 1u < HISTORY_COUNT ? s_history[i + 1u] : next;
+		if (visible)
+			graph_col(i, s_history[i], full ? 0 : old);
 	}
-	s_typed = 0;
-	s_m.bottom[0] = 0;
-	if (ok)
-		fresh();
-	else
-		say(ch ? "NO SUCH CHANNEL" : "NOT RECEIVED");
+}
+
+static void zoom_draw(int level, int before, bool full)
+{
+	int r = 2 * s_zoom;
+	int x = 64 + bounded(level - s_ref, -r, r) * 58 / r;
+	int old = 64 + bounded(before - s_ref, -r, r) * 58 / r;
+	char value[12], *p = value;
+	if (level > s_ref)
+		*p++ = '+';
+	level_text(p, level - s_ref);
+	if (full) {
+		centered(s_zoom == 3u ? "ZOOM 6 dB" : "ZOOM 12 dB", 76, COLOR_DIM, 1);
+		ST7735S_FillRect(6, 105, 117, 2, COLOR_FAINT);
+		for (int i = -s_zoom; i <= s_zoom; i++)
+			ST7735S_FillRect((uint8_t)(64 + i * 58 / s_zoom), 106, 1, i ? 2 : 3, COLOR_DIM);
+	} else if (old != x)
+		ST7735S_FillRect((uint8_t)(old - 1), 101, 3, 4, COLOR_BG);
+	UI_PrintPadded(value, 40, 88, COLOR_RX, COLOR_BG, 8);
+	ST7735S_FillRect((uint8_t)(x - 1), 101, 3, 4, COLOR_RX);
+}
+
+static void rate_text(uint8_t window)
+{
+	char s[12];
+	const char *text = UI_AppText("LIVE");
+	if (window) {
+		Put(PutInt(s, window * 100), " ms");
+		text = s;
+	}
+	centered(text, 88, COLOR_TEXT, 1);
 }
 
 static void enter(void)
 {
-	s_m.tick_sound = false;
-	s_m.bottom[0] = 0;
-	s_m.tx = false;
-	s_typed = 0;
-	s_say_ms = 0;
-	s_ms = s_tick_ms = 0;
-	fresh();
+	s_feature = SYS_Feature(SYS_FEATURE_SIGNAL, 1);
+	s_store = SYS_Feature(SYS_FEATURE_STORE, APPDATA_FEATURE_REV);
+	s_window = s_feature ? s_feature->rate() : 3u;
+	if (!s_feature && s_store) {
+		uint8_t saved;
+		if (s_store->load(1u, &saved, sizeof saved) == sizeof saved && saved <= 10u)
+			s_window = saved;
+	}
+	s_freq = 0;
+	s_zoom = 0;
+	s_edit = -1;
+	s_details = false;
+	s_full = true;
 }
 
 static void leave(void) {}
 
 static AppsResult_t key(KEY_Code_t k)
 {
-	int d = KEY_Digit(k);
-
-	if (d >= 0) {
-		s_typed_v = s_typed ? s_typed_v * 10u + (uint32_t)d : (uint32_t)d;
-		s_typed++;
-		if (s_typed >= (APP_ChannelMode() ? 3u : 6u))
-			typed_tune();
-		else
-			typed_text();
-	} else if (s_typed && k == KEY_ACT_MENU)
-		typed_tune();
-	else if (s_typed && k == KEY_ACT_EXIT) {
-		s_typed = 0;
-		s_m.bottom[0] = 0;
-	} else if (k == KEY_ACT_EXIT)
+	if (s_edit >= 0) {
+		if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
+			s_edit = (int8_t)((s_edit + (k == KEY_ACT_UP ? 1 : 10)) % 11);
+		else if (k == KEY_ACT_MENU) {
+			uint8_t rate = (uint8_t)s_edit;
+			if (!s_feature || s_feature->save(rate))
+				s_window = rate;
+			if (!s_feature && s_store)
+				s_store->save(1u, &rate, sizeof rate);
+			s_edit = -1;
+		} else if (k == KEY_ACT_EXIT)
+			s_edit = -1;
+		s_full = true;
+		return APPS_STAY;
+	}
+	if (k == KEY_ACT_EXIT)
 		return APPS_EXIT;
-	else if (k == KEY_VM) {               /* M/FR: channel mode or VFO mode */
-		s_typed = 0;
-		s_m.bottom[0] = 0;
-		APP_SetChannelMode(!APP_ChannelMode());
-		fresh();
-	} else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN) {
-		APP_Step(k == KEY_ACT_UP ? +1 : -1);
-		fresh();
-	} else if (k == KEY_STAR)
-		s_m.tick_sound = !s_m.tick_sound;
-	else if (k == KEY_HASH)
-		s_m.peak_dbm = s_m.dbm;
-	UI_MeterDraw(&s_m, false);
+	if (k == KEY_EQUALS) {
+		if (s_feature)
+			s_details = !s_details;
+		else
+			s_zoom = 0;
+	} else if (!s_details) {
+		if (k == KEY_HASH || k == KEY_STAR)
+			s_edit = (int8_t)s_window;
+		else if (k == KEY_ACT_UP) {
+			if (!s_zoom)
+				s_ref = s_level.shown;
+			s_zoom = s_zoom ? 3u : 6u;
+		} else if (k == KEY_ACT_DOWN)
+			s_zoom = s_zoom == 3u ? 6u : 0u;
+		else if (k == KEY_ACT_MENU && s_zoom)
+			s_ref = s_level.shown;
+		else
+			return APPS_STAY;
+	}
+	s_full = true;
 	return APPS_STAY;
 }
 
 static AppsResult_t tick(bool full)
 {
-	const char *why = APP_TxRefused();
+	uint32_t now = gAppsUptimeMs;
+	char side = receiving_side();
+	bool tune = s_freq != gVfo.freq || s_side != side;
 	bool tx = RADIO_State() == RADIO_TX;
+	bool update = tune || s_tx != tx || now - s_sample >= 40u;
+	bool point = !tx && now - s_graph_at >= HISTORY_MS;
+	int16_t before = s_level.shown;
 
-	if (tx != s_m.tx) {
-		s_m.tx = tx;
-		full = full || !tx;              /* back from transmit: the screen as it was */
+	full |= s_full || tune || s_tx != tx;
+	s_full = false;
+	s_tx = tx;
+	if (tune) {
+		s_freq = gVfo.freq;
+		s_side = side;
+		memset(s_history, 0, sizeof s_history);
+		s_graph_at = now;
+		point = false;
 	}
-	if (why && !s_typed)                  /* PTT held but refused: say why while it is held */
-		say(why);
-	if (s_say_ms && (s_say_ms = s_say_ms > APP_TICK_MS ? (uint16_t)(s_say_ms - APP_TICK_MS) : 0) == 0)
-		s_m.bottom[0] = 0;
-	s_ms = (uint16_t)(s_ms + APP_TICK_MS);
-	if (s_ms >= METER_SAMPLE_MS) {
-		s_ms = 0;
-		if (!tx) {
-			if (s_freq != gVfo.freq || s_channel != APP_Channel())
-				fresh();
-			s_m.dbm = dbm_now();
-			if (s_m.dbm > s_m.peak_dbm)
-				s_m.peak_dbm = s_m.dbm;
-			sunits(s_m.sunits, s_m.dbm);
-			s_m.open = RADIO_State() == RADIO_RX_OPEN;
-			if (s_m.hist_n < UI_METER_HIST)
-				s_m.hist[s_m.hist_n++] = hist_h(s_m.dbm);
-			else {
-				for (int i = 1; i < UI_METER_HIST; i++)
-					s_m.hist[i - 1] = s_m.hist[i];
-				s_m.hist[UI_METER_HIST - 1] = hist_h(s_m.dbm);
-			}
-		}
-		UI_MeterDraw(&s_m, full);
-		full = false;
+	if (update && !tx) {
+		s_sample = now;
+		UI_DisplayHalfDbm(&s_level, (int16_t)((int)RADIO_Rssi() - 320), now, s_window, tune);
+		if (tune)
+			s_ref = s_level.shown;
 	}
-	if (full)
-		UI_MeterDraw(&s_m, true);
-	/* tick sound: every 1000 ms at -130 dBm down to every 60 ms at -50 */
-	if (s_m.tick_sound && !tx) {
-		int v = s_m.dbm < -130 ? -130 : s_m.dbm > -50 ? -50 : s_m.dbm;
-		uint16_t every = (uint16_t)(1000 - (v + 130) * 940 / 80);
-		s_tick_ms = (uint16_t)(s_tick_ms + APP_TICK_MS);
-		if (s_tick_ms >= every) {
-			s_tick_ms = 0;
-			RADIO_Beep(1800, 15);
-		}
+	if (point)
+		s_graph_at = now;
+	if (s_details) {
+		if (full)
+			s_feature->activity();
+		if (point)
+			draw_graph(false, false, true);
+		return APPS_STAY;
 	}
+	if (full) {
+		char header[16] = "VFO A ";
+		header[4] = s_side;
+		UI_FormatFreq(header + 6, s_freq);
+		Clear(UI_AppName("SIGNAL METER"), "");
+		centered(header, 14, COLOR_TEXT, 1);
+		if (s_edit >= 0) {
+			centered(UI_AppText("AVERAGING"), 76, COLOR_DIM, 1);
+			rate_text((uint8_t)s_edit);
+			centered(UI_AppText("MENU OK  EXIT BACK"), 118, COLOR_DIM, 1);
+		} else
+			centered(UI_AppText(s_zoom ? "MENU REF  * AVG" : "UP/DN ZOOM  * AVG"), 118, COLOR_DIM, 1);
+	}
+	if (full || before != s_level.shown) {
+		readout(s_level.shown, before, full);
+		scale_bar(s_level.shown, before, full);
+	}
+	bool graph = !s_zoom && s_edit < 0;
+	if (s_zoom && s_edit < 0 && (full || before != s_level.shown))
+		zoom_draw(s_level.shown, before, full);
+	if (point || (graph && full))
+		draw_graph(graph, full, point);
 	return APPS_STAY;
 }
 
-USER_APP_FULL("SIGNAL METER", enter, key, tick, leave, false, true, "UP/DN  CH OR STEP\n0-9  FREQ OR CH\nMENU  USE TYPED FREQ\nV/M  VFO/MR\n*  TICK SOUND\n#  PEAK RESET\nPTT  TRANSMIT\nEXIT  LEAVE", 0);
+USER_APP_FULL("SIGNAL METER", enter, key, tick, leave, false, true,
+              "UP/DN  ZOOM\nMENU  SET REFERENCE\n* OR #  AVERAGING\n=  RX/TX HISTORY\nEXIT  BACK", 0);

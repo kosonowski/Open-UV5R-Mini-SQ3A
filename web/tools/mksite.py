@@ -273,6 +273,9 @@ def make_changelog(out, index):
 
 
 def app_source(directory, name):
+    if directory == os.path.join(ROOT, 'apps', 'sq3a', 'meter') and name == 'std_signal.c':
+        with open(os.path.join(ROOT, 'src', 'app', name), encoding='utf-8') as f:
+            return '#define SQ3A_EXTERNAL_METER 1\n#define SPLIT_IMAGE 1\n' + f.read()
     if directory == SKINS and name == 'palette.h':
         return skin_palette()
     if directory == SKINS and name == 'theme_rules.h':
@@ -296,11 +299,9 @@ def make_apps(out, src, repeaters=REPEATER_SNAPSHOT):
     manifests = {os.path.basename(os.path.dirname(p)): p
                  for p in glob.glob(os.path.join(src, '*', 'manifest.json'))}
     pinned = {name: os.path.join(ROOT, 'apps', 'sq3a', name, 'manifest.json')
-              for name in ('aprs', 'battery', 'heard', 'repeaters', 'skins', 'weather')}
+              for name in ('aprs', 'battery', 'heard', 'meter', 'repeaters', 'skins', 'weather')}
     manifests.update(pinned)
     for name, p in sorted(manifests.items()):
-        if name == 'meter':  # SIGNAL LEVEL is part of the radio's firmware.
-            continue
         d = os.path.dirname(p)
         man = json.load(open(p, encoding='utf-8'))
         if 'sources' in man:                                                 # several files: the first is the one with USER_APP

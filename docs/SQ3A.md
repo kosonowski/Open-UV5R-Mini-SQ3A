@@ -171,11 +171,13 @@ Podczas nadawania poziom mikrofonu pojawia się w miejscu skali S-metru na używ
 
 ### Aplikacja Miernik sygnału
 
-W **S.1.2.1** przytrzymanie **V/M** otwiera wbudowany miernik, gdy w **MENU → SYSTEM → MAPA KLAWISZY → V/M PRZYTRZYMAJ** jest wybrana **SIŁA SYGNAŁU**. Przytrzymanie **4** może w tej wersji otworzyć starszy dodatek **SIGNAL METER**, jeśli jest zainstalowany. Kopię dodatku możesz usunąć w programatorze przez **Dodatki → Zainstalowane**.
+**Miernik S 2.0** jest dołączony do domyślnej kompilacji. Otworzysz go z menu aplikacji, przytrzymaniem **4** lub domyślnym przytrzymaniem **V/M**. **F → 4** pozostaje skrótem do FREQ COPY, gdy ten dodatek jest zainstalowany.
 
-W kolejnych kompilacjach do tego samego miernika prowadzą **MENU → APLIKACJE → SIŁA SYGNAŁU**, domyślne przytrzymanie **V/M**, przytrzymanie **4** i wcześniej zapisane skróty do starszego miernika. **F → 4** pozostaje skrótem do FREQ COPY, gdy ten dodatek jest zainstalowany.
+W wydaniu **S.1.2.1** skrót **V/M** otwiera wbudowany ekran **Siła sygnału**. Jeśli masz **Miernik S 2.0** jako dodatek w tej wersji, otwórz go przytrzymaniem **4** lub z menu aplikacji.
 
-Odczyt dBm i wartość S są wyśrodkowane. Strzałki zmieniają zbliżenie, a **MENU** ustawia punkt odniesienia. Klawisz **=** przełącza historię RX/TX. Klawiszem **#** otworzysz ustawienie uśredniania. Strzałkami wybierz **BIEŻĄCE** albo **100–1000 ms**. **MENU** zapisuje wspólną nastawę miernika i ekranu głównego, a **EXIT** cofa zmianę. Zacznij od **300 ms**, jeśli chcesz ograniczyć skoki wskazania.
+Miernik pokazuje dBm z krokiem 0,5 dB, wartość S i wykres z ostatnich 60 sekund. Strzałki zmieniają zbliżenie, a **MENU** ustawia punkt odniesienia. Klawisz **=** w nowym firmware przełącza historię RX/TX. Klawisz **\*** otwiera nastawę uśredniania od **100 do 1000 ms** lub tryb **BIEŻĄCE**. W nowym firmware możesz też użyć **#**, a zapis przez **MENU** stosuje tę samą nastawę na ekranie głównym. **EXIT** cofa niezatwierdzoną zmianę.
+
+W **Radiu FM** naciśnij **=** lub **MENU**, aby zacząć albo przerwać szukanie następnej stacji. **A/B** albo **V/M** przełącza ekran RDS, jeśli odbiornik FM wystartował. **EXIT** wraca z RDS do widoku stacji. Jeżeli radio wyświetla błąd uruchomienia FM, **MENU** ponawia próbę.
 
 W **MENU → SYSTEM → PULS CZUWANIA** wybierz **WYŁ.**, **DIODA**, **PODŚWIETLENIE** lub **DIODA + PODŚW.**. Błysk podświetlenia działa po wygaszeniu ekranu przez zwykły licznik. W trakcie błysku obraz LCD pozostaje wygaszony. Jeżeli klawiatura Twojego egzemplarza jest podłączona do tej samej linii podświetlenia, rozbłyśnie razem z nim.
 

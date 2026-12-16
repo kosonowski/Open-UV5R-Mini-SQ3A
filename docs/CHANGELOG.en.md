@@ -8,7 +8,8 @@
 
 - The cable installer distinguishes a failed COM port open from an interrupted transfer. The error log can be downloaded even before any firmware was sent.
 
-- Holding **4**, the default **V/M** shortcut and the Apps menu open the same built-in signal meter. The readouts are centered, and **#** opens averaging controls. The catalogue shows the built-in meter and lets users remove an installed older copy.
+- **Signal Meter 2.0** ships in the default build and is available in the add-on catalogue. It shows centered dBm and S readouts and a rolling 60-second graph. Press ***** or **#** to adjust averaging.
+- **FM Radio 2.2** seeks with **=** or **MENU** and opens the RDS screen with **A/B** or **V/M**. Old diagnostics clear on successful start so incoming station information is visible.
 
 ## S.1.2.1 · 16 December 2026
 

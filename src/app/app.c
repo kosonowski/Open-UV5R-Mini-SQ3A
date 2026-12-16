@@ -64,6 +64,7 @@ void *memcpy(void *dst, const void *src, size_t size);
 #include "update/update.h"
 #include "app/updater.h"
 #include "app/taskman.h"
+#include "module/feature.h"
 #include "module/loader.h"
 #include "module/shelf.h"
 #include "board.h"
@@ -478,7 +479,7 @@ static bool signal_meter_id(uint8_t id)
 
 static bool signal_meter(const AppDef_t *app)
 {
-	return app && signal_meter_id(MODULES_Id(app));
+	return app && (app == &APP_SIGNAL_VIEW || signal_meter_id(MODULES_Id(app)));
 }
 
 /* Keep the receiver on the call the user was hearing without changing the selected VFO. */
@@ -1857,7 +1858,7 @@ static int ka_walk(int want, uint8_t action, uint8_t sub, uint8_t *act_out, uint
 		uint8_t id = MODULES_Id(a);
 		unsigned count;
 
-		if (id > KA_APP_MAX || a == &APP_SIGNAL_VIEW)
+		if (id > KA_APP_MAX || signal_meter(a))
 			continue;                 /* already offered as KA_SIGNAL */
 		count = MODULES_Shortcuts(id, names);
 		for (unsigned k = 0, p = 0; k <= count; k++, at++) {
@@ -4044,7 +4045,7 @@ static bool key_fn(KEY_Code_t k, bool held)
 	}
 	case KEY_2: key_action(KA_AB); return true;
 	case KEY_3: key_action(KA_VM); return true;
-	case KEY_4: app_open(held ? &APP_SIGNAL_VIEW : MODULES_Find(MOD_FCOPY)); return true;
+	case KEY_4: app_open(MODULES_Find(held ? MOD_STD_SIGNAL : MOD_FCOPY)); return true;
 	case KEY_5: app_open(MODULES_Find(MOD_SPECTRUM)); return true;
 	case KEY_6:
 		key_action(KA_POWER);
@@ -4947,7 +4948,6 @@ static const AppDef_t *app_ready(const AppDef_t *a)
 
 static int16_t s_signal_reference;
 static uint8_t s_signal_zoom;           /* radius, in dB: 0, 6 or 3 */
-static int8_t s_signal_rate_edit __attribute__((section(".ram2.signalrate")));  /* -1 outside the picker */
 static bool s_signal_details __attribute__((section(".ui_bss.activity")));
 static UiActivity_t s_signal_last_details __attribute__((section(".ui_bss.activity")));
 
@@ -4955,26 +4955,11 @@ static void signal_view_reset(void)
 {
 	s_signal_freq = 0;
 	s_signal_zoom = 0;
-	s_signal_rate_edit = -1;
 	s_signal_details = false;
 }
 
 static AppsResult_t signal_view_key(KEY_Code_t key)
 {
-	if (s_signal_rate_edit >= 0) {
-		const int count = SQ3A_SIGNAL_WINDOW_MAX + 1u;
-		if (key == KEY_ACT_UP || key == KEY_ACT_DOWN)
-			s_signal_rate_edit = (int8_t)((s_signal_rate_edit + count + (key == KEY_ACT_UP ? 1 : -1)) % count);
-		else if (key == KEY_EXIT)
-			s_signal_rate_edit = -1;
-		else if (key == KEY_ACT_MENU) {
-			if (!set_setting(menu_setting(M_SIGNAL_RATE), s_signal_rate_edit))
-				note("SAVE FAILED", COLOR_WARN);
-			s_signal_rate_edit = -1;
-		}
-		s_redraw = true;
-		return APPS_STAY;
-	}
 	if (key == KEY_EXIT)
 		return APPS_EXIT;
 	if (key == KEY_EQUALS) {
@@ -4986,11 +4971,6 @@ static AppsResult_t signal_view_key(KEY_Code_t key)
 	}
 	if (s_signal_details)
 		return APPS_STAY;
-	if (key == KEY_HASH) {
-		s_signal_rate_edit = (int8_t)gSq3a.signal_window;
-		s_redraw = true;
-		return APPS_STAY;
-	}
 	uint8_t zoom = s_signal_zoom;
 	if (key == KEY_ACT_UP)
 		zoom = !zoom ? 6u : 3u;
@@ -5032,26 +5012,43 @@ static AppsResult_t signal_view_tick(bool full)
 		s_signal_reference = half_dbm;
 	if (full || retuned || half_dbm != previous)
 		UI_SignalView(gVfo.freq, (char)('A' + side), half_dbm, previous, s_signal_reference, s_signal_zoom,
-		              UI_Local(L_SIGNAL_RATE[s_signal_rate_edit >= 0 ? (uint8_t)s_signal_rate_edit : gSq3a.signal_window]),
-		              s_signal_rate_edit >= 0, full || retuned);
+		              full || retuned);
 	return APPS_STAY;
 }
+
+static uint8_t signal_rate(void) { return gSq3a.signal_window; }
+
+static bool signal_rate_save(uint8_t window)
+{
+	return window <= SQ3A_SIGNAL_WINDOW_MAX && set_setting(menu_setting(M_SIGNAL_RATE), window);
+}
+
+static void signal_activity(void)
+{
+	UiActivity_t a = activity_view(gVfo.freq, tuned_memory());
+	UI_ActivityView(&a);
+}
+
+const SignalFeature_t SIGNAL_FEATURE = {
+	.size = sizeof(SignalFeature_t), .rev = SIGNAL_FEATURE_REV,
+	.rate = signal_rate, .save = signal_rate_save, .activity = signal_activity,
+};
 
 const AppDef_t APP_SIGNAL_VIEW = {
 	.name = "SIGNAL LEVEL", .enter = signal_view_reset, .leave = signal_view_reset,
 	.key = signal_view_key, .tick = signal_view_tick,
-	.help = "UP/DN  ZOOM\nMENU  SET REFERENCE\n#  AVERAGING\n=  RX/TX HISTORY\nEXIT  BACK",
+	.help = "UP/DN  ZOOM\nMENU  SET REFERENCE\n=  RX/TX HISTORY\nEXIT  BACK",
 };
 
 static const char SIGNAL_VIEW_HELP_PL[] =
-	"UP/DN  ZBLI" PL_Z_DOT "ENIE\nMENU  USTAW ODN.\n#  U" PL_S "REDNIANIE\n=  HISTORIA RX/TX\nEXIT  WR" PL_O PL_C;
+	"UP/DN  ZBLI" PL_Z_DOT "ENIE\nMENU  USTAW ODN.\n=  HISTORIA RX/TX\nEXIT  WR" PL_O PL_C;
 
 static void app_open(const AppDef_t *a)
 {
 	ModRow_t r;
 
 	if (signal_meter(a))
-		a = &APP_SIGNAL_VIEW;
+		a = MODULES_Find(MOD_STD_SIGNAL);
 	mode_stop();                         /* its RAM is the apps' */
 	AUDIO_Release();                     /* the wire is the app's, if it wants it */
 	if (!a) {                            /* not in this radio */
@@ -7461,7 +7458,7 @@ static void key_action(uint8_t a)
 	case KA_SCAN_LIST: scan_list_open(); break;
 	case KA_QUICK: quick_open(); break;
 	case KA_WATCH_MENU: watch_picker_open(); break;
-	case KA_SIGNAL: app_open(&APP_SIGNAL_VIEW); break;
+	case KA_SIGNAL: app_open(MODULES_Find(MOD_STD_SIGNAL)); break;
 	case KA_DAYLIGHT:
 		if (set_setting(menu_setting(M_DAYLIGHT), !gSq3a.daylight))
 			key_note(gSq3a.daylight ? "DAYLIGHT ON" : "DAYLIGHT OFF");
@@ -8264,12 +8261,8 @@ static bool key_keeps_call(KEY_Code_t k)
 {
 	static const uint8_t IDS[] = { MOD_SNAKE, MOD_TIMER, MOD_HAMREF };
 
-	if (signal_holds_other()) {
-		/* The viewer does not tune. In the editable meter, leave the heard channel only for tuning keys. */
-		KEY_Code_t key = KEY_BASE(k);
-		return s_app == &APP_SIGNAL_VIEW || (s_fkey && (key == KEY_ACT_UP || key == KEY_ACT_DOWN)) ||
-		       (KEY_Digit(key) < 0 && key != KEY_ACT_UP && key != KEY_ACT_DOWN && key != KEY_ACT_VM);
-	}
+	if (signal_holds_other())
+		return true;                    /* zoom and averaging keep listening to the measured side */
 	if (s_screen == SCREEN_MAIN && s_peek) {
 		if (k == KEY_EQUALS)            /* its action will be chosen by eq_tick */
 			return signal_action(s_key_act[K_EQ]) || signal_action(s_key_act[K_EQ2]) || signal_action(s_key_act[K_EQHOLD]);
@@ -9029,7 +9022,7 @@ void APP_Tick(void)
 			key_quick(KEY_BASE(k));
 		else if (s_screen == SCREEN_WATCH)
 			key_watch_picker(KEY_BASE(k));
-		else if (k == KEY_HASH && !gTextActive && !(s_screen == SCREEN_APP && s_app == &APP_SIGNAL_VIEW))
+		else if (k == KEY_HASH && !gTextActive && !(s_screen == SCREEN_APP && signal_meter(s_app)))
 			s_fkey = !s_fkey;                    /* F; while typing (ui/textentry.h) # is the field's letters/numbers */
 		else if (mw_back) {
 			s_note_ms = 0;

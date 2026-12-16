@@ -476,7 +476,7 @@ if (process.argv.includes('--single-history')) {
     check(details.includes('RX DURATION') && details.includes('TX DURATION') && details.includes('RX PEAK') &&
           /-70 DBM/i.test(details), 'the V/M details show both durations and the RX peak');
     await r.key('EQ');
-    check(/SIGNAL LEVEL/.test(await screen()), 'the equals key returns to the signal view');
+    check(/SIGNAL METER/.test(await screen()), 'the equals key returns to the signal view');
     await r.key('EXIT');
     await r.setting('SINGLE VFO VIEW', 2);
     check((await screen()).includes('-120'), 'the optional graph shows a dBm scale');
@@ -1463,6 +1463,7 @@ if (process.argv.includes('--mw-meter')) {
     await r.wait(300);
     check(r.pttTx.join() === '14475000', 'PTT-B from the meter uses the measured repeater input');
     await checkReceive('145.350', true, 'after PTT-B the receiver listens on that repeater output');
+    await r.key('EXIT');
     await r.setting('A/B', 1);
     check((await r.row('FREQUENCY')).value === '433.5 MHZ', 'the original assigned B frequency is still saved');
   } finally { r.end(); }
@@ -1472,7 +1473,7 @@ if (process.argv.includes('--mw-meter')) {
 if (process.argv.includes('--signal-meter-app')) {
   const flash = Buffer.alloc(0x200000, 0xff);
   flash.set(encodeChannel(newChannel({ name: 'SCAN RX', rx: 14535000, tx: 14475000, squelch: 2, hasExt: true })));
-  const oldMeter = await buildExtra('meter');
+  const oldMeter = await buildExtra('meter', process.env.SQ3A_SITE);
   const file = extImage([oldMeter], 'build/tmp/watch_meter_app_' + process.pid + '.bin', flash);
   const r = new Emu(file, true, true, true);
   try {
@@ -1502,14 +1503,25 @@ if (process.argv.includes('--signal-meter-app')) {
       r.speakerChanges = [];
       await r.key('VM', 900);
       const state = await r.state();
-      check(state.includes('app SIGNAL_LEVEL') && state.includes('freq ' + freq + ' RX') && r.speaker,
+      check(state.includes('app SIGNAL_METER') && state.includes('freq ' + freq + ' RX') && r.speaker,
         'the bundled meter keeps the audible ' + freq + ' (' + state + ')');
       check(r.displayEvents.some(line => line.includes(title)), 'the meter title shows the measured source ' + title);
+      if (mode === 3) {
+        const baseline = await r.shot('signal_meter_first');
+        for (const rawLevel of [156, 162, 175, 164, 170, 193, 205, 176, 192]) {
+          await r.control('RX ' + raw + ' ' + rawLevel);
+          await r.wait(510);
+        }
+        const graph = frame => frame.slice((77 - 13) * 128 * 4, (109 - 13) * 128 * 4);
+        const running = await r.shot('signal_meter_en');
+        check(graph(running) !== graph(baseline) && /[^0]/.test(graph(running)),
+          'the signal graph draws a new history for changing RSSI');
+      }
       await r.control('RX ' + raw + ' 216');
       await r.wait(500);
       await r.key('#');
       const screen = (await r.cmd('screen')).join(' ').replace(/\s/g, '');
-      check(/-52[.,]0/.test(screen) && /dBm/i.test(screen) && screen.includes('S9+40'), 'the meter updates dBm and S-units during continuing reception: ' + screen);
+      check(/-52[.,]0/.test(screen) && /(?:DBM|\x89B\x8a)/i.test(screen) && screen.includes('S9+40'), 'the meter updates dBm and S-units during continuing reception: ' + screen);
       check(screen.includes('AVERAGING'), '# opens the averaging picker without leaving the measured VFO');
       if (mode === 3) {
         for (let i = 0; i < 3; i++) await r.key('UP');
@@ -1532,7 +1544,7 @@ if (process.argv.includes('--signal-meter-app')) {
       }
       await r.key('EXIT');
       await r.key('4', 900);
-      check((await r.state()).includes('app SIGNAL_LEVEL'), 'holding 4 opens the built-in meter with the old add-on installed');
+      check((await r.state()).includes('app SIGNAL_METER'), 'holding 4 opens the built-in meter with the old add-on installed');
       await r.key('EXIT');
       await r.control('RX 0');
     }

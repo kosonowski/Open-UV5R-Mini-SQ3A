@@ -5,19 +5,19 @@ import { buildFirmware } from './lib/build.js?v=1.43';
 import { loadIndex, loadVersion, buildName, versionLabel, radioVersionLabel, isSq3aRelease, latestSq3a, recentVersionOptions, releaseOption, formatBuildStamp } from './lib/versions.js';
 import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
-import { loadMarket, fetchApp, shelf } from './lib/market.js?v=signal-meter';
+import { loadMarket, fetchApp, shelf } from './lib/market.js?v=meter-v2';
 import { roomOf, verText, systemOf, sectorSum, headOf } from './lib/patch.js';
-import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, marketFits, repeaterCatalogueUpdate, CATS, HW, RF_WARN } from './lib/ours.js?v=signal-meter';
+import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, marketFits, repeaterCatalogueUpdate, CATS, HW, RF_WARN } from './lib/ours.js?v=meter-v2';
 import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js?v=1.43';
-import { appRoomOf, appPicture, appAuthor, appTile } from './lib/appinfo.js?v=signal-meter';
+import { appRoomOf, appPicture, appAuthor, appTile } from './lib/appinfo.js?v=meter-v2';
 import { KINDS } from './lib/ufw.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
 import { t, textIn } from './lib/remote-locale.js';
 import { androidProgrammer } from './lib/android-link.js?v=0217';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { language, number } from './lib/locale.js';
-import { catalogue, updates, warnings } from './lib/catalog-pl.js?v=signal-meter';
+import { catalogue, updates, warnings } from './lib/catalog-pl.js?v=meter-v2';
 import './lib/screenshot-preview.js';
 import { transferScreen } from './lib/transfer-screen.js?v=0217';
 
@@ -147,8 +147,10 @@ function apps(appVersion = version) {
   const here_ = have ? !!have.shelf : !!shelfVersion(market, null), mine = ourRows(ours, market, have)
     .filter(o => o.name !== 'NEAR RPTRS' && (!o.hidden || o.mod || SHOW_MODS))
     .filter(o => o.mod?.ext || !std.some(a => a.bundled && (!have || a.mod) && a.name === o.name && a.app.ver >= o.ver));
-  return here_ ? [...std.filter(x => !mine.some(o => o.name === x.name)), ...mine]
-    : [...std.filter(x => !(x.state === 'unknown' && mine.some(o => o.name === x.name))), ...mine.filter(o => !std.some(x => x.name === o.name && x.state !== 'unknown'))];
+  const replaces = (o, x) => o.name === x.name || (x.mod && o.mod === x.mod) ||
+    (x.id === 'builtin:signal' && o.name === 'SIGNAL METER' && o.state !== 'old');
+  return here_ ? [...std.filter(x => !mine.some(o => replaces(o, x))), ...mine]
+    : [...std.filter(x => !(x.state === 'unknown' && mine.some(o => replaces(o, x)))), ...mine.filter(o => !std.some(x => replaces(o, x) && x.state !== 'unknown'))];
 }
 // the chosen ones as they go to the radio, in order; gone: what is deleted first
 async function getApps(list, gone, appVersion) {
@@ -222,7 +224,7 @@ const catalogueSections = new Map([
 
 const amateurRadioApps = new Set([
   'ANTENNA', 'APRS', 'CHANNELS', 'CW BEACON', 'ENH SPECTRUM', 'FREQ COPY', 'FREQ LIST',
-  'GLASS', 'HAM REF', 'HEARD', 'LEVEL', 'MDC ID', 'MORSE', 'SAT', 'SIGNAL LEVEL', 'LEGACY SIGNAL METER',
+  'GLASS', 'HAM REF', 'HEARD', 'LEVEL', 'MDC ID', 'MORSE', 'SAT', 'SIGNAL LEVEL', 'SIGNAL METER', 'LEGACY SIGNAL METER',
   'REPEATERS', 'SPECTRUM', 'TEXT', 'TONECALL', 'WATERFALL', 'ZONES',
 ]);
 

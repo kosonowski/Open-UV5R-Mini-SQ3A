@@ -21,6 +21,7 @@
 #define SYS_FEATURE_MEMORY 9u         /* app/memory.h: MemoryFeature_t, revision MEMORY_FEATURE_REV */
 #define SYS_FEATURE_ZONE 10u          /* app/zone.h: ZoneFeature_t, revision ZONE_FEATURE_REV */
 #define SYS_FEATURE_THEME 11u         /* ui/theme.h: ThemeFeature_t, revision THEME_FEATURE_REV */
+#define SYS_FEATURE_SIGNAL 12u
 
 /* app/appdata.h */
 #define APPDATA_MAX        256u        /* bytes an app may keep */
@@ -170,6 +171,15 @@ typedef struct {
 	 * channel. */
 	bool     (*set)(unsigned zone);
 } ZoneFeature_t;
+
+/* module/feature.h */
+#define SIGNAL_FEATURE_REV 1u
+typedef struct {
+	uint16_t size, rev;
+	uint8_t (*rate)(void);           /* 0 live, 1–10 averaging in 100 ms units */
+	bool (*save)(uint8_t);
+	void (*activity)(void);          /* draw the measured side's RX/TX activity */
+} SignalFeature_t;
 
 /* platform/jl_sdk/bt_le.h */
 typedef struct {

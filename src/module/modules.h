@@ -14,9 +14,9 @@ enum {
 	MOD_TASKS = 40,
 	MOD_STD_BATTERY = 41,
 	MOD_STD_REPEATERS = 42,
-	MOD_STD_SIGNAL = 43,
 	MOD_STD_BTINFO = 44,
 	MOD_STD_BTCPS = 45,
+	MOD_STD_SIGNAL = 46,
 };
 #define MOD_RAM        0x0002A900u   /* the modules' RAM: the shared area, then each one's own */
 #define MOD_RAM_SHARED 0x600u

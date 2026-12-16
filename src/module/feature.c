@@ -153,6 +153,7 @@ static const struct {
 	{ SYS_FEATURE_MEMORY, &MEMORY_FEATURE },
 	{ SYS_FEATURE_ZONE, &ZONE_FEATURE },
 	{ SYS_FEATURE_THEME, &THEME_FEATURE },
+	{ SYS_FEATURE_SIGNAL, &SIGNAL_FEATURE },
 #if !INPUT_ENABLE
 	{ 0u, 0 },                            /* nothing more: SYS_Feature answers NULL for an id that is not here */
 #endif

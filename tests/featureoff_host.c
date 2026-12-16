@@ -4,6 +4,8 @@
  * an app that asks for it gets nothing and falls back to key() — the plan's phase 2 exit (section 14). */
 #include <stdio.h>
 #include "module/feature.h"
+
+const SignalFeature_t SIGNAL_FEATURE = { .size = sizeof(SignalFeature_t), .rev = SIGNAL_FEATURE_REV };
 #include "app/appdata.h"
 #include "app/input.h"
 #include "app/io.h"

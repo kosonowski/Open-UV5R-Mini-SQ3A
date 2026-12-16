@@ -1923,30 +1923,27 @@ int main(int argc, char **argv)
 	{
 		static uint16_t incremental[LCD_HEIGHT][LCD_WIDTH];
 		gSq3a.language = 1;
-		UI_SignalView(14552000u, 'A', -113, -113, -116, 3, "300 MS", false, true);
+		UI_SignalView(14552000u, 'A', -113, -113, -116, 3, true);
 		snprintf(path, sizeof path, "%s/signal_zoom.ppm", dir);
 		dump(path);
-		UI_SignalView(14552000u, 'A', -109, -113, -116, 3, "300 MS", false, false);
+		UI_SignalView(14552000u, 'A', -109, -113, -116, 3, false);
 		if (fb[97][122] != COLOR_WARN) {
 			puts("FAIL: the zoom marker should stop at the edge for an out-of-range reading");
 			return 1;
 		}
-		UI_SignalView(14552000u, 'A', -210, -109, -116, 3, "300 MS", false, false);
+		UI_SignalView(14552000u, 'A', -210, -109, -116, 3, false);
 		memcpy(incremental, fb, sizeof fb);
-		UI_SignalView(14552000u, 'A', -210, -210, -116, 3, "300 MS", false, true);
+		UI_SignalView(14552000u, 'A', -210, -210, -116, 3, true);
 		if (memcmp(incremental, fb, sizeof fb)) {
 			puts("FAIL: the signal view or its zoom keeps stale pixels after the level falls");
 			return 1;
 		}
-		UI_SignalView(14552000u, 'A', -210, -210, -210, 0, "300 MS", false, true);
-		snprintf(path, sizeof path, "%s/app_signal_pl.ppm", dir);
-		dump(path);
-		UI_SignalView(14552000u, 'A', -167, -167, -167, 0, "500 MS", true, true);
-		snprintf(path, sizeof path, "%s/signal_averaging.ppm", dir);
+		UI_SignalView(14552000u, 'A', -210, -210, -210, 0, true);
+		snprintf(path, sizeof path, "%s/signal_fallback_pl.ppm", dir);
 		dump(path);
 		gSq3a.language = 0;
-		UI_SignalView(14552000u, 'A', -210, -210, -210, 0, "300 MS", false, true);
-		snprintf(path, sizeof path, "%s/app_signal_en.ppm", dir);
+		UI_SignalView(14552000u, 'A', -210, -210, -210, 0, true);
+		snprintf(path, sizeof path, "%s/signal_fallback_en.ppm", dir);
 		dump(path);
 	}
 

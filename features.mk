@@ -72,8 +72,7 @@ ENABLE_APP_HEARD    ?= 0
 ENABLE_APP_STD_BATTERY   ?= 1
 # REPEATERS is installed from Add-ons by default. Keep the built-in switch for custom images.
 ENABLE_APP_STD_REPEATERS ?= 0
-# The signal meter is now part of the system, with the original shortcut IDs.
-override ENABLE_APP_STD_SIGNAL := 0
+ENABLE_APP_STD_SIGNAL    ?= 1
 ENABLE_APP_STD_BTINFO    ?= 1
 ENABLE_APP_STD_BTCPS     ?= 1
 # FM broadcast radio, 64-108 MHz through the speaker (src/app/fmradio.c, src/platform/jl_sdk/fmrx.c). Needs JieLi's

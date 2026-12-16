@@ -798,3 +798,9 @@ Do wykonania na stanowisku po ustaleniu wariantu fabrycznego i zakresu prób:
 
 - [ ] RX: compare Standard and Custom on an FM repeater with and without CTCSS on RX. Verify the cable and BLE receive timeline against the audible tail.
 - [ ] Signal meter: open the bundled meter during an active call on each VFO in Dual Watch and Multiwatch. Check that the received channel, numerical reading and graph agree.
+
+### Miernik S 2.0 i Radio FM
+
+`node tests/watch_emu.mjs --signal-meter-app` sprawdza wybór nowego miernika przy zainstalowanej starszej wersji, wykres po zmianach RSSI, zapis uśredniania i nasłuch w trybach jednego VFO, Dual Watch i Multiwatch. `make check` obejmuje test ponownego startu Radia FM, szukania i odczytu danych RDS z symulowanego odbiornika.
+
+Na fizycznym radiu sprawdź, czy wyszukiwanie zatrzymuje się na silnej stacji FM i czy ekran RDS otwierany przez **A/B** pokazuje nazwę stacji oraz tekst po ich odebraniu.

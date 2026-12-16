@@ -8,7 +8,8 @@
 
 - Instalator przewodowy odróżnia problem z otwarciem portu COM od przerwanej transmisji. Zapis błędu można pobrać także przed rozpoczęciem przesyłania firmware.
 
-- Przytrzymanie **4**, domyślny skrót **V/M** i menu aplikacji otwierają ten sam wbudowany miernik. Wskazania są wyśrodkowane, a **#** otwiera ustawienie uśredniania. W katalogu jest podgląd wbudowanego miernika i możliwość usunięcia wykrytej starszej kopii.
+- **Miernik S 2.0** jest dołączony do domyślnej kompilacji i dostępny w katalogu dodatków. Pokazuje wyśrodkowane dBm, wartość S i wykres ostatnich 60 sekund. Ustawienie uśredniania otworzysz klawiszem ***** lub **#**.
+- **Radio FM 2.2** szuka stacji klawiszem **=** lub **MENU**, a ekran RDS otwiera przez **A/B** lub **V/M**. Po udanym starcie dane RDS są widoczne od razu po ich odebraniu.
 
 ## S.1.2.1 · 16 grudnia 2026
 

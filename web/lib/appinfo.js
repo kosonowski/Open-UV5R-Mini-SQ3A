@@ -10,7 +10,7 @@ export const APPS = [
   { id: 0, sw: 'ENABLE_APP_FM', name: 'FM RADIO', title: 'FM radio', cat: 'Listen', img: 'app_fm_rds',
     text: 'Broadcast radio from 64 to 108 MHz with presets and RDS. It needs a system built with FM, which the usual builds are.',
     news: { '2.0': 'Now an app of its own instead of part of the system',
-      '2.1': 'Polish FM messages and RDS labels' } },
+      '2.1': 'Polish FM messages and RDS labels', '2.2': 'Station search shortcuts and restored RDS after startup' } },
   { moved: true, id: 1, sw: 'ENABLE_APP_WEATHER', name: 'WEATHER', title: 'Weather', cat: 'Listen', img: 'app_weather',
     text: 'The NOAA and Canadian weather channels. It finds the strongest one when you open it.',
     news: { '1.1': 'Picks the strongest channel reliably: reads each one three times.',
@@ -72,8 +72,9 @@ export const APPS = [
     text: 'Battery voltage, calibration, usage and charge history.' },
   { moved: true, id: 42, sw: 'ENABLE_APP_STD_REPEATERS', name: 'REPEATERS', title: 'Repeaters', cat: 'Listen',
     text: 'Browse and scan the Polish FM repeater catalogue. Assign a repeater to VFO or save it in memory.' },
-  { id: 43, name: 'SIGNAL LEVEL', title: 'Signal meter', cat: 'Tools', builtin: true,
-    text: 'Hold V/M to measure the channel you are hearing. The meter shows dBm, S-units and a zoom scale. Newer firmware also lets you adjust averaging with #.' },
+  { id: 46, sw: 'ENABLE_APP_STD_SIGNAL', name: 'SIGNAL METER', title: 'Signal meter', cat: 'Tools', bundled: true,
+    text: 'Centered dBm and S readouts, a 60-second history, zoom and adjustable averaging.',
+    news: { '2.0': 'Live history graph, half-dB readout and adjustable averaging' } },
   { id: 44, sw: 'ENABLE_APP_STD_BTINFO', name: 'BT INFO', title: 'Bluetooth information', cat: 'Bluetooth', bt: true, bundled: true,
     text: 'See the active BLE connection, saved bonds and radio diagnostics.',
     news: { '1.4': 'Active BLE connection and saved bonds' } },
@@ -112,9 +113,10 @@ export function roomOfVersion(files) {
   return end > start ? (end - start - (hasShelf ? runSize || 0x4000 : 0)) / 1024 : appRoomOf(3, hasShelf);
 }
 
-export const retiredSignalMeter = name => name === 'SIGNAL METER';
+export const retiredSignalMeter = (name, ver) => name === 'SIGNAL METER' && (ver || 0) < 0x0200;
 
 const bySw = new Map(APPS.map(a => [a.sw, a])), byId = new Map(APPS.map(a => [a.id, a]));
+byId.set(43, { ...byId.get(46), id: 43 }); // the meter in older images
 export const appBySwitch = sw => bySw.get(sw) || null;
 export const appById = id => byId.get(id) || null;
 
@@ -140,7 +142,7 @@ export function appAuthor(author) {
 }
 
 const localizedScreens = new Map([
-  ['BATTERY', 'app_battery'], ['BT CPS', 'app_bt_cps'], ['BT INFO', 'app_btinfo'], ['SIGNAL LEVEL', 'app_signal'],
+  ['BATTERY', 'app_battery'], ['BT CPS', 'app_bt_cps'], ['BT INFO', 'app_btinfo'], ['SIGNAL METER', 'app_signal'],
   ['SKINS', 'app_skins'], ['TASK MANAGER', 'app_taskman'], ['REPEATERS', 'app_repeaters'],
 ]);
 const catalogueScreens = new Map([['MINI SIEGE', 'app_minisiege'], ['RNS TNC', 'app_rns_tnc'],

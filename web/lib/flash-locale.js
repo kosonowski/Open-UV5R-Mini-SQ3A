@@ -345,7 +345,7 @@ const options = {
   appNotes: {
     "ENABLE_APP_STD_BATTERY": "Napięcie, kalibracja, historia ładowania i czas pracy akumulatora.",
     "ENABLE_APP_STD_REPEATERS": "Polski katalog FM z wyszukiwaniem, skanowaniem i zapisem do VFO lub pamięci.",
-    "ENABLE_APP_STD_SIGNAL": "Pomiar w dBm i jednostkach S, poziom szczytowy i wykres.",
+    "ENABLE_APP_STD_SIGNAL": "Pomiar w dBm i jednostkach S, wykres ostatniej minuty i regulowane uśrednianie.",
     "ENABLE_APP_STD_BTINFO": "Adres Bluetooth i stan połączenia.",
     "ENABLE_APP_STD_BTCPS": "Odczyt i zapis kanałów oraz ustawień przez Bluetooth.",
     "ENABLE_APP_SYSINFO": "Akumulator, kalibracja, pamięć flash, kanały i czas pracy. W menu O radiu otwórz klawiszem 1.",

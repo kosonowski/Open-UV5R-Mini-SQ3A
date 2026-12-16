@@ -19,7 +19,10 @@
   "BATTERY": {
     "title": "BATERIA",
     "helpKey": "a374f678",
-    "help": ["GÓRA/DÓŁ: WIDOK", "EXIT: WRÓĆ"]
+    "help": [
+      "GÓRA/DÓŁ: WIDOK",
+      "EXIT: WRÓĆ"
+    ]
   },
   "ANTENNA": {
     "title": "ANTENA",
@@ -285,16 +288,27 @@
   },
   "FM RADIO": {
     "title": "RADIO FM",
-    "helpKey": "2d6a2dab",
+    "helpKey": "0107d4be",
     "help": [
       "UP/DN  STROJENIE",
       "0-9  CZĘSTOTLIWOŚĆ",
-      "=  SZUKANIE WŁ./WYŁ.",
+      "= / MENU  SZUKANIE",
       "* F+DN  CISZEJ",
       "F+UP  GŁOŚNIEJ",
-      "A/B  STRONA RDS",
+      "A/B / V/M  RDS",
       "EXIT  WYJDŹ"
-    ]
+    ],
+    "legacyHelp": {
+      "2d6a2dab": [
+        "UP/DN  STROJENIE",
+        "0-9  CZĘSTOTLIWOŚĆ",
+        "=  SZUKANIE WŁ./WYŁ.",
+        "* F+DN  CISZEJ",
+        "F+UP  GŁOŚNIEJ",
+        "A/B  STRONA RDS",
+        "EXIT  WYJDŹ"
+      ]
+    }
   },
   "FREQ COPY": {
     "title": "KOPIA CZĘST.",
@@ -529,7 +543,9 @@
   "RICKROLL": {
     "title": "RICKROLL",
     "helpKey": "7f907dfb",
-    "shortcuts": { "PLAY": "ODTWÓRZ" },
+    "shortcuts": {
+      "PLAY": "ODTWÓRZ"
+    },
     "help": [
       "MENU  WYŚLIJ/STOP",
       "UP/DN  TEMPO O 1",
@@ -568,17 +584,26 @@
   },
   "SIGNAL METER": {
     "title": "MIERNIK S",
-    "helpKey": "b8749f58",
+    "helpKey": "cd6e7857",
     "help": [
-      "UP/DN  KANAŁ LUB KROK",
-      "0-9  CZĘST. LUB KANAŁ",
-      "MENU  USTAW CZĘST.",
-      "V/M  VFO/PAMIĘĆ",
-      "*  DŹWIĘK MIERNIKA",
-      "F+UP  ZERUJ MAKS.",
-      "PTT  NADAWANIE",
-      "EXIT  WYJDŹ"
-    ]
+      "UP/DN  ZBLIŻENIE",
+      "MENU  ODNIESIENIE",
+      "* LUB #  UŚREDNIANIE",
+      "=  HISTORIA RX/TX",
+      "EXIT  WRÓĆ"
+    ],
+    "legacyHelp": {
+      "b8749f58": [
+        "UP/DN  KANAŁ LUB KROK",
+        "0-9  CZĘST. LUB KANAŁ",
+        "MENU  USTAW CZĘST.",
+        "V/M  VFO/PAMIĘĆ",
+        "*  DŹWIĘK MIERNIKA",
+        "F+UP  ZERUJ MAKS.",
+        "PTT  NADAWANIE",
+        "EXIT  WYJDŹ"
+      ]
+    }
   },
   "SKINS": {
     "title": "SKÓRKI SQ3A",

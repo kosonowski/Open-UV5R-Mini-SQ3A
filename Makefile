@@ -265,6 +265,8 @@ check:
 	@mkdir -p $(BUILD)
 	gcc -std=c11 -Wall -Wextra -Werror -Isrc tests/battery_stats_host.c src/app/battery_stats.c -o $(BUILD)/battery_stats_host
 	$(BUILD)/battery_stats_host
+	gcc -std=c11 -Wall -Wextra -Werror -DAPP_FM_ENABLE=1 -Isrc tests/fmradio_keys_host.c src/app/fmradio.c -o $(BUILD)/fmradio_keys_host
+	$(BUILD)/fmradio_keys_host
 	$(PYTHON) tests/stamp_host.py
 	$(PYTHON) tests/api_doc_host.py
 	$(PYTHON) tests/api_scratch_host.py

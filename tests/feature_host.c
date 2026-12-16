@@ -21,6 +21,8 @@
 #include "ui/theme.h"
 #include "module/feature.h"
 
+const SignalFeature_t SIGNAL_FEATURE = { .size = sizeof(SignalFeature_t), .rev = SIGNAL_FEATURE_REV };
+
 static int fails;
 static int s_app;
 /* the firmware's: app/updater.c and app/program.c, and the cable (app/serial.c is linked in here too) */

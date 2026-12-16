@@ -23,7 +23,7 @@ MODULE_SRC += src/app/fmradio.c
 ifneq ($(ENABLE_APP_FM),0)
 MODULE_LIST += fmradio
 endif
-$(BUILD)/mod/fmradio.elf: MOD_ARGS := --defsym=APP_DEF=APP_FM --defsym=APP_AT=0x01E67000 --defsym=APP_UNITS=4 --defsym=APP_RAM=0x0002B0C0 --defsym=APP_RAM_LEN=512 --defsym=APP_ID=0 --defsym=APP_FLAGS=0 --defsym=APP_VER=0x0201
+$(BUILD)/mod/fmradio.elf: MOD_ARGS := --defsym=APP_DEF=APP_FM --defsym=APP_AT=0x01E67000 --defsym=APP_UNITS=4 --defsym=APP_RAM=0x0002B0C0 --defsym=APP_RAM_LEN=512 --defsym=APP_ID=0 --defsym=APP_FLAGS=0 --defsym=APP_VER=0x0202
 $(BUILD)/mod/fmradio.elf: $(BUILD)/src/app/fmradio.o
 MOD_OBJ_fmradio := $(BUILD)/src/app/fmradio.o
 
@@ -59,14 +59,6 @@ $(BUILD)/mod/std_repeaters.elf: MOD_ARGS := --defsym=APP_DEF=APP_STD_REPEATERS -
 $(BUILD)/mod/std_repeaters.elf: $(BUILD)/src/app/std_repeaters.o
 MOD_OBJ_std_repeaters := $(BUILD)/src/app/std_repeaters.o
 
-MODULE_SRC += src/app/std_signal.c
-ifneq ($(ENABLE_APP_STD_SIGNAL),0)
-MODULE_LIST += std_signal
-endif
-$(BUILD)/mod/std_signal.elf: MOD_ARGS := --defsym=APP_DEF=APP_STD_SIGNAL --defsym=APP_AT=0x01E53800 --defsym=APP_UNITS=1 --defsym=APP_RAM=0x0002A900 --defsym=APP_RAM_LEN=1536 --defsym=APP_ID=43 --defsym=APP_FLAGS=4 --defsym=APP_VER=0x0104
-$(BUILD)/mod/std_signal.elf: $(BUILD)/src/app/std_signal.o
-MOD_OBJ_std_signal := $(BUILD)/src/app/std_signal.o
-
 MODULE_SRC += src/app/std_btinfo.c
 ifneq ($(ENABLE_APP_STD_BTINFO),0)
 MODULE_LIST += std_btinfo
@@ -82,3 +74,11 @@ endif
 $(BUILD)/mod/std_btcps.elf: MOD_ARGS := --defsym=APP_DEF=APP_STD_BTCPS --defsym=APP_AT=0x01E54800 --defsym=APP_UNITS=1 --defsym=APP_RAM=0x0002A900 --defsym=APP_RAM_LEN=1536 --defsym=APP_ID=45 --defsym=APP_FLAGS=5 --defsym=APP_VER=0x0105
 $(BUILD)/mod/std_btcps.elf: $(BUILD)/src/app/std_btcps.o
 MOD_OBJ_std_btcps := $(BUILD)/src/app/std_btcps.o
+
+MODULE_SRC += src/app/std_signal.c
+ifneq ($(ENABLE_APP_STD_SIGNAL),0)
+MODULE_LIST += std_signal
+endif
+$(BUILD)/mod/std_signal.elf: MOD_ARGS := --defsym=APP_DEF=APP_STD_SIGNAL --defsym=APP_AT=0x01E5C000 --defsym=APP_UNITS=2 --defsym=APP_RAM=0x0002A900 --defsym=APP_RAM_LEN=1536 --defsym=APP_ID=46 --defsym=APP_FLAGS=4 --defsym=APP_VER=0x0200
+$(BUILD)/mod/std_signal.elf: $(BUILD)/src/app/std_signal.o
+MOD_OBJ_std_signal := $(BUILD)/src/app/std_signal.o

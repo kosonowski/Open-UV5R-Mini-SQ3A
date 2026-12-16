@@ -13,7 +13,7 @@ import { systemOf, headOf, modulesOf } from '../lib/patch.js';
 
 const site = process.argv[2];
 const index = JSON.parse(readFileSync(`${site}/versions/index.json`, 'utf8'));
-const versions = [], ours = existsSync(`${site}/apps/index.json`) ? JSON.parse(readFileSync(`${site}/apps/index.json`, 'utf8')).apps.map(a => entry(codeOf(a), a.path)).filter(a => !retiredSignalMeter(a.name)) : [];
+const versions = [], ours = existsSync(`${site}/apps/index.json`) ? JSON.parse(readFileSync(`${site}/apps/index.json`, 'utf8')).apps.map(a => entry(codeOf(a), a.path)).filter(a => !retiredSignalMeter(a.name, a.ver)) : [];
 for (const sha of [...new Set([index.head, ...index.releases.map(r => r.sha)])]) {
   const v = JSON.parse(readFileSync(`${site}/versions/${sha}.json`, 'utf8'));
   if (!('src/module/map.h' in v.files)) continue;
@@ -23,7 +23,7 @@ for (const sha of [...new Set([index.head, ...index.releases.map(r => r.sha)])])
   const image = await build(site, sha, on, name);
   const h = headOf(systemOf(image)), c = index.commits.find(x => x.sha === sha);
   mkdirSync(`${site}/market/${sha}`, { recursive: true });
-  const apps = modulesOf(image).filter(m => !retiredSignalMeter(m.name)).map(m => {
+  const apps = modulesOf(image).filter(m => !retiredSignalMeter(m.name, m.ver)).map(m => {
     writeFileSync(`${site}/market/${sha}/${m.id}.bin`, m.data);
     const { data, ...rest } = m;
     return rest;
