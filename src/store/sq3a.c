@@ -29,10 +29,10 @@ _Static_assert(sizeof(RadioSquelch_t) == 10, "Receive settings record format");
 #define DEFAULT_BOOT_SCREEN 0
 #endif
 #ifndef DEFAULT_S_METER
-#define DEFAULT_S_METER 1
+#define DEFAULT_S_METER SQ3A_SIGNAL_S
 #endif
 #ifndef DEFAULT_VFO_ICONS
-#define DEFAULT_VFO_ICONS 0
+#define DEFAULT_VFO_ICONS SQ3A_TAGS_OFF
 #endif
 #ifndef DEFAULT_WATCH_MODE
 #define DEFAULT_WATCH_MODE 0
@@ -49,7 +49,9 @@ Sq3aPrefs_t gSq3a = {
 	.dtmf_rx = 1, .dw_resume_s = 5, .battery_full = 100, .scan_preview = 1,
 	.signal_readout = DEFAULT_S_METER, .channel_tags = DEFAULT_VFO_ICONS,
 	.awake_led_period = 4, .mw_resume_s = 5, .menu_details = 1,
-	.awake_pulse = SQ3A_PULSE_LEGACY, .mw_skip = 2, .tot_sound = 1,
+	.awake_pulse = SQ3A_PULSE_LED, .low_battery_led = 1,
+	.signal_window = 5, .backlight_extended = SQ3A_BACKLIGHT_EXT_MIN,  /* 500 ms, 30 s */
+	.single_view = SQ3A_VFO_GRAPH, .menu_by_section = 1, .mw_skip = 2, .tot_sound = 1,
 };
 
 /* Tag, ten one-byte settings and CRC. Older firmware leaves this settings slot alone. */
@@ -83,7 +85,7 @@ bool SQ3A_SaveSquelch(void)
 #endif
 }
 
-void SQ3A_Load(bool watch_saved)
+bool SQ3A_Load(bool watch_saved)
 {
 	load_squelch();
 	uint8_t style;
@@ -94,19 +96,11 @@ void SQ3A_Load(bool watch_saved)
 	uint8_t r[32];
 	EXTFLASH_Read(SQ3A_PREFS_ADDR, r, sizeof r);
 	if (r[0] != 'S' || r[1] != 'Q' || r[2] != 'L' || r[3] != '1') {
-		/* Install initial preferences only into an erased record. Keep the requested watch mode
-		 * pending so a restart between this write and the mode/stock writes retries it. */
-		if (DEFAULT_LANGUAGE || DEFAULT_BOOT_SCREEN || DEFAULT_S_METER != SQ3A_SIGNAL_BOTH ||
-		    DEFAULT_VFO_ICONS != SQ3A_TAGS_CLASSIC || DEFAULT_WATCH_MODE) {
-			for (unsigned i = 0; i < sizeof r; i++)
-				if (r[i] != 0xffu)
-					return;
-			gSq3a.pending_watch = watch_saved ? 0u : DEFAULT_WATCH_MODE;
-#if SETTINGS_ENABLE_SAVE
-			SQ3A_Save();
-#endif
-		}
-		return;
+		for (unsigned i = 0; i < sizeof r; i++)
+			if (r[i] != 0xffu)
+				return false;
+		gSq3a.pending_watch = watch_saved ? 0u : DEFAULT_WATCH_MODE;
+		return true;
 	}
 	/* The original language record zero-filled bytes 5 and 6. These defaults also apply to that record. */
 	gSq3a.language = r[4] == 1;
@@ -142,8 +136,7 @@ void SQ3A_Load(bool watch_saved)
 		gSq3a.mic_compress = r[18] >> 3 & 1u;
 		gSq3a.rx_level = r[18] >> 4 & 1u;
 	}
-	if (r[19] && r[19] <= SQ3A_PULSE_LEGACY)
-		gSq3a.awake_pulse = (uint8_t)(r[19] - 1u);
+	gSq3a.awake_pulse = r[19] && r[19] <= SQ3A_PULSE_LEGACY ? (uint8_t)(r[19] - 1u) : SQ3A_PULSE_LEGACY;
 	gSq3a.low_battery_led = r[20] == 1;
 	gSq3a.signal_window = r[21] <= SQ3A_SIGNAL_WINDOW_MAX ? r[21] : 0;
 	gSq3a.daylight = r[22] == 1;
@@ -159,6 +152,7 @@ void SQ3A_Load(bool watch_saved)
 	gSq3a.ble_compat = r[29] == 1;
 	gSq3a.single_view = r[30] <= SQ3A_VFO_GRAPH ? r[30] : SQ3A_VFO_HISTORY;
 	gSq3a.mw_fast = r[31] == 1;
+	return false;
 }
 
 bool SQ3A_Save(void)

@@ -63,7 +63,7 @@ typedef struct {
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;
-void SQ3A_Load(bool watch_saved);
+bool SQ3A_Load(bool watch_saved);    /* true for a blank preferences record */
 bool SQ3A_Save(void);
 bool SQ3A_SaveSignalStyle(void);
 bool SQ3A_SaveSquelch(void);

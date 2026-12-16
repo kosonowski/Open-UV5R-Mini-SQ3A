@@ -455,7 +455,7 @@ if (process.argv.includes('--single-history')) {
     await r.control('BATT 696');
     await r.setting('BAT SAVE', 0);
     await r.mode(0);
-    check((await r.row('SINGLE VFO VIEW')).value === 'RX/TX HISTORY', 'an older radio defaults to history');
+    await r.setting('SINGLE VFO VIEW', 0);
     if ((await r.state()).includes(' VFO ')) await r.key('VM');
     for (const digit of '001') await r.key(digit);
     check(r.displayEvents.some(l => l === '#text 36 10 ABCDEFGHIJKL'),

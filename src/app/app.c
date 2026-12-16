@@ -1395,7 +1395,7 @@ static const SetItem_t SET_ITEMS[] = {
 	NUMBER("VOX DELAY",   RAW(0x20),         16, 100, 500, "MS",  SET_NUMBER),
 	NUMBER("DTMF HOLD",   RAW(0x39),          8,   1,   3, "S",   SET_NUMBER),
 	CHOICES("AUTO LOCK",  RAW(SET_AUTO_LOCK), 2, L_ONOFF),
-	CHOICES("MENU EXIT",  RAW(0x21),          11, L_MENU_EXIT),
+	CHOICES("MENU EXIT",  RAW(SET_MENU_EXIT),  11, L_MENU_EXIT),
 	CHOICES("SHOW A AS",  RAW(SET_DISP_A),    3, L_DISP),             /* a channel's name, frequency, number */
 	CHOICES("SHOW B AS",  RAW(SET_DISP_B),    3, L_DISP),
 	CHOICES("BATTERY",    &s_batt_show,       3, L_BATT),
@@ -7287,8 +7287,7 @@ void APP_Init(void)
 	EXTFLASH_Init();
 	s_xf_ok = EXTFLASH_ReadId() == EXTFLASH_ID;
 	gRadioSql = RADIO_SquelchStandard;
-	if (s_xf_ok)
-		SQ3A_Load(mode_load());
+	bool first_install = s_xf_ok && SQ3A_Load(mode_load());
 #if KEYTEST_ENABLE
 	/* a top-row key (wired to GND) held at power-on, PTT not held: the key test */
 	if (!hidden_menu && !KEYBOARD_IsPttPressed()) {
@@ -7317,6 +7316,19 @@ void APP_Init(void)
 	RADIO_Init();
 	RADIO_SetDtmfReceive(gSq3a.dtmf_rx);
 	start_from_stock();
+	if (first_install) {
+		bool legacy = ext_ok();
+		if (legacy) {
+			gSq3a.backlight_extended = 0;
+			gSq3a.awake_pulse = (gStock.ext[EXT_SLEEP] & 0x40u) ? SQ3A_PULSE_LED : SQ3A_PULSE_OFF;
+		} else
+			gStock.raw[SET_MENU_EXIT] = SETTINGS_MENU_EXIT_DEFAULT;
+#if SETTINGS_ENABLE_SAVE
+		/* Commit the stock timer first. If that write fails, the blank SQ3A record retries on boot. */
+		if (legacy || !gStock.have_settings || SETTINGS_SaveSettings() == 0)
+			SQ3A_Save();
+#endif
+	}
 	if (!CRASH_Safe() && !hidden_menu && !KEYBOARD_IsPttPressed() && !KEYBOARD_IsPtt2Pressed()) {
 		unsigned key_mode = boot_key == KEY_4 ? 3u : (unsigned)boot_key - KEY_1;
 		bool key_selects_mode = key_mode < WATCH_COUNT && boot_key != KEY_STAR;
@@ -8955,7 +8967,7 @@ void APP_Tick(void)
 	if (k != KEY_INVALID || s_screen == SCREEN_MAIN || s_screen == SCREEN_APP || s_screen == SCREEN_HELP || s_screen == SCREEN_BT_PAIR
 	    || s_menu_edit || s_menu_hidden)
 		s_menu_ms = 0;
-	else if ((s_menu_ms += APP_TICK_MS) >= (gStock.raw[0x21] < 10 ? 5000u * (gStock.raw[0x21] + 1u) : 60000u)) {
+	else if ((s_menu_ms += APP_TICK_MS) >= (gStock.raw[SET_MENU_EXIT] < 10 ? 5000u * (gStock.raw[SET_MENU_EXIT] + 1u) : 60000u)) {
 		s_menu_ms = 0;
 		go(SCREEN_MAIN);
 	}

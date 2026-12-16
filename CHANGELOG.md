@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Nowa instalacja domyślnie ustawia podświetlenie i czas wyjścia z menu na 30 s, numerację według działów, samą skalę S z uśrednianiem 500 ms, widok jednego VFO z historią i wykresem, wyłączoną belkę ikon w widoku dwóch VFO oraz puls diody co 5 s z alertem niskiego poziomu baterii.
+
 - Programator współdzieli sesję radia między Aktualizacjami, Dodatkami i Narzędziami. Przycisk **Pokaż wszystkie wersje** rozwija listę po jednym kliknięciu.
 - **Miernik S 2.1.** Wykres pod skalą S zaczyna się od pierwszego pomiaru i pokazuje również bardzo słaby sygnał.
 

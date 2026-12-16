@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { PIC_BYTES } from '../web/lib/radio.js';
+import { crc16 } from '../web/lib/cps.js';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, putSetting } from '../web/lib/settings.js';
 import { radioVersionLabel } from '../web/lib/versions.js';
@@ -82,6 +83,85 @@ const initial = writeFixture(`${dir}/initial.bin`, stock);
 const pictureSelected = `${dir}/picture.bin`;
 const textSelected = `${dir}/text.bin`;
 let bootSetting;
+
+if (process.argv.includes('--sq3a-defaults')) {
+  const values = {
+    'BACKLIGHT': '30S', 'CHANNEL TAGS': 'OFF', 'S-METER': 'S ONLY', 'SINGLE VFO VIEW': 'HISTORY + GRAPH',
+    'AWAKE LED': 'LED', 'LED INTERVAL': '5S', 'LOW BATTERY LED': 'ON', 'MENU EXIT': '30S',
+    'S-METER RATE': '500 MS',
+  };
+  const choices = {
+    'BACKLIGHT': [3, '15S'], 'CHANNEL TAGS': [1, 'SUBTLE'], 'S-METER': [1, 'S + DBM'],
+    'SINGLE VFO VIEW': [0, 'RX/TX HISTORY'], 'AWAKE LED': [0, 'OFF'], 'LED INTERVAL': [8, '9S'],
+    'LOW BATTERY LED': [0, 'OFF'], 'MENU EXIT': [1, '10S'],
+    'S-METER RATE': [0, 'LIVE'],
+  };
+  const rows = async radio => {
+    const { sections } = await readConf(radio);
+    const groups = await Promise.all(['SYSTEM', 'APPEARANCE'].map(name =>
+      readSection(radio, sections.find(section => section.name === name).id)));
+    return Object.fromEntries(groups.flat().filter(row => Object.hasOwn(values, row.name)).map(row => [row.name, row]));
+  };
+  const check = (entries, expected) =>
+    assert.deepEqual(Object.fromEntries(Object.entries(entries).map(([name, row]) => [name, row.value])), expected);
+  const empty = Buffer.from(stock);
+  empty.fill(0xFF, prefsAddr, prefsAddr + 32);
+  await boot(writeFixture(dir + '/defaults-empty.bin', empty), 752, async radio => {
+    check(await rows(radio), values);
+    const state = async () => (await radio.cmd('state'))[0];
+    const uptime = async () => Number(/up_ms (\d+)/.exec(await state())[1]);
+    const wait = async ms => {
+      const first = await uptime();
+      while (await uptime() - first < ms) await radio.cmd('ping');
+    };
+    for (const key of ['MENU', '7']) {
+      await radio.cmd(`key ${key} 70`);
+      await wait(250);
+    }
+    const screen = (await radio.cmd('screen')).join('\n');
+    assert.match(screen, /SYSTEM\s+01\/\d{2}/, 'the System section starts at 01');
+    await wait(28_500);
+    assert.match(await state(), /screen MENU/);
+    await wait(2_000);
+    assert.match(await state(), /screen MAIN/, 'the menu closes after 30 seconds');
+  });
+
+  const config = Buffer.alloc(0x60);
+  config[3] = 3;     // factory firmware's backlight
+  config[0x21] = 1;  // factory firmware's 10-second menu timeout
+  config.writeUInt16LE(crc16(config.subarray(0, 0x5E)), 0x5E);
+  const fresh = Buffer.from(empty);
+  config.copy(fresh, 0x9010);
+  const saved = dir + '/defaults-saved.bin';
+  await boot(writeFixture(dir + '/defaults-factory.bin', fresh), 752, async radio => {
+    check(await rows(radio), values);
+    await radio.dump(saved);
+  });
+  const result = readFileSync(saved);
+  assert.equal(result.toString('ascii', prefsAddr, prefsAddr + 4), 'SQL1');
+  assert.equal(result[prefsAddr + 8] & 2, 2, 'per-section numbering is saved');
+  assert.equal(result[0x9010 + 0x60 + 0x21], 5, 'first installation saves the 30-second stock menu timer');
+  await boot(saved, 752, async radio => {
+    const current = await rows(radio);
+    check(current, values);
+    for (const [name, [choice, expected]] of Object.entries(choices))
+      assert.equal((await putSetting(radio, current[name].id, choice)).value, expected, name);
+    await radio.dump(saved);
+  });
+  await boot(saved, 752, async radio =>
+    check(await rows(radio), Object.fromEntries(Object.entries(choices).map(([name, [, value]]) => [name, value]))));
+
+  const legacy = Buffer.from(fresh);
+  config[0x40] = 0xA5;  // an old Open settings log, with the original standby LED bit turned off
+  config.writeUInt16LE(crc16(config.subarray(0, 0x5E)), 0x5E);
+  config.copy(legacy, 0x9010);
+  await boot(writeFixture(dir + '/defaults-legacy.bin', legacy), 752, async radio => {
+    const current = await rows(radio);
+    assert.deepEqual(['BACKLIGHT', 'MENU EXIT', 'AWAKE LED'].map(name => current[name].value), ['15S', '10S', 'OFF']);
+  });
+  console.log('The new profile applies to erased and factory settings. Saved SQ3A and older Open preferences persist.');
+  process.exit(0);
+}
 
 if (process.argv.includes('--installer-layout-defaults')) {
   const clean = Buffer.from(stock);

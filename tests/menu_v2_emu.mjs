@@ -193,7 +193,7 @@ if (numbering) {
     const sections = (await readConf(radio)).sections;
     const system = await readSection(radio, sections.find(s => s.name === 'SYSTEM').id);
     assert.equal(system.find(row => row.name === 'TOT SOUND').value, 'OFF');
-    await radio.keys('MENU', '7', '2', '1', 'MENU');
+    await radio.keys('MENU', '7', '1', '9', 'MENU');
     await radio.screen('NUMERACJA MENU', 'WG DZIALOW');
     await radio.keys('UP', 'MENU', 'EXIT', 'EXIT', 'MENU');
     await radio.screen('06 WYGLAD', '07 SYSTEM');

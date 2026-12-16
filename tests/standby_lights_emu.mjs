@@ -35,6 +35,8 @@ for (const value of settings.subarray(0, 0x5E)) {
 }
 settings.writeUInt16LE(crc, 0x5E);
 image.set(settings, 0x9010);
+image.write('SQL1', 0xA920); // saved preferences from before the low-battery alert
+image.fill(0, 0xA924, 0xA940);
 image[0xF000] = 0;
 image.set([138, 153, 164, 174, 184, 205], 0xF200); // synthetic calibration
 mkdirSync('build/tmp', { recursive: true });

@@ -118,6 +118,8 @@ W **kroku 2 instalatora → Pierwsze uruchomienie** wybierz język menu oraz **U
 
 Ustawienia trafiają do kompilacji z instalatora i służą do pierwszej konfiguracji radia bez zapisanych preferencji SQ3A. Aktualizacja zachowuje zapisane preferencje i tryb VFO. Opcja wyłączenia dolnej belki ikon działa w widoku dwóch VFO.
 
+Domyślnie podświetlenie i limit bezczynności menu wynoszą 30 s. Menu numeruje pozycje od 01 w każdym dziale, a **A/B** otwiera listę z numeracją globalną. W widoku dwóch VFO belka ikon jest wyłączona. Jeden VFO pokazuje historię RX/TX i wykres. S-metr pokazuje jednostki S z uśrednianiem 500 ms. W czuwaniu dioda pulsuje co 5 s, a niski poziom baterii sygnalizuje dwoma krótkimi czerwonymi błyskami.
+
 Wybierz **Nazwa i bateria**, **Logo projektu** albo **Od razu ekran VFO**. Po instalacji możesz zmienić te ustawienia w **MENU → WYŚWIETLANIE → JĘZYK** i **EKRAN STARTOWY**. Własny obraz wgrasz z instalatora po podłączeniu radia.
 
 W trybie **Nazwa i bateria** na czarnym tle pojawia się zielona nazwa urządzenia. Pod nią mniejszą czcionką widać procent naładowania i napięcie baterii, np. **93% / 8,17 V**. Procent uwzględnia kalibrację wskaźnika baterii. Nazwę można ustawić w **MENU → WYŚWIETLANIE → NAZWA RADIA** lub w **Remote → Tools → RADIO NAME**. Mieści do 12 znaków i jest też używana w Bluetooth. Dłuższy napis dzieli się na dwie linie.
