@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The thick S-meter fills green through S9 and uses the same color as the thin scale above S9.
+
 - **Visit statistics** lets visitors opt in to UV‑5R Mini page view measurement in SQ3A Statistics and withdraw their choice.
 
 - **VFO Highlight → Background** makes the active VFO easier to spot on a black display with a stronger navy tint.

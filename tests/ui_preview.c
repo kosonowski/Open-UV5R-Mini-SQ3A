@@ -341,8 +341,9 @@ int main(int argc, char **argv)
 		m.side[1].signal_dbm = -63;
 		m.mw_elapsed_s = 18;
 		UI_MainDraw(&m, false);
-		if (fb[71][99] != COLOR_RX || fb[71][100] != COLOR_FAINT || fb[71][122] != COLOR_FAINT) {
-			puts("FAIL: S9+30 must half-fill the +40 segment on VFO B");
+		if (fb[71][74] != COLOR_RX || fb[71][76] != COLOR_WARN || fb[71][99] != COLOR_WARN ||
+		    fb[71][100] != COLOR_FAINT || fb[71][122] != COLOR_FAINT) {
+			puts("FAIL: thick S-meter must use green through S9 and amber above it, including a partial block");
 			return 1;
 		}
 		for (unsigned x = 0; x < LCD_WIDTH; x++) {
@@ -358,6 +359,12 @@ int main(int argc, char **argv)
 		UI_MainDraw(&m, false);
 		if (drawn) {
 			puts("FAIL: unchanged large VFO redraws pixels");
+			return 1;
+		}
+		m.side[1].signal_dbm = -93;
+		UI_MainDraw(&m, false);
+		if (fb[71][74] != COLOR_RX || fb[71][76] != COLOR_FAINT || fb[71][99] != COLOR_FAINT) {
+			puts("FAIL: falling back to S9 must clear the amber fill");
 			return 1;
 		}
 		m.side[0].state = UI_STATE_TX;

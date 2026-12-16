@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Gruby S-metr jest zielony do S9 włącznie. Powyżej S9 używa tego samego koloru co cienka skala.
+
 - Menu **Statystyki odwiedzin** pozwala dobrowolnie włączyć pomiar odsłon UV‑5R Mini w panelu SQ3A Statistics i wycofać zgodę.
 
 - Tryb **Oznaczenie VFO → Tło** wyróżnia aktywne VFO wyraźniejszym granatem na czarnym ekranie.

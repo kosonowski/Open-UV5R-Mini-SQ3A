@@ -718,7 +718,7 @@ static void draw_block_scale(int delta, int previous, uint8_t y, bool compact, b
 		if (fill < width)
 			ST7735S_FillRect(x + fill, y, width - fill, LARGE_METER_H, COLOR_FAINT);
 		if (fill)
-			ST7735S_FillRect(x, y, fill, LARGE_METER_H, COLOR_RX);
+			ST7735S_FillRect(x, y, fill, LARGE_METER_H, i < 9 ? COLOR_RX : COLOR_WARN);
 		if (i >= 9 || (compact ? i % 4 == 0 : i % 2 == 0))
 			scale_label(i < 9 ? i + 1 : (i - 8) * 0x20, x + (width + 1) / 2, y + 1u,
 			            compact ? 74 : 122, fill >= width - 1 ? COLOR_BG : COLOR_TEXT);
