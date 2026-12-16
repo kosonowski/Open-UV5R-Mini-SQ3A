@@ -8,6 +8,9 @@ export function initRadioGallery(gallery, labels) {
   const status = gallery.querySelector('[data-gallery-status]');
   const preview = document.querySelector('.screenshot-preview');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const wide = matchMedia('(min-width: 48rem)');
+  const cards = panels.map(panel => [...panel.querySelectorAll('figure')]);
+  let pages = [];
   let current = -1;
   let playing = !motion.matches;
   let inView = !('IntersectionObserver' in window);
@@ -16,12 +19,12 @@ export function initRadioGallery(gallery, labels) {
 
   panels.forEach((panel, index) => {
     panel.setAttribute('aria-label', buttons[index].textContent);
-    for (const card of panel.querySelectorAll('figure')) {
-      const title = card.querySelector('h3').textContent;
+    for (const card of cards[index]) {
+      const title = card.querySelector('figcaption').textContent;
       card.querySelector('img').alt = title;
       const link = card.querySelector('a');
       link.dataset.screenshotPreview = title;
-      link.setAttribute('aria-label', `${labels.enlarge} ${title}`);
+      link.setAttribute('aria-label', labels.enlarge(title));
     }
   });
 
@@ -39,19 +42,34 @@ export function initRadioGallery(gallery, labels) {
   }
 
   function show(index, direction = '', manual = false) {
-    const next = (index + panels.length) % panels.length;
-    if (next !== current) {
-      if (current >= 0) {
-        panels[current].hidden = true;
-        buttons[current].removeAttribute('aria-current');
-      }
-      current = next;
-      panels[current].dataset.direction = direction;
-      panels[current].hidden = false;
-      buttons[current].setAttribute('aria-current', 'true');
-      if (manual) status.textContent = buttons[current].textContent;
+    const next = (index + pages.length) % pages.length;
+    const { category, start, end } = pages[next];
+    const previous = panels.findIndex(panel => !panel.hidden);
+    if (previous >= 0 && previous !== category) {
+      panels[previous].hidden = true;
+      buttons[previous].removeAttribute('aria-current');
+    }
+    const panel = panels[category];
+    cards[category].forEach((card, i) => { card.hidden = i < start || i >= end; });
+    panel.dataset.direction = direction;
+    panel.hidden = false;
+    buttons[category].setAttribute('aria-current', 'true');
+    current = next;
+    if (manual) {
+      const first = pages.findIndex(page => page.category === category);
+      const total = pages.filter(page => page.category === category).length;
+      status.textContent = labels.page(buttons[category].textContent, next - first + 1, total);
     }
     schedule();
+  }
+
+  function paginate() {
+    const { category: selected, start: seen } = pages[current] ?? { category: 0, start: 0 };
+    const size = wide.matches ? 4 : 2;
+    pages = cards.flatMap((group, category) =>
+      Array.from({ length: Math.ceil(group.length / size) }, (_, index) =>
+        ({ category, start: index * size, end: (index + 1) * size })));
+    show(pages.findIndex(page => page.category === selected && page.start <= seen && seen < page.end));
   }
 
   function setPlaying(value) {
@@ -60,9 +78,11 @@ export function initRadioGallery(gallery, labels) {
     schedule();
   }
 
-  buttons.forEach((button, index) => button.addEventListener('click', () => {
-    show(index, index < current ? 'backward' : 'forward', true);
+  buttons.forEach((button, category) => button.addEventListener('click', () => {
+    const page = pages.findIndex(entry => entry.category === category);
+    show(page, page < current ? 'backward' : 'forward', true);
   }));
+  wide.addEventListener('change', paginate);
   for (const button of controls.querySelectorAll('[data-gallery-direction]')) {
     const step = Number(button.dataset.galleryDirection);
     button.addEventListener('click', () => show(current + step, step < 0 ? 'backward' : 'forward', true));
@@ -85,6 +105,6 @@ export function initRadioGallery(gallery, labels) {
   }
 
   controls.hidden = categories.hidden = false;
-  show(0);
+  paginate();
   setPlaying(playing);
 }

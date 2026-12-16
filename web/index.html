@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="img/app-180.png">
 <meta name="apple-mobile-web-app-title" content="SQ3A Edition">
 <meta name="theme-color" content="#f4f7fb">
-<link rel="stylesheet" href="site.css?v=radio-gallery">
+<link rel="stylesheet" href="site.css?v=gallery-all">
 <link rel="stylesheet" href="screenshot-preview.css?v=lcd-capture">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="startup.css?v=1">
@@ -71,17 +71,19 @@
       <h2 id="radio-screens-title" data-i18n="radio-screens">On the radio</h2>
       <div class="radio-gallery-controls" data-gallery-controls hidden>
         <button type="button" data-gallery-play data-i18n="gallery-pause">Pause</button>
-        <button type="button" data-gallery-direction="-1" aria-label="Previous category"><span aria-hidden="true">‹</span></button>
-        <button type="button" data-gallery-direction="1" aria-label="Next category"><span aria-hidden="true">›</span></button>
+        <button type="button" data-gallery-direction="-1" aria-label="Previous slide"><span aria-hidden="true">‹</span></button>
+        <button type="button" data-gallery-direction="1" aria-label="Next slide"><span aria-hidden="true">›</span></button>
       </div>
     </div>
     <div class="radio-gallery-categories" data-gallery-categories role="group" aria-label="Radio screen categories" hidden>
-      <button type="button" id="gallery-day-night" aria-controls="gallery-panel-day-night" data-i18n="gallery-day-night">Day &amp; night</button>
-      <button type="button" id="gallery-vfo" aria-controls="gallery-panel-vfo" data-i18n="gallery-vfo">VFO modes</button>
-      <button type="button" id="gallery-skins" aria-controls="gallery-panel-skins" data-i18n="gallery-skins">Skins</button>
-      <button type="button" id="gallery-tools" aria-controls="gallery-panel-tools" data-i18n="gallery-tools">Utilities</button>
-      <button type="button" id="gallery-bluetooth" aria-controls="gallery-panel-bluetooth" data-i18n="gallery-bluetooth">Connectivity</button>
-      <button type="button" id="gallery-games" aria-controls="gallery-panel-games" data-i18n="gallery-games">Games</button>
+      <button type="button" aria-controls="gallery-panel-day-night" data-i18n="gallery-day-night">Day &amp; night</button>
+      <button type="button" aria-controls="gallery-panel-vfo" data-i18n="gallery-vfo">VFO modes</button>
+      <button type="button" aria-controls="gallery-panel-skins" data-i18n="gallery-skins">Skins</button>
+      <button type="button" aria-controls="gallery-panel-menu" data-i18n="gallery-menu">Menu and startup</button>
+      <button type="button" aria-controls="gallery-panel-tools" data-i18n="gallery-tools">Utilities</button>
+      <button type="button" aria-controls="gallery-panel-listen" data-i18n="gallery-listen">Reception apps</button>
+      <button type="button" aria-controls="gallery-panel-bluetooth" data-i18n="gallery-bluetooth">Connectivity</button>
+      <button type="button" aria-controls="gallery-panel-games" data-i18n="gallery-games">Games</button>
     </div>
     <div class="radio-gallery-track" data-gallery-track>
       <div class="radio-gallery-panel" id="gallery-panel-day-night" role="group" aria-label="Day &amp; night">
@@ -89,39 +91,57 @@
           <a href="img/main_daylight.png" data-screenshot-preview data-radio-lcd>
             <img src="img/main_daylight.png" width="128" height="128" loading="lazy" alt="Daylight display">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-daylight">Daylight display</h3>
-            <p data-i18n="screen-daylight-desc">A white background and dark text make the radio easier to read in bright light.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-daylight">Daylight display</figcaption>
         </figure>
         <figure class="radio-gallery-card">
           <a href="img/main_night.png" data-screenshot-preview data-radio-lcd>
             <img src="img/main_night.png" width="128" height="128" loading="lazy" alt="Dark display">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-night">Dark display</h3>
-            <p data-i18n="screen-night-desc">The dark palette makes the display less distracting after dark. Compare the same two channels in both views.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-night">Dark display</figcaption>
         </figure>
       </div>
       <div class="radio-gallery-panel" id="gallery-panel-vfo" role="group" aria-label="VFO modes" hidden>
         <figure class="radio-gallery-card">
           <a href="img/main_sr3po_direct.png" data-screenshot-preview>
-            <img src="img/main_sr3po_direct.png" width="512" height="512" loading="lazy" alt="Dual VFO">
+            <img src="img/main_sr3po_direct.png" width="512" height="512" loading="lazy" alt="Two VFOs">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-sr3po">Dual VFO</h3>
-            <p data-i18n="screen-sr3po-desc">View the SR3PO repeater and the simplex frequency 145.550 MHz together, with an S-meter on the active receiver.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-sr3po">Two VFOs</figcaption>
         </figure>
         <figure class="radio-gallery-card">
           <a href="img/radio-lcd-multiwatch.png" data-screenshot-preview data-radio-lcd>
             <img src="img/radio-lcd-multiwatch.png" width="128" height="128" loading="lazy" alt="Multiwatch">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-multiwatch">Multiwatch</h3>
-            <p data-i18n="screen-multiwatch-desc">VFO-B scans selected channels and zones. The screen shows the last active channel and what is being scanned.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-multiwatch">Multiwatch</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/main_names.png" data-screenshot-preview>
+            <img src="img/main_names.png" width="512" height="512" loading="lazy" alt="Large channel names">
+          </a>
+          <figcaption data-i18n="screen-large-names">Large channel names</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/main_names_rx.png" data-screenshot-preview>
+            <img src="img/main_names_rx.png" width="512" height="512" loading="lazy" alt="Large names during reception">
+          </a>
+          <figcaption data-i18n="screen-large-names-rx">Large names during reception</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/main_rx.png" data-screenshot-preview>
+            <img src="img/main_rx.png" width="512" height="512" loading="lazy" alt="Reception">
+          </a>
+          <figcaption data-i18n="screen-main-rx">Reception</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/main_cw.png" data-screenshot-preview>
+            <img src="img/main_cw.png" width="512" height="512" loading="lazy" alt="Morse during reception">
+          </a>
+          <figcaption data-i18n="screen-main-cw">Morse during reception</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/main_idle.png" data-screenshot-preview>
+            <img src="img/main_idle.png" width="512" height="512" loading="lazy" alt="Standby">
+          </a>
+          <figcaption data-i18n="screen-main-idle">Standby</figcaption>
         </figure>
       </div>
       <div class="radio-gallery-panel" id="gallery-panel-skins" role="group" aria-label="Skins" hidden>
@@ -129,19 +149,39 @@
           <a href="img/main_neon.png" data-screenshot-preview data-radio-lcd>
             <img src="img/main_neon.png" width="128" height="128" loading="lazy" alt="Neon Docks">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-skin-neon">Neon Docks</h3>
-            <p data-i18n="screen-skin-neon-desc">A cyan-accented skin for the radio display. The palette applies to the channel names, indicators and menus.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-skin-neon">Neon Docks</figcaption>
         </figure>
         <figure class="radio-gallery-card">
           <a href="img/app_skins_en.png" data-screenshot-preview data-radio-lcd>
             <img src="img/app_skins_en.png" data-screen-pl="img/app_skins_pl.png" width="128" height="128" loading="lazy" alt="Skin editor">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-skin-editor">Skin editor</h3>
-            <p data-i18n="screen-skin-editor-desc">Preview the built-in palettes or create your own. The radio can store six named custom skins.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-skin-editor">Skin editor</figcaption>
+        </figure>
+      </div>
+      <div class="radio-gallery-panel" id="gallery-panel-menu" role="group" aria-label="Menu and startup" hidden>
+        <figure class="radio-gallery-card">
+          <a href="img/menu.png" data-screenshot-preview>
+            <img src="img/menu.png" width="512" height="512" loading="lazy" alt="Radio menu">
+          </a>
+          <figcaption data-i18n="screen-menu">Radio menu</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/startup-text-en.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/startup-text-en.png" data-screen-pl="img/startup-text-pl.png" width="128" height="128" loading="lazy" alt="Name and battery at startup">
+          </a>
+          <figcaption data-i18n="screen-startup-text">Name and battery at startup</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/startup-logo-en.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/startup-logo-en.png" data-screen-pl="img/startup-logo-pl.png" width="128" height="128" loading="lazy" alt="Boot logo">
+          </a>
+          <figcaption data-i18n="screen-startup-logo">Boot logo</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_sysinfo.png" data-screenshot-preview>
+            <img src="img/app_sysinfo.png" width="512" height="512" loading="lazy" alt="System information">
+          </a>
+          <figcaption data-i18n="screen-sysinfo">System information</figcaption>
         </figure>
       </div>
       <div class="radio-gallery-panel" id="gallery-panel-tools" role="group" aria-label="Utilities" hidden>
@@ -149,19 +189,99 @@
           <a href="img/app_battery_en.png" data-screenshot-preview data-radio-lcd>
             <img src="img/app_battery_en.png" data-screen-pl="img/app_battery_pl.png" width="128" height="128" loading="lazy" alt="Battery history">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-battery">Battery history</h3>
-            <p data-i18n="screen-battery-desc">See how the charge level changes over time. The add-on also shows voltage and lets you calibrate the reading.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-battery">Battery history</figcaption>
         </figure>
         <figure class="radio-gallery-card">
           <a href="img/app_repeaters_en.png" data-screenshot-preview data-radio-lcd>
             <img src="img/app_repeaters_en.png" data-screen-pl="img/app_repeaters_pl.png" width="128" height="128" loading="lazy" alt="FM repeaters">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-repeaters">FM repeaters</h3>
-            <p data-i18n="screen-repeaters-desc">Search by call sign or region. Listen to a repeater, assign it to a VFO, or save it as a channel.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-repeaters">FM repeaters</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_meter.png" data-screenshot-preview>
+            <img src="img/app_meter.png" width="512" height="512" loading="lazy" alt="Signal meter">
+          </a>
+          <figcaption data-i18n="screen-meter">Signal meter</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_taskman_en.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/app_taskman_en.png" data-screen-pl="img/app_taskman_pl.png" width="128" height="128" loading="lazy" alt="Task manager">
+          </a>
+          <figcaption data-i18n="screen-taskman">Task manager</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_channels.png" data-screenshot-preview>
+            <img src="img/app_channels.png" width="512" height="512" loading="lazy" alt="Channel list">
+          </a>
+          <figcaption data-i18n="screen-channels">Channel list</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_fcopy.png" data-screenshot-preview>
+            <img src="img/app_fcopy.png" width="512" height="512" loading="lazy" alt="Frequency copy">
+          </a>
+          <figcaption data-i18n="screen-frequency-copy">Frequency copy</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_freqlist.png" data-screenshot-preview>
+            <img src="img/app_freqlist.png" width="512" height="512" loading="lazy" alt="Frequency list">
+          </a>
+          <figcaption data-i18n="screen-frequency-list">Frequency list</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_spectrum.png" data-screenshot-preview>
+            <img src="img/app_spectrum.png" width="512" height="512" loading="lazy" alt="Spectrum">
+          </a>
+          <figcaption data-i18n="screen-spectrum">Spectrum</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_waterfall.png" data-screenshot-preview>
+            <img src="img/app_waterfall.png" width="512" height="512" loading="lazy" alt="Waterfall">
+          </a>
+          <figcaption data-i18n="screen-waterfall">Waterfall</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_antenna.png" data-screenshot-preview>
+            <img src="img/app_antenna.png" width="512" height="512" loading="lazy" alt="Antenna calculator">
+          </a>
+          <figcaption data-i18n="screen-antenna">Antenna calculator</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_timer.png" data-screenshot-preview>
+            <img src="img/app_timer.png" width="512" height="512" loading="lazy" alt="Timer">
+          </a>
+          <figcaption data-i18n="screen-timer">Timer</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_hamref.png" data-screenshot-preview>
+            <img src="img/app_hamref.png" width="512" height="512" loading="lazy" alt="Ham reference">
+          </a>
+          <figcaption data-i18n="screen-ham-reference">Ham reference</figcaption>
+        </figure>
+      </div>
+      <div class="radio-gallery-panel" id="gallery-panel-listen" role="group" aria-label="Reception apps" hidden>
+        <figure class="radio-gallery-card">
+          <a href="img/app_fm_rds.png" data-screenshot-preview>
+            <img src="img/app_fm_rds.png" width="512" height="512" loading="lazy" alt="FM radio with RDS">
+          </a>
+          <figcaption data-i18n="screen-fm">FM radio with RDS</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_heard.png" data-screenshot-preview>
+            <img src="img/app_heard.png" width="512" height="512" loading="lazy" alt="Recently heard">
+          </a>
+          <figcaption data-i18n="screen-heard">Recently heard</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_weather.png" data-screenshot-preview>
+            <img src="img/app_weather.png" width="512" height="512" loading="lazy" alt="Weather channels">
+          </a>
+          <figcaption data-i18n="screen-weather">Weather channels</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_marine.png" data-screenshot-preview>
+            <img src="img/app_marine.png" width="512" height="512" loading="lazy" alt="Marine channels">
+          </a>
+          <figcaption data-i18n="screen-marine">Marine channels</figcaption>
         </figure>
       </div>
       <div class="radio-gallery-panel" id="gallery-panel-bluetooth" role="group" aria-label="Connectivity" hidden>
@@ -169,19 +289,31 @@
           <a href="img/app_btinfo_en.png" data-screenshot-preview data-radio-lcd>
             <img src="img/app_btinfo_en.png" data-screen-pl="img/app_btinfo_pl.png" width="128" height="128" loading="lazy" alt="Bluetooth information">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-bt-status">Bluetooth information</h3>
-            <p data-i18n="screen-bt-status-desc">Check the Bluetooth mode, radio address and current connection status directly on the radio.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-bt-status">Bluetooth information</figcaption>
         </figure>
         <figure class="radio-gallery-card">
           <a href="img/app_bt_cps_en.png" data-screenshot-preview data-radio-lcd>
             <img src="img/app_bt_cps_en.png" data-screen-pl="img/app_bt_cps_pl.png" width="128" height="128" loading="lazy" alt="Bluetooth programming">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-bt-cps">Bluetooth programming</h3>
-            <p data-i18n="screen-bt-cps-desc">Open the programming mode to read or edit channels and settings from the programmer.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-bt-cps">Bluetooth programming</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_morse.png" data-screenshot-preview>
+            <img src="img/app_morse.png" width="512" height="512" loading="lazy" alt="Morse">
+          </a>
+          <figcaption data-i18n="screen-morse">Morse</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_cwbeacon.png" data-screenshot-preview>
+            <img src="img/app_cwbeacon.png" width="512" height="512" loading="lazy" alt="CW beacon">
+          </a>
+          <figcaption data-i18n="screen-cw-beacon">CW beacon</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_rns_tnc.png" data-screenshot-preview>
+            <img src="img/app_rns_tnc.png" width="256" height="256" loading="lazy" alt="RNS TNC">
+          </a>
+          <figcaption data-i18n="screen-rns-tnc">RNS TNC</figcaption>
         </figure>
       </div>
       <div class="radio-gallery-panel" id="gallery-panel-games" role="group" aria-label="Games" hidden>
@@ -189,19 +321,31 @@
           <a href="img/app_minisiege.png" data-screenshot-preview>
             <img src="img/app_minisiege.png" width="256" height="256" loading="lazy" alt="Mini Siege">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-siege">Mini Siege</h3>
-            <p data-i18n="screen-siege-desc">Gather gold, train units and attack the opposing castle in a miniature real-time strategy game.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-siege">Mini Siege</figcaption>
         </figure>
         <figure class="radio-gallery-card">
           <a href="img/app_snake.png" data-screenshot-preview>
             <img src="img/app_snake.png" width="512" height="512" loading="lazy" alt="Snake">
           </a>
-          <figcaption>
-            <h3 data-i18n="screen-snake">Snake</h3>
-            <p data-i18n="screen-snake-desc">Steer the snake with the radio keypad. Collect food while avoiding the walls and your own tail.</p>
-          </figcaption>
+          <figcaption data-i18n="screen-snake">Snake</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_breakout.png" data-screenshot-preview>
+            <img src="img/app_breakout.png" width="512" height="512" loading="lazy" alt="Breakout">
+          </a>
+          <figcaption data-i18n="screen-breakout">Breakout</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_dodge.png" data-screenshot-preview>
+            <img src="img/app_dodge.png" width="512" height="512" loading="lazy" alt="Dodge">
+          </a>
+          <figcaption data-i18n="screen-dodge">Dodge</figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_reflex.png" data-screenshot-preview>
+            <img src="img/app_reflex.png" width="512" height="512" loading="lazy" alt="Reflex">
+          </a>
+          <figcaption data-i18n="screen-reflex">Reflex</figcaption>
         </figure>
       </div>
     </div>
@@ -221,14 +365,14 @@
 
   <section class="sq3a-section" id="firmware" aria-labelledby="firmware-title">
     <h2 id="firmware-title" data-i18n="firmware-title">About the firmware</h2>
-    <p data-i18n="firmware-intro">SQ3A Edition is open-source firmware for the Baofeng UV-5R Mini, based on Open UV-5R Mini. It adds Polish menus and expands scanning, customisation and radio programming.</p>
+    <p data-i18n="firmware-intro">SQ3A Edition is open-source firmware for the Baofeng UV-5R Mini, based on Open UV-5R Mini. It brings Polish menus to the radio and gives you more control over what you listen to, how you set up the display, and how you organise your channels.</p>
     <ul class="firmware-features">
-      <li><strong data-i18n="firmware-menu">Menu and shortcuts.</strong> <span data-i18n="firmware-menu-text">Setting descriptions on the radio, assignable buttons and an option to turn off DTMF decoding.</span></li>
-      <li><strong data-i18n="firmware-watch">Multiwatch VFO-B.</strong> <span data-i18n="firmware-watch-text">Keep VFO-A as the priority and scan selected channels or zones on B.</span></li>
-      <li><strong data-i18n="firmware-display">Display and signal.</strong> <span data-i18n="firmware-display-text">Adjustable S-meter and dBm refresh, custom radio skins and a white-background daylight mode.</span></li>
-      <li><strong data-i18n="firmware-programmer">Channels and repeaters.</strong> <span data-i18n="firmware-programmer-text">Edit and reorder channels, organise zones and import Polish FM repeaters in your browser.</span></li>
-      <li><strong data-i18n="firmware-remote">Remote control.</strong> <span data-i18n="firmware-remote-text">View the screen and use the radio keypad from the browser over Bluetooth or a cable.</span></li>
-      <li><strong data-i18n="firmware-aprs">APRS and radio apps.</strong> <span data-i18n="firmware-aprs-text">Install the APRS module with a Polish frequency profile.</span></li>
+      <li><strong data-i18n="firmware-menu">Menu and shortcuts.</strong> <span data-i18n="firmware-menu-text">The radio explains what each setting does. Hold MENU to open the quick menu and use the number keys to reach the settings and apps you use regularly.</span></li>
+      <li><strong data-i18n="firmware-watch">Multiwatch VFO-B.</strong> <span data-i18n="firmware-watch-text">Say SR3PO is your main repeater and you also want to hear nearby stations. Leave SR3PO on VFO-A and choose channels or entire zones for VFO-B to scan. The radio checks A between scans on B. When it hears a signal on B, it pauses on that channel so you can listen and reply with PTT-B.</span></li>
+      <li><strong data-i18n="firmware-display">Display and signal strength.</strong> <span data-i18n="firmware-display-text">Show one VFO or both, and choose a thin or thick S-meter with an optional dBm reading. You can show larger channel names, slow the meter refresh for easier reading and switch to a white background in bright light.</span></li>
+      <li><strong data-i18n="firmware-programmer">Channels and repeaters.</strong> <span data-i18n="firmware-programmer-text">Read the channel list into your browser, select several entries to move them together, and group them into zones. Search the Polish repeater directory by call sign, town or frequency and add the entries you want to keep.</span></li>
+      <li><strong data-i18n="firmware-remote">Remote control.</strong> <span data-i18n="firmware-remote-text">Connect the radio over Bluetooth or with a cable to view its screen and use the keypad from the browser. The same program lets you check for firmware and add-on updates.</span></li>
+      <li><strong data-i18n="firmware-aprs">APRS and radio apps.</strong> <span data-i18n="firmware-aprs-text">Add-ons run directly on the radio. Check battery history or select a repeater from the built-in list. The APRS add-on includes a Polish frequency profile. If reception gives you trouble, the browser diagnostics show what reaches the modem and decoder live.</span></li>
     </ul>
     <p><a href="about.html" data-i18n="firmware-details">See the full feature overview</a></p>
     <div class="firmware-status">
@@ -250,7 +394,7 @@
     </ul>
   </section>
 </main>
-<script type="module" src="home.js?v=radio-gallery"></script>
+<script type="module" src="home.js?v=gallery-all"></script>
 <script type="module" src="lib/pwa.js"></script>
 </body>
 </html>
