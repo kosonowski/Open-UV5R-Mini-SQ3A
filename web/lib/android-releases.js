@@ -1,6 +1,17 @@
 // Android app versions, newest first. These entries are independent of firmware releases.
 export default [
   {
+    version: '0.2.14',
+    pl: { topic: 'Wygląd i katalog dodatków', changes: [
+      'Programator używa nazwy Wygląd dla sekcji ustawień ekranu.',
+      'Katalog prezentuje aplikację Przemienniki.',
+    ] },
+    en: { topic: 'Appearance and add-ons', changes: [
+      'The programmer uses Appearance for the screen settings section.',
+      'The catalogue features the Repeaters app.',
+    ] },
+  },
+  {
     version: '0.2.13',
     pl: {
       topic: 'Nowy adres serwisu i ekran startowy',

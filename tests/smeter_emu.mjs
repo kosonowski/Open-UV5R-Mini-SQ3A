@@ -94,7 +94,7 @@ writeFileSync(filename, flash);
 let radio = new Radio(filename);
 try {
   const rows = [];
-  for (const section of ['CHANNEL', 'SCAN', 'SYSTEM', 'DISPLAY'])
+  for (const section of ['CHANNEL', 'SCAN', 'SYSTEM', 'APPEARANCE'])
     rows.push(...await radio.section(section));
   const set = (name, value) => putSetting(radio, rows.find(row => row.name === name).id, value);
   assert.equal(rows.find(row => row.name === 'S-METER').value, 'S + DBM');
@@ -166,7 +166,7 @@ try {
   radio.proc.kill();
 
   radio = new Radio(saved);
-  const smeter = (await radio.section('DISPLAY')).find(row => row.name === 'S-METER');
+  const smeter = (await radio.section('APPEARANCE')).find(row => row.name === 'S-METER');
   assert.equal(smeter.value, 'OFF');
   await set('WATCH MODE', 1);
   await set('FREQUENCY', '145.520');
@@ -196,7 +196,7 @@ try {
   radio.proc.kill();
 
   radio = new Radio(enabled);
-  const display = await radio.section('DISPLAY');
+  const display = await radio.section('APPEARANCE');
   assert.equal(display.find(row => row.name === 'S-METER').value, 'DBM ONLY');
   assert.equal(display.find(row => row.name === 'S-METER RATE').value, '300 MS');
   assert.equal((await radio.section('SYSTEM')).find(row => row.name === 'LED INTERVAL').value, '12S');

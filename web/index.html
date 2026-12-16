@@ -12,11 +12,11 @@
 <meta property="og:title" content="UV-5R Mini · SQ3A Edition">
 <meta property="og:description" content="Otwarte oprogramowanie do radiotelefonu UV-5R Mini z polskim menu, Multiwatch i APRS. Zainstaluj firmware i zarządzaj kanałami z przeglądarki.">
 <meta property="og:url" content="https://uv5r.sq3a.pl/">
-<meta property="og:image" content="https://uv5r.sq3a.pl/img/sq3a-og-v1.jpg">
+<meta property="og:image" content="https://uv5r.sq3a.pl/img/sq3a-og-v2.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ilustracja radiotelefonu na granatowym tle z podpisem UV-5R Mini, SQ3A Edition.">
+<meta property="og:image:alt" content="Zielony UV-5R Mini, powiększony ekran radia oraz podpis SQ3A Edition.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="app.webmanifest">
@@ -43,13 +43,47 @@
       <p class="small sq3a-byline">Artur Kosonowski · <a href="https://sq3a.pl/">SQ3A.pl</a></p>
     </div>
     <figure class="sq3a-radio-shot">
-      <img class="sq3a-radio-photo" src="img/uv5r-radio-sq3a.webp" width="576" height="1023" fetchpriority="high"
-        alt="Green Baofeng UV-5R Mini with Multiwatch active">
+      <div class="sq3a-radio-visual">
+        <img class="sq3a-radio-photo" src="img/uv5r-radio-sq3a.webp" width="576" height="1023" fetchpriority="high"
+          alt="Green Baofeng UV-5R Mini with Multiwatch active">
+        <a class="sq3a-radio-lens" href="img/uv5r-radio-sq3a.webp" data-screenshot-preview data-radio-lcd>
+          <span class="radio-lcd-crop">
+            <img src="img/uv5r-radio-sq3a.webp" width="576" height="1023" alt="Enlarge the photographed LCD">
+          </span>
+        </a>
+      </div>
       <figcaption>
-        <a id="radio-screenshot" class="screenshot-link" href="img/main_names.png" data-screenshot-preview
+        <a class="screenshot-link" href="img/uv5r-radio-sq3a.webp" data-screenshot-preview data-radio-lcd
           data-i18n="enlarge-radio-screen">Enlarge radio screen</a>
       </figcaption>
     </figure>
+  </section>
+
+  <section class="sq3a-section" aria-labelledby="radio-screens-title">
+    <h2 id="radio-screens-title" data-i18n="radio-screens">On the radio</h2>
+    <div class="sq3a-screen-grid">
+      <figure>
+        <a href="img/main_sr3po_direct.png" data-screenshot-preview>
+          <img src="img/main_sr3po_direct.png" width="128" height="128" loading="lazy"
+            alt="SR3PO on VFO-A and simplex 145.550 MHz on VFO-B">
+        </a>
+        <figcaption data-i18n="screen-sr3po">SR3PO and simplex 145.550 MHz</figcaption>
+      </figure>
+      <figure>
+        <a href="img/app_battery_en.png" data-screenshot-preview>
+          <img src="img/app_battery_en.png" data-screen-pl="img/app_battery_pl.png" width="128" height="128" loading="lazy"
+            alt="Battery history graph">
+        </a>
+        <figcaption data-i18n="screen-battery">Battery history</figcaption>
+      </figure>
+      <figure>
+        <a href="img/app_repeaters_en.png" data-screenshot-preview>
+          <img src="img/app_repeaters_en.png" data-screen-pl="img/app_repeaters_pl.png" width="128" height="128" loading="lazy"
+            alt="Repeater directory with call signs and frequencies">
+        </a>
+        <figcaption data-i18n="screen-repeaters">Repeater directory</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section class="sq3a-section" aria-labelledby="sq3a-tools">

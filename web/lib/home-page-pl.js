@@ -1,5 +1,9 @@
 export default {
   'enlarge-radio-screen': 'Powiększ ekran radia',
+  'radio-screens': 'Widoki na radiu',
+  'screen-sr3po': 'SR3PO i simpleks 145,550 MHz',
+  'screen-battery': 'Historia akumulatora',
+  'screen-repeaters': 'Lista przemienników',
   android: 'Baofeng UV5R na Androida',
   'android-text': 'Steruj radiem i podglądaj jego ekran przez Bluetooth lub USB. Prześlij pozycję GPS z telefonu do radia na potrzeby APRS.',
   'android-requirement': 'Android 12 lub nowszy',

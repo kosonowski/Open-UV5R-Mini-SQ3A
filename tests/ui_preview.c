@@ -197,6 +197,19 @@ int main(int argc, char **argv)
 			puts("FAIL: hidden fine frequency digits left stale pixels");
 			return 1;
 		}
+
+		m.channel_tags = SQ3A_TAGS_OFF;
+		m.side[0].state = UI_STATE_RX;
+		m.side[0].signal_dbm = -83;
+		m.side[0].high_power = false;
+		strcpy(m.battery_text, "85%");
+		side(&m.side[1], 14555000u, "", UI_TONE_NONE, "");
+		m.side[0].freq = 43920000u;
+		strcpy(m.side[0].label, "020 439.200");
+		strcpy(m.side[0].big, "SR3PO");
+		UI_MainDraw(&m, true);
+		snprintf(path, sizeof path, "%s/main_sr3po_direct.ppm", dir);
+		dump(path);
 	}
 
 	{

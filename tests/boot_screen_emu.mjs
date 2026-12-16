@@ -16,13 +16,13 @@ const dir = 'build/tmp/boot-screen';
 mkdirSync(dir, { recursive: true });
 
 class BootRadio extends LineLink {
-  constructor(flash, adc) {
+  constructor(flash, adc, watch) {
     super();
     this.text = [];
     this.outsideWrites = [];
     this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa',
       '--dir', process.env.SQ3A_FW_DIR || 'build/fw', '--serve',
-      '--boot-lcd', '--texts', '--boot-adc', String(adc), '--ext', flash],
+      '--boot-lcd', '--texts', '--boot-adc', String(adc), '--ext', flash, ...(watch ? ['--boot-watch', String(watch)] : [])],
     { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.proc.stdout }).on('line', line => {
       if (line.startsWith('#boot-lcd ')) {
@@ -51,8 +51,8 @@ class BootRadio extends LineLink {
   }
 }
 
-async function boot(path, adc, test) {
-  const radio = new BootRadio(path, adc);
+async function boot(path, adc, test, watch) {
+  const radio = new BootRadio(path, adc, watch);
   try {
     await radio.cmd('ping');
     assert.equal(radio.frame?.length, PIC_BYTES, 'the emulator captures the startup frame');
@@ -81,6 +81,29 @@ const initial = writeFixture(`${dir}/initial.bin`, stock);
 const pictureSelected = `${dir}/picture.bin`;
 const textSelected = `${dir}/text.bin`;
 let bootSetting;
+
+if (process.argv.includes('--watch-keys')) {
+  const fixture = Buffer.from(stock);
+  fixture[prefsAddr + 4] = 0;
+  const source = writeFixture(dir + '/watch-initial.bin', fixture);
+  const saved = dir + '/watch-saved.bin';
+  const mode = async radio => {
+    const scan = (await readConf(radio)).sections.find(s => s.name === 'SCAN');
+    return (await readSection(radio, scan.id)).find(row => row.name === 'WATCH MODE')?.value;
+  };
+  for (const [digit, expected] of [[4, 'MULTIWATCH VFO-B'], [3, 'DUAL WATCH'], [1, 'SINGLE VFO'], [2, 'SINGLE WATCH']]) {
+    await boot(digit === 4 ? source : saved, 752, async radio => {
+      assert.equal(await mode(radio), expected);
+      const state = (await radio.cmd('state'))[0];
+      assert.match(state, /screen MAIN/);
+      assert.doesNotMatch((await radio.cmd('screen')).join('\n'), /[1-4]--\.---/);
+      await radio.dump(saved);
+    }, digit);
+    await boot(saved, 752, async radio => assert.equal(await mode(radio), expected));
+    console.log(`Power-on ${digit} selects and saves ${expected} without entering digits.`);
+  }
+  process.exit(0);
+}
 
 if (process.argv.includes('--previews')) {
   for (const [mode, value] of [['text', 0], ['logo', 2]]) {
@@ -144,7 +167,7 @@ await boot(initial, 752, async radio => {
   }
   writeFileSync(`${dir}/identity.rgb565be`, radio.frame);
   const conf = await readConf(radio);
-  const display = conf.sections.find(s => s.name === 'DISPLAY');
+  const display = conf.sections.find(s => s.name === 'APPEARANCE');
   assert.ok(display);
   const rows = await readSection(radio, display.id);
   const nameSetting = rows.find(row => row.name === 'RADIO NAME');
@@ -197,7 +220,7 @@ await boot(writeFixture(dir + '/main.bin', main), 752, async radio => {
   assert.ok(!radio.text.includes('SQ3A.PL'), 'Direct startup skips the welcome screen');
   assert.match((await radio.cmd('state'))[0], /screen MAIN/);
   const conf = await readConf(radio);
-  const rows = await readSection(radio, conf.sections.find(s => s.name === 'DISPLAY').id);
+  const rows = await readSection(radio, conf.sections.find(s => s.name === 'APPEARANCE').id);
   assert.equal(rows.find(row => row.name === 'BOOT SCREEN').value, 'MAIN SCREEN');
 });
 console.log('Main screen starts directly, with no welcome screen.');

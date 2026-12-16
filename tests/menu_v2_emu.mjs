@@ -99,12 +99,12 @@ if (process.argv.includes('--large-text')) {
   let radio = new Radio(legacy);
   const setting = async () => {
     const { sections } = await readConf(radio);
-    const display = sections.find(s => s.name === 'DISPLAY');
+    const display = sections.find(s => s.name === 'APPEARANCE');
     return (await readSection(radio, display.id)).find(row => row.name === 'MENU TEXT');
   };
   try {
     assert.equal((await setting()).value, 'STANDARD');
-    await radio.keys('MENU', '7', '1', '6', 'MENU');
+    await radio.keys('MENU', '6', '1', '6', 'MENU');
     await radio.screen('ROZMIAR TEKSTU', 'STANDARDOWY');
     await radio.keys('UP', 'MENU');
     assert.equal((await setting()).value, 'LARGE');
@@ -115,7 +115,7 @@ if (process.argv.includes('--large-text')) {
   radio = new Radio(saved);
   try {
     assert.equal((await setting()).value, 'LARGE');
-    await radio.keys('MENU', '7');
+    await radio.keys('MENU', '6');
     const first = await radio.frame();
     await radio.wait(780);
     const scrolled = await radio.frame();
@@ -158,7 +158,7 @@ if (numbering) {
   let radio = new Radio(oldNumbering);
   try {
     await radio.keys('MENU');
-    await radio.screen('06 SYSTEM', '07 WYSWIETLANIE');
+    await radio.screen('06 WYGLAD', '07 SYSTEM');
     await radio.keys('1');
     assert.match(await radio.screen('STOTLIWO'), /0?01\/\d{2,3}/);
     await radio.keys('1', '5');
@@ -169,13 +169,13 @@ if (numbering) {
     await radio.keys('AB');
     for (let i = 0; i < 4 && !(await radio.cmd('state'))[0].includes('screen MAIN'); i++) await radio.keys('EXIT');
     assert.match((await radio.cmd('state'))[0], /screen MAIN/);
-    await radio.keys('MENU', '6');
+    await radio.keys('MENU', '7');
     await radio.screen('SYSTEM', 'DZWIEK TOT');
     await radio.keys('UP', 'UP', 'MENU');
     await radio.screen('NUMERACJA MENU', 'GLOBALNA');
     await radio.keys('UP', 'EXIT', 'MENU');
     await radio.screen('NUMERACJA MENU', 'GLOBALNA');
-    await radio.keys('UP', 'MENU', 'EXIT', 'EXIT', 'MENU', '6');
+    await radio.keys('UP', 'MENU', 'EXIT', 'EXIT', 'MENU', '7');
     assert.match(await radio.screen('SYSTEM'), /01\/\d{2}/);
     await radio.keys('9');
     assert.match(await radio.screen(), /09\/\d{2}/);
@@ -193,10 +193,10 @@ if (numbering) {
     const sections = (await readConf(radio)).sections;
     const system = await readSection(radio, sections.find(s => s.name === 'SYSTEM').id);
     assert.equal(system.find(row => row.name === 'TOT SOUND').value, 'OFF');
-    await radio.keys('MENU', '6', '2', '1', 'MENU');
+    await radio.keys('MENU', '7', '2', '1', 'MENU');
     await radio.screen('NUMERACJA MENU', 'WG DZIALOW');
     await radio.keys('UP', 'MENU', 'EXIT', 'EXIT', 'MENU');
-    await radio.screen('06 SYSTEM', '07 WYSWIETLANIE');
+    await radio.screen('06 WYGLAD', '07 SYSTEM');
     await radio.save(local);
     assert.equal(readFileSync(local)[sq3aOffset + 8], 4);
     console.log('ok: categories open by default, global lookup crosses categories, and local numbers and TOT sound persist independently');
@@ -207,7 +207,7 @@ if (numbering) {
 if (allMenu) {
   const radio = new Radio(legacy);
   try {
-    await radio.keys('MENU', '6');
+    await radio.keys('MENU', '7');
     await radio.screen('SYSTEM', '01/', 'WZMOCN. MIKR.');
     await radio.keys('AB');
     await radio.screen('CALE MENU', 'GLOSNOSC');
@@ -241,7 +241,7 @@ if (tagStyle) {
   let radio = new Radio(legacy);
   const tagRow = async () => {
     const { sections } = await readConf(radio);
-    return (await readSection(radio, sections.find(s => s.name === 'DISPLAY').id))
+    return (await readSection(radio, sections.find(s => s.name === 'APPEARANCE').id))
       .find(row => row.name === 'CHANNEL TAGS');
   };
   const pixel = (frame, x, y) => frame.readUInt16BE((128 * y + x) * 2);
@@ -273,7 +273,7 @@ if (tagStyle) {
     const darkClassic = await snapshot();
     assert.equal(pixel(darkClassic, 3, labelY), darkInk);
     capture('dark_classic', darkClassic);
-    await radio.keys('MENU', '7', '0', '5', 'MENU');
+    await radio.keys('MENU', '6', '0', '5', 'MENU');
     await radio.screen('STYL IKON VFO', 'KLASYCZNY');
     await radio.keys('UP');
     await radio.screen('DELIKATNY', 'STONOWANE TLO');
@@ -363,9 +363,9 @@ try {
 const daylight = dir + '/daylight.bin';
 radio = new Radio(english);
 try {
-  await radio.keys('MENU', '7', '0', '2', 'MENU');
+  await radio.keys('MENU', '6', '0', '2', 'MENU');
   await radio.screen('DAYLIGHT DISPLAY', 'WHITE BACKGROUND', 'BUTTON MAP');
-  await radio.keys('UP', 'MENU', 'EXIT', '6', '1', '8', 'MENU', 'MENU');
+  await radio.keys('UP', 'MENU', 'EXIT', '7', '1', '8', 'MENU', 'MENU');
   await radio.screen('= PRESS', 'NONE');
   await radio.keys(...Array(15).fill('UP'));
   await radio.screen('= PRESS', 'DAYLIGHT DISPLAY');
@@ -397,7 +397,7 @@ console.log('ok: Daylight Display changes the LCD palette, persists and toggles 
 radio = new Radio(legacy);
 try {
   await radio.keys('MENU');
-  await radio.screen('01/08', '06 SYSTEM', '07 WYSWIETLANIE');
+  await radio.screen('01/08', '06 WYGLAD', '07 SYSTEM');
   await radio.keys('6');
   const system = await radio.screen('01/', 'WZMOCN. MIKR.');
   const systemTotal = Number(/01\/(\d{2})/.exec(system)[1]);
@@ -436,7 +436,7 @@ for (const [file, name, pause, continuous, wake] of [
   radio = new Radio(file);
   try {
     await radio.configure({ 'BAT SAVE': 3, SLEEP: 1 });
-    await radio.keys('MENU', '6', '0', '9', 'MENU'); // System → Battery save
+    await radio.keys('MENU', '7', '0', '9', 'MENU'); // System → Battery save
     for (const ms of [400, 200, 100]) {
       await radio.screen('MENU V2', name, `${pause} ${ms} MS`, '100 MS');
       await radio.keys('DOWN');

@@ -2,7 +2,14 @@
 
 ## Unreleased
 
+## S.1.44 · 16 December 2026
+
+- Hold **1** at power-on for Single VFO, **2** for two VFOs, **3** for Dual Watch or **4** for Multiwatch VFO-B. The radio remembers the selection.
+- **Appearance** appears above **System** in the menu categories. The Single VFO view vertically centres the channel name.
+- The **About** pages show the support QR code first and the firmware website QR code second, with captions below both.
 - The main VFO frequency shows three large decimal digits and two smaller raised digits. A trailing `00` is hidden.
+- The home page adds a close-up from the radio photograph, VFO, battery and repeater screen previews, and a new sharing image. The catalogue omits Nearby repeaters.
+- **Baofeng UV5R 0.2.14** updates the built-in programmer.
 
 ## S.1.43 · 16 December 2026
 

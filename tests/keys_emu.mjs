@@ -73,7 +73,7 @@ await r.cmd('ping');
 let rows = await r.rows();
 check(rows.map(x => x.name).join(', ') === '= PRESS, = DOUBLE, = HOLD, LAMP PRESS, A/B HOLD, V/M HOLD, MENU HOLD', 'the page: ' + rows.map(x => x.name).join(', '));
 check(values(rows) === defaults, 'a stock settings record gets the button defaults: ' + values(rows));
-const display = await r.rows('DISPLAY');
+const display = await r.rows('APPEARANCE');
 check(display.find(x => x.name === 'BACKLIGHT').value === '5S', 'stock backlight is imported');
 await r.key('AB', 900);
 await at(r, 'screen WATCH MODE', 'long A/B opens the watch mode picker on first boot');
@@ -158,16 +158,16 @@ check(savedQuick.includes('1 EMPTY') && savedQuick.includes('9 TX TIMEOUT') && s
 await r.key('0');
 await at(r, `app ${appName}`, 'the saved app ID still launches the app');
 await r.home();
-await r.set('LANGUAGE', 'POLSKI', 'DISPLAY');
-await r.set('DAYLIGHT DISPLAY', 'ON', 'DISPLAY');
+await r.set('LANGUAGE', 'POLSKI', 'APPEARANCE');
+await r.set('DAYLIGHT DISPLAY', 'ON', 'APPEARANCE');
 await r.key('MENU', 900);
 const polishQuick = await r.screen();
 check(polishQuick.includes('SZYBKIE MENU') && polishQuick.includes('1 WOLNE'), 'Polish Quick Menu in daylight mode');
 await r.key('1');
 check((await r.screen()).includes('PRZYPISZ SKR'), 'the Polish picker title fits the display');
 await r.home();
-await r.set('DAYLIGHT DISPLAY', 'OFF', 'DISPLAY');
-await r.set('LANGUAGE', 'ENGLISH', 'DISPLAY');
+await r.set('DAYLIGHT DISPLAY', 'OFF', 'APPEARANCE');
+await r.set('LANGUAGE', 'ENGLISH', 'APPEARANCE');
 await r.set('MENU HOLD', 'NONE');
 await r.set('A/B HOLD', 'NONE');
 await r.set('V/M HOLD', 'NONE');
@@ -330,7 +330,7 @@ r.end();
     await r.key('VM', 900);
     check(await readScan() === mode && (await r.state()).includes('screen MAIN'), `long V/M selects ${mode} directly`);
   }
-  await r.set('LANGUAGE', 'POLSKI', 'DISPLAY');
+  await r.set('LANGUAGE', 'POLSKI', 'APPEARANCE');
   await r.save(saved);
   r.end();
 

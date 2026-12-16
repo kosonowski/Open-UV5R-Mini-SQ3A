@@ -123,8 +123,8 @@ check((await r.state()).includes('screen HELP'), 'app help remains a reference p
 await r.key('EXIT');
 check((await r.state()).includes('app WEATHER'), 'app help returns to the app');
 await r.key('EXIT');
-check(await r.setting('LANGUAGE', 'POLSKI', 'DISPLAY') === 'POLSKI', 'Polish help selected');
-for (const key of ['MENU', '6', '2', '9']) await r.key(key);
+check(await r.setting('LANGUAGE', 'POLSKI', 'APPEARANCE') === 'POLSKI', 'Polish help selected');
+for (const key of ['MENU', '7', '2', '9']) await r.key(key);
 check((await r.screen()).includes('WERSJA MENU'), 'the selected System row is Menu Version');
 for (const key of ['MENU', 'DOWN', 'MENU']) await r.key(key);
 check((await r.screen()).replace(/\s/g, '').includes('V1KLASYCZNE'), 'Classic editor selected');

@@ -48,7 +48,7 @@ for (const group of [
   const first = system.indexOf(group[0]);
   check(first >= 0 && group.every((name, i) => system[first + i] === name), `SYSTEM keeps ${group.join(', ')} together`);
 }
-const display = conf.sections.find(s => s.name === 'DISPLAY').rows.map(r => r.name);
+const display = conf.sections.find(s => s.name === 'APPEARANCE').rows.map(r => r.name);
 check(['BACKLIGHT', 'DAYLIGHT DISPLAY', 'SHOW A AS', 'SHOW B AS', 'CHANNEL TAGS', 'SINGLE VFO VIEW',
   'S-METER', 'S-METER RATE', 'MIC METER', 'SHOW SCAN CH', 'BATTERY', 'BOOT SCREEN', 'RADIO NAME', 'LANGUAGE']
   .every((name, i) => display[i] === name && !system.includes(name)), 'display settings are in DISPLAY only');

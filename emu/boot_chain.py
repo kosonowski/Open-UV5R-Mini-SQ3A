@@ -54,6 +54,7 @@ def main():
     ap.add_argument('--lcd', action='store_true', help='with --serve: the display is drawn, and LCD prints the screen')
     ap.add_argument('--boot-lcd', action='store_true', help='with --serve: capture the LCD before the first main loop tick')
     ap.add_argument('--boot-adc', type=int, choices=range(1024), metavar='0-1023', help='initial battery ADC reading')
+    ap.add_argument('--boot-watch', type=int, choices=range(1, 5), help='with --serve: hold a watch-mode digit at startup')
     ap.add_argument('--pins', action='store_true', help='with --serve: changes of the lamp/backlight/LED pins and the P33 red LED, as event lines')
     ap.add_argument('--drop', type=lambda x: int(x, 16), help='a module address to leave empty')
     ap.add_argument('--add', action='append', default=[], metavar='ADDR=FILE', help='a module put into the flash at an address')
@@ -262,7 +263,7 @@ def main():
         state['sym'] = sysm
     if a.serve:
         ext = bytearray(ext_image if a.ext else bytes([255]) * 0x200000)
-        waiting, held = [], [0, 0]
+        waiting, held = [], [(0, 9, 10, 11, 13)[a.boot_watch or 0], 60 if a.boot_watch else 0]
         ble_in = bytearray()
         cable_paused = False
 

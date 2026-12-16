@@ -20,7 +20,7 @@
 #define BOTTOM_Y  116u
 /* one side only: where its rows are, from SINGLE_Y */
 #define SINGLE_Y    13u
-#define SINGLE_BIG  22u
+#define SINGLE_BIG  23u
 #define SINGLE_TAGS 56u
 #define HISTORY_Y   81u
 #define GRAPH_X     27u
@@ -700,7 +700,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	uint8_t name_height = name_scale ? (uint8_t)(16u + (name_scale >> 3)) : 15u;
 	uint8_t y = expanded ? SINGLE_Y : v->single ? 20u : (uint8_t)(panel_y(n) - (!n && v->signal_readout));
 	uint8_t big = tags_off ? (v->signal_readout ? (n ? 24u : 26u) : 21u)
-	             : expanded ? SINGLE_BIG : v->single ? 26u : v->signal_readout ? PANEL_BIG : 14u;
+	             : expanded ? SINGLE_BIG : v->single ? (v->signal_readout ? 28u : 22u) : v->signal_readout ? PANEL_BIG : 14u;
 	uint8_t tags = expanded ? SINGLE_TAGS : v->single ? 52u : v->signal_readout ? PANEL_TAGS : 35u;
 
 	if (full || active != was || s->multiwatch != o->multiwatch) {

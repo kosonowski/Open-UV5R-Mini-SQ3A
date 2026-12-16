@@ -22,9 +22,15 @@ if (!redirectOldLink()) {
   initLocale(page, {
     Pages: 'Strony',
     'Green Baofeng UV-5R Mini with Multiwatch active': 'Zielony Baofeng UV-5R Mini z aktywnym Multiwatch',
+    'Enlarge the photographed LCD': 'Powiększ ekran radia ze zdjęcia',
+    'SR3PO on VFO-A and simplex 145.550 MHz on VFO-B': 'SR3PO na VFO-A i 145,550 MHz w simpleksie na VFO-B',
+    'Battery history graph': 'Wykres historii akumulatora',
+    'Repeater directory with call signs and frequencies': 'Lista przemienników ze znakami i częstotliwościami',
   });
   if (language === 'pl') {
-    const screenshot = document.getElementById('radio-screenshot');
-    screenshot.href = 'wiki/img/pl/main-names.png';
+    for (const screen of document.querySelectorAll('[data-screen-pl]')) {
+      screen.src = screen.dataset.screenPl;
+      screen.closest('a').href = screen.src;
+    }
   }
 }

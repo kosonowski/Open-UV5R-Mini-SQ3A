@@ -227,7 +227,7 @@ if (process.argv.includes('--single-history')) {
     check((await r.row('SINGLE VFO VIEW')).value === 'RX/TX HISTORY', 'an older radio defaults to history');
     if ((await r.state()).includes(' VFO ')) await r.key('VM');
     for (const digit of '001') await r.key(digit);
-    check(r.displayEvents.some(l => l === '#text 35 10 ABCDEFGHIJKL'),
+    check(r.displayEvents.some(l => l === '#text 36 10 ABCDEFGHIJKL'),
       'the full 12-character memory fits on one tall row');
     check((await screen()).includes('LAST TX'), 'single VFO shows both history fields');
     await r.control('RX 14520000 180');
@@ -1425,23 +1425,25 @@ async function checkAbout() {
       expect((await screen()).includes('2/4'), 'SYSTEM INFO returns to the previous page');
       await r.key('DOWN');
       let links = await screen();
-      expect(links.includes('3/4') && links.includes(language ? 'STRONA WWW' : 'WEBSITE'),
-        'the third page shows the project website');
-      const website = await r.shot('about_qr_website_' + locale);
-      await r.key('DOWN');
-      await r.key('DOWN', 700);   // holding DOWN at the end stays on the coffee code
-      links = await screen();
-      expect(links.includes('4/4') && links.includes(language ? 'POSTAW KAW' : 'BUY A COFFEE'),
-        'DOWN shows the coffee code on its own page');
+      expect(links.includes('3/4') && links.includes(language ? 'POSTAW KAW' : 'BUY A COFFEE') &&
+        links.includes(language ? 'WESPRZYJ PROJEKT' : 'SUPPORT THE PROJECT'),
+        'the third page shows the coffee code and its purpose');
       const coffee = await r.shot('about_qr_coffee_' + locale);
+      await r.key('DOWN');
+      await r.key('DOWN', 700);   // holding DOWN at the end stays on the website code
+      links = await screen();
+      expect(links.includes('4/4') && links.includes(language ? 'STRONA WWW' : 'WEBSITE') &&
+        links.includes(language ? 'FIRMWARE I NARZ' : 'FIRMWARE AND TOOLS'),
+        'DOWN shows the website code and its purpose');
+      const website = await r.shot('about_qr_website_' + locale);
       expect(website !== coffee, 'the two codes draw different pixel patterns');
       await r.key('LAMP', 700);
       expect((await r.state()).includes('screen HELP'), 'the QR page opens contextual help');
       await r.key('EXIT');
-      expect((await screen()).includes(language ? 'POSTAW KAW' : 'BUY A COFFEE'), 'help keeps the selected code');
+      expect((await screen()).includes(language ? 'STRONA WWW' : 'WEBSITE'), 'help keeps the selected code');
       await r.key('UP');
-      expect((await r.state()).includes('screen ABOUT') && (await r.shot('about_qr_return_' + locale)) === website,
-        'UP restores the website QR page');
+      expect((await r.state()).includes('screen ABOUT') && (await r.shot('about_qr_return_' + locale)) === coffee,
+        'UP restores the coffee QR page');
       await r.key('UP');
       expect((await screen()).includes('2/4'), 'UP returns from QR to software');
       await r.key('UP');

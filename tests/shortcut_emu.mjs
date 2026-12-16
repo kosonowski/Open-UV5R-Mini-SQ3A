@@ -108,7 +108,7 @@ check((await reg('71')) === '0000' && (await reg('70')) === '0000', `after the t
 await ran('TONES OTHER', 'RUN 2 R 0 0', 'the second shortcut');
 await ran('TONES', 'RUN 0 R 0 0', 'the plain choice');
 
-await r.set('LANGUAGE', 'POLSKI', 'DISPLAY');
+await r.set('LANGUAGE', 'POLSKI', 'APPEARANCE');
 await r.set('= PRESS', 'SKINS');
 r.text = [];
 await r.key('LAMP', 900);
@@ -132,7 +132,7 @@ await r.wait(1500);
 await at(r, 'app RICKROLL', 'the translated shortcut launches its app');
 check(r.text.includes('RUN 1 R 10324 15487'), 'the translated shortcut runs the same action');
 await r.home();
-await r.set('LANGUAGE', 'ENGLISH', 'DISPLAY');
+await r.set('LANGUAGE', 'ENGLISH', 'APPEARANCE');
 r.text = [];
 await r.key('LAMP', 900);
 await r.key('1');

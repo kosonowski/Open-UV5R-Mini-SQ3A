@@ -112,7 +112,7 @@ typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, 
 static const AppDef_t *s_app;            /* the app open (SCREEN_APP) */
 
 static Screen_t s_screen;
-enum { ABOUT_RADIO, ABOUT_SOFTWARE, ABOUT_WEBSITE, ABOUT_COFFEE };
+enum { ABOUT_RADIO, ABOUT_SOFTWARE, ABOUT_COFFEE, ABOUT_WEBSITE };
 static uint8_t  s_about_page;
 static bool     s_redraw = true;         /* whole screen */
 
@@ -1513,13 +1513,20 @@ static const Section_t SECTIONS[] = {
 	{ "APPS",      0, 0, 0 },
 	{ "BLUETOOTH", 0, 0, 1 },
 	{ "SYSTEM",   SEC_SYS,  sizeof SEC_SYS, 0 },     /* the hidden items are at its end */
-	{ "DISPLAY",  SEC_DISPLAY, sizeof SEC_DISPLAY, 0 },
+	{ "APPEARANCE", SEC_DISPLAY, sizeof SEC_DISPLAY, 0 },
 	{ "BUTTON MAP", SEC_KEYS, sizeof SEC_KEYS, 0 },  /* a page of SYSTEM's, not on the first one */
 };
 #define SEC_COUNT ((int)(sizeof SECTIONS / sizeof SECTIONS[0]))
 #define SEC_MAP    (SEC_COUNT - 1)       /* BUTTON MAP */
 #define SEC_SYSTEM (SEC_COUNT - 3)
+#define SEC_LOOK   (SEC_COUNT - 2)
 #define SEC_TOP    SEC_MAP               /* how many are on the first page, before ABOUT */
+/* Swap only the category screen. Global shortcuts and the remote protocol use the original order. */
+static int category_section(int row)
+{
+	return row == SEC_SYSTEM ? SEC_LOOK : row == SEC_LOOK ? SEC_SYSTEM : row;
+}
+
 static int8_t  s_menu_sec = -1;          /* the section open; -1 = the first page */
 static uint8_t s_menu_page_sel;          /* the first page's selected row (SEC_TOP = ABOUT) */
 static bool    s_menu_del;               /* an app is about to be deleted: MENU does it (EXIT held on it) */
@@ -2575,10 +2582,11 @@ static void draw_menu(void)
 		m.top = m.sel < rows ? 0 : (uint8_t)(m.sel + 1u - rows);
 		for (unsigned r = 0; r < rows && m.top + r < m.count; r++) {
 			int i = m.top + r;
-			m.name[r] = UI_Local(i < SEC_TOP ? SECTIONS[i].name : "ABOUT");
+			int section = category_section(i);
+			m.name[r] = UI_Local(i < SEC_TOP ? SECTIONS[section].name : "ABOUT");
 			m.num[r] = (uint8_t)(i + 1);
 			if (i < SEC_TOP) {
-				*put_num(section_counts[r], (unsigned)sec_len(i)) = 0;
+				*put_num(section_counts[r], (unsigned)sec_len(section)) = 0;
 				m.right[r] = section_counts[r];
 			}
 		}
@@ -4125,17 +4133,18 @@ static void draw_about_links(void)
 		}
 	}
 	ST7735S_End();
+	about_line(UI_Local(s_about_page == ABOUT_COFFEE ? "SUPPORT THE PROJECT" : "FIRMWARE AND TOOLS"), 101, COLOR_INFO);
 }
 
 static void draw_about(void)
 {
-	static const char *const titles[] = { "ABOUT", "SOFTWARE", "WEBSITE", "BUY A COFFEE" };
+	static const char *const titles[] = { "ABOUT", "SOFTWARE", "BUY A COFFEE", "WEBSITE" };
 	char page[] = "1/4";
 	page[0] += s_about_page;
 
 	ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
 	UI_TitleBar(UI_Local(titles[s_about_page]), 0);
-	if (s_about_page >= ABOUT_WEBSITE)
+	if (s_about_page >= ABOUT_COFFEE)
 		draw_about_links();
 	else if (s_about_page == ABOUT_SOFTWARE)
 		draw_about_software();
@@ -5632,6 +5641,7 @@ static void draw_quick(void)
 
 static void menu_select_section(int row)
 {
+	int section = category_section(row);
 	s_menu_page_sel = (uint8_t)row;
 	s_redraw = true;
 	if (row == SEC_TOP) {
@@ -5639,8 +5649,8 @@ static void menu_select_section(int row)
 			quick_assign_item(M_ABOUT);
 		else
 			go(SCREEN_ABOUT);
-	} else if (sec_len(row))
-		menu_open(row, sec_item(row, 0));
+	} else if (sec_len(section))
+		menu_open(section, sec_item(section, 0));
 	else
 		s_menu_say = "NO ITEMS";
 }
@@ -5747,7 +5757,7 @@ static void key_menu(KEY_Code_t k)
 		if (!s_menu_all && s_menu_sec < 0)
 			s_menu_page_sel = SEC_TOP;
 		else if (s_menu_all && s_menu_sec < 0)
-			menu_select_row(all_before(s_menu_page_sel == SEC_TOP ? SEC_COUNT : s_menu_page_sel), true);
+			menu_select_row(all_before(s_menu_page_sel == SEC_TOP ? SEC_COUNT : category_section(s_menu_page_sel)), true);
 		s_redraw = true;
 		return;
 	}
@@ -5810,7 +5820,7 @@ static void key_menu(KEY_Code_t k)
 				menu_open(SEC_SYSTEM, M_BTNMAP);
 		}
 		else {
-			s_menu_page_sel = (uint8_t)s_menu_sec;
+			s_menu_page_sel = (uint8_t)category_section(s_menu_sec);
 			s_menu_sec = -1;
 			s_redraw = true;
 		}
@@ -5965,7 +5975,7 @@ static KEY_Code_t key_event(void)
 
 	s_key_held = k;
 	if (s_wait_release) {                    /* a key held since power-on: nothing until it is let go */
-		if (k == KEY_INVALID)
+		if (cand == KEY_INVALID && cand_ms >= KEY_DEBOUNCE_MS)
 			s_wait_release = false;
 		last = queued = KEY_INVALID;
 		pend = false;
@@ -6286,7 +6296,7 @@ static void draw_help(void)
 		help_shortcuts();
 	UI_HelpAdd(lines);
 	if (s_help.from == SCREEN_ABOUT) {
-		if (s_about_page < ABOUT_WEBSITE && MODULES_Find(MOD_SYSINFO))
+		if (s_about_page < ABOUT_COFFEE && MODULES_Find(MOD_SYSINFO))
 			UI_HelpAdd(gSq3a.language ? "1  DANE SYSTEMU" : "1  SYSTEM INFO");
 		if (DEBUGGING && s_about_page == ABOUT_RADIO)
 			UI_HelpAdd(gSq3a.language ? "MENU  PRZE" PL_L PL_A "CZ DEBUG" : "MENU  TOGGLE DEBUG");
@@ -6978,6 +6988,7 @@ void APP_Init(void)
 	/* = held at power-on without PTT-A (the update mode's check, update_radio.c, without the PTT): the menu, opened
 	 * at its hidden items (region, TX lock). Read here, as UPDATE_Requested reads it: rows all low, PC2 low. */
 	bool hidden_menu = !KEYBOARD_IsPttPressed() && !GPIO_CheckBit(PIN_KEY_COL0);
+	KEY_Code_t boot_key = KEYBOARD_Poll();
 	s_boot_eq = hidden_menu;             /* also lets the radio transmit under 5 % battery */
 	EXTFLASH_Init();
 	s_xf_ok = EXTFLASH_ReadId() == EXTFLASH_ID;
@@ -6986,8 +6997,7 @@ void APP_Init(void)
 #if KEYTEST_ENABLE
 	/* a top-row key (wired to GND) held at power-on, PTT not held: the key test */
 	if (!hidden_menu && !KEYBOARD_IsPttPressed()) {
-		KEY_Code_t k0 = KEYBOARD_Poll();
-		if (k0 == KEY_DIRECT0 || k0 == KEY_VM || k0 == KEY_AB || k0 == KEY_LAMP) {
+		if (boot_key == KEY_DIRECT0 || boot_key == KEY_VM || boot_key == KEY_AB || boot_key == KEY_LAMP) {
 			ST7735S_SetBacklight(true);
 			KEYTEST_Run();
 		}
@@ -6996,7 +7006,7 @@ void APP_Init(void)
 	/* The screen's colors (ui/theme.c): the record, or the defaults when EXIT is held at power-on, which is the
 	 * way back from a record that cannot be read. Scanned here, as the key test does, because this is before the
 	 * main loop. */
-	THEME_Init(s_xf_ok && KEYBOARD_Poll() != KEY_EXIT);   /* and with it the two fonts (ui/userfont.c) */
+	THEME_Init(s_xf_ok && boot_key != KEY_EXIT);          /* and with it the two fonts (ui/userfont.c) */
 	SHELF_Init();
 	MODULES_Reshelve();
 	gAppsFlashOk = s_xf_ok;
@@ -7014,6 +7024,18 @@ void APP_Init(void)
 	RADIO_Init();
 	RADIO_SetDtmfReceive(gSq3a.dtmf_rx);
 	start_from_stock();
+	if (!CRASH_Safe() && !hidden_menu && !KEYBOARD_IsPttPressed() && !KEYBOARD_IsPtt2Pressed()) {
+		unsigned mode = boot_key == KEY_4 ? 3u : (unsigned)boot_key - KEY_1;
+		if (mode < WATCH_COUNT && boot_key != KEY_STAR) {
+			s_wait_release = true;
+			if (mode != watch_mode()) {
+				watch_set(mode);
+#if SETTINGS_ENABLE_SAVE
+				save_soon();
+#endif
+			}
+		}
+	}
 	{
 		/* "LOAD S1 V1 X1": settings log, VFO log, our extra bytes (channel numbers, volume) found at start-up */
 		static char m[] = "LOAD S0 V0 X0";
@@ -8722,13 +8744,13 @@ void APP_Tick(void)
 				uint8_t was = s_about_page;
 				if (base == KEY_ACT_UP && s_about_page > ABOUT_RADIO)
 					--s_about_page;
-				else if (base == KEY_ACT_DOWN && s_about_page < ABOUT_COFFEE)
+				else if (base == KEY_ACT_DOWN && s_about_page < ABOUT_WEBSITE)
 					++s_about_page;
 				s_redraw |= was != s_about_page;
-			} else if (s_about_page >= ABOUT_WEBSITE && (k == KEY_1 || k == KEY_2)) {
-				s_about_page = k == KEY_2 ? ABOUT_COFFEE : ABOUT_WEBSITE;
+			} else if (s_about_page >= ABOUT_COFFEE && (k == KEY_1 || k == KEY_2)) {
+				s_about_page = k == KEY_1 ? ABOUT_COFFEE : ABOUT_WEBSITE;
 				s_redraw = true;
-			} else if (k == KEY_1 && s_about_page < ABOUT_WEBSITE && MODULES_Find(MOD_SYSINFO)) {
+			} else if (k == KEY_1 && s_about_page < ABOUT_COFFEE && MODULES_Find(MOD_SYSINFO)) {
 				app_open(MODULES_Find(MOD_SYSINFO));       /* EXIT comes back to the same page */
 			} else if (DEBUGGING && s_about_page == ABOUT_RADIO && k == KEY_ACT_MENU) {
 				gDebug = !gDebug;

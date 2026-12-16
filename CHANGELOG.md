@@ -2,7 +2,14 @@
 
 ## Niewydane
 
+## S.1.44 · 16 grudnia 2026
+
+- Przy włączaniu radia przytrzymaj **1** dla jednego VFO, **2** dla dwóch VFO, **3** dla Dual Watch albo **4** dla Multiwatch VFO-B. Radio zapamiętuje wybrany tryb.
+- **Wygląd** znajduje się nad **Systemem** w kategoriach menu. W widoku jednego VFO nazwa kanału jest wyśrodkowana w pionie.
+- W **O radiu** pierwszy kod QR prowadzi do wsparcia projektu, a drugi do strony firmware i programatora. Pod oboma kodami jest opis.
 - Duży odczyt częstotliwości VFO pokazuje trzy cyfry po kropce i dwie mniejsze u góry. Końcówka `00` jest ukryta.
+- Strona główna pokazuje zbliżenie ekranu ze zdjęcia, podglądy VFO, akumulatora i przemienników oraz nową grafikę do udostępniania. Katalog pomija Nearby repeaters.
+- **Baofeng UV5R 0.2.14** aktualizuje wbudowany programator.
 
 ## S.1.43 · 16 grudnia 2026
 
