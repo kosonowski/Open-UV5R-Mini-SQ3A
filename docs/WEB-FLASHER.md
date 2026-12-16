@@ -16,8 +16,8 @@ the page. **No build is known to be safe to flash** (read [TESTING.md](TESTING.m
    file lacks) from the site's own unmodified copy, else from his GitHub repo at a pinned commit. Each must match its pinned SHA-256. If a download
    fails, load your own copies (see [BUILDING.md](BUILDING.md) section 2).
 4. **Version, apps and features**: pick a published SQ3A release. The list starts with five releases and can expand to show the rest.
-   A direct installer link with `?version=` can still load a specific source version. The feature list uses that version's own
-   `features.mk`. The page shows the same `git checkout` and `make` commands for a PC build.
+   A direct installer link with `?version=` can still load a specific source version. Expand **Advanced settings** to see
+   the switches from that version's `features.mk`. The page shows the same `git checkout` and `make` commands for a PC build.
    The apps (`ENABLE_APP_*`) are cards to pick from; picking a Bluetooth app switches Bluetooth on. A version
    without app modules (before 2026-11-28, so release 1.0.1 too) can't change its apps after flashing, and one from
    before `make nrfb` is not offered for NRFB (the page then goes to the newest release).
@@ -122,7 +122,7 @@ CHIRP, `uv5r_flasher.py`): close it first.
   The page sends it to the radio in normal mode over the cable at 115200 using the `P`/`Q` commands alongside CHIRP.
   Read and download the stored picture to keep a copy. In SQ3A Edition select **SYSTEM → BOOT SCREEN → PICTURE**
   to display it at startup.
-- **Phones** (under 44rem wide): the page links are a bar at the bottom, the feature list starts folded, the remote's
+- **Phones** (under 44rem wide): the page links are a bar at the bottom, the remote's
   screen and keys fit one view. Flashing needs a computer; Apps and Remote work over Bluetooth in Chrome on Android.
 - **As an app on a phone** (`app.webmanifest`, `sw.js`, `lib/pwa.js`): the page offers to install itself (Android's own question; on
   iPhones a line about Add to Home Screen). Installed it opens on the remote control, without the page's header. `sw.js` takes pages from the network

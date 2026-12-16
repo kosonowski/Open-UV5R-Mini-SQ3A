@@ -702,4 +702,3 @@ function status() {
 })();
 
 $('phone-note').hidden = 'serial' in navigator;
-if (matchMedia('(max-width: 44rem)').matches) $('feat-fold').open = false;   // a long list: folded on a phone

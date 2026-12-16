@@ -209,12 +209,15 @@
         <p id="app-room" class="small"></p>
         <div id="app-picker"></div>
       </div>
-      <details class="fold" id="feat-fold" open><summary><h3 data-i18n="featuresTitle" class="sub-h">Features</h3></summary>
-      <p data-i18n="featuresInfo">The switches from this version's <code>features.mk</code>. Ticked means built in.
-        <button data-i18n="featuresReset" id="b-defaults" type="button" class="link">Reset to the defaults</button></p>
-      <p data-i18n="experimentalInfo" class="small">Switches marked <span data-i18n="experimental" class="exp">experimental</span> (SUB-GHZ, APRS) don't work
-        reliably on a radio yet, so they start off here. Tick them if you want to try them anyway.</p>
-      <div id="features"></div>
+      <details class="radio-peripheral" id="feat-fold">
+        <summary data-i18n="featuresTitle">Advanced settings</summary>
+        <div class="radio-peripheral-body">
+          <p data-i18n="featuresInfo">The switches from this version's <code>features.mk</code>. Ticked means built in.
+            <button data-i18n="featuresReset" id="b-defaults" type="button" class="link">Reset to the defaults</button></p>
+          <p data-i18n="experimentalInfo" class="small">Switches marked <span data-i18n="experimental" class="exp">experimental</span> (SUB-GHZ, APRS) don't work
+            reliably on a radio yet, so they start off here. Tick them if you want to try them anyway.</p>
+          <div id="features"></div>
+        </div>
       </details>
       <p data-i18n="makePc" class="small pc-cmd">The same build on a PC: <code id="make-cmd"></code></p>
     </div>

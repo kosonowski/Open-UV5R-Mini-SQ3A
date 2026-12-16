@@ -508,6 +508,9 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .startup-choice span { grid-column: 1 / -1; color: var(--muted); font-size: .88rem; }
 .flash-page .step .choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .flash-page .step .opt { grid-template-columns: auto minmax(0, 1fr); }
+#feat-fold > summary { min-height: 3.25rem; color: var(--accent); background: var(--wash); font-size: 1.05rem; }
+#feat-fold:not([open]) > summary { border-radius: .6rem; }
+#feat-fold > summary:hover { background: var(--paper); }
 .flash-page .step :is(input[type=file], .ver-row input, .ver-row select) { min-width: 0; max-width: 100%; }
 .flash-page .step .file-row input { width: 100%; }
 .flash-page .status-row .v { white-space: normal; overflow-wrap: anywhere; }

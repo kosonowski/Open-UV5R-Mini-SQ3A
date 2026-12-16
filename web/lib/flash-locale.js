@@ -85,7 +85,7 @@ const page = {
   appsAll: "Wszystkie",
   appsNone: "żadna",
   appsDefault: "domyślne",
-  featuresTitle: "Funkcje",
+  featuresTitle: "Ustawienia zaawansowane",
   featuresInfo: "Przełączniki z pliku {0} wybranej wersji. Zaznaczenie włącza funkcję w kompilacji. {1}.",
   featuresReset: "Przywróć ustawienia domyślne",
   experimentalInfo: "Funkcje oznaczone jako {0}, w tym SUB-GHZ i APRS, wymagają dalszych testów na radiu. Zaznacz je, jeśli chcesz je wypróbować.",
