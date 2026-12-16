@@ -19,6 +19,11 @@ Transmit tests: into a dummy load or on a band you may use, lowest power.
 
 - [ ] While receiving a scanned channel on B with A selected, hold **V/M**. Check continuous audio and the B frequency in the meter. Use the zoom, allow the signal to drop, then press **EXIT** and check that Multiwatch resumes with A still selected. Repeat with an active call on A. Check that PTT-B from the meter uses the measured repeater's input and then listens to its output.
 
+## SQ3A installer startup preferences
+
+- [ ] W instalatorze w obu językach zmienić język radia i przejrzeć trzy podglądy. Na NRF i NRFB uruchomić pierwszą instalację i sprawdzić zapis wybranych ustawień.
+- [ ] W starszej instalacji ustawić język i własny obraz, zainstalować nową wersję z innymi ustawieniami początkowymi i sprawdzić, czy radio zachowało zapisany wybór.
+
 ## SQ3A menu text, Reverse and Multiwatch A/B
 
 - [ ] Na NRF i NRFB włączyć duży tekst. Sprawdzić przewijanie długiej zaznaczonej pozycji i powrót do standardowej czcionki.

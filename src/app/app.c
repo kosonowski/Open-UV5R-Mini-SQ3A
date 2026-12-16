@@ -1254,7 +1254,7 @@ static const char *const L_ONOFF[] = { "OFF", "ON" };
 static const char *const L_STANDBY_PULSE[] = { "OFF", "LED", "BACKLIGHT", "LED+BACKLIGHT" };
 static const char *const L_KEY_SOUND[] = { "CLICK", "TONE" };
 static const char *const L_LANGUAGE[] = { "ENGLISH", "POLSKI" };
-static const char *const L_BOOT_SCREEN[] = { "TEXT", "PICTURE" };
+static const char *const L_BOOT_SCREEN[] = { "TEXT", "PICTURE", "PROJECT LOGO", "MAIN SCREEN" };
 static const char *const L_SIGNAL[] = { "OFF", "S + DBM", "S ONLY", "DBM ONLY" };
 static const char *const L_SIGNAL_RATE[] = {
 	"LIVE", "100 MS", "200 MS", "300 MS", "400 MS", "500 MS", "600 MS", "700 MS", "800 MS", "900 MS", "1000 MS",
@@ -1372,7 +1372,7 @@ static const SetItem_t SET_ITEMS[] = {
 	NUMBER("DW RESUME",   &gSq3a.dw_resume_s, SQ3A_DW_RESUME_MAX + 1u, 1, 0, "S", SET_NUMBER_OFF),
 	/* Row 37 was PTT-B REPLY. Keep the IDs of the other settings. */
 	[38] = CHOICES("SHOW SCAN CH", &gSq3a.scan_preview, 2, L_ONOFF),
-	CHOICES("BOOT SCREEN", &gSq3a.boot_picture, 2, L_BOOT_SCREEN),    /* row 39 */
+	CHOICES("BOOT SCREEN", &gSq3a.boot_screen, 4, L_BOOT_SCREEN),    /* row 39 */
 	CHOICES("S-METER", &gSq3a.signal_readout, 4, L_SIGNAL),           /* row 40 */
 	NUMBER("LED INTERVAL", &gSq3a.awake_led_period, SQ3A_AWAKE_LED_MAX, 1, 1, "S", SET_NUMBER),
 	NUMBER("MW RESUME", &gSq3a.mw_resume_s, SQ3A_MW_RESUME_MAX + 1u, 1, 0, "S", SET_NUMBER_OFF),
@@ -6444,7 +6444,7 @@ static void splash_line(const char *text, uint8_t y, uint16_t color, uint8_t sca
 	UI_PrintString(text, (uint8_t)((LCD_WIDTH - width) / 2u), y, color, 0x0000u, scale);
 }
 
-static void splash_identity(void)
+static void splash_identity(bool logo)
 {
 	const uint16_t name_color = 0x07E0u;
 	const uint16_t info_color = RGB565(148, 148, 148);
@@ -6453,7 +6453,10 @@ static void splash_identity(void)
 		len++;
 	ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, 0x0000u);
 	splash_line("SQ3A.PL", 9, info_color, 1);
-	if (len <= LCD_WIDTH / 12u) {
+	if (logo) {
+		UI_DrawIcon(&ICON_STATE_ANTENNA, 59, 26, name_color, 0x0000u);
+		splash_line("UV-5R MINI", 43, name_color, 2);
+	} else if (len <= LCD_WIDTH / 12u) {
 		splash_line(gRadioName, 33, name_color, 2);
 	} else {
 		char first[NAME_LEN + 1u];
@@ -7036,11 +7039,11 @@ void APP_Init(void)
 	BT_Init(0);
 #endif
 	/* PROGRAM_Init restarts the display, so draw the startup screen after it. */
-	bool splash_on = !CRASH_Safe() && !hidden_menu;
+	bool splash_on = !CRASH_Safe() && !hidden_menu && gSq3a.boot_screen != SQ3A_BOOT_MAIN;
 	if (splash_on) {
 		ST7735S_SetBacklight(false);
-		if (!gSq3a.boot_picture || !s_xf_ok || !splash_picture())
-			splash_identity();
+		if (gSq3a.boot_screen != SQ3A_BOOT_PICTURE || !s_xf_ok || !splash_picture())
+			splash_identity(gSq3a.boot_screen == SQ3A_BOOT_LOGO);
 		ST7735S_SetBacklight(true);
 	}
 	uint32_t splash_t0 = SYSTEM_Ms();    /* held from when it shows */

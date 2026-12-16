@@ -1,6 +1,23 @@
 // Android app versions, newest first. These entries are independent of firmware releases.
 export default [
   {
+    version: '0.2.13',
+    pl: {
+      topic: 'Nowy adres serwisu i ekran startowy',
+      changes: [
+        'Aplikacja pobiera aktualizacje i katalog dodatków z uv5r.sq3a.pl.',
+        'Ustawienia ekranu startowego obsługują logo projektu i przejście od razu do VFO.',
+      ],
+    },
+    en: {
+      topic: 'New project address and startup screen',
+      changes: [
+        'The app loads updates and the add-on catalogue from uv5r.sq3a.pl.',
+        'Startup settings include the project logo and direct VFO startup.',
+      ],
+    },
+  },
+  {
     version: '0.2.12',
     pl: {
       topic: 'Ustawienia wyświetlania i dźwięku TOT',

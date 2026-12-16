@@ -82,6 +82,49 @@ const pictureSelected = `${dir}/picture.bin`;
 const textSelected = `${dir}/text.bin`;
 let bootSetting;
 
+if (process.argv.includes('--previews')) {
+  for (const [mode, value] of [['text', 0], ['logo', 2]]) {
+    for (const [locale, language] of [['en', 0], ['pl', 1]]) {
+      const fixture = Buffer.from(stock);
+      fixture[prefsAddr + 4] = language;
+      fixture[prefsAddr + 10] = value;
+      const path = dir + '/' + mode + '-' + locale;
+      await boot(writeFixture(path + '.bin', fixture), 752, radio => {
+        assert.ok(radio.text.includes(mode === 'logo' ? 'UV-5R MINI' : 'SQ3A R5'));
+        assert.ok(radio.text.includes(language ? '93% / 8,17 V' : '93% / 8.17 V'));
+        writeFileSync(path + '.rgb565be', radio.frame);
+      });
+    }
+  }
+  console.log('Captured both startup screens in Polish and English.');
+  process.exit(0);
+}
+
+if (process.argv.includes('--installer-defaults')) {
+  const clean = Buffer.from(stock);
+  clean.fill(0xff, prefsAddr, prefsAddr + 32);
+  const empty = writeFixture(dir + '/installer-empty.bin', clean);
+  const saved = dir + '/installer-saved.bin';
+  await boot(empty, 752, async radio => {
+    assert.ok(radio.text.includes('UV-5R MINI'));
+    assert.ok(radio.text.includes('93% / 8,17 V'));
+    await radio.dump(saved);
+    const prefs = readFileSync(saved).subarray(prefsAddr, prefsAddr + 32);
+    assert.equal(prefs.toString('ascii', 0, 4), 'SQL1');
+    assert.equal(prefs[4], 1);
+    assert.equal(prefs[10], 2);
+  });
+  const old = Buffer.from(stock);
+  old[prefsAddr + 4] = 0;
+  await boot(writeFixture(dir + '/installer-existing.bin', old), 752, radio => {
+    assert.ok(radio.text.includes('SQ3A R5'));
+    assert.ok(radio.text.includes('93% / 8.17 V'));
+    assert.ok(!radio.text.includes('UV-5R MINI'));
+  });
+  console.log('Build defaults initialise an empty record; previous firmware settings take precedence.');
+  process.exit(0);
+}
+
 await boot(initial, 752, async radio => {
   assert.equal(radio.frame.readUInt16BE(0), 0x0000);
   const nameRows = radio.frame.subarray(33 * 256, 49 * 256);
@@ -147,3 +190,14 @@ await boot(writeFixture(`${dir}/no-picture.bin`, cleared), 752, radio => {
   assert.ok(radio.text.includes('SQ3A.PL'), 'the picture fallback includes the text footer');
 });
 console.log('An empty picture slot falls back to text and shows the calibrated percent and English voltage.');
+
+const main = Buffer.from(stock);
+main[prefsAddr + 10] = 3;
+await boot(writeFixture(dir + '/main.bin', main), 752, async radio => {
+  assert.ok(!radio.text.includes('SQ3A.PL'), 'Direct startup skips the welcome screen');
+  assert.match((await radio.cmd('state'))[0], /screen MAIN/);
+  const conf = await readConf(radio);
+  const rows = await readSection(radio, conf.sections.find(s => s.name === 'DISPLAY').id);
+  assert.equal(rows.find(row => row.name === 'BOOT SCREEN').value, 'MAIN SCREEN');
+});
+console.log('Main screen starts directly, with no welcome screen.');

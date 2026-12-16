@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## S.1.43 · 16 December 2026
+
+- The installer offers the radio menu language and previews three startup modes. The choices apply when a radio starts without saved SQ3A preferences.
+- **Display → Boot screen** offers the project logo and direct VFO startup alongside the text and custom picture modes.
+- The [uv5r.sq3a.pl installer](https://uv5r.sq3a.pl/) is now the primary site. GitHub Pages links keep the language and active tab.
+- **Baofeng UV5R 0.2.13** uses the new domain for downloads and program links.
+
 - **Display → Menu Text** offers larger labels. Long highlighted labels scroll.
 - When VFO tags are off, **R** above the signal meter indicates Reverse.
 - Pressing **A/B** during Multiwatch reception on B returns to VFO-A for the configured Multiwatch resume delay.

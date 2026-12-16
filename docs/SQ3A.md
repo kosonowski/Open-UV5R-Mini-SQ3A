@@ -98,11 +98,15 @@ Biblioteka i używana skórka są dostępne po restarcie radia. Usunięcie aplik
 
 ## Ekran startowy
 
-Domyślnie po włączeniu radia na czarnym tle pojawia się zielona nazwa urządzenia. Pod nią mniejszą czcionką widać procent naładowania i napięcie baterii, np. **93% / 8,17 V**. Procent uwzględnia kalibrację wskaźnika baterii. Nazwę można ustawić w **MENU → SYSTEM → NAZWA RADIA** lub w **Remote → Tools → RADIO NAME**. Mieści do 12 znaków i jest też używana w Bluetooth. Dłuższy napis dzieli się na dwie linie.
+W **kroku 2 instalatora → Pierwsze uruchomienie** wybierz język menu radia (polski lub angielski) i ekran startowy, który zobaczysz w podglądzie LCD. Wybór trafia do kompilacji z instalatora i działa na radiu bez zapisanych ustawień SQ3A. Przy aktualizacji radio odczytuje własne ustawienia.
+
+Wybierz **Nazwa i bateria**, **Logo projektu** albo **Od razu ekran VFO**. Po instalacji możesz zmienić te ustawienia w **MENU → WYŚWIETLANIE → JĘZYK** i **EKRAN STARTOWY**. Własny obraz wgrasz z instalatora po podłączeniu radia.
+
+W trybie **Nazwa i bateria** na czarnym tle pojawia się zielona nazwa urządzenia. Pod nią mniejszą czcionką widać procent naładowania i napięcie baterii, np. **93% / 8,17 V**. Procent uwzględnia kalibrację wskaźnika baterii. Nazwę można ustawić w **MENU → WYŚWIETLANIE → NAZWA RADIA** lub w **Remote → Tools → RADIO NAME**. Mieści do 12 znaków i jest też używana w Bluetooth. Dłuższy napis dzieli się na dwie linie.
 
 Na dole tekstowego ekranu startowego widać szarym drukiem wersję SQ3A Edition, datę i godzinę kompilacji w UTC oraz adres **SQ3A.PL**. Pełny identyfikator kompilacji odczytasz w menu **O RADIU**.
 
-Dotychczasowy obraz można wyświetlić po wybraniu **MENU → SYSTEM → EKRAN STARTOWY → OBRAZ**. Instalator w przeglądarce przyjmuje plik graficzny, np. PNG, lub kopię obrazu w formacie `.bin` (128 × 128, RGB565, 32 768 bajtów). Zmiana trybu na **TEKST** zachowuje obraz w pamięci. Przy pustej pamięci obrazu radio pokazuje nazwę i stan baterii.
+Dotychczasowy obraz można wyświetlić po wybraniu **MENU → WYŚWIETLANIE → EKRAN STARTOWY → OBRAZ**. Instalator w przeglądarce przyjmuje plik graficzny, np. PNG, lub kopię obrazu w formacie `.bin` (128 × 128, RGB565, 32 768 bajtów). Zmiana trybu na **TEKST** zachowuje obraz w pamięci. Przy pustej pamięci obrazu radio pokazuje nazwę i stan baterii.
 
 ## Kalibracja wskazania baterii
 

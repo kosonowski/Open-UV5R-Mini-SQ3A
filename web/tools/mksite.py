@@ -49,6 +49,10 @@ def parse_features(path):
             item = {'name': m.group(1), 'default': int(m.group(2)), 'help': help_}
             if item['name'] == 'REGION':
                 item['values'] = {'0': 'chosen in the menu', '1': 'US', '2': 'EU/UK', '3': 'AU'}
+            elif item['name'] == 'DEFAULT_LANGUAGE':
+                item['values'] = {'0': 'English', '1': 'Polski'}
+            elif item['name'] == 'DEFAULT_BOOT_SCREEN':
+                item['values'] = {'0': 'Text', '1': 'Custom picture', '2': 'Project logo', '3': 'Main screen'}
             out.append(item)
             comment = []
         elif s.startswith('#'):

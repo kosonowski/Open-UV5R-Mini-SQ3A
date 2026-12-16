@@ -82,9 +82,10 @@ def main():
             fm = os.path.join(d, 'features.mk')
             feats = parse_features(fm) if os.path.exists(fm) else []
             names = [f['name'] for f in feats]
+            choices = {f['name']: [int(k) for k in f.get('values', {'0': '', '1': ''})] for f in feats}
             sets = [{}, {n: 0 for n in names if n != 'REGION'}]
             while len(sets) < a.sets:
-                sets.append({n: (rnd.choice([0, 1, 2, 3]) if n == 'REGION' else rnd.choice([0, 1])) for n in names})
+                sets.append({n: rnd.choice(choices[n]) for n in names})
             if not names:
                 sets = [{}]
             files = {}

@@ -84,7 +84,7 @@ const guide = {
     'CHANNEL TAGS': ['Styl Delikatny używa stonowanego tła. W widoku dwóch VFO opcja Wył. powiększa nazwę i skalę S-metru, a moc H/L pokazuje z prawej.', 'Subtle uses a faint background. In the two-VFO layout, Off enlarges the name and S-meter track and displays H/L on the right.'],
     'MENU TEXT': ['Wybiera standardowe lub duże nazwy pozycji na listach menu radia. Długa zaznaczona nazwa przewija się automatycznie.', 'Sets standard or large labels in radio menu lists. A long highlighted label scrolls automatically.'],
     'RADIO NAME': ['Ustawia napis widoczny przy uruchomieniu, gdy ekran startowy jest w trybie tekstowym.', 'Sets the text shown at startup when the startup screen uses text.'],
-    'BOOT SCREEN': ['Wybiera nazwę radia i stan baterii albo własny obraz startowy.', 'Shows the radio name and battery level or a custom image at startup.'],
+    'BOOT SCREEN': ['Wybiera tekst z nazwą i baterią, logo projektu, własny obraz lub przejście od razu do VFO.', 'Shows the radio name and battery, the project logo, a custom image, or goes straight to the VFO display.'],
     'MENU EXIT': ['Czas bezczynności, po którym radio wychodzi z menu na ekran główny.', 'Returns to the main screen after this long without a key press.'],
   },
   power: {

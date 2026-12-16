@@ -2,6 +2,13 @@
 
 ## Niewydane
 
+## S.1.43 · 16 grudnia 2026
+
+- Instalator pozwala wybrać język menu radia i podejrzeć trzy sposoby uruchamiania. Wybór obowiązuje przy pierwszym uruchomieniu bez zapisanych ustawień SQ3A.
+- **Wyświetlanie → Ekran startowy** udostępnia logo projektu i przejście od razu do VFO obok tekstu i własnego obrazu.
+- Instalator na [uv5r.sq3a.pl](https://uv5r.sq3a.pl/) korzysta z nowego adresu. Dawne linki z GitHub Pages zachowują język i zakładkę.
+- **Baofeng UV5R 0.2.13** pobiera dane i pokazuje odnośniki do nowej domeny.
+
 - **Wyświetlanie → Rozmiar tekstu** udostępnia większe nazwy w menu radia. Długa zaznaczona pozycja przewija się.
 - Przy wyłączonej belce ikon **R** nad S-metrem wskazuje włączony Reverse.
 - **A/B** przerywa odbiór znaleziony przez Multiwatch na B i wraca na VFO-A na czas ustawiony w ustawieniu **Powrót MW**.

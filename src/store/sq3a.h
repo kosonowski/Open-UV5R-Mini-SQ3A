@@ -21,6 +21,7 @@ enum { SQ3A_PULSE_OFF, SQ3A_PULSE_LED, SQ3A_PULSE_LIGHT, SQ3A_PULSE_BOTH, SQ3A_P
 enum { SQ3A_MW_RETURN_LAST, SQ3A_MW_RETURN_VFO_B };
 enum { SQ3A_VFO_HISTORY, SQ3A_VFO_CLASSIC, SQ3A_VFO_GRAPH };
 enum { SQ3A_TAGS_CLASSIC, SQ3A_TAGS_SUBTLE, SQ3A_TAGS_OFF };
+enum { SQ3A_BOOT_TEXT, SQ3A_BOOT_PICTURE, SQ3A_BOOT_LOGO, SQ3A_BOOT_MAIN };
 
 typedef struct {
 	uint8_t language;
@@ -28,7 +29,7 @@ typedef struct {
 	uint8_t dw_resume_s;
 	uint8_t battery_full;
 	uint8_t scan_preview;
-	uint8_t boot_picture;             /* 0 shows the editable radio name and voltage */
+	uint8_t boot_screen;              /* SQ3A_BOOT_* */
 	uint8_t signal_readout;           /* SQ3A_SIGNAL_* */
 	uint8_t awake_led_period;         /* seconds minus one, the menu index */
 	uint8_t mw_resume_s;

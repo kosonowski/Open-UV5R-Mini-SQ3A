@@ -140,6 +140,38 @@
         </form>
         <p id="ver-msg" class="msg"></p>
       </div>
+      <fieldset id="startup-options" class="startup-options" aria-describedby="startup-note" hidden>
+        <legend data-i18n="startupHeading">First startup</legend>
+        <p id="startup-note" data-i18n="startupNote">These choices apply when you build firmware here and the radio has no saved SQ3A preferences. Updates keep the language and startup screen already saved on the radio.</p>
+        <div class="startup-language">
+          <label for="ft-DEFAULT_LANGUAGE" data-i18n="startupLang">Radio menu language</label>
+          <select id="ft-DEFAULT_LANGUAGE">
+            <option value="1" lang="pl">Polski</option>
+            <option value="0" lang="en">English</option>
+          </select>
+        </div>
+        <div class="startup-choices" role="radiogroup" aria-labelledby="startup-screen-title">
+          <p id="startup-screen-title" data-i18n="startupScreen">Startup screen</p>
+          <label class="startup-choice">
+            <input id="startup-text" type="radio" name="startup-screen" value="0" checked>
+            <strong data-i18n="startupText">Name and battery</strong>
+            <img class="pic" data-startup-preview="text" src="img/startup-text-pl.png" width="128" height="128" alt="" loading="lazy">
+            <span data-i18n="startupTextDetail">Editable radio name, charge, voltage and build.</span>
+          </label>
+          <label class="startup-choice">
+            <input type="radio" name="startup-screen" value="2">
+            <strong data-i18n="startupLogo">Project logo</strong>
+            <img class="pic" data-startup-preview="logo" src="img/startup-logo-pl.png" width="128" height="128" alt="" loading="lazy">
+            <span data-i18n="startupLogoDetail">Antenna, UV-5R Mini name, battery and build.</span>
+          </label>
+          <label class="startup-choice">
+            <input type="radio" name="startup-screen" value="3">
+            <strong data-i18n="startupMain">Go straight to VFO</strong>
+            <img class="pic" data-startup-preview="main" src="wiki/img/pl/main-names.png" width="128" height="128" alt="" loading="lazy">
+            <span data-i18n="startupMainDetail">Open the main radio display as soon as the radio starts.</span>
+          </label>
+        </div>
+      </fieldset>
       <div id="apps-h">
         <h3 data-i18n="appsHeading" class="sub-h">Apps</h3>
         <p data-i18n="appsButtons">Which apps go into this build. <button data-i18n="appsAll" id="b-apps-all" type="button" class="link">All</button>,
@@ -236,7 +268,7 @@
         main screen and plug in the cable. They talk to it the same way CHIRP does, at 115200 baud.</p>
       <h3 data-i18n="pictureTitle" class="sub-h">Power-on picture</h3>
       <p data-i18n="pictureInfo" class="small">Upload an image or restore a saved 128 × 128 .bin. In SQ3A Edition,
-        select SYSTEM → BOOT SCREEN → PICTURE on the radio to show it at startup. The default screen displays the radio's
+        select DISPLAY → BOOT SCREEN → PICTURE on the radio to show it at startup. The default screen displays the radio's
         name and battery voltage. Uploading requires a build with saving enabled.</p>
       <div class="pic-row">
         <canvas id="pic" width="128" height="128" class="pic" aria-label="Picture preview"></canvas>
