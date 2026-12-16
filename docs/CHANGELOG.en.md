@@ -2,10 +2,16 @@
 
 ## Unreleased
 
+## S.1.2.4 · December 16, 2026
+
+### Startup preferences and Signal Meter
+
 - A new installation defaults to 30-second backlight and menu timeouts, per-section numbering, S-only readings with 500 ms averaging, Single VFO history and graph, a hidden icon strip in the two-panel view, and a 5-second standby LED pulse with a low-battery LED alert.
+- **Signal Meter 2.1.** The graph below the S-scale starts with the first reading and displays very weak signals.
+
+### Programmer and installer
 
 - Updates, Add-ons, and Tools share one radio session in the programmer. **Show all versions** expands the list with one click.
-- **Signal Meter 2.1.** The graph below the S-scale starts with the first reading and displays very weak signals.
 - **Installer** shows the requirements and opens the cable installer in a new tab when the user clicks the launch button.
 - **Home** scrolls with the workspace. **Channels** keeps all tabs visible above the list, with action buttons on the right and help under **More**. **Radio** groups settings in two columns on wider screens.
 - Automatic read preferences are in the **Connect** menu. **Files** can download a JSON backup from the radio with channels, zones, VFOs, basic settings and DTMF/ANI.

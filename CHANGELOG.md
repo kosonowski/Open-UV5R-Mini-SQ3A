@@ -2,10 +2,16 @@
 
 ## Niewydane
 
+## S.1.2.4 · 16 grudnia 2026
+
+### Ustawienia startowe i Miernik S
+
 - Nowa instalacja domyślnie ustawia podświetlenie i czas wyjścia z menu na 30 s, numerację według działów, samą skalę S z uśrednianiem 500 ms, widok jednego VFO z historią i wykresem, wyłączoną belkę ikon w widoku dwóch VFO oraz puls diody co 5 s z alertem niskiego poziomu baterii.
+- **Miernik S 2.1.** Wykres pod skalą S zaczyna się od pierwszego pomiaru i pokazuje również bardzo słaby sygnał.
+
+### Programator i instalator
 
 - Programator współdzieli sesję radia między Aktualizacjami, Dodatkami i Narzędziami. Przycisk **Pokaż wszystkie wersje** rozwija listę po jednym kliknięciu.
-- **Miernik S 2.1.** Wykres pod skalą S zaczyna się od pierwszego pomiaru i pokazuje również bardzo słaby sygnał.
 - **Instalacja** pokazuje wymagania i otwiera instalator przewodowy w nowej karcie dopiero po kliknięciu przycisku.
 - **Start** przewija się razem z programatorem, a **Kanały** mają wszystkie zakładki nad listą, ikony operacji po prawej i pomoc w menu **Więcej**. **Radiotelefon** grupuje ustawienia w dwóch kolumnach na szerszym ekranie.
 - Opcje automatycznego odczytu są w menu **Połącz**. W **Pliki** można pobrać z radia kopię JSON kanałów, stref, VFO, podstawowych ustawień oraz DTMF/ANI.

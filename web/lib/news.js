@@ -2,6 +2,8 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-16T21:01:17Z', text: 'New radio setup defaults' },
+  { at: '2026-12-16T21:01:17Z', text: 'Signal Meter 2.1: graph starts with the first reading' },
   { at: '2026-12-16T20:26:47Z', text: 'First keypress after timeout wakes the display' },
   { at: '2026-12-16T20:03:31Z', text: 'Signal Meter 2.0 with a 60-second history graph' },
   { at: '2026-12-16T20:03:31Z', text: 'FM radio: station search and RDS controls' },

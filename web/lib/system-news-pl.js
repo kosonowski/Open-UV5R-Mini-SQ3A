@@ -1,5 +1,7 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  'New radio setup defaults': 'Nowe ustawienia pierwszej instalacji',
+  'Signal Meter 2.1: graph starts with the first reading': 'Miernik S 2.1 rysuje wykres od pierwszego pomiaru',
   'First keypress after timeout wakes the display': 'Pierwszy klawisz po wygaszeniu tylko budzi ekran',
   'Signal Meter 2.0 with a 60-second history graph': 'Miernik S 2.0 z wykresem ostatniej minuty',
   'FM radio: station search and RDS controls': 'Radio FM: szukanie stacji i skróty RDS',

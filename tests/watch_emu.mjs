@@ -1479,6 +1479,7 @@ if (process.argv.includes('--signal-meter-app')) {
   try {
     await r.cmd('ping');
     await r.setting('BAT SAVE', 0);
+    await r.setting('S-METER RATE', 0); // exercise changing the rate from live
     await r.setting('A/B', 1);
     await r.setting('FREQUENCY', '433.500');
     await r.setting('A/B', 0);
