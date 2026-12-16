@@ -2,11 +2,12 @@
 import { SerialRemote, BleRemote, parseScreen, Picture } from './lib/remote.js';
 import { androidProgrammer, attachAndroidRadio, AndroidRadioLink, androidAction } from './lib/android-link.js?v=0217';
 import { Player } from './lib/audio.js';
-import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js?v=meter-v2';
-import * as tools from './tools.js?v=0217';
+// The other workspace modules share this exact URL and its radio session.
+import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js';
+import * as tools from './tools.js?v=shared-updates';
 import * as cps from './cps.js?v=channel-repeater';
-import * as make from './make.js?v=0217';
-import * as sources from './sources.js?v=0217';
+import * as make from './make.js?v=shared-updates';
+import * as sources from './sources.js?v=shared-updates';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
 import { initRemoteLocale, t } from './lib/remote-locale.js?v=cable-entry';

@@ -6,7 +6,7 @@ import { APPS, appPicture, appAuthor } from './lib/appinfo.js';
 import { OURS, RF_WARN } from './lib/ours.js';
 import { rfOf, warnOf } from './lib/userapp.js';
 import { verText } from './lib/patch.js';
-import { installOwn, removeOwn, radioApps, radioHave, ourNames, marketVersion, chooseNewer } from './apps.js?v=0217';
+import { installOwn, removeOwn, radioApps, radioHave, ourNames, marketVersion, chooseNewer } from './apps.js';
 import { t } from './lib/remote-locale.js';
 
 const $ = id => document.getElementById(id);

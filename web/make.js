@@ -6,7 +6,7 @@ import { complaints, nameOf } from './lib/userapp.js';
 import { splitFiles, joinFiles, mainOf, checkNames, NAME_OK } from './lib/appfiles.js';
 import { applyManifest } from './lib/repos.js';
 import { verText } from './lib/patch.js';
-import { installOwn, radioApps, radioHave, ourNames, marketVersion } from './apps.js?v=0217';
+import { installOwn, radioApps, radioHave, ourNames, marketVersion } from './apps.js';
 import { t } from './lib/remote-locale.js';
 import { downloadFile } from './lib/android-link.js?v=0217';
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Updates, Add-ons, and Tools share one radio session in the programmer. **Show all versions** expands the list with one click.
+
 ## S.1.2.3 · December 16, 2026
 
 ### Wake the display with a key

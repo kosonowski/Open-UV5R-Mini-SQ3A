@@ -6,7 +6,7 @@ import { PIC_BYTES, pictureFrom, drawRgb565, BLANK_PICTURE } from './lib/radio.j
 import { packFont, parseFont, bpcOf } from './lib/fontpack.js';
 import { fontToGlyphs, drawPreview, drawMenuPreview, CELL_MIN, CELL_MAX, WIDTH_MIN, WIDTH_MAX, SHIFT_MAX,
          MENU_W_MIN, MENU_W_MAX, MENU_H_MIN, MENU_H_MAX } from './lib/fontconv.js';
-import { updating, hasApp } from './apps.js?v=0217';
+import { updating, hasApp } from './apps.js';
 import { t } from './lib/remote-locale.js';
 import { language, number } from './lib/locale.js';
 import { radioGroups, radioSetting } from './lib/radio-settings-guide.js?v=rxdiag';
