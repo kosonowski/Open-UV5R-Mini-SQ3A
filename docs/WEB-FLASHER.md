@@ -7,7 +7,7 @@ the page. **No build is known to be safe to flash** (read [TESTING.md](TESTING.m
 ## Use it
 
 1. Open the page (`flash.html` on the site; the front page, `index.html`, is the about page) in **Chrome or Edge** on a desktop computer (other browsers can build but not flash).
-   The workspace’s **Installer** tab scrolls with the workspace and links to the standalone cable installer.
+   On a computer, **Installer** in the workspace menu opens the cable installer in a new tab. On a phone, the installer view explains the cable requirements and links to the installer.
 2. **Your radio**: hold `8` while switching on. Pick the kind it shows, `5RMINI NRF` (stock V0.27) or
    `5RMINI NRFB` (stock V0.04). NRFB has run on one radio so far and asks for one more tick. Picking the other kind
    throws away the files, the build and the ticks; a file of one kind is refused for the other (stock file, patch,

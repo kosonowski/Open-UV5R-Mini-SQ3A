@@ -9,7 +9,7 @@ import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
-import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=startup-keys';
+import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=cable-entry';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { transferScreen } from './lib/transfer-screen.js?v=0217';
 
@@ -685,7 +685,6 @@ function refresh() {
   $('b-flash').disabled = !!blocker;
   $('b-dl-trace').disabled = !state.trace.length;
   msg($('serial-msg'), blocker?.text ?? tr('flashReady', 'Ready. Select the programming cable after clicking Install.'), blocker?.kind ?? (blocker ? 'warn' : 'good'));
-  $('flash-standalone').hidden = !blocker?.standalone;
   status();
 }
 
@@ -732,5 +731,6 @@ function status() {
 })();
 
 $('phone-note').hidden = !!navigator.serial;
+$('flash-standalone-entry').hidden = !flashBlocker()?.standalone;
 $('flash-standalone').href = location.href;
 document.dispatchEvent(new Event('sq3a-ready'));

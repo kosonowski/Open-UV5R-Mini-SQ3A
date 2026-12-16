@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="img/app-180.png">
 <meta name="apple-mobile-web-app-title" content="UV-5R Mini">
 <meta name="theme-color" content="#f4f7fb">
-<link rel="stylesheet" href="site.css?v=installer-layout">
+<link rel="stylesheet" href="site.css?v=cable-entry">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="startup.css?v=1">
 <script src="startup.js?v=1"></script>
@@ -52,6 +52,11 @@
   <div class="page-title"><h1 data-i18n="pageTitle">Build and flash</h1>
     <p data-i18n="siteBuild" class="build-id">site <code id="build-id">…</code></p>
   </div>
+  <aside id="flash-standalone-entry" class="cable-installer" hidden>
+    <p data-i18n="serialFrameBlocked">Open the cable installer in its own tab to use the serial port.</p>
+    <a id="flash-standalone" data-i18n="flashOpenStandalone" href="flash.html" target="_blank" rel="noopener"
+      class="button primary">Open the installer in a new tab</a>
+  </aside>
   <p data-i18n="intro" class="intro">Pick your radio, the apps and the features you want, build the firmware right here in the browser, and flash it to the radio
     over a K1 programming cable. The compiler runs on this page, so nothing is uploaded anywhere and your stock file
     stays on your computer. New here? The <a data-i18n="introLink" href="about.html">about page</a> explains what this is.</p>
@@ -306,7 +311,6 @@
         flash it at my own risk.</label>
       <p id="serial-msg" class="msg" role="status"></p>
       <div class="actions">
-        <a id="flash-standalone" data-i18n="flashOpenStandalone" href="flash.html" target="_blank" rel="noopener" class="button" hidden>Open in a new tab</a>
         <button data-i18n="flashButton" id="b-flash" type="button" class="primary" aria-describedby="serial-msg" disabled>Flash</button>
         <button data-i18n="traceButton" id="b-dl-trace" type="button" disabled>Download byte log</button>
       </div>
@@ -357,7 +361,7 @@
     (<a href="sdk/LICENSE.jieli">Apache-2.0</a>). Source:
     <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">github.com/MegaTheLEGEND/Open-UV5R-Mini</a>.</p>
 </footer>
-<script type="module" src="app.js?v=startup-keys"></script>
+<script type="module" src="app.js?v=cable-entry"></script>
 <script type="module" src="lib/pwa.js"></script>
 </body>
 </html>

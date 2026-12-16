@@ -9,7 +9,7 @@ import * as make from './make.js?v=0217';
 import * as sources from './sources.js?v=0217';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
-import { initRemoteLocale, t } from './lib/remote-locale.js';
+import { initRemoteLocale, t } from './lib/remote-locale.js?v=cable-entry';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=0217';
 import { radioDiagnostics } from './lib/radio-diagnostics.js?v=rxdiag';
@@ -590,34 +590,20 @@ const frame = $('project-frame');
 const projectUrl = file => new URL(file, new URL('.', location.href));
 const projectByPath = new Map(Object.entries(projectViews).map(([id, [file]]) => [projectUrl(file).pathname, id]));
 projectByPath.set(projectUrl('wiki/en/index.html').pathname, 'wiki');
-const standaloneInstaller = $('project-install-link');
-let installerSizeObserver;
+const installerUrl = projectUrl(projectViews.flash[0]);
+installerUrl.searchParams.set('lang', language);
+const requestedRelease = new URLSearchParams(location.search).get('version');
+if (requestedRelease) installerUrl.searchParams.set('version', requestedRelease);
+$('project-install-link').href = installerUrl.href;
 $('theme').addEventListener('change', syncFrameTheme);
 function syncFrameTheme() {
   if (frame.contentDocument) frame.contentWindow.SQ3A_THEME?.apply(document.documentElement.dataset.theme, false);
 }
 
-function clearInstallerSize() {
-  installerSizeObserver?.disconnect();
-  installerSizeObserver = null;
-  frame.style.removeProperty('height');
-}
-
 frame.addEventListener('load', () => {
-  clearInstallerSize();
   const doc = frame.contentDocument;
   if (!doc) return;
   doc.documentElement.classList.add('workspace-frame');
-  if (doc.body.classList.contains('flash-page')) {
-    // Measure the body, since scrollHeight cannot shrink below the frame's current height.
-    const fitInstaller = () => {
-      const height = Math.ceil(doc.body.getBoundingClientRect().height);
-      if (height) frame.style.height = `${height}px`;
-    };
-    installerSizeObserver = new ResizeObserver(fitInstaller);
-    installerSizeObserver.observe(doc.body);
-    fitInstaller();
-  }
   syncFrameTheme();
   doc.addEventListener('click', event => {
     const a = event.target.closest('a[href]');
@@ -636,6 +622,13 @@ frame.addEventListener('load', () => {
       location.assign(new URL(url.pathname + url.search + url.hash, 'https://uv5r.sq3a.pl/'));
       return;
     }
+    if (route === 'flash' && url.pathname === installerUrl.pathname) {
+      url.searchParams.set('lang', language);
+      a.href = url.href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      return;
+    }
     event.preventDefault();
     location.hash = route;
   });
@@ -651,14 +644,13 @@ function tab() {
   }
   for (const id of Object.keys(projectViews))
     id === now ? $('n-' + id).setAttribute('aria-current', 'page') : $('n-' + id).removeAttribute('aria-current');
-  $('p-project').hidden = !project;
-  standaloneInstaller.hidden = now !== 'flash';
-  if (project && frame.dataset.view !== now) {
+  const showInstaller = now === 'flash';
+  $('p-flash').hidden = !showInstaller;
+  $('p-project').hidden = !project || showInstaller;
+  if (project && !showInstaller && frame.dataset.view !== now) {
     const url = projectUrl(now === 'wiki' && language === 'en' ? 'wiki/en/index.html' : project[0]);
     url.searchParams.set('lang', language);
     frame.title = project[language === 'pl' ? 1 : 2];
-    if (now === 'flash') standaloneInstaller.querySelector('a').href = url.href;
-    clearInstallerSize();
     frame.dataset.view = now;
     frame.src = url.href;
   }

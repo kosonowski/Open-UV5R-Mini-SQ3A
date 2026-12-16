@@ -6,6 +6,8 @@ export { language, number } from './locale.js';
 const page = {
   docTitle: "Instalator UV-5R Mini",
   pageTitle: "Kompilacja i instalacja",
+  serialFrameBlocked: "Aby użyć przewodu, otwórz instalator w osobnej karcie.",
+  flashOpenStandalone: "Otwórz instalator w nowej karcie",
   phoneApps: "Aplikacje",
   siteBuild: "strona {0}",
   statusRadio: "Radio",
@@ -200,8 +202,7 @@ const messages = {
   picRead: "Odczytano obraz z radia.",
   noSerial: "Instalacja wymaga Chrome lub Edge na komputerze z obsługą Web Serial. Nadal możesz skompilować i pobrać plik .ufw.",
   serialPolicyBlocked: "Polityka przeglądarki blokuje dostęp tej strony do portu szeregowego.",
-  serialFrameBlocked: "Aby użyć przewodu, otwórz instalator w osobnej karcie.",
-  flashOpenStandalone: "Otwórz instalator w nowej karcie",
+  serialFrameBlocked: page.serialFrameBlocked,
   flashWorking: "Trwa instalacja.",
   flashNeedVariant: "Wybierz wariant swojego radia w kroku 1.",
   flashNeedHardware: "Wybierz wersję sprzętu w kroku 1.",

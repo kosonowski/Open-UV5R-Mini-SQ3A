@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The desktop **Installer** menu opens the cable installer in a new tab. Phones and existing installer section links show the launch button immediately.
+
 ## S.1.2.1 · 16 December 2026
 
 - The installer lists the radio’s default shortcuts. Holding **4** opens the built-in signal meter when the optional meter is unavailable. **F → 4** opens the installed FREQ COPY app.

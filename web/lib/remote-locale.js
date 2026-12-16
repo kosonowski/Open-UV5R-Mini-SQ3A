@@ -1,5 +1,5 @@
 import { initLocale, language } from './locale.js';
-import page from './remote-page-pl.js?v=rxdiag';
+import page from './remote-page-pl.js?v=cable-entry';
 import messages from './remote-messages-pl.js?v=rxdiag';
 import systemNotes from './system-news-pl.js?v=1.43';
 
