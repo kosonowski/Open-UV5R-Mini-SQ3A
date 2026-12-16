@@ -304,6 +304,59 @@ int main(int argc, char **argv)
 	snprintf(path, sizeof path, "%s/main_idle.ppm", dir);
 	dump(path);
 	{
+		/* The same channel must keep its exact placement when moved between VFOs. */
+		static uint16_t upper[52][LCD_WIDTH];
+		const uint8_t meters[] = { SQ3A_SIGNAL_OFF, SQ3A_SIGNAL_S };
+		UiMain_t m = { .vfo_background = true, .signal_style = SQ3A_SCALE_THICK };
+		strcpy(m.battery_text, "40%");
+		side(&m.side[0], 43920000u, "021 439.200", UI_TONE_CTCSS, "110.9");
+		strcpy(m.side[0].big, "SR3PO");
+		m.side[0].channel = 21;
+		m.side[0].squelch = 3;
+		m.side[1] = m.side[0];
+		for (unsigned layout = 0; layout < 2; layout++) {
+			m.vfo_large = layout;
+			for (unsigned style = SQ3A_TAGS_CLASSIC; style <= SQ3A_TAGS_OFF; style++) {
+				m.channel_tags = style;
+				for (unsigned meter = 0; meter < sizeof meters / sizeof meters[0]; meter++) {
+					m.signal_readout = meters[meter];
+					m.active = 0;
+					UI_MainDraw(&m, true);
+					memcpy(upper, &fb[11], sizeof upper);
+					m.active = 1;
+					UI_MainDraw(&m, false);
+					for (unsigned y = 0; y < 52; y++) {
+						/* Disregard the A/B badges while checking all other rows. */
+						if (memcmp(&upper[y][24], &fb[63 + y][24], (LCD_WIDTH - 24) * sizeof(uint16_t))) {
+							printf("FAIL: dual VFO alignment in layout %u, tag style %u, meter %u, row %u\n",
+							       layout, style, m.signal_readout, y);
+							return 1;
+						}
+					}
+				}
+			}
+		}
+
+		m.active = 0;
+		m.vfo_large = m.vfo_background = false;
+		m.channel_tags = SQ3A_TAGS_OFF;
+		m.signal_readout = SQ3A_SIGNAL_S;
+		m.side[0].state = UI_STATE_RX;
+		m.side[0].signal_dbm = -72;
+		side(&m.side[1], 43902500u, "025 SR3P", UI_TONE_NONE, "");
+		strcpy(m.side[1].big, "SR3XX");
+		m.side[1].multiwatch = true;
+		m.mw_elapsed_s = 10;
+		m.mw_badge_role = THEME_RX;
+		m.bottom_color = COLOR_RX;
+		gSq3a.language = 1;
+		strcpy(m.bottom, UI_Local("MW: RX ON VFO-A"));
+		UI_MainDraw(&m, true);
+		snprintf(path, sizeof path, "%s/main_mw_balanced.ppm", dir);
+		dump(path);
+		gSq3a.language = 0;
+	}
+	{
 		UiMain_t m = v;
 		m.vfo_large = m.dual_watch = true;
 		m.channel_tags = SQ3A_TAGS_OFF;
@@ -516,7 +569,7 @@ int main(int argc, char **argv)
 					puts("FAIL: the channel tag style uses the wrong meter height");
 					return 1;
 				}
-				if (!single && style == SQ3A_TAGS_OFF && (fb[46][119] != COLOR_WARN || fb[96][119] != COLOR_DIM)) {
+				if (!single && style == SQ3A_TAGS_OFF && (fb[46][119] != COLOR_WARN || fb[98][119] != COLOR_DIM)) {
 					puts("FAIL: the compact layout does not show both transmit power levels");
 					return 1;
 				}
@@ -565,7 +618,7 @@ int main(int argc, char **argv)
 		strcpy(m.bottom, "TOT 0:07 VFO-B");
 		m.bottom_color = COLOR_TX;
 		UI_MainDraw(&m, true);
-		if (fb[62][59] != COLOR_ACCENT || fb[112][59] != COLOR_TX || fb[112][60] != COLOR_FAINT) {
+		if (fb[62][59] != COLOR_ACCENT || fb[114][59] != COLOR_TX || fb[114][60] != COLOR_FAINT) {
 			puts("FAIL: TOT uses the wrong VFO underline or length");
 			return 1;
 		}
@@ -576,7 +629,7 @@ int main(int argc, char **argv)
 		m.side[1].state = UI_STATE_IDLE;
 		m.side[0].state = UI_STATE_TX;
 		UI_MainDraw(&m, false);
-		if (fb[62][27] != COLOR_TX || fb[62][28] != COLOR_FAINT || fb[112][28] != COLOR_BAR) {
+		if (fb[62][27] != COLOR_TX || fb[62][28] != COLOR_FAINT || fb[114][28] != COLOR_BAR) {
 			puts("FAIL: the TOT bar did not move to VFO-A");
 			return 1;
 		}
@@ -1016,7 +1069,7 @@ int main(int argc, char **argv)
 		for (unsigned panel = 0; panel < 3; panel++) {
 			UiMain_t rx = v;
 			unsigned tx_side = panel != 0;
-			unsigned y = panel == 2 ? 24u : panel == 1 ? 75u : mode ? 23u : 24u;
+			unsigned y = (panel != 2 && mode ? 23u : 24u) + (panel == 1 ? 52u : 0u);
 			unsigned height = panel == 2 || mode != SQ3A_SIGNAL_OFF ? 8u : 3u;
 			static uint16_t before[LCD_HEIGHT][LCD_WIDTH], bottom[10][LCD_WIDTH];
 			rx.single = panel == 2;

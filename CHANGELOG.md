@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Wyrównano wysokość VFO-A i VFO-B oraz odstępy przy nazwie kanału, skali sygnału i pasku odliczania TOT na ekranie dwóch VFO.
 - Miernik sygnału otwierany podczas nasłuchu zachowuje słyszany kanał w Dual Watch i Multiwatch. Odświeża poziom dBm, S-metr i wykres podczas trwającej transmisji.
 
 ## S.1.50 · 16 grudnia 2026

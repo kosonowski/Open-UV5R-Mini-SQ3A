@@ -11,14 +11,12 @@
 #include "ui/userfont.h"
 
 #define BAR_H     11u
-#define PANEL_Y0  13u
-#define PANEL_H   48u
-#define PANEL_GAP 3u
 #define SIGNAL_Y   11u
 #define SIGNAL_R   127u
 #define PANEL_BIG  22u
 #define PANEL_TAGS 38u
 #define BOTTOM_Y  116u
+#define PANEL_H   ((BOTTOM_Y - BAR_H) / 2u)
 #define LARGE_METER_Y 2u
 #define LARGE_METER_H 7u
 #define LARGE_NAME_Y  11u
@@ -172,7 +170,7 @@ static void draw_status(const UiMain_t *v, bool full)
 }
 
 /* ------------------------------------------------------------------------------------------- side panels */
-static uint8_t panel_y(uint8_t side) { return (uint8_t)(PANEL_Y0 + side * (PANEL_H + PANEL_GAP)); }
+static uint8_t panel_y(uint8_t side) { return (uint8_t)(BAR_H + side * PANEL_H); }
 
 static void draw_meter(uint8_t y, const UiSide_t *s, const UiSide_t *old, uint16_t bg)
 {
@@ -756,7 +754,7 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 	const UiSide_t *s = &v->side[n], *old = &s_shown.side[n];
 	bool active = v->active == n, tx = s->state == UI_STATE_TX, rx = s->state == UI_STATE_RX;
 	bool old_tx = old->state == UI_STATE_TX;
-	uint8_t y = n ? 63 : BAR_H;
+	uint8_t y = panel_y(n);
 	uint8_t meter_y = y + LARGE_METER_Y;
 	bool tags = v->channel_tags != SQ3A_TAGS_OFF;
 	uint8_t info_y = y + (tags ? 34u : 43u);
@@ -767,7 +765,7 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 	bool panel = full || v->active != s_shown.active;
 	bool entry = active && v->entry[0], old_entry = s_shown.active == n && s_shown.entry[0];
 	if (panel)
-		ST7735S_FillRect(0, y, LCD_WIDTH, 52, bg);
+		ST7735S_FillRect(0, y, LCD_WIDTH, PANEL_H, bg);
 	bool mic = tx && v->mic, was_mic = old_tx && s_shown.mic;
 	bool fresh = panel || mic != was_mic;
 	if (!panel && fresh)
@@ -826,9 +824,9 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 		draw_tags(s, panel ? 0 : old, y + 42u, bright, v->channel_tags == SQ3A_TAGS_SUBTLE, bg);
 	if (panel || old_tx != tx || v->tot_fill != s_shown.tot_fill) {
 		uint8_t fill = tx ? v->tot_fill : 0;
-		ST7735S_FillRect(0, y + 51u + n, LCD_WIDTH, 1, COLOR_FAINT);
+		ST7735S_FillRect(0, y + PANEL_H - 1u, LCD_WIDTH, 1, COLOR_FAINT);
 		if (fill)
-			ST7735S_FillRect(0, y + 51u + n, fill, 1, COLOR_TX);
+			ST7735S_FillRect(0, y + PANEL_H - 1u, fill, 1, COLOR_TX);
 	}
 }
 
@@ -845,15 +843,15 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	uint8_t scale_height = blocks ? 8u : track + 6u;
 	uint8_t name_scale = tags_off ? UI_SCALE_Y3 : expanded ? UI_SCALE_TALL : 0u;
 	uint8_t name_height = name_scale ? (uint8_t)(16u + (name_scale >> 3)) : 15u;
-	uint8_t y = expanded ? SINGLE_Y : v->single ? 20u : (uint8_t)(panel_y(n) - (!n && v->signal_readout));
-	uint8_t big = tags_off ? (v->signal_readout ? (n ? 24u : 26u) : 21u)
+	uint8_t top = panel_y(n);
+	uint8_t y = expanded ? SINGLE_Y : v->single ? 20u : top + (v->signal_readout ? 1u : 2u);
+	uint8_t big = tags_off ? (v->signal_readout ? 26u : 21u)
 	             : expanded ? SINGLE_BIG : v->single ? (v->signal_readout ? 28u : 22u) : v->signal_readout ? PANEL_BIG : 14u;
 	uint8_t tags = expanded ? SINGLE_TAGS : v->single ? 52u : v->signal_readout ? PANEL_TAGS : 35u;
 	uint16_t bg = active && highlight ? active_vfo_bg() : COLOR_BG;
 
 	if (highlight && (full ? active : active != was)) {
-		uint8_t split = panel_y(1);
-		ST7735S_FillRect(0, n ? split : BAR_H, LCD_WIDTH, n ? BOTTOM_Y - split : split - BAR_H, bg);
+		ST7735S_FillRect(0, top, LCD_WIDTH, PANEL_H, bg);
 		full = true;
 	}
 	if (full || active != was || s->multiwatch != o->multiwatch) {
@@ -863,7 +861,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	uint8_t remaining = s->state == UI_STATE_TX ? v->tot_fill : 0;
 	uint8_t previous = o->state == UI_STATE_TX ? s_shown.tot_fill : 0;
 	if (full || active != was || remaining != previous) {
-		unsigned line = v->single ? 111u : v->signal_readout ? (n ? 112u : 62u) : y + PANEL_H - 1u;
+		unsigned line = v->single ? 111u : top + PANEL_H - 1u;
 		if (remaining) {
 			ST7735S_FillRect(0, (uint8_t)line, remaining, 1, COLOR_TX);
 			if (remaining < UI_TOT_WIDTH)

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Both VFO panels now have the same height and align the channel name, signal scale and TOT bar in the dual-VFO layouts.
 - Opening Signal Meter during reception keeps the heard channel in Dual Watch and Multiwatch. The dBm reading, S-units and graph update during the transmission.
 
 ## S.1.50 · 16 December 2026
