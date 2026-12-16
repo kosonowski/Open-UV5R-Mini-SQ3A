@@ -79,6 +79,7 @@ typedef struct {
 	char     battery_text[6];   /* "84%" or "4.1V" shown instead of the battery icon; "" = the icon */
 	uint8_t  mic;           /* TX side's microphone level: 0 = hidden, else 1 + the number of segments lit */
 	char     bottom[22];
+	bool     bottom_exit;  /* right-aligned resume hint for a manual Multiwatch pause */
 	uint8_t  tot_fill;      /* remaining transmit time in the active TX underline, zero means ordinary lines */
 	uint16_t bottom_color;
 } UiMain_t;

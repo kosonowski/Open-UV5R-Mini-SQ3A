@@ -1103,6 +1103,7 @@ static void main_view(UiMain_t *v)
 
 	/* bottom line, most important first */
 	v->bottom_color = COLOR_DIM;
+	v->bottom_exit = false;
 	v->tot_fill = 0;
 	const char *refusal = TOT_Refusal();
 	if (refusal) {
@@ -1153,6 +1154,8 @@ static void main_view(UiMain_t *v)
 			wait = 0;
 		} else if (!s_asc.reply_listen && (s_scan_paused || s_active || (!s_asc.running && !wait))) {
 			status = "MULTIWATCH PAUSED";
+			v->bottom_color = COLOR_TX;
+			v->bottom_exit = s_scan_paused && !s_fkey && !s_entry_len;
 			wait = 0;
 		} else if (mw_a_carrier) {
 			status = st == RADIO_RX_OPEN ? "MW: RX ON VFO-A" : "MW: CARRIER VFO-A";
@@ -6535,8 +6538,13 @@ static void buttons_from_stock(void)
 static void start_from_stock(void)
 {
 	dw_end();
-	s_asc.running = s_asc.map_ready = false;
-	mw_forget_heard();
+	/* A CPS write may replace both the memories and the zone membership. Discard the old scan cursors and previews. */
+	SCAN_Stop();
+	tscan_stop();
+	memset(&s_asc, 0, sizeof s_asc);
+	s_asc.candidate.ch = -1;
+	s_scan_display.ch = s_mw_display_ch = -1;
+	memset(s_mw_hot, 0, sizeof s_mw_hot);
 	SETTINGS_Defaults();
 	s_active = 0;
 	side_save();                            /* without stock settings both sides start as the default VFO */

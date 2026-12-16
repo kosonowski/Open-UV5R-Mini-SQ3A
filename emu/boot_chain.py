@@ -45,6 +45,7 @@ def main():
     ap.add_argument('--ticks', type=int, default=3)
     ap.add_argument('--serve', action='store_true')
     ap.add_argument('--ble-link', action='store_true', help='with --serve: model Bluetooth monitor input; UART hex injects wired data')
+    ap.add_argument('--uart-hex', action='store_true', help='with --serve: exchange wired bytes as UART / #uart-out hex lines')
     ap.add_argument('--bt', action='store_true', help='with --serve: Bluetooth goes on and off, with nothing behind it')
     ap.add_argument('--ext')
     ap.add_argument('--calib', action='store_true', help='with --serve: a made-up transmit calibration, so that it transmits')
@@ -385,7 +386,7 @@ def main():
             if line.startswith('FSK '):      # FSK hex: a packet at the BK4819's modem, as a transmitter's FIFO had it
                 fsk[:] = [bytes.fromhex(line[4:]), -2]
                 line = ''
-            if a.ble_link and line.startswith('UART '):
+            if (a.ble_link or a.uart_hex) and line.startswith('UART '):
                 if not cable_paused:
                     waiting.extend(bytes.fromhex(line[5:]))
                 return b''
@@ -427,7 +428,7 @@ def main():
 
         def wired_output(at, n):
             data = bus.read(at, n)
-            if a.ble_link:
+            if a.ble_link or a.uart_hex:
                 print('#uart-out ' + data.hex(), flush=True)
             else:
                 sys.stdout.write(data.decode('latin1'))

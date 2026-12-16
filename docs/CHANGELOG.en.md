@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pausing Multiwatch shows a red status with an **EXIT** hint on the right. Writing channels or zones through the programmer immediately refreshes the scan list.
 - The installer makes **Advanced settings** easier to find and keeps the section collapsed by default.
 - The write confirmation now translates the entire summary of radio changes into Polish.
 - On desktop, the channel editor uses the full workspace with a persistent details panel on the right and a dock for bulk changes at the bottom.

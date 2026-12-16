@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Po wstrzymaniu Multiwatch radio wyświetla czerwony komunikat i podpowiedź **EXIT** po prawej. Po zapisie kanałów lub stref przez programator od razu odświeża listę skanowania.
 - Instalator wyróżnia sekcję **Ustawienia zaawansowane** i domyślnie ją zwija.
 - Potwierdzenie zapisu danych w radiu pokazuje po polsku całe podsumowanie zmian.
 - Edytor kanałów na komputerze wykorzystuje całą szerokość części roboczej. Parametry kanału są stale dostępne po prawej, a operacje zbiorcze przypinają się na dole po zaznaczeniu kanałów.

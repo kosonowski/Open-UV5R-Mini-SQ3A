@@ -4,6 +4,7 @@
 //   node tests/watch_emu.mjs --scan-display   scan and display timing only
 //   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
 //   node tests/watch_emu.mjs --mw-back        A/B interrupts B reception for the resume delay
+//   node tests/watch_emu.mjs --mw-reload      pause hint and fresh scan after a CPS channel write
 //   node tests/watch_emu.mjs --reverse-badge  compact Reverse indicator on the main screen
 //   node tests/watch_emu.mjs --mw-return      Multiwatch return channel and preference persistence
 //   node tests/watch_emu.mjs --mw-ptt-b       listen on the repeater output after PTT-B
@@ -27,7 +28,7 @@ import { LineLink } from '../web/lib/remote.js';
 import { radioInfo } from '../web/lib/updater.js';
 import { radioVersionLabel } from '../web/lib/versions.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
-import { blankCodeplug, encodeChannel, encodeZones, newChannel } from '../web/lib/cps.js';
+import { blankCodeplug, changedBlocks, clearChannel, cloneCodeplug, encodeChannel, encodeZones, end, newChannel, setChannel, writeChanges } from '../web/lib/cps.js';
 import { planRepeaterImport } from '../web/lib/repeaters.js';
 
 let bad = 0;
@@ -38,16 +39,18 @@ mkdirSync('build/tmp', { recursive: true });
 mkdirSync('build/ui', { recursive: true });
 
 class Emu extends LineLink {
-  constructor(ext, calib = false, traceText = false, tracePins = false) {
+  constructor(ext, calib = false, traceText = false, tracePins = false, uartHex = false) {
     super();
+    this.uartHex = uartHex;
     this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir', process.env.SQ3A_FW_DIR || 'build/fw', '--serve', '--lcd',
       ...(ext ? ['--ext', ext] : []), ...(calib ? ['--calib'] : []), ...(traceText ? ['--texts'] : []),
-      ...(tracePins ? ['--pins'] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+      ...(tracePins ? ['--pins'] : []), ...(uartHex ? ['--uart-hex'] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     this.pttTx = [];
     this.pttTrace = [];
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
       else if (l.startsWith('#lcd ')) { const x = l.split(' ')[2]; if (x !== 'same') this.lcd = x; }
+      else if (l.startsWith('#uart-out ')) this.onBytes(Buffer.from(l.slice(10), 'hex'));
       else if (l.startsWith('#ptt-tx ')) this.pttTx.push(Number(l.split(' ')[1]));
       else if (l.startsWith('#ptt-step ')) this.pttTrace.push(l.slice(10));
       else if (l.startsWith('#pr ')) this.pttTrace.push(parseInt(l.slice(4), 16) & 1 ? 'tx on' : 'tx off');
@@ -66,7 +69,15 @@ class Emu extends LineLink {
       else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');
     });
   }
-  async write(b) { this.p.stdin.write(new TextDecoder().decode(b).replace(/\r\n/, '\n') + '\n\n'); }
+  async write(b) {
+    if (this.uartHex) {
+      // The binary hello may leave a partial line in the monitor parser.
+      const bytes = this.lent ? Buffer.from(b) : Buffer.concat([Buffer.from('\n'), b]);
+      this.p.stdin.write('UART ' + bytes.toString('hex') + '\n');
+    } else {
+      this.p.stdin.write(new TextDecoder().decode(b).replace(/\r\n/, '\n') + '\n\n');
+    }
+  }
   cmd(c) { return super.cmd(c, 300000); }
   async state() { return (await this.cmd('state'))[0]; }
   async up() { return Number(/up_ms (\d+)/.exec(await this.state())[1]); }
@@ -100,6 +111,72 @@ class Emu extends LineLink {
 
 
 const freqs = rows => rows.map(x => /freq (\S+)/.exec(x)[1]).filter((f, i, all) => i === 0 || f !== all[i - 1]);
+
+if (process.argv.includes('--mw-reload')) {
+  const file = `build/tmp/watch_mw_reload_${process.pid}.bin`;
+  const flash = Buffer.alloc(0x200000, 0xFF);
+  const old = blankCodeplug();
+  setChannel(old, 0, newChannel({ name: 'OLD B', rx: 14535000 }));
+  flash.set(old.channels);
+  writeFileSync(file, flash);
+  const r = new Emu(file, true, true, true, true);
+  const screen = async () => (await r.cmd('screen')).join('\n');
+  const upload = async (before, after) => {
+    const link = r.lend();
+    try {
+      return await writeChanges(link, changedBlocks(before, after));
+    } finally {
+      await end(link);
+      link.release();
+    }
+  };
+
+  try {
+    await r.setting('LANGUAGE', 0);
+    await r.setting('BAT SAVE', 0);
+    await r.setting('A/B', 0);
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('MW RESUME', 30);
+    await r.mode(3);
+    await r.wait(4100);
+    await r.control('RX 14535000 174');
+    await r.wait(900);
+    check(r.speaker && (await screen()).includes('MW: RX ON VFO-B'), 'Multiwatch receives the old B memory');
+    await r.key('AB');
+    check((await screen()).includes('MW: RESUME IN'), 'a long countdown is still running before the channel write');
+    await r.control('RX 0');
+
+    const updated = cloneCodeplug(old);
+    clearChannel(updated, 0);
+    setChannel(updated, 1, newChannel({ name: 'NEW B', rx: 14542500 }));
+    check(await upload(old, updated) === 1, 'the CPS writes and verifies the new channel block');
+
+    await r.control('RX 14542500 174');
+    const after = freqs(await r.samples(1400));
+    check(after.includes('145.425') && !after.includes('145.350'), 'upload cancels the old countdown and immediately probes the new memory');
+    check(r.speaker && (await screen()).includes('NEW B'), 'Multiwatch displays and receives the new memory without a manual refresh');
+
+    await r.setting('LANGUAGE', 1);
+    r.displayEvents = [];
+    await r.key('EXIT');
+    await r.shot('mw_pause_' + process.pid);
+    const pausePixels = r.last.slice(118 * 128 * 4, 126 * 128 * 4).match(/.{4}/g);
+    check(r.displayEvents.some(line => line.startsWith('#text 118 0 MW WSTRZYMANE')) && pausePixels.includes('f945'),
+      'the Polish pause status is red on the LCD');
+    check(r.displayEvents.some(line => line.trimEnd() === '#text 118 104 EXIT'), 'the resume hint is aligned to the right edge');
+
+    await r.wait(2200); // Save the language choice before reloading the codeplug again.
+    const final = cloneCodeplug(updated);
+    setChannel(final, 1, newChannel({ name: 'NEWER B', rx: 14547500 }));
+    await upload(updated, final);
+    await r.control('RX 14547500 174');
+    check((await screen()).includes('MW WSTRZYMANE') && !r.speaker, 'upload preserves a manual pause');
+    await r.key('EXIT');
+    await r.wait(900);
+    check(r.speaker && (await screen()).includes('NEWER B'), 'EXIT resumes Multiwatch on the newly uploaded channel');
+  } finally { r.end(); }
+  process.exit(bad ? 1 : 0);
+}
 
 if (process.argv.includes('--mw-back')) {
   const file = 'build/tmp/watch_mw_back.bin';
@@ -1252,11 +1329,12 @@ async function checkMultiwatchExcludeA() {
 
   try {
     await r.cmd('ping');
+    await r.setting('LANGUAGE', 0);
     await r.setting('BAT SAVE', 0);
     await r.setting('FREQUENCY', '145.350');
     await r.setting('MW RESUME', 0);
     await r.mode(3);
-    await r.wait(1500);
+    await r.wait(4100); // Keep the startup notice out of the bottom-line assertions.
     check((await screen()).includes('MW: NO CHANNELS'), 'both aliases on A are excluded from the B scan');
 
     await r.control('RX ' + sharedRx);
@@ -1275,7 +1353,7 @@ async function checkMultiwatchExcludeA() {
     check((await screen()).includes('LAST RX'), 'B can receive and remember the restored frequency');
     await r.control('RX 0');
     await r.key('VM');
-    await r.wait(1400);
+    await r.wait(4100); // Let the V/M notice clear before reading the scan status.
     const onMemory = await screen();
     check(onMemory.includes('MW: NO CHANNELS') && !onMemory.includes('LAST RX'),
       'selecting the frequency on A in memory mode invalidates its previous B reception');

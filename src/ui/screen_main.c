@@ -835,11 +835,17 @@ void UI_MainDraw(const UiMain_t *v, bool full)
 		draw_side(v, 0, full);
 		draw_side(v, 1, full);
 	}
-	if (full || differ(v->bottom, s_shown.bottom) || v->bottom_color != s_shown.bottom_color || v->saved != s_shown.saved) {
-		UI_PrintPadded(v->bottom, 0, BOTTOM_Y + 2, v->bottom_color, COLOR_BG, v->saved ? 19 : 21);
-		if (v->saved) {
+	if (full || differ(v->bottom, s_shown.bottom) || v->bottom_color != s_shown.bottom_color ||
+	    v->bottom_exit != s_shown.bottom_exit || v->saved != s_shown.saved) {
+		UI_PrintPadded(v->bottom, 0, BOTTOM_Y + 2, v->bottom_color, COLOR_BG, v->bottom_exit ? 17 : v->saved ? 19 : 21);
+		if (v->bottom_exit) {
+			ST7735S_FillRect(102, BOTTOM_Y + 2, 2, 8, COLOR_BG);
+			UI_PrintPadded("EXIT", LCD_WIDTH - 24, BOTTOM_Y + 2, COLOR_TEXT, COLOR_BG, 4);
+		} else if (v->saved) {
 			ST7735S_FillRect(114, BOTTOM_Y + 2, 4, 8, COLOR_BG);
 			UI_DrawIcon(&ICON_STATUS_SAVE, 118, BOTTOM_Y + 2, COLOR_ACCENT, COLOR_BG);
+		} else if (s_shown.bottom_exit) {
+			ST7735S_FillRect(LCD_WIDTH - 2, BOTTOM_Y + 2, 2, 8, COLOR_BG);
 		}
 	}
 	s_shown = *v;
