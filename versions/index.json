@@ -1,12 +1,22 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "a71152d341bb6979885d13f038a8f852d9f8e11e",
- "built": "v1.2.4",
+ "head": "9d339de4e5532556197cb7928fb8ddb07a00c82c",
+ "built": "v2.1.4",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v2.1.4",
+   "sha": "9d339de4e5532556197cb7928fb8ddb07a00c82c",
+   "date": "2026-12-16",
+   "time": 1797457729,
+   "subject": "Release v2.1.4 with lower Single VFO channel names",
+   "buildStamp": "2026-12-16 21:44:40",
+   "edition": "SQ3A",
+   "label": "v2.1.4"
+  },
   {
    "tag": "v1.2.4",
    "sha": "a71152d341bb6979885d13f038a8f852d9f8e11e",
@@ -478,10 +488,10 @@
  ],
  "commits": [
   {
-   "sha": "a71152d341bb6979885d13f038a8f852d9f8e11e",
+   "sha": "9d339de4e5532556197cb7928fb8ddb07a00c82c",
    "date": "2026-12-16",
-   "time": 1797455028,
-   "subject": "release: SQ3A S.1.2.4",
+   "time": 1797457729,
+   "subject": "Release v2.1.4 with lower Single VFO channel names",
    "branches": [
     "codex/release-s-1-40"
    ],
@@ -490,17 +500,57 @@
    ],
    "edition": "SQ3A",
    "switches": 33,
-   "fw": "44dff144312a9b1b"
+   "fw": "e62b1a5af94b7aae"
   },
   {
-   "sha": "aec94897863c410dfd01fcf968ea7687e0e46fe6",
+   "sha": "559e4df9c1796b219ad8f00b2fc1254b8129789e",
    "date": "2026-12-16",
-   "time": 1797454844,
-   "subject": "Merge the published programmer improvements",
-   "same": "72ed2d837a5b5aafa315d8ec4189ea841ddcf16e",
-   "fw": "e6c9b0a352bdb0b4",
+   "time": 1797457185,
+   "subject": "Honor hidden channel tags in Single VFO",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
    "switches": 33,
-   "edition": "SQ3A"
+   "fw": "71441974203239cb"
+  },
+  {
+   "sha": "69bf59570ffb8142d5a16bda55563b637aaf864c",
+   "date": "2026-12-16",
+   "time": 1797456595,
+   "subject": "Update firmware release labels",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
+   "sha": "a9f94ea5f636e627a84c8c7c38790f7c1b1224a9",
+   "date": "2026-12-16",
+   "time": 1797456545,
+   "subject": "Present recent firmware releases as v2.1",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "bc2bd2aa1166a58b"
+  },
+  {
+   "sha": "a71152d341bb6979885d13f038a8f852d9f8e11e",
+   "date": "2026-12-16",
+   "time": 1797455028,
+   "subject": "release: SQ3A S.1.2.4",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "44dff144312a9b1b"
   },
   {
    "sha": "72ed2d837a5b5aafa315d8ec4189ea841ddcf16e",
@@ -513,18 +563,6 @@
    "edition": "SQ3A",
    "switches": 33,
    "fw": "e6c9b0a352bdb0b4"
-  },
-  {
-   "sha": "cd65511ee851d745c512691b00b7e79f413995f9",
-   "date": "2026-12-16",
-   "time": 1797454146,
-   "subject": "fix(radio): draw weak signal meter history immediately",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "e4fd898d8ac4dce5"
   },
   {
    "sha": "2c75408e20585fd3c456f59714a31f3b5ad9ed5f",
@@ -542,20 +580,6 @@
    "fw": "18af8af6a93a4aa1"
   },
   {
-   "sha": "0a0c1e858a2f1d96ef8de1f55fe88c1ac2fb11d7",
-   "date": "2026-12-16",
-   "time": 1797453444,
-   "subject": "Fix shared programmer session for S.1.2.3",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
-  },
-  {
    "sha": "0bc0f656484b095a52d2f5b42eebb99eec3c863d",
    "date": "2026-12-16",
    "time": 1797452819,
@@ -567,19 +591,6 @@
    "edition": "SQ3A",
    "switches": 33,
    "fw": "18af8af6a93a4aa1"
-  },
-  {
-   "sha": "86378ce338a8dabf0a3dd3070607b35afc9f1907",
-   "date": "2026-12-16",
-   "time": 1797452721,
-   "subject": "fix(radio): consume the key that wakes the display",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/uv5r-web-layout"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "ddf695767826088e"
   },
   {
    "sha": "8fd6eb82f5f22270dd5a4cab2c8833f8207dd9d0",
@@ -2689,7 +2700,6 @@
     "codex/mw-return-channel",
     "codex/quick-menu",
     "codex/radio-backup",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
@@ -2731,7 +2741,6 @@
     "codex/mw-return-channel",
     "codex/quick-menu",
     "codex/radio-backup",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
@@ -3113,5 +3122,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "a71152d341bb6979885d13f038a8f852d9f8e11e"
+ "installer": "9d339de4e5532556197cb7928fb8ddb07a00c82c"
 }

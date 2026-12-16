@@ -224,11 +224,15 @@ function updateStartupPreviews() {
   if (startupLayout.hidden) return;
   const [watch, meter, icons] = STARTUP_LAYOUT.map(name => $('ft-' + name));
   // Both atlases use the radio renderer and the same order as the firmware enums.
-  const mode = +watch.value || 2, row = +meter.value * 3 + +icons.value;
+  const mode = +watch.value || 2;
+  // Older firmware draws the Classic strip in Single VFO even with the Off setting.
+  const legacySingleOff = mode === 1 && icons.value === '2' &&
+    version?.files['src/ui/screen_main.c']?.includes('!v->single && v->channel_tags == SQ3A_TAGS_OFF');
+  const row = +meter.value * 3 + (legacySingleOff ? 0 : +icons.value);
   const preview = $('startup-vfo-preview');
   preview.style.backgroundImage = `url("img/installer-layouts-${locale}.png")`;
   preview.style.backgroundPosition = `${(mode - 1) * 100 / 3}% ${row * 100 / 11}%`;
-  $('startup-icon-note').hidden = mode !== 1 || icons.value !== '2';
+  $('startup-icon-note').hidden = !legacySingleOff;
   $('startup-preview-caption').textContent = (+watch.value ? watch.selectedOptions[0].textContent :
     tr('startupExample', 'Example with two VFOs')) + ' · ' + (meter.value === '0' ?
     tr('startupNoMeter', 'S-meter off') : meter.selectedOptions[0].textContent);
