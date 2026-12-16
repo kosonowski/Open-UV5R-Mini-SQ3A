@@ -174,7 +174,7 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		UI_TitleRight(m->corner, m->corner_warn ? COLOR_WARN : COLOR_DIM);
 
 	unsigned rows = large ? UI_MENU_LARGE_ROWS : UI_MENU_ROWS;
-	unsigned step = large ? 17u : 12u;
+	unsigned step = large ? 14u : 12u;
 	bool list_changed = all || m->top != s_menu_drawn.top;
 	for (unsigned r = 0; r < rows; r++) {
 		unsigned row = m->top + r;
@@ -185,7 +185,7 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		unsigned x = m->num[r] ? 10u + digits * 6u : 6u;
 		unsigned right = m->right[r] ? 125u - 6u * text_len(m->right[r]) : 128u;
 		unsigned len = text_len(name);
-		unsigned max = (right - x) / (large ? 12u : 6u);
+		unsigned max = (right - x) / (large ? UI_MEDIUM_CELL : 6u);
 		unsigned scroll = 0;
 		bool sel = row == m->sel;
 		if (large && sel && len > max) {
@@ -201,7 +201,7 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 			s_menu_drawn.scroll = (uint8_t)scroll;
 
 		uint8_t y = (uint8_t)(13u + step * r);
-		uint8_t meta_y = (uint8_t)(y + (large ? 4u : 2u));
+		uint8_t meta_y = (uint8_t)(y + 2u);
 		uint16_t bg = sel ? COLOR_ACCENT : COLOR_BG;
 		if (!name_only)
 			ST7735S_FillRect(0, y, 128, (uint8_t)(step - 1u), bg);
@@ -217,7 +217,7 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		for (; j < max && scroll + j < len; ++j)
 			text[j] = name[scroll + j];
 		text[j] = 0;
-		UI_PrintString(text, (uint8_t)x, large ? y : meta_y, COLOR_TEXT, bg, large ? 2 : 1);
+		UI_PrintString(text, (uint8_t)x, large ? y : meta_y, COLOR_TEXT, bg, large ? UI_SCALE_MEDIUM : 1);
 		if (!name_only && m->right[r])
 			UI_PrintString(m->right[r], (uint8_t)right, meta_y, sel ? COLOR_TEXT : COLOR_DIM, bg, 1);
 	}

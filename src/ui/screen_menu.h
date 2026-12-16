@@ -17,7 +17,7 @@
 #include <stdint.h>
 
 #define UI_MENU_ROWS 7
-#define UI_MENU_LARGE_ROWS 5
+#define UI_MENU_LARGE_ROWS 6
 
 /* Both the keypad and the LCD use the width needed by the current list. */
 static inline uint8_t UI_MenuDigits(unsigned count) { return count > 99u ? 3u : 2u; }

@@ -54,7 +54,7 @@ Strzałki zmieniają wartość, **MENU** zatwierdza lub kończy edycję, a **EXI
 
 W **MENU → WYŚWIETLANIE → WERSJA MENU** wybierz domyślne **V2 Z OPISEM** albo **V1 KLASYCZNE**, gdzie edycja odbywa się na liście. Zatwierdź wybór klawiszem **MENU**. Radio zapamięta go po wyłączeniu.
 
-W **MENU → WYŚWIETLANIE → ROZMIAR TEKSTU** wybierz **DUŻY**, aby zobaczyć pięć pozycji menu z większymi nazwami. Gdy zaznaczona nazwa się nie mieści, po chwili zacznie się przewijać. **STANDARDOWY** pokazuje siedem pozycji naraz.
+W **MENU → WYGLĄD → ROZMIAR TEKSTU** wybierz **DUŻY**, aby zobaczyć sześć pozycji menu z większymi nazwami. Gdy zaznaczona nazwa się nie mieści, po chwili zacznie się przewijać. **STANDARDOWY** pokazuje siedem pozycji naraz.
 
 W **WYGLĄDZIE** znajdziesz podświetlenie, wygląd VFO, S-metr, wskaźnik baterii, ekran startowy, język i wersję menu. **SYSTEM** zawiera dźwięk, kalibrację akumulatora, zasilanie, klawisze i diagnostykę. **System → Dźwięk TOT** włącza lub wyłącza lokalny sygnał po odcięciu nadawania. Domyślnie sygnał jest włączony.
 

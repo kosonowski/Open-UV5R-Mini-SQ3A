@@ -104,7 +104,7 @@ if (process.argv.includes('--large-text')) {
   };
   try {
     assert.equal((await setting()).value, 'STANDARD');
-    await radio.keys('MENU', '6', '1', '6', 'MENU');
+    await radio.keys('MENU', '6', '1', '8', 'MENU');
     await radio.screen('ROZMIAR TEKSTU', 'STANDARDOWY');
     await radio.keys('UP', 'MENU');
     assert.equal((await setting()).value, 'LARGE');
@@ -115,13 +115,13 @@ if (process.argv.includes('--large-text')) {
   radio = new Radio(saved);
   try {
     assert.equal((await setting()).value, 'LARGE');
-    await radio.keys('MENU', '6');
+    await radio.keys('MENU', '6', '1', '0');  // S-meter refresh exceeds the new label width.
     const first = await radio.frame();
     await radio.wait(780);
     const scrolled = await radio.frame();
-    const rowStart = 13 * 128 * 2, rowEnd = 29 * 128 * 2, listEnd = 98 * 128 * 2;
-    assert.notDeepEqual(first.subarray(rowStart, rowEnd), scrolled.subarray(rowStart, rowEnd));
-    assert.deepEqual(first.subarray(rowEnd, listEnd), scrolled.subarray(rowEnd, listEnd));
+    const listStart = 13 * 128 * 2, rowStart = (13 + 5 * 14) * 128 * 2, listEnd = 98 * 128 * 2;
+    assert.notDeepEqual(first.subarray(rowStart, listEnd), scrolled.subarray(rowStart, listEnd));
+    assert.deepEqual(first.subarray(listStart, rowStart), scrolled.subarray(listStart, rowStart));
     if (process.argv.includes('--capture')) {
       mkdirSync('build/ui', { recursive: true });
       writeFileSync('build/ui/menu_large.hex', first.toString('hex'));

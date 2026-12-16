@@ -564,7 +564,7 @@ extern char gRadioName[16];              /* never empty */
 int  NAME_Set(const char *name);         /* cut at 12, no spaces around it. 0: kept */   /* frozen */
 
 /* ==== ui/helper.h ==== */
-/* Draw `str` at pixel (x, y), using `scale` for both axes unless a height is set; returns the next x. */
+/* Draw `str` at pixel (x, y), using `scale` for both axes unless the mode overrides it; returns the next x. */
 uint8_t UI_PrintString(const char *str, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale);
 /* `str` at scale 1, then spaces to `width` characters, so older, longer text is covered without a clear. */
 uint8_t UI_PrintPadded(const char *str, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t width);   /* frozen */

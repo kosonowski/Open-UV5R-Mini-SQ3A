@@ -1095,6 +1095,44 @@ int main(int argc, char **argv)
 			UI_MenuDraw(&m, true);
 		}
 
+		{
+			static const char *const labels[] = {
+				"VFO HIGHLIGHT", "DUAL VFO LAYOUT", "SINGLE VFO VIEW", "S-METER",
+				"S-METER RATE", "MIC METER", "SHOW SCAN CH",
+			};
+			UiMenu_t look = { .count = 7, .number_count = 121, .sel = 5, .cursor = -1 };
+			gSq3a.language = 1;
+			look.title = UI_Local("APPEARANCE");
+			look.value = UI_Local("ON");
+			strcpy(look.corner, "106/121");
+			for (unsigned r = 0; r < UI_MENU_ROWS; r++) {
+				look.name[r] = UI_Local(labels[r]);
+				look.num[r] = 101 + r;
+			}
+			UI_MenuDraw(&look, true);
+			snprintf(path, sizeof path, "%s/menu_font_standard.ppm", dir);
+			dump(path);
+			memset(fb, 0xAA, sizeof fb);
+			UI_MenuDrawText(&look, false, true, 0);
+			for (unsigned r = 0; r < UI_MENU_LARGE_ROWS; r++) {
+				bool ink = false;
+				for (unsigned y = 13u + 14u * r; y < 25u + 14u * r; y++)
+					for (unsigned x = 28; x < LCD_WIDTH; x++)
+						ink |= fb[y][x] == COLOR_TEXT;
+				if (!ink) {
+					puts("FAIL: expected six visible rows in the larger menu");
+					return 1;
+				}
+			}
+			if (fb[97][0] != COLOR_BG || fb[98][0] != COLOR_DIM) {
+				puts("FAIL: the larger menu leaves a stale strip or overlaps its divider");
+				return 1;
+			}
+			snprintf(path, sizeof path, "%s/menu_font_medium.ppm", dir);
+			dump(path);
+			gSq3a.language = 0;
+		}
+
 		memset(&m, 0, sizeof m);                    /* an app's row: its version, then asked whether to delete it */
 		m.title = "APPS";
 		m.count = 4;

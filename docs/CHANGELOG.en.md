@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The larger menu font fits six items at once. Long highlighted names scroll.
+
 - **Appearance → Dual VFO Layout → Large Names** adds large channel names and full S-meter scales up to +60 dB with gradually filled segments.
 - **Mic Compressor** reduces transmitted FM voice peaks, and **RX Leveling** attenuates louder received speech. Both options are off by default.
 - Switching programmer tabs, including **Home**, keeps the radio connected during reads, writes, and updates. Progress stays visible above the current view.

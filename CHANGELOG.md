@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Większa czcionka menu mieści sześć pozycji naraz. Zaznaczone długie nazwy przewijają się.
+
 - **Wygląd → Układ dwóch VFO → Duże nazwy** dodaje duże nazwy kanałów i pełną skalę S-metru do +60 dB. Segmenty wypełniają się stopniowo.
 - **Kompresor mikr.** ogranicza różnice poziomu nadawanej mowy FM, a **Wyrównanie RX** przycisza głośniejsze sygnały głosowe. Obie opcje są domyślnie wyłączone.
 - Przełączanie zakładek programatora, w tym przejście na **Start**, zachowuje połączenie z radiem i trwający odczyt, zapis lub aktualizację. Postęp jest widoczny nad bieżącym widokiem.
