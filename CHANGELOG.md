@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Zbliżenie na stronie głównej pokazuje zrzut ekranu radia z aktywnym Multiwatch.
+
 - W **Aktualizacjach** można od razu zaktualizować zainstalowane dodatki. Po udanej aktualizacji firmware i ponownym połączeniu programator proponuje wgranie pozostałych zgodnych aktualizacji.
 
 - W programatorze tabela kanałów i edytor po prawej korzystają z tej samej wysokości. Przewijanie listy i wybór strzałkami zachowują widoczną pozycję.

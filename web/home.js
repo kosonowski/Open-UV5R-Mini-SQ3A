@@ -1,5 +1,5 @@
 import { initLocale, language } from './lib/locale.js';
-import './lib/screenshot-preview.js';
+import './lib/screenshot-preview.js?v=lcd-capture';
 import page from './lib/home-page-pl.js';
 
 const oldLinks = new Map([
@@ -22,7 +22,7 @@ if (!redirectOldLink()) {
   initLocale(page, {
     Pages: 'Strony',
     'Green Baofeng UV-5R Mini': 'Zielony Baofeng UV-5R Mini',
-    'Enlarge the photographed LCD': 'Powiększ ekran radia ze zdjęcia',
+    'Radio screen with Multiwatch, SR3PO and SR3XX': 'Ekran radia z Multiwatch i kanałami SR3PO oraz SR3XX',
     'SR3PO on VFO-A and simplex 145.550 MHz on VFO-B': 'SR3PO na VFO-A i 145,550 MHz w simpleksie na VFO-B',
     'Battery history graph': 'Wykres historii akumulatora',
     'Repeater directory with call signs and frequencies': 'Lista przemienników ze znakami i częstotliwościami',

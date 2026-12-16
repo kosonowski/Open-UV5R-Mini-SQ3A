@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The home page magnifier shows a radio screenshot with Multiwatch active.
+
 - **Updates** can install newer versions of installed add-ons directly. After a successful firmware update and reconnection, the programmer offers to install any remaining compatible add-on updates.
 
 - The programmer aligns the channel list and the editor on desktop. Scrolling and arrow-key navigation keep the current row in view.
