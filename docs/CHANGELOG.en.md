@@ -1,6 +1,6 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Unreleased
+## S.1.48 · 16 December 2026
 
 - The speaker mutes sooner when a received CTCSS tone drops while the repeater still holds its carrier.
 - Large Names honors the VFO Background and Dim options. Signal readouts display **dBm** with its standard capitalization.

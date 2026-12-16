@@ -1,6 +1,6 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Niewydane
+## S.1.48 · 16 grudnia 2026
 
 - Głośnik wycisza się szybciej po zaniku odbieranego CTCSS, nawet gdy przemiennik nadal podaje nośną.
 - Układ **Duże nazwy** uwzględnia wybór tła lub przyciemnienia VFO. Miernik sygnału pokazuje jednostkę **dBm** z właściwą wielkością liter.
