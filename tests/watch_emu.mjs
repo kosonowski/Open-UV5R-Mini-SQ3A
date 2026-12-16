@@ -1326,12 +1326,12 @@ async function checkTxDisplay() {
     await r.setting('OFFSET', '7.6');
     await r.setting('SHIFT', 2);
     await r.wait(1100); // Keep both PTT switches released through the startup interlock.
-    check((await screen()).includes('439.20000'), 'A VFO shows the repeater output in receive');
+    check(/439\.200(?!\d)/.test(await screen()), 'A VFO shows the repeater output in receive with 00 hidden');
     let lines = await transmit('a');
-    check(lines.includes('431.60000'), 'A VFO shows the repeater input during PTT-A');
+    check(/^#text \d+ \d+ 431\.600$/m.test(lines), 'A VFO shows the repeater input during PTT-A with 00 hidden');
     check(lines.includes('TOT 0:15 VFO-A'), 'PTT-A counts down from the start of transmission');
     check(/^#text (?:14|15) 104 MIC/m.test(lines), 'PTT-A puts the mic meter in the A panel');
-    check((await screen()).includes('439.20000'), 'A VFO restores the repeater output after PTT-A');
+    check(/439\.200(?!\d)/.test(await screen()), 'A VFO restores the repeater output after PTT-A');
 
     await r.setting('SHOW A AS', 0);
     await r.key('VM');

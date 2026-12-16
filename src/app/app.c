@@ -963,8 +963,6 @@ static void main_view(UiMain_t *v)
 				side_view(u, 1, &o->vfo, o->mr, o->ch, o->name);
 				u->rx_only |= !s_xf_ok || !o->mr || o->ch < 0 || s_mode[1] || bc_mode(&o->vfo);
 			}
-			if (!u->big[0] && (preview_b || last))
-				UI_FormatFreq(u->big, u->freq);
 			/* The scan preview owns only the small label. The rest describes the channel shown below it. */
 			if (refresh_b) {
 				s_mw_display_ch = (int16_t)b->ch;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The main VFO frequency shows three large decimal digits and two smaller raised digits. A trailing `00` is hidden.
+
 ## S.1.43 · 16 December 2026
 
 - The installer offers the radio menu language and previews three startup modes. The choices apply when a radio starts without saved SQ3A preferences.

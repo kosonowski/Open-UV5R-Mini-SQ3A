@@ -533,24 +533,37 @@ static const char *split_name(const char *text, unsigned len, char first[13])
 	return text + cut + (text[cut] == ' ');
 }
 
-static void tall_text(const char *text, bool memory, uint8_t y, unsigned width, uint8_t scale, uint16_t color)
+static void draw_frequency(uint32_t freq, uint8_t x, uint8_t y, unsigned width, uint8_t scale, uint16_t color)
+{
+	char text[12], fraction[3];
+	unsigned digits = freq < 100000000u ? 7u : 8u; /* MHz, dot and three decimals */
+	unsigned fine = freq % 100u;
+
+	UI_FormatFreq(text, freq);
+	text[digits] = 0;
+	if (scale) {
+		/* Keep the large digits still when the small pair appears or disappears. */
+		x = (uint8_t)(2u + (width - (digits + 1u) * 12u) / 2u);
+		if (scale == UI_SCALE_TALL)
+			y += 8u;
+	}
+	x = UI_PrintString(text, x, y, color, COLOR_BG, 2u | (scale & UI_SCALE_Y3));
+	if (fine)
+		UI_PrintString(UI_FormatDec(fraction, fine, 2), x, y, color, COLOR_BG, 1);
+}
+
+static void tall_name(const char *text, uint8_t y, unsigned width, uint8_t scale, uint16_t color)
 {
 	unsigned len = length(text);
-	if (memory && UFONT_Ready() && len * UFONT_Width() <= width) {
+	if (UFONT_Ready() && len * UFONT_Width() <= width) {
 		unsigned height = 16u + (scale >> 3);
 		UFONT_Print(text, (uint8_t)(2u + (width - len * UFONT_Width()) / 2u),
 		            (uint8_t)(y + (height - UFONT_Height()) / 2u), color, COLOR_BG, (uint8_t)len);
 		return;
 	}
-	uint8_t size = 2, cell = 12;
-	if (memory || scale != UI_SCALE_TALL) {
-		size = len * 18u <= width ? 3u : len * 12u <= width ? 2u : 0u;
-		cell = size ? size * 6u : 9u;
-		size |= scale;
-	} else {
-		y += 8u;
-	}
-	UI_PrintString(text, (uint8_t)(2u + (width - len * cell) / 2u), y, color, COLOR_BG, size);
+	uint8_t size = len * 18u <= width ? 3u : len * 12u <= width ? 2u : 0u;
+	uint8_t cell = size ? size * 6u : 9u;
+	UI_PrintString(text, (uint8_t)(2u + (width - len * cell) / 2u), y, color, COLOR_BG, size | scale);
 }
 
 static int graph_height(uint8_t point)
@@ -689,7 +702,6 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	uint8_t big = tags_off ? (v->signal_readout ? (n ? 24u : 26u) : 21u)
 	             : expanded ? SINGLE_BIG : v->single ? 26u : v->signal_readout ? PANEL_BIG : 14u;
 	uint8_t tags = expanded ? SINGLE_TAGS : v->single ? 52u : v->signal_readout ? PANEL_TAGS : 35u;
-	char b[12];
 
 	if (full || active != was || s->multiwatch != o->multiwatch) {
 		const Icon_t *badge = s->multiwatch ? &ICON_SIDE_MULTI : n ? &ICON_SIDE_B : &ICON_SIDE_A;
@@ -760,14 +772,16 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	           || s->rx_only != o->rx_only || (tags_off && (s->high_power != o->high_power || s->wfm != o->wfm))) {
 		uint8_t bx = s->rx_only ? 2u : 10u;
 		unsigned width = s->rx_only ? NOTX_RIGHT - ICON_NOTX_TEXT.w - bx - 2u : LCD_WIDTH - bx - 2u;
-		const char *t = s->big[0] ? s->big : UI_FormatFreq(b, s->freq);
+		unsigned tall_width = s->rx_only || tags_off ? NOTX_RIGHT - ICON_NOTX_TEXT.w - 4u : LCD_WIDTH - 4u;
+		const char *t = s->big;
 		if (!full)                           /* clear the previous name and icon together */
 			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, name_height, COLOR_BG);
 		unsigned len = length(t);
-		if (name_scale) {
-			unsigned tall_width = s->rx_only || tags_off ? NOTX_RIGHT - ICON_NOTX_TEXT.w - 4u : LCD_WIDTH - 4u;
-			tall_text(t, s->big[0] != 0, (uint8_t)(y + big), tall_width, name_scale, freq_color(s, active));
-		} else if (s->big[0] && UFONT_Ready() && len * UFONT_Width() <= width) {
+		if (!len) {
+			draw_frequency(s->freq, bx, (uint8_t)(y + big), tall_width, name_scale, freq_color(s, active));
+		} else if (name_scale) {
+			tall_name(t, (uint8_t)(y + big), tall_width, name_scale, freq_color(s, active));
+		} else if (UFONT_Ready() && len * UFONT_Width() <= width) {
 			UFONT_Print(t, bx, (uint8_t)(y + big + (14u - UFONT_Height()) / 2u), freq_color(s, active), COLOR_BG,
 			            (uint8_t)len);
 		} else if (len <= 9) {                  /* large, 9 characters */

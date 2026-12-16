@@ -145,6 +145,60 @@ int main(int argc, char **argv)
 	char path[512];
 	UiMain_t v;
 
+	/* Fine frequency digits keep their position and only an all-zero pair is hidden. */
+	{
+		static const char *const pairs[] = { "25", "50", "75", "05", "" };
+		static const unsigned fine[] = { 25, 50, 75, 5, 0 };
+		static uint16_t expected[LCD_HEIGHT][LCD_WIDTH], actual[LCD_HEIGHT][LCD_WIDTH];
+		UiMain_t m = { 0 };
+		m.signal_readout = SQ3A_SIGNAL_BOTH;
+		m.channel_tags = SQ3A_TAGS_OFF;
+		strcpy(m.battery_text, "94%");
+		side(&m.side[0], 43355000u, "", UI_TONE_NONE, "");
+		side(&m.side[1], 14576250u, "", UI_TONE_NONE, "");
+		m.side[0].high_power = true;
+		m.side[1].rx_only = true;
+		UI_MainDraw(&m, true);
+		snprintf(path, sizeof path, "%s/main_frequency_precision.ppm", dir);
+		dump(path);
+
+		for (unsigned i = 0; i < sizeof fine / sizeof fine[0]; i++) {
+			/* Prepare the expected pair on the untouched 433.550 display. */
+			m.side[0].freq = 43355000u;
+			UI_MainDraw(&m, true);
+			UI_PrintString(pairs[i], 92, 38, COLOR_TEXT, COLOR_BG, 1);
+			memcpy(expected, fb, sizeof fb);
+			UI_MainDraw(&m, true);
+			m.side[0].freq = 43355000u + fine[i];
+			UI_MainDraw(&m, false);
+			if (memcmp(expected, fb, sizeof fb)) {
+				printf("FAIL: unexpected fine frequency digits: %u\n", fine[i]);
+				return 1;
+			}
+		}
+		m.channel_tags = SQ3A_TAGS_CLASSIC;
+		m.side[0].freq = 43355050u;
+		UI_MainDraw(&m, true);
+		strcpy(m.entry, "433.55075");
+		UI_MainDraw(&m, false);
+		memcpy(actual, fb, sizeof fb);
+		UI_MainDraw(&m, true);
+		if (memcmp(actual, fb, sizeof fb)) {
+			puts("FAIL: entering a frequency left stale fine digits");
+			return 1;
+		}
+		m.entry[0] = 0;
+		UI_MainDraw(&m, false);
+		m.side[0].freq = 43355000u;
+		UI_MainDraw(&m, false);
+		memcpy(actual, fb, sizeof fb);
+		UI_MainDraw(&m, true);
+		if (memcmp(actual, fb, sizeof fb)) {
+			puts("FAIL: hidden fine frequency digits left stale pixels");
+			return 1;
+		}
+	}
+
 	{
 		UiSignalLevel_t level = { 0 };
 		if (UI_DisplayDbm(&level, -80, 100, 3, true) != -80 ||

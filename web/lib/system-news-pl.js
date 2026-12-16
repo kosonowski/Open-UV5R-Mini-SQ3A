@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "VFO frequency raises the last two digits and hides 00": "Ostatnie cyfry częstotliwości VFO są małe, a 00 znika",
   "Startup screen adds the project logo and direct VFO": "Ekran startowy z logo projektu lub od razu VFO",
   "Larger, scrolling radio menu text and a Reverse indicator": "Duży tekst menu z przewijaniem oraz wskaźnik Reverse",
   "A/B returns to VFO-A during Multiwatch reception on B": "A/B wraca na VFO-A podczas odbioru Multiwatch na B",

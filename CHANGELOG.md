@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Duży odczyt częstotliwości VFO pokazuje trzy cyfry po kropce i dwie mniejsze u góry. Końcówka `00` jest ukryta.
+
 ## S.1.43 · 16 grudnia 2026
 
 - Instalator pozwala wybrać język menu radia i podejrzeć trzy sposoby uruchamiania. Wybór obowiązuje przy pierwszym uruchomieniu bez zapisanych ustawień SQ3A.
