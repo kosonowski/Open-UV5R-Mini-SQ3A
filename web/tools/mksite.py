@@ -299,6 +299,8 @@ def make_apps(out, src, repeaters=REPEATER_SNAPSHOT):
               for name in ('aprs', 'battery', 'heard', 'repeaters', 'skins', 'weather')}
     manifests.update(pinned)
     for name, p in sorted(manifests.items()):
+        if name == 'meter':  # SIGNAL LEVEL is part of the radio's firmware.
+            continue
         d = os.path.dirname(p)
         man = json.load(open(p, encoding='utf-8'))
         if 'sources' in man:                                                 # several files: the first is the one with USER_APP

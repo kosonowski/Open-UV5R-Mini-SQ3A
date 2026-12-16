@@ -107,7 +107,7 @@ everything that uses a changed switch is rebuilt.
 | `ENABLE_TX_UNLOCK` | 1 | the UNLOCKED TX LOCK mode; 0 = the image can't transmit outside the other modes' bands |
 | `ENABLE_KEYTEST` | 0 (1 until 1.0.4; out for room) | the key test (menu item KEY TEST; VM, A/B or flashlight key held at power-on) |
 | `ENABLE_APP_SPECTRUM` | 1 | MENU → APPS → SPECTRUM (`src/app/spectrum.c`) |
-| `ENABLE_APP_METER` | 1 | MENU → APPS → SIGNAL METER, for fox hunting (`src/app/meter.c`) |
+| Built-in signal meter | always on | MENU → APPS → SIGNAL LEVEL. The old meter modules are kept for historical builds. |
 | `ENABLE_APP_CHANNELS` | 1 | MENU → APPS → CHANNELS, the channel book (`src/app/chbook.c`) |
 | `ENABLE_APP_SYSINFO` | 1 | MENU → ABOUT → 1: SYSTEM INFO (`src/app/sysinfo.c`) |
 | `ENABLE_APP_WATERFALL` | 1 | MENU → APPS → WATERFALL: the band over time as colours (`src/app/waterfall.c`) |

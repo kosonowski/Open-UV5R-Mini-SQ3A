@@ -1,7 +1,7 @@
 // The site's ready-built apps (market/, made by web/tools/mkmarket.mjs): index.json lists the versions, newest first,
 // and each version's apps; market/<sha>/<id>.bin is an app as it goes into the radio. One set does for both kinds.
 import { crc32 } from './patch.js';
-import { appById } from './appinfo.js';
+import { appById, retiredSignalMeter } from './appinfo.js?v=signal-meter';
 import { inSlot } from './updater.js';
 
 export async function loadMarket(base) {
@@ -26,6 +26,7 @@ export async function fetchApp(base, sha, app) {
 export function shelf(version, have, sameBuild = false) {
   const out = [];
   for (const a of version ? version.apps : []) {
+    if (retiredSignalMeter(a.name)) continue;
     const info = appById(a.id) || { id: a.id, title: a.name, cat: 'Other', text: '', img: null };
     const mod = have?.mods.find(m => m.id === a.id) || null;
     const fits = !have || (a.api >>> 16 === have.api >>> 16 && (a.api & 0xFFFF) <= (have.api & 0xFFFF));
@@ -38,10 +39,18 @@ export function shelf(version, have, sameBuild = false) {
   }
   for (const m of have?.all || []) {
     if (out.some(x => x.mod === m)) continue;
+    if (retiredSignalMeter(m.name)) {
+      out.push({ id: m.ext ? 'x:' + m.id : m.id, name: 'LEGACY SIGNAL METER', title: 'Legacy signal meter',
+        cat: 'Tools', text: 'This installed copy can be removed. The radio also includes a signal meter in its firmware.',
+        app: { id: m.id, size: m.size, ver: m.ver }, mod: m, state: 'installed' });
+      continue;
+    }
     const info = appById(m.id) || { id: m.id, title: m.name, cat: 'Other', text: '', img: null };
     out.push({ ...info, id: m.ext ? 'x:' + m.id : m.id, name: m.name, title: m.ext ? m.name : info.title, app: { id: m.id, size: m.size }, mod: m, state: 'unknown' });
   }
   // FM RADIO was part of the system until 1.0.21: those versions show it as such; from 1.0.22 it is an app module (id 0)
   if (version && !version.apps.some(a => a.id === 0)) out.push({ ...appById(0), app: { id: 0, size: 0 }, mod: null, state: 'builtin' });
+  const signalMeter = version?.signalMeter ?? version?.apps.some(a => a.id === 43 && retiredSignalMeter(a.name));
+  if (signalMeter) out.push({ ...appById(43), id: 'builtin:signal', app: { id: 43, size: 0 }, mod: null, state: 'builtin' });
   return out;
 }

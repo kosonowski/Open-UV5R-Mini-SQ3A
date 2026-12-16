@@ -2,7 +2,7 @@
 import { SerialRemote, BleRemote, parseScreen, Picture } from './lib/remote.js';
 import { androidProgrammer, attachAndroidRadio, AndroidRadioLink, androidAction } from './lib/android-link.js?v=0217';
 import { Player } from './lib/audio.js';
-import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js?v=0217';
+import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js?v=signal-meter';
 import * as tools from './tools.js?v=0217';
 import * as cps from './cps.js?v=channel-repeater';
 import * as make from './make.js?v=0217';

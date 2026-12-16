@@ -396,28 +396,68 @@ static void draw_signal_zoom(int delta, int previous, uint8_t zoom, bool full)
 	ST7735S_FillRect((uint8_t)(x - 1), 96, 3, 4, delta < -2 * zoom || delta > 2 * zoom ? COLOR_WARN : COLOR_RX);
 }
 
-void UI_SignalView(uint32_t freq, char side, int16_t half_dbm, int16_t previous, int16_t reference, uint8_t zoom, bool full)
+static unsigned signal_text_length(const char *text)
 {
-	char level[7], units[6] = "     ";
-	int delta = signal_delta(freq, half_dbm);
+	const char *end = text;
+	while (*end)
+		end++;
+	return (unsigned)(end - text);
+}
+
+void UI_SignalView(uint32_t freq, char side, int16_t half_dbm, int16_t previous, int16_t reference, uint8_t zoom,
+                   const char *rate, bool editing, bool full)
+{
+	char level[7], before[7], units[6] = "     ";
+	int delta = signal_delta(freq, half_dbm), old_delta = signal_delta(freq, previous);
 	signal_units(units, delta);
 	half_db_text(level, half_dbm, false);
+	half_db_text(before, previous, false);
+	const char *value = level, *old_value = before;
+	while (*value == ' ')
+		value++;
+	while (*old_value == ' ')
+		old_value++;
+	unsigned width = signal_text_length(value) * 12u + 24u;
+	uint8_t x = (uint8_t)((LCD_WIDTH - width) / 2u);
+	bool moved = signal_text_length(value) != signal_text_length(old_value);
 	if (full) {
 		char header[16] = "VFO A ";
 		header[4] = side;
 		UI_FormatFreq(header + 6, freq);
 		UI_TitleBar(UI_Local("SIGNAL LEVEL"), 0);
 		ST7735S_FillRect(0, BAR_H, LCD_WIDTH, LCD_HEIGHT - BAR_H, COLOR_BG);
-		UI_PrintString(header, 19, 14, COLOR_TEXT, COLOR_BG, 1);
-		UI_PrintString(UI_UNIT_DBM, 104, 41, COLOR_DIM, COLOR_BG, 1);
-		UI_PrintString(UI_Local(zoom ? "MENU REF  = RX/TX" : "UP/DN ZOOM  = RX/TX"), 4, 118, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(header, (uint8_t)((LCD_WIDTH - signal_text_length(header) * 6u) / 2u), 14, COLOR_TEXT, COLOR_BG, 1);
+		if (editing) {
+			UI_PrintString(UI_Local("AVERAGING"), 4, 88, COLOR_DIM, COLOR_BG, 1);
+			UI_PrintString(rate, 4, 100, COLOR_ACCENT, COLOR_BG, 1);
+			UI_PrintString(UI_Local("MENU OK  EXIT BACK"), 4, 118, COLOR_DIM, COLOR_BG, 1);
+		} else {
+			if (!zoom)
+				UI_PrintString(rate, 4, 90, COLOR_DIM, COLOR_BG, 1);
+			UI_PrintString(UI_Local(zoom ? "MENU REF  # AVG" : "UP/DN ZOOM  # AVG"), 4, 118, COLOR_DIM, COLOR_BG, 1);
+		}
 	}
-	UI_PrintString(level + 4, 77, 35, COLOR_TEXT, COLOR_BG, 2);
-	level[4] = 0;
-	UI_PrintString(level, 4, 28, COLOR_TEXT, COLOR_BG, 3);
-	UI_PrintString(units, 8, 54, COLOR_RX, COLOR_BG, 2);
-	draw_signal_scale(delta, signal_delta(freq, previous), 72, 3, false, full, COLOR_BG);
-	if (zoom)
+	if (full || moved) {
+		if (!full)
+			ST7735S_FillRect(0, 29, LCD_WIDTH, 16, COLOR_BG);
+		uint8_t end = UI_PrintString(value, x, 29, COLOR_TEXT, COLOR_BG, 2);
+		UI_PrintString(UI_UNIT_DBM, (uint8_t)(end + 6u), 35, COLOR_DIM, COLOR_BG, 1);
+	} else {
+		for (; *value; value++, old_value++, x += 12u) {
+			if (*value != *old_value) {
+				char cell[2] = { *value, 0 };
+				UI_PrintString(cell, x, 29, COLOR_TEXT, COLOR_BG, 2);
+			}
+		}
+	}
+	if (full || (delta >= 20) != (old_delta >= 20)) {
+		if (!full)
+			ST7735S_FillRect(0, 56, LCD_WIDTH, 8, COLOR_BG);
+	}
+	const char *s = units + (delta >= 20 ? 0 : 3);
+	UI_PrintString(s, (uint8_t)((LCD_WIDTH - signal_text_length(s) * 6u) / 2u), 56, COLOR_RX, COLOR_BG, 1);
+	draw_signal_scale(delta, old_delta, 72, 3, false, full, COLOR_BG);
+	if (zoom && !editing)
 		draw_signal_zoom(half_dbm - reference, previous - reference, zoom, full);
 }
 

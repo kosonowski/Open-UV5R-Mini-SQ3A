@@ -5,19 +5,19 @@ import { buildFirmware } from './lib/build.js?v=1.43';
 import { loadIndex, loadVersion, buildName, versionLabel, radioVersionLabel, isSq3aRelease, latestSq3a, recentVersionOptions, releaseOption, formatBuildStamp } from './lib/versions.js';
 import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
-import { loadMarket, fetchApp, shelf } from './lib/market.js';
+import { loadMarket, fetchApp, shelf } from './lib/market.js?v=signal-meter';
 import { roomOf, verText, systemOf, sectorSum, headOf } from './lib/patch.js';
-import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, marketFits, repeaterCatalogueUpdate, CATS, HW, RF_WARN } from './lib/ours.js';
+import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, marketFits, repeaterCatalogueUpdate, CATS, HW, RF_WARN } from './lib/ours.js?v=signal-meter';
 import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js?v=1.43';
-import { appRoomOf, appPicture, appAuthor, appTile } from './lib/appinfo.js';
+import { appRoomOf, appPicture, appAuthor, appTile } from './lib/appinfo.js?v=signal-meter';
 import { KINDS } from './lib/ufw.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
 import { t, textIn } from './lib/remote-locale.js';
 import { androidProgrammer } from './lib/android-link.js?v=0217';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { language, number } from './lib/locale.js';
-import { catalogue, updates, warnings } from './lib/catalog-pl.js';
+import { catalogue, updates, warnings } from './lib/catalog-pl.js?v=signal-meter';
 import './lib/screenshot-preview.js';
 import { transferScreen } from './lib/transfer-screen.js?v=0217';
 
@@ -222,7 +222,7 @@ const catalogueSections = new Map([
 
 const amateurRadioApps = new Set([
   'ANTENNA', 'APRS', 'CHANNELS', 'CW BEACON', 'ENH SPECTRUM', 'FREQ COPY', 'FREQ LIST',
-  'GLASS', 'HAM REF', 'HEARD', 'LEVEL', 'MDC ID', 'MORSE', 'SAT', 'SIGNAL METER',
+  'GLASS', 'HAM REF', 'HEARD', 'LEVEL', 'MDC ID', 'MORSE', 'SAT', 'SIGNAL LEVEL', 'LEGACY SIGNAL METER',
   'REPEATERS', 'SPECTRUM', 'TEXT', 'TONECALL', 'WATERFALL', 'ZONES',
 ]);
 

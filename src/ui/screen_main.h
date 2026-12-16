@@ -92,7 +92,8 @@ typedef struct {
 void UI_MainDraw(const UiMain_t *v, bool full);
 
 /* Measurements and reference in half dBm. The zoom radius is in dB (0 hides it). */
-void UI_SignalView(uint32_t freq, char side, int16_t half_dbm, int16_t previous, int16_t reference, uint8_t zoom, bool full);
+void UI_SignalView(uint32_t freq, char side, int16_t half_dbm, int16_t previous, int16_t reference, uint8_t zoom,
+                   const char *rate, bool editing, bool full);
 void UI_ActivityView(const UiActivity_t *activity);
 
 /* "145.52000" from 10 Hz units (9 characters, a leading space below 100 MHz). */

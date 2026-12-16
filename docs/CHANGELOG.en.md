@@ -8,6 +8,8 @@
 
 - The cable installer distinguishes a failed COM port open from an interrupted transfer. The error log can be downloaded even before any firmware was sent.
 
+- Holding **4**, the default **V/M** shortcut and the Apps menu open the same built-in signal meter. The readouts are centered, and **#** opens averaging controls. The catalogue shows the built-in meter and lets users remove an installed older copy.
+
 ## S.1.2.1 · 16 December 2026
 
 - The installer lists the radio’s default shortcuts. Holding **4** opens the built-in signal meter when the optional meter is unavailable. **F → 4** opens the installed FREQ COPY app.

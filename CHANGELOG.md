@@ -8,6 +8,8 @@
 
 - Instalator przewodowy odróżnia problem z otwarciem portu COM od przerwanej transmisji. Zapis błędu można pobrać także przed rozpoczęciem przesyłania firmware.
 
+- Przytrzymanie **4**, domyślny skrót **V/M** i menu aplikacji otwierają ten sam wbudowany miernik. Wskazania są wyśrodkowane, a **#** otwiera ustawienie uśredniania. W katalogu jest podgląd wbudowanego miernika i możliwość usunięcia wykrytej starszej kopii.
+
 ## S.1.2.1 · 16 grudnia 2026
 
 - Instalator pokazuje domyślne skróty radia. Przytrzymanie **4** otwiera wbudowany miernik sygnału, jeśli osobny miernik jest niedostępny. **F → 4** uruchamia zainstalowany FREQ COPY.

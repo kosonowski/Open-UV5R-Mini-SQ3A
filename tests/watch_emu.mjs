@@ -16,7 +16,7 @@
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --rx-volume      channel volume on manual RX, Dual Watch and Multiwatch
 //   node tests/watch_emu.mjs --mw-meter       signal view follows the heard Multiwatch channel
-//   node tests/watch_emu.mjs --signal-meter-app  the bundled meter follows the live receiver and updates
+//   node tests/watch_emu.mjs --signal-meter-app  the built-in meter, even with the legacy add-on installed
 //   node tests/watch_emu.mjs --mw-fast        quiet channels, full reception, priority and the saved setting
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
 //   node tests/watch_emu.mjs --tx-display     repeater input on the transmitting side
@@ -36,6 +36,7 @@ import { radioVersionLabel } from '../web/lib/versions.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
 import { blankCodeplug, changedBlocks, clearChannel, cloneCodeplug, encodeChannel, encodeZones, end, newChannel, setChannel, writeChanges } from '../web/lib/cps.js';
 import { planRepeaterImport } from '../web/lib/repeaters.js';
+import { buildExtra, extImage } from './userbuild.mjs';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
@@ -1471,8 +1472,8 @@ if (process.argv.includes('--mw-meter')) {
 if (process.argv.includes('--signal-meter-app')) {
   const flash = Buffer.alloc(0x200000, 0xff);
   flash.set(encodeChannel(newChannel({ name: 'SCAN RX', rx: 14535000, tx: 14475000, squelch: 2, hasExt: true })));
-  const file = 'build/tmp/watch_meter_app_' + process.pid + '.bin';
-  writeFileSync(file, flash);
+  const oldMeter = await buildExtra('meter');
+  const file = extImage([oldMeter], 'build/tmp/watch_meter_app_' + process.pid + '.bin', flash);
   const r = new Emu(file, true, true, true);
   try {
     await r.cmd('ping');
@@ -1483,11 +1484,13 @@ if (process.argv.includes('--signal-meter-app')) {
     await r.setting('FREQUENCY', '145.200');
     await r.setting('MW RESUME', 1);
     const shortcut = await r.row('V/M HOLD');
-    const which = (await readOptions(r, shortcut)).indexOf('SIGNAL METER');
-    check(which >= 0, 'the bundled signal-meter app is assignable to V/M hold');
+    const choices = await readOptions(r, shortcut);
+    const which = choices.indexOf('SIGNAL LEVEL');
+    check(which >= 0 && !choices.includes('SIGNAL METER'), 'V/M offers one meter shortcut with the older add-on installed');
+    check((await radioInfo(r)).ext.some(app => app.id === 4), 'the installed add-on is still detectable for removal');
     await putSetting(r, shortcut.id, which);
     for (const [mode, raw, freq, title] of [
-      [3, 14535000, '145.350', 'SCAN RX'],
+      [3, 14535000, '145.350', '145.350'],
       [2, 43350000, '433.500', '433.500'],
       [0, 14520000, '145.200', '145.200'],
     ]) {
@@ -1499,16 +1502,24 @@ if (process.argv.includes('--signal-meter-app')) {
       r.speakerChanges = [];
       await r.key('VM', 900);
       const state = await r.state();
-      check(state.includes('app SIGNAL_METER') && state.includes('freq ' + freq + ' RX') && r.speaker,
+      check(state.includes('app SIGNAL_LEVEL') && state.includes('freq ' + freq + ' RX') && r.speaker,
         'the bundled meter keeps the audible ' + freq + ' (' + state + ')');
       check(r.displayEvents.some(line => line.includes(title)), 'the meter title shows the measured source ' + title);
       await r.control('RX ' + raw + ' 216');
       await r.wait(500);
+      await r.key('#');
       const screen = (await r.cmd('screen')).join(' ').replace(/\s/g, '');
-      check(screen.includes('-52DBM') && screen.includes('S9+40'), 'the meter updates dBm and S-units during continuing reception');
-      const pixels = await r.shot('meter_app_' + mode);
-      const graph = pixels.slice((61 - 13) * 128 * 4, (111 - 13) * 128 * 4);
-      check(/[^0]/.test(graph), 'the history graph contains live samples');
+      check(/-52[.,]0/.test(screen) && /dBm/i.test(screen) && screen.includes('S9+40'), 'the meter updates dBm and S-units during continuing reception: ' + screen);
+      check(screen.includes('AVERAGING'), '# opens the averaging picker without leaving the measured VFO');
+      if (mode === 3) {
+        for (let i = 0; i < 3; i++) await r.key('UP');
+        await r.key('MENU');
+        check((await r.row('S-METER RATE')).value === '300 MS', 'the meter saves the shared averaging setting');
+        await r.key('#');
+        await r.key('UP');
+      }
+      await r.key('EXIT');
+      check((await r.row('S-METER RATE')).value === '300 MS', 'EXIT leaves an unconfirmed averaging change unsaved');
       check(!r.speakerChanges.includes(false), 'opening and refreshing the app does not mute the call');
       if (mode === 2 || mode === 3) {
         check((await r.row('A/B')).value === 'A', 'the meter leaves A selected');
@@ -1519,6 +1530,9 @@ if (process.argv.includes('--signal-meter-app')) {
         check(r.pttTx.join() === String(tx), 'PTT-B goes to the measured side with its TX frequency');
         check((await r.state()).includes('freq ' + freq + ' RX') && r.speaker, 'reception resumes on the measured VFO after PTT-B');
       }
+      await r.key('EXIT');
+      await r.key('4', 900);
+      check((await r.state()).includes('app SIGNAL_LEVEL'), 'holding 4 opens the built-in meter with the old add-on installed');
       await r.key('EXIT');
       await r.control('RX 0');
     }

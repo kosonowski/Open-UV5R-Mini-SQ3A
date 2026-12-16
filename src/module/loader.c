@@ -66,6 +66,7 @@ static void ram_init(const ModHead_t *h)
 void MODULES_Init(void)
 {
 	s_n = 0;
+	add(&APP_SIGNAL_VIEW, 0, MOD_STD_SIGNAL, 0);
 	for (uint32_t a = MAP_MODULES; a < MAP_MODULES_END; a += MAP_UNIT) {
 		const ModHead_t *h = (const ModHead_t *)(uintptr_t)a;
 		if (!MODULES_Good(h))
@@ -95,6 +96,7 @@ void MODULES_Open(const AppDef_t *def) { (void)def; }
 void MODULES_Init(void)
 {
 	s_n = 0;
+	add(&APP_SIGNAL_VIEW, 0, MOD_STD_SIGNAL, 0);
 #if APP_FM_ENABLE
 	add(&APP_FM, 0, 0, 0);
 #endif
@@ -174,7 +176,8 @@ void MODULES_Init(void)
 static int nth(bool bt, int i)
 {
 	for (int k = 0; k < s_n; k++)
-		if (!(s_app[k].flags & MOD_F_HIDDEN) && !!(s_app[k].flags & MOD_F_BT) == bt && i-- == 0)
+		if (!(s_app[k].flags & MOD_F_HIDDEN) && !!(s_app[k].flags & MOD_F_BT) == bt &&
+		    (s_app[k].def == &APP_SIGNAL_VIEW || (s_app[k].id != MOD_METER && s_app[k].id != MOD_STD_SIGNAL)) && i-- == 0)
 			return k;
 	return -1;
 }
@@ -197,6 +200,8 @@ const AppDef_t *MODULES_At(bool bt, int i)
 
 const AppDef_t *MODULES_Find(uint8_t id)
 {
+	if (id == MOD_METER)
+		id = MOD_STD_SIGNAL;           /* saved shortcuts can still use the old add-on's ID */
 	for (uint8_t i = 0; i < s_n; i++)
 		if (s_app[i].id == id)     /* 0: FM RADIO (an app module since 1.0.22; the apps of the external flash are 30 and up) */
 			return s_app[i].def;

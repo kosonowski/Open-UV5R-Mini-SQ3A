@@ -5,7 +5,7 @@ import { nameOf, versionOf, authorOf, warnOf, rfOf, word, forShelf, idOf } from 
 import { aboutOf, applyManifest, fetchRepo } from './repos.js';
 import { joinFiles } from './appfiles.js';
 import { crc32 } from './patch.js';
-import { appById } from './appinfo.js';
+import { appById, retiredSignalMeter } from './appinfo.js?v=signal-meter';
 
 export const OURS = { owner: 'MegaTheLEGEND', name: 'UV-5R-Mini-Apps', ref: '', path: '' };
 const STORE = 'uv5r-ours', EVERY = 10 * 60e3;
@@ -38,7 +38,7 @@ export async function loadOurs(base, get = u => fetch(u, { cache: 'no-cache' }))
   const d = await r.json();
   return { sha: d.sha, time: d.time || 0, pictures: d.pictures, apps: d.apps.map(a => ({
     ...entry(codeOf(a), a.path, d.pictures), pinned: !!a.pinned,
-  })) };
+  })).filter(a => !retiredSignalMeter(a.name)) };
 }
 
 // What the repository has now, looked at once in ten minutes; null: nothing newer, or GitHub can't be asked
@@ -52,7 +52,7 @@ export async function newerOurs(site, now = Date.now(), get = (u, o) => fetch(u,
       if (!app.pic && a.picture?.startsWith(`https://raw.githubusercontent.com/${OURS.owner}/${OURS.name}/`))
         app.pic = a.picture;
       return app;
-    }).filter(a => !names.has(a.name));
+    }).filter(a => !names.has(a.name) && !retiredSignalMeter(a.name));
     return { sha: kept.sha, pictures: site.pictures, apps: [...updated, ...pinned] };
   };
   let kept = null;

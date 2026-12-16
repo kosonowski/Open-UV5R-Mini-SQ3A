@@ -35,6 +35,7 @@ bool gDebug, gPicOn;
 uint8_t gMonBt;
 Sq3aPrefs_t gSq3a;
 const uint32_t gVariantKind = SYS_KIND_NRF;
+const AppDef_t APP_SIGNAL_VIEW = { .name = "SIGNAL LEVEL" };
 
 /* what the system may write (driver/flash.c WRITABLE): checked here again */
 static int may(uint32_t a, uint32_t n) { return a >= MAP_FL(MAP_MODULES) && a + n <= MAP_FL(MAP_END); }

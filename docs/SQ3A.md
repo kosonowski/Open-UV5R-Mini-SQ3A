@@ -165,15 +165,17 @@ Gdy S-metr jest włączony, podziałkę widać stale na obu wyświetlanych VFO. 
 
 Od wersji **1.0.26** radio odświeża tylko zmienione znaki i słupki. Podczas krótkiej kontroli A po ustaniu sygnału na B w Multiwatch na B pozostaje ostatni pomiar z tego kanału. Po powrocie odbiornika na B wskazanie pochodzi znów z bieżącego pomiaru. Jeśli A przejmie odbiór, wskazanie B znika.
 
-W **MENU → SYSTEM → ODŚWIEŻANIE S-METRU** wybierz **BIEŻĄCE** albo przedział od **100 do 1000 ms** z krokiem **100 ms**. Przy ustawionym przedziale pierwszy pomiar pojawia się od razu, a kolejne średnie aktualizują liczby i skalę równocześnie. W trybie **BIEŻĄCE** na ekranie głównym oraz w aplikacji **Miernik S** zmiana poziomu o 1 dB pojawia się po 250 ms stabilnego odczytu. Większa zmiana jest widoczna przy następnym pomiarze.
+W **MENU → WYGLĄD → ODŚWIEŻANIE S-METRU** wybierz **BIEŻĄCE** albo przedział od **100 do 1000 ms** z krokiem **100 ms**. Przy ustawionym przedziale pierwszy pomiar pojawia się od razu, a kolejne średnie aktualizują liczby i skalę równocześnie. W trybie **BIEŻĄCE** na ekranie głównym i w mierniku wbudowanym zmiana poziomu o 1 dB pojawia się po 250 ms stabilnego odczytu. Większa zmiana jest widoczna przy następnym pomiarze.
 
 Podczas nadawania poziom mikrofonu pojawia się w miejscu skali S-metru na używanej stronie A lub B. Pasek jest oznaczony **MIKR** i działa także przy wyłączonej skali S-metru. Wyłączysz go w **MENU → SYSTEM → POZIOM MIKR.**. Dolny wiersz służy wtedy do wyświetlania komunikatów i licznika nadawania.
 
 ### Aplikacja Miernik sygnału
 
-W **MENU → APLIKACJE → MIERNIK S** duży odczyt zajmuje cztery pozycje, łącznie ze znakiem minus. Osobna kolumna mieści jednostkę dBm i wartość S. Jasna kreska w pasku pokazuje najwyższy zmierzony poziom. Naciśnij krótko **# (F)**, a potem **↑**, aby ustawić maksimum na bieżącą wartość. Klawisz `*` przełącza sygnał dźwiękowy. Pod wykresem widać maksimum i stan dźwięku.
+W **S.1.2.1** przytrzymanie **V/M** otwiera wbudowany miernik, gdy w **MENU → SYSTEM → MAPA KLAWISZY → V/M PRZYTRZYMAJ** jest wybrana **SIŁA SYGNAŁU**. Przytrzymanie **4** może w tej wersji otworzyć starszy dodatek **SIGNAL METER**, jeśli jest zainstalowany. Kopię dodatku możesz usunąć w programatorze przez **Dodatki → Zainstalowane**.
 
-Za ten ekran odpowiada system radia. Poprawkę zawiera **firmware 1.0.27**. Zainstalowany moduł **SIGNAL METER 1.3** można zachować.
+W kolejnych kompilacjach do tego samego miernika prowadzą **MENU → APLIKACJE → SIŁA SYGNAŁU**, domyślne przytrzymanie **V/M**, przytrzymanie **4** i wcześniej zapisane skróty do starszego miernika. **F → 4** pozostaje skrótem do FREQ COPY, gdy ten dodatek jest zainstalowany.
+
+Odczyt dBm i wartość S są wyśrodkowane. Strzałki zmieniają zbliżenie, a **MENU** ustawia punkt odniesienia. Klawisz **=** przełącza historię RX/TX. Klawiszem **#** otworzysz ustawienie uśredniania. Strzałkami wybierz **BIEŻĄCE** albo **100–1000 ms**. **MENU** zapisuje wspólną nastawę miernika i ekranu głównego, a **EXIT** cofa zmianę. Zacznij od **300 ms**, jeśli chcesz ograniczyć skoki wskazania.
 
 W **MENU → SYSTEM → PULS CZUWANIA** wybierz **WYŁ.**, **DIODA**, **PODŚWIETLENIE** lub **DIODA + PODŚW.**. Błysk podświetlenia działa po wygaszeniu ekranu przez zwykły licznik. W trakcie błysku obraz LCD pozostaje wygaszony. Jeżeli klawiatura Twojego egzemplarza jest podłączona do tej samej linii podświetlenia, rozbłyśnie razem z nim.
 
@@ -199,7 +201,7 @@ Na stronie jest widoczna data danych z [Przemienniki.eu](https://przemienniki.eu
 
 ### Przemienniki na radiu
 
-Domyślna kompilacja zawiera **Baterię**, **Miernik sygnału**, **Informacje o Bluetooth** i **Programowanie przez Bluetooth**. Po pełnej instalacji otwórz je z listy aplikacji w radiu. W ustawieniach kompilacji można także wybrać wbudowaną kopię przemienników. Narzędzia Bluetooth wymagają kompilacji z BLE, a programowanie korzysta z domyślnie włączonej obsługi CHIRP i sparowanego urządzenia.
+**Miernik sygnału** jest częścią systemu. Domyślna kompilacja zawiera też moduły **Bateria**, **Informacje o Bluetooth** i **Programowanie przez Bluetooth**. Po pełnej instalacji otwórz je z listy aplikacji w radiu. W ustawieniach kompilacji można także wybrać wbudowaną kopię przemienników. Narzędzia Bluetooth wymagają kompilacji z BLE, a programowanie korzysta z domyślnie włączonej obsługi CHIRP i sparowanego urządzenia.
 
 W programatorze otwórz **Dodatki → Przemienniki** i wybierz **Zainstaluj**. Jeśli radio ma kopię wbudowaną, wybierz **Przenieś**. Programator zwalnia 32 KiB w głównej pamięci dopiero po przyjęciu dodatku przez radio. Przy przeniesieniu ustawienia skanowania mogą wymagać ponownego ustawienia. Katalog działa w radiu bez internetu. Obejmuje polskie przemienniki analogowe FM 2 m i 70 cm oznaczone w źródle jako działające lub testowane.
 

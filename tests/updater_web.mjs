@@ -67,10 +67,16 @@ if (!c.system || c.changed.length !== 1 || c.absent.length) throw new Error('com
 const all = modulesOf(new Uint8Array(img)), ver = { apps: all };
 const st = l => Object.fromEntries(l.map(x => [x.name, x.state]));
 const bare = st(shelf(ver, null)), full = st(shelf(ver, have));
-if (Object.keys(bare).length !== all.length || bare['SYSTEM INFO'] !== 'available' || bare['FM RADIO'] !== 'available') throw new Error('shelf without a radio');
+const bareCount = all.filter(m => m.name !== 'SIGNAL METER').length + (bare['SIGNAL LEVEL'] ? 1 : 0);
+if (Object.keys(bare).length !== bareCount || bare['SYSTEM INFO'] !== 'available' || bare['FM RADIO'] !== 'available') throw new Error('shelf without a radio');
 // another build of the same version is no update; a higher number is; without numbers the bytes count, unless the system is as new
 if (have.mods.some(m => !(m.ver >= 0x100))) throw new Error('the radio lists the versions');
 if (full['SYSTEM INFO'] !== 'builtin') throw new Error('same version, other bytes');
+const legacyMeter = { id: 4, name: 'SIGNAL METER', ext: true, ver: 0x103, size: 2048 };
+const meterRows = shelf({ ...ver, signalMeter: true }, { ...have, all: [...have.all, legacyMeter] });
+assert.equal(meterRows.find(row => row.mod === legacyMeter)?.state, 'installed');
+assert.equal(meterRows.find(row => row.name === 'SIGNAL LEVEL')?.state, 'builtin');
+assert.ok(!meterRows.some(row => row.name === 'SIGNAL METER'));
 const up = all.map(m => m.name === 'SYSTEM INFO' ? { ...m, ver: m.ver + 1 } : m);
 if (st(shelf({ apps: up }, have))['SYSTEM INFO'] !== 'update') throw new Error('a newer version');
 const only = mods => ({ ...have, mods, all: [...mods, ...have.ext] }), bareMods = only(have.mods.map(m => ({ ...m, ver: 0 })));

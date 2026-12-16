@@ -6,13 +6,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 import { build, buildApp } from './nodebuild.mjs';
 import { codeOf, entry } from '../lib/ours.js';
+import { retiredSignalMeter } from '../lib/appinfo.js';
 import { buildName } from '../lib/versions.js';
 import { cfgCode } from '../lib/cfg.js';
 import { systemOf, headOf, modulesOf } from '../lib/patch.js';
 
 const site = process.argv[2];
 const index = JSON.parse(readFileSync(`${site}/versions/index.json`, 'utf8'));
-const versions = [], ours = existsSync(`${site}/apps/index.json`) ? JSON.parse(readFileSync(`${site}/apps/index.json`, 'utf8')).apps.map(a => entry(codeOf(a), a.path)) : [];
+const versions = [], ours = existsSync(`${site}/apps/index.json`) ? JSON.parse(readFileSync(`${site}/apps/index.json`, 'utf8')).apps.map(a => entry(codeOf(a), a.path)).filter(a => !retiredSignalMeter(a.name)) : [];
 for (const sha of [...new Set([index.head, ...index.releases.map(r => r.sha)])]) {
   const v = JSON.parse(readFileSync(`${site}/versions/${sha}.json`, 'utf8'));
   if (!('src/module/map.h' in v.files)) continue;
@@ -22,7 +23,7 @@ for (const sha of [...new Set([index.head, ...index.releases.map(r => r.sha)])])
   const image = await build(site, sha, on, name);
   const h = headOf(systemOf(image)), c = index.commits.find(x => x.sha === sha);
   mkdirSync(`${site}/market/${sha}`, { recursive: true });
-  const apps = modulesOf(image).map(m => {
+  const apps = modulesOf(image).filter(m => !retiredSignalMeter(m.name)).map(m => {
     writeFileSync(`${site}/market/${sha}/${m.id}.bin`, m.data);
     const { data, ...rest } = m;
     return rest;
@@ -39,7 +40,8 @@ for (const sha of [...new Set([index.head, ...index.releases.map(r => r.sha)])])
       extra.push({ name: a.name, sum: a.sum, size: m.size, crc: m.crc, api: m.api, file });
     }
   }
-  versions.push({ sha, name: name.replace(/-web(-[0-9a-f]{6,16})?(-c[0-9a-f]+)?$/, ''), date: c?.date || '', layout: h.layout, api: h.api, apps, extra,
+  const signalMeter = /\bSIGNAL_VIEW\b|\bAPP_SIGNAL_VIEW\b/.test(v.files['src/app/app.c'] || '');
+  versions.push({ sha, signalMeter, name: name.replace(/-web(-[0-9a-f]{6,16})?(-c[0-9a-f]+)?$/, ''), date: c?.date || '', layout: h.layout, api: h.api, apps, extra,
     release: index.releases.some(r => r.sha === sha) });
 }
 // newest first: a release made from the newest commit counts as that release

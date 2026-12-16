@@ -205,6 +205,7 @@ extern int      gAppsChannel;
 #if APP_SPECTRUM_ENABLE
 extern const AppDef_t APP_SPECTRUM;
 #endif
+extern const AppDef_t APP_SIGNAL_VIEW;
 #if APP_METER_ENABLE
 extern const AppDef_t APP_METER;
 #endif
