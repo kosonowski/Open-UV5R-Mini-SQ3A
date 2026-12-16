@@ -231,6 +231,7 @@ fn UI_AppName
 fn BATTERY_StatsRead
 fn THEME_DrawColor
 fn APP_RepeaterScan
+fn APP_BtDevices
 var gAppTickMs 4 125
 var gAppsUptimeMs 4 125
 var gAppsTune 4 125

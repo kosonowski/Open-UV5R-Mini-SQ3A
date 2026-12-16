@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+## S.1.2.1 · 16 grudnia 2026
+
 - Instalator pokazuje domyślne skróty radia. Przytrzymanie **4** otwiera wbudowany miernik sygnału, jeśli osobny miernik jest niedostępny. **F → 4** uruchamia zainstalowany FREQ COPY.
 - **Kanały pogodowe** i **Ostatnio odebrane** instalują się domyślnie jako dodatki w zewnętrznym flash. Istniejące kopie można przenieść po aktualizacji z karty Dodatki. Skróty zachowują przypisania.
 - Wyrównano wysokość VFO-A i VFO-B oraz odstępy przy nazwie kanału, skali sygnału i pasku odliczania TOT na ekranie dwóch VFO.
