@@ -1,12 +1,21 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "54e2dd9f0739c74a7979999b164f540c8956f372",
- "built": "v1.2.1",
+ "head": "8fd6eb82f5f22270dd5a4cab2c8833f8207dd9d0",
+ "built": "v1.2.2",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.2.2",
+   "sha": "8fd6eb82f5f22270dd5a4cab2c8833f8207dd9d0",
+   "date": "2026-12-16",
+   "time": 1797451898,
+   "subject": "docs: name the S.1.2.2 release in both languages",
+   "buildStamp": "2026-12-16 20:03:31",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.2.1",
    "sha": "54e2dd9f0739c74a7979999b164f540c8956f372",
@@ -447,10 +456,10 @@
  ],
  "commits": [
   {
-   "sha": "54e2dd9f0739c74a7979999b164f540c8956f372",
+   "sha": "8fd6eb82f5f22270dd5a4cab2c8833f8207dd9d0",
    "date": "2026-12-16",
-   "time": 1797447319,
-   "subject": "Release SQ3A S.1.2.1",
+   "time": 1797451898,
+   "subject": "docs: name the S.1.2.2 release in both languages",
    "branches": [
     "codex/release-s-1-40"
    ],
@@ -459,17 +468,79 @@
    ],
    "edition": "SQ3A",
    "switches": 33,
-   "fw": "be42d22b9367eedc"
+   "fw": "147cb732bf9b91fe"
   },
   {
-   "sha": "208bc2b71b0eec1213a7bf6ba68ab3c81d7dff4c",
+   "sha": "32218c812de1996699b58b273bb7445ff50d94f4",
    "date": "2026-12-16",
-   "time": 1797447275,
-   "subject": "Merge remote-tracking branch 'origin/codex/android-sq3a' into codex/release-s-1-40",
-   "same": "f68dbac85e767b6b76f693f4f751cac8427b3191",
-   "fw": "be42d22b9367eedc",
+   "time": 1797451585,
+   "subject": "test: include signal feature in the released ABI snapshot",
+   "same": "ebf553a80f56fba4d5fdfd5dc57fa52f9578fb8a",
+   "fw": "147cb732bf9b91fe",
    "switches": 33,
    "edition": "SQ3A"
+  },
+  {
+   "sha": "ebf553a80f56fba4d5fdfd5dc57fa52f9578fb8a",
+   "date": "2026-12-16",
+   "time": 1797451434,
+   "subject": "release: SQ3A S.1.2.2 and Android 0.2.18",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "147cb732bf9b91fe"
+  },
+  {
+   "sha": "1ad7564f37d4110c584da9c6df210caa19ab6ce7",
+   "date": "2026-12-16",
+   "time": 1797451264,
+   "subject": "Restore the signal meter graph and repair FM controls",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "576e53e373ab9b43"
+  },
+  {
+   "sha": "0bbc6a06a0bab02642063bbcf051bbf9b552424c",
+   "date": "2026-12-16",
+   "time": 1797449685,
+   "subject": "fix(radio): unify the signal meter and its catalogue entry",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 32,
+   "fw": "3eb9c4f38b4db4be"
+  },
+  {
+   "sha": "3c929f65093048d0d35dda9d0b726dd2c0d22afe",
+   "date": "2026-12-16",
+   "time": 1797447559,
+   "subject": "Publish SQ3A Edition website for 54e2dd9",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
+   "sha": "54e2dd9f0739c74a7979999b164f540c8956f372",
+   "date": "2026-12-16",
+   "time": 1797447319,
+   "subject": "Release SQ3A S.1.2.1",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "be42d22b9367eedc"
   },
   {
    "sha": "f68dbac85e767b6b76f693f4f751cac8427b3191",
@@ -511,18 +582,6 @@
    "fw": "87002d66b0dab8b4"
   },
   {
-   "sha": "30569bd44a4e7d3f056a0e19984123a6cc27f3f1",
-   "date": "2026-12-16",
-   "time": 1797446326,
-   "subject": "Prepare SQ3A 1.2.1 with external radio add-ons",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "00e2789e37c07d23"
-  },
-  {
    "sha": "2fb0d1fc8d3c2e11a2781e8be6d8f04cfafbb967",
    "date": "2026-12-16",
    "time": 1797446269,
@@ -538,20 +597,6 @@
    "edition": "SQ3A",
    "switches": 33,
    "fw": "58bbb752524b34d4"
-  },
-  {
-   "sha": "fa83647362464d694372e831489467b050876363",
-   "date": "2026-12-16",
-   "time": 1797446269,
-   "subject": "web: publish the MINI-5 photos and sharing card",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
   },
   {
    "sha": "facc2c6f2dc24c54410a59502791150005e5a529",
@@ -582,32 +627,6 @@
    "edition": "SQ3A",
    "switches": 33,
    "fw": "58bbb752524b34d4"
-  },
-  {
-   "sha": "2d8d455512c985f5139719939a148951cef3c1a4",
-   "date": "2026-12-16",
-   "time": 1797444950,
-   "subject": "radio: align the two VFO panels vertically",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/uv5r-visit-statistics"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "5db310b1a4975e80"
-  },
-  {
-   "sha": "a933c0cc6d606181011b268cf9a38733e8b3317e",
-   "date": "2026-12-16",
-   "time": 1797444518,
-   "subject": "radio: keep the signal meter on the heard channel",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/uv5r-visit-statistics"
-   ],
-   "edition": "SQ3A",
-   "switches": 33,
-   "fw": "c39da90a75d4c55b"
   },
   {
    "sha": "adeaac6b553d20ecccf9d391a0da99137a8a93bc",
@@ -2990,5 +3009,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "54e2dd9f0739c74a7979999b164f540c8956f372"
+ "installer": "8fd6eb82f5f22270dd5a4cab2c8833f8207dd9d0"
 }

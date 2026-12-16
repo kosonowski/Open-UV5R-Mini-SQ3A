@@ -123,8 +123,20 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #android-actions[hidden] { display: none; }
 .workspace-frame body { padding-inline-start: 0; }
 .workspace-frame :is(.site-nav, header[data-site]) { display: none; }
-.workspace-frame:has(body.flash-page) { overflow: clip; }
-.workspace-frame .flash-page .app-splash { inset-block-end: auto; min-block-size: min(60vh, 30rem); }
+.cable-installer {
+  max-inline-size: 45rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  margin-block-end: 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: .9rem;
+  background: var(--surface);
+}
+.cable-installer h1 { margin-block-start: 0; }
+.cable-installer p:last-child { margin-block-end: 0; }
+.cable-installer .button { justify-content: center; min-block-size: 3.25rem; padding: .75rem 1.25rem; text-align: center; }
+@media (max-width: 36rem) {
+  .cable-installer .button { inline-size: 100%; }
+}
 #project-frame { display: block; border: 0; width: 100%; height: max(28rem, calc(100dvh - var(--head) - 5rem)); }
 .transfer-screen[open] {
   position: fixed; inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
