@@ -1,6 +1,6 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Niewydane
+## S.1.47 · 16 grudnia 2026
 
 - **Nadawanie** grupuje wzmocnienie mikrofonu i kompresor. **System** grupuje dekodowanie DTMF i czas wyświetlania odebranych cyfr.
 
