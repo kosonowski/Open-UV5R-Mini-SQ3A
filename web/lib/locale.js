@@ -1,5 +1,5 @@
 // The web interface shares a language choice across the installer and the radio tools.
-import { mountSite } from './site.js?v=cable-entry';
+import { mountSite } from './site.js?v=workspace-layout';
 
 const storageKey = 'sq3a-flasher-language';
 const supported = value => value === 'pl' || value === 'en';
@@ -41,8 +41,12 @@ export function initLocale(messages = {}, attributes = {}) {
       }
     }
   }
+  translate(document, messages, attributes);
+}
+
+export function translate(root, messages, attributes = {}) {
   if (language === 'en') return;
-  for (const element of document.querySelectorAll('[data-i18n]')) {
+  for (const element of root.querySelectorAll('[data-i18n]')) {
     const text = messages[element.dataset.i18n];
     if (text === undefined) continue;
     const children = [...element.children];
@@ -50,7 +54,7 @@ export function initLocale(messages = {}, attributes = {}) {
     element.replaceChildren(...parts.map((part, i) => i % 2 ? children[Number(part)] : part));
   }
   for (const attr of ['aria-label', 'placeholder', 'title', 'alt']) {
-    for (const element of document.querySelectorAll(`[${attr}]`)) {
+    for (const element of root.querySelectorAll(`[${attr}]`)) {
       const translation = attributes[element.getAttribute(attr)];
       if (translation) element.setAttribute(attr, translation);
     }

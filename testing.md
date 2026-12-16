@@ -6,6 +6,12 @@ What is written but nobody has tried on a radio yet, as of 2026-11-30. Tick a bo
 
 Transmit tests: into a dummy load or on a band you may use, lowest power.
 
+## SQ3A programmer and installer
+
+- [ ] With a radio connected, switch between Tools, Home and Installer. Verify the connection remains active and that the cable installer opens in a new tab only after choosing the launch button.
+- [ ] Use **Tools → Files → Back up the radio** with a pending channel edit. Open the downloaded JSON and verify that it reflects the radio and the pending edit stays in the working copy. Repeat over Bluetooth and cable.
+- [ ] Update an installed add-on from Updates on a phone. Check that progress fills the screen until completion, cancellation or loss of the link.
+
 ## SQ3A receive during updates
 
 - [ ] With a carrier audible on the current VFO, accept a system or add-on update. Check that the speaker goes quiet and a new carrier stays silent. Check receive after completion, then repeat with cancellation and after disconnecting the cable or Bluetooth during the transfer. Also check a startup image or font upload and a read-only operation.

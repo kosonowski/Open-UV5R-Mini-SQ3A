@@ -6,6 +6,10 @@
 
 - Updates, Add-ons, and Tools share one radio session in the programmer. **Show all versions** expands the list with one click.
 - **Signal Meter 2.1.** The graph below the S-scale starts with the first reading and displays very weak signals.
+- **Installer** shows the requirements and opens the cable installer in a new tab when the user clicks the launch button.
+- **Home** scrolls with the workspace. **Channels** keeps all tabs visible above the list, with action buttons on the right and help under **More**. **Radio** groups settings in two columns on wider screens.
+- Automatic read preferences are in the **Connect** menu. **Files** can download a JSON backup from the radio with channels, zones, VFOs, basic settings and DTMF/ANI.
+- Add-on updates started from **Updates** show full-screen progress.
 
 ## S.1.2.3 · December 16, 2026
 

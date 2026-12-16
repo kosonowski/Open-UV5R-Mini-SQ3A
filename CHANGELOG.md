@@ -6,6 +6,10 @@
 
 - Programator współdzieli sesję radia między Aktualizacjami, Dodatkami i Narzędziami. Przycisk **Pokaż wszystkie wersje** rozwija listę po jednym kliknięciu.
 - **Miernik S 2.1.** Wykres pod skalą S zaczyna się od pierwszego pomiaru i pokazuje również bardzo słaby sygnał.
+- **Instalacja** pokazuje wymagania i otwiera instalator przewodowy w nowej karcie dopiero po kliknięciu przycisku.
+- **Start** przewija się razem z programatorem, a **Kanały** mają wszystkie zakładki nad listą, ikony operacji po prawej i pomoc w menu **Więcej**. **Radiotelefon** grupuje ustawienia w dwóch kolumnach na szerszym ekranie.
+- Opcje automatycznego odczytu są w menu **Połącz**. W **Pliki** można pobrać z radia kopię JSON kanałów, stref, VFO, podstawowych ustawień oraz DTMF/ANI.
+- Aktualizacja dodatków z zakładki **Aktualizacje** ma pełnoekranowy postęp.
 
 ## S.1.2.3 · 16 grudnia 2026
 
