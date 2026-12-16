@@ -30,7 +30,7 @@ function initScreenshotPreviews() {
     const fallbackTitle = polish ? 'Podgląd obrazu' : 'Image preview';
     title.textContent = link.dataset.screenshotPreview || link.querySelector('img')?.alt || link.textContent.trim() || fallbackTitle;
     close.textContent = polish ? 'Zamknij' : 'Close';
-    media.classList.toggle('radio-lcd-crop', link.hasAttribute('data-radio-lcd'));
+    media.classList.toggle('radio-lcd-preview', link.hasAttribute('data-radio-lcd'));
     image.src = link.href;
     dialog.showModal();
   });

@@ -1,12 +1,21 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "8a748b1c2b7ed534067a12fbf7f80be3906f646f",
- "built": "v1.0.45",
+ "head": "7b878b7c1271c4a5005bb8fe483369e0a791f289",
+ "built": "v1.0.46",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.46",
+   "sha": "7b878b7c1271c4a5005bb8fe483369e0a791f289",
+   "date": "2026-12-16",
+   "time": 1797423708,
+   "subject": "release: prepare S.1.46 and Android 0.2.16",
+   "buildStamp": "2026-12-16 12:21:11",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.45",
    "sha": "8a748b1c2b7ed534067a12fbf7f80be3906f646f",
@@ -381,14 +390,148 @@
  ],
  "commits": [
   {
+   "sha": "7b878b7c1271c4a5005bb8fe483369e0a791f289",
+   "date": "2026-12-16",
+   "time": 1797423708,
+   "subject": "release: prepare S.1.46 and Android 0.2.16",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "tips": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "b53fbd81583fd480"
+  },
+  {
+   "sha": "513893f74c2e841ae603fed29feaf798c45a9ee1",
+   "date": "2026-12-16",
+   "time": 1797423493,
+   "subject": "Use the captured radio LCD in the home page magnifier",
+   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
+   "fw": "b53fbd81583fd480",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "c825ad34e2cbb6e7befecb530a2e02bf5206fe2b",
+   "date": "2026-12-16",
+   "time": 1797423265,
+   "subject": "Install add-on updates from the firmware updates tab",
+   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
+   "fw": "b53fbd81583fd480",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "c981e2c62bd8d5f11bfd7e278394671d6caed34c",
+   "date": "2026-12-16",
+   "time": 1797422830,
+   "subject": "Show live APRS and radio traffic in diagnostics",
+   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
+   "fw": "b53fbd81583fd480",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "4acce5ca4378adff33b1d88e183cd43d528e6789",
+   "date": "2026-12-16",
+   "time": 1797422285,
+   "subject": "Align channel workspace and stabilize list scrolling",
+   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
+   "fw": "b53fbd81583fd480",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
+   "date": "2026-12-16",
+   "time": 1797421885,
+   "subject": "Draw larger menu letters on a native pixel grid",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "b53fbd81583fd480"
+  },
+  {
+   "sha": "9bb0ca3e4b15979d108049b7a35c59bd74f80ab0",
+   "date": "2026-12-16",
+   "time": 1797421514,
+   "subject": "Use an intermediate size for larger menu text",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "4b24c88529b38e25"
+  },
+  {
+   "sha": "80721256f4b86f88b2854efc131c440470e68ddc",
+   "date": "2026-12-16",
+   "time": 1797421277,
+   "subject": "Separate large VFO meters from the channel name",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "c9649563bcf0f0ef"
+  },
+  {
+   "sha": "f4a96a93e5fbb3dc25016389add95ec7ecdac385",
+   "date": "2026-12-16",
+   "time": 1797421165,
+   "subject": "Add large dual VFO layout and FM voice controls",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "236e50bb30d6a8f7"
+  },
+  {
+   "sha": "4b54bc9e2398e361af4a78260590d5141a6d52d5",
+   "date": "2026-12-16",
+   "time": 1797421165,
+   "subject": "Keep radio transfers running across programmer views",
+   "same": "f4a96a93e5fbb3dc25016389add95ec7ecdac385",
+   "fw": "236e50bb30d6a8f7",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "8a9f4465066f4d83e1f8b6553d86321b79e7648b",
+   "date": "2026-12-16",
+   "time": 1797419938,
+   "subject": "web: show live APRS receive diagnostics",
+   "same": "eec18cbf7618a3e0c9cc67d5fb7428800a0b865d",
+   "fw": "653c1903d2fadd99",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "1487e57c40cecdaf3ce597abbb749666457fd346",
+   "date": "2026-12-16",
+   "time": 1797419200,
+   "subject": "Publish SQ3A Edition website for 8a748b1",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
    "sha": "8a748b1c2b7ed534067a12fbf7f80be3906f646f",
    "date": "2026-12-16",
    "time": 1797418849,
    "subject": "release: prepare S.1.45 and Android 0.2.15",
    "branches": [
-    "codex/release-s-1-40"
-   ],
-   "tips": [
     "codex/release-s-1-40"
    ],
    "edition": "SQ3A",
@@ -546,20 +689,6 @@
    "fw": "87a8c425072f1c58"
   },
   {
-   "sha": "3956b4bd7e4d970285c00fb2412243078f24b300",
-   "date": "2026-12-16",
-   "time": 1797412305,
-   "subject": "Publish SQ3A Edition website for d613a82",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
-  },
-  {
    "sha": "d613a82821ee622eb3c98ebbbeab9bd23437e25d",
    "date": "2026-12-16",
    "time": 1797412032,
@@ -674,26 +803,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "7dd2e0c59fdee3b5"
-  },
-  {
-   "sha": "2f2644bd462b74d2e5e4b7ae9806ad55a63b91af",
-   "date": "2026-12-16",
-   "time": 1797402633,
-   "subject": "Compact the repeater list and group commands under MENU",
-   "same": "d2ecb4d6bb42301f87f81717d7e35f367ce9d790",
-   "fw": "73d1120536129654",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "7004fb5d9caee18fc61c2e12f69278401834b31f",
-   "date": "2026-12-16",
-   "time": 1797402092,
-   "subject": "Restore add-on actions and keep radio transfer feedback visible",
-   "same": "d2ecb4d6bb42301f87f81717d7e35f367ce9d790",
-   "fw": "73d1120536129654",
-   "switches": 23,
-   "edition": "SQ3A"
   },
   {
    "sha": "d2ecb4d6bb42301f87f81717d7e35f367ce9d790",
@@ -1029,58 +1138,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "413875872ec1014f"
-  },
-  {
-   "sha": "3f0ae5b43fa2ed77d36ae7c78aa4463fb82f3869",
-   "date": "2026-12-15",
-   "time": 1797357667,
-   "subject": "signal meter: show half-dB readings and a fixed-reference zoom",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "7ae448d452eea1fc"
-  },
-  {
-   "sha": "31a8f6b76b6796f6d350f2b0191d28b69c8692d6",
-   "date": "2026-12-15",
-   "time": 1797357092,
-   "subject": "keys: assign primary shortcuts on first start",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "be9229c0f328bdf3"
-  },
-  {
-   "sha": "ddb5e48f09b05b1f46f9cd23918cbf9a454ec6b7",
-   "date": "2026-12-15",
-   "time": 1797356480,
-   "subject": "menu: number each section independently",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "b54b667a61815692"
-  },
-  {
-   "sha": "d6e178905c060889b56462dc5faecb13787eb7e6",
-   "date": "2026-12-15",
-   "time": 1797355627,
-   "subject": "Show project and support QR codes in About",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "04838ebc53dc3707"
   },
   {
    "sha": "619dce07d404a7658546f457865a94bdb2f63ee2",
@@ -2839,7 +2896,6 @@
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
@@ -3035,5 +3091,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "8a748b1c2b7ed534067a12fbf7f80be3906f646f"
+ "installer": "7b878b7c1271c4a5005bb8fe483369e0a791f289"
 }
