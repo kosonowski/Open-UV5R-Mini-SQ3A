@@ -1,5 +1,9 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Unreleased
+
+- The mobile programmer pins the firmware update button to the bottom of the screen and shows compiler downloads, build and radio transfer in a floating progress card.
+
 ## S.1.42 · 16 December 2026
 
 ### Menus, display settings and TOT sound

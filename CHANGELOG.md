@@ -1,5 +1,9 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Niewydane
+
+- W mobilnym programatorze przycisk aktualizacji systemu jest przypięty do dołu ekranu, a pływające okno pokazuje postęp pobierania kompilatora, kompilacji i przesyłania do radia.
+
 ## S.1.42 · 16 grudnia 2026
 
 ### Menu, wyświetlanie i dźwięk TOT

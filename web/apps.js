@@ -36,9 +36,9 @@ export const awaitingRestart = session => restart?.session === session;
 const actionsLocked = () => busy || !!restart || connectionSetup;
 function feedbackIn(hostId) {
   const host = $(hostId), panel = $('a-feedback');
-  if (panel.parentElement === host) return;
+  if (panel.parentElement === host || busy || restart) return;
   host.append(panel);
-  if (!restart) hideStage();
+  hideStage();
   $('a-transfer-details').hidden = true;
   msg('');
 }
@@ -71,8 +71,13 @@ const buildLog = message => log(preparationProgress(message));
 const percent = new Intl.NumberFormat(language, { style: 'percent' });
 function hideStage() {
   clearTimeout(stageTimer);
-  if ($('a-activity').contains(document.activeElement)) $('b-one').focus({ preventScroll: true });
-  $('a-activity').hidden = true;
+  const box = $('a-activity');
+  if (box.contains(document.activeElement)) {
+    const update = $('a-sys');
+    const target = box.dataset.operation === 'firmware' && !$('p-updates').hidden && !update.disabled ? update : $('b-one');
+    target.focus({ preventScroll: true });
+  }
+  box.hidden = true;
 }
 
 $('a-activity-close').addEventListener('click', hideStage);
@@ -102,7 +107,10 @@ function bar(done, total) {
   $('abar').value = fraction;
   $('a-percent').textContent = percent.format(Math.floor(fraction * 100) / 100);
 }
-const buildStages = { download: 'Downloading the compiler…', compile: 'Compiling firmware…', link: 'Linking firmware…' };
+const buildStages = {
+  download: 'Downloading the compiler…', start: 'Starting the compiler…',
+  compile: 'Compiling firmware…', link: 'Linking firmware…',
+};
 function buildProgress(step, done, total) {
   stage(t(buildStages[step]));
   bar(done, total);
@@ -436,6 +444,7 @@ async function run(hostId, fn) {
   $('alog').textContent = '';
   $('a-transfer-details').hidden = true;
   msg('');
+  $('a-activity').dataset.operation = hostId === 'a-system-feedback' ? 'firmware' : 'add-ons';
   stage(t('Preparing the update…'));
   let awake = null;                      // a phone's screen going off would stop the transfer
   try { awake = await navigator.wakeLock?.request('screen'); } catch { /* not allowed now */ }
@@ -551,6 +560,7 @@ export const removeOwn = (mod, say) => ownRun(async (session, radio) => {
 
 async function buildSystem(sha = $('a-sysver').value) {
   if (own) return own;
+  stage(t('Loading firmware sources…'));
   const v = await loadVersion(BASE, index, sha, buildLog);
   if (!split(v)) throw new TransferMessage(t("that version is from before updates in parts: it needs a full cable update"));
   const old = await recall(have.sum);      // the switches this radio's system was built with, if this browser built it

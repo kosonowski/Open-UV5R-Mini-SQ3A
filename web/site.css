@@ -403,7 +403,28 @@ body:has(#a-radio-approval[open]) #a-activity { visibility: hidden; }
   .step { scroll-margin-top: 5rem; }
 }
 @media (max-width: 44rem) {
-  .fw-actions button { flex: 1 1 12rem; }
+  html:has(#p-updates:not([hidden])) {
+    --fw-dock-space: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: var(--fw-dock-space);
+  }
+  #p-updates { padding-block-end: var(--fw-dock-space); }
+  .fw-actions {
+    position: fixed; z-index: 16; inset: auto 0 0; margin: 0;
+    padding: .65rem max(var(--inset), env(safe-area-inset-right, 0px))
+      calc(.65rem + env(safe-area-inset-bottom, 0px)) max(var(--inset), env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--rule); background: var(--surface);
+    box-shadow: 0 -.3rem 1.15rem rgb(0 0 0 / .1);
+  }
+  .fw-actions button { width: 100%; min-height: 3rem; }
+  body:has(#p-updates:not([hidden])) :is(#cps-connect-state, #a-activity:not([data-operation="firmware"])) {
+    bottom: var(--fw-dock-space);
+  }
+  #a-activity[data-operation="firmware"] {
+    inset: calc(var(--head) + .55rem) max(var(--inset), env(safe-area-inset-right, 0px))
+      auto max(var(--inset), env(safe-area-inset-left, 0px));
+    width: auto; max-block-size: calc(100dvh - var(--head) - 5.5rem - env(safe-area-inset-bottom, 0px));
+    overflow: auto;
+  }
   .app-catalogue-head h2 { flex-basis: 100%; }
   body, .remote-page { --inset: .8rem; padding-bottom: env(safe-area-inset-bottom,0px); }
   .remote-page { --top-h: var(--head); }
