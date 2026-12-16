@@ -11,7 +11,7 @@ In the default **Menu v2**, press `MENU` on a setting to open a screen with its 
 
 ## DISPLAY
 
-Here you can set the backlight, VFO icon style, signal readings, language and startup screen. Battery calibration and **TOT Sound** are in **System**.
+Here you can set the backlight, VFO icon style, signal readings, language and startup screen. **Mic Meter** shows microphone level in place of the S-meter during transmission. Battery calibration and **TOT Sound** are in **System**.
 
 ## CHANNEL
 
@@ -79,8 +79,8 @@ The scan range is 400 to 470 MHz until you change it. The scan stays inside 18 t
 | VOX | ON, OFF | Transmits when the microphone hears you |
 | VOX LEVEL | 1 to 9 | How loud that has to be |
 | VOX DELAY | 500 to 2000 ms | How long it waits after you stop |
-| DTMF HOLD | 3 to 10 s | How long received DTMF digits stay on the screen |
-| MIC METER | ON, OFF | A level bar for the microphone on the bottom line while you transmit |
+| MIC GAIN | -15 to +15 | How loud your voice is sent. 0 is the radio's calibrated level, and a step is about 0.5 dB |
+| MIC COMPRESSOR | ON, OFF | Mild voice compression during transmission |
 
 Transmit is also guarded by the radio's calibration and by the band lock. When PTT is refused, the
 bottom line says why: `NO TX: NOT HAM BAND`, `RX ONLY CHANNEL`, `NO TX IN AM`, `NO TX: BUSY`,
@@ -102,11 +102,12 @@ start. Then the Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
 | Item | Values | What it does |
 | --- | --- | --- |
 | VOLUME | 0 to 15 | The receiver's audio level |
-| MIC GAIN | -15 to +15 | How loud your voice is sent. 0 is the radio's calibrated level, and a step is about 0.5 dB |
+| RX LEVELING | ON, OFF | Attenuates loud FM speech during reception |
 | BEEP | ON, OFF | The key beep |
 | KEY SOUND | TONE, CLICK | The sound used for key presses when BEEP is on |
 | AM FIX | ON, OFF | Holds the gain where AM does not distort, as airband does |
 | DTMF RX | ON, OFF | Decoding of received DTMF tones |
+| DTMF HOLD | 3 to 10 s | How long received digits stay on the screen |
 | BACKLIGHT | ALWAYS, 5S, 10S, 15S, 20S, 30S, 1 MIN, 2 MIN, 3 MIN | Time the screen stays lit after activity. Sleep can blank it sooner. The first key press can wake the screen. |
 | SHOW A AS | NAME, FREQ, NUMBER | What side A shows for a channel |
 | SHOW B AS | NAME, FREQ, NUMBER | The same for side B |

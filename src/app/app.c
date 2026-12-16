@@ -1496,13 +1496,13 @@ static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
 	                                  SI(44), SI(45), M_MW_FAST, M_DW_RESUME, SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
-static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), M_MIC_COMPRESS };
+static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(31), M_MIC_COMPRESS };
 static const uint8_t SEC_DISPLAY[] = {
 	SI(0), M_DAYLIGHT, SI(15), SI(16), M_CHANNEL_TAGS, M_VFO_HIGHLIGHT, M_VFO_LAYOUT, M_SINGLE_VIEW,
 	SI(40), SI(46), SI(32), SI(38), M_BATT, SI(39), M_NAME, SI(34), M_MENU_VERSION, M_MENU_TEXT, M_SIGNAL_STYLE,
 };
 static const uint8_t SEC_SYS[] = {
-	M_VOL, M_RX_LEVEL, SI(31), SI(1), SI(43), SI(28), SI(35), M_TOT_SOUND,
+	M_VOL, M_RX_LEVEL, SI(1), SI(43), SI(28), SI(35), SI(12), M_TOT_SOUND,
 	M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
 	SI(13), M_LOCKPTT, M_BTNMAP, M_QUICK, SI(14), M_MENU_NUMBER,
 	M_TASKS,

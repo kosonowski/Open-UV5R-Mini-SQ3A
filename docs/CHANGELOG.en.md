@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Transmit** groups microphone gain and compression. **System** groups DTMF decoding and how long received digits stay on screen.
+
 - **Appearance → S-meter style** selects a thin or thick scale in any VFO layout. Automatic uses the layout’s usual scale.
 
 - The home page shows twelve radio screenshots across six carousel categories, with manual navigation, a pause control and image previews.

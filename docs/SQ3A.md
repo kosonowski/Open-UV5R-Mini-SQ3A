@@ -276,6 +276,8 @@ Pozostałe sekundy widać w górnym pasku. Po wznowieniu nasłuchu ten sam obsza
 
 ### Dekoder DTMF
 
+W **SYSTEM → CZAS DTMF** ustaw, jak długo odebrane cyfry mają pozostać na ekranie.
+
 W **SYSTEM → DEKODOWANIE DTMF** (`DTMF RX`) wybierz **WYŁ.**, aby zatrzymać dekodowanie, wyczyścić odebrane cyfry z ekranu i wyłączyć wywołania aplikacji przez odebrane kody DTMF. Ustawienie dotyczy odbioru. Tony przesłane w rozmowie mogą nadal być słyszalne, a klawisze DTMF i identyfikacja PTT podczas własnego nadawania zachowują dotychczasowe działanie. Oba ustawienia są dostępne też w **Remote → Tools** i są zapamiętywane w kompilacjach z zapisem ustawień.
 
 ### Kanał na VFO-B i nadawanie

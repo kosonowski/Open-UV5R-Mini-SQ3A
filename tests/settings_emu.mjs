@@ -40,8 +40,11 @@ check(all().length >= 45 && new Set(all().map(r => r.id)).size === all().length,
 check(!row('REGION') && !row('TX LOCK') && !row('PC INSTALL') && !row('SAVE CH') && !row('KEY TEST'), 'no hidden rows, no actions');
 check(!row('CH NAME'), 'no channel name while on a VFO');
 const system = conf.sections.find(s => s.name === 'SYSTEM').rows.map(r => r.name);
+const transmit = conf.sections.find(s => s.name === 'TRANSMIT').rows.map(r => r.name);
+check(transmit.slice(-2).join(',') === 'MIC GAIN,MIC COMPRESSOR',
+  'TRANSMIT groups microphone gain and compression');
 for (const group of [
-  ['VOLUME', 'RX LEVELING', 'MIC GAIN', 'BEEP', 'KEY SOUND', 'AM FIX', 'DTMF RX', 'TOT SOUND'],
+  ['VOLUME', 'RX LEVELING', 'BEEP', 'KEY SOUND', 'AM FIX', 'DTMF RX', 'DTMF HOLD', 'TOT SOUND'],
   ['BAT SAVE', 'SLEEP', 'CHG SLEEP', 'AWAKE LED', 'LED INTERVAL', 'LOW BATTERY LED'],
   ['AUTO LOCK', 'LOCK PTT', 'MENU EXIT'],
 ]) {

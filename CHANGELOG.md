@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Nadawanie** grupuje wzmocnienie mikrofonu i kompresor. **System** grupuje dekodowanie DTMF i czas wyświetlania odebranych cyfr.
+
 - **Wygląd → Styl S-metru** pozwala wybrać cienką skalę lub grube segmenty niezależnie od układu VFO. Ustawienie automatyczne dobiera dotychczasową skalę do układu.
 
 - Sekcja **Widoki na radiu** pokazuje dwanaście zrzutów w sześciu kategoriach. Karuzelę można zatrzymać, przewijać ręcznie i powiększać zrzuty.

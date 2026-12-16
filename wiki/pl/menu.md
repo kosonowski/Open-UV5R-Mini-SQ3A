@@ -8,7 +8,7 @@ W domyślnym **Menu v2** naciśnij {{MENU}} na ustawieniu, aby wyświetlić osob
 
 ## Wyświetlanie {#display}
 
-Tu ustawisz podświetlenie, styl ikon VFO, wskazania sygnału, wygląd VFO, język i ekran startowy. Kalibracja akumulatora i przełącznik **Dźwięk TOT** są w **Systemie**.
+Tu ustawisz podświetlenie, styl ikon VFO, wskazania sygnału, wygląd VFO, język i ekran startowy. Przełącznik **Poziom mikr.** (`MIC METER`) pokazuje poziom mikrofonu podczas nadawania w miejscu S-metru. Kalibracja akumulatora i przełącznik **Dźwięk TOT** są w **Systemie**.
 
 ## Kanały {#channel}
 
@@ -68,8 +68,8 @@ Sam wybór strefy pomija kanały z wyłączonym **SKANUJ KANAŁ**. Po odznaczeni
 | `PTT ID` | Identyfikator DTMF na początku, na końcu lub przy obu zdarzeniach. |
 | `SIDETONE` | Podgląd dźwiękowy własnych cyfr DTMF i identyfikatora. |
 | `VOX`, `VOX LEVEL`, `VOX DELAY` | Przełącza nadawanie głosem, ustawia poziom 1–9 oraz zwłokę 500–2000 ms. |
-| `DTMF HOLD` | Czas wyświetlania odebranych cyfr, 3–10 s. |
-| `MIC METER` | Pasek poziomu mikrofonu podczas nadawania w miejscu S-metru na używanej stronie A lub B. |
+| `MIC GAIN` | Wzmocnienie od −15 do +15 w krokach po 0,5 dB. Zero utrzymuje poziom z kalibracji. |
+| `MIC COMPRESSOR` | Włącza łagodną kompresję mowy podczas nadawania. |
 
 [Pomoc](help.md#the-radio-says-it-will-not-transmit) wyjaśnia komunikaty odmowy. [Menu ukryte](hidden.md) opisuje profile blokady.
 
@@ -86,10 +86,11 @@ Pierwsze ustawienie włącza łącze Bluetooth. Dalej są moduły BLE. [Bluetoot
 | Pozycja (`EN`) | Wartości i działanie |
 | --- | --- |
 | `VOLUME` | Głośność 0–15. |
-| `MIC GAIN` | Wzmocnienie od −15 do +15. Zero utrzymuje poziom z kalibracji. |
+| `RX LEVELING` | Ścisza głośną mowę w odbiorze FM. |
 | `BEEP`, `KEY SOUND` | Klawisze mogą wydawać cichy klik lub zwykły ton. Można je wyciszyć. |
 | `AM FIX` | Stabilizacja wzmocnienia odbioru AM. |
 | `DTMF RX` | Przełącza dekodowanie DTMF i wywołania aplikacji odebranym kodem. |
+| `DTMF HOLD` | Czas wyświetlania odebranych cyfr, 3–10 s. |
 | `BACKLIGHT` | **Podświetlenie** ustawisz na **Zawsze**, **5, 10, 15, 20 lub 30 s**, **1, 2 lub 3 min**. Czas liczy się od ostatniej aktywności. Uśpienie radia może zgasić ekran wcześniej. Po upływie limitu LCD zasypia albo pokazuje czarną planszę, jeśli oczekuje na błysk podświetlenia. Pierwszy klawisz przy wygaszonym ekranie może tylko go obudzić. |
 | `SHOW A AS`, `SHOW B AS` | Nazwa, częstotliwość lub numer. |
 | **S-METR**, **ODŚWIEŻANIE S-METRU** | Widok S, dBm, obu wartości lub klasycznych słupków oraz odczyt bieżący albo przedział uśredniania 100–1000 ms. |
