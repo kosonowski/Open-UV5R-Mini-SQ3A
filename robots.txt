@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://uv5r.sq3a.pl/sitemap.xml

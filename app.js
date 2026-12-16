@@ -1,15 +1,15 @@
 // The page: pick the radio and files, the switches, build, check, flash. See docs/WEB-FLASHER.md.
 import { KINDS, sha256, prepareImage, needsRescueWarning, RESCUE_WARNING, ufwcheck, applyPatch, checkImage } from './lib/ufw.js';
 import { PROG_BAUD, PIC_BYTES, writePicture, readPicture, pictureFrom, drawRgb565, BLANK_PICTURE } from './lib/radio.js';
-import { buildFirmware } from './lib/build.js';
+import { buildFirmware } from './lib/build.js?v=1.43';
 import { fetchStock, fetchPatch, SOURCES } from './lib/fetchstock.js';
-import { loadIndex, loadVersion, installerSha, buildName, versionLabel, isSq3aRelease, recentVersionOptions } from './lib/versions.js';
+import { loadIndex, loadVersion, installerSha, buildName, versionLabel, isSq3aRelease, recentVersionOptions } from './lib/versions.js?v=1.43';
 import { cfgCode } from './lib/cfg.js';
 import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
-import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js';
+import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=1.43';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 
 initFlashLocale();
@@ -226,6 +226,36 @@ const EXPERIMENTAL = new Set(['ENABLE_APP_BTSCAN', 'ENABLE_APP_BTINFO',
   'ENABLE_APP_BTBEACON', 'ENABLE_APP_FINDHUB', 'ENABLE_APP_BTSERIAL', 'ENABLE_APP_BTCHIRP', 'ENABLE_APP_SUBGHZ', 'ENABLE_APP_APRS',
   'ENABLE_APP_TEXT']);
 const pageDefault = f => (EXPERIMENTAL.has(f.name) ? 0 : f.default);
+const STARTUP_LANGUAGE = 'DEFAULT_LANGUAGE', STARTUP_SCREEN = 'DEFAULT_BOOT_SCREEN';
+const startupSettings = $('startup-options');
+const startupPickers = Array.from(startupSettings.querySelectorAll('input[name=startup-screen]'));
+
+function updateStartupPreviews() {
+  const locale = $('ft-' + STARTUP_LANGUAGE).value === '1' ? 'pl' : 'en';
+  for (const img of startupSettings.querySelectorAll('[data-startup-preview]')) {
+    const mode = img.dataset.startupPreview;
+    img.src = mode === 'main'
+      ? (locale === 'pl' ? 'wiki/img/pl/main-names.png' : 'img/main_names.png')
+      : 'img/startup-' + mode + '-' + locale + '.png';
+  }
+}
+
+function renderStartupSettings(saved, byName) {
+  startupSettings.hidden = !byName[STARTUP_LANGUAGE] || !byName[STARTUP_SCREEN];
+  if (startupSettings.hidden) return;
+  $('ft-' + STARTUP_LANGUAGE).value = String(saved[STARTUP_LANGUAGE] ?? (language === 'pl' ? 1 : 0));
+  const mode = String(saved[STARTUP_SCREEN] ?? byName[STARTUP_SCREEN].default);
+  (startupPickers.find(input => input.value === mode) ?? startupPickers[0]).checked = true;
+  updateStartupPreviews();
+}
+
+startupSettings.addEventListener('change', () => {
+  saveFeatures();
+  Object.assign(state, { bin: null, img: null, checks: null, appCheck: null });
+  updateStartupPreviews();
+  showChecks();
+  refresh();
+});
 const STORE = 'uv5r-features-3';   // new key: defaults changed (Bluetooth and paired-only are on), so older saved settings are not reused
 // Plain names and groups for the switches; anything new in features.mk lands in "Other" with its own name.
 const NAMES = {
@@ -259,8 +289,11 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 function features() {
   const out = {};
   for (const f of feats) {
-    const e = $('ft-' + f.name);
-    out[f.name] = f.values ? +e.value : (e.checked ? 1 : 0);
+    if (f.name === STARTUP_SCREEN) out[f.name] = Number(startupPickers.find(input => input.checked).value);
+    else {
+      const e = $('ft-' + f.name);
+      out[f.name] = f.values ? +e.value : (e.checked ? 1 : 0);
+    }
   }
   return out;
 }
@@ -270,8 +303,9 @@ function savedFeatures() { try { return JSON.parse(localStorage.getItem(STORE) |
 function renderFeatures() {
   const saved = savedFeatures();
   const byName = Object.fromEntries(feats.map(f => [f.name, f]));
+  renderStartupSettings(saved, byName);
   renderApps(saved, byName);
-  const known = new Set([...GROUPS.flatMap(g => g[1]), ...feats.filter(isApp).map(f => f.name)]);
+  const known = new Set([STARTUP_LANGUAGE, STARTUP_SCREEN, ...GROUPS.flatMap(g => g[1]), ...feats.filter(isApp).map(f => f.name)]);
   const groups = [...GROUPS, ['Other', feats.map(f => f.name).filter(n => !known.has(n))]];
   const box = $('features'); box.textContent = '';
   for (const [title, names] of groups) {
@@ -389,11 +423,12 @@ $('b-build').addEventListener('click', async () => {
     const v = version, k = kind();
     if (!buildsKind(v)) throw new TransferMessage(tr('unavailableNrfb', 'this version cannot be built for NRFB radios; pick a newer one'));
     log(tr('buildVersion', 'Version {0} ({1}): {2}', v.sha.slice(0, 10), v.date, v.subject));
-    const r = await buildFirmware(BASE, v, changed(), buildName(index, v, cfgCode(feats, features())), s => log(preparationProgress(s)), k.goal);
+    const switches = changed();
+    const r = await buildFirmware(BASE, v, switches, buildName(index, v, cfgCode(feats, switches)), s => log(preparationProgress(s)), k.goal);
     if (k !== kind()) throw new TransferMessage(tr('kindChanged', 'the radio kind changed during the build; build again'));
     if (v !== version) throw new TransferMessage(tr('versionChanged', 'the version changed during the build; build again'));
     state.bin = r.bin; state.build = r.build; state.stamp = r.stamp;
-    remember(r.bin, changed(), v.sha);               // a later update then sends only what changed (remote.html)
+    remember(r.bin, switches, v.sha);               // a later update then sends only what changed (remote.html)
     await combine(log);
   } catch (e) {
     log(tr('buildFailed', 'FAILED: ') + transferProblem(e, 'Build details are available in the browser console.'));
@@ -601,6 +636,7 @@ function refresh() {
   $('b-build').disabled = state.building || !version || !state.variant;
   for (const e of document.querySelectorAll('input[name=variant], input[name=hw]')) e.disabled = state.building || state.flashing;
   $('ver').disabled = state.building;
+  startupSettings.disabled = state.building || state.flashing;
   $('b-dl-bin').disabled = !state.bin;
   $('b-dl-ufw').disabled = !state.img || state.source !== 'build';
   $('b-flash').disabled = !flashAllowed();

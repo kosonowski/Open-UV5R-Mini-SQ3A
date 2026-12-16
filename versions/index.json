@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "b430714ffe7c3020d228d2186bc644ed65767018",
- "built": "v1.0.42",
+ "head": "fa7e8a2bbdb2f5851484ec843d0183777148495d",
+ "built": "v1.0.43",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.43",
+   "sha": "fa7e8a2bbdb2f5851484ec843d0183777148495d",
+   "date": "2026-12-16",
+   "time": 1797410652,
+   "subject": "web: version installer assets for the S.1.43 rollout",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.42",
    "sha": "b430714ffe7c3020d228d2186bc644ed65767018",
@@ -351,10 +359,10 @@
  ],
  "commits": [
   {
-   "sha": "b430714ffe7c3020d228d2186bc644ed65767018",
+   "sha": "fa7e8a2bbdb2f5851484ec843d0183777148495d",
    "date": "2026-12-16",
-   "time": 1797404988,
-   "subject": "release: group display settings and control the TOT tone in S.1.42",
+   "time": 1797410652,
+   "subject": "web: version installer assets for the S.1.43 rollout",
    "branches": [
     "codex/release-s-1-40"
    ],
@@ -362,14 +370,48 @@
     "codex/release-s-1-40"
    ],
    "edition": "SQ3A",
-   "switches": 23,
-   "fw": "976feeead614d4cf"
+   "switches": 25,
+   "fw": "09851a2374ef7d5c"
   },
   {
-   "sha": "2c34f26ddab3f9b9a0fd89e102fb3ccefd033433",
+   "sha": "dded2f21792122eb733f9b3eb44c94ec0e0609d4",
    "date": "2026-12-16",
-   "time": 1797403211,
-   "subject": "Publish SQ3A Edition website for f9e89b9",
+   "time": 1797410228,
+   "subject": "release: add installer startup choices in S.1.43",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 25,
+   "fw": "09851a2374ef7d5c"
+  },
+  {
+   "sha": "a68edbf66beaa447def66edff958578af04b9521",
+   "date": "2026-12-16",
+   "time": 1797409749,
+   "subject": "web: enlarge the radio photo on the SQ3A project card",
+   "same": "9cb17460259e8579afbf833f7970c503601ae12f",
+   "fw": "c430844391ce385f",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "9cb17460259e8579afbf833f7970c503601ae12f",
+   "date": "2026-12-16",
+   "time": 1797409232,
+   "subject": "web: document and prepare the SQ3A domain migration",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "c430844391ce385f"
+  },
+  {
+   "sha": "fc5342953f631fb73fc29bc4db74c576af25d9fe",
+   "date": "2026-12-16",
+   "time": 1797409087,
+   "subject": "Route browser visits to uv5r.sq3a.pl with a health check",
    "branches": [
     "gh-pages"
    ],
@@ -378,6 +420,40 @@
    ],
    "switches": 0,
    "fw": "44136fa355b3678a"
+  },
+  {
+   "sha": "09e1656c5fe12888f158080d8fcab139ac52bdaf",
+   "date": "2026-12-16",
+   "time": 1797408450,
+   "subject": "radio: add large menu text and return from Multiwatch reception",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "af963bab4eadea46"
+  },
+  {
+   "sha": "434a947e56070e6139442cd096b992fb64f36999",
+   "date": "2026-12-16",
+   "time": 1797405712,
+   "subject": "web: pin mobile firmware update action and progress",
+   "same": "b430714ffe7c3020d228d2186bc644ed65767018",
+   "fw": "976feeead614d4cf",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "b430714ffe7c3020d228d2186bc644ed65767018",
+   "date": "2026-12-16",
+   "time": 1797404988,
+   "subject": "release: group display settings and control the TOT tone in S.1.42",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "976feeead614d4cf"
   },
   {
    "sha": "f9e89b9dca879ed47bf8d5937853e7267c1d2323",
@@ -390,26 +466,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "7cc2d44396a62d4b"
-  },
-  {
-   "sha": "2f2644bd462b74d2e5e4b7ae9806ad55a63b91af",
-   "date": "2026-12-16",
-   "time": 1797402633,
-   "subject": "Compact the repeater list and group commands under MENU",
-   "same": "d2ecb4d6bb42301f87f81717d7e35f367ce9d790",
-   "fw": "da022db09312cf4a",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "7004fb5d9caee18fc61c2e12f69278401834b31f",
-   "date": "2026-12-16",
-   "time": 1797402092,
-   "subject": "Restore add-on actions and keep radio transfer feedback visible",
-   "same": "d2ecb4d6bb42301f87f81717d7e35f367ce9d790",
-   "fw": "da022db09312cf4a",
-   "switches": 23,
-   "edition": "SQ3A"
   },
   {
    "sha": "d2ecb4d6bb42301f87f81717d7e35f367ce9d790",
@@ -434,42 +490,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "e2808834524754ac"
-  },
-  {
-   "sha": "bb7a5f137e150e20ac671d9a818c4cbf212794a0",
-   "date": "2026-12-16",
-   "time": 1797399010,
-   "subject": "ui: show Multiwatch state by color and keep the scan magnifier separate",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "7980e2122a4ab2e1"
-  },
-  {
-   "sha": "32bfb5336009bb12fe3bf4b61680f28da8271322",
-   "date": "2026-12-16",
-   "time": 1797398687,
-   "subject": "ui: show TX timeout in the transmitting VFO underline",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "6e7c0f8979f39842"
-  },
-  {
-   "sha": "f4117b5bc3cbd0b027c7bd92a0a10d0c91251e32",
-   "date": "2026-12-16",
-   "time": 1797398196,
-   "subject": "ui: show TX power with compact VFO panels and confirm saves with an icon",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "4b02006e0a4bb334"
   },
   {
    "sha": "4fd4539e95d54d2dbfd8de1b3336086948b36777",
@@ -2471,5 +2491,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "b430714ffe7c3020d228d2186bc644ed65767018"
+ "installer": "fa7e8a2bbdb2f5851484ec843d0183777148495d"
 }
