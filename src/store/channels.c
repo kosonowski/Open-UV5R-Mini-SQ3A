@@ -161,6 +161,7 @@ void CHANNEL_Encode(uint8_t rec[CHANNEL_SIZE], const Channel_t *ch, const uint8_
 }
 
 #if SETTINGS_ENABLE_SAVE
+bool gStoreWritten;
 /* One 4 KB sector holds 128 records. A record that only clears bits (an empty slot being filled) is programmed in
  * place; anything else reads the sector, erases it and writes it back, then reads the record back to check. */
 static uint8_t s_sec[4096];
@@ -198,6 +199,7 @@ static int store_put(uint32_t a, const uint8_t *data, unsigned len)
 			if (part[i] != data[off + i])
 				return -1;
 	}
+	gStoreWritten = true;
 	return 0;
 }
 

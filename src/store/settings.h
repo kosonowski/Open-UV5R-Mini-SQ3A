@@ -94,6 +94,7 @@ uint16_t SETTINGS_Crc16(const uint8_t *p, uint32_t n);
 bool     SETTINGS_DecodeVfo(const uint8_t rec[32], StockVfo_t *v);
 void     SETTINGS_EncodeVfo(uint8_t rec[32], const StockVfo_t *v);
 #if SETTINGS_ENABLE_SAVE
+extern bool gSettingsWritten;           /* a new log entry since the app last checked */
 /* Write gStock.raw / gStock.vfo[] as a new slot of their log. 0 = written or unchanged, -1 = failed. */
 int      SETTINGS_SaveSettings(void);
 int      SETTINGS_SaveVfos(void);

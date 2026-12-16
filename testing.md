@@ -95,6 +95,7 @@ By cable:
 - [ ] Menu numbering: use **6** from the main menu to open System. Confirm that it starts at **01**, select a position by number, then open Button Map and check its own counter. Return to the list and check the same numbering in Menu v1 and Menu v2.
 - [ ] In Menu v1 and v2, press A/B to open the full list and enter 88. Open the selected item with MENU. Close the edit, press A/B and check the same item in its category.
 - [ ] With an audible call on B in Dual Watch and Multiwatch, tap # and hold A/B. Check the enlarged B display, then toggle it off. Listen for interruptions and confirm the watch mode and selected side stay the same.
+- [ ] Set Channel Tags to Off. Check each side's H/L in the two-VFO display and the normal tags in Single VFO and VFO Focus. Change the transmit power and save a channel. Check the operation text and the disk icon, then check that the icon clears.
 - [ ] Menu: hold EXIT on an app: DELETE?; EXIT keeps it; MENU deletes it, the radio carries on, the app sharing its flash sector still opens
 - [ ] Menu: hold EXIT on FM RADIO: it asks before deleting it (an app since 1.0.22); a short EXIT on an app still goes back
 - [ ] Menu: the version under OPEN

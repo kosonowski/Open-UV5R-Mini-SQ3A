@@ -6,7 +6,8 @@
 - In the menu, **A/B** switches between categories and a single numbered list. Type the item number to select it.
 - The project and support QR codes are on separate **About** pages reached with the arrow keys.
 
-- **System → Channel Tags → Off** hides the tags to give the channel name or frequency and the S-meter track more height.
+- **System → Channel Tags → Off** gives the channel name or frequency and the S-meter track more height in the two-VFO layout. **H/L** identifies transmit power beside the name.
+- A disk icon in the lower right confirms a write to memory. Shortcut feedback stays visible and a channel write shows its channel number.
 
 - The programmer rechecks the release list when opening Updates or returning to the tab, including when the browser already has a cached copy.
 

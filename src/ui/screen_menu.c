@@ -62,8 +62,8 @@ static struct {
 	uint8_t  top, sel, flags;
 	int8_t   cursor;
 } s_menu_drawn;
-enum { F_WARN = 1, F_EDIT = 2, F_CORNER_WARN = 4, F_DETAIL = 8, F_CORNER = 16 };
-#define F_VALUE (F_WARN | F_EDIT)         /* the flags that decide the colour of the value line */
+enum { F_WARN = 1, F_EDIT = 2, F_CORNER_WARN = 4, F_DETAIL = 8, F_CORNER = 16, F_SAVED = 32 };
+#define F_VALUE (F_WARN | F_EDIT | F_SAVED)
 
 /* 20 six-pixel cells leave a four-pixel gutter on each side. */
 static void detail_text(const char *text, uint8_t y, unsigned rows, uint16_t color, bool center)
@@ -141,7 +141,8 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 {
 	const char *title = m->title ? m->title : "MENU", *value = m->value ? m->value : "", *note = m->note ? m->note : "";
 	uint8_t flags = (uint8_t)((m->warn ? F_WARN : 0u) | (m->edit ? F_EDIT : 0u)
-	                          | (m->corner_warn ? F_CORNER_WARN : 0u) | (m->corner[0] ? F_CORNER : 0u));
+	                          | (m->corner_warn ? F_CORNER_WARN : 0u) | (m->corner[0] ? F_CORNER : 0u)
+	                          | (m->saved ? F_SAVED : 0u));
 	/* The value line is one part of the panel: the value, and the note under it, so both are hashed together. On the
 	 * APPS page every row's value is the word OPEN and the note is that app's version, so the selection can move while
 	 * the value stays the same (2026-12-05). */
@@ -201,7 +202,7 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 	if (value_again) {
 		unsigned len = text_len(value);
 		uint16_t fg = m->warn ? COLOR_TX : m->edit ? COLOR_RX : COLOR_WARN;
-		uint8_t up = *note ? 5 : 0;
+		uint8_t up = (*note || m->saved) ? 5 : 0;
 
 		ST7735S_FillRect(0, (uint8_t)MENU_VALUE_Y, 128, MENU_VALUE_H, COLOR_BG);   /* everything below the rule */
 		if (len <= 10) {
@@ -215,10 +216,15 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 			if (m->cursor >= 0)
 				ST7735S_FillRect((uint8_t)(x + 6 * m->cursor), 119, 5, 1, COLOR_TEXT);
 		}
-		if (up) {
+		if (*note) {
 			len = text_len(note);
-			UI_PrintString(note, (uint8_t)(len < 21 ? (128 - 6 * len) / 2 : 0), 119, COLOR_DIM, COLOR_BG, 1);
+			if (m->saved)
+				UI_PrintPadded(note, 0, 119, COLOR_DIM, COLOR_BG, 19);
+			else
+				UI_PrintString(note, (uint8_t)(len < 21 ? (128 - 6 * len) / 2 : 0), 119, COLOR_DIM, COLOR_BG, 1);
 		}
+		if (m->saved)
+			UI_DrawIcon(&ICON_STATUS_SAVE, 118, 119, COLOR_ACCENT, COLOR_BG);
 	}
 
 	s_menu_drawn.ok = true;

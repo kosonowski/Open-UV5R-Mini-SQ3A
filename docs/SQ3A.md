@@ -50,7 +50,9 @@ W sekcji **SYSTEM** ustawienia dźwięku i odbioru są na początku. Dalej znajd
 
 Gdy przeglądasz menu, **A/B** przełącza między kategoriami a widokiem **CAŁE MENU**. W tym widoku wpisz numer pozycji z listy, np. `88`, i naciśnij **MENU**, aby ją otworzyć. Jeżeli po wpisaniu krótszego numeru ekran nadal pokazuje podkreślenie, pierwsze **MENU** zatwierdzi numer. Poszczególne kategorie mają własne numery.
 
-W **MENU → SYSTEM → STYL OZNACZEŃ** tryb **KLASYCZNY** pokazuje pełne kolorowe tła, a **DELIKATNY** kolorowe napisy na stonowanym tle. **WYŁ.** ukrywa oznaczenia pod nazwą lub częstotliwością i wykorzystuje odzyskane miejsce na wyższy tekst oraz grubszy pasek S-metru. Wybór działa w trybach z jednym i dwoma VFO i zapisuje się po wyłączeniu radia.
+W **MENU → SYSTEM → STYL OZNACZEŃ** tryb **KLASYCZNY** pokazuje pełne kolorowe tła, a **DELIKATNY** kolorowe napisy na stonowanym tle. W widoku dwóch VFO **WYŁ.** ukrywa belkę, powiększa litery i pogrubia skalę S-metru. Obok nazwy lub częstotliwości nadal widać moc nadawania **H** lub **L**, a na kanale odbiorczym przekreślone **TX**. Przy ustawieniu **WYŁ.** jedno VFO wyświetla klasyczne oznaczenia.
+
+Po zapisie do pamięci w prawym dolnym rogu na chwilę pojawia się dyskietka. Skróty pokazują na dole wynik działania, np. wybraną moc nadawania. Po zapisaniu kanału komunikat podaje jego numer.
 
 **MENU → SYSTEM → JASNY EKRAN** włącza białe tło i ciemne napisy na ekranie głównym i w menu. Radio zapamiętuje tryb po wyłączeniu. Aby przełączać go skrótem, otwórz **MENU → SYSTEM → MAPA KLAWISZY**, wybierz gest, np. **= KRÓTKO**, i przypisz **JASNY EKRAN**. Po wyłączeniu trybu wraca aktualna skórka. Osobno instalowane aplikacje korzystają z własnych palet.
 
@@ -58,7 +60,7 @@ W **MENU → SYSTEM → STYL OZNACZEŃ** tryb **KLASYCZNY** pokazuje pełne kolo
 
 Po pierwszym uruchomieniu oprogramowania przytrzymanie **V/M** otwiera wbudowany podgląd siły sygnału z wartościami S i dBm dla wybranego VFO. Przytrzymanie **A/B** pokazuje listę trybów odsłuchu. Dwa naciśnięcia bocznego **=** otwierają listę skanu, a przytrzymanie **=** włącza monitor na czas naciskania. Aktualizacja zachowuje zapisane przypisania.
 
-Na ekranie głównym naciśnij krótko **# (F)** i przytrzymaj **A/B**, aby przełączyć **VFO Focus**. Widok powiększa słyszany lub nadający VFO, a w ciszy pokazuje wybraną stronę. Korzysta z ustawienia **Widok jednego VFO** i układu bez oznaczeń pod kanałem. Dual Watch i Multiwatch działają w tle, a ponowienie skrótu przywraca poprzedni widok.
+Na ekranie głównym naciśnij krótko **# (F)** i przytrzymaj **A/B**, aby przełączyć **VFO Focus**. Widok powiększa słyszany lub nadający VFO, a w ciszy pokazuje wybraną stronę. Korzysta z ustawienia **Widok jednego VFO**. Dual Watch i Multiwatch działają w tle, a ponowienie skrótu przywraca poprzedni widok.
 
 W widoku **Siła sygnału** odczyt zmienia się co 0,5 dB. Pełny S-metr korzysta z tej samej podziałki co ekran główny. Strzałka **GÓRA** włącza dodatkową skalę 12 dB (±6 dB od punktu odniesienia), a kolejne naciśnięcie zwęża ją do 6 dB (±3 dB). **DÓŁ** poszerza i wyłącza skalę. **MENU** ustawia bieżący odczyt jako punkt odniesienia. Wartość obok zoomu pokazuje zmianę od tego punktu, również poza zakresem paska. Ustawienie **Odświeżanie S-metru** reguluje uśrednianie odczytów.
 

@@ -39,6 +39,7 @@ typedef struct {
 	const char *description;           /* localized help, below the value */
 	const char *detail_keys;           /* localized footer */
 	bool        warn;                  /* the value in red */
+	bool        saved;                 /* a successful flash write */
 	int8_t      cursor;                /* the value's character with a cursor under it; -1 = none */
 } UiMenu_t;
 

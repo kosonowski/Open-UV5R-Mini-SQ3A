@@ -173,6 +173,7 @@ static uint8_t  s_batt_show;             /* 0 icon, 1 percent, 2 volts; saved in
 static const char *s_note;              /* a message on the bottom line for a few seconds (saving, loading) */
 static uint16_t s_note_color;
 static uint32_t s_note_ms;
+static uint16_t s_saved_ms;
 
 static void note(const char *text, uint16_t color)
 {
@@ -1061,7 +1062,8 @@ static void main_view(UiMain_t *v)
 			single_activity(v, preview ? preview->vfo.freq : gVfo.freq, s_mr ? (preview ? preview->ch : s_ch) : -1);
 	}
 	v->signal_readout = gSq3a.signal_readout;
-	v->channel_tags = s_vfo_focus ? SQ3A_TAGS_OFF : gSq3a.channel_tags;
+	v->channel_tags = gSq3a.channel_tags;
+	v->saved = s_saved_ms != 0;
 	v->mic = 0;
 	if (st == RADIO_TX && s_mic_on) {
 		unsigned lit = s_mic / 4u;
@@ -2524,7 +2526,7 @@ static const char *menu_description(unsigned id)
 	else if (id == M_BSAVE)
 		help = &BAT_SAVE_HELP[s_bsave < sizeof BAT_SAVE_HELP / sizeof BAT_SAVE_HELP[0] ? s_bsave : 0];
 	else
-		help = &MENU_HELP[id];
+		return menu_help_item(id);
 	return gSq3a.language ? help->pl : help->en;
 }
 
@@ -2537,6 +2539,7 @@ static void draw_menu(void)
 	char *p;
 
 	m.edit = s_menu_edit != 0;
+	m.saved = !m.edit && !s_menu_say && s_saved_ms;
 	m.note = 0;
 	m.warn = false;
 	m.cursor = -1;
@@ -3835,7 +3838,6 @@ static bool key_fn(KEY_Code_t k, bool held)
 	case KEY_5: app_open(MODULES_Find(MOD_SPECTRUM)); return true;
 	case KEY_6:
 		key_action(KA_POWER);
-		note(gVfo.power == POWER_LOW ? "POWER LOW" : "POWER HIGH", COLOR_INFO);
 		return true;
 	case KEY_7:                          /* VOX on / off (stock setting 0x3A): F then 7 only, never 7 held, which a
 	                                      * slow 7 typed first did by accident (Sean, 2026-11-27) */
@@ -3996,10 +3998,12 @@ static void key_main(KEY_Code_t k)
 	} else if (k == KEY_ACT_BW) {
 		menu_change(M_BW, +1);           /* W, N, and WFM where the FM receiver reaches */
 		RADIO_Apply();
+		note(L_BW[bw_index()], COLOR_INFO);
 	} else if (k == KEY_ACT_LAMP)
 		lamp_step();
 	else if (k == KEY_ACT_AB || k == KEY_ACT_VM) {
 		menu_change(k == KEY_ACT_AB ? M_AB : M_MEM, 0);
+		note(k == KEY_ACT_AB ? s_active ? "VFO-B" : "VFO-A" : L_MEM[s_mr], COLOR_INFO);
 		changed();
 	}
 }
@@ -5157,7 +5161,6 @@ static void battery_cal_confirm(void)
 		}
 	}
 	s_menu_edit = 0;
-	s_menu_say = "SAVED";
 	s_redraw = true;
 }
 
@@ -5289,7 +5292,14 @@ static void menu_enter(void)
 		}
 		s_menu_edit = 0;
 		if (channel_write(s_ch_pick) == 0) {
-			note("CHANNEL SAVED", COLOR_ACCENT);
+			static char text[22];
+			copy_text(text, UI_Local("CHANNEL SAVED"), sizeof text - 4u);
+			char *p = text;
+			while (*p)
+				p++;
+			*p++ = ' ';
+			UI_FormatDec(p, (unsigned)s_ch_pick + 1u, 3);
+			note(text, COLOR_ACCENT);
 			if (s_mr && s_ch_pick == s_ch)
 				channel_show(s_ch);
 		} else
@@ -6883,11 +6893,10 @@ static void save_now(void)
 		*p++ = (char)('0' + (s_xf_ok ? EXTFLASH_LastError() % 10u : 9u)); *p++ = ' '; *p++ = 'S'; *p++ = 'T';
 		UI_FormatHex(b, EXTFLASH_ReadStatus(), 2);
 		*p++ = b[0]; *p++ = b[1]; *p = 0;
+		gStoreWritten = gSettingsWritten = false;
+		s_saved_ms = 0;
 		note(m, COLOR_TX);
 		RADIO_Beep(300, 400);
-	} else if (!s_note_ms || s_note != NO_SCAN_CHANNELS) {
-		note("SAVED", COLOR_ACCENT);
-		s_note_ms = 1000u;
 	}
 }
 
@@ -7105,7 +7114,11 @@ static void key_action(uint8_t a)
 	case KA_VM:    key_main(KEY_ACT_VM); break;
 	case KA_BW:    key_main(KEY_ACT_BW); break;
 	case KA_LAMP:  lamp_step(); break;
-	case KA_POWER: menu_change(M_POWER, 0); RADIO_Apply(); break;
+	case KA_POWER:
+		menu_change(M_POWER, 0);
+		RADIO_Apply();
+		note(gVfo.rx_only ? "RX ONLY" : gVfo.power == POWER_LOW ? "POWER LOW" : "POWER HIGH", COLOR_INFO);
+		break;
 	case KA_DW:
 		menu_change(M_DW, 0);
 		note(L_WATCH[watch_mode()], COLOR_INFO);
@@ -8591,6 +8604,9 @@ void APP_Tick(void)
 		sleep_wake();
 		light_wake();
 	}
+	bool had_save_icon = s_saved_ms != 0;
+	if (s_saved_ms)
+		s_saved_ms = s_saved_ms > APP_TICK_MS ? (uint16_t)(s_saved_ms - APP_TICK_MS) : 0;
 #if SETTINGS_ENABLE_SAVE
 	bool lamp_key = k == KEY_ACT_LAMP && (s_screen != SCREEN_MAIN || s_key_act[K_LAMP] == KA_LAMP);
 	if (k != KEY_INVALID && !display_key && !lamp_key && !mw_arrow && !mw_pause_key(k) &&
@@ -8689,6 +8705,12 @@ void APP_Tick(void)
 	}
 
 	eq_tick(ptt || s_asc.replying);
+#if SETTINGS_ENABLE_SAVE
+	if (gStoreWritten || gSettingsWritten) {
+		gStoreWritten = gSettingsWritten = false;
+		s_saved_ms = 1500u;
+	}
+#endif
 
 	{
 		bool saving = false;
@@ -8796,7 +8818,7 @@ void APP_Tick(void)
 		draw_watch_picker();
 	else if (s_redraw && s_screen == SCREEN_HELP)
 		draw_help();
-	else if (s_redraw && s_screen != SCREEN_HELP)
+	else if (s_screen == SCREEN_MENU && (s_redraw || had_save_icon != (s_saved_ms != 0)))
 		draw_menu();
 	if (s_screen != SCREEN_MAIN)
 		UI_StatusRefresh();

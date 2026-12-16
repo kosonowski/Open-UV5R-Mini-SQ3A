@@ -185,6 +185,7 @@ int main(int argc, char **argv)
 	gStock.vfo[1].squelch = 8;
 	memset(gStock.vfo_raw, 0, sizeof gStock.vfo_raw);
 	CHECK(SETTINGS_SaveSettings() == 0 && SETTINGS_SaveVfos() == 0, "saved");
+	CHECK(gSettingsWritten, "a committed settings slot reports a write");
 	CHECK(flash[0x9000] == 0xFE && flash[0x8000] == 0xFE, "header bit 0 cleared");
 	CHECK(flash[0x9070 + 0x40] == 0xA5 && flash[0x9070 + 0x4F] == 0x5C && flash[0x9070 + 0x50] == 0,
 	      "our bytes at slot 0x40-0x4F, 0x50 on still 0");
@@ -197,9 +198,11 @@ int main(int argc, char **argv)
 
 	/* the same again: nothing written */
 	programs = 0;
+	gSettingsWritten = false;
 	SETTINGS_SaveSettings();
 	SETTINGS_SaveVfos();
 	CHECK(programs == 0, "unchanged: no write (%d)", programs);
+	CHECK(!gSettingsWritten, "unchanged settings do not report a write");
 
 	/* many saves: the log wraps with one sector erase each, and the last value always reads back */
 	{
@@ -238,7 +241,9 @@ int main(int argc, char **argv)
 	SETTINGS_SaveSettings();
 	gStock.raw[SET_SQUELCH] = 2;
 	fail_next = 1;
+	gSettingsWritten = false;
 	CHECK(SETTINGS_SaveSettings() == -1, "failed write reported");
+	CHECK(!gSettingsWritten, "a failed write is not a successful commit");
 	SETTINGS_Load();
 	CHECK(gStock.raw[SET_SQUELCH] == 9, "after a failed write the last good value reads");
 
@@ -345,8 +350,12 @@ int main(int argc, char **argv)
 		}
 		CHECK(kinds >= 62, "different ones: %u", kinds);
 		memset(rec, 7, sizeof rec);
+		gStoreWritten = false;
 		CHECK(STORE_Put(0xA800 - 32, rec) && STORE_Put(0xB000, rec) && STORE_Put(0x8000, rec) && STORE_Put(0x9000, rec) && STORE_Put(0xA801, rec)
 		      && STORE_Put(0xF000, rec) && STORE_Put(0xFFFFFFE0u, rec) && !STORE_Put(0xAFE0, rec), "a record: only in our part");
+		CHECK(gStoreWritten, "a verified record reports a write");
+		gStoreWritten = false;
+		CHECK(!STORE_Put(0xAFE0, rec) && !gStoreWritten, "an unchanged record does not report a write");
 		CHECK(!outside, "nothing outside the window");
 		lo_ok = 0x8000u;
 		hi_ok = 0xA000u;

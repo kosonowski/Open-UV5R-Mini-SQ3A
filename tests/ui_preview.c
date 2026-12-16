@@ -195,6 +195,7 @@ int main(int argc, char **argv)
 		m.side[0].meter = 6;
 		m.side[0].shift = -1;
 		m.side[0].squelch = 3;
+		m.side[0].high_power = true;
 		side(&m.side[1], 14555000u, "", UI_TONE_NONE, "");
 		m.side[1].squelch = 3;
 		m.single_view = SQ3A_VFO_HISTORY;
@@ -213,14 +214,44 @@ int main(int argc, char **argv)
 					return 1;
 				}
 				unsigned track_bottom = single ? 27 : 26;
-				if (fb[track_bottom][4] != (style == SQ3A_TAGS_OFF ? COLOR_RX : COLOR_BG)) {
+				if (fb[track_bottom][4] != (!single && style == SQ3A_TAGS_OFF ? COLOR_RX : COLOR_BG)) {
 					puts("FAIL: the channel tag style uses the wrong meter height");
+					return 1;
+				}
+				if (!single && style == SQ3A_TAGS_OFF && (fb[43][119] != COLOR_WARN || fb[95][119] != COLOR_DIM)) {
+					puts("FAIL: the compact layout does not show both transmit power levels");
+					return 1;
+				}
+				if (single && style == SQ3A_TAGS_OFF && fb[69][3] != COLOR_INFO) {
+					puts("FAIL: Off hid the channel tags in Single VFO");
 					return 1;
 				}
 				snprintf(path, sizeof path, "%s/tags_%s_%s.ppm", dir, single ? "single" : "dual", styles[style]);
 				dump(path);
 			}
 		}
+		m.single = false;
+		strcpy(m.bottom, "MOC NADAWANIA WYSOKA");
+		m.bottom_color = COLOR_INFO;
+		UI_MainDraw(&m, true);
+		memcpy(incremental, fb, sizeof fb);
+		m.saved = true;
+		UI_MainDraw(&m, false);
+		if (fb[118][118] != COLOR_ACCENT || fb[118][114] != COLOR_BG) {
+			puts("FAIL: the save icon overlaps the notification");
+			return 1;
+		}
+		m.saved = false;
+		UI_MainDraw(&m, false);
+		if (memcmp(incremental, fb, sizeof fb)) {
+			puts("FAIL: the save icon did not restore the notification line");
+			return 1;
+		}
+		strcpy(m.bottom, "WYSOKA MOC");
+		m.saved = true;
+		UI_MainDraw(&m, false);
+		snprintf(path, sizeof path, "%s/main_save_notice.ppm", dir);
+		dump(path);
 		gSq3a.language = 0;
 		UI_MainDraw(&v, true);
 	}
@@ -844,6 +875,18 @@ int main(int argc, char **argv)
 		UI_MenuDraw(&m, true);
 		snprintf(path, sizeof path, "%s/menu_apps.ppm", dir);
 		dump(path);
+		m.saved = true;
+		UI_MenuDraw(&m, false);
+		if (fb[119][118] != COLOR_ACCENT) {
+			puts("FAIL: the menu does not show the save icon");
+			return 1;
+		}
+		m.saved = false;
+		UI_MenuDraw(&m, false);
+		if (fb[119][118] != COLOR_BG) {
+			puts("FAIL: the save icon stayed on the menu");
+			return 1;
+		}
 		{                                           /* DOWN moves to the next app: the value is the same word, OPEN, but the
 		                                             * version under it is another, so the value line must be drawn again
 		                                             * (2026-12-05) */

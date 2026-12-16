@@ -6,7 +6,8 @@
 - **A/B** w menu przełącza kategorie i jedną listę ze wspólną numeracją. Numer pozycji można wpisać na klawiaturze.
 - Strony **O radiu** pokazują kody QR projektu i wsparcia na osobnych ekranach dostępnych strzałkami.
 
-- **System → Styl oznaczeń → Wył.** ukrywa oznaczenia pod kanałem, zwiększa wysokość nazwy lub częstotliwości i pogrubia skalę S-metru.
+- **System → Styl oznaczeń → Wył.** w widoku dwóch VFO ukrywa belkę pod kanałem, powiększa nazwę lub częstotliwość i pogrubia skalę S-metru. Moc nadawania **H/L** widać obok nazwy.
+- Dyskietka w prawym dolnym rogu potwierdza zapis do pamięci. Komunikat skrótu pozostaje na ekranie, a zapis kanału podaje jego numer.
 
 - Programator odświeża listę wydań po wejściu w Aktualizacje i po powrocie do karty. Pamięć podręczna przeglądarki nie opóźnia sprawdzenia, czy pojawiła się nowsza wersja.
 

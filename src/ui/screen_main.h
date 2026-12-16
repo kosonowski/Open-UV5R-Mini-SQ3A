@@ -66,7 +66,7 @@ typedef struct {
 	char     entry[10];     /* typed digits, shown large on the active side; "" when not typing */
 	uint8_t  fkey;          /* UI_F_ (ui/status.h) */
 	uint8_t  dual_wait_s;   /* visible countdown while Dual Watch waits after A/B */
-	bool     dual_watch : 1, scan : 1, scan_hold : 1, lamp : 1, strobe : 1, warning : 1, locked : 1;
+	bool     dual_watch : 1, scan : 1, scan_hold : 1, lamp : 1, strobe : 1, warning : 1, locked : 1, saved : 1;
 	bool     mw_paused : 1, mw_transmitting : 1;
 	uint16_t mw_elapsed_s;  /* RX or TX time plus one, 0 when idle */
 	int8_t   battery;       /* 0..4 bars, -1 unknown */

@@ -89,6 +89,27 @@ const englishImage = Buffer.from(image);
 englishImage[sq3aOffset + 4] = 0;
 writeFileSync(english, englishImage);
 
+if (process.argv.includes('--save-notice')) {
+  const radio = new Radio(legacy);
+  const icon = async () => (await radio.frame()).readUInt16BE((128 * 118 + 118) * 2);
+  try {
+    await radio.configure({ 'BAT SAVE': 0, 'WATCH MODE': 1 });
+    await radio.wait(1800);
+    const background = await icon();
+    await radio.keys('#', 'UP');
+    const change = await radio.screen();
+    assert.match(change, /BRAMKA\d/);
+    assert.notEqual(await icon(), background, 'a successful write shows the disk icon');
+    await radio.wait(1700);
+    assert.equal(await icon(), background, 'the disk icon expires');
+    assert.match(await radio.screen(), /BRAMKA\d/, 'the action message remains visible');
+    await radio.keys('MENU', 'EXIT');
+    assert.equal(await icon(), background, 'visiting the menu without changes does not show the disk icon');
+    console.log('ok: a successful write confirms with a disk icon while the action message stays visible');
+  } finally { radio.stop(); }
+  process.exit(0);
+}
+
 if (allMenu) {
   const radio = new Radio(legacy);
   try {
