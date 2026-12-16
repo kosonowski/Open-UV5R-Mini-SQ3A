@@ -140,6 +140,18 @@ def toolchain_id(wasm):
     return h.hexdigest()[:8]
 
 
+def add_release_labels(releases):
+    path = os.path.join(ROOT, 'web', 'data', 'release-labels.json')
+    with open(path, encoding='utf-8') as f:
+        labels = json.load(f)
+    for release in releases:
+        tag = release['tag']
+        if release.get('edition') == 'SQ3A':
+            label = labels.get(tag, tag if re.fullmatch(r'v2\.\d+\.\d+', tag) else None)
+            if label:
+                release['label'] = label
+
+
 def make_versions(out, recent, toolchain='', toolchains=(), installer_head=False):
     """versions/index.json and versions/<sha>.json for every tag, the newest `recent` commits that changed the build
     on any branch, and HEAD. -> the index"""
@@ -209,6 +221,7 @@ def make_versions(out, recent, toolchain='', toolchains=(), installer_head=False
             commits[row['sha']] = {**row, 'same': src, 'fw': commits[src]['fw'], 'switches': commits[src]['switches']}
             if 'edition' in commits[src]:
                 commits[row['sha']]['edition'] = commits[src]['edition']
+    add_release_labels(releases)
     index = {'repo': repo_name(), 'head': head, 'built': fw_build(), 'toolchain': toolchain, 'toolchains': list(toolchains),
              'releases': releases,
              'branches': sorted(branches), 'commits': sorted(commits.values(), key=lambda c: c['time'], reverse=True)}
@@ -236,11 +249,11 @@ def make_changelog(out, index):
     """Render the fork's published release notes in each site language."""
     from mkwiki import convert
 
-    heading = re.compile(r'^## (?:SQ3A Edition )?(S\.\d+\.\d+(?:\.\d+)?|\d+\.\d+\.\d+) · [^\n]+\n', re.MULTILINE)
+    heading = re.compile(r'^## (?:SQ3A Edition )?(S\.\d+\.\d+(?:\.\d+)?|v?\d+\.\d+\.\d+) · [^\n]+\n', re.MULTILINE)
 
     def tag_number(label):
         if not label.startswith('S.'):
-            return label
+            return label.removeprefix('v')
         parts = label[2:].split('.')
         return '.'.join([parts[0], '0', parts[1]] if len(parts) == 2 else parts)
 
@@ -257,16 +270,19 @@ def make_changelog(out, index):
             continue
         texts = {}
         for lang, notes in localized.items():
-            if tag[1:] not in notes:
+            section = notes.get(release.get('label', tag)[1:]) or notes.get(tag[1:])
+            if section is None:
                 sys.exit(f'{tag}: missing {lang} changelog')
-            section = notes[tag[1:]]
             first = re.search(r'^### (.+)$', section, re.MULTILINE)
             source_url = f'https://github.com/{index["repo"]}/blob/{tag}/'
             section = re.sub(r'\]\(((?:docs/|testing\.md)[^)\s]*)\)', lambda m: '](' + source_url + m[1] + ')', section)
             _, body, _ = convert('# ' + tag + '\n\n' + section, lang)
             body = re.sub(r'(<h[23]) id="[^"]+"', r'\1', body)
             texts[lang] = {'topic': first[1] if first else release['subject'], 'body': body}
-        releases.append({'tag': tag, 'date': release['date'], 'edition': 'SQ3A', 'notes': texts})
+        row = {'tag': tag, 'date': release['date'], 'edition': 'SQ3A', 'notes': texts}
+        if 'label' in release:
+            row['label'] = release['label']
+        releases.append(row)
     releases.sort(key=lambda r: tuple(map(int, r['tag'][1:].split('.'))), reverse=True)
     with open(os.path.join(out, 'changelog.json'), 'w', encoding='utf-8') as f:
         json.dump(releases, f, ensure_ascii=False)

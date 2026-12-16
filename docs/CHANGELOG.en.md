@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## S.1.2.4 · December 16, 2026
+## v2.1.3 · December 16, 2026
 
 ### Startup preferences and Signal Meter
 
@@ -17,13 +17,13 @@
 - Automatic read preferences are in the **Connect** menu. **Files** can download a JSON backup from the radio with channels, zones, VFOs, basic settings and DTMF/ANI.
 - Add-on updates started from **Updates** show full-screen progress.
 
-## S.1.2.3 · December 16, 2026
+## v2.1.2 · December 16, 2026
 
 ### Wake the display with a key
 
 - A function key pressed after the screen times out only wakes the display. Holding that key cannot trigger shortcuts or repeats. PTT still works on the first press.
 
-## S.1.2.2 · December 16, 2026
+## v2.1.1 · December 16, 2026
 
 ### Signal history and FM radio fixes
 

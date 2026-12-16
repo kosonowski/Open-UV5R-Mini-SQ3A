@@ -19,7 +19,10 @@ const char *VERSION_Build(void) { return FW_BUILD; }
 #define FW_LABEL FW_SHOW
 #endif
 const char *VERSION_Show(void) { return "SQ3A-" FW_SHOW; }
-const char *VERSION_Label(void) { return FW_PREFIX FW_LABEL; }
+const char *VERSION_Label(void)
+{
+	return FW_SHOW[0] == '2' && FW_SHOW[1] == '.' ? "v" FW_SHOW : FW_PREFIX FW_LABEL;
+}
 
 #ifdef FW_STAMP
 _Static_assert(sizeof(FW_STAMP) == 20, "expected UTC build time YYYY-MM-DD HH:MM:SS");

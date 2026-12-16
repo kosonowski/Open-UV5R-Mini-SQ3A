@@ -157,12 +157,15 @@ final class AndroidUpdates implements AutoCloseable {
         for (int i = 0; i < installed.length; i++) {
             int order = Integer.compare(Integer.parseInt(target[i]), Integer.parseInt(installed[i]));
             if (order < 0) return null;
-            if (order > 0) return new Firmware(firmwareLabel(installed), firmwareLabel(target));
+            if (order > 0) return new Firmware(firmwareLabel(current, installed), firmwareLabel(newest, target));
         }
         return null;
     }
 
-    private static String firmwareLabel(String[] parts) {
+    private static String firmwareLabel(JSONObject release, String[] parts) {
+        String label = release.optString("label");
+        if (label.matches("v2\\.[0-9]+\\.[0-9]+")) return label;
+        if ("2".equals(parts[0])) return release.optString("tag");
         return "S." + parts[0] + ("0".equals(parts[1]) ? "" : "." + parts[1]) + "." + parts[2];
     }
 

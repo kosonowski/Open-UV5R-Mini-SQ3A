@@ -1,6 +1,6 @@
 // Run with node tests/firmware_notice.mjs. No radio or network needed.
 import assert from 'node:assert/strict';
-import { installerSha, loadIndex, loadVersion, radioVersionLabel, recentVersionOptions, versionLabel } from '../web/lib/versions.js';
+import { buildName, installerSha, loadIndex, loadVersion, radioVersionLabel, recentVersionOptions, versionLabel } from '../web/lib/versions.js';
 import { firmwareUpgrade } from '../web/lib/updater.js';
 import { LineLink } from '../web/lib/remote.js';
 
@@ -33,6 +33,23 @@ assert.equal(versionLabel({ tag: 'v1.0.25' }), 'v1.0.25');
 assert.equal(versionLabel({ sha: 'aa5aa5a55', edition: 'SQ3A' }), 'S.aa5aa5a');
 assert.equal(radioVersionLabel('S.10.29', releases[1]), 'S.1.29');
 assert.equal(radioVersionLabel('S.10.29', { tag: 'v10.0.29', edition: 'SQ3A' }), 'S.10.29');
+const renamed = [['v1.2.4', 'v2.1.3'], ['v1.2.3', 'v2.1.2'], ['v1.2.2', 'v2.1.1']]
+  .map(([tag, label], i) => ({ tag, label, sha: String(7 + i).repeat(40), edition: 'SQ3A' }));
+const catalogue = { releases: [...renamed, ...releases], commits: [...renamed, ...commits] };
+assert.deepEqual(renamed.map(versionLabel), ['v2.1.3', 'v2.1.2', 'v2.1.1']);
+for (const label of ['S.1.2.3', 'SQ3A-1.2.3', 'S.12.3', 'v2.1.2'])
+  assert.equal(radioVersionLabel(label, renamed[1]), 'v2.1.2');
+assert.equal(radioVersionLabel('SQ3A-1.2.3', renamed[0]), 'S.1.2.3');
+assert.equal(firmwareUpgrade(catalogue, { build: 'v1.2.3-web-9269a36c-c5a01', version: 'SQ3A-1.2.3' }).to, renamed[0]);
+assert.equal(firmwareUpgrade(catalogue, { build: 'v1.2.4', version: 'SQ3A-1.2.4' }), null);
+assert.equal(firmwareUpgrade(catalogue, { build: 'v1.2.4', version: 'SQ3A-1.2.3' }), null);
+assert.equal(buildName({ ...catalogue, toolchain: '9269a36c' }, renamed[0], '5a01'), 'v1.2.4-web-9269a36c-c5a01');
+const nextRelease = { tag: 'v2.1.4', sha: 'f'.repeat(40), edition: 'SQ3A' };
+assert.equal(versionLabel(nextRelease), 'v2.1.4');
+assert.equal(radioVersionLabel('SQ3A-2.1.4', nextRelease), 'v2.1.4');
+assert.equal(firmwareUpgrade({ releases: [nextRelease, ...renamed], commits: [nextRelease, ...renamed] },
+  { build: 'v1.2.4', version: 'SQ3A-1.2.4' }).to, nextRelease);
+
 const rows = Array.from({ length: 10 }, (_, n) => [String(n), `S.1.${35 - n}`]);
 assert.deepEqual(recentVersionOptions(rows).map(([id]) => id), ['0', '1', '2', '3', '4']);
 assert.deepEqual(recentVersionOptions(rows, '7').map(([id]) => id), ['0', '1', '2', '3', '7']);
@@ -46,6 +63,8 @@ try {
   assert.equal(await loadIndex('https://radio.example/'), index);
   globalThis.fetch = async () => ({ ok: true, json: async () => ({ files: {}, features: [] }) });
   for (const ref of ['S.1.29', 'S.10.29', 'SQ3A-1.0.29', 'v1.0.29']) assert.equal((await loadVersion('', index, ref)).sha, releases[1].sha);
+  for (const ref of ['S.1.2.4', 'S.12.4', 'SQ3A-1.2.4', 'v1.2.4', 'v2.1.3'])
+    assert.equal((await loadVersion('', catalogue, ref)).sha, renamed[0].sha);
   const future = { tag: 'v10.0.29', edition: 'SQ3A', sha: 'b'.repeat(40) };
   const withFuture = { releases: [...releases, future], commits: [...commits, future] };
   assert.equal((await loadVersion('', withFuture, 'S.10.29')).sha, future.sha);

@@ -2,7 +2,7 @@
 
 ## Niewydane
 
-## S.1.2.4 · 16 grudnia 2026
+## v2.1.3 · 16 grudnia 2026
 
 ### Ustawienia startowe i Miernik S
 
@@ -17,13 +17,13 @@
 - Opcje automatycznego odczytu są w menu **Połącz**. W **Pliki** można pobrać z radia kopię JSON kanałów, stref, VFO, podstawowych ustawień oraz DTMF/ANI.
 - Aktualizacja dodatków z zakładki **Aktualizacje** ma pełnoekranowy postęp.
 
-## S.1.2.3 · 16 grudnia 2026
+## v2.1.2 · 16 grudnia 2026
 
 ### Wybudzanie ekranu klawiaturą
 
 - Pierwsze naciśnięcie klawisza funkcyjnego po automatycznym wygaszeniu tylko budzi ekran. Radio ignoruje też przytrzymanie i powtarzanie tego klawisza. PTT działa od razu.
 
-## S.1.2.2 · 16 grudnia 2026
+## v2.1.1 · 16 grudnia 2026
 
 ### Miernik z wykresem i poprawki Radia FM
 

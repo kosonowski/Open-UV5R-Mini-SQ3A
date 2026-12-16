@@ -6,13 +6,21 @@ Autorzy projektu bazowego i jego aplikacji. [Open UV-5R Mini](https://github.com
 
 ## Jak rozpoznać wersję SQ3A
 
-W **MENU → O RADIU** sprawdź nazwę wydania, czas kompilacji i wariant NRF lub NRFB. Oznaczenie **S.1.36** odpowiada tagowi `v1.0.36`. W nazwie wydania pomijamy środkowe zero. Gdy środkowy numer ma inną wartość, pokazujemy wszystkie trzy człony, np. **S.1.2.3** dla `v1.2.3`. Wersja robocza ma po **S.** skrót commitu, np. **S.ABC7A58**. Niżej widać pełny identyfikator kompilacji, w razie potrzeby w dwóch wierszach. Przy zgłoszeniu problemu przyda się zdjęcie całego ekranu.
+W **MENU → O RADIU** sprawdź nazwę wydania, czas kompilacji i wariant NRF lub NRFB. Oznaczenie **S.1.36** odpowiada tagowi `v1.0.36`. W nazwie wydania pomijamy środkowe zero. Wydania z serii **v2.1** mają trzy człony i prefiks **v**. Wersja robocza ma po **S.** skrót commitu, np. **S.ABC7A58**. Niżej widać pełny identyfikator kompilacji, w razie potrzeby w dwóch wierszach. Przy zgłoszeniu problemu przyda się zdjęcie całego ekranu.
 
 Strzałki **GÓRA** i **DÓŁ** przechodzą kolejno przez cztery strony. **O radiu** pokazuje urządzenie i kompilację, **Oprogramowanie** kontakt i wydanie bazowe, a **Strona WWW** i **Postaw kawę** mają osobne kody QR. **EXIT** wraca do menu. Na dwóch pierwszych stronach **1** otwiera **Dane systemu**, jeśli są dostępne w kompilacji. [SQ3A.pl](https://sq3a.pl/) · [Kontakt SDR SQ3A](https://sdr.sq3a.pl/) · [Wydanie bazowe](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/releases/tag/v1.0.25)
 
 **KOMPILACJA UTC** podaje czas rozpoczęcia budowania pliku w formacie `RRRR-MM-DD GG:MM:SS`. Oznaczenie pochodzi z zegara komputera kompilującego firmware. Instalator pokazuje czas po zakończeniu kompilacji, a **Aplikacje** odczytują go z radia, jeśli firmware udostępnia tę informację. Starsze pliki nie zawierają tej daty.
 
-Pierwsze osobne wydanie SQ3A z własnym tagiem to **S.1.26**. Instalator używa nowych oznaczeń również dla poprzednich wydań. Wcześniej zainstalowane firmware może pokazywać **SQ3A-1.0.26** lub **S.10.36**. Tagi Git zachowują format `vX.Y.Z`, a aktualizacje przyrostowe nadal identyfikują kompilację po pełnym identyfikatorze.
+Pierwsze osobne wydanie SQ3A z własnym tagiem to **S.1.26**. Instalator, programator i historia zmian pokazują trzy wydania pod nowymi nazwami.
+
+| Wydanie | Poprzednia nazwa | Tag Git |
+| --- | --- | --- |
+| v2.1.1 | S.1.2.2 | `v1.2.2` |
+| v2.1.2 | S.1.2.3 | `v1.2.3` |
+| v2.1.3 | S.1.2.4 | `v1.2.4` |
+
+Dotychczasowe binaria pokazują na radiu numer zapisany podczas kompilacji. Wcześniej zainstalowane firmware może pokazywać **SQ3A-1.0.26** lub **S.10.36**. Tagi Git zachowują format `vX.Y.Z`, a aktualizacje przyrostowe nadal identyfikują kompilację po pełnym identyfikatorze.
 
 ## Strona projektu i programator
 
