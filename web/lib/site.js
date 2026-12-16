@@ -21,6 +21,16 @@ const icons = {
 const icon = key => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[key]}"/></svg>`;
 
+export const projectViews = {
+  home: ['index.html', 'Start', 'Home'],
+  flash: ['flash.html', 'Instalacja', 'Installer'],
+  about: ['about.html', 'O projekcie', 'About the project'],
+  android: ['android.html', 'Android', 'Android'],
+  changes: ['changelog.html', 'Historia zmian', 'Changelog'],
+  report: ['report.html', 'Zgłoś błąd', 'Report a bug'],
+  wiki: ['wiki/index.html', 'Instrukcja', 'User guide'],
+};
+
 export function mountSite(language) {
   const top = document.querySelector('header[data-site]');
   if (!top) return;
@@ -29,18 +39,14 @@ export function mountSite(language) {
   const workspace = page === 'remote';
   const embedded = location.hostname === 'appassets.androidplatform.net';
   const sections = [
-    ['home', 'index.html', 'Start', 'Home'],
-    ['flash', 'flash.html', 'Instalacja', 'Installer'],
+    ['home', ...projectViews.home],
+    ['flash', ...projectViews.flash],
     ['remote', 'remote.html#remote', 'Sterowanie', 'Remote control'],
     ['updates', 'remote.html#updates', 'Aktualizacje', 'Updates'],
     ['apps', 'remote.html#apps', 'Dodatki', 'Add-ons'],
     ['tools', 'remote.html#tools', 'Narzędzia', 'Tools'],
     ['make', 'remote.html#make', 'Twórz aplikacje', 'App builder'],
-    ['about', 'about.html', 'O projekcie', 'About the project'],
-    ['android', 'android.html', 'Android', 'Android'],
-    ['changes', 'changelog.html', 'Historia zmian', 'Changelog'],
-    ['report', 'report.html', 'Zgłoś błąd', 'Report a bug'],
-    ['wiki', embedded && language === 'en' ? 'wiki/en/index.html' : 'wiki/index.html', 'Instrukcja', 'User guide'],
+    ...['about', 'android', 'changes', 'report', 'wiki'].map(id => [id, ...projectViews[id]]),
     ['source', 'https://github.com/kosonowski/Open-UV5R-Mini-SQ3A', 'GitHub', 'GitHub'],
   ];
   const brand = '<strong>UV-5R Mini</strong><span>SQ3A Edition</span>';
@@ -49,14 +55,16 @@ export function mountSite(language) {
   nav.className = 'site-nav';
   nav.setAttribute('aria-label', tr('Menu główne', 'Main menu'));
   const items = sections.map(([id, url, pl, en]) => {
-    let href = workspace && url.startsWith('remote.html#') ? url.slice('remote.html'.length) : url;
+    let href = workspace && !embedded && Object.hasOwn(projectViews, id) ? '#' + id
+      : workspace && url.startsWith('remote.html#') ? url.slice('remote.html'.length)
+        : id === 'wiki' && embedded && language === 'en' ? 'wiki/en/index.html' : url;
     if (embedded && !href.startsWith('#') && !href.startsWith('https://')) {
       const publicUrl = new URL(href, 'https://uv5r.sq3a.pl/');
       if (['android', 'about', 'changes', 'report'].includes(id)) publicUrl.searchParams.set('lang', language);
       href = publicUrl.href;
     }
     return (id === 'about' ? `<span class="nav-label">${tr('Informacje', 'Information')}</span>` : '') +
-      `<a id="n-${id}" href="${href}"${id === 'wiki' && !embedded ? ' data-wiki-link' : ''}>${icon(id)}${tr(pl, en)}</a>`;
+      `<a id="n-${id}" href="${href}"${id === 'wiki' && !embedded && !workspace ? ' data-wiki-link' : ''}${workspace && id === 'source' ? ' target="_blank" rel="noopener"' : ''}>${icon(id)}${tr(pl, en)}</a>`;
   });
   const support = `<a id="n-coffee" class="site-support" href="https://buycoffee.to/kosonowski" target="_blank" rel="noopener noreferrer"
     aria-label="${tr('Postaw kawę (otwiera się w nowej karcie)', 'Buy me a coffee (opens in a new tab)')}">

@@ -62,6 +62,7 @@ export default {
   "ble-compat-help": "Jeśli Windows traci dostęp do sparowanego radia po zamknięciu okna parowania, włącz w radiu Bluetooth → Zgodność BLE. Nazwa i adres radia będą widoczne. Sterowanie nadal wymaga sparowania.",
   "tap-a-key-for-a": "Kliknij klawisz, aby go nacisnąć, albo przytrzymaj go dłużej. Strona próbuje wznowić połączenie po odświeżeniu i po ponownym pojawieniu się radia w zasięgu.",
   "focus-btn": "Pełny ekran",
+  "standalone-install": "Otwórz instalator przewodowy w nowej karcie",
   "aprs-diag-title": "Diagnostyka APRS",
   "aprs-diag-intro": "Otwórz APRS na radiu. Rozpocznij zbieranie danych i zaznacz każdy usłyszany pakiet.",
   "aprs-diag-start": "Rozpocznij",

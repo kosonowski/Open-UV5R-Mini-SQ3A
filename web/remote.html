@@ -259,6 +259,11 @@
   <p id="rmsg" class="msg"></p>
 
   <h1 id="page-h" data-i18n="page-h">Add-ons</h1>
+  <section id="p-project" hidden>
+    <p id="project-install-link" hidden><a class="button" href="flash.html" target="_blank" rel="noopener"
+      data-i18n="standalone-install">Open the cable installer in a new tab</a></p>
+    <iframe id="project-frame" title="" allow="serial 'none'; bluetooth 'none'; usb 'none'"></iframe>
+  </section>
   <section id="p-updates" role="region" aria-labelledby="n-updates" hidden>
     <p class="app-intro" data-i18n="updates-intro">Update the radio’s firmware and check which installed add-ons have newer versions.</p>
     <details class="small help"><summary data-i18n="help">Help</summary>
@@ -650,6 +655,6 @@
 
 <div class="sheet-back" id="sheet-back" hidden></div>
 <button type="button" id="focus-exit" aria-label="Leave full screen">&times;</button>
-<script type="module" src="remote.js?v=aprs-diag"></script>
+<script type="module" src="remote.js?v=workspace-vfo"></script>
 </body>
 </html>

@@ -1,5 +1,11 @@
 // Polish display text for the radio workspace.
 export default {
+  "Writing radio data": "Zapisywanie danych w radiu",
+  "Radio data saved": "Zapis do radia zakończony",
+  "Radio write failed": "Zapis do radia przerwany",
+  "Reading radio data…": "Odczytywanie danych z radia…",
+  "Keeping the radio connected during the write…": "Zostaw radio połączone do końca zapisu.",
+  "Could not write the radio data. Check the connection and try again.": "Nie udało się zapisać danych w radiu. Sprawdź połączenie i spróbuj ponownie.",
   "Ready to start.": "Możesz rozpocząć pomiar.",
   "Connect a radio to start.": "Połącz radio, aby rozpocząć pomiar.",
   "Reading APRS diagnostics…": "Odczytywanie diagnostyki APRS…",

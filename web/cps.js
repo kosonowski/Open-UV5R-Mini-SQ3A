@@ -1933,13 +1933,16 @@ async function readLock(raw) {
 function linkState() { return port ? port.state() : 'none'; }
 function flash(t) { msg(t); }
 
-async function readFresh(link, onProgress) {
+async function readFresh(link, onProgress, operation = 'read') {
   if (onProgress) return Cps.readCodeplug(link, { progress: onProgress });
   flash(t("Reading…"));
   const progress = $('cps-prog');
   progress.value = 0;
   progress.hidden = false;
-  return Cps.readCodeplug(link, { progress: p => { progress.value = p; } });
+  return Cps.readCodeplug(link, { progress: p => {
+    progress.value = p;
+    port.progress(operation, 'reading', t('Reading radio data…'), p);
+  } });
 }
 
 function resetSession() {
@@ -1953,12 +1956,17 @@ function resetSession() {
 }
 
 async function readRadio({ keepDraft = false, onStatus, onProgress } = {}) {
-  const report = (text, kind) => { msg(text, kind); onStatus?.(text, kind); };
+  const report = (text, kind) => {
+    msg(text, kind);
+    if (onStatus) onStatus(text, kind);
+    else port?.progress('read', kind === 'good' ? 'good' : 'bad', text);
+  };
   if (state.busy) return report(t("The radio link is busy. Try again when the transfer finishes."), 'bad');
   if (linkState() === 'none') return report(t("Connect at the top."), 'bad');
   state.busy = true;
   renderBar();
   let raw = null;
+  if (!onProgress) port.progress('read', 'reading');
   try {
     raw = await port.borrow();
     const fresh = await readFresh(raw, onProgress);
@@ -2003,9 +2011,10 @@ async function writeRadio() {
   renderBar();
   let raw = null;
   try {
+    port.progress('write', 'reading', t('Reading radio data…'));
     raw = await port.borrow();
     // Safety rule 1: a read taken here, then what would change, then the question.
-    const fresh = await readFresh(raw);
+    const fresh = await readFresh(raw, null, 'write');
     const changes = Cps.changedBlocks(fresh, state.cp);
     const summary = Cps.changeSummary(fresh, state.cp);
     await readLock(raw);
@@ -2013,19 +2022,22 @@ async function writeRadio() {
     render();
     if (!changes.length) {
       flash(t("The radio already has this. Nothing written."), 'good');
+      port.progress('write', 'good', t("The radio already has this. Nothing written."));
       return;
     }
     if (!confirm(cpsWriteConfirmation(summary, Cps.channelList(fresh).length))) {
       flash(t("Nothing written. The read above is the copy to compare with."), '');
+      port.progress('write', 'idle');
       return;
     }
     if ($('cps-backup').checked) {
       download(`uv5r-mini-before-${stamp()}.json`, JSON.stringify(Cps.toBackup(fresh, t("before the CPS wrote")), null, 1));
     }
     flash(t("Writing…"));
+    port.progress('write', 'reading', t('Keeping the radio connected during the write…'));
     $('cps-prog').hidden = false;
     await Cps.writeChanges(raw, changes, {
-      progress: p => { $('cps-prog').value = p; },
+      progress: p => { $('cps-prog').value = p; port.progress('write', 'reading', '', p); },
       log: t => flash(t),
     });
     $('cps-prog').hidden = true;
@@ -2033,9 +2045,13 @@ async function writeRadio() {
     state.fromRadio = true;
     saveWork();
     render();
-    flash(t("Written: {0} block(s), each read back the same.", changes.length), 'good');
+    const result = t("Written: {0} block(s), each read back the same.", changes.length);
+    flash(result, 'good');
+    port.progress('write', 'good', result);
   } catch (e) {
-    flash(e.message, 'bad');
+    const message = transferProblem(e, 'Could not write the radio data. Check the connection and try again.');
+    flash(message, 'bad');
+    port.progress('write', 'bad', message);
   } finally {
     if (raw) { try { await Cps.end(raw); } catch { /* */ } }
     await port?.release();

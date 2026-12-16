@@ -30,6 +30,7 @@ let restart = null;
 let connectionSetup = false, infoError = false, selectedApps = '';
 let catalogueVisible = false, catalogueCheck = null, lastAddonRead = 0;
 let stageTimer;
+let otherOperation = () => false;
 const params = new URLSearchParams(location.search);
 let show = 'all', search = params.get('search') || '', categoryFilter = '';
 let catalogueView = 'cards';
@@ -38,8 +39,9 @@ const SHOW_MODS = params.has('mods');   // apps needing a hardware change, not t
 const picked = new Map();                // app id -> 'add' | 'remove': changes waiting to be sent in one go
 export const updating = () => busy;
 export const transferLocked = () => transfer.active;
+export function useRadioBusy(check) { otherOperation = check; }
 export const awaitingRestart = session => restart?.session === session;
-const actionsLocked = () => busy || !!restart || connectionSetup || !!catalogueCheck || infoError;
+const actionsLocked = () => busy || !!restart || otherOperation() || connectionSetup || !!catalogueCheck || infoError;
 function feedbackIn(hostId) {
   const host = $(hostId), panel = $('a-feedback');
   if (panel.parentElement === host || busy || restart) return;
@@ -463,6 +465,7 @@ async function run(hostId, fn) {
   feedbackIn(hostId);
   document.dispatchEvent(new Event('radio-update-start'));
   busy = true; render();
+  transfer.start();
   $('alog').textContent = '';
   $('a-transfer-details').hidden = true;
   msg('');

@@ -118,19 +118,18 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .radio-import[hidden], .radio-import [hidden] { display: none; }
 .radio-import-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .radio-import[data-phase="good"] h2, .radio-import[data-phase="bad"] h2 { color: var(--import-tone); }
-.radio-transfer-active { overflow: hidden; }
+.radio-transfer-active #a-activity { display: none; }
+.workspace-frame body { padding-inline-start: 0; }
+.workspace-frame :is(.site-nav, header[data-site]) { display: none; }
+#project-frame { display: block; border: 0; width: 100%; height: max(28rem, calc(100dvh - var(--head) - 5rem)); }
 .transfer-screen[open] {
-  position: fixed; inset: 0; display: grid; place-items: center;
-  inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none;
-  margin: 0; padding: clamp(1rem, 5vw, 3rem); border: 0; border-radius: 0;
-  background: var(--paper); color: var(--ink); overscroll-behavior: contain;
+  position: fixed; inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
+  inline-size: min(calc(100% - 2rem), 25rem); max-block-size: min(60dvh, 30rem); z-index: 31;
+  margin: 0; padding: 0; border: 1px solid var(--rule); border-radius: .9rem;
+  background: var(--surface); color: var(--ink); box-shadow: 0 .45rem 1.8rem rgb(0 0 0 / .24);
 }
-.transfer-screen::backdrop { background: var(--paper); }
-.transfer-screen-body {
-  inline-size: min(100%, 35rem); padding: clamp(1rem, 5vw, 2rem);
-  background: var(--surface); border: 1px solid var(--rule); border-radius: .9rem;
-}
-.transfer-screen h2 { margin: 0 0 1rem; font-size: clamp(1.3rem, 4vw, 1.7rem); }
+.transfer-screen-body { padding: .8rem 1rem; }
+.transfer-screen h2 { margin: 0 0 .6rem; font-size: 1.1rem; }
 .transfer-screen-stage { font-weight: 650; }
 .transfer-screen progress { display: block; inline-size: 100%; block-size: .75rem; accent-color: var(--accent); }
 .transfer-screen progress[value] { appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: var(--rule); }

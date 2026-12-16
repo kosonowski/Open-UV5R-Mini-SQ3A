@@ -22,7 +22,7 @@ Oficjalny adres instalatora i programatora to [uv5r.sq3a.pl](https://uv5r.sq3a.p
 
 W [Instalacji](https://uv5r.sq3a.pl/flash.html?lang=pl) sekcja **Przed instalacją** wyjaśnia przygotowanie radia. Krok 1 służy do wyboru wariantu i wersji fabrycznej, a w kroku 2 wybiera się wydanie do zainstalowania.
 
-W [Aktualizacjach](https://uv5r.sq3a.pl/remote.html?lang=pl#updates) zaktualizujesz system i sprawdzisz dostępność nowszych modułów. Do instalowania, aktualizowania i usuwania modułów służą [Dodatki](https://uv5r.sq3a.pl/remote.html?lang=pl#apps). Przełączanie widoków zachowuje połączenie z radiem.
+W [Aktualizacjach](https://uv5r.sq3a.pl/remote.html?lang=pl#updates) zaktualizujesz system i sprawdzisz dostępność nowszych modułów. Do instalowania, aktualizowania i usuwania modułów służą [Dodatki](https://uv5r.sq3a.pl/remote.html?lang=pl#apps). Przełączanie widoków z bocznego menu programatora, także na **Start**, zachowuje połączenie z radiem i trwający transfer. Pływający panel pokazuje postęp na bieżącej zakładce. Do pierwszej instalacji z widoku **Instalacja** otwórz instalator przewodowy w nowej karcie.
 
 Po wejściu do **Dodatków** programator odczytuje z połączonego radia, które moduły są zainstalowane. Możesz ponowić odczyt przyciskiem **Odśwież z radia**. Przełącznik **Kafelki / Lista** zapamiętuje wybrany widok w przeglądarce. Kliknij miniaturę, aby powiększyć podgląd ekranu radia.
 
@@ -136,6 +136,8 @@ Zainstaluj **Baterię** przez kartę **Dodatki** po aktualizacji firmware. Na ra
 Historia powstaje także przy zamkniętym dodatku i zaczyna się od nowa po uruchomieniu radia. Prognoza korzysta z ostatniego trendu i może się zmienić przy innej intensywności nadawania, zmianie głośności lub podświetlenia.
 
 ## Siła sygnału
+
+W **MENU → WYGLĄD → UKŁAD DWÓCH VFO → DUŻE NAZWY** oba VFO dostają pełną skalę z numerami 1, 3, 5, 7, 9 oraz +20, +40 i +60 dB. Pasek wypełnia fragmenty segmentów zgodnie z poziomem sygnału. Odbierana nazwa zmienia kolor na zielony, nadawana na czerwony, a tło wyróżnia wybrane VFO. Podczas nadawania ekran pokazuje częstotliwość TX, czas do końca TOT i poziom mikrofonu, jeśli miernik mikrofonu jest włączony.
 
 Gdy Multiwatch odtwarza kanał na B, przytrzymaj **V/M**, aby mierzyć ten kanał. Widok pokazuje jego częstotliwość i zachowuje nasłuch także między transmisjami. **EXIT** wznawia pracę Multiwatch z dotychczasowym wyborem A/B. **PTT-B** odpowiada na mierzonym kanale zgodnie z regułami Multiwatch.
 
@@ -298,6 +300,10 @@ Na dole ekranu widać między innymi **MULTIWATCH AKTYWNE**, **MW WSTRZYMANE**, 
 Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a każde B 200 ms. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Grupa B bez potwierdzonego odbioru trwa najwyżej sekundę, także gdy radio kolejno czeka na kilka tonów. Po zamknięciu dźwięku B odbiornik może w trakcie odliczania na krótko sprawdzić A. Przy ciszy na A wraca do B po 160 ms plus czas ponownego strojenia i otwarcia blokady szumów. Wykryta nośna zatrzymuje odbiornik na A również podczas oczekiwania na zgodny ton. Po jej zaniku skan czeka około 2 sekund. Krótki sygnał w całości między odsłuchami A może zostać przeoczony.
 
 Jeśli naciśniesz **PTT-A** już po zwolnieniu **PTT-B**, radio może zakończyć jeszcze trwającą końcówkę nadawania B i przygotować nadawanie na A. Gdy oba klawisze nachodzą na siebie, zwolnij oba przed kolejną próbą nadawania.
+
+## Dźwięk mowy FM
+
+**MENU → NADAWANIE → KOMPRESOR MIKR.** wyrównuje poziom mowy z mikrofonu przy PTT i VOX. **MENU → SYSTEM → WYRÓWNANIE RX** ścisza mocniejsze fragmenty odbieranej mowy FM maksymalnie o 4 kroki względem głośności ogólnej i korekty kanału. Po ściszeniu głośność wraca stopniowo do ustawionej wartości. Obie opcje są domyślnie wyłączone.
 
 ## Dźwięk klawiszy
 

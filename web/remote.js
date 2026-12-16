@@ -2,7 +2,7 @@
 import { SerialRemote, BleRemote, parseScreen, Picture } from './lib/remote.js';
 import { androidProgrammer, attachAndroidRadio, AndroidRadioLink } from './lib/android-link.js';
 import { Player } from './lib/audio.js';
-import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating } from './apps.js';
+import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js';
 import * as tools from './tools.js';
 import * as cps from './cps.js';
 import * as make from './make.js';
@@ -12,6 +12,7 @@ import { language } from './lib/locale.js';
 import { initRemoteLocale, t } from './lib/remote-locale.js';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { aprsDiagnostics } from './lib/aprs-diagnostics.js';
+import { projectViews } from './lib/site.js';
 
 initRemoteLocale();
 cps.start();
@@ -108,7 +109,7 @@ async function stopStream() {
 }
 
 async function poll() {
-  if (!link || polling || updating() || cpsRaw) return active || Promise.resolve();
+  if (!link || polling || updating() || transferLocked() || cpsRaw) return active || Promise.resolve();
   polling = true;
   active = pollBody().finally(() => { polling = false; active = null; });
   return active;
@@ -150,11 +151,15 @@ async function pollBody() {
 // keys and the apps' buttons are held off (body.cps-link in style.css). release() puts all of that back, after an error
 // or a cancel too.
 let cpsRaw = null, cpsHeard = false, active = null;
+const radioBusy = () => cps.busy() || !!cpsRaw || tools.busy();
+useRadioBusy(radioBusy);
+function preventReload(event) { event.preventDefault(); event.returnValue = ''; }
 async function cpsBorrow() {
   if (!link) throw new TransferMessage(t("Connect at the top to read or write the radio."));
   if (cpsRaw) throw new TransferMessage(t("The CPS already has the cable."));
-  if (updating()) throw new TransferMessage(t("Wait for the app or system update to finish."));
+  if (updating() || transferLocked() || tools.busy()) throw new TransferMessage(t("Wait for the app or system update to finish."));
   const l = link;
+  window.addEventListener('beforeunload', preventReload);
   clearInterval(timer); timer = null;
   await active;                                // a poll that was already on its way
   await tools.settingsIdle();                  // the settings catalogue uses several consecutive commands
@@ -171,6 +176,7 @@ async function cpsBorrow() {
   return raw;
 }
 async function cpsRelease() {
+  window.removeEventListener('beforeunload', preventReload);
   if (cpsRaw) { try { cpsRaw.release(); } catch { /* */ } cpsRaw = null; }
   document.body.classList.remove('cps-link');
   if (cpsHeard) { cpsHeard = false; if (link) $('b-listen').click(); }
@@ -179,7 +185,10 @@ async function cpsRelease() {
   if (link && !timer) { timer = setInterval(poll, link.ble ? 1000 : 200); poll(); }
 }
 // what cps.js asks of the page; it has no link of its own
-cps.usePort({ state: () => (!link ? 'none' : link.ble ? 'bluetooth' : 'cable'), borrow: cpsBorrow, release: cpsRelease });
+cps.usePort({
+  state: () => (!link ? 'none' : link.ble ? 'bluetooth' : 'cable'), borrow: cpsBorrow, release: cpsRelease,
+  progress: cpsProgress,
+});
 
 function hideImport() {
   clearTimeout(importHideTimer);
@@ -199,6 +208,23 @@ function showImport(phase, title, detail) {
   importNotice.hidden = false;
   importLive.textContent = `${title}. ${detail}`;
   if (phase === 'good') importHideTimer = setTimeout(hideImport, 3500);
+}
+
+function cpsProgress(operation, phase, detail = '', fraction = 0) {
+  const write = operation === 'write';
+  const title = phase === 'reading' ? (write ? t('Writing radio data') : t('Downloading radio data'))
+    : phase === 'good' ? (write ? t('Radio data saved') : t('Download complete'))
+      : (write ? t('Radio write failed') : t('Download failed'));
+  if (phase === 'idle') { hideImport(); return; }
+  importProgress.value = fraction;
+  importPercent.textContent = percent.format(Math.floor(fraction * 100) / 100);
+  const text = detail || t(write ? 'Keeping the radio connected during the write…' : 'Preparing the data transfer…');
+  if (importNotice.hidden || importNotice.dataset.phase !== phase || importTitle.textContent !== title)
+    showImport(phase, title, text);
+  else if (importDetails.textContent !== text) {
+    importDetails.textContent = text;
+    importLive.textContent = text;
+  }
 }
 
 importClose.addEventListener('click', hideImport);
@@ -406,6 +432,7 @@ async function disconnect(gone) {
     cancelRestart();
   }
   clearInterval(timer); timer = null;
+  window.removeEventListener('beforeunload', preventReload);
   if (cpsRaw) { try { cpsRaw.release(); } catch { /* */ } cpsRaw = null; }
   cpsHeard = false;
   document.body.classList.remove('cps-link');
@@ -437,7 +464,7 @@ function listenOff() {
   $('b-listen').textContent = t("Listen");
 }
 $('b-listen').addEventListener('click', async () => {
-  if (!link) return;
+  if (!link || cpsRaw || updating() || transferLocked()) return;
   if (player) { listenOff(); link.cmd('audio 0').catch(() => {}); return; }
   player = new Player();
   player.start();
@@ -458,7 +485,7 @@ $('b-one').addEventListener('click', () => {
     disconnect();
     return;
   }
-  if (connecting || updating() || cps.busy()) return;
+  if (connecting || updating() || transferLocked() || radioBusy()) return;
   if (link) { set('last', ''); disconnect(); return; }
   if ($('link-row').hidden) return;
   if (document.body.classList.contains('choosing')) { connectionChoices(false); return; }
@@ -466,7 +493,10 @@ $('b-one').addEventListener('click', () => {
   if (cable && ble) { connectionChoices(true); return; }
   connect(ble ? 'ble' : 'cable');
 });
-for (const id of ['b-off', 'b-off2']) $(id).addEventListener('click', () => { set('last', ''); disconnect(); });   // asked for: not again by itself
+for (const id of ['b-off', 'b-off2']) $(id).addEventListener('click', () => {
+  if (radioBusy() || updating() || transferLocked()) return;
+  set('last', ''); disconnect();
+});
 
 // keypad: the radio's keys, named as the monitor's !key takes them
 const KEYS = [['MENU', 'MENU'], ['UP', '▲'], ['DOWN', '▼'], ['EXIT', 'EXIT'],
@@ -480,6 +510,7 @@ for (const [k, label] of KEYS) {
   let down = 0;
   const press = ms => {
     if (!link) return msg(t("Connect first."), 'bad');
+    if (radioBusy() || updating() || transferLocked()) return;
     link.cmd(`key ${k} ${ms}`).then(() => stream || setTimeout(poll, ms + 150))
       .catch(e => msg(transferProblem(e, 'The radio did not respond. Check its power and connection.'), 'bad'));
   };
@@ -493,7 +524,7 @@ for (const [k, label] of KEYS) {
 $('cmd-form').addEventListener('submit', async e => {
   e.preventDefault();
   const c = $('cmd').value.trim().replace(/^!/, '');
-  if (!c || !link) return;
+  if (!c || !link || radioBusy() || updating() || transferLocked()) return;
   log('> ' + c);
   try { (await link.cmd(c, 5000)).forEach(l => log('  ' + l)); log('  ok'); }
   catch (err) { log('  ' + err.message); }
@@ -520,18 +551,62 @@ if (!navigator.serial || phone) {       // a phone: Bluetooth first
 // The URL selects a workspace view; all views use the same radio connection.
 const FIRST = asApp() || phone ? 'remote' : 'apps';   // a phone is for the remote control
 const TABS = { updates: t("Updates"), apps: t("Add-ons"), remote: t("Remote control"), tools: t("Tools"), make: t("Make an app") };
+const frame = $('project-frame');
+const projectUrl = file => new URL(file, new URL('.', location.href));
+const projectByPath = new Map(Object.entries(projectViews).map(([id, [file]]) => [projectUrl(file).pathname, id]));
+projectByPath.set(projectUrl('wiki/en/index.html').pathname, 'wiki');
+const standaloneInstaller = $('project-install-link');
+$('theme').addEventListener('change', syncFrameTheme);
+function syncFrameTheme() {
+  if (frame.contentDocument) frame.contentWindow.SQ3A_THEME?.apply(document.documentElement.dataset.theme, false);
+}
+
+frame.addEventListener('load', () => {
+  const doc = frame.contentDocument;
+  if (!doc) return;
+  doc.documentElement.classList.add('workspace-frame');
+  syncFrameTheme();
+  doc.addEventListener('click', event => {
+    const a = event.target.closest('a[href]');
+    if (event.defaultPrevented || event.button || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey ||
+        !a || a.target || a.hasAttribute('download')) return;
+    const url = new URL(a.href);
+    if (url.origin !== location.origin) {
+      if (['https:', 'http:'].includes(url.protocol)) { a.target = '_blank'; a.rel = 'noopener'; }
+      return;
+    }
+    if (url.pathname === doc.location.pathname && url.hash) return;
+    const route = url.pathname === location.pathname ? url.hash.slice(1) || 'remote' : projectByPath.get(url.pathname);
+    if (!Object.hasOwn(TABS, route) && !Object.hasOwn(projectViews, route)) return;
+    event.preventDefault();
+    location.hash = route;
+  });
+});
+
 function tab() {
-  if (transferLocked()) return;
   const hash = location.hash.slice(1);
-  const now = Object.hasOwn(TABS, hash) ? hash : FIRST;
+  const project = !androidProgrammer && Object.hasOwn(projectViews, hash) ? projectViews[hash] : null;
+  const now = project || Object.hasOwn(TABS, hash) ? hash : FIRST;
   for (const id in TABS) {
     $('p-' + id).hidden = id !== now;
     id === now ? $('n-' + id).setAttribute('aria-current', 'page') : $('n-' + id).removeAttribute('aria-current');
   }
+  for (const id of Object.keys(projectViews))
+    id === now ? $('n-' + id).setAttribute('aria-current', 'page') : $('n-' + id).removeAttribute('aria-current');
+  $('p-project').hidden = !project;
+  standaloneInstaller.hidden = now !== 'flash';
+  if (project && frame.dataset.view !== now) {
+    const url = projectUrl(now === 'wiki' && language === 'en' ? 'wiki/en/index.html' : project[0]);
+    url.searchParams.set('lang', language);
+    frame.title = project[language === 'pl' ? 1 : 2];
+    if (now === 'flash') standaloneInstaller.querySelector('a').href = url.href;
+    frame.dataset.view = now;
+    frame.src = url.href;
+  }
   document.body.classList.toggle('view-remote', now === 'remote');   // a phone: the remote control fills the window
   window.scrollTo(0, 0);
-  $('page-h').textContent = TABS[now];
-  $('page-h').hidden = now === 'tools';
+  $('page-h').textContent = TABS[now] ?? '';
+  $('page-h').hidden = now === 'tools' || !!project;
   document.querySelector('main')?.classList.toggle('wide', now === 'tools');   // the CPS needs the width
   addonsShown(now === 'apps');
   tools.shown(now === 'tools');
