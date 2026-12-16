@@ -18,6 +18,9 @@
 #define PANEL_BIG  22u
 #define PANEL_TAGS 38u
 #define BOTTOM_Y  116u
+#define LARGE_METER_Y 2u
+#define LARGE_METER_H 7u
+#define LARGE_NAME_Y  11u
 /* one side only: where its rows are, from SINGLE_Y */
 #define SINGLE_Y    13u
 #define SINGLE_BIG  23u
@@ -703,6 +706,7 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 	bool active = v->active == n, tx = s->state == UI_STATE_TX, rx = s->state == UI_STATE_RX;
 	bool old_tx = old->state == UI_STATE_TX;
 	uint8_t y = n ? 63 : BAR_H;
+	uint8_t meter_y = y + LARGE_METER_Y;
 	uint16_t bg = active ? COLOR_BAR : COLOR_BG, ink = freq_color(s, true);
 	uint16_t badge = s->multiwatch ? COLOR_WARN : active ? COLOR_ACCENT : COLOR_DIM;
 	bool panel = full || v->active != s_shown.active;
@@ -712,24 +716,24 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 	if (tx && v->mic) {
 		bool fresh = panel || !old_tx || !s_shown.mic;
 		if (fresh) {
-			ST7735S_FillRect(0, y + 3u, 128, 9, bg);
-			UI_PrintString("MIC", 4, y + 4u, COLOR_TX, bg, 1);
+			ST7735S_FillRect(0, meter_y, LCD_WIDTH, 8, bg);
+			UI_PrintString("MIC", 4, meter_y, COLOR_TX, bg, 1);
 		}
-		draw_mic(y + 3u, v->mic - 1, fresh ? -1 : s_shown.mic - 1, 28, 9);
+		draw_mic(meter_y, v->mic - 1, fresh ? -1 : s_shown.mic - 1, 28, LARGE_METER_H);
 	} else {
 		int end = large_meter_end(s), prev = panel || (old_tx && s_shown.mic) ? -1 : large_meter_end(old);
 		if (!panel && prev < 0)
-			ST7735S_FillRect(0, y + 3u, 128, 9, bg);
+			ST7735S_FillRect(0, meter_y, LCD_WIDTH, 8, bg);
 		for (int x = 4, i = 0; i < 12; i++) {
 			int width = i < 9 ? 8 : 16, right = x + width - 1;
 			if (prev < 0 || (end != prev && (end > x || prev > x) && (end < right || prev < right))) {
 				int fill = end > right ? width - 1 : end > x ? end - x : 0;
 				if (fill < width - 1)
-					ST7735S_FillRect(x + fill, y + 3u, width - 1 - fill, 9, COLOR_FAINT);
+					ST7735S_FillRect(x + fill, meter_y, width - 1 - fill, LARGE_METER_H, COLOR_FAINT);
 				if (fill)
-					ST7735S_FillRect(x, y + 3u, fill, 9, COLOR_RX);
+					ST7735S_FillRect(x, meter_y, fill, LARGE_METER_H, COLOR_RX);
 				if (i >= 9 || !(i & 1))
-					scale_label(i < 9 ? i + 1 : (i - 8) * 0x20, x + width / 2, y + 5u, 124,
+					scale_label(i < 9 ? i + 1 : (i - 8) * 0x20, x + width / 2, meter_y + 1u, 124,
 					            fill >= width - 2 ? COLOR_BG : COLOR_TEXT);
 			}
 			x += width;
@@ -741,7 +745,7 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 	    differ(s->big, old->big) ||
 	    (s->multiwatch && differ(s->label, old->label))) {
 		char text[12];
-		ST7735S_FillRect(0, y + 12u, 128, 39, bg);
+		ST7735S_FillRect(0, y + LARGE_NAME_Y, LCD_WIDTH, 51u - LARGE_NAME_Y, bg);
 		UI_PrintString(tx ? "TX" : rx ? "RX" : "", 4, y + 14u, ink, bg, 1);
 		if (s->reverse)
 			UI_PrintString("R", 17, y + 14u, COLOR_WARN, bg, 1);
@@ -751,7 +755,7 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 		UI_FormatFreq(text, s->freq);
 		const char *large = entry ? v->entry : s->big[0] ? s->big : text;
 		unsigned size = length(large);
-		UI_PrintString(large, 29, y + 11u, entry ? COLOR_WARN : ink, bg,
+		UI_PrintString(large, 29, y + LARGE_NAME_Y, entry ? COLOR_WARN : ink, bg,
 		               UI_SCALE_TALL | (size <= 5u ? 3u : size <= 8u ? 2u : size <= 11u ? 0u : 1u));
 		if (s->big[0] || entry) {
 			if (!(s->freq % 100u))

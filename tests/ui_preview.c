@@ -321,9 +321,16 @@ int main(int argc, char **argv)
 		m.side[1].signal_dbm = -63;
 		m.mw_elapsed_s = 18;
 		UI_MainDraw(&m, false);
-		if (fb[66][99] != COLOR_RX || fb[66][100] != COLOR_FAINT || fb[66][122] != COLOR_FAINT) {
+		if (fb[71][99] != COLOR_RX || fb[71][100] != COLOR_FAINT || fb[71][122] != COLOR_FAINT) {
 			puts("FAIL: S9+30 must half-fill the +40 segment on VFO B");
 			return 1;
+		}
+		for (unsigned x = 0; x < LCD_WIDTH; x++) {
+			if (fb[20][x] != COLOR_BAR || fb[21][x] != COLOR_BAR ||
+			    fb[72][x] != COLOR_BG || fb[73][x] != COLOR_BG) {
+				puts("FAIL: leave two clear rows between each S-meter and the name");
+				return 1;
+			}
 		}
 		snprintf(path, sizeof path, "%s/large_vfo_rx.ppm", dir);
 		dump(path);
@@ -342,9 +349,15 @@ int main(int argc, char **argv)
 		m.tot_fill = 121;
 		m.mic = 10;
 		UI_MainDraw(&m, false);
-		if (fb[14][28] != COLOR_RX || fb[62][120] != COLOR_TX || fb[66][99] != COLOR_FAINT) {
+		if (fb[19][28] != COLOR_RX || fb[62][120] != COLOR_TX || fb[65][99] != COLOR_FAINT) {
 			puts("FAIL: microphone, countdown bar or muted second meter");
 			return 1;
+		}
+		for (unsigned x = 28; x < LCD_WIDTH; x++) {
+			if (fb[20][x] != COLOR_BAR || fb[21][x] != COLOR_BAR) {
+				puts("FAIL: leave two clear rows between the microphone meter and the name");
+				return 1;
+			}
 		}
 		snprintf(path, sizeof path, "%s/large_vfo_tx.ppm", dir);
 		dump(path);
