@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Visit statistics** lets visitors opt in to UV‑5R Mini page view measurement in SQ3A Statistics and withdraw their choice.
+
 - **VFO Highlight → Background** makes the active VFO easier to spot on a black display with a stronger navy tint.
 
 - The **Bluetooth** menu shows the active BLE connection and up to eight bonds seen by the radio. Existing bonds appear when the devices reconnect.

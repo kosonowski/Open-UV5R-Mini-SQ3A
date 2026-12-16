@@ -38,6 +38,12 @@ Na komputerze tabela kanałów i edytor po prawej mają wspólną wysokość. Pr
 
 [Instrukcja programatora](../wiki/pl/computer.md) opisuje przesunięcie TX względem RX oraz kolejność kanałów. Przeciągnięcie wstawia wiersze we wskazane miejsce w pełnej pamięci, również podczas filtrowania. Wybór konkretnego numeru zachowuje dotychczasową zamianę miejscami dla jednego kanału. Operacje sprawdza `node tests/cps_host.mjs`.
 
+## Statystyki odwiedzin
+
+W menu instalatora i programatora otwórz **Statystyki odwiedzin**, aby włączyć albo wyłączyć pomiar. Strona wysyła do SQ3A Statistics odsłony sekcji z losowymi identyfikatorami przeglądarki i wizyty. Usługa przetwarza także dane połączenia, m.in. szyfrowany adres IP. Raporty publiczne zawierają dane zagregowane. [Informacja o prywatności](https://stats.sq3a.pl/privacy)
+
+Odmowa, wycofanie zgody, DNT lub GPC blokują pomiar. Wycofanie zgody usuwa identyfikatory zapisane w przeglądarce. Licznik pomija osadzone ramki, pobrania plików i dane z radia, w tym listę kanałów, nazwę oraz APRS. Przejście na inną zakładkę liczy się jako odsłona sekcji. Licznik wizyt jest prowadzony osobno od odsłon przez centralny panel.
+
 ## Język polski
 
 - **Wiki.** Strona `/wiki/` otwiera bieżącą instrukcję SQ3A po polsku. Z górnej nawigacji przejdziesz do angielskiej wersji tej samej strony. Wybór wersji firmware prowadzi do oznaczonych archiwów angielskich. Katalog aplikacji korzysta z tych samych tłumaczeń co instalator.
