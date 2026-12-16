@@ -1,5 +1,6 @@
 #include "store/sq3a.h"
 #include "driver/extflash.h"
+#include "radio/radio.h"
 #include "store/channels.h"
 #include "store/settings.h"
 
@@ -9,6 +10,7 @@
 #define QUICK_PAYLOAD (4u + 4u * SQ3A_QUICK_SLOTS)
 #define SCALE_REC (STORE_LO + 18u * CHANNEL_SIZE)
 #define BT_REC (STORE_LO + 19u * CHANNEL_SIZE)
+#define RX_SQL_REC (STORE_LO + 22u * CHANNEL_SIZE)
 typedef struct { uint32_t id, inverted; } BtRecord_t;
 #define SCALE_TAG 0xA0u                 /* low bits carry SQ3A_SCALE_*; erased flash is 0xff */
 _Static_assert(MW_REC + MW_PAYLOAD + 2u <= QUICK_REC, "Multiwatch overlaps quick menu");
@@ -16,7 +18,9 @@ _Static_assert(QUICK_REC + QUICK_PAYLOAD + 2u <= SQ3A_REPEATER_PREFS_ADDR, "quic
 _Static_assert(SQ3A_REPEATER_PREFS_ADDR + CHANNEL_SIZE <= SCALE_REC, "repeater settings overlap S-meter style");
 _Static_assert(SCALE_REC + CHANNEL_SIZE <= BT_REC, "S-meter style overlaps Bluetooth history");
 _Static_assert(BT_REC + sizeof(BtRecord_t) * SQ3A_BT_SLOTS <= SQ3A_STAR_PREFS_ADDR, "Bluetooth history overlaps star settings");
-_Static_assert(SQ3A_STAR_PREFS_ADDR + 3u <= STORE_HI, "Star settings outside settings area");
+_Static_assert(SQ3A_STAR_PREFS_ADDR + 3u <= RX_SQL_REC, "Star settings overlap receive settings");
+_Static_assert(RX_SQL_REC + CHANNEL_SIZE <= STORE_HI, "Receive settings outside settings area");
+_Static_assert(sizeof(RadioSquelch_t) == 10, "Receive settings record format");
 
 #ifndef DEFAULT_LANGUAGE
 #define DEFAULT_LANGUAGE 0
@@ -48,8 +52,40 @@ Sq3aPrefs_t gSq3a = {
 	.awake_pulse = SQ3A_PULSE_LEGACY, .mw_skip = 2, .tot_sound = 1,
 };
 
+/* Tag, ten one-byte settings and CRC. Older firmware leaves this settings slot alone. */
+#define RX_SQL_PAYLOAD (2u + sizeof(RadioSquelch_t))
+
+static void load_squelch(void)
+{
+	uint8_t r[RX_SQL_PAYLOAD + 2u];
+	EXTFLASH_Read(RX_SQL_REC, r, sizeof r);
+	if (r[0] != 'R' || r[1] != '1' ||
+	    SETTINGS_Crc16(r, RX_SQL_PAYLOAD) != (uint16_t)(r[RX_SQL_PAYLOAD] | r[RX_SQL_PAYLOAD + 1u] << 8))
+		return;
+	const RadioSquelch_t cfg = { r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11] };
+	if (cfg.custom <= 1u && cfg.ctcss_cut < 15u && cfg.noise_cut < 15u && cfg.dip_cut < 25u &&
+	    cfg.dip_db < 15u && cfg.open < 25u && cfg.close < 50u && cfg.tone_close < 50u && cfg.restore <= 20u && cfg.noise_trim <= 16u)
+		gRadioSql = cfg;
+}
+
+bool SQ3A_SaveSquelch(void)
+{
+#if SETTINGS_ENABLE_SAVE
+	uint8_t r[RX_SQL_PAYLOAD + 2u] = { 'R', '1', gRadioSql.custom, gRadioSql.ctcss_cut,
+	    gRadioSql.noise_cut, gRadioSql.dip_cut, gRadioSql.dip_db, gRadioSql.open, gRadioSql.close,
+	    gRadioSql.tone_close, gRadioSql.restore, gRadioSql.noise_trim };
+	uint16_t crc = SETTINGS_Crc16(r, RX_SQL_PAYLOAD);
+	r[RX_SQL_PAYLOAD] = (uint8_t)crc;
+	r[RX_SQL_PAYLOAD + 1u] = (uint8_t)(crc >> 8);
+	return STORE_PutSettings(RX_SQL_REC, r, sizeof r) == 0;
+#else
+	return true;
+#endif
+}
+
 void SQ3A_Load(bool watch_saved)
 {
+	load_squelch();
 	uint8_t style;
 	EXTFLASH_Read(SCALE_REC, &style, sizeof style);
 	style -= SCALE_TAG;

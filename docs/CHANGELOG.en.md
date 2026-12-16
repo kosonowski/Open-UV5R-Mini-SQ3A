@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## S.1.50 · 16 December 2026
+
+- The **Receive** menu groups squelch, RX tone, volume, audio leveling and AM FIX. The **Custom** profile exposes mute settings for CTCSS loss, FM noise and a signal drop. The browser programmer shows the live receive timeline in **RX diagnostics**.
+
 - A short press of the star key is configurable in Button Map. It defaults to **Next Zone**. Holding the key locks the keypad.
 
 - Assign **Next Zone** to a gesture in Button Map to switch zones, including during an active scan.

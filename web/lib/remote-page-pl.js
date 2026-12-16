@@ -1,4 +1,8 @@
 export default {
+  "rx-diag-title": "Diagnostyka RX",
+  "rx-diag-intro": "Prowadź nasłuch na radiu i porównaj moment zaniku tonu RX, wzrostu szumu oraz wyciszenia dźwięku.",
+  "rx-diag-empty": "Zdarzenia pojawią się tutaj, gdy radio odbierze sygnał.",
+
   "open-uv-5r-mini-apps": "UV-5R Mini · Aplikacje, kanały i sterowanie",
   "page-h": "Dodatki",
   "fw-title": "Dostępna aktualizacja firmware",

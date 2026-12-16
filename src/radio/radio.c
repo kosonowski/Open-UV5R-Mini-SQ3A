@@ -17,6 +17,68 @@
 #include "variant.h"
 
 Vfo_t gVfo;
+const RadioSquelch_t RADIO_SquelchStandard = {
+	.ctcss_cut = 4, .noise_cut = 2, .dip_cut = 9, .dip_db = 6,
+	.open = 2, .close = 14, .tone_close = 19, .noise_trim = 8,
+};
+RadioSquelch_t gRadioSql __attribute__((section(".ram2.rxsql")));
+static uint8_t s_restore __attribute__((section(".ram2.rxtail")));
+static uint8_t s_tail_reason __attribute__((section(".ram2.rxtail")));
+
+#if DEBUGGING || REMOTE_ENABLE
+#define RX_TRACE_SIZE 20u
+static struct {
+	RxTraceEvent_t events[RX_TRACE_SIZE];
+	uint32_t ms, freq;
+	uint16_t seq, lease;
+	uint8_t read, pending, flags;
+} s_rx_trace __attribute__((section(".ram2.rxtrace")));
+
+void RADIO_RxTraceStart(void)
+{
+	s_rx_trace.ms = s_rx_trace.freq = s_rx_trace.seq = s_rx_trace.read = s_rx_trace.pending = 0;
+	s_rx_trace.flags = 0;
+	s_rx_trace.lease = 600;
+}
+
+void RADIO_RxTraceStop(void) { s_rx_trace.lease = 0; }
+
+bool RADIO_RxTraceKeep(void)
+{
+	if (!s_rx_trace.lease)
+		return false;
+	s_rx_trace.lease = 600;
+	return true;
+}
+
+bool RADIO_RxTraceNext(RxTraceEvent_t *event)
+{
+	if (!s_rx_trace.pending)
+		return false;
+	*event = s_rx_trace.events[s_rx_trace.read];
+	s_rx_trace.read = (s_rx_trace.read + 1u) % RX_TRACE_SIZE;
+	s_rx_trace.pending--;
+	return true;
+}
+
+static void rx_trace(uint8_t flags, uint8_t noise, uint16_t rssi)
+{
+	if (!s_rx_trace.lease || (s_rx_trace.flags == flags && s_rx_trace.freq == gVfo.freq))
+		return;
+	if (!(flags & (RX_TRACE_SQL | RX_TRACE_OPEN)) && !(s_rx_trace.flags & (RX_TRACE_SQL | RX_TRACE_OPEN)))
+		return;                     /* keep idle scan hops out of the timeline */
+	if (s_rx_trace.pending == RX_TRACE_SIZE) {
+		s_rx_trace.read = (s_rx_trace.read + 1u) % RX_TRACE_SIZE;
+		s_rx_trace.pending--;
+	}
+	unsigned at = (s_rx_trace.read + s_rx_trace.pending++) % RX_TRACE_SIZE;
+	s_rx_trace.events[at] = (RxTraceEvent_t){
+		s_rx_trace.ms, gVfo.freq, ++s_rx_trace.seq, rssi, flags, noise
+	};
+	s_rx_trace.flags = flags;
+	s_rx_trace.freq = gVfo.freq;
+}
+#endif
 
 const uint16_t RADIO_Steps[] = { 250, 500, 625, 1000, 1250, 2000, 2500, 5000, 10000 };
 const uint8_t  RADIO_StepCount = sizeof RADIO_Steps / sizeof RADIO_Steps[0];
@@ -152,6 +214,7 @@ static void rx_squelch_reset(void)
 	s_tone_count = s_tone_miss = 0;
 	s_tone_heard = gVfo.rx_tone == 0;
 	s_open_count = s_close_count = 0;
+	s_gone = s_restore = s_tail_reason = 0;
 	s_cut = false;
 }
 
@@ -756,6 +819,9 @@ void RADIO_ProbeEnd(void)
 
 void RADIO_Init(void)
 {
+#if DEBUGGING || REMOTE_ENABLE
+	RADIO_RxTraceStop();             /* RAM2 keeps its contents over a warm start */
+#endif
 	s_overlay = s_overlay_monitor = false;
 	s_cw_tx = (CwTx_t){0};          /* .ram2 is not cleared: a stale CW session would hold RADIO_Apply off */
 	gVfo.freq = 14552000u;     /* 145.520 MHz */
@@ -837,41 +903,59 @@ static void beep_end(void)
  * a confirmed squelch closure 30 ms, and an RSSI dip with the squelch still open 100 ms. Hold the RSSI
  * reference during a dip. If the carrier survives at a lower level without noise for 600 ms, adopt it.
  * The receive state has its own timers for scan and watch. Keeping this out of RADIO_Tick saves flash. */
-#define TAIL_LOSS_TICKS 10u
 #define TAIL_WEAKER_TICKS 60u
-#define CTCSS_MUTE_TICKS 5u
-static __attribute__((noinline)) void tail_cut(bool sq, bool tone_lost)
+static __attribute__((noinline)) uint8_t tail_cut(bool sq, bool tone_lost,
+                                                const RadioSquelch_t *cfg, uint8_t *noise)
 {
-	bool lost = !sq && s_rssi < (BK4819_ReadRegister(BK4819_REG_78) >> 8);
-	unsigned delay = sq ? TAIL_LOSS_TICKS : 3u;
+	enum { LOSS_NONE, LOSS_SQL, LOSS_NOISE, LOSS_DIP };
+	uint8_t reason = !sq && s_rssi < (BK4819_ReadRegister(BK4819_REG_78) >> 8) ? LOSS_SQL : LOSS_NONE;
+	unsigned delay = sq ? cfg->dip_cut + 1u : 3u;
 	if (s_demod == D_FM) {
-		if ((BK4819_ReadRegister(BK4819_REG_65) & 0x7Fu) > ((BK4819_ReadRegister(BK4819_REG_4F) >> 8) & 0x7Fu)) {
-			lost = true;
-			delay = 3u;
-		} else if (sq)
-			lost = s_rssi + 16u <= s_sig_avg / 8u;    /* 8 dB under the received level */
+		*noise = BK4819_ReadRegister(BK4819_REG_65) & 0x7Fu;
+		int threshold = (int)((BK4819_ReadRegister(BK4819_REG_4F) >> 8) & 0x7Fu) + cfg->noise_trim - 8;
+		if ((int)*noise > threshold) {
+			reason = LOSS_NOISE;
+			delay = cfg->noise_cut + 1u;
+		} else if (sq && s_rssi + 2u * (cfg->dip_db + 2u) <= s_sig_avg / 8u) {
+			reason = LOSS_DIP;
+		}
 	}
-	if (!lost) {
+	if (cfg->custom && reason != s_tail_reason)
+		s_gone = 0;
+	s_tail_reason = reason;
+	if (reason == LOSS_NONE) {
 		s_gone = 0;
 		s_sig_avg = (uint16_t)(s_sig_avg - s_sig_avg / 8u + s_rssi);
 	} else if (s_gone < TAIL_WEAKER_TICKS - 1u) {
 		s_gone++;
-	} else if (delay == TAIL_LOSS_TICKS) {
+	} else if (reason == LOSS_DIP) {
 		s_sig_avg = (uint16_t)(s_rssi * 8u);
 		s_gone = 0;
 	}
 	bool cut = tone_lost || s_gone >= delay;
+	if (cut || reason != LOSS_NONE)
+		s_restore = 0;
+	if (!cut && s_cut && cfg->restore)
+		cut = reason != LOSS_NONE || ++s_restore < cfg->restore;
 	if (cut != s_cut) {
 		s_cut = cut;
 		if (!s_beep_ms)
 			audio(true);
 	}
+	return reason == LOSS_NOISE ? RX_TRACE_NOISE : reason == LOSS_DIP ? RX_TRACE_DIP : 0;
 }
 
 void RADIO_Tick(void)
 {
 	bool sq;
 	BK4819_Tone_t css = BK4819_TONE_OFF;
+	uint8_t noise = 0, trace = 0;
+#if DEBUGGING || REMOTE_ENABLE
+	if (s_rx_trace.lease) {
+		s_rx_trace.lease--;
+		s_rx_trace.ms += 10;
+	}
+#endif
 
 	if (s_mute_ms && (s_mute_ms = s_mute_ms > 10u ? (uint16_t)(s_mute_ms - 10u) : 0) == 0 && s_state == RADIO_RX_OPEN)
 		audio(true);
@@ -885,8 +969,12 @@ void RADIO_Tick(void)
 		return;
 	if (s_settle && --s_settle)
 		return;
-	if (s_state == RADIO_TX || s_beep_ms || s_rx_asleep)
+	if (s_state == RADIO_TX || s_beep_ms || s_rx_asleep) {
+#if DEBUGGING || REMOTE_ENABLE
+		rx_trace(0, 0, 0);
+#endif
 		return;
+	}
 	if (s_probe) {
 		if (s_probe_preview) {
 			bool open = (s_probe_preview == PREVIEW_FREE && !gVfo.squelch) || BK4819_SquelchOpen();
@@ -916,10 +1004,13 @@ void RADIO_Tick(void)
 			s_cut = false;
 			audio(true);
 		}
+#if DEBUGGING || REMOTE_ENABLE
+		rx_trace(RX_TRACE_OPEN | (sq ? RX_TRACE_SQL : 0) | (s_mute_ms ? 0 : RX_TRACE_AUDIO), 0, s_rssi);
+#endif
 		return;
 	}
-	/* Tone squelch: heard for 30 ms to open, missing for 200 ms to close (DCS and CTCSS decoders drop out briefly
-	 * on a weak signal). */
+	const RadioSquelch_t *cfg = gRadioSql.custom ? &gRadioSql : &RADIO_SquelchStandard;
+	/* Audio can go quiet while the scan still holds the channel. The decoder's loss indication comes first. */
 	if (gVfo.rx_tone) {
 		css = css_kind(gVfo.rx_tone);
 		if (BK4819_CssHeard(css)) {
@@ -928,25 +1019,27 @@ void RADIO_Tick(void)
 				s_tone_heard = true;
 		} else {
 			s_tone_count = 0;
-			if (s_tone_miss < 20u && ++s_tone_miss == 20u)
+			if (s_tone_miss < 50u)
+				s_tone_miss++;
+			if (s_tone_miss > cfg->tone_close)
 				s_tone_heard = false;
 		}
 	}
 	if (s_state == RADIO_RX) {
-		s_open_count = sq ? s_open_count + 1 : 0;
-		if (s_open_count >= 3 && s_tone_heard) {
+		s_open_count = !sq ? 0 : s_open_count < 50u ? s_open_count + 1u : s_open_count;
+		if (s_open_count > cfg->open && s_tone_heard) {
 			s_state = RADIO_RX_OPEN;
 			s_close_count = 0;
 			s_cut = false;
-			s_gone = 0;
+			s_gone = s_restore = s_tail_reason = 0;
 			s_sig_avg = (uint16_t)(s_rssi * 8u);
 			if (!s_beep_ms)
 				audio(true);
 		}
 	} else {
-		tail_cut(sq, css == BK4819_TONE_CTCSS && s_tone_miss >= CTCSS_MUTE_TICKS);
+		trace = tail_cut(sq, css == BK4819_TONE_CTCSS && s_tone_miss > cfg->ctcss_cut, cfg, &noise);
 		s_close_count = !sq ? s_close_count + 1 : 0;
-		if (s_close_count >= 15 || !s_tone_heard) {         /* 150 ms of quiet, or the tone gone */
+		if (s_close_count > cfg->close || !s_tone_heard) {
 			s_state = RADIO_RX;
 			s_open_count = 0;
 			s_cut = false;
@@ -954,6 +1047,22 @@ void RADIO_Tick(void)
 				audio(false);
 		}
 	}
+#if DEBUGGING || REMOTE_ENABLE
+	if (sq)
+		trace |= RX_TRACE_SQL;
+	if (gVfo.rx_tone) {
+		trace |= RX_TRACE_TONE_SET;
+		if (!s_tone_miss)
+			trace |= RX_TRACE_TONE;
+	}
+	if (s_state == RADIO_RX_OPEN)
+		trace |= RX_TRACE_OPEN | (s_cut || s_mute_ms ? 0 : RX_TRACE_AUDIO);
+	if (s_cut)
+		trace |= RX_TRACE_MUTED;
+	rx_trace(trace, noise, s_rssi);
+#else
+	(void)trace;
+#endif
 }
 
 RadioState_t RADIO_State(void) { return s_state; }

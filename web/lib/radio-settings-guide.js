@@ -1,10 +1,11 @@
 // The keys are names sent by the monitor protocol. Do not use translated labels
 // to choose a group or to identify the setting when writing to the radio.
 export const radioGroups = [
-  ['channel', 'Kanał i odbiór', 'Channel and reception', 'Częstotliwość, blokada szumów, modulacja i tony.', 'Frequency, squelch, modulation and tones.'],
+  ['channel', 'Kanał', 'Channel', 'Częstotliwość, modulacja i parametry kanału.', 'Frequency, modulation and channel parameters.'],
+  ['receive', 'Odbiór', 'Receive', 'Bramka szumów, ton RX, wyrównanie głośności i wyciszanie końca odbioru.', 'Squelch, receive tone, audio leveling and end-of-reception muting.'],
   ['watch', 'Skanowanie i nasłuch', 'Scan and watch', 'Dual Watch, Multiwatch, zakres i wznawianie skanu.', 'Dual Watch, Multiwatch, scan range and resume.'],
   ['transmit', 'Nadawanie i VOX', 'Transmit and VOX', 'Moc, przesunięcie TX, mikrofon i ograniczenia.', 'Power, TX offset, microphone and limits.'],
-  ['audio', 'Dźwięk i DTMF', 'Audio and DTMF', 'Głośnik, dźwięk klawiszy i dekodowanie DTMF.', 'Speaker, key sounds and DTMF decoding.'],
+  ['audio', 'Dźwięk i DTMF', 'Audio and DTMF', 'Dźwięk klawiszy i dekodowanie DTMF.', 'Key sounds and DTMF decoding.'],
   ['display', 'Ekran i język', 'Display and language', 'Podświetlenie, wskazania sygnału i ekran startowy.', 'Backlight, signal readings and startup screen.'],
   ['power', 'Bateria i czuwanie', 'Battery and standby', 'Uśpienie, oszczędzanie energii i błyski diod.', 'Sleep, power saving and LED flashes.'],
   ['keys', 'Klawisze i skróty', 'Keys and shortcuts', 'Blokada klawiatury oraz akcje przypisane do klawiszy.', 'Keyboard lock and assigned key actions.'],
@@ -19,12 +20,26 @@ const guide = {
     MEMORY: ['Wybiera strojenie częstotliwości VFO lub pracę na zapisanych kanałach MR.', 'Switches between free tuning (VFO) and saved memory channels (MR).'],
     FREQUENCY: ['Częstotliwość odbioru aktywnej strony, w MHz.', 'Receive frequency of the active side, in MHz.'],
     'CH NAME': ['Zmienia nazwę aktualnego kanału pamięci. Pole jest dostępne w trybie MR na zapisanym kanale.', 'Renames the current memory channel. Available in MR mode on a saved channel.'],
-    SQUELCH: ['Wyższy próg wycisza słabe sygnały. Wartość 0 otwiera odbiór bez blokady szumów.', 'Higher levels mute weak signals. Zero leaves the squelch open.'],
     STEP: ['O tyle zmienia się częstotliwość po jednym kroku strojenia w VFO.', 'Frequency change for one tuning step in VFO mode.'],
     BANDWIDTH: ['Wybiera szerokie lub wąskie FM. Dostępne opcje zależą od pasma.', 'Selects wide or narrow FM. Available choices depend on the band.'],
     MODULATION: ['Określa sposób odbioru sygnału, np. FM lub AM. Tryb AUTO wybiera AM w paśmie lotniczym.', 'Selects how the signal is decoded, for example FM or AM. AUTO uses AM on the airband.'],
+  },
+  receive: {
+    SQUELCH: ['Wyższy próg wycisza słabe sygnały. Wartość 0 otwiera odbiór bez blokady szumów.', 'Higher levels mute weak signals. Zero leaves the squelch open.'],
     'RX TONE': ['Otwiera głośnik po odebraniu wybranego tonu CTCSS lub kodu DCS.', 'Opens the speaker when the selected CTCSS tone or DCS code is received.'],
     'AM FIX': ['Koryguje wzmocnienie odbiornika w AM przy silnych sygnałach.', 'Adjusts AM receiver gain on strong signals to reduce overload.'],
+    VOLUME: ['Ustawia głośność głośnika radia.', 'Sets the radio speaker volume.'],
+    'RX LEVELING': ['Ścisza głośne stacje w FM. Korekta głośności kanału nadal ustala poziom bazowy.', 'Attenuates loud FM stations. The channel volume correction still sets the baseline.'],
+    'SQL PROFILE': ['Standard stosuje czasy fabryczne firmware. Zmiana progu lub czasu włącza profil Własny.', 'Standard uses the original firmware timings. Editing a threshold or time activates Custom.'],
+    'CTCSS MUTE': ['Czas od wykrycia zaniku CTCSS do wyciszenia dźwięku. Wymaga ustawionego tonu RX.', 'Delay from detected CTCSS loss to muting audio. Requires a CTCSS receive tone.'],
+    'NOISE MUTE': ['Ile ma trwać wzrost szumu FM przed wyciszeniem dźwięku.', 'How long FM noise must exceed the threshold before muting audio.'],
+    'NOISE THRESHOLD': ['Korekta progu wskaźnika szumu w krokach układu. Ujemna wartość wcześniej reaguje na szum.', 'Offset in chip noise-indicator steps. Negative values trigger on less noise.'],
+    'RSSI MUTE': ['Czas, przez który sygnał musi pozostać osłabiony, zanim radio wyciszy dźwięk.', 'Time the signal must stay weak before audio is muted.'],
+    'RSSI DROP': ['Spadek poziomu FM w dB względem bieżącego sygnału, który uruchamia odliczanie do wyciszenia.', 'FM signal drop in dB relative to the received level that starts the mute timer.'],
+    'SQL OPEN TIME': ['Ile ma trwać otwarcie bramki sprzętowej, zanim radio rozpocznie odbiór.', 'How long the hardware squelch must stay open before reception starts.'],
+    'SQL CLOSE TIME': ['Ile ma trwać zamknięcie bramki sprzętowej przed zakończeniem odbioru.', 'How long the hardware squelch must stay closed before reception ends.'],
+    'TONE CLOSE TIME': ['Ile ma trwać brak tonu RX, zanim radio zakończy odbiór na tym kanale.', 'How long the receive tone must stay absent before reception ends.'],
+    'RX AUDIO RETURN': ['Ile radio czeka na stabilny sygnał po wczesnym wyciszeniu. 0 ms przywraca dźwięk od razu.', 'How long a recovered signal must stay steady after early muting. With 0 ms, audio resumes immediately.'],
   },
   watch: {
     'WATCH MODE': ['Wybiera odsłuch jednej strony, Dual Watch A/B lub Multiwatch. W Multiwatch strona A uruchamia skan listy B, a wybór B przywraca zwykły Dual Watch.', 'Selects single-side listening, Dual Watch A/B or Multiwatch. In Multiwatch, selecting A scans the B list and selecting B returns to Dual Watch.'],
@@ -65,13 +80,11 @@ const guide = {
   },
   audio: {
     'TOT SOUND': ['Głośnik sygnalizuje zakończenie nadawania przez limit TOT.', 'The speaker beeps when the TX timeout ends transmission.'],
-    VOLUME: ['Ustawia głośność głośnika radia.', 'Sets the radio speaker volume.'],
     BEEP: ['Włącza lub wycisza dźwięk klawiszy.', 'Turns key sounds on or off.'],
     'KEY SOUND': ['Wybiera cichy klik lub ton klawiszy, gdy dźwięki są włączone.', 'Chooses a quiet click or a tone when key sounds are enabled.'],
     SIDETONE: ['Wybiera, które tony DTMF słychać lokalnie w głośniku.', 'Selects which DTMF tones are audible on the radio speaker.'],
     'DTMF RX': ['Włącza dekodowanie i wyświetlanie znaków DTMF z odbieranej rozmowy.', 'Decodes and displays DTMF digits present in received audio.'],
     'DTMF HOLD': ['Czas wyświetlania odebranych znaków DTMF.', 'Sets how long received DTMF digits remain on screen.'],
-    'RX LEVELING': ['Ścisza głośne stacje w FM. Korekta głośności kanału nadal ustala poziom bazowy.', 'Attenuates loud FM stations. The channel volume correction still sets the baseline.'],
   },
   display: {
     LANGUAGE: ['Zmienia język menu, objaśnień i komunikatów samego radia.', 'Changes the language of menus, help and messages on the radio.'],
@@ -141,7 +154,7 @@ const guide = {
 
 const byName = new Map(Object.entries(guide).flatMap(([group, entries]) =>
   Object.entries(entries).map(([name, text]) => [name, { group, text }])));
-const fallbackGroup = { CHANNEL: 'channel', SCAN: 'watch', TRANSMIT: 'transmit', 'BUTTON MAP': 'keys', BLUETOOTH: 'connection', APPS: 'apps' };
+const fallbackGroup = { CHANNEL: 'channel', SCAN: 'watch', TRANSMIT: 'transmit', RECEIVE: 'receive', 'RX ADVANCED': 'receive', 'BUTTON MAP': 'keys', BLUETOOTH: 'connection', APPS: 'apps' };
 
 export function radioSetting(name, section, locale) {
   const known = byName.get(name);

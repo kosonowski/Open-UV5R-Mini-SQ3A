@@ -20,7 +20,7 @@ def main():
     for tx, kind in ((0, 'nrf'), (1, 'nrf'), (1, 'nrfb')):
         exe = os.path.join(out, 'radio_host_tx%d%s%s' % (tx, '_nrfb' if kind == 'nrfb' else '',
               '.exe' if os.name == 'nt' else ''))
-        subprocess.run(['gcc', '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-DRADIO_ENABLE_TX=%d' % tx] +
+        subprocess.run(['gcc', '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-DREMOTE_ENABLE=1', '-DRADIO_ENABLE_TX=%d' % tx] +
               (['-DKIND_NRFB'] if kind == 'nrfb' else []) + [
                         '-I', os.path.join(ROOT, 'tests', 'stubs'), '-I', os.path.join(ROOT, 'src'),
                         os.path.join(ROOT, 'tests', 'radio_host.c'), os.path.join(ROOT, 'src', 'radio', 'radio.c'),

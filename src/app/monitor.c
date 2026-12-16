@@ -12,6 +12,7 @@
 #include "platform/jl_sdk/bt_le.h"
 #include "radio/ax25.h"
 #include "radio/fskrx.h"
+#include "radio/radio.h"
 
 bool (*gMonApp)(const char *args);
 
@@ -222,6 +223,34 @@ static const struct { const char *name; KEY_Code_t k; } KEYS[] = {
 };
 
 /* ------------------------------------------------------------------ commands */
+static bool rx_diagnostics(const char *arg)
+{
+	if (is(arg, "start") && !*after(arg))
+		RADIO_RxTraceStart();
+	else if (is(arg, "stop") && !*after(arg))
+		RADIO_RxTraceStop();
+	else if (is(arg, "read") && !*after(arg)) {
+		if (!RADIO_RxTraceKeep()) {
+			MON_Line("@rxdiag idle");
+			return true;
+		}
+		RxTraceEvent_t event;
+		for (unsigned n = 0; n < 8u && RADIO_RxTraceNext(&event); n++) {
+			char b[64];
+			char *p = phex(put(b, "@rxevent "), event.seq, 4);
+			p = APPS_PutInt(put(p, " "), (int)event.ms);
+			p = APPS_PutInt(put(p, " "), (int)event.freq);
+			p = phex(put(p, " "), event.flags, 2);
+			p = APPS_PutInt(put(p, " "), event.rssi);
+			APPS_PutInt(put(p, " "), event.noise);
+			MON_Line(b);
+		}
+	} else
+		return false;
+	MON_Line("@rxdiag 1");
+	return true;
+}
+
 static bool run(const char *s)
 {
 	char b[128], *o;
@@ -242,6 +271,8 @@ static bool run(const char *s)
 		s_why = REMSET_Font(after(s));
 		return !s_why;
 	}
+	if (is(s, "rxdiag"))
+		return rx_diagnostics(after(s));
 	if (is(s, "ping")) {
 		put(put(b, "@pong "), VERSION_Build());
 		MON_Line(b);

@@ -435,6 +435,33 @@ int main(void)
 		CHECK(RADIO_State() == RADIO_RX_OPEN && af == BK4819_AF_MUTE, "retain the channel through the original debounce");
 		ticks(1);
 		CHECK(RADIO_State() == RADIO_RX && !amp, "tone gone: shuts");
+		gRadioSql = RADIO_SquelchStandard;
+		gRadioSql.custom = 1;
+		gRadioSql.ctcss_cut = 0;         /* 10 ms */
+		gRadioSql.restore = 2;           /* 20 ms */
+		css_heard_mask = 1u << BK4819_TONE_CTCSS;
+		RADIO_RxTraceStart();
+		at(14552000u);
+		ticks(8);
+		CHECK(RADIO_State() == RADIO_RX_OPEN && af == BK4819_AF_FM, "custom RX starts with audio");
+		css_heard_mask = 0;
+		ticks(1);
+		CHECK(RADIO_State() == RADIO_RX_OPEN && af == BK4819_AF_MUTE, "custom 10 ms cuts audio before receive ends");
+		bool traced_cut = false;
+		RxTraceEvent_t event;
+		while (RADIO_RxTraceNext(&event)) {
+			if ((event.flags & RX_TRACE_MUTED) && !(event.flags & (RX_TRACE_AUDIO | RX_TRACE_TONE)))
+				traced_cut = event.freq == 14552000u && event.ms >= 10;
+		}
+		CHECK(traced_cut, "radio trace keeps the tone and audio change with its radio timestamp");
+		css_heard_mask = 1u << BK4819_TONE_CTCSS;
+		ticks(1);
+		CHECK(af == BK4819_AF_MUTE, "first recovery sample stays muted");
+		ticks(1);
+		CHECK(af == BK4819_AF_FM, "custom recovery opens audio after 20 ms");
+		RADIO_RxTraceStop();
+		CHECK(!RADIO_RxTraceKeep(), "stopped capture cannot keep streaming");
+		gRadioSql = RADIO_SquelchStandard;
 		gVfo.rx_tone = 106;
 		at(14552000u);
 		CHECK(css_mode == 3 && css_word == 0x763813u, "DCS 023 inverted set");

@@ -66,6 +66,7 @@ extern Sq3aPrefs_t gSq3a;
 void SQ3A_Load(bool watch_saved);
 bool SQ3A_Save(void);
 bool SQ3A_SaveSignalStyle(void);
+bool SQ3A_SaveSquelch(void);
 
 #define SQ3A_MW_BYTES ((CHANNEL_COUNT + 7u) / 8u)
 typedef struct {

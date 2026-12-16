@@ -789,3 +789,5 @@ Do wykonania na stanowisku po ustaleniu wariantu fabrycznego i zakresu prób:
 - [ ] W radiu przełączyć język w obie strony i sprawdzić nazwy aplikacji, pomoc skrótów oraz czytelność etykiet na kilku ekranach, m.in. APRS, ZONES, CALC i TIMER. Sprawdzić również wiadomość użytkownika z treścią równą jednej z etykiet, np. „MENU START”.
 - [ ] Zweryfikować faktyczną częstotliwość odbioru APRS, przywracanie VFO oraz współpracę APRS i Active Scan.
 - [ ] Zebrać referencyjny sygnał YSF z dyskryminatora, sprawdzić tor i obciążenie CPU przed uruchomieniem modułu w radiu.
+
+- [ ] RX: compare Standard and Custom on an FM repeater with and without CTCSS on RX. Verify the cable and BLE receive timeline against the audible tail.

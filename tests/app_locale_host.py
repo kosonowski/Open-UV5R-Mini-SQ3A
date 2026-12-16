@@ -24,6 +24,7 @@ int main(int argc, char **argv)
     static const char firmware_text[] = "MENU START";
     static const char fm_text[] = "SEARCHING...";
     static const char unnamed[] = "(NO NAME)";
+    char app_help[UI_APP_HELP_SIZE];
     char user_text[] = "MENU START";
 
     assert(!strcmp(UI_AppName("CALC"), "CALC"));
@@ -42,14 +43,14 @@ int main(int argc, char **argv)
     assert(!strcmp(UI_Local("DEPLETED"), "ROZ" PL_L "ADOW."));
     assert(!strcmp(UI_AppName("CALC"), "KALKULATOR"));
     assert(!strcmp(UI_AppName("SKINS"), "SK" PL_O "RKI SQ3A"));
-    assert(!strcmp(UI_AppHelp("SKINS", skins_help), "UP/DN  KOLOR\nMENU  W" PL_L PL_A "CZ\n*  EDYCJA\n"
+    assert(!strcmp(UI_AppHelp("SKINS", skins_help, app_help), "UP/DN  KOLOR\nMENU  W" PL_L PL_A "CZ\n*  EDYCJA\n"
                                                     "0  ZAPIS\n3  PL/EN\nEXIT  WR" PL_O PL_C));
     assert(!strcmp(UI_AppShortcutName("RICKROLL", "PLAY"), "ODTW" PL_O "RZ"));
     assert(!strcmp(UI_AppShortcutName("RICKROLL", "OTHER"), "OTHER"));
     assert(!strcmp(UI_AppShortcutName("MY OWN APP", "PLAY"), "PLAY"));
     assert(!strcmp(UI_AppName("OFF"), "OFF"));   /* a custom app name, even if it matches a normal UI label */
-    assert(strstr(UI_AppHelp("CALC", help), "KROPKA"));
-    assert(UI_AppHelp("CALC", other_help) == other_help);
+    assert(strstr(UI_AppHelp("CALC", help, app_help), "KROPKA"));
+    assert(UI_AppHelp("CALC", other_help, app_help) == other_help);
     assert(UI_AppText(user_text) == user_text);
     assert(!strcmp(UI_AppText(firmware_text), "MENU URUCHOM"));
     UI_AppTextScope("FM RADIO", (uintptr_t)fm_text, sizeof fm_text);

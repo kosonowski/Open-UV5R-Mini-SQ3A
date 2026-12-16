@@ -12,7 +12,8 @@ import { language } from './lib/locale.js';
 import { initRemoteLocale, t } from './lib/remote-locale.js';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=0217';
-import { radioDiagnostics } from './lib/radio-diagnostics.js';
+import { radioDiagnostics } from './lib/radio-diagnostics.js?v=rxdiag';
+import { rxDiagnostics } from './lib/rx-diagnostics.js';
 import { projectViews } from './lib/site.js';
 import { readConf, readSection, putSetting } from './lib/settings.js';
 
@@ -47,6 +48,7 @@ importMode.addEventListener('change', () => set(importModeKey, importMode.value)
 let link = null, timer = null, polling = false, connecting = false;
 const aprs = aprsDiagnostics({ getLink: () => link, poll });
 const radioTrace = radioDiagnostics();
+const rxTrace = rxDiagnostics({ getLink: () => link, poll });
 let want = null;
 let nativeConnecting = false, writingPosition = false;
 let pic = null, noPic = false, stateAt = 0, stream = false, streamAt = 0, seq = -1, dirty = false, noStream = false;   // noPic: the radio's firmware only knows the text screen
@@ -124,7 +126,10 @@ async function pollBody() {
     await stopStream();
     const l = link;
     const available = () => link === l && !updating() && !transferLocked() && !radioBusy();
-    if (l && aprs.running() && available()) await aprs.sample(l, available);
+    if (l && available()) {
+      if (rxTrace.running()) await rxTrace.sample();
+      else if (aprs.running()) await aprs.sample(l, available);
+    }
     return;
   }
   if ($('p-remote').hidden) { await stopStream(); return; }
@@ -237,6 +242,7 @@ function cpsProgress(operation, phase, detail = '', fraction = 0) {
 importClose.addEventListener('click', hideImport);
 document.addEventListener('radio-update-start', hideImport);
 document.addEventListener('radio-update-start', aprs.updateStarting);
+document.addEventListener('radio-update-start', rxTrace.updateStarting);
 
 async function importOnConnect(l) {
   if (androidProgrammer && location.hash === '#updates') return;
@@ -285,6 +291,7 @@ async function finishConnection(l, afterUpdate = false) {
   finally {
     if (link === l) {
       aprs.connected();
+      rxTrace.connected();
       if (!timer) timer = setInterval(poll, l.ble ? 1000 : 200);
       poll();
       make.linkChanged();
@@ -448,6 +455,7 @@ async function disconnect(gone) {
   const l = link; link = null;
   if (l) radioTrace.disconnected();
   aprs.disconnected();
+  rxTrace.disconnected();
   importDialog.close();
   if (!importNotice.hidden && importNotice.dataset.phase === 'reading') {
     showImport('bad', t("Download interrupted"), t("The radio disconnected before the download finished."));
@@ -664,6 +672,7 @@ function tab() {
   cps.shown(now === 'tools');
   make.shown(now === 'make');
   aprs.shown(now === 'diagnostics');
+  rxTrace.shown(now === 'diagnostics');
   if (now === 'diagnostics') radioTrace.shown();
   if (now === 'remote' || now === 'diagnostics') poll();
 }

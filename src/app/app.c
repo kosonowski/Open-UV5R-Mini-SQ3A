@@ -1477,7 +1477,19 @@ static const char *const L_MENU_TEXT[] = { "STANDARD", "LARGE" };
 #define M_BT_LINK      (M_SIGNAL_STYLE + 1)
 #define M_BT_BONDS     (M_BT_LINK + 1)
 #define M_STAR_PRESS   (M_BT_BONDS + 1)
-#define M_COUNT        (M_STAR_PRESS + 1)
+#define M_SQL_PROFILE  (M_STAR_PRESS + 1)
+#define M_SQL_CTCSS    (M_SQL_PROFILE + 1)
+#define M_SQL_NOISE    (M_SQL_CTCSS + 1)
+#define M_SQL_DIP      (M_SQL_NOISE + 1)
+#define M_SQL_DIP_DB   (M_SQL_DIP + 1)
+#define M_SQL_OPEN     (M_SQL_DIP_DB + 1)
+#define M_SQL_CLOSE    (M_SQL_OPEN + 1)
+#define M_SQL_TONE_END (M_SQL_CLOSE + 1)
+#define M_SQL_RESTORE  (M_SQL_TONE_END + 1)
+#define M_SQL_TRIM     (M_SQL_RESTORE + 1)
+#define M_SQL_ADV      (M_SQL_TRIM + 1)
+#define M_SQL_RESET    (M_SQL_ADV + 1)
+#define M_COUNT        (M_SQL_RESET + 1)
 
 #define EXTRA_ITEM(id) [id - M_MENU_VERSION]
 static const SetItem_t EXTRA_ITEMS[] = {
@@ -1500,6 +1512,20 @@ static const SetItem_t EXTRA_ITEMS[] = {
 	EXTRA_ITEM(M_SIGNAL_STYLE)  = CHOICES("S-METER STYLE", &gSq3a.signal_style, 3, L_SIGNAL_STYLE),
 };
 static const SetItem_t STAR_PRESS_ITEM = BUTTON("* PRESS", K_STAR);
+static const char *const L_SQL_PROFILE[] = { "STANDARD", "CUSTOM" };
+static const SetItem_t RX_SQL_ITEMS[] = {
+	CHOICES("SQL PROFILE", &gRadioSql.custom, 2, L_SQL_PROFILE),
+	NUMBER("CTCSS MUTE", &gRadioSql.ctcss_cut, 15, 10, 10, "MS", SET_NUMBER),
+	NUMBER("NOISE MUTE", &gRadioSql.noise_cut, 15, 10, 10, "MS", SET_NUMBER),
+	NUMBER("RSSI MUTE", &gRadioSql.dip_cut, 25, 10, 10, "MS", SET_NUMBER),
+	NUMBER("RSSI DROP", &gRadioSql.dip_db, 15, 1, 2, "DB", SET_NUMBER),
+	NUMBER("SQL OPEN TIME", &gRadioSql.open, 25, 10, 10, "MS", SET_NUMBER),
+	NUMBER("SQL CLOSE TIME", &gRadioSql.close, 50, 10, 10, "MS", SET_NUMBER),
+	NUMBER("TONE CLOSE TIME", &gRadioSql.tone_close, 50, 10, 10, "MS", SET_NUMBER),
+	NUMBER("RX AUDIO RETURN", &gRadioSql.restore, 21, 10, 0, "MS", SET_NUMBER),
+	NUMBER("NOISE THRESHOLD", &gRadioSql.noise_trim, 17, 1, 8, "", SET_SIGNED),
+};
+_Static_assert(sizeof RX_SQL_ITEMS / sizeof RX_SQL_ITEMS[0] == M_SQL_ADV - M_SQL_PROFILE, "RX menu ids");
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1514,6 +1540,8 @@ static const SetItem_t *menu_setting(int id)
 		it = &EXTRA_ITEMS[id - M_MENU_VERSION];
 	else if (id == M_STAR_PRESS)
 		return &STAR_PRESS_ITEM;
+	else if (id >= M_SQL_PROFILE && id < M_SQL_ADV)
+		return &RX_SQL_ITEMS[id - M_SQL_PROFILE];
 	else
 		return 0;
 	return it->var ? it : 0;
@@ -1526,8 +1554,12 @@ static bool s_menu_all;                  /* show the visible rows as one numbere
  * CHANNEL holds what a channel keeps (SAVE CH writes it), and squelch. SYSTEM ends with the hidden items. */
 #define SI(n) (M_SET0 + (n))             /* SET_ITEMS row n */
 #define BT_ROW (MON_ENABLE && BT_LE_ENABLE)
-static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
-                                  M_STEP, M_SQL, M_ZONE, M_SCANADD, M_CHSAVE, M_CHDEL };
+static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
+                                  M_STEP, M_ZONE, M_SCANADD, M_CHSAVE, M_CHDEL };
+static const uint8_t SEC_RX[] = { M_SQL, M_RXTONE, M_VOL, M_RX_LEVEL, SI(28),
+                                 M_SQL_PROFILE, M_SQL_CTCSS, M_SQL_NOISE, M_SQL_ADV };
+static const uint8_t SEC_RX_ADV[] = { M_SQL_DIP, M_SQL_DIP_DB, M_SQL_TRIM, M_SQL_OPEN, M_SQL_CLOSE,
+                                     M_SQL_TONE_END, M_SQL_RESTORE, M_SQL_RESET };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE,
 	                                  SI(44), SI(45), M_MW_FAST, M_DW_RESUME, SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(31), M_MIC_COMPRESS };
@@ -1536,7 +1568,7 @@ static const uint8_t SEC_DISPLAY[] = {
 	SI(40), SI(46), SI(32), SI(38), M_BATT, SI(39), M_NAME, SI(34), M_MENU_VERSION, M_MENU_TEXT, M_SIGNAL_STYLE,
 };
 static const uint8_t SEC_SYS[] = {
-	M_VOL, M_RX_LEVEL, SI(1), SI(43), SI(28), SI(35), SI(12), M_TOT_SOUND,
+	SI(1), SI(43), SI(35), SI(12), M_TOT_SOUND,
 	M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
 	SI(13), M_LOCKPTT, M_BTNMAP, M_QUICK, SI(14), M_MENU_NUMBER,
 	M_TASKS,
@@ -1573,17 +1605,28 @@ static const Section_t SECTIONS[] = {
 	{ "BLUETOOTH", 0, 0, 1 },
 	{ "SYSTEM",   SEC_SYS,  sizeof SEC_SYS, 0 },     /* the hidden items are at its end */
 	{ "APPEARANCE", SEC_DISPLAY, sizeof SEC_DISPLAY, 0 },
+	{ "RECEIVE", SEC_RX, sizeof SEC_RX, 0 },
 	{ "BUTTON MAP", SEC_KEYS, sizeof SEC_KEYS, 0 },  /* a page of SYSTEM's, not on the first one */
+	{ "RX ADVANCED", SEC_RX_ADV, sizeof SEC_RX_ADV, 0 },
 };
 #define SEC_COUNT ((int)(sizeof SECTIONS / sizeof SECTIONS[0]))
-#define SEC_MAP    (SEC_COUNT - 1)       /* BUTTON MAP */
-#define SEC_SYSTEM (SEC_COUNT - 3)
-#define SEC_LOOK   (SEC_COUNT - 2)
-#define SEC_TOP    SEC_MAP               /* how many are on the first page, before ABOUT */
-/* Swap only the category screen. Global shortcuts and the remote protocol use the original order. */
+#define SEC_RX_MORE (SEC_COUNT - 1)
+#define SEC_MAP     (SEC_COUNT - 2)
+#define SEC_RECEIVE (SEC_COUNT - 3)
+#define SEC_LOOK    (SEC_COUNT - 4)
+#define SEC_SYSTEM  (SEC_COUNT - 5)
+static const uint8_t MENU_CATEGORIES[] = { 0, SEC_RECEIVE, 1, 2, 3, 4, SEC_LOOK, SEC_SYSTEM };
+#define SEC_TOP ((int)sizeof MENU_CATEGORIES)
 static int category_section(int row)
 {
-	return row == SEC_SYSTEM ? SEC_LOOK : row == SEC_LOOK ? SEC_SYSTEM : row;
+	return row < SEC_TOP ? MENU_CATEGORIES[row] : SEC_COUNT;
+}
+static uint8_t category_row(int section)
+{
+	for (int row = 0; row < SEC_TOP; row++)
+		if (MENU_CATEGORIES[row] == section)
+			return (uint8_t)row;
+	return SEC_TOP;
 }
 
 static int8_t  s_menu_sec = -1;          /* the section open; -1 = the first page */
@@ -1700,6 +1743,8 @@ static const char *menu_name(int i)
 	case M_ABOUT:   return "ABOUT";
 	case M_TASKS:   return "TASK MANAGER";
 	case M_BATCAL:  return "BATTERY CAL";
+	case M_SQL_ADV: return "RX ADVANCED";
+	case M_SQL_RESET: return "RESET SQL PROFILE";
 	case M_BTNMAP:  return "BUTTON MAP";
 	case M_SCANLIST: return "SCAN LIST";
 	case M_BT_PAIR:  return "BT PAIRING";
@@ -1922,8 +1967,28 @@ static const char *set_value(const SetItem_t *it, char *b)
 
 static void bt_switch(void);
 
+static bool replace_squelch(RadioSquelch_t cfg)
+{
+	RadioSquelch_t old = gRadioSql;
+	gRadioSql = cfg;
+	if (!gAppsFlashOk || SQ3A_SaveSquelch())
+		return true;
+	gRadioSql = old;
+	return false;
+}
+
 static bool set_setting(const SetItem_t *it, int at)
 {
+	unsigned rx_offset = (uintptr_t)it->var - (uintptr_t)&gRadioSql;
+	if ((uintptr_t)it->var - (uintptr_t)&gRadioSql < sizeof gRadioSql) {
+		RadioSquelch_t cfg = gRadioSql;
+		if (*it->var == at)
+			return true;
+		((uint8_t *)&cfg)[rx_offset] = (uint8_t)at;
+		if (it->var != &gRadioSql.custom)
+			cfg.custom = 1u;
+		return replace_squelch(cfg);
+	}
 	uint8_t was = *it->var;
 	if (it->var == &gSq3a.backlight_extended) {
 		/* Keep the stock byte readable by older firmware and codeplug editors. */
@@ -2234,7 +2299,8 @@ static const char *menu_value(int i, char *b)
 	case M_CHSAVE: case M_CHDEL: case M_SCANADD: return "NO SAVE";
 #endif
 	case M_SLEEPNOW: case M_BTNMAP: case M_SCANLIST: case M_BT_PAIR: case M_BT_LINK: case M_BT_BONDS:
-	case M_QUICK: return "PRESS MENU";
+	case M_QUICK: case M_SQL_ADV: return "PRESS MENU";
+	case M_SQL_RESET: return s_menu_edit ? "CONFIRM WITH MENU" : "PRESS MENU";
 	case M_NAME:
 		return s_menu_edit ? s_name_buf : gRadioName;
 	case M_ZONE:
@@ -2611,27 +2677,23 @@ static __attribute__((noinline)) void menu_change(int i, int dir)
 	RADIO_Apply();
 }
 
-typedef struct { const char *en, *pl; } MenuHelp_t;
 #include "ui/menu_help.inc"
 
 static const char *menu_description(unsigned id, char *description)
 {
-	const MenuHelp_t *help;
 	if (id == M_BATCAL && s_bat_action == BAT_CAL_INPUT)
 		return UI_Local("TYPE 0-100%. * DELETES A DIGIT.");
 	if (id == M_DW)
-		help = &WATCH_HELP[watch_mode()];
+		id = HELP_WATCH_0 + watch_mode();
 	else if (id == M_SCANMODE)
-		help = &SCAN_MODE_HELP[scanmode_index()];
+		id = HELP_SCAN_0 + scanmode_index();
 	else if (id == M_BSAVE)
-		help = &BAT_SAVE_HELP[s_bsave < sizeof BAT_SAVE_HELP / sizeof BAT_SAVE_HELP[0] ? s_bsave : 0];
+		id = HELP_SAVE_0 + (s_bsave < 4u ? s_bsave : 0u);
 	else if (id == M_BT_LINK)
 		return UI_Local("SHOWS THE CURRENT BLE LINK.");
 	else if (id == M_BT_BONDS)
 		return UI_Local("SHOWS BONDS SEEN BY THE RADIO.");
-	else
-		return menu_help_item(id, description);
-	return gSq3a.language ? help->pl : help->en;
+	return menu_help_item(id, description);
 }
 
 #define MENU_SCROLL_MS 250u
@@ -5422,6 +5484,16 @@ static __attribute__((noinline)) void menu_enter(void)
 	case M_BATCAL:
 		battery_cal_confirm();
 		return;
+	case M_SQL_ADV:
+		menu_open(SEC_RX_MORE, M_SQL_DIP);
+		return;
+	case M_SQL_RESET:
+		if (s_menu_edit) {
+			bool saved = replace_squelch(RADIO_SquelchStandard);
+			note(saved ? "SAVED" : "SAVE FAILED", saved ? COLOR_ACCENT : COLOR_TX);
+		}
+		s_menu_edit = !s_menu_edit;
+		return;
 	case M_SLEEPNOW:
 		s_sleep_now = true;              /* sleep_tick sleeps once MENU is let go */
 		go(SCREEN_MAIN);
@@ -5976,8 +6048,10 @@ static __attribute__((noinline)) void key_menu(KEY_Code_t k)
 			else
 				menu_open(SEC_SYSTEM, M_BTNMAP);
 		}
+		else if (s_menu_sec == SEC_RX_MORE)
+			menu_open(SEC_RECEIVE, M_SQL_ADV);
 		else {
-			s_menu_page_sel = (uint8_t)category_section(s_menu_sec);
+			s_menu_page_sel = category_row(s_menu_sec);
 			s_menu_sec = -1;
 			s_redraw = true;
 		}
@@ -6417,6 +6491,7 @@ static void help_buttons(const AppDef_t *app)
 
 static void draw_help(void)
 {
+	char app_help[UI_APP_HELP_SIZE];
 	const char *lines = gSq3a.language ? HELP_MAIN_PL : HELP_MAIN;
 	const char *more = 0, *title = UI_Local("SHORTCUTS");
 
@@ -6443,7 +6518,7 @@ static void draw_help(void)
 		bool builtin = s_app == &APP_UPDATE || s_app == &SIGNAL_VIEW;
 		title = builtin ? UI_Local(s_app->name) : UI_AppName(s_app->name);
 		lines = s_app == &SIGNAL_VIEW && gSq3a.language ? SIGNAL_VIEW_HELP_PL :
-		        builtin ? UI_Local(s_app->help) : UI_AppHelp(s_app->name, s_app->help);
+		        builtin ? UI_Local(s_app->help) : UI_AppHelp(s_app->name, s_app->help, app_help);
 		more = gSq3a.language ? HELP_APP_PL : HELP_APP;
 	}
 	UI_HelpBegin(title, s_help.top);
@@ -7171,6 +7246,7 @@ void APP_Init(void)
 	s_boot_eq = hidden_menu;             /* also lets the radio transmit under 5 % battery */
 	EXTFLASH_Init();
 	s_xf_ok = EXTFLASH_ReadId() == EXTFLASH_ID;
+	gRadioSql = RADIO_SquelchStandard;
 	if (s_xf_ok)
 		SQ3A_Load(mode_load());
 #if KEYTEST_ENABLE
@@ -9123,7 +9199,7 @@ static bool is_setting(int id)           /* a menu row that is a value to change
 {
 	switch (id) {
 	case M_SCAN: case M_TSCAN: case M_CHSAVE: case M_CHDEL: case M_SLEEPNOW: case M_TASKS: case M_BTNMAP: case M_ABOUT:
-	case M_SCANLIST: case M_QUICK: case M_BT_LINK: case M_BT_BONDS:
+	case M_SCANLIST: case M_QUICK: case M_BT_LINK: case M_BT_BONDS: case M_SQL_ADV: case M_SQL_RESET:
 #if KEYTEST_ENABLE
 	case M_KEYTEST:
 #endif

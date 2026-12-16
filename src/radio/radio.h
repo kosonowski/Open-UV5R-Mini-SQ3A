@@ -46,6 +46,30 @@ typedef struct {
 	                           * the radio core ignores it (the app parks the BK4819, RADIO_Park) */
 } Vfo_t;
 
+typedef struct {
+	uint8_t custom;
+	uint8_t ctcss_cut, noise_cut, dip_cut, dip_db, open, close, tone_close, restore, noise_trim;
+} RadioSquelch_t;
+extern const RadioSquelch_t RADIO_SquelchStandard;
+extern RadioSquelch_t gRadioSql;
+
+enum {
+	RX_TRACE_SQL = 1u, RX_TRACE_TONE = 2u, RX_TRACE_TONE_SET = 4u,
+	RX_TRACE_NOISE = 8u, RX_TRACE_DIP = 16u, RX_TRACE_AUDIO = 32u,
+	RX_TRACE_MUTED = 64u, RX_TRACE_OPEN = 128u
+};
+typedef struct {
+	uint32_t ms, freq;
+	uint16_t seq, rssi;
+	uint8_t flags, noise;
+} RxTraceEvent_t;
+#if DEBUGGING || REMOTE_ENABLE
+void RADIO_RxTraceStart(void);
+void RADIO_RxTraceStop(void);
+bool RADIO_RxTraceKeep(void);
+bool RADIO_RxTraceNext(RxTraceEvent_t *event);
+#endif
+
 extern Vfo_t gVfo;
 extern const uint16_t RADIO_Steps[];    /* 10 Hz units */
 extern const uint8_t  RADIO_StepCount;

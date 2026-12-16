@@ -2,6 +2,10 @@
 
 ## Niewydane
 
+## S.1.50 · 16 grudnia 2026
+
+- Nowa kategoria **Odbiór** grupuje bramkę, ton RX, głośność, wyrównanie dźwięku i AM FIX. Profil **Własny** pozwala dostroić wyciszanie po zaniku tonu, wzroście szumu FM i spadku sygnału. Programator pokazuje przebieg odbioru na żywo w **Diagnostyce RX**.
+
 - Krótkie naciśnięcie gwiazdki można przypisać w Mapie klawiszy. Domyślna akcja to **Następna strefa**, a długie przytrzymanie blokuje klawiaturę.
 
 - Akcję **Następna strefa** można przypisać do wybranego skrótu w Mapie klawiszy, także do przełączania stref podczas skanowania.

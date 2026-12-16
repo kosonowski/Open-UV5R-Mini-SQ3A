@@ -8,12 +8,12 @@ const maxRows = 300;
 export function diagnosticsTimeline(list, empty) {
   let follow = 0;
   return {
-    add(text, at = new Date().toISOString()) {
+    add(text, at = new Date().toISOString(), stamp = null) {
       const pin = list.hidden || list.scrollHeight - list.scrollTop - list.clientHeight < 24;
       const item = document.createElement('li');
       const time = document.createElement('time');
       time.dateTime = at;
-      time.textContent = clock.format(new Date(at));
+      time.textContent = stamp ?? clock.format(new Date(at));
       const message = document.createElement('span');
       message.textContent = text;
       item.append(time, message);

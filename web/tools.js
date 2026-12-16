@@ -9,7 +9,7 @@ import { fontToGlyphs, drawPreview, drawMenuPreview, CELL_MIN, CELL_MAX, WIDTH_M
 import { updating, hasApp } from './apps.js?v=0217';
 import { t } from './lib/remote-locale.js';
 import { language, number } from './lib/locale.js';
-import { radioGroups, radioSetting } from './lib/radio-settings-guide.js';
+import { radioGroups, radioSetting } from './lib/radio-settings-guide.js?v=rxdiag';
 import { transferProblem } from './lib/transfer-locale.js';
 import { downloadFile } from './lib/android-link.js?v=0217';
 import radioLabels from './lib/radio-labels-pl.js';

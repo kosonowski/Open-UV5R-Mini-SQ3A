@@ -284,9 +284,25 @@ Jeśli w trakcie tej pauzy nadasz przyciskiem PTT drugiej strony, radio będzie 
 
 Pozostałe sekundy widać w górnym pasku. Po wznowieniu nasłuchu ten sam obszar ponownie pokazuje oznaczenie **DW**.
 
-### Wyciszenie końca odbioru z CTCSS
+### Odbiór i bramka szumów
 
-Jeśli odbiór kanału wymaga tonu CTCSS, radio wycisza głośnik po około 50 ms od chwili, gdy dekoder przestaje wykrywać ton. Przemiennik może w tym czasie wciąż nadawać nośną. Gdy ton wróci przed zamknięciem odbioru, dźwięk wraca od razu. Przy bramce szumów ustawionej na 0 lub podczas ręcznego odsłuchu blokada tonu jest pomijana.
+W **MENU → ODBIÓR** są poziom bramki wybranego kanału lub VFO, ton RX, głośność, **Wyrównanie RX** oraz **AM FIX**. Profil **Standard** stosuje dotychczasowe czasy firmware. Zmiana progu lub czasu przełącza na profil **Własny**. Profil i jego progi dotyczą całego radia, również Dual Watch i Multiwatch. Po powrocie do Standardu radio pamięta wartości Własnego. W **ZAAWANSOWANE RX** można też przywrócić domyślne wartości.
+
+| Ustawienie | Zakres | Standard |
+| --- | --- | --- |
+| Zanik CTCSS | 10–150 ms | 50 ms |
+| Wyciszanie szumu FM | 10–150 ms | 30 ms |
+| Wyciszanie po spadku RSSI | 10–250 ms | 100 ms |
+| Spadek RSSI | 2–16 dB | 8 dB |
+| Korekta progu szumu | −8 do +8 kroków wskaźnika układu | 0 |
+| Otwarcie bramki | 10–250 ms | 30 ms |
+| Zamknięcie bramki | 10–500 ms | 150 ms |
+| Zamknięcie po zaniku tonu RX | 10–500 ms | 200 ms |
+| Powrót dźwięku po wyciszeniu | 0–200 ms | 0 ms |
+
+Wyciszenie dźwięku i zakończenie odbioru mają osobne czasy. Szybkie wyciszenie po tonie wymaga CTCSS ustawionego także po stronie RX. Przy SQL 0 i w trybie Monitor radio prowadzi otwarty odsłuch, więc omija wyciszanie końca odbioru.
+
+W programatorze otwórz **Diagnostyka → Diagnostyka RX → Rozpocznij**. Oś czasu używa znaczników z radia i pokazuje zmiany bramki, tonu, szumu, sygnału i dźwięku. Do porównania na przemienniku zarejestruj kilka zakończeń nadawania na profilu Standard, potem zmień jeden parametr i powtórz próbę.
 
 ### Dekoder DTMF
 

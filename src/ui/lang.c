@@ -54,7 +54,18 @@ const char *UI_AppShortcutName(const char *id, const char *shortcut)
 	return shortcut;
 }
 
-const char *UI_AppHelp(const char *id, const char *help)
+static char *app_help_char(char *out, uint8_t code)
+{
+	while (code < 0x20u || code >= 0x89u) {
+		const uint8_t *pair = app_help_pairs[code < 0x20u ? 118u + code : code - 0x89u];
+		out = app_help_char(out, pair[0]);
+		code = pair[1];
+	}
+	*out++ = code == 0x7fu ? '\n' : (char)code;
+	return out;
+}
+
+const char *UI_AppHelp(const char *id, const char *help, char out[UI_APP_HELP_SIZE])
 {
 	if (!gSq3a.language || !id || !help)
 		return help;
@@ -63,8 +74,14 @@ const char *UI_AppHelp(const char *id, const char *help)
 		key = (key ^ (uint8_t)*p) * 16777619u;
 	for (unsigned i = 0; i < sizeof app_labels / sizeof app_labels[0]; ++i) {
 		const AppLocale_t *app = &app_labels[i];
-		if (key == app->help_key && text_cmp(id, app->id) == 0)
-			return app_locale_text + (app->help_flags & (APP_LOCALE_NATIVE - 1u));
+		if (key == app->help_key && text_cmp(id, app->id) == 0) {
+			const uint8_t *text = app_help_text + (app->help_flags & (APP_LOCALE_NATIVE - 1u));
+			char *end = out;
+			while (*text)
+				end = app_help_char(end, *text++);
+			*end = 0;
+			return out;
+		}
 	}
 	return help;
 }

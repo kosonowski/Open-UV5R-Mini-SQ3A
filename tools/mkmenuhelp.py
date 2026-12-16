@@ -67,7 +67,7 @@ def generate():
         offset += len(en) + len(pl) + 2
     longest = max(len(caption(part)) for row in rows for part in row[1:])
     lines += [";", "", f"#define MENU_HELP_BUFFER {longest + 1}u",
-              "", "static const uint16_t menu_help_offsets[M_COUNT] = {", *offsets, "};", ""]
+              "", "static const uint16_t menu_help_offsets[HELP_TOTAL] = {", *offsets, "};", ""]
     assert offset < 65536
     return '\n'.join(lines)
 

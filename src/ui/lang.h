@@ -3,6 +3,7 @@
 #define UI_LANG_H
 
 #include <stdint.h>
+#include "ui/app_help_size.h"
 
 #define PL_A "\200"
 #define PL_C "\201"
@@ -17,7 +18,7 @@
 const char *UI_Local(const char *text);
 const char *UI_AppName(const char *id);
 const char *UI_AppShortcutName(const char *id, const char *shortcut);
-const char *UI_AppHelp(const char *id, const char *help);
+const char *UI_AppHelp(const char *id, const char *help, char out[UI_APP_HELP_SIZE]);
 void UI_AppTextScope(const char *id, uintptr_t base, unsigned size);
 
 #if defined(SPLIT_IMAGE) && SPLIT_IMAGE && !CORE_BUILD
