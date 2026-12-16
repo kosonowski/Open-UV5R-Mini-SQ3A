@@ -250,6 +250,7 @@ flashimg: ufw
 check:
 	$(PYTHON) tools/mkassets.py --check
 	$(PYTHON) tools/mkapplocale.py --check
+	$(PYTHON) tools/mkmenuhelp.py --check
 	$(PYTHON) tools/mkapi.py --check
 	$(PYTHON) tests/app_locale_host.py
 	$(PYTHON) tests/help_host.py

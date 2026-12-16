@@ -29,9 +29,11 @@ void SQ3A_Load(void)
 		gSq3a.dw_resume_s = (uint8_t)(r[6] - 1u);
 	if (r[7] >= SQ3A_BAT_FULL_MIN && r[7] <= 100u)
 		gSq3a.battery_full = r[7];
-	/* 0 and 1 predate menu numbering. Bit 1 selects local numbers, bit 2 mutes TOT. */
-	gSq3a.menu_by_section = r[8] == 2u || r[8] == 6u;
-	gSq3a.tot_sound = r[8] != 4u && r[8] != 6u;
+	/* 0 and 1 predate menu numbering. Ignore erased and reserved bits. */
+	uint8_t menu = r[8] <= 15u ? r[8] : 0;
+	gSq3a.menu_by_section = (menu & 2u) != 0;
+	gSq3a.tot_sound = (menu & 4u) == 0;
+	gSq3a.menu_large = (menu & 8u) != 0;
 	gSq3a.scan_preview = r[9] != 1;
 	gSq3a.boot_picture = r[10] == 1;
 	gSq3a.signal_readout = r[11] == 1 ? SQ3A_SIGNAL_OFF : SQ3A_SIGNAL_BOTH;
@@ -69,7 +71,7 @@ bool SQ3A_Save(void)
 #if SETTINGS_ENABLE_SAVE
 	const uint8_t r[CHANNEL_SIZE] = { 'S', 'Q', 'L', '1', gSq3a.language, !gSq3a.dtmf_rx,
 	                                 (uint8_t)(gSq3a.dw_resume_s + 1u), gSq3a.battery_full,
-	                                 (uint8_t)(gSq3a.menu_by_section * 2u + !gSq3a.tot_sound * 4u),
+	                                 (uint8_t)(gSq3a.menu_by_section * 2u + !gSq3a.tot_sound * 4u + gSq3a.menu_large * 8u),
 	                                 !gSq3a.scan_preview, gSq3a.boot_picture,
 	                                 !gSq3a.signal_readout, gSq3a.signal_readout, (uint8_t)(gSq3a.awake_led_period + 1u),
 	                                 (uint8_t)(gSq3a.mw_resume_s + 1u), gSq3a.key_tone,

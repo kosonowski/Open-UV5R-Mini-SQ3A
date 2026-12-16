@@ -17,6 +17,7 @@
 #include <stdint.h>
 
 #define UI_MENU_ROWS 7
+#define UI_MENU_LARGE_ROWS 5
 
 /* Both the keypad and the LCD use the width needed by the current list. */
 static inline uint8_t UI_MenuDigits(unsigned count) { return count > 99u ? 3u : 2u; }
@@ -51,5 +52,6 @@ uint8_t UI_MenuTop(uint8_t sel);
  * Draw it whole (full = true) when the title, the row texts or the number of rows change, and after another screen has
  * drawn over the panel. */
 void    UI_MenuDraw(const UiMenu_t *m, bool full);
+void    UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_step);
 
 #endif

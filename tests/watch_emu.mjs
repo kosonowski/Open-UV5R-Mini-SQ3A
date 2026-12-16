@@ -3,6 +3,8 @@
 //   node tests/watch_emu.mjs            all watch tests
 //   node tests/watch_emu.mjs --scan-display   scan and display timing only
 //   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
+//   node tests/watch_emu.mjs --mw-back        A/B interrupts B reception for the resume delay
+//   node tests/watch_emu.mjs --reverse-badge  compact Reverse indicator on the main screen
 //   node tests/watch_emu.mjs --mw-return      Multiwatch return channel and preference persistence
 //   node tests/watch_emu.mjs --mw-ptt-b       listen on the repeater output after PTT-B
 //   node tests/watch_emu.mjs --ptt-matrix     A/B receive and PTT across watch modes
@@ -98,6 +100,71 @@ class Emu extends LineLink {
 
 
 const freqs = rows => rows.map(x => /freq (\S+)/.exec(x)[1]).filter((f, i, all) => i === 0 || f !== all[i - 1]);
+
+if (process.argv.includes('--mw-back')) {
+  const file = 'build/tmp/watch_mw_back.bin';
+  const flash = Buffer.alloc(0x200000, 0xFF);
+  flash.set(encodeChannel(newChannel({ name: 'ACTIVE B', rx: 14535000, tx: 14475000 })));
+  writeFileSync(file, flash);
+  const r = new Emu(file, true, true, true);
+  const screen = async () => (await r.cmd('screen')).join('\n');
+
+  try {
+    await r.setting('LANGUAGE', 0);
+    await r.setting('BAT SAVE', 0);
+    await r.setting('A/B', 0);
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('MW RESUME', 3);
+    await r.mode(3);
+    await r.wait(4100); // let the startup notice clear before checking the status line
+    await r.control('RX 14535000 174');
+    await r.wait(1500);
+    const onB = await screen();
+    const heldB = r.speaker && onB.includes('MW: RX ON VFO-B');
+    check(heldB, 'Multiwatch has locked on the B carrier');
+    if (!heldB) console.log(await r.state(), onB, 'speaker:', r.speaker);
+    await r.key('AB');
+    const onA = await screen();
+    const returnedA = !r.speaker && onA.includes('MW: RESUME IN');
+    check(returnedA, 'A/B releases B and shows the resume countdown');
+    if (!returnedA) console.log(await r.state(), onA, 'speaker:', r.speaker);
+    check(freqs(await r.samples(1400)).join() === '145.200', 'the receiver stays on A through the configured pause');
+    await r.wait(2100);
+    check(r.speaker && (await r.state()).includes('freq 145.350 RX'), 'B reception resumes after the pause');
+    check((await r.row('A/B')).value === 'A', 'the configured side remains A');
+  } finally { r.end(); }
+  process.exit(bad ? 1 : 0);
+}
+
+if (process.argv.includes('--reverse-badge')) {
+  const file = 'build/tmp/watch_reverse_badge.bin';
+  const flash = Buffer.alloc(0x200000, 0xFF);
+  flash.set(encodeChannel(newChannel({ name: 'REPEATER', rx: 43920000, tx: 43160000 })));
+  writeFileSync(file, flash);
+  const r = new Emu(file, true, true);
+  const toggle = async () => { await r.key('#'); await r.key('AB'); };
+
+  try {
+    await r.setting('BAT SAVE', 0);
+    await r.mode(1);
+    await r.setting('CHANNEL TAGS', 2);
+    if ((await r.state()).includes(' VFO ')) await r.key('VM');
+    for (const digit of '001') await r.key(digit);
+    const original = await r.shot('reverse_off');
+    await toggle();
+    check((await r.state()).includes('freq 431.600'), 'Reverse tunes the repeater input');
+    const on = await r.shot('reverse_on');
+    const badge = (frame) => Array.from({ length: 8 }, (_, row) => {
+      const start = ((row + 1) * 128 + 80) * 4;
+      return frame.slice(start, start + 24);
+    }).join('');
+    check(badge(on) !== badge(original), 'Reverse draws a badge in the upper label');
+    await toggle();
+    check((await r.state()).includes('freq 439.200'), 'the second toggle restores the original frequency');
+    check(badge(await r.shot('reverse_restored')) === badge(original), 'the badge disappears when Reverse is off');
+  } finally { r.end(); }
+  process.exit(bad ? 1 : 0);
+}
 
 if (process.argv.includes('--focus')) {
   const file = 'build/tmp/watch_focus.bin';
@@ -576,7 +643,7 @@ async function checkMultiwatchSwitch() {
     const power = await r.row('TX POWER');
     await r.setting('TX POWER', power.value === 'HIGH' ? 1 : 0);
     await r.key('AB');
-    await r.wait(1050); // let the save confirmation clear from the bottom line
+    await r.wait(4100); // let the save confirmation clear from the bottom line
     check((await r.cmd('screen')).join('\n').includes('MULTIWATCH PAUSED'), 'returning to A restores the intentional pause');
     check(!(await crossedTx(r, 'mw_switch_power')), 'working B power changes do not incorrectly block TX on the saved repeater');
     await pressB(r);

@@ -12,8 +12,7 @@
 
 static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale, uint8_t width)
 {
-#if !CORE_BUILD
-	/* One LCD cell per letter, including when a custom ASCII system font is installed. */
+	/* Boot and system screens use the same Polish glyphs. */
 	static const uint8_t polish[][5] = {
 		{0x3E,0x09,0x09,0x49,0xBE}, /* Ą */
 		{0x78,0x84,0x86,0x85,0x48}, /* Ć */
@@ -29,15 +28,14 @@ static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, ui
 	const uint8_t *local = letter < sizeof polish / sizeof polish[0] ? polish[letter] : 0;
 	if (local)
 		c = "ACELNOSZZ"[letter];        /* cable text stays ASCII; the pixel capture preserves accents */
-#endif
 	if (c >= 'a' && c <= 'z')
 		c -= 'a' - 'A';
 	if (c < FONT_FIRST || c > FONT_LAST)
 		c = '?';
-	const uint8_t *glyph = gFont5x7[c - FONT_FIRST];
+	const uint8_t *glyph = local ? local : gFont5x7[c - FONT_FIRST];
 	uint8_t glyph_w = 5, glyph_h = 8;
 #if !CORE_BUILD
-	const uint8_t *custom = local ? local : UFONT_SysGlyph(c, &glyph_w, &glyph_h);
+	const uint8_t *custom = local ? 0 : UFONT_SysGlyph(c, &glyph_w, &glyph_h);
 	if (custom)
 		glyph = custom;
 #endif

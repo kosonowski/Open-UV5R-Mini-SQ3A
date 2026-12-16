@@ -94,6 +94,44 @@ const englishImage = Buffer.from(image);
 englishImage[sq3aOffset + 4] = 0;
 writeFileSync(english, englishImage);
 
+if (process.argv.includes('--large-text')) {
+  const saved = dir + '/large-text.bin';
+  let radio = new Radio(legacy);
+  const setting = async () => {
+    const { sections } = await readConf(radio);
+    const display = sections.find(s => s.name === 'DISPLAY');
+    return (await readSection(radio, display.id)).find(row => row.name === 'MENU TEXT');
+  };
+  try {
+    assert.equal((await setting()).value, 'STANDARD');
+    await radio.keys('MENU', '7', '1', '6', 'MENU');
+    await radio.screen('ROZMIAR TEKSTU', 'STANDARDOWY');
+    await radio.keys('UP', 'MENU');
+    assert.equal((await setting()).value, 'LARGE');
+    await radio.save(saved);
+    assert.equal(readFileSync(saved)[sq3aOffset + 8], 10);
+  } finally { radio.stop(); }
+
+  radio = new Radio(saved);
+  try {
+    assert.equal((await setting()).value, 'LARGE');
+    await radio.keys('MENU', '7');
+    const first = await radio.frame();
+    await radio.wait(780);
+    const scrolled = await radio.frame();
+    const rowStart = 13 * 128 * 2, rowEnd = 29 * 128 * 2, listEnd = 98 * 128 * 2;
+    assert.notDeepEqual(first.subarray(rowStart, rowEnd), scrolled.subarray(rowStart, rowEnd));
+    assert.deepEqual(first.subarray(rowEnd, listEnd), scrolled.subarray(rowEnd, listEnd));
+    if (process.argv.includes('--capture')) {
+      mkdirSync('build/ui', { recursive: true });
+      writeFileSync('build/ui/menu_large.hex', first.toString('hex'));
+      writeFileSync('build/ui/menu_large_scrolled.hex', scrolled.toString('hex'));
+    }
+    console.log('ok: larger menu text persists and only the highlighted label scrolls');
+  } finally { radio.stop(); }
+  process.exit(0);
+}
+
 if (process.argv.includes('--save-notice')) {
   const radio = new Radio(legacy);
   const icon = async () => (await radio.frame()).readUInt16BE((128 * 118 + 118) * 2);

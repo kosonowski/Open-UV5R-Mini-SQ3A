@@ -706,8 +706,13 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		} else
 			ST7735S_FillRect(0, (uint8_t)line, LCD_WIDTH, 1, !v->single && active ? COLOR_ACCENT : COLOR_BAR);
 	}
-	if (full || active != was || differ(s->label, o->label))
-		UI_PrintPadded(s->label[0] ? s->label : "VFO", 14, (uint8_t)(y + 2), active ? COLOR_TEXT : COLOR_DIM, COLOR_BG, 12);
+	if (full || active != was || differ(s->label, o->label) || (tags_off && s->reverse != o->reverse)) {
+		bool reverse = tags_off && s->reverse;
+		UI_PrintPadded(s->label[0] ? s->label : "VFO", 14, (uint8_t)(y + 2),
+		               active ? COLOR_TEXT : COLOR_DIM, COLOR_BG, reverse ? 11 : 12);
+		if (reverse)
+			UI_PrintString("R", 80, (uint8_t)(y + 2), COLOR_WARN, COLOR_BG, 1);
+	}
 	bool mic = v->mic && s->state == UI_STATE_TX;
 	bool old_mic = s_shown.mic && o->state == UI_STATE_TX;
 	bool scale = v->signal_readout && !mic;

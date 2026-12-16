@@ -1,5 +1,8 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Larger, scrolling radio menu text and a Reverse indicator": "Duży tekst menu z przewijaniem oraz wskaźnik Reverse",
+  "A/B returns to VFO-A during Multiwatch reception on B": "A/B wraca na VFO-A podczas odbioru Multiwatch na B",
+  "Polish characters on the installation progress screen": "Polskie znaki na ekranie postępu instalacji",
   "Single VFO adds larger names, RX/TX history and a graph": "Jedno VFO ma większe nazwy, historię RX/TX i wykres",
   "Multiwatch timer is green on receive and red on transmit": "Licznik MW jest zielony przy odbiorze i czerwony przy TX",
   "RX volume correction for each memory channel": "Korekta głośności RX dla każdego kanału pamięci",

@@ -33,39 +33,32 @@ static const MenuHelp_t BAT_SAVE_HELP[] = {
 #undef BAT_SAVE_HELP_PL
 #undef BAT_SAVE_HELP_EN
 
-/* The two descriptions share one 16-bit offset per menu item. Zero marks an unused entry. */
-#define HELP_FIELD_(line) item_##line
-#define HELP_FIELD(line) HELP_FIELD_(line)
-typedef struct {
-#define HELP(id, en, pl) char HELP_FIELD(__LINE__)[sizeof(en) + sizeof(pl)];
-#include "ui/menu_help_text.inc"
-#undef HELP
-} MenuHelpText_t;
+#include "ui/menu_help_data.inc"
 
-static const MenuHelpText_t menu_help_text = {
-#define HELP(id, en, pl) en "\0" pl,
-#include "ui/menu_help_text.inc"
-#undef HELP
-};
+/* Dictionary bytes expand to pairs of earlier bytes. Source characters are below 0x90. */
+static char *menu_help_char(char *out, uint8_t c)
+{
+	while (c >= 0x90u) {
+		const uint8_t *pair = menu_help_pairs[c - 0x90u];
+		out = menu_help_char(out, pair[0]);
+		c = pair[1];
+	}
+	*out++ = (char)c;
+	return out;
+}
 
-static const uint16_t menu_help_offsets[M_COUNT] = {
-#define HELP(id, en, pl) [id] = offsetof(MenuHelpText_t, HELP_FIELD(__LINE__)) + 1u,
-#include "ui/menu_help_text.inc"
-#undef HELP
-};
-#undef HELP_FIELD
-#undef HELP_FIELD_
-
-_Static_assert(sizeof menu_help_text <= UINT16_MAX, "menu help offsets must fit");
-
-static const char *menu_help_item(unsigned id)
+static const char *menu_help_item(unsigned id, char *out)
 {
 	uint16_t offset = menu_help_offsets[id];
 	if (!offset)
 		return 0;
-	const char *text = (const char *)&menu_help_text + offset - 1u;
+	const uint8_t *text = menu_help_text + offset - 1u;
 	if (gSq3a.language)
 		while (*text++)
 			;
-	return text;
+	char *end = out;
+	while (*text)
+		end = menu_help_char(end, *text++);
+	*end = 0;
+	return out;
 }

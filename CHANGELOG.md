@@ -2,6 +2,11 @@
 
 ## Niewydane
 
+- **Wyświetlanie → Rozmiar tekstu** udostępnia większe nazwy w menu radia. Długa zaznaczona pozycja przewija się.
+- Przy wyłączonej belce ikon **R** nad S-metrem wskazuje włączony Reverse.
+- **A/B** przerywa odbiór znaleziony przez Multiwatch na B i wraca na VFO-A na czas ustawiony w ustawieniu **Powrót MW**.
+- Ekran instalowania aktualizacji na radiu wyświetla polskie znaki zgodnie z językiem radia.
+
 - W mobilnym programatorze przycisk aktualizacji systemu jest przypięty do dołu ekranu, a pływające okno pokazuje postęp pobierania kompilatora, kompilacji i przesyłania do radia.
 
 ## S.1.42 · 16 grudnia 2026

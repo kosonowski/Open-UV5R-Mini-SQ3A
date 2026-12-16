@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Display → Menu Text** offers larger labels. Long highlighted labels scroll.
+- When VFO tags are off, **R** above the signal meter indicates Reverse.
+- Pressing **A/B** during Multiwatch reception on B returns to VFO-A for the configured Multiwatch resume delay.
+- The firmware installation screen displays Polish characters when the radio is set to Polish.
+
 - The mobile programmer pins the firmware update button to the bottom of the screen and shows compiler downloads, build and radio transfer in a floating progress card.
 
 ## S.1.42 · 16 December 2026

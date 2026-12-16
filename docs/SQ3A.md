@@ -40,6 +40,8 @@ Po zatwierdzeniu aktualizacji radio wyłącza odbiornik VHF/UHF i wycisza głoś
 - **Instalator na komputerze**. Polecenie `python tools/uv5r_flasher.py --lang pl` otwiera polskie okno. Bez parametru wybiera język z ustawień systemowych. Dzienniki protokołu, interfejs CLI i szczegóły błędów bibliotek pozostają po angielsku.
 - **Radiotelefon**. W angielskim menu wybierz **MENU → DISPLAY → LANGUAGE → POLSKI**. Powrót przez **MENU → WYŚWIETLANIE → JĘZYK → ENGLISH**. Tryby menu, lista skanowania i aplikacje korzystają z polskich znaków. System tłumaczy nazwy i pomoc klawiszy 50 dodatkowych modułów oraz ich rozpoznane stałe etykiety. Zakres weryfikacji i pozostałe teksty opisuje [audyt lokalizacji](SQ3A-LOCALIZATION.md).
 
+W języku polskim ekran postępu na radiu pokazuje **TRWA AKTUALIZACJA** i **NIE WYŁĄCZAJ RADIA**. Za ten ekran odpowiada rdzeń startowy. Jeśli używasz starszego rdzenia i nadal widzisz angielski komunikat, potrzebna jest pełna instalacja przewodowa, która wymienia również rdzeń.
+
 ## Menu v2 na radiu
 
 Wejdź do sekcji menu, zaznacz ustawienie i naciśnij **MENU**. Na osobnym ekranie zobaczysz nazwę parametru, jego wartość i opis działania. Opis używa języka radia. Na przykład w **Trybie odsłuchu** zmienia się wraz z wyborem Single VFO, Single Watch, Dual Watch lub Multiwatch VFO-B.
@@ -48,11 +50,13 @@ Strzałki zmieniają wartość, **MENU** zatwierdza lub kończy edycję, a **EXI
 
 W **MENU → WYŚWIETLANIE → WERSJA MENU** wybierz domyślne **V2 Z OPISEM** albo **V1 KLASYCZNE**, gdzie edycja odbywa się na liście. Zatwierdź wybór klawiszem **MENU**. Radio zapamięta go po wyłączeniu.
 
+W **MENU → WYŚWIETLANIE → ROZMIAR TEKSTU** wybierz **DUŻY**, aby zobaczyć pięć pozycji menu z większymi nazwami. Gdy zaznaczona nazwa się nie mieści, po chwili zacznie się przewijać. **STANDARDOWY** pokazuje siedem pozycji naraz.
+
 W **WYŚWIETLANIU** znajdziesz podświetlenie, wygląd VFO, S-metr, wskaźnik baterii, ekran startowy, język i wersję menu. **SYSTEM** zawiera dźwięk, kalibrację akumulatora, zasilanie, klawisze i diagnostykę. **System → Dźwięk TOT** włącza lub wyłącza lokalny sygnał po odcięciu nadawania. Domyślnie sygnał jest włączony.
 
 Gdy przeglądasz menu, **A/B** przełącza między kategoriami a widokiem **CAŁE MENU**. W tym widoku wpisz numer pozycji z listy, np. `88`, i naciśnij **MENU**, aby ją otworzyć. Jeżeli po wpisaniu krótszego numeru ekran nadal pokazuje podkreślenie, pierwsze **MENU** zatwierdzi numer. Menu otwiera listę kategorii, a pozycje w działach mają domyślnie wspólną numerację. **System → Numeracja menu** pozwala przełączyć numerację na osobną dla każdego działu.
 
-W **MENU → WYŚWIETLANIE → STYL IKON VFO** tryb **KLASYCZNY** pokazuje pełne kolorowe tła, a **DELIKATNY** kolorowe napisy na stonowanym tle. W widoku dwóch VFO **WYŁ.** ukrywa belkę, powiększa litery, centruje nazwę w pionie i pogrubia skalę S-metru. Obok nazwy lub częstotliwości nadal widać moc nadawania **H** lub **L**, a na kanale odbiorczym przekreślone **TX**. Przy ustawieniu **WYŁ.** jedno VFO wyświetla klasyczne oznaczenia.
+W **MENU → WYŚWIETLANIE → STYL IKON VFO** tryb **KLASYCZNY** pokazuje pełne kolorowe tła, a **DELIKATNY** kolorowe napisy na stonowanym tle. W widoku dwóch VFO **WYŁ.** ukrywa belkę, powiększa litery, centruje nazwę w pionie i pogrubia skalę S-metru. Obok nazwy lub częstotliwości nadal widać moc nadawania **H** lub **L**, a na kanale odbiorczym przekreślone **TX**. Przy odwróconych częstotliwościach odbioru i nadawania nad S-metrem właściwego VFO pojawia się **R**. Przy ustawieniu **WYŁ.** jedno VFO wyświetla klasyczne oznaczenia.
 
 Po zapisie do pamięci w prawym dolnym rogu na chwilę pojawia się dyskietka. Skróty pokazują na dole wynik działania, np. wybraną moc nadawania. Po zapisaniu kanału komunikat podaje jego numer.
 
@@ -255,6 +259,8 @@ Ikona obok strony B oznacza Multiwatch podczas pracy na A. Mała linia pokazuje 
 PTT-A przerywa skan B i korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. Przy wybranym B w zwykłym Dual Watch PTT-A również nadaje na A, a po zwolnieniu przycisku wybór B pozostaje. W pracy Multiwatch odliczanie do wznowienia skanu zaczyna się po ustaniu nośnej na A. Jeśli nośna powróci, odliczanie zaczyna się od nowa po jej zaniku.
 
 ### Powrót Multiwatch i wybór kanału
+
+Jeśli słuchasz stacji znalezionej przez Multiwatch na B, naciśnij **A/B**, aby od razu wrócić do nasłuchu A. Radio zacznie ponownie skanować listę B po czasie ustawionym w **SKANOWANIE → POWRÓT MW**. Gdy w tym czasie pojawi się sygnał na A, radio poczeka do jego zakończenia i odliczy tę samą przerwę ponownie.
 
 Gdy Multiwatch zatrzyma się na sygnale B, radio pokazuje ten kanał z oznaczeniem **OST. RX**. Podczas odbioru i odliczania do wznowienia skanu **PTT-B** korzysta z jego ustawień, w tym z częstotliwości wejściowej przemiennika.
 

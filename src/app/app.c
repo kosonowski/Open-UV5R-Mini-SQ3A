@@ -673,6 +673,14 @@ static void since_text(UiSide_t *u, uint32_t freq, int ch)
 	*p = 0;
 }
 
+/* Reverse belongs to the shown channel and frequency pair, not to the scan tuner. */
+static struct { uint32_t rx, tx; int ch; } s_reverse[2] __attribute__((section(".ui_bss.main")));
+
+static bool reverse_active(unsigned n, const Vfo_t *v, int ch)
+{
+	return s_reverse[n].rx == v->freq && s_reverse[n].tx == v->tx_freq && s_reverse[n].ch == ch;
+}
+
 static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, const char *name)
 {
 	char b[8], t[8];
@@ -742,6 +750,7 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 		copy_text(u->label, n == s_active && BCAST_Name() ? BCAST_Name() : UI_Local("BROADCAST"), sizeof u->label);
 	u->high_power = vf->power == POWER_HIGH;
 	u->rx_only = vf->rx_only;
+	u->reverse = reverse_active(n, vf, mr ? ch : -1);
 	u->squelch = vf->squelch;
 	u->shift = (int8_t)(!vf->tx_freq || vf->tx_freq == vf->freq ? 0 : vf->tx_freq > vf->freq ? 1 : -1);
 	u->tone_kind = UI_TONE_NONE;
@@ -1377,6 +1386,7 @@ static const char *const L_CHANNEL_TAGS[] = { "CLASSIC", "SUBTLE", "OFF" };
 static const char *const L_SINGLE_VIEW[] = { "RX/TX HISTORY", "CLASSIC", "HISTORY + GRAPH" };
 static const char *const L_MENU_VERSION[] = { "V1 CLASSIC", "V2 DETAILS" };
 static const char *const L_MENU_NUMBER[] = { "GLOBAL", "BY SECTION" };
+static const char *const L_MENU_TEXT[] = { "STANDARD", "LARGE" };
 #define SET_COUNT  ((int)(sizeof SET_ITEMS / sizeof SET_ITEMS[0]))
 #define M_SETEND   (M_SET0 + SET_COUNT)  /* first item after the setting bytes */
 #define M_BATT     (M_SET0 + 17)
@@ -1417,7 +1427,8 @@ static const char *const L_MENU_NUMBER[] = { "GLOBAL", "BY SECTION" };
 #define M_MW_FAST  (M_SINGLE_VIEW + 1)
 #define M_MENU_NUMBER (M_MW_FAST + 1)
 #define M_TOT_SOUND (M_MENU_NUMBER + 1)
-#define M_COUNT     (M_TOT_SOUND + 1)
+#define M_MENU_TEXT (M_TOT_SOUND + 1)
+#define M_COUNT     (M_MENU_TEXT + 1)
 
 #define EXTRA_ITEM(id) [id - M_MENU_VERSION]
 static const SetItem_t EXTRA_ITEMS[] = {
@@ -1432,6 +1443,7 @@ static const SetItem_t EXTRA_ITEMS[] = {
 	EXTRA_ITEM(M_MW_FAST)       = CHOICES("MW FAST", &gSq3a.mw_fast, 2, L_ONOFF),
 	EXTRA_ITEM(M_MENU_NUMBER)   = CHOICES("MENU NUMBERING", &gSq3a.menu_by_section, 2, L_MENU_NUMBER),
 	EXTRA_ITEM(M_TOT_SOUND)     = CHOICES("TOT SOUND", &gSq3a.tot_sound, 2, L_ONOFF),
+	EXTRA_ITEM(M_MENU_TEXT)     = CHOICES("MENU TEXT", &gSq3a.menu_large, 2, L_MENU_TEXT),
 };
 #undef NUMBER
 #undef BUTTON
@@ -1464,7 +1476,7 @@ static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCA
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12) };
 static const uint8_t SEC_DISPLAY[] = {
 	SI(0), M_DAYLIGHT, SI(15), SI(16), M_CHANNEL_TAGS, M_SINGLE_VIEW,
-	SI(40), SI(46), SI(32), SI(38), M_BATT, SI(39), M_NAME, SI(34), M_MENU_VERSION,
+	SI(40), SI(46), SI(32), SI(38), M_BATT, SI(39), M_NAME, SI(34), M_MENU_VERSION, M_MENU_TEXT,
 };
 static const uint8_t SEC_SYS[] = {
 	M_VOL, SI(31), SI(1), SI(43), SI(28), SI(35), M_TOT_SOUND,
@@ -1986,6 +1998,7 @@ static void vfo_retune(uint32_t f)
 {
 	int sh = vfo_shift();
 	uint32_t offset = vfo_offset();
+	s_reverse[s_active].rx = 0;
 	gVfo.freq = f;
 	if (sh)
 		shift_set(sh, offset);
@@ -2519,7 +2532,7 @@ static void menu_change(int i, int dir)
 typedef struct { const char *en, *pl; } MenuHelp_t;
 #include "ui/menu_help.inc"
 
-static const char *menu_description(unsigned id)
+static const char *menu_description(unsigned id, char *description)
 {
 	const MenuHelp_t *help;
 	if (id == M_BATCAL && s_bat_action == BAT_CAL_INPUT)
@@ -2531,19 +2544,25 @@ static const char *menu_description(unsigned id)
 	else if (id == M_BSAVE)
 		help = &BAT_SAVE_HELP[s_bsave < sizeof BAT_SAVE_HELP / sizeof BAT_SAVE_HELP[0] ? s_bsave : 0];
 	else
-		return menu_help_item(id);
+		return menu_help_item(id, description);
 	return gSq3a.language ? help->pl : help->en;
 }
+
+#define MENU_SCROLL_MS 250u
 
 static void draw_menu(void)
 {
 	UiMenu_t m = { 0 };
 	char b[14];
 	char ver[12];
+	char description[MENU_HELP_BUFFER];
 	char section_counts[UI_MENU_ROWS][4]; /* the visible sections' counts */
 	char *p;
 
 	m.edit = s_menu_edit != 0;
+	bool large = gSq3a.menu_large;
+	unsigned rows = large ? UI_MENU_LARGE_ROWS : UI_MENU_ROWS;
+	uint8_t scroll_step = large && s_menu_ms >= 3u * MENU_SCROLL_MS ? (uint8_t)(s_menu_ms / MENU_SCROLL_MS - 2u) : 0;
 	m.saved = !m.edit && !s_menu_say && s_saved_ms;
 	m.note = 0;
 	m.warn = false;
@@ -2555,8 +2574,8 @@ static void draw_menu(void)
 	if (s_menu_sec < 0 && !s_menu_all) { /* the first page: the sections, then ABOUT */
 		m.title = s_quick_assign ? UI_Local("SET SHORTCUT") : "MENU";
 		m.sel = s_menu_page_sel;
-		m.top = UI_MenuTop(m.sel);
-		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
+		m.top = m.sel < rows ? 0 : (uint8_t)(m.sel + 1u - rows);
+		for (unsigned r = 0; r < rows && m.top + r < m.count; r++) {
 			int i = m.top + r;
 			m.name[r] = UI_Local(i < SEC_TOP ? SECTIONS[i].name : "ABOUT");
 			m.num[r] = (uint8_t)(i + 1);
@@ -2576,8 +2595,8 @@ static void draw_menu(void)
 		int section;
 		m.title = UI_Local(s_menu_all ? "ALL ITEMS" : SECTIONS[s_menu_sec].name);
 		m.sel = (uint8_t)menu_row();
-		m.top = UI_MenuTop(m.sel);
-		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
+		m.top = m.sel < rows ? 0 : (uint8_t)(m.sel + 1u - rows);
+		for (unsigned r = 0; r < rows && m.top + r < m.count; r++) {
 			int id = menu_item_at(m.top + r, &section, s_menu_all);
 			m.name[r] = id >= M_APP0 ? UI_AppName(menu_name(id)) : UI_Local(menu_name(id));
 			m.num[r] = (uint8_t)(number_base + m.top + r + 1);
@@ -2626,7 +2645,7 @@ static void draw_menu(void)
 		}
 		if (gSq3a.menu_details && s_menu_edit && s_menu_sel < M_APP0) {
 			m.detail_title = UI_Local(menu_name(s_menu_sel));
-			m.description = menu_description(s_menu_sel);
+			m.description = menu_description(s_menu_sel, description);
 			m.detail_keys = UI_Local("MENU OK  EXIT BACK");
 			m.warn |= s_menu_sel == M_CHDEL;
 		}
@@ -2639,7 +2658,7 @@ static void draw_menu(void)
 				*p++ = *q++;
 			*p = 0;
 			m.corner_warn = true;
-			UI_MenuDraw(&m, s_redraw);
+			UI_MenuDrawText(&m, s_redraw, large, scroll_step);
 			return;
 		}
 		m.corner_warn |= s_menu_sel == M_REGION || s_menu_sel == M_TXLOCK || s_menu_sel == M_PCINST;
@@ -2664,7 +2683,7 @@ static void draw_menu(void)
 		m.corner[digits] = '/';
 		UI_FormatDec(m.corner + digits + 1u, m.number_count, digits);
 	}
-	UI_MenuDraw(&m, s_redraw);
+	UI_MenuDrawText(&m, s_redraw, large, scroll_step);
 }
 
 /* A key wants the menu drawn now. If a whole screen is due anyway (s_redraw), it is left to the main loop, which draws it
@@ -2753,6 +2772,7 @@ static void channel_vfo(Vfo_t *v, const Channel_t *ch)
 /* Apply a loaded memory to the selected side, without tuning the receiver yet. */
 static void channel_select(int n, const Channel_t *ch)
 {
+	s_reverse[s_active].rx = 0;
 	s_ch = n;
 	s_mr_offset[s_active] = 0;
 	for (int i = 0; i < 13; i++)
@@ -7158,14 +7178,19 @@ static void key_action(uint8_t a)
 			RADIO_Beep(400, 120);
 			return;
 		} else {
+			int ch = s_mr ? s_ch : -1;
+			bool undo = reverse_active(s_active, &gVfo, ch);
 			uint32_t f = gVfo.freq;
 			uint16_t t = gVfo.rx_tone;
 			gVfo.freq = gVfo.tx_freq;
 			gVfo.tx_freq = f;
 			gVfo.rx_tone = gVfo.tx_tone;
 			gVfo.tx_tone = t;
+			s_reverse[s_active].rx = undo ? 0 : gVfo.freq;
+			s_reverse[s_active].tx = f;
+			s_reverse[s_active].ch = ch;
 			RADIO_Apply();
-			note("REVERSE", COLOR_INFO);
+			note(undo ? "REVERSE OFF" : "REVERSE", COLOR_INFO);
 		}
 		break;
 	case KA_TOVFO:                       /* the channel as a VFO that can be tuned and changed */
@@ -8592,6 +8617,8 @@ void APP_Tick(void)
 		go(SCREEN_MAIN);
 	}
 	bool mw_arrow = active_scan_arrow(k);
+	bool mw_back = k == KEY_ACT_AB && s_screen == SCREEN_MAIN && mw_on_a() && !s_active &&
+	               !s_fkey && !s_entry_len && (s_asc.clock.held || (s_peek && (s_asc.carrier_b || s_asc.reply_listen)));
 	bool display_key = (s_screen == SCREEN_MAIN && k == KEY_HASH) || focus_key(k);
 	if (k != KEY_INVALID && !display_key) {
 		DW_ManualActivity();
@@ -8659,7 +8686,11 @@ void APP_Tick(void)
 			key_watch_picker(KEY_BASE(k));
 		else if (k == KEY_HASH && !gTextActive)
 			s_fkey = !s_fkey;                    /* F; while typing (ui/textentry.h) # is the field's letters/numbers */
-		else if (mw_arrow)
+		else if (mw_back) {
+			s_note_ms = 0;
+			s_asc.clock = (ActiveScanClock_t){ 0 };
+			s_asc.resume_ms = (uint16_t)(gSq3a.mw_resume_s * 1000u);
+		} else if (mw_arrow)
 			active_scan_reject(k);
 		else if (s_screen == SCREEN_MAIN)
 			key_main(k);
@@ -8834,7 +8865,8 @@ void APP_Tick(void)
 		draw_watch_picker();
 	else if (s_redraw && s_screen == SCREEN_HELP)
 		draw_help();
-	else if (s_screen == SCREEN_MENU && (s_redraw || had_save_icon != (s_saved_ms != 0)))
+	else if (s_screen == SCREEN_MENU && (s_redraw || had_save_icon != (s_saved_ms != 0) ||
+	         (gSq3a.menu_large && s_menu_ms >= 3u * MENU_SCROLL_MS && s_menu_ms % MENU_SCROLL_MS < APP_TICK_MS)))
 		draw_menu();
 	if (s_screen != SCREEN_MAIN)
 		UI_StatusRefresh();
