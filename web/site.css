@@ -162,8 +162,8 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #fw-action { color: var(--muted); }
 
 /* Tools */
-.cps-bar { margin: 0; gap: .55rem; }
-.cps-bar .ack { flex-basis: 100%; justify-content: end; }
+.cps-bar { margin: 0; margin-inline-start: auto; gap: .55rem; justify-content: flex-end; max-inline-size: 100%; }
+.cps-bar .ack { flex-basis: 100%; align-items: center; justify-content: flex-end; }
 #cps-tabs { background: var(--surface); border: 1px solid var(--rule); padding: .32rem; margin: 0 0 1.5rem;
   border-radius: .75rem; gap: .25rem; }
 #cps-tabs button { font: 550 .9rem var(--f-body); color: var(--muted); padding: .6rem .88rem;
@@ -771,8 +771,8 @@ body:has(#a-radio-approval[open]) #a-activity { visibility: hidden; }
   #b-one { padding-inline: .6rem; }
   .remote-page.choosing #link-row { right: 0; left: 0; }
   .page-title { margin-bottom: 1rem; gap: .8rem; }
-  .remote-page .cps-bar { width: 100%; gap: .4rem; }
-  .remote-page .cps-bar button { flex: 1 1 auto; font-size: .82rem; padding: .45rem .52rem; min-height: 2.7rem; }
+  .remote-page .cps-bar { width: 100%; gap: .4rem; align-items: stretch; }
+  .remote-page .cps-bar button { flex: 1 1 0; min-width: 0; font-size: .82rem; padding: .45rem .52rem; min-height: 2.7rem; }
   .cps-pane, .step, .remote-main, .adv { padding: .85rem; }
   .channel-search, #cps-channels .cps-toolbar, #cps-filters, .channel-foot { padding: .75rem; gap: .4rem; }
   #cps-q { flex: 1 1 7rem; font-size: .85rem; padding-inline: .5rem; }
