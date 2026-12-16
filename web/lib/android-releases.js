@@ -1,6 +1,25 @@
 // Android app versions, newest first. These entries are independent of firmware releases.
 export default [
   {
+    version: '0.2.11',
+    pl: {
+      topic: 'Instalacja i usuwanie dodatków',
+      changes: [
+        'Katalog pokazuje dostępne operacje po sprawdzeniu zgodności z radiem.',
+        'Instalacja i usuwanie pokazują instrukcję potwierdzenia na radiu. Pasek postępu pozostaje widoczny przy przewijaniu.',
+        'Dodatek Przemienniki ma powiększany zrzut ekranu po polsku i angielsku.',
+      ],
+    },
+    en: {
+      topic: 'Installing and removing add-ons',
+      changes: [
+        'The catalogue shows the available actions after checking compatibility with the radio.',
+        'Installing and removing add-ons show how to confirm on the radio. Transfer progress remains visible while scrolling.',
+        'The Repeaters add-on has an enlargeable screenshot in Polish and English.',
+      ],
+    },
+  },
+  {
     version: '0.2.10',
     pl: {
       topic: 'Korekta głośności RX i widok na telefonie',

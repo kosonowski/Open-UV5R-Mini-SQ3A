@@ -1,6 +1,10 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Unreleased
+## S.1.41 · 16 December 2026
+
+### Repeaters, VFO Focus, Multiwatch and add-ons
+
+- **Baofeng UV5R 0.2.11 for Android** includes the revised add-on catalogue, confirmation prompts and visible install and delete progress.
 
 - **Repeaters** shows seven entries and a single row of shortcut icons. **MENU** groups search, scanning, listening, settings and assignment to a VFO or memory.
 

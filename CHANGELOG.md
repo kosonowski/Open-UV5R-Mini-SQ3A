@@ -1,6 +1,10 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Niewydane
+## S.1.41 · 16 grudnia 2026
+
+### Przemienniki, VFO Focus, Multiwatch i dodatki
+
+- **Baofeng UV5R 0.2.11 na Androida** zawiera poprawiony katalog dodatków i widoczne komunikaty potwierdzenia oraz postępu instalacji i usuwania.
 
 - **Przemienniki** pokazują siedem pozycji i jeden wiersz ikon skrótów. **MENU** skupia wyszukiwanie, skan, odsłuch, ustawienia oraz przypisanie do VFO lub pamięci.
 

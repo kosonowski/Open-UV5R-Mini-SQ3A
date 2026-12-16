@@ -98,6 +98,7 @@ By cable:
 - [ ] Check the magnifier during ordinary scan. In Multiwatch, verify the top badge is blue while scanning, green on RX, red on TX, amber while waiting to resume and grey after EXIT.
 - [ ] Set Channel Tags to Off. Check each side's H/L in the two-VFO display and the normal tags in Single VFO and VFO Focus. Change the transmit power and save a channel. Check the operation text and the disk icon, then check that the icon clears.
 - [ ] With a 15-second TX timeout, check the text and underline on PTT-A and PTT-B, including Multiwatch. Check the faster red LED during the final 10 seconds, automatic TX cutoff and the local beep. Set TX timeout to Off and confirm the regular underlines return.
+- [ ] In Repeaters, browse the seven-row list and open MENU. Try the numbered commands, the district filter and scan settings. Listen to a scanning result, open and close MENU, then use PTT during the quiet countdown. Save a repeater and assign one to each VFO.
 - [ ] Menu: hold EXIT on an app: DELETE?; EXIT keeps it; MENU deletes it, the radio carries on, the app sharing its flash sector still opens
 - [ ] Menu: hold EXIT on FM RADIO: it asks before deleting it (an app since 1.0.22); a short EXIT on an app still goes back
 - [ ] Menu: the version under OPEN
