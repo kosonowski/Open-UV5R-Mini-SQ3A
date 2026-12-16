@@ -9,7 +9,7 @@
 
 import * as Cps from './lib/cps.js';
 import { androidProgrammer, downloadFile, printAndroidPage } from './lib/android-link.js';
-import { t } from './lib/remote-locale.js';
+import { cpsWriteConfirmation, t } from './lib/remote-locale.js';
 import { SOURCE_URL, findRepeaters, planRepeaterImport } from './lib/repeaters.js';
 import { language, number } from './lib/locale.js';
 import { transferProblem } from './lib/transfer-locale.js';
@@ -1997,9 +1997,7 @@ async function writeRadio() {
       flash(t("The radio already has this. Nothing written."), 'good');
       return;
     }
-    const had = Cps.channelList(fresh).length;
-    if (!confirm(`Write to the radio?\n\n${Cps.summaryText(summary)}\n\nThe radio has ${had} channel(s) now. ` +
-      t("Only the blocks that differ are sent, the zone table as a whole, and each one is read back."))) {
+    if (!confirm(cpsWriteConfirmation(summary, Cps.channelList(fresh).length))) {
       flash(t("Nothing written. The read above is the copy to compare with."), '');
       return;
     }

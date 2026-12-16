@@ -798,16 +798,6 @@ export function changeSummary(radio, edited) {
   };
 }
 
-export function summaryText(s) {
-  const parts = [`${s.added} channel${s.added === 1 ? '' : 's'} added`,
-    `${s.changed} changed`, `${s.removed} removed`];
-  if (s.zones) parts.push(`${s.zones} zone${s.zones === 1 ? '' : 's'} changed`);
-  if (s.settings) parts.push(`${s.settings} setting byte${s.settings === 1 ? '' : 's'} changed`);
-  if (s.vfo) parts.push('the VFOs changed');
-  if (s.dtmf) parts.push('DTMF or ANI changed');
-  return `${parts.join(', ')}. ${s.blocks} block${s.blocks === 1 ? '' : 's'} written.`;
-}
-
 /* ---------------------------------------------------------------------------------------------- the cable */
 
 const KEY = [0x43, 0x4F, 0x20, 0x37];   // "CO 7"

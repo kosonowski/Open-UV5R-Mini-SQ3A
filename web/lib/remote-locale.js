@@ -41,6 +41,28 @@ export function textIn(locale, source, ...args) {
   return args.length ? text.replace(/\{(\d+)\}/g, (key, i) => args[i] ?? key) : text;
 }
 
+export function cpsWriteConfirmation(summary, channelCount, locale = language) {
+  const { added, changed, removed, zones, settings, vfo, dtmf, blocks } = summary;
+  const format = new Intl.NumberFormat(locale);
+  const tr = (message, value) => textIn(locale, message, format.format(value));
+  const details = [
+    tr('Added channels · {0}', added),
+    tr('Changed channels · {0}', changed),
+    tr('Removed channels · {0}', removed),
+  ];
+  if (zones) details.push(tr('Changed zones · {0}', zones));
+  if (settings) details.push(tr('Changed settings bytes · {0}', settings));
+  if (vfo) details.push(textIn(locale, 'VFO settings have changed.'));
+  if (dtmf) details.push(textIn(locale, 'DTMF or ANI settings have changed.'));
+  details.push(tr('Blocks to write · {0}', blocks));
+  return [
+    textIn(locale, 'Write changes to the radio?'),
+    details.join('\n'),
+    tr('Channels currently stored in the radio · {0}', channelCount) + '\n' +
+      textIn(locale, 'Only the blocks that differ are sent, the zone table as a whole, and each one is read back.'),
+  ].join('\n\n');
+}
+
 export function initRemoteLocale() {
   initLocale(page, attributes);
 }

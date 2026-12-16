@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Potwierdzenie zapisu danych w radiu pokazuje po polsku całe podsumowanie zmian.
 - Edytor kanałów na komputerze wykorzystuje całą szerokość części roboczej. Parametry kanału są stale dostępne po prawej, a operacje zbiorcze przypinają się na dole po zaznaczeniu kanałów.
 - Instalator pokazuje oficjalne wydania i dostępne czasy kompilacji. Przesyłanie firmware i dodatków blokuje nawigację do zakończenia operacji.
 - Karta Mini Siege ma polski opis i zrzut ekranu z gry.

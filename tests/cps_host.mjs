@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import * as Cps from '../web/lib/cps.js';
 import { LineLink } from '../web/lib/remote.js';
 import { findRepeaters, planRepeaterImport, repeatersFromExport } from '../web/lib/repeaters.js';
+import { cpsWriteConfirmation } from '../web/lib/remote-locale.js';
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -780,9 +781,24 @@ test('the change summary mentions zones', () => {
   Cps.setZones(edited, [{ name: 'HOME', members: [0, 1, 2] }, { name: 'NEW', members: [2, 3] }]);
   const s = Cps.changeSummary(cp, edited);
   assert.equal(s.zones, 1);
-  assert.match(Cps.summaryText(s), /1 zone changed/);
+  assert.match(cpsWriteConfirmation(s, 4, 'en'), /Changed zones · 1/);
   const none = Cps.changeSummary(cp, Cps.cloneCodeplug(cp));
   assert.equal(none.zones, 0);
+});
+
+test('the write confirmation localizes every part of the Polish summary', () => {
+  const summary = { added: 2, changed: 7, removed: 0, zones: 1, settings: 2, vfo: 1, dtmf: 1, blocks: 9 };
+  const message = cpsWriteConfirmation(summary, 27, 'pl');
+  assert.deepEqual(message.split('\n').slice(0, -1), [
+    'Zapisać zmiany w radiu?', '',
+    'Dodane kanały · 2', 'Zmienione kanały · 7', 'Usunięte kanały · 0', 'Zmienione strefy · 1',
+    'Zmienione bajty ustawień · 2', 'Zmieniono ustawienia VFO.', 'Zmieniono ustawienia DTMF lub ANI.',
+    'Bloki do zapisu · 9', '', 'Kanały w radiu przed zapisem · 27',
+  ]);
+  assert.match(message, /Tabela stref/);
+  assert.doesNotMatch(cpsWriteConfirmation({ ...summary, zones: 0, settings: 0, vfo: 0, dtmf: 0 }, 27, 'pl'),
+    /Zmienione strefy ·|Zmienione bajty ustawień|Zmieniono ustawienia/);
+  assert.match(cpsWriteConfirmation(summary, 27, 'en'), /^Write changes to the radio\?/);
 });
 
 test('a backup without a zone table still loads, as no zones', () => {
@@ -966,7 +982,7 @@ await atest('the change summary counts channels and blocks', async () => {
   assert.equal(s.changed, 1);
   assert.equal(s.removed, 1);
   assert.equal(s.blocks, 3);
-  assert.match(Cps.summaryText(s), /1 channel added, 1 changed, 1 removed/);
+  assert.match(cpsWriteConfirmation(s, 4, 'en'), /Added channels · 1\nChanged channels · 1\nRemoved channels · 1/);
 });
 
 await atest('the hello is retried and then refused plainly', async () => {
