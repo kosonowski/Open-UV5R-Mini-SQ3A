@@ -165,7 +165,7 @@ if (numbering) {
     await radio.wait(900);
     await radio.screen('SKANOWANIE', 'A/B');
     await radio.keys('AB', '8', '8');
-    assert.match(await radio.screen('CALE MENU'), /0?88\/\d{2,3}/);
+    assert.match(await radio.screen('CALE M.'), /0?88\/\d{2,3}/);
     await radio.keys('AB');
     for (let i = 0; i < 4 && !(await radio.cmd('state'))[0].includes('screen MAIN'); i++) await radio.keys('EXIT');
     assert.match((await radio.cmd('state'))[0], /screen MAIN/);
@@ -216,7 +216,7 @@ if (process.argv.includes('--receive')) {
     await radio.keys('MENU', '8');
     await radio.screen('ODBIOR', 'BLOKADA SZUM', 'GLOSNOSC', 'WYROW');
     await radio.keys('9', 'MENU');
-    await radio.screen('ZAAWANSOWANE RX', 'RSSI');
+    await radio.screen('ZAAWANSO.', 'RSSI');
     await radio.keys('EXIT');
     await radio.screen('ODBIOR', 'ZAAWANSOWANE RX');
     await radio.keys('EXIT', 'EXIT');
@@ -247,11 +247,11 @@ if (allMenu) {
     await radio.keys('MENU', '7');
     await radio.screen('SYSTEM', '01/', 'DZWIEK KLAW');
     await radio.keys('AB');
-    await radio.screen('CALE MENU', 'DZWIEK KLAW');
+    await radio.screen('CALE M.', 'DZWIEK KLAW');
     await radio.keys('AB');
     await radio.screen('SYSTEM', '01/', 'DZWIEK KLAW');
     await radio.keys('AB', '8', '8');
-    const flat = await radio.screen('CALE MENU');
+    const flat = await radio.screen('CALE M.');
     assert.match(flat, /0?88\/\d{2,3}/);
     await radio.keys('MENU');
     const edit = await radio.screen();
@@ -260,7 +260,7 @@ if (allMenu) {
       await radio.keys('AB');
       assert.equal(await radio.screen(), edit, 'A/B keeps a pending edit open');
       await radio.keys('EXIT');
-      assert.equal(await radio.screen('CALE MENU'), flat, 'EXIT restores the same global position');
+      assert.equal(await radio.screen('CALE M.'), flat, 'EXIT restores the same global position');
     }
     console.log('ok: A/B switches between category and global numbering; 88 selects the global row');
   } finally { radio.stop(); }
