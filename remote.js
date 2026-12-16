@@ -2,14 +2,14 @@
 import { SerialRemote, BleRemote, parseScreen, Picture } from './lib/remote.js';
 import { androidProgrammer, attachAndroidRadio, AndroidRadioLink } from './lib/android-link.js';
 import { Player } from './lib/audio.js';
-import { awaitingRestart, cancelRestart, connected, disconnected, updating } from './apps.js?v=1.43';
+import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating } from './apps.js';
 import * as tools from './tools.js';
 import * as cps from './cps.js';
 import * as make from './make.js';
 import * as sources from './sources.js';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
-import { initRemoteLocale, t } from './lib/remote-locale.js?v=1.43';
+import { initRemoteLocale, t } from './lib/remote-locale.js';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 
 initRemoteLocale();
@@ -168,6 +168,7 @@ async function cpsRelease() {
   document.body.classList.remove('cps-link');
   if (cpsHeard) { cpsHeard = false; if (link) $('b-listen').click(); }
   tools.resumeSettings();
+  void refreshVisibleAddons();
   if (link && !timer) { timer = setInterval(poll, link.ble ? 1000 : 200); poll(); }
 }
 // what cps.js asks of the page; it has no link of its own
@@ -510,6 +511,7 @@ if (!navigator.serial || phone) {       // a phone: Bluetooth first
 const FIRST = asApp() || phone ? 'remote' : 'apps';   // a phone is for the remote control
 const TABS = { updates: t("Updates"), apps: t("Add-ons"), remote: t("Remote control"), tools: t("Tools"), make: t("Make an app") };
 function tab() {
+  if (transferLocked()) return;
   const hash = location.hash.slice(1);
   const now = Object.hasOwn(TABS, hash) ? hash : FIRST;
   for (const id in TABS) {
@@ -521,6 +523,7 @@ function tab() {
   $('page-h').textContent = TABS[now];
   $('page-h').hidden = now === 'tools';
   document.querySelector('main')?.classList.toggle('wide', now === 'tools');   // the CPS needs the width
+  addonsShown(now === 'apps');
   tools.shown(now === 'tools');
   cps.shown(now === 'tools');
   make.shown(now === 'make');

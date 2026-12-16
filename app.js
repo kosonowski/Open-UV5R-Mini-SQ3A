@@ -3,21 +3,23 @@ import { KINDS, sha256, prepareImage, needsRescueWarning, RESCUE_WARNING, ufwche
 import { PROG_BAUD, PIC_BYTES, writePicture, readPicture, pictureFrom, drawRgb565, BLANK_PICTURE } from './lib/radio.js';
 import { buildFirmware } from './lib/build.js?v=1.43';
 import { fetchStock, fetchPatch, SOURCES } from './lib/fetchstock.js';
-import { loadIndex, loadVersion, installerSha, buildName, versionLabel, isSq3aRelease, recentVersionOptions } from './lib/versions.js?v=1.43';
+import { loadIndex, loadVersion, latestSq3a, buildName, versionLabel, isSq3aRelease, recentVersionOptions, releaseOption, formatBuildStamp } from './lib/versions.js';
 import { cfgCode } from './lib/cfg.js';
 import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
-import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=1.43';
+import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
+import { transferScreen } from './lib/transfer-screen.js';
 
 initFlashLocale();
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
 const state = { pictureBusy: false, variant: null, stock: null, patch: null, bin: null, img: null, checks: null, building: false,
-  flashing: false, cancel: false, trace: [], source: 'build', own: null, ownName: '', appCheck: null };
+  flashing: false, trace: [], source: 'build', own: null, ownName: '', appCheck: null };
 let meta, index, version = null, feats = [];   // feats: this version's switches (features.mk)
+const transfer = transferScreen(language);
 
 function msg(el, text, kind = '') { el.textContent = text; el.className = 'msg ' + kind; }
 function logTo(el) { return s => { el.textContent += s + '\n'; el.scrollTop = el.scrollHeight; }; }
@@ -37,9 +39,10 @@ for (const e of document.querySelectorAll('input[name=variant], input[name=hw], 
 const hwOk = () => !!document.querySelector('input[name=hw]:checked');
 document.querySelectorAll('input[name=hw]').forEach(r => r.addEventListener('change', async () => {
   // a version from before the switch cannot swap the buttons: take the newest one, as for NRFB below
-  if (r.value === 'other' && version && !feats.some(f => f.name === SWAP) && index.head !== version.sha) {
+  const newest = index && latestSq3a(index)?.sha;
+  if (r.value === 'other' && version && !feats.some(f => f.name === SWAP) && newest && newest !== version.sha) {
     movedFrom = versionLabel(index.releases.find(x => x.sha === version.sha) || version);
-    await pickVersion(index.head);
+    await pickVersion(newest);
   }
   applyHw();
   refresh();
@@ -83,7 +86,8 @@ document.querySelectorAll('input[name=variant]').forEach(r => r.addEventListener
   if (version && !buildsKind(version)) {       // and back again for the other kind
     state.before = version.sha;
     msg($('variant-msg'), $('variant-msg').textContent + ' ' + tr('variantMoved', 'The previous version does not build for this radio. The newest one is selected below.'), 'warn');
-    pickVersion(index.head);
+    const newest = latestSq3a(index)?.sha;
+    if (newest && newest !== version.sha) pickVersion(newest);
   } else if (state.before && r.value === 'nrf') { pickVersion(state.before); state.before = null; }
   showChecks(); refresh();
 }));
@@ -151,38 +155,17 @@ function setPatch(p) {
 }
 
 // --- 2. version and features
-function short(c) { return versionLabel(c); }
-function trim(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
 function renderVersions(selected) {
-  const sel = $('ver'); sel.textContent = '';
+  const sel = $('ver');
   const toggle = $('ver-archive'), expanded = toggle.getAttribute('aria-expanded') === 'true';
-  const group = (label, rows) => {
-    if (!rows.length) return;
-    const g = document.createElement('optgroup'); g.label = label;
-    for (const [value, text] of rows) g.append(new Option(text, value));
-    sel.append(g);
-  };
-  const releaseOption = r => [r.sha, `${versionLabel(r)} · ${r.date}`];
-  const releases = index.releases.map(releaseOption);
-  const recent = index.releases.filter(isSq3aRelease).map(releaseOption);
-  const branches = index.branches.map(b => index.commits.find(c => (c.tips || []).includes(b)))
-    .filter(Boolean).map(c => [c.sha, `${c.tips.join(', ')} · ${short(c)} · ${c.date}`]);
-  const commits = index.commits.map(c => [c.sha, `${short(c)} · ${c.date} · ${trim(c.subject, 60)}`]);
-  const external = selected && !index.commits.some(c => c.sha === selected)
-    ? [[selected, `${version ? short(version) + ' · ' + version.date + ' · ' + trim(version.subject, 60) : selected.slice(0, 7)}`]] : [];
-  toggle.hidden = new Set([...releases, ...commits, ...external].map(([sha]) => sha)).size <= 5 && !branches.length;
-  toggle.textContent = expanded ? tr('hideOlderVersions', 'Hide older versions') : tr('showOlderVersions', 'Show older versions');
-  if (expanded) {
-    group(tr('releases', 'Releases'), releases);
-    group(tr('branches', 'Branches'), branches);
-    group(tr('commits', 'Recent commits'), commits);
-    group(tr('fromGitHub', 'From GitHub'), external);
-  } else {
-    const all = [...releases, ...commits, ...external];
-    const rows = recent.length ? recent : releases.length ? releases : commits;
-    for (const [value, text] of recentVersionOptions(rows, selected, all)) sel.add(new Option(text, value));
-  }
-  sel.value = selected || '';
+  const releases = index.releases.filter(isSq3aRelease).map(r => releaseOption(r, language));
+  const rows = expanded ? releases : recentVersionOptions(releases, selected);
+  const placeholder = new Option(tr('chooseRelease', 'Select a release'), '');
+  placeholder.disabled = true;
+  sel.replaceChildren(placeholder, ...rows.map(([value, name]) => new Option(name, value)));
+  sel.value = rows.some(([value]) => value === selected) ? selected : '';
+  toggle.hidden = releases.length <= 5;
+  toggle.textContent = expanded ? tr('showRecentVersions', 'Show the latest 5 versions') : tr('showAllVersions', 'Show all versions');
 }
 async function pickVersion(ref) {
   msg($('ver-msg'), tr('loadingRef', 'Loading {0}…', ref.slice(0, 40)));
@@ -190,14 +173,12 @@ async function pickVersion(ref) {
   try {
     const v = await loadVersion(BASE, index, ref, s => msg($('ver-msg'), preparationProgress(s)));
     version = v; feats = v.features;
-    try { localStorage.setItem('uv5r-version', installerSha(index) + ' ' + v.sha); } catch { /* private window */ }
+    const rel = index.releases.find(r => r.sha === v.sha && isSq3aRelease(r));
+    if (rel) {
+      try { localStorage.setItem('uv5r-version', latestSq3a(index).sha + ' ' + v.sha); } catch { /* private window */ }
+    }
     renderVersions(v.sha);
-    const rel = index.releases.find(r => r.sha === v.sha);
-    const tips = (index.commits.find(c => c.sha === v.sha)?.tips || []);
-    msg($('ver-msg'), [rel ? tr('release', 'Release ') + versionLabel(rel) : tips.length ? tr('branchLatest', 'Newest on ') + tips.join(', ') : tr('commit', 'Commit'),
-      v.sha.slice(0, 10), v.date, v.subject].filter(Boolean).join(' · ') +
-      (v.from === 'github' ? tr('gitHubFetched', ' (fetched from GitHub)') : '') + ('src/module/map.h' in v.files ? tr('appsReplace', '. Apps can be changed later without flashing.') : '') +
-      (feats.length ? '' : tr('noFeatures', '. This version has no features.mk: it builds with its Makefile as it is.')), feats.length ? '' : 'warn');
+    msg($('ver-msg'), rel ? '' : `${tr('linkedBuild', 'Build from a direct link')} · ${versionLabel(v)}`);
   } catch (e) {
     msg($('ver-msg'), transferProblem(e, 'The firmware version could not be loaded. Check the version and your connection.'), 'bad');
     if (version) renderVersions(version.sha);
@@ -211,12 +192,13 @@ $('ver-archive').addEventListener('click', e => {
   toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
   renderVersions(version?.sha);
 });
-$('ver-form').addEventListener('submit', e => { e.preventDefault(); const r = $('ver-ref').value.trim(); if (r) pickVersion(r); });
 
 const DEPS = {     // shown as hints; the Makefile's own overrides apply in the build (make.js)
   ENABLE_SCREEN_TEST: [['ENABLE_CHIRP', 1]],
   ENABLE_BT_LE: [['ENABLE_APP_FM', 1]],
   ENABLE_APP_BTCHIRP: [['ENABLE_CHIRP', 1], ['ENABLE_BT_LE', 1]],
+  ENABLE_APP_STD_BTINFO: [['ENABLE_BT_LE', 1], ['ENABLE_APP_FM', 1]],
+  ENABLE_APP_STD_BTCPS: [['ENABLE_CHIRP', 1], ['ENABLE_BT_LE', 1], ['ENABLE_APP_FM', 1]],
   ENABLE_BT_PAIRED_ONLY: [['ENABLE_BT_LE', 1]],
   REGION: [['ENABLE_REGIONS', 1]],
 };
@@ -227,17 +209,26 @@ const EXPERIMENTAL = new Set(['ENABLE_APP_BTSCAN', 'ENABLE_APP_BTINFO',
   'ENABLE_APP_TEXT']);
 const pageDefault = f => (EXPERIMENTAL.has(f.name) ? 0 : f.default);
 const STARTUP_LANGUAGE = 'DEFAULT_LANGUAGE', STARTUP_SCREEN = 'DEFAULT_BOOT_SCREEN';
+const STARTUP_LAYOUT = ['DEFAULT_WATCH_MODE', 'DEFAULT_S_METER', 'DEFAULT_VFO_ICONS'];
 const startupSettings = $('startup-options');
+const startupLayout = $('startup-layout');
 const startupPickers = Array.from(startupSettings.querySelectorAll('input[name=startup-screen]'));
 
 function updateStartupPreviews() {
   const locale = $('ft-' + STARTUP_LANGUAGE).value === '1' ? 'pl' : 'en';
-  for (const img of startupSettings.querySelectorAll('[data-startup-preview]')) {
-    const mode = img.dataset.startupPreview;
-    img.src = mode === 'main'
-      ? (locale === 'pl' ? 'wiki/img/pl/main-names.png' : 'img/main_names.png')
-      : 'img/startup-' + mode + '-' + locale + '.png';
-  }
+  for (const img of startupSettings.querySelectorAll('[data-startup-preview]'))
+    img.src = 'img/startup-' + img.dataset.startupPreview + '-' + locale + '.png';
+  if (startupLayout.hidden) return;
+  const [watch, meter, icons] = STARTUP_LAYOUT.map(name => $('ft-' + name));
+  // Both atlases use the radio renderer and the same order as the firmware enums.
+  const mode = +watch.value || 2, row = +meter.value * 3 + +icons.value;
+  const preview = $('startup-vfo-preview');
+  preview.style.backgroundImage = `url("img/installer-layouts-${locale}.png")`;
+  preview.style.backgroundPosition = `${(mode - 1) * 100 / 3}% ${row * 100 / 11}%`;
+  $('startup-icon-note').hidden = mode !== 1 || icons.value !== '2';
+  $('startup-preview-caption').textContent = (+watch.value ? watch.selectedOptions[0].textContent :
+    tr('startupExample', 'Example with two VFOs')) + ' · ' + (meter.value === '0' ?
+    tr('startupNoMeter', 'S-meter off') : meter.selectedOptions[0].textContent);
 }
 
 function renderStartupSettings(saved, byName) {
@@ -246,6 +237,17 @@ function renderStartupSettings(saved, byName) {
   $('ft-' + STARTUP_LANGUAGE).value = String(saved[STARTUP_LANGUAGE] ?? (language === 'pl' ? 1 : 0));
   const mode = String(saved[STARTUP_SCREEN] ?? byName[STARTUP_SCREEN].default);
   (startupPickers.find(input => input.value === mode) ?? startupPickers[0]).checked = true;
+  const supportsLayout = STARTUP_LAYOUT.every(name => byName[name]?.values);
+  if (startupLayout.hidden === supportsLayout || !supportsLayout)
+    $('startup-welcome').open = !supportsLayout;
+  startupLayout.hidden = !supportsLayout;
+  for (const name of STARTUP_LAYOUT) {
+    if (byName[name]) {
+      const control = $('ft-' + name);
+      const value = saved[name];
+      control.value = String(Object.hasOwn(byName[name].values, value) ? value : byName[name].default);
+    }
+  }
   updateStartupPreviews();
 }
 
@@ -305,7 +307,7 @@ function renderFeatures() {
   const byName = Object.fromEntries(feats.map(f => [f.name, f]));
   renderStartupSettings(saved, byName);
   renderApps(saved, byName);
-  const known = new Set([STARTUP_LANGUAGE, STARTUP_SCREEN, ...GROUPS.flatMap(g => g[1]), ...feats.filter(isApp).map(f => f.name)]);
+  const known = new Set([STARTUP_LANGUAGE, STARTUP_SCREEN, ...STARTUP_LAYOUT, ...GROUPS.flatMap(g => g[1]), ...feats.filter(isApp).map(f => f.name)]);
   const groups = [...GROUPS, ['Other', feats.map(f => f.name).filter(n => !known.has(n))]];
   const box = $('features'); box.textContent = '';
   for (const [title, names] of groups) {
@@ -378,7 +380,10 @@ function appRoom() {
 }
 $('app-picker').addEventListener('change', e => {
   const sw = e.target.id.replace(/^ft-/, ''), a = appBySwitch(sw);
-  if (a?.bt && e.target.checked) for (const n of ['ENABLE_BT_LE', 'ENABLE_APP_FM']) if ($('ft-' + n)) $('ft-' + n).checked = true;   // they need it
+  if (a?.bt && e.target.checked) {
+    for (const [n, value] of DEPS[sw] || [['ENABLE_BT_LE', 1], ['ENABLE_APP_FM', 1]])
+      if ($('ft-' + n)) $('ft-' + n).checked = !!value;
+  }
   saveFeatures(); state.bin = null; state.img = null; state.checks = null; showChecks(); refresh();
 });
 for (const [id, pick] of [['b-apps-all', () => 1], ['b-apps-none', () => 0], ['b-apps-def', f => pageDefault(f)]]) $(id).addEventListener('click', () => {
@@ -542,25 +547,29 @@ $('b-flash').addEventListener('click', async () => {
   if (!flashAllowed()) return;
   const log = logTo($('flash-log'));
   $('flash-log').textContent = '';
-  state.trace = []; state.cancel = false; state.flashing = true; refresh();
+  state.trace = []; state.flashing = true; $('progress').value = 0; refresh();
   let link;
   try {
     const port = await navigator.serial.requestPort();
     link = new WebSerialLink(port);
+    transfer.start();
+    transfer.stage(tr('sendingFirmware', 'Sending firmware to the radio…'));
     await link.open(APP_BAUD);
     const [ok, text] = await flashRadio(link, state.img, {
-      log: s => log(cableProgress(s)), progress: p => { $('progress').value = p; }, cancelled: () => state.cancel,
+      log: s => log(cableProgress(s)),
+      progress: p => { $('progress').value = p; transfer.progress(p); },
       trace: l => state.trace.push(l),
     });
     log((ok ? 'OK: ' : tr('notFinished', 'NOT DONE: ')) + flashResult(text));
   } catch (e) {
     log(tr('stopped', 'Stopped: ') + transferProblem(e));
     if (/open/i.test(e.message)) log(tr('portBusy', 'Another program probably has the cable port open (CHIRP, a serial monitor, another flasher, or this page in a second tab). Close it and press Flash again.'));
+  } finally {
+    try { await link?.close(); } catch { /* The cable may have been disconnected. */ }
+    transfer.end();
+    state.flashing = false; refresh();
   }
-  if (link) await link.close();
-  state.flashing = false; refresh();
 });
-$('b-cancel').addEventListener('click', () => { state.cancel = true; });
 $('b-dl-trace').addEventListener('click', () => download(state.trace.join('\n') + '\n', 'flash-log.txt', 'text/plain'));
 
 // --- 5. radio tools: the power-on picture (lib/radio.js, program.c "P"/"Q")
@@ -640,7 +649,6 @@ function refresh() {
   $('b-dl-bin').disabled = !state.bin;
   $('b-dl-ufw').disabled = !state.img || state.source !== 'build';
   $('b-flash').disabled = !flashAllowed();
-  $('b-cancel').disabled = !state.flashing;
   $('b-dl-trace').disabled = !state.trace.length;
   const s = $('serial-msg');
   if (!('serial' in navigator)) msg(s, tr('noSerial', 'This browser has no Web Serial: flashing needs Chrome or Edge on a desktop computer. You can still build and download the .ufw.'), 'bad');
@@ -662,6 +670,9 @@ function status() {
   set('st-ver', display, version ? 'ok' : 'bad');
   $('build-stamp').textContent = state.bin && state.stamp ? tr('buildStamp', '{0} · Built {1} UTC', display, state.stamp) : '';
   $('build-stamp').hidden = !state.bin || !state.stamp;
+  const time = state.bin && formatBuildStamp(state.stamp, language);
+  $('version-time').textContent = time ? tr('compiledAt', 'This file was built on {0}', time) : '';
+  $('version-time').hidden = !time;
   set('st-fw', state.building ? tr('building', 'building...') : state.bin ? number.format(state.bin.length) + ' B' : tr('notBuilt', 'not built'),
     state.bin ? 'ok' : '');
   if (!state.checks) set('st-checks', '–');
@@ -677,14 +688,17 @@ function status() {
   index = await loadIndex(BASE);
   const siteRelease = index.releases.find(r => r.tag === meta.build);
   if (siteRelease) $('build-id').textContent = versionLabel(siteRelease);
-  const newest = installerSha(index);
+  const newest = latestSq3a(index)?.sha;
   let start = newest;
   // the version chosen last time, unless a newer release came out since: then the newest
-  try { const [savedHead, s] = (localStorage.getItem('uv5r-version') || '').split(' '); if (s && savedHead === newest) start = s; } catch { /* */ }
+  try {
+    const [savedHead, s] = (localStorage.getItem('uv5r-version') || '').split(' ');
+    if (savedHead === newest && index.releases.some(r => r.sha === s && isSq3aRelease(r))) start = s;
+  } catch { /* */ }
   const asked = new URLSearchParams(location.search).get('version');   // ?version=<hash, branch or tag>
-  await pickVersion(asked || start);
-  if (!version && (asked || start) !== newest) await pickVersion(newest);
+  renderVersions(start);
+  if (asked || start) await pickVersion(asked || start);
+  if (!version && newest && (asked || start) !== newest) await pickVersion(newest);
 })();
 
 $('phone-note').hidden = 'serial' in navigator;
-if (matchMedia('(max-width: 44rem)').matches) $('feat-fold').open = false;   // a long list: folded on a phone

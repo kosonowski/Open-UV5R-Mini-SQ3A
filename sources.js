@@ -151,6 +151,7 @@ $('sr-form').addEventListener('submit', e => { e.preventDefault(); if ($('sr-lin
 $('sr-sync').addEventListener('click', syncAll);
 $('sr-up').addEventListener('click', () => install(updates()));
 document.addEventListener('our-apps', render);
+document.addEventListener('radio-addons', render);
 
 // ?add=owner/repo#apps: a link that fills in the box, nothing more
 const want = new URLSearchParams(location.search).get('add');

@@ -2,38 +2,44 @@
 // update, adding and removing, and the system's own update. remote.js owns the link and calls connected() and
 // disconnected(). See docs/PATCH-UPDATE.md.
 import { buildFirmware } from './lib/build.js?v=1.43';
-import { loadIndex, loadVersion, buildName, versionLabel, radioVersionLabel, isSq3aRelease, latestSq3a, recentVersionOptions } from './lib/versions.js';
+import { loadIndex, loadVersion, buildName, versionLabel, radioVersionLabel, isSq3aRelease, latestSq3a, recentVersionOptions, releaseOption, formatBuildStamp } from './lib/versions.js';
 import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
 import { loadMarket, fetchApp, shelf } from './lib/market.js';
 import { roomOf, verText, systemOf, sectorSum, headOf } from './lib/patch.js';
-import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, marketFits, repeaterCatalogueUpdate, CATS, HW } from './lib/ours.js';
+import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, marketFits, repeaterCatalogueUpdate, CATS, HW, RF_WARN } from './lib/ours.js';
 import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js?v=1.43';
-import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
+import { APP_ROOM, RUN_KB, appPicture, appAuthor, appTile } from './lib/appinfo.js';
 import { KINDS } from './lib/ufw.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
-import { t, textIn } from './lib/remote-locale.js?v=1.43';
+import { t, textIn } from './lib/remote-locale.js';
 import { androidProgrammer } from './lib/android-link.js';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { language, number } from './lib/locale.js';
 import { catalogue, updates, warnings } from './lib/catalog-pl.js';
 import './lib/screenshot-preview.js';
+import { transferScreen } from './lib/transfer-screen.js';
 
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
+const transfer = transferScreen(language);
 let link = null, have = null, index = null, market = null, version = null, busy = false, own = null, ours = [];
 let after = () => {};                    // what to do when the radio restarts (remote.js)
 let restart = null;
 let connectionSetup = false, infoError = false, selectedApps = '';
+let catalogueVisible = false, catalogueCheck = null, lastAddonRead = 0;
 let stageTimer;
 const params = new URLSearchParams(location.search);
 let show = 'all', search = params.get('search') || '', categoryFilter = '';
+let catalogueView = 'cards';
+try { if (localStorage.getItem('sq3a-addon-view') === 'list') catalogueView = 'list'; } catch { /* private window */ }
 const SHOW_MODS = params.has('mods');   // apps needing a hardware change, not tried with it yet (ours.js HW)
 const picked = new Map();                // app id -> 'add' | 'remove': changes waiting to be sent in one go
 export const updating = () => busy;
+export const transferLocked = () => transfer.active;
 export const awaitingRestart = session => restart?.session === session;
-const actionsLocked = () => busy || !!restart || connectionSetup;
+const actionsLocked = () => busy || !!restart || connectionSetup || !!catalogueCheck || infoError;
 function feedbackIn(hostId) {
   const host = $(hostId), panel = $('a-feedback');
   if (panel.parentElement === host || busy || restart) return;
@@ -51,7 +57,8 @@ export const marketVersion = () => {       // the newest of the site's that the 
 // An app needs a newer system: the newest of the site's is chosen at the top, if this radio can go to it. -> its name, or ''
 // fits: async sha -> has that version what the app needs?
 export async function chooseNewer(fits) {
-  const v = market?.versions[0];
+  const newest = index && latestSq3a(index);
+  const v = newest && market?.versions.find(v => v.sha === newest.sha);
   if (actionsLocked() || own || !v || !have || !(await fits(v.sha))) return '';
   if (!systemTarget(v.sha).system) return '';          // it has that one, or the site doesn't know the radio's
   renderSystemVersions(v.sha);
@@ -60,7 +67,7 @@ export async function chooseNewer(fits) {
   const name = displayVersion(v);
   feedbackIn('a-system-feedback');
   msg(t('Version {0} selected. Use “{1}” to install it.', name, $('a-sys').textContent));
-  return name + (v.release ? '' : t(", which is not released yet"));
+  return name;
 }
 export const hasApp = id => !!have?.all.some(m => m.id === id);   // in the connected radio
 
@@ -69,6 +76,7 @@ function msg(t, kind = '') { for (const id of ['amsg', 'upmsg']) { $(id).textCon
 function log(t) { const l = $('alog'); $('a-transfer-details').hidden = false; l.textContent += t + '\n'; l.scrollTop = l.scrollHeight; }
 const buildLog = message => log(preparationProgress(message));
 const percent = new Intl.NumberFormat(language, { style: 'percent' });
+const readTime = new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' });
 function hideStage() {
   clearTimeout(stageTimer);
   const box = $('a-activity');
@@ -81,15 +89,15 @@ function hideStage() {
 }
 
 $('a-activity-close').addEventListener('click', hideStage);
-const approval = $('a-radio-approval');
-$('a-approval-hide').addEventListener('click', () => approval.close());
 
 function stage(text, state = 'active', detail = '') {
+  const active = state === 'active' || state === 'confirm';
+  if (active) transfer.stage(text, detail);
+  else transfer.end();
   const box = $('a-activity'), label = $('a-stage');
   if (!box.hidden && label.textContent === text && box.dataset.state === state) return;
   clearTimeout(stageTimer);
   box.hidden = false;
-  const active = state === 'active' || state === 'confirm';
   $('a-activity-close').hidden = active;
   const instruction = $('a-activity-instruction');
   instruction.textContent = detail;
@@ -104,6 +112,7 @@ function stage(text, state = 'active', detail = '') {
 function bar(done, total) {
   if (!(total > 0)) return;
   const fraction = Math.min(1, done / total);
+  transfer.progress(fraction);
   $('abar').value = fraction;
   $('a-percent').textContent = percent.format(Math.floor(fraction * 100) / 100);
 }
@@ -134,7 +143,8 @@ function apps() {
   const std = shelf(version, have, !!(h && v && h.time >= v.time));
   // some of ours are a part of older versions: those count while the radio has no room for apps in the external flash
   const here_ = have ? !!have.shelf : !!shelfVersion(market, null), mine = ourRows(ours, market, have)
-    .filter(o => o.name !== 'NEAR RPTRS' && (!o.hidden || o.mod || SHOW_MODS));
+    .filter(o => o.name !== 'NEAR RPTRS' && (!o.hidden || o.mod || SHOW_MODS))
+    .filter(o => o.mod?.ext || !std.some(a => a.bundled && (!have || a.mod) && a.name === o.name && a.app.ver >= o.ver));
   return here_ ? [...std.filter(x => !mine.some(o => o.name === x.name)), ...mine]
     : [...std.filter(x => !(x.state === 'unknown' && mine.some(o => o.name === x.name))), ...mine.filter(o => !std.some(x => x.name === o.name && x.state !== 'unknown'))];
 }
@@ -163,14 +173,17 @@ function systemTarget(sha = $('a-sysver').value) {
   return { system, h, then };
 }
 const split2 = v => v.apps.length > 0;
-const catalogueTitles = { APRS: 'APRS', SKINS: 'Radio skins' };
+const catalogueTitles = { APRS: 'APRS', SKINS: 'Themes' };
 function displayApp(x, locale = language) {
-  const translation = locale === 'pl' ? catalogue[x.name] : null;
+  const translation = locale === 'pl' && Object.hasOwn(catalogue, x.name) ? catalogue[x.name] : null;
   if (!translation) return Object.hasOwn(catalogueTitles, x.name) ? { ...x, title: catalogueTitles[x.name] } : x;
   const [title, text] = translation;
   const news = Object.fromEntries(Object.entries(x.news || {}).map(([ver, text]) => [ver, updates[x.name]?.[ver] ?? text]));
-  const warn = x.warn && [warnings[x.name], x.rf && textIn(locale, 'RF: it can transmit; the core checks the band, power and every other refusal.')].filter(Boolean).join(' ');
-  return { ...x, title, text, warn: warn || x.warn, news };
+  const warn = x.warn && [
+    warnings[x.name] ?? x.warn.replace(RF_WARN, '').trim(),
+    x.rf && textIn(locale, RF_WARN),
+  ].filter(Boolean).join(' ');
+  return { ...x, title, text, warn, news };
 }
 const newsLines = (x, locale = language) => {
   const n = appNews(displayApp(x, locale), x.mod?.ver || 0, x.app.ver || 0x100);
@@ -194,7 +207,7 @@ function showNews(n) {
 const kindOf = () => Object.keys(KINDS).find(k => KINDS[k].kind === have?.kind);
 
 // --- the shelf
-const BADGE = { installed: t("Installed"), update: t("Update"), available: '', old: t("Needs newer system"), builtin: t("Part of the system"), unknown: t("Installed") };
+const BADGE = { installed: t("Installed"), update: t("Update"), available: t("Not installed"), old: t("Needs newer system"), builtin: t("Part of the system"), unknown: t("Installed") };
 const hasAddonUpdate = x => x.state === 'update' ||
   (x.state === 'old' && x.mod && (!x.mod.ver || !x.app.ver || x.app.ver > x.mod.ver));
 
@@ -227,7 +240,7 @@ function wanted(x) {
 }
 
 function cardPicture(app) {
-  const picture = appPicture(app);
+  const picture = appPicture({ ...app, pic: app.pic || ours.find(other => other.name === app.name)?.pic });
   if (picture.tagName !== 'IMG') return picture;
   const url = new URL(picture.src);
   if (!['http:', 'https:'].includes(url.protocol)) return picture;
@@ -238,6 +251,7 @@ function cardPicture(app) {
   preview.setAttribute('aria-label', t("Enlarge the radio screen for {0}", app.title));
   if (globalThis.HTMLDialogElement?.prototype.showModal) preview.setAttribute('aria-haspopup', 'dialog');
   preview.append(picture, el('span', null, t("Enlarge")));
+  picture.addEventListener('error', () => preview.replaceWith(appTile(app.title)), { once: true });
   return preview;
 }
 
@@ -246,7 +260,8 @@ function card(app) {
   const c = el('article', 'app-card' + (picked.has(x.id) ? ' picked' : '')), b = el('div', 'app-body');
   const head = el('div', 'app-head');
   head.append(el('h3', null, x.title));
-  const badge = x.move && x.mod.ver >= x.app.ver ? t("Can move") : x.moves ? t("Must move") : x.ours && x.state === 'old' ? t("Needs newer system") : BADGE[x.state];
+  const badge = x.state === 'available' && !have ? '' : x.move && x.mod.ver >= x.app.ver ? t("Can move")
+    : x.moves ? t("Must move") : BADGE[x.state];
   if (badge) head.append(el('span', 'badge ' + x.state, badge));
   if (x.exp) head.append(el('span', 'exp', t("experimental")));
   b.append(head, el('p', 'app-text', x.text));
@@ -297,7 +312,7 @@ function card(app) {
     }
     c.append(warning);
   }
-  if (acts.childNodes.length) (x.warn ? c : b).append(acts);
+  if (acts.childNodes.length) (x.warn || catalogueView === 'list' ? c : b).append(acts);
   return c;
 }
 
@@ -358,6 +373,10 @@ function render() {
   // Listen (remote.js) only with the AUDIO LINK app in the radio
   document.getElementById('b-listen').hidden = !have?.all.some(m => m.name === 'AUDIO LINK');
   const list = apps(), box = $('a-cards');
+  box.classList.toggle('app-list-view', catalogueView === 'list');
+  box.setAttribute('aria-busy', Boolean(connectionSetup || catalogueCheck));
+  for (const view of ['cards', 'list'])
+    $('a-view-' + view).setAttribute('aria-pressed', catalogueView === view);
   for (const id of [...picked.keys()]) if (!list.some(x => x.id === id && (picked.get(id) === 'remove' ? x.mod : x.state === 'available' || x.state === 'update' || x.other))) picked.delete(id);
   const target = systemTarget(), updates = list.filter(hasAddonUpdate), installable = list.filter(x => x.state === 'update');
   const free = list.filter(x => x.state === 'available');
@@ -400,14 +419,16 @@ function render() {
   const locked = actionsLocked();
   const status = $('a-catalogue-status');
   const message = connectionSetup ? (have ? 'Waiting for the radio data import…' : 'Checking which add-ons the radio supports…')
-    : infoError ? 'The radio is connected, but its add-on list could not be read.'
+    : catalogueCheck ? 'Reading installed add-ons…'
+    : infoError ? (have ? 'Could not refresh the add-ons. Showing the last successful read.' : 'The radio is connected, but its add-on list could not be read.')
     : !have ? 'Connect a radio to install or delete add-ons.'
     : !version ? 'The app catalogue is unavailable. Try refreshing the page.'
-    : '';
-  const statusText = message ? t(message) : '';
+    : lastAddonRead ? 'Add-on list read at {0}.' : '';
+  const statusText = message ? t(message, readTime.format(lastAddonRead)) : '';
   if (status.textContent !== statusText) status.textContent = statusText;
   status.hidden = !message;
-  $('a-read-again').hidden = !infoError || connectionSetup;
+  $('a-read-again').hidden = !link;
+  $('a-read-again').disabled = !!(busy || restart || connectionSetup || catalogueCheck);
   $('a-all').disabled = locked;
   $('a-all').textContent = t('Select updates ({0})', installable.length);
   $('a-all').hidden = !have || !installable.length;
@@ -456,19 +477,19 @@ async function run(hostId, fn) {
     log(message);
   }
   try { await awake?.release(); } catch { /* */ }
+  if (!restart) transfer.end();
   busy = false; render();
 }
 
 async function menu(session, system, n, label, notes = []) {
   if (session !== link) throw new TransferMessage(t('the radio went away'));
+  transfer.start();
+  stage(t('Preparing the transfer…'));
   await askRadio(session, system, n, label, notes);
   if (session !== link) throw new TransferMessage(t('the radio went away'));
-  stage(t('Waiting for confirmation on the radio…'), 'confirm', t('Press MENU on the radio to go ahead.'));
+  stage(t('Waiting for confirmation on the radio…'), 'confirm', t('Press MENU on the radio to continue or EXIT to cancel.'));
   msg(t("Press MENU on the radio to go ahead."));
-  if (typeof approval.showModal === 'function') approval.showModal();
-  let r;
-  try { r = await waitMenu(session, () => link === session); }
-  finally { approval.close(); }
+  const r = await waitMenu(session, () => link === session);
   if (session !== link) throw new TransferMessage(t('the radio went away'));
   if (r !== 'go') { await bye(session); throw new TransferMessage(r === 'no' ? t("Later was chosen on the radio. Nothing changed.") : t("Nobody pressed MENU on the radio. Nothing changed.")); }
   stage(t('Preparing the transfer…'));
@@ -548,7 +569,9 @@ export const installOwn = (mods, say, progress) => ownRun(async (session, radio)
   await menu(session, false, mods.length, one ? mods[0].name : tr('{0} OWN APPS', mods.length),
     [...(one ? [tr(same ? 'YOUR OWN APP AGAIN' : 'YOUR OWN APP')] : mods.slice(0, 4).map(m => m.name)), tr('NOT CHECKED BY US')]);
   say(t("Sending. Keep the radio on."));
-  await install(session, radio, null, { ...transferOptions, system: false, mods, progress, finalize: finalizeUpdate(session, { mods }) });
+  await install(session, radio, null, { ...transferOptions, system: false, mods,
+    progress: (done, total) => { bar(done, total); progress?.(done, total); },
+    finalize: finalizeUpdate(session, { mods }) });
   say(t("{0}: sent. Look in MENU, APPS after the restart.", mods.map(m => m.name).join(', ')), 'good');
 });
 export const removeOwn = (mod, say) => ownRun(async (session, radio) => {
@@ -572,6 +595,8 @@ async function buildSystem(sha = $('a-sysver').value) {
   const name = buildName(index, v, cfgCode(v.features, sw));
   msg(t("Building ") + displayVersion(v) + t(". The first time downloads the compiler (21 MB)."));
   const r = await buildFirmware(BASE, v, sw, name, buildLog, KINDS[kind].goal, '', name === have.build ? have.stamp : undefined, buildProgress);
+  const time = formatBuildStamp(r.stamp, language);
+  if (time) log(t('This file was built on {0}', time));
   await remember(r.bin, sw, v.sha);
   return r.bin;
 }
@@ -666,32 +691,22 @@ const updateSystem = () => run('a-system-feedback', async (session, radio) => {
 
 const CABLE = t("Needs one full cable update: PTT-A and = at power-on, then Build and flash.");
 
-function renderVersionOptions(id, toggleId, releases, all, selected) {
+function renderVersionOptions(id, toggleId, releases, selected) {
   const sel = $(id), toggle = $(toggleId), expanded = toggle.getAttribute('aria-expanded') === 'true';
-  const recent = releases.length ? releases : all;
-  const rows = expanded ? all : recentVersionOptions(recent, selected, all);
+  const rows = expanded ? releases : recentVersionOptions(releases, selected);
   sel.replaceChildren(...rows.map(([value, name]) => new Option(name, value)));
   sel.value = selected || '';
-  toggle.hidden = all.length <= rows.length && !expanded;
-  toggle.textContent = t(expanded ? 'Hide older versions' : 'Show older versions');
+  toggle.hidden = releases.length <= 5;
+  toggle.textContent = t(expanded ? 'Show the latest 5 versions' : 'Show all versions');
 }
 function renderAppVersions(selected) {
-  const list = market?.versions || [];
-  const option = v => [v.sha, `${displayVersion(v)} (${v.date})${v.release ? '' : t(", newest, not released")}`];
-  const releases = list.filter(v => {
-    const ref = releaseRef(v.sha);
-    return ref && isSq3aRelease(ref);
-  });
-  renderVersionOptions('a-version', 'a-app-archive', releases.map(option), list.map(option), selected);
+  const releases = (index?.releases || []).filter(r => isSq3aRelease(r) && market?.versions.some(v => v.sha === r.sha));
+  renderVersionOptions('a-version', 'a-app-archive', releases.map(r => releaseOption(r, language)), selected);
+  $('a-verrow').hidden = releases.length < 2;
 }
 function renderSystemVersions(selected) {
-  const option = r => [r.sha, `${versionLabel(r)} (${r.date})`];
-  const commits = index?.commits || [], releases = index?.releases || [];
-  const all = commits.map(c => {
-    const rel = releaseRef(c.sha);
-    return rel ? option(rel) : [c.sha, `${versionLabel(c)} (${c.date}) ${t(c.subject).slice(0, 50)}`];
-  });
-  renderVersionOptions('a-sysver', 'a-sys-archive', releases.filter(isSq3aRelease).map(option), all, selected);
+  const releases = (index?.releases || []).filter(isSq3aRelease);
+  renderVersionOptions('a-sysver', 'a-sys-archive', releases.map(r => releaseOption(r, language)), selected);
 }
 
 for (const [id, toggleId, refresh] of [['a-version', 'a-app-archive', renderAppVersions], ['a-sysver', 'a-sys-archive', renderSystemVersions]]) {
@@ -703,21 +718,20 @@ for (const [id, toggleId, refresh] of [['a-version', 'a-app-archive', renderAppV
 }
 
 // --- start, link up, link down
-const defaultSystem = catalogue => catalogue && (catalogue.installer || latestSq3a(catalogue)?.sha || catalogue.head);
+const defaultSystem = catalogue => catalogue && latestSq3a(catalogue)?.sha;
 const defaultApps = () => {
   const versions = market?.versions || [];
-  const compatible = versions.filter(v => marketFits(v, have));
-  const usable = compatible.length ? compatible : versions;
-  return usable.find(v => v.sha === index?.installer) || usable.find(v => v.release) || usable[0] || null;
+  const releases = (index?.releases || []).filter(isSq3aRelease)
+    .map(r => versions.find(v => v.sha === r.sha)).filter(Boolean);
+  return releases.find(v => marketFits(v, have)) || releases[0] || null;
 };
 
 function showCatalogue(appSha, systemSha) {
-  const chosen = market?.versions.find(v => v.sha === appSha);
+  const chosen = isSq3aRelease(releaseRef(appSha) || {}) ? market?.versions.find(v => v.sha === appSha) : null;
   selectedApps = chosen?.sha || '';
   version = chosen || defaultApps();
   renderAppVersions(version?.sha);
-  $('a-verrow').hidden = (market?.versions.length || 0) < 2;
-  renderSystemVersions(commit(systemSha)?.sha || defaultSystem(index));
+  renderSystemVersions(isSq3aRelease(releaseRef(systemSha) || {}) ? systemSha : defaultSystem(index));
   render();
 }
 
@@ -742,7 +756,7 @@ const ready = (async () => {
 })();
 
 let checkingReleases = false;
-const catalogueInUse = () => actionsLocked() || own || picked.size;
+const catalogueInUse = () => busy || !!restart || connectionSetup || own || picked.size;
 async function refreshReleases() {
   await ready;
   if (checkingReleases || catalogueInUse()) return;
@@ -810,19 +824,66 @@ function showUpgrade() {
 }
 $('fw-later').addEventListener('click', () => notice.close());
 
+async function installedOn(session) {
+  const info = await radioInfo(session);
+  if (!(info.layout >= GOOD_LAYOUT)) throw new TransferMessage(t("This build writes apps to the wrong place. Flash the newest build by cable once."));
+  return info;
+}
+
+function useInventory(info) {
+  have = info;
+  infoError = false;
+  lastAddonRead = Date.now();
+  if (!selectedApps) {
+    version = defaultApps();
+    renderAppVersions(version?.sha);
+  }
+}
+
+export async function refreshVisibleAddons() {
+  if (!catalogueVisible || !link || link.lent || busy || restart || connectionSetup || catalogueCheck) return;
+  const session = link;
+  catalogueCheck = session;
+  render();
+  try {
+    const info = await installedOn(session);
+    if (link !== session || catalogueCheck !== session) return;
+    if (infoError) msg('');
+    useInventory(info);
+  } catch (e) {
+    if (link !== session || catalogueCheck !== session) return;
+    infoError = true;
+    feedbackIn('a-app-feedback');
+    msg(transferProblem(e, 'The radio is connected, but its add-on list could not be read.'), 'bad');
+  } finally {
+    if (catalogueCheck === session) {
+      catalogueCheck = null;
+      render();
+      document.dispatchEvent(new Event('radio-addons'));
+    }
+  }
+}
+
+export function addonsShown(on) {
+  if (catalogueVisible === on) return;
+  catalogueVisible = on;
+  if (on) void refreshVisibleAddons();
+}
+
 export async function connected(l, restarted, importData = null) {
   if (link === l && (have || connectionSetup)) return;
   notice.close();
   link = l; after = restarted; have = null; picked.clear();
+  catalogueCheck = null;
+  lastAddonRead = 0;
   connectionSetup = true;
   if (infoError) msg('');
   infoError = false;
   render();
   try {
-    const info = await radioInfo(l);
+    const info = await installedOn(l);
     if (link !== l) return;
-    if (!(info.layout >= GOOD_LAYOUT)) throw new TransferMessage(t("This build writes apps to the wrong place. Flash the newest build by cable once."));
-    have = info;
+    useInventory(info);
   } catch (e) {
     if (link !== l) return;
     infoError = true;
@@ -843,10 +904,6 @@ export async function connected(l, restarted, importData = null) {
       msg(t('Update the repeater catalogue in Add-ons.'), 'warn');
     } else stage(t(pending.mods.length ? 'Firmware and repeater catalogue updated' : 'Firmware update confirmed'), 'good');
   }
-  if (!selectedApps) {
-    version = defaultApps();
-    renderAppVersions(version?.sha);
-  }
   render();
   try { await importData?.(); }
   finally {
@@ -865,8 +922,9 @@ export async function connected(l, restarted, importData = null) {
 
 export function disconnected() {
   notice.close();
-  approval.close();
   link = have = null;
+  catalogueCheck = null;
+  lastAddonRead = 0;
   connectionSetup = infoError = false;
   picked.clear();
   if (!restart && !busy) hideStage();
@@ -875,6 +933,11 @@ export function disconnected() {
 }
 
 for (const id of ['all', 'in', 'up', 'out']) $('f-' + id).addEventListener('click', () => { show = id; render(); });
+for (const view of ['cards', 'list']) $('a-view-' + view).addEventListener('click', () => {
+  catalogueView = view;
+  try { localStorage.setItem('sq3a-addon-view', view); } catch { /* private window */ }
+  render();
+});
 $('a-search').value = search;
 $('a-search').addEventListener('input', e => { search = e.target.value; render(); });
 const sectionOptions = el('optgroup'), typeOptions = el('optgroup');
@@ -903,7 +966,7 @@ $('a-version').addEventListener('change', e => {
   picked.clear();
   render();
 });
-$('a-read-again').addEventListener('click', () => { if (link) connected(link, after); });
+$('a-read-again').addEventListener('click', refreshVisibleAddons);
 $('a-sysver').addEventListener('change', () => { own = null; $('a-file').value = ''; render(); });
 $('a-sys').addEventListener('click', updateSystem);
 $('a-file').addEventListener('change', async e => {

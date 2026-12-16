@@ -12,11 +12,11 @@
 <meta property="og:title" content="Programator UV-5R Mini · SQ3A Edition">
 <meta property="og:description" content="Zarządzaj kanałami, strefami i ustawieniami UV-5R Mini, dodawaj przemienniki i instaluj aplikacje na radiotelefon.">
 <meta property="og:url" content="https://uv5r.sq3a.pl/remote.html">
-<meta property="og:image" content="https://uv5r.sq3a.pl/img/sq3a-og-v2.jpg">
+<meta property="og:image" content="https://uv5r.sq3a.pl/img/sq3a-og-v3.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Zielony UV-5R Mini, powiększony ekran radia oraz podpis SQ3A Edition.">
+<meta property="og:image:alt" content="UV-5R Mini SQ3A Edition. Multiwatch VFO-B, S-metr, bateria, przemienniki i APRS. Podglądy VFO i listy przemienników.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="app.webmanifest">
@@ -153,7 +153,7 @@
     .remote-page .hint { display: none; }
   }
 </style>
-<link rel="stylesheet" href="site.css?v=1.43">
+<link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="screenshot-preview.css">
 <script src="theme.js"></script>
 </head>
@@ -194,13 +194,6 @@
   <progress id="cps-connect-progress" max="1" value="0" aria-label="Radio import progress" aria-describedby="cps-connect-msg"></progress>
 </section>
 <div id="cps-import-live" class="radio-import-live" role="status" aria-atomic="true"></div>
-<dialog id="a-radio-approval" class="cps-dialog" aria-labelledby="a-approval-title" aria-describedby="a-approval-detail">
-  <h2 id="a-approval-title" data-i18n="a-approval-title">Confirm on the radio</h2>
-  <p id="a-approval-detail" data-i18n="a-approval-detail">Press MENU on the radio to continue or EXIT on the radio to cancel.</p>
-  <div class="actions">
-    <button id="a-approval-hide" type="button" autofocus data-i18n="a-approval-hide">Hide this message</button>
-  </div>
-</dialog>
 <section id="a-activity" class="radio-import fw-activity" aria-labelledby="a-stage" hidden>
   <div class="radio-import-head">
     <h2 id="a-stage" role="status"></h2>
@@ -245,7 +238,7 @@
           <label id="a-target-label" for="a-sysver" class="fw-field-label" data-i18n="a-target-label">Version to install</label>
           <select id="a-sysver"></select>
           <p id="a-sysline" class="small"></p>
-          <button id="a-sys-archive" class="link small" type="button" aria-controls="a-sysver" aria-expanded="false" hidden data-i18n="show-older-versions">Show older versions</button>
+          <button id="a-sys-archive" class="link small" type="button" aria-controls="a-sysver" aria-expanded="false" hidden data-i18n="show-all-versions">Show all versions</button>
         </div>
       </div>
       <div id="a-newsbox" class="fw-changes" hidden>
@@ -317,12 +310,11 @@
       <div class="app-catalogue-head">
         <h2 id="a-catalogue" data-i18n="a-catalogue">Add-on catalogue</h2>
         <label id="a-verrow" class="pick small" hidden data-i18n="a-verrow">Apps from version <select id="a-version"></select></label>
-        <button id="a-app-archive" class="link small" type="button" aria-controls="a-version" aria-expanded="false" hidden data-i18n="show-older-versions">Show older versions</button>
+        <button id="a-app-archive" class="link small" type="button" aria-controls="a-version" aria-expanded="false" hidden data-i18n="show-all-versions">Show all versions</button>
         <button id="a-all" type="button" hidden data-i18n="a-all">Select updates</button>
         <button id="a-every" type="button" hidden data-i18n="a-every">Install others</button>
       </div>
       <p id="a-catalogue-status" class="small" role="status" hidden></p>
-      <button id="a-read-again" class="link" type="button" data-i18n="a-read-again" hidden>Retry the add-on check</button>
       <div class="filters">
         <input id="a-search" type="search" placeholder="Search apps" aria-label="Search apps">
         <select id="a-category" aria-label="App category"></select>
@@ -330,6 +322,11 @@
           <button type="button" id="f-all" data-i18n="f-all">All</button><button type="button" id="f-in" data-i18n="f-in">Installed</button><button
             type="button" id="f-up" data-i18n="f-up">Updates</button><button type="button" id="f-out" data-i18n="f-out">Not installed</button>
         </div>
+        <div class="seg" role="group" aria-label="Catalogue view">
+          <button type="button" id="a-view-cards" aria-pressed="true" data-i18n="addon-view-cards">Cards</button>
+          <button type="button" id="a-view-list" aria-pressed="false" data-i18n="addon-view-list">List</button>
+        </div>
+        <button id="a-read-again" type="button" data-i18n="a-read-again" hidden>Refresh from radio</button>
       </div>
       <div id="a-cards"></div>
     </section>
@@ -608,6 +605,6 @@
 
 <div class="sheet-back" id="sheet-back" hidden></div>
 <button type="button" id="focus-exit" aria-label="Leave full screen">&times;</button>
-<script type="module" src="remote.js?v=1.43"></script>
+<script type="module" src="remote.js?v=1.45"></script>
 </body>
 </html>
