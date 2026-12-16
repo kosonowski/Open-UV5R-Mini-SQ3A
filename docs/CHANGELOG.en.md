@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Dual Watch shows receive time once in the top bar in both the Classic and Large Names layouts.
+
 - The transmit microphone meter fills more of the S-meter area with a clear gap above the channel name.
 
 - The radio mutes FM squelch tails sooner, including on channels that use CTCSS only for transmit.

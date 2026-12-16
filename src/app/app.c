@@ -1057,8 +1057,11 @@ static void main_view(UiMain_t *v)
 		v->entry[i] = 0;
 	}
 
+	bool dw = dual_watch();
+	v->single = s_vfo_focus || (s_one && !dw);
+	v->vfo_large = gSq3a.vfo_large && !v->single;
 	v->dual_watch = s_dw_runs;           /* gone while it is paused (Sean, 2026-11-28) */
-	v->dual_wait_s = dual_watch() ? (uint8_t)((DW_ManualRemaining() + 999u) / 1000u) : 0;
+	v->dual_wait_s = dw && st != RADIO_RX_OPEN ? (uint8_t)((DW_ManualRemaining() + 999u) / 1000u) : 0;
 	v->scan = scanning;
 	v->scan_hold = scan_holding;
 	v->mw_badge_role = st == RADIO_TX ? THEME_TX
@@ -1066,13 +1069,12 @@ static void main_view(UiMain_t *v)
 	                 : (st == RADIO_RX_OPEN || (keep_b && b_state == UI_STATE_RX)) ? THEME_RX
 	                 : (s_asc.resume_ms || s_asc.clock.silence || s_asc.clock.wait_a) ? THEME_WARN : THEME_INFO;
 	v->mw_elapsed_s = 0;
-	if ((mw || gSq3a.vfo_large) && (st == RADIO_RX_OPEN || st == RADIO_TX)) {
+	if (st != RADIO_RX && (mw || v->vfo_large || (dw && st == RADIO_RX_OPEN))) {
 		unsigned seconds = s_trx_ms / 1000u;
 		v->mw_elapsed_s = (uint16_t)(1u + (seconds <= 5999u ? seconds : 5999u));   /* MM:SS up to 99:59 */
 	}
 	if (s_vfo_focus && !s_entry_len && (st == RADIO_TX || st == RADIO_RX_OPEN || keep_b))
 		v->active = keep_b ? 1 : s_peek && !s_peek_held ? s_active : tuned;
-	v->single = s_vfo_focus || (s_one && !dual_watch());
 	v->single_view = gSq3a.single_view;
 	if (v->single && v->single_view != SQ3A_VFO_CLASSIC) {
 		if (s_vfo_focus && (v->active != s_active || !s_peek) && !preview) {
@@ -1088,7 +1090,6 @@ static void main_view(UiMain_t *v)
 	v->signal_style = gSq3a.signal_style;
 	v->channel_tags = gSq3a.channel_tags;
 	v->vfo_background = gSq3a.vfo_background;
-	v->vfo_large = gSq3a.vfo_large && !v->single;
 	v->tot_seconds = st == RADIO_TX ? s_tot_left_s : 0;
 	v->saved = s_saved_ms != 0;
 	v->mic = 0;
@@ -1194,7 +1195,8 @@ static void main_view(UiMain_t *v)
 			*p++ = 'S';
 			*p = 0;
 		}
-	} else if ((st == RADIO_TX || st == RADIO_RX_OPEN) && s_trx_ms >= 1000u && !s_dtmf_len && !cw_shown()) {
+	} else if ((st == RADIO_TX || (st == RADIO_RX_OPEN && !v->mw_elapsed_s)) &&
+	           s_trx_ms >= 1000u && !s_dtmf_len && !cw_shown()) {
 		/* how long this transmission or reception has gone on: "TX 0:42" */
 		uint32_t t = s_trx_ms / 1000u;
 		char *p = v->bottom;

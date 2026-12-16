@@ -11,6 +11,7 @@
 //   node tests/watch_emu.mjs --ptt-matrix     A/B receive and PTT across watch modes
 //   node tests/watch_emu.mjs --mw-tags        stable channel tags during Multiwatch scanning
 //   node tests/watch_emu.mjs --mw-a-label     B scan label and status-bar RX timer
+//   node tests/watch_emu.mjs --dw-rx-timer    one receive timer on the top bar in both layouts
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --rx-volume      channel volume on manual RX, Dual Watch and Multiwatch
 //   node tests/watch_emu.mjs --mw-meter       signal view follows the heard Multiwatch channel
@@ -653,6 +654,61 @@ async function checkMultiwatchTags() {
 }
 if (process.argv.includes('--mw-tags')) {
   await checkMultiwatchTags();
+  process.exit(bad ? 1 : 0);
+}
+
+if (process.argv.includes('--dw-rx-timer')) {
+  const r = new Emu(null, true, true);
+  r.displayEvents = [];
+  const top = () => r.displayEvents.findLast(line => line.startsWith('#text 2 28 '))?.slice(11).trim();
+  const screen = async () => (await r.cmd('screen')).join('\n');
+  try {
+    await r.cmd('ping');
+    await r.setting('LANGUAGE', 0);
+    await r.setting('BAT SAVE', 0);
+    await r.setting('FREQUENCY', '145.200');
+    await r.key('AB');
+    await r.setting('FREQUENCY', '145.350');
+    await r.key('AB');
+    await r.mode(2);
+    await r.setting('DW RESUME', 0);
+
+    for (const [layout, name] of [[0, 'Classic'], [1, 'Large Names']]) {
+      await r.setting('DUAL VFO LAYOUT', layout);
+      for (const [vfo, freq] of [['A', 14520000], ['B', 14535000]]) {
+        r.displayEvents = [];
+        await r.control('RX ' + freq);
+        await r.wait(2900);
+        const state = await r.state();
+        check(state.includes(`freq ${(freq / 100000).toFixed(3)} RX`) && state.includes(' carrier ') &&
+              /^00:0[1-9]$/.test(top() ?? ''),
+          `${name} DW shows the RX time on top while receiving VFO-${vfo} (${top() ?? 'no timer'})`);
+        check(!/\bRX \d+:\d{2}\b/.test(await screen()),
+          `${name} DW has no second RX time below VFO-${vfo}`);
+        await r.control('RX 0');
+        await r.wait(450);
+        check(top() === '', `${name} DW clears the RX time at the end of VFO-${vfo} reception`);
+      }
+    }
+
+    await r.setting('DW RESUME', 5);
+    await r.key('AB');
+    await r.control('RX 14535000');
+    await r.wait(1450);
+    check(/^00:0[1-9]$/.test(top() ?? '') && !/\bRX \d+:\d{2}\b/.test(await screen()),
+      'RX time takes the top slot while Dual Watch waits on the selected VFO');
+    await r.control('RX 0');
+    await r.wait(450);
+    check(r.displayEvents.findLast(line => line.startsWith('#text 2 14 '))?.match(/DW [1-5]S$/),
+      'the Dual Watch resume countdown reappears after reception');
+    await r.setting('DW RESUME', 0);
+    await r.setting('TX TIMEOUT', 1);
+    r.displayEvents = [];
+    await r.control('PTT b 1200');
+    await r.wait(1450);
+    check(r.displayEvents.some(line => /^#text 118 0 TOT \d+:\d{2} VFO-B$/.test(line)),
+      'the transmit timeout still appears on the bottom line');
+  } finally { r.end(); }
   process.exit(bad ? 1 : 0);
 }
 

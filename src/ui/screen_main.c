@@ -144,7 +144,7 @@ static void draw_status(const UiMain_t *v, bool full)
 			pill_on(12, 1, "DW", COLOR_INFO, COLOR_BG, COLOR_BAR);
 	}
 	bool mw_tx = v->mw_badge_role == THEME_TX;
-	if ((mw || (v->vfo_large && !v->dual_wait_s)) &&
+	if (!v->dual_wait_s &&
 	    (watch_changed || v->mw_elapsed_s != o->mw_elapsed_s ||
 	           mw_tx != (o->mw_badge_role == THEME_TX) || v->tot_seconds != o->tot_seconds)) {
 		char text[6] = "";

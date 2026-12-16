@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- W Dual Watch czas odbioru jest wyświetlany raz, na górnej belce, w układzie klasycznym i w układzie Duże nazwy.
+
 - Grubszy pasek poziomu mikrofonu podczas nadawania zajmuje miejsce skali S-metru i zachowuje odstęp od nazwy kanału.
 
 - Radio szybciej wycisza szum na końcu odbioru FM, także na kanałach z tonem CTCSS ustawionym tylko do nadawania.
