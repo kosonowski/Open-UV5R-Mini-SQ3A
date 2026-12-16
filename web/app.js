@@ -255,8 +255,10 @@ function renderStartupSettings(saved, byName) {
   $('ft-' + STARTUP_LANGUAGE).value = String(saved[STARTUP_LANGUAGE] ?? (language === 'pl' ? 1 : 0));
   const mode = String(saved[STARTUP_SCREEN] ?? byName[STARTUP_SCREEN].default);
   (startupPickers.find(input => input.value === mode) ?? startupPickers[0]).checked = true;
-  startupLayout.hidden = !STARTUP_LAYOUT.every(name => byName[name]?.values);
-  if (startupLayout.hidden) $('startup-welcome').open = true;
+  const supportsLayout = STARTUP_LAYOUT.every(name => byName[name]?.values);
+  if (startupLayout.hidden === supportsLayout || !supportsLayout)
+    $('startup-welcome').open = !supportsLayout;
+  startupLayout.hidden = !supportsLayout;
   for (const name of STARTUP_LAYOUT) {
     if (byName[name]) {
       const control = $('ft-' + name);

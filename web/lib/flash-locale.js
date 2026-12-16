@@ -68,8 +68,6 @@ const page = {
   startupTwoVfos: "Dwa VFO",
   startupSignal: "S-metr",
   startupMeterOff: "Wyłączony",
-  startupNoMeter: "S-metr wyłączony",
-  startupExample: "Przykład z dwoma VFO",
   startupIcons: "Dolna belka ikon VFO",
   startupIconsClassic: "Klasyczna",
   startupIconsSubtle: "Delikatna",
@@ -150,6 +148,8 @@ const attributes = {
   "hash, branch or tag": "hash, gałąź lub tag",
 };
 const messages = {
+  startupNoMeter: "S-metr wyłączony",
+  startupExample: "Przykład z dwoma VFO",
   nrfa: "NRF (V0.27). Wariant, na którym uruchomiono ten firmware.",
   nrfb: "NRFB (V0.04). Firmware uruchomiło kilka osób. Pliku V0.04 używaj tylko z radiem fabrycznie wyposażonym w V0.04. Na V0.05 radio się nie uruchomi.",
   nrfb05: "NRFB (V0.05). Zweryfikowano działanie na egzemplarzu V1.7 z fabryczną wersją V0.05.",
