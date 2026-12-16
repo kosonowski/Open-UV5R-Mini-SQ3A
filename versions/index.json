@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "f9e89b9dca879ed47bf8d5937853e7267c1d2323",
- "built": "v1.0.41",
+ "head": "b430714ffe7c3020d228d2186bc644ed65767018",
+ "built": "v1.0.42",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.42",
+   "sha": "b430714ffe7c3020d228d2186bc644ed65767018",
+   "date": "2026-12-16",
+   "time": 1797404988,
+   "subject": "release: group display settings and control the TOT tone in S.1.42",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.41",
    "sha": "f9e89b9dca879ed47bf8d5937853e7267c1d2323",
@@ -343,14 +351,40 @@
  ],
  "commits": [
   {
+   "sha": "b430714ffe7c3020d228d2186bc644ed65767018",
+   "date": "2026-12-16",
+   "time": 1797404988,
+   "subject": "release: group display settings and control the TOT tone in S.1.42",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "tips": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "976feeead614d4cf"
+  },
+  {
+   "sha": "2c34f26ddab3f9b9a0fd89e102fb3ccefd033433",
+   "date": "2026-12-16",
+   "time": 1797403211,
+   "subject": "Publish SQ3A Edition website for f9e89b9",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
    "sha": "f9e89b9dca879ed47bf8d5937853e7267c1d2323",
    "date": "2026-12-16",
    "time": 1797402783,
    "subject": "release: prepare S.1.41 and Android 0.2.11",
    "branches": [
-    "codex/release-s-1-40"
-   ],
-   "tips": [
     "codex/release-s-1-40"
    ],
    "edition": "SQ3A",
@@ -436,32 +470,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "4b02006e0a4bb334"
-  },
-  {
-   "sha": "376b3043ed0f46da1542ee4d176d95af46c0f6c2",
-   "date": "2026-12-16",
-   "time": 1797397644,
-   "subject": "ui: add VFO Focus, full menu navigation and QR pages",
-   "branches": [
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "38d665609a9b1054"
-  },
-  {
-   "sha": "56d01abf3f236747aeb2ea81cc5849cbbaeed7ca",
-   "date": "2026-12-15",
-   "time": 1797370939,
-   "subject": "web: publish release list refresh",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
   },
   {
    "sha": "4fd4539e95d54d2dbfd8de1b3336086948b36777",
@@ -2463,5 +2471,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "f9e89b9dca879ed47bf8d5937853e7267c1d2323"
+ "installer": "b430714ffe7c3020d228d2186bc644ed65767018"
 }
