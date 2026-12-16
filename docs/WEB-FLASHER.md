@@ -7,6 +7,7 @@ the page. **No build is known to be safe to flash** (read [TESTING.md](TESTING.m
 ## Use it
 
 1. Open the page (`flash.html` on the site; the front page, `index.html`, is the about page) in **Chrome or Edge** on a desktop computer (other browsers can build but not flash).
+   The workspace’s **Installer** tab scrolls with the workspace and links to the standalone cable installer.
 2. **Your radio**: hold `8` while switching on. Pick the kind it shows, `5RMINI NRF` (stock V0.27) or
    `5RMINI NRFB` (stock V0.04). NRFB has run on one radio so far and asks for one more tick. Picking the other kind
    throws away the files, the build and the ticks; a file of one kind is refused for the other (stock file, patch,
@@ -18,7 +19,8 @@ the page. **No build is known to be safe to flash** (read [TESTING.md](TESTING.m
 4. **Version, apps and features**: pick a published SQ3A release. The list starts with five releases and can expand to show the rest.
    A direct installer link with `?version=` can still load a specific source version. Expand **Advanced settings** to see
    the switches from that version's `features.mk`. The page shows the same `git checkout` and `make` commands for a PC build.
-   The apps (`ENABLE_APP_*`) are cards to pick from; picking a Bluetooth app switches Bluetooth on. A version
+   The app checklist (`ENABLE_APP_*`) is grouped by category, with Tools open by default. Picking a Bluetooth app switches
+   Bluetooth on. A version
    without app modules (before 2026-11-28, so release 1.0.1 too) can't change its apps after flashing, and one from
    before `make nrfb` is not offered for NRFB (the page then goes to the newest release).
    SUB-GHZ and APRS start **off** on the page and are marked experimental, whatever `features.mk` says

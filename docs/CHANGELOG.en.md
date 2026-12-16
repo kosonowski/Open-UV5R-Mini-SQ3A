@@ -1,5 +1,9 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Unreleased
+
+- The **Installer** tab scrolls with the workspace, with the status strip above the form. A grouped checklist selects which apps to build in.
+
 ## S.1.48 · 16 December 2026
 
 - The speaker mutes sooner when a received CTCSS tone drops while the repeater still holds its carrier.

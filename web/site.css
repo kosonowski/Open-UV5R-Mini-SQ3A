@@ -123,6 +123,8 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #android-actions[hidden] { display: none; }
 .workspace-frame body { padding-inline-start: 0; }
 .workspace-frame :is(.site-nav, header[data-site]) { display: none; }
+.workspace-frame:has(body.flash-page) { overflow: clip; }
+.workspace-frame .flash-page .app-splash { inset-block-end: auto; min-block-size: min(60vh, 30rem); }
 #project-frame { display: block; border: 0; width: 100%; height: max(28rem, calc(100dvh - var(--head) - 5rem)); }
 .transfer-screen[open] {
   position: fixed; inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
@@ -529,12 +531,24 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .release-notes li + li { margin-top: .4rem; }
 .release-actions { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin-top: 1rem; }
 .release-actions [role=status] { color: var(--muted); font-size: .88rem; }
-.status { top: var(--head); }
+.flash-page .status { position: static; }
 .status .k { text-transform: none; letter-spacing: .025em; font-size: .78rem; }
 .status-row .cell { padding-block: .75rem; }
 .flash-page .intro { margin-top: 0; max-width: 80ch; }
 .flash-page .step { grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr); overflow-wrap: anywhere; }
 .flash-page .step .body { max-width: none; }
+.build-app-group { margin-block: .45rem; border: 1px solid var(--rule); border-radius: .55rem; }
+.build-app-group summary { padding: .55rem .75rem; min-block-size: 2.75rem; cursor: pointer; font-weight: 650; }
+.build-app-group[open] summary { border-bottom: 1px solid var(--rule); }
+.build-app-list { margin: 0; padding: 0; list-style: none; }
+.build-app-list li + li { border-top: 1px solid var(--rule); }
+.build-app-option { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem;
+  padding: .45rem .75rem; min-block-size: 2.75rem; cursor: pointer; }
+.build-app-option input { margin: 0; flex: none; }
+.build-app-option .app-meta { margin: 0 0 0 auto; }
+.build-app-list .app-warn { margin: 0 .75rem .45rem; }
+.build-app-list .needs { padding: 0 .75rem .45rem; color: var(--warn); font-size: .8rem; }
+.build-app-list .needs:empty { display: none; }
 .startup-options {
   margin: 0 0 1.4rem;
   padding: .8rem 1rem 1rem;

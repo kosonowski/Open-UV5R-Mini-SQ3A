@@ -6,7 +6,7 @@ import { fetchStock, fetchPatch, SOURCES } from './lib/fetchstock.js';
 import { loadIndex, loadVersion, latestSq3a, buildName, versionLabel, isSq3aRelease, recentVersionOptions, releaseOption, formatBuildStamp } from './lib/versions.js';
 import { cfgCode } from './lib/cfg.js';
 import { remember } from './lib/buildcache.js';
-import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
+import { roomOfVersion, appBySwitch, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
 import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=install-status';
@@ -306,7 +306,7 @@ function renderFeatures() {
   const saved = savedFeatures();
   const byName = Object.fromEntries(feats.map(f => [f.name, f]));
   renderStartupSettings(saved, byName);
-  renderApps(saved, byName);
+  renderApps(saved);
   const known = new Set([STARTUP_LANGUAGE, STARTUP_SCREEN, ...STARTUP_LAYOUT, ...GROUPS.flatMap(g => g[1]), ...feats.filter(isApp).map(f => f.name)]);
   const groups = [...GROUPS, ['Other', feats.map(f => f.name).filter(n => !known.has(n))]];
   const box = $('features'); box.textContent = '';
@@ -340,34 +340,41 @@ function renderFeatures() {
     box.append(g);
   }
 }
-// the apps: cards to pick from, in the order of the Apps page
 const isApp = f => /^ENABLE_APP_/.test(f.name) && f.name !== 'ENABLE_APP_FMTX' && !f.values;
-function renderApps(saved, byName) {
-  const box = $('app-picker'); box.textContent = '';
+function renderApps(saved) {
+  const box = $('app-picker');
+  const previous = new Map(Array.from(box.querySelectorAll('details'), group => [group.dataset.category, group.open]));
+  box.replaceChildren();
   const mods = version ? modulesOfVersion(version.files) : {};
-  const list = feats.filter(isApp).map(f => ({ f, a: appBySwitch(f.name) || { title: NAMES[f.name] || f.name, cat: 'Other', text: firstSentence(f.help), img: null } }));
+  const list = feats.filter(isApp).map(f => ({ f, a: appBySwitch(f.name) || { title: NAMES[f.name] || f.name, cat: 'Other' } }));
   for (const cat of ['Tools', 'Listen', 'Digital', 'Games', 'Bluetooth', 'Other']) {
     const rows = list.filter(x => x.a.cat === cat);
     if (!rows.length) continue;
-    box.append(el('h3', 'sub-h', label('sectionNames', cat, cat)));
-    const g = el('div', 'app-grid');
+    const group = el('details', 'build-app-group');
+    group.dataset.category = cat;
+    group.open = previous.get(cat) ?? (cat === 'Tools');
+    const options = el('ul', 'build-app-list');
+    options.setAttribute('role', 'list');
     for (const { f, a } of rows) {
-      const c = el('article', 'app-card'), b = el('div', 'app-body'), head = el('div', 'app-head');
-      c.id = 'fd-' + f.name;
-      head.append(el('h3', null, label('features', f.name, a.title)));
-      if (EXPERIMENTAL.has(f.name)) head.append(el('span', 'exp', tr('experimental', 'experimental')));
-      const lab = el('label', 'add'), i = el('input');
-      i.type = 'checkbox'; i.id = 'ft-' + f.name; i.checked = !!+(f.name in saved ? saved[f.name] : pageDefault(f));
-      lab.append(i, document.createTextNode(tr('included', 'In this build')));
-      const acts = el('div', 'app-acts'); acts.append(lab);
-      const m = mods[f.name];
-      b.append(head, ...(a.warn ? [el('p', 'app-warn', a.warn)] : []),
-        el('p', 'app-text', label('appNotes', f.name, a.text)),
-        el('p', 'app-meta', m ? tr('appSize', 'takes {0} KB', m.kb) : a.builtin ? tr('builtin', 'in the system') : ''), el('div', 'needs'), acts);
-      c.append(appPicture(a), b);
-      g.append(c);
+      const row = el('li');
+      row.id = 'fd-' + f.name;
+      const option = el('label', 'build-app-option');
+      const checkbox = el('input');
+      checkbox.type = 'checkbox';
+      checkbox.id = 'ft-' + f.name;
+      checkbox.checked = !!+(f.name in saved ? saved[f.name] : pageDefault(f));
+      option.append(checkbox, el('span', null, label('features', f.name, a.title)));
+      if (EXPERIMENTAL.has(f.name)) option.append(el('span', 'exp', tr('experimental', 'experimental')));
+      const mod = mods[f.name];
+      if (mod) option.append(el('span', 'app-meta', tr('appSize', 'takes {0} KB', mod.kb)));
+      else if (a.builtin) option.append(el('span', 'app-meta', tr('builtin', 'in the system')));
+      row.append(option);
+      if (a.warn) row.append(el('p', 'app-warn', a.warn));
+      row.append(el('div', 'needs'));
+      options.append(row);
     }
-    box.append(g);
+    group.append(el('summary', null, label('sectionNames', cat, cat)), options);
+    box.append(group);
   }
   $('apps-h').hidden = !list.length;
 }

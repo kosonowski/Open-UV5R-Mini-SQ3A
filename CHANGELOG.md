@@ -1,5 +1,9 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Niewydane
+
+- Zakładka **Instalacja** przewija się razem ze stroną, a belka stanu pozostaje nad formularzem. Aplikacje do kompilacji wybiera się z listy pogrupowanej według kategorii.
+
 ## S.1.48 · 16 grudnia 2026
 
 - Głośnik wycisza się szybciej po zaniku odbieranego CTCSS, nawet gdy przemiennik nadal podaje nośną.
