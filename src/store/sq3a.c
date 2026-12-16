@@ -29,6 +29,8 @@ void SQ3A_Load(void)
 		gSq3a.dw_resume_s = (uint8_t)(r[6] - 1u);
 	if (r[7] >= SQ3A_BAT_FULL_MIN && r[7] <= 100u)
 		gSq3a.battery_full = r[7];
+	/* Values 0 and 1 belong to the retired PTT-B reply option. */
+	gSq3a.menu_by_section = r[8] == 2;
 	gSq3a.scan_preview = r[9] != 1;
 	gSq3a.boot_picture = r[10] == 1;
 	gSq3a.signal_readout = r[11] == 1 ? SQ3A_SIGNAL_OFF : SQ3A_SIGNAL_BOTH;
@@ -64,10 +66,9 @@ void SQ3A_Load(void)
 bool SQ3A_Save(void)
 {
 #if SETTINGS_ENABLE_SAVE
-	/* Byte 8 held PTT-B REPLY. Leave it reserved so the other fields keep their offsets. */
 	const uint8_t r[CHANNEL_SIZE] = { 'S', 'Q', 'L', '1', gSq3a.language, !gSq3a.dtmf_rx,
 	                                 (uint8_t)(gSq3a.dw_resume_s + 1u), gSq3a.battery_full,
-	                                 0, !gSq3a.scan_preview, gSq3a.boot_picture,
+	                                 gSq3a.menu_by_section ? 2 : 0, !gSq3a.scan_preview, gSq3a.boot_picture,
 	                                 !gSq3a.signal_readout, gSq3a.signal_readout, (uint8_t)(gSq3a.awake_led_period + 1u),
 	                                 (uint8_t)(gSq3a.mw_resume_s + 1u), gSq3a.key_tone,
 	                                 gSq3a.mw_a_interval, gSq3a.mw_smart, (uint8_t)(gSq3a.menu_details + 1u),

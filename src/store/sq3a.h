@@ -49,6 +49,7 @@ typedef struct {
 	uint8_t ble_compat;               /* paired BLE using the named static address */
 	uint8_t single_view;              /* SQ3A_VFO_* */
 	uint8_t mw_fast;
+	uint8_t menu_by_section;
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

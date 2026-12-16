@@ -10,6 +10,7 @@ import { readConf, readSection, readOptions, putSetting } from '../web/lib/setti
 
 const tagStyle = process.argv.includes('--tag-style');
 const allMenu = process.argv.includes('--all-menu');
+const numbering = process.argv.includes('--numbering');
 const dir = `build/tmp/menu-v2-${process.pid}`;
 const legacy = dir + '/legacy.bin', cancelled = dir + '/cancelled.bin', classic = dir + '/classic.bin';
 const sq3aOffset = 0xA800 + 9 * 32;
@@ -83,6 +84,10 @@ image.set(encodeChannel(newChannel({ name: 'TEST', rx: 43920000, tx: 43160000, s
 image.fill(0, sq3aOffset, sq3aOffset + 32);
 image.write('SQL1', sq3aOffset);
 image[sq3aOffset + 4] = 1;   // Polish from an older version, with no menu preference
+const oldNumbering = dir + '/old-numbering.bin';
+image[sq3aOffset + 8] = 1;   // an old PTT-B preference is unrelated to numbering
+writeFileSync(oldNumbering, image);
+image[sq3aOffset + 8] = 2;   // keep the category layout for the existing Menu v2 workflows
 writeFileSync(legacy, image);
 const english = dir + '/power-en.bin';
 const englishImage = Buffer.from(image);
@@ -106,6 +111,55 @@ if (process.argv.includes('--save-notice')) {
     await radio.keys('MENU', 'EXIT');
     assert.equal(await icon(), background, 'visiting the menu without changes does not show the disk icon');
     console.log('ok: a successful write confirms with a disk icon while the action message stays visible');
+  } finally { radio.stop(); }
+  process.exit(0);
+}
+
+if (numbering) {
+  const local = dir + '/local-numbering.bin';
+  let radio = new Radio(oldNumbering);
+  try {
+    await radio.keys('MENU');
+    const start = await radio.screen('CALE MENU', 'STOTLIWO');
+    assert.match(start, /0?01\/\d{2,3}/);
+    await radio.keys('8', '8');
+    assert.match(await radio.screen('CALE MENU'), /0?88\/\d{2,3}/);
+    await radio.keys('1');
+    await radio.screen('1_');
+    await radio.wait(900);
+    assert.match(await radio.screen('CALE MENU'), /0?01\/\d{2,3}/);
+    await radio.keys('EXIT');
+    assert.match((await radio.cmd('state'))[0], /screen MAIN/);
+
+    await radio.keys('MENU', 'AB', 'EXIT', '6', '2', '9', 'MENU');
+    await radio.screen('NUMERACJA MENU', 'CALE MENU');
+    await radio.keys('UP');
+    await radio.screen('WG DZIALOW');
+    await radio.keys('EXIT', 'MENU');
+    await radio.screen('NUMERACJA MENU', 'CALE MENU');
+    await radio.keys('UP', 'MENU', 'EXIT', 'EXIT', 'MENU');
+    await radio.screen('06 SYSTEM');
+    await radio.keys('6');
+    assert.match(await radio.screen('SYSTEM'), /01\/\d{2}/);
+    await radio.keys('9');
+    assert.match(await radio.screen(), /09\/\d{2}/);
+    await radio.keys('3');
+    await radio.screen('3_');
+    await radio.wait(900);
+    assert.match(await radio.screen(), /03\/\d{2}/);
+    await radio.save(local);
+    assert.equal(readFileSync(local)[sq3aOffset + 8], 2);
+  } finally { radio.stop(); }
+
+  radio = new Radio(local);
+  try {
+    await radio.keys('MENU', '6', '2', '9', 'MENU');
+    await radio.screen('NUMERACJA MENU', 'WG DZIALOW');
+    await radio.keys('UP', 'MENU', 'EXIT', 'EXIT', 'MENU');
+    await radio.screen('CALE MENU');
+    await radio.save(local);
+    assert.equal(readFileSync(local)[sq3aOffset + 8], 0);
+    console.log('ok: global numbering defaults on legacy flash, section lookup works, and both settings are saved');
   } finally { radio.stop(); }
   process.exit(0);
 }
@@ -271,7 +325,7 @@ radio = new Radio(english);
 try {
   await radio.keys('MENU', 'UP', 'UP', 'MENU', ...Array(11).fill('DOWN'), 'MENU');
   await radio.screen('DAYLIGHT DISPLAY', 'WHITE BACKGROUND', 'BUTTON MAP');
-  await radio.keys('UP', 'MENU', ...Array(13).fill('DOWN'), 'MENU', 'MENU');
+  await radio.keys('UP', 'MENU', '2', '6', 'MENU', 'MENU');
   await radio.screen('= PRESS', 'NONE');
   await radio.keys(...Array(15).fill('UP'));
   await radio.screen('= PRESS', 'DAYLIGHT DISPLAY');
@@ -307,21 +361,21 @@ try {
   await radio.keys('6');
   const system = await radio.screen('01/', 'WZMOCN. MIKR.');
   const systemTotal = Number(/01\/(\d{2})/.exec(system)[1]);
-  assert(systemTotal >= 31 && systemTotal < 35, 'System counter includes only its visible rows');
+  assert(systemTotal >= 32 && systemTotal <= 36, 'System counter includes only its visible rows');
   await radio.keys('0');
   await radio.screen('0_');
   await radio.keys('7');
   await radio.screen('07/' + systemTotal, 'POD');
-  await radio.keys('9', '9');
+  await radio.keys('3', '9');
   await radio.screen('07/' + systemTotal, 'POD');
-  await radio.keys('2', '5', 'MENU');
+  await radio.keys('2', '6', 'MENU');
   await radio.screen('01/07', '= KR');
   await radio.keys('EXIT');
-  await radio.screen('25/' + systemTotal, 'MAPA KLAW');
+  await radio.screen('26/' + systemTotal, 'MAPA KLAW');
   await radio.keys('EXIT', '2');
-  await radio.screen('01/18');
+  await radio.screen('01/19');
   await radio.keys('0', '7');
-  await radio.screen('07/18');
+  await radio.screen('07/19');
   await radio.keys('EXIT', '1');
   await radio.screen('01/14');
   await radio.keys('0', '6');
@@ -342,7 +396,7 @@ for (const [file, name, pause, continuous, wake] of [
   radio = new Radio(file);
   try {
     await radio.configure({ 'BAT SAVE': 3, SLEEP: 1 });
-    await radio.keys('MENU', 'UP', 'UP', 'MENU', ...Array(15).fill('DOWN'), 'MENU'); // System → Battery save
+    await radio.keys('MENU', '6', '1', '7', 'MENU'); // System → Battery save
     for (const ms of [400, 200, 100]) {
       await radio.screen('MENU V2', name, `${pause} ${ms} MS`, '100 MS');
       await radio.keys('DOWN');

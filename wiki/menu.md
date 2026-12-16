@@ -1,11 +1,8 @@
 # The menu
 
-`MENU` opens the list of sections. Enter a section's number to open it. For example, `6` opens SYSTEM.
-Each section and submenu starts at `01`. The corner shows the current position and the number of items
-in that list, for example `07/31`. The selected setting's value appears below the list.
+`MENU` opens **All items** by default, with a unique number for every item. Choose **System → Menu numbering → By section** to open the section list instead. In that view, type the section number, such as `6` for System, then the item number within that section. **A/B** switches the view for the current session.
 
-Enter the number shown beside an item to select it in the current list. You can also enter a shorter number
-and confirm it with `MENU`. Lists with over 99 items use three digits.
+Type the number shown beside an item to select it, then press `MENU` to open it. If the number could be the start of a longer one, the radio briefly waits for another digit. You can also enter a leading zero or confirm a shorter number with `MENU`. Lists with over 99 items use three digits.
 
 A menu left alone closes after the time set in MENU EXIT. Hold the flashlight key on any page to see what
 the menu's keys do; `EXIT` goes back. [Keys and shortcuts](keys.md) has that page for every screen.

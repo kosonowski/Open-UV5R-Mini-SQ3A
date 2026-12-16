@@ -1383,6 +1383,10 @@ static const SetItem_t BLE_COMPAT = CHOICES("BLE COMPATIBILITY", &gSq3a.ble_comp
 static const char *const L_SINGLE_VIEW[] = { "RX/TX HISTORY", "CLASSIC", "HISTORY + GRAPH" };
 static const SetItem_t SINGLE_VIEW = CHOICES("SINGLE VFO VIEW", &gSq3a.single_view, 3, L_SINGLE_VIEW);
 static const SetItem_t MW_FAST = CHOICES("MW FAST", &gSq3a.mw_fast, 2, L_ONOFF);
+static const char *const L_MENU_VERSION[] = { "V1 CLASSIC", "V2 DETAILS" };
+static const char *const L_MENU_NUMBER[] = { "ALL ITEMS", "BY SECTION" };
+static const SetItem_t MENU_VERSION = CHOICES("MENU VERSION", &gSq3a.menu_details, 2, L_MENU_VERSION);
+static const SetItem_t MENU_NUMBER = CHOICES("MENU NUMBERING", &gSq3a.menu_by_section, 2, L_MENU_NUMBER);
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1425,7 +1429,8 @@ static const SetItem_t MW_FAST = CHOICES("MW FAST", &gSq3a.mw_fast, 2, L_ONOFF);
 #define M_BLE_COMPAT (M_CHANNEL_TAGS + 1)
 #define M_SINGLE_VIEW (M_BLE_COMPAT + 1)
 #define M_MW_FAST  (M_SINGLE_VIEW + 1)
-#define M_COUNT    (M_MW_FAST + 1)
+#define M_MENU_NUMBER (M_MW_FAST + 1)
+#define M_COUNT    (M_MENU_NUMBER + 1)
 
 static const SetItem_t *menu_setting(int id)
 {
@@ -1445,6 +1450,10 @@ static const SetItem_t *menu_setting(int id)
 		return &SINGLE_VIEW;
 	if (id == M_MW_FAST)
 		return &MW_FAST;
+	if (id == M_MENU_VERSION)
+		return &MENU_VERSION;
+	if (id == M_MENU_NUMBER)
+		return &MENU_NUMBER;
 	return id == M_DAYLIGHT ? &DAYLIGHT : 0;
 }
 
@@ -1468,7 +1477,7 @@ static const uint8_t SEC_SYS[] = {
 	/* Battery, standby and sleep */
 	M_BATT, M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
 	/* Keys and menu */
-	SI(13), M_LOCKPTT, M_BTNMAP, M_QUICK, SI(14), M_MENU_VERSION,
+	SI(13), M_LOCKPTT, M_BTNMAP, M_QUICK, SI(14), M_MENU_NUMBER, M_MENU_VERSION,
 	/* Language and startup */
 	SI(34), M_NAME, SI(39),
 	/* Diagnostics */
@@ -1516,6 +1525,7 @@ static uint8_t s_menu_page_sel;          /* the first page's selected row (SEC_T
 static bool    s_menu_del;               /* an app is about to be deleted: MENU does it (EXIT held on it) */
 static const char *s_menu_say;           /* what came of it, until the next key */
 static uint8_t s_menu_num, s_menu_num_len;   /* an item number being typed */
+static uint16_t s_menu_num_at __attribute__((section(".ram2.menunumber")));
 static uint8_t s_quick_slot;
 static bool s_quick_assign;
 enum { HELP_MAP_CLOSED, HELP_MAP_LIST, HELP_MAP_DIRECT };
@@ -1621,7 +1631,6 @@ static const char *menu_name(int i)
 	case M_REGION:  return "REGION";
 	case M_TXLOCK:  return "TX LOCK";
 	case M_PCINST:  return "PC INSTALL";
-	case M_MENU_VERSION: return "MENU VERSION";
 	default:        return "";
 	}
 }
@@ -1854,13 +1863,7 @@ static bool set_setting(const SetItem_t *it, int at)
 		return true;
 	}
 	set_to(it, at);
-	if (it->var == &gSq3a.language || it->var == &gSq3a.dtmf_rx || it->var == &gSq3a.dw_resume_s ||
-	    it->var == &gSq3a.scan_preview || it->var == &gSq3a.boot_picture ||
-	    it->var == &gSq3a.signal_readout || it->var == &gSq3a.awake_led_period || it->var == &gSq3a.mw_resume_s ||
-	    it->var == &gSq3a.key_tone || it->var == &gSq3a.mw_a_interval || it->var == &gSq3a.mw_smart ||
-	    it->var == &gSq3a.awake_pulse || it->var == &gSq3a.low_battery_led || it->var == &gSq3a.signal_window ||
-	    it->var == &gSq3a.daylight || it->var == &gSq3a.channel_tags || it->var == &gSq3a.ble_compat ||
-	    it->var == &gSq3a.mw_return || it->var == &gSq3a.mw_skip || it->var == &gSq3a.single_view || it->var == &gSq3a.mw_fast) {
+	if ((uintptr_t)it->var - (uintptr_t)&gSq3a < sizeof gSq3a) {
 		if (*it->var == was)
 			return true;
 		if (gAppsFlashOk && !SQ3A_Save()) {
@@ -1997,8 +2000,12 @@ static TextEntry_t s_name_te;            /* the channel name being typed (ui/tex
 /* FREQUENCY typed in the menu: kHz digits so far */
 static uint32_t s_freq_khz;
 static uint8_t  s_freq_n;
-static uint8_t  s_dw_resume_edit;        /* adjust with the arrows, write flash once on MENU */
-static bool     s_menu_details_edit;
+static uint8_t  s_pref_edit;             /* adjust with the arrows, write flash once on MENU */
+
+static bool menu_staged(int id)
+{
+	return id == M_DW_RESUME || id == M_MENU_VERSION || id == M_MENU_NUMBER;
+}
 #if SETTINGS_ENABLE_SAVE
 static bool     s_scan_add_edit;
 #endif
@@ -2051,16 +2058,13 @@ static bool naming(void) { return s_menu_edit && (s_menu_sel == M_CHNAME || s_me
 
 static const char *menu_value(int i, char *b)
 {
-	if (i == M_DW_RESUME && s_menu_sel == i && s_menu_edit)
-		return set_label(&SET_ITEMS[i - M_SET0], s_dw_resume_edit, b, false);
 	const SetItem_t *it = menu_setting(i);
 	if (it)
-		return set_value(it, b);
+		return s_menu_edit && i == s_menu_sel && menu_staged(i)
+		       ? set_label(it, s_pref_edit, b, false) : set_value(it, b);
 	if (i >= M_APP0)
 		return menu_app(i) ? "OPEN" : "";
 	switch (i) {
-	case M_MENU_VERSION:
-		return (s_menu_edit ? s_menu_details_edit : gSq3a.menu_details) ? "V2 DETAILS" : "V1 CLASSIC";
 	case M_BATCAL:  return battery_cal_value(b);
 	case M_AB:      return L_AB[s_active ? 1 : 0];
 	case M_DW:      return L_WATCH[watch_mode()];
@@ -2300,10 +2304,6 @@ static void zone_apply(unsigned z)
 
 static void menu_change(int i, int dir)
 {
-	if (i == M_MENU_VERSION) {
-		s_menu_details_edit = !s_menu_details_edit;
-		return;
-	}
 #if SETTINGS_ENABLE_SAVE
 	if (i == M_SCANADD) {
 		s_scan_add_edit = !s_scan_add_edit;
@@ -2317,11 +2317,11 @@ static void menu_change(int i, int dir)
 	}
 	const SetItem_t *it = menu_setting(i);
 	if (it) {
-		bool preview = i == M_DW_RESUME && s_menu_edit;
-		int n = set_count(it), at = preview ? s_dw_resume_edit : set_index(it);
+		bool preview = s_menu_edit && menu_staged(i);
+		int n = set_count(it), at = preview ? s_pref_edit : set_index(it);
 		int next = ((at < 0 ? 0 : at) + n + (dir ? dir : 1)) % n;
 		if (preview)
-			s_dw_resume_edit = (uint8_t)next;
+			s_pref_edit = (uint8_t)next;
 		else if (!set_setting(it, next))
 			s_menu_say = "SAVE FAILED";
 		return;
@@ -4007,7 +4007,9 @@ static void key_main(KEY_Code_t k)
 		freq_step(-1);
 	else if (k == KEY_ACT_MENU) {
 		s_menu_edit = 0;
-		s_menu_sec = -1;
+		s_menu_all = !gSq3a.menu_by_section;
+		s_menu_sec = s_menu_all ? 0 : -1;
+		s_menu_sel = M_FREQ;
 		go(SCREEN_MENU);
 	} else if (k == KEY_ACT_BW) {
 		menu_change(M_BW, +1);           /* W, N, and WFM where the FM receiver reaches */
@@ -5229,7 +5231,6 @@ static void menu_enter(void)
 			app_open(MODULES_Find(MOD_TASKS));
 		return;
 	case M_BTNMAP:
-		s_menu_all = false;
 		menu_open(SEC_MAP, M_EQ_PRESS);
 		return;
 	case M_BATCAL:
@@ -5369,29 +5370,18 @@ static void menu_enter(void)
 		RADIO_Beep(400, 120);
 		return;
 #endif
-	case M_MENU_VERSION:
+	case M_MENU_VERSION: case M_MENU_NUMBER: case M_DW_RESUME: {
+		const SetItem_t *it = menu_setting(s_menu_sel);
 		if (!s_menu_edit) {
-			s_menu_details_edit = gSq3a.menu_details;
+			s_pref_edit = *it->var;
 			s_menu_edit = 1;
-		} else {
-			uint8_t was = gSq3a.menu_details;
-			gSq3a.menu_details = s_menu_details_edit;
-			if (was != gSq3a.menu_details && (!gAppsFlashOk || !SQ3A_Save())) {
-				gSq3a.menu_details = was;
-				s_menu_say = "SAVE FAILED";
-			} else
-				s_menu_edit = 0;
-		}
-		return;
-	case M_DW_RESUME:
-		if (!s_menu_edit) {
-			s_dw_resume_edit = gSq3a.dw_resume_s;
-			s_menu_edit = 1;
-		} else if (set_setting(&SET_ITEMS[M_DW_RESUME - M_SET0], s_dw_resume_edit)) {
+		} else if ((s_pref_edit == *it->var || s_menu_sel == M_DW_RESUME || gAppsFlashOk) &&
+		           set_setting(it, s_pref_edit))
 			s_menu_edit = 0;
-		} else
+		else
 			s_menu_say = "SAVE FAILED";
 		return;
+	}
 	default:
 		s_menu_edit = !s_menu_edit;
 		s_freq_n = 0;
@@ -5728,6 +5718,10 @@ static void key_menu(KEY_Code_t k)
 	}
 	if (!s_menu_edit && !s_help.map && (k == KEY_ACT_AB || (k == KEY_ACT_EXIT && s_menu_all && !s_menu_num_len))) {
 		s_menu_num_len = 0;
+		if (k == KEY_ACT_EXIT && !gSq3a.menu_by_section && !s_quick_assign && !s_menu_hidden) {
+			go(SCREEN_MAIN);
+			return;
+		}
 		s_menu_all = !s_menu_all;
 		if (!s_menu_all && s_menu_sec < 0)
 			s_menu_page_sel = SEC_TOP;
@@ -5750,12 +5744,13 @@ static void key_menu(KEY_Code_t k)
 	if (d >= 0 && !s_menu_edit) {
 		int n = s_menu_num_len ? s_menu_num * 10 + d : d;
 		int count = menu_count();
-		if (++s_menu_num_len >= UI_MenuDigits(count) ||
-		    (n > 0 && (s_menu_all ? n * 10 > count : s_menu_sec < 0))) {
+		if (++s_menu_num_len >= UI_MenuDigits(count) || (n > 0 && n * 10 > count)) {
 			s_menu_num_len = 0;
 			menu_jump(n);
-		} else
+		} else {
 			s_menu_num = (uint8_t)n;
+			s_menu_num_at = (uint16_t)gAppsUptimeMs;
+		}
 		if (s_screen == SCREEN_MENU)
 			menu_show();
 		return;
@@ -8718,6 +8713,13 @@ void APP_Tick(void)
 		}
 	}
 
+	if (s_screen == SCREEN_MENU && s_menu_num_len &&
+	    (uint16_t)(gAppsUptimeMs - s_menu_num_at) >= 800u) {
+		s_menu_num_len = 0;
+		if (s_menu_num)
+			menu_jump(s_menu_num);
+		s_redraw = true;
+	}
 	eq_tick(ptt || s_asc.replying);
 #if SETTINGS_ENABLE_SAVE
 	if (gStoreWritten || gSettingsWritten) {
@@ -8875,7 +8877,7 @@ static bool is_setting(int id)           /* a menu row that is a value to change
 #if KEYTEST_ENABLE
 	case M_KEYTEST:
 #endif
-	case M_PCINST: case M_ZONE: case M_BATCAL: case M_MENU_VERSION: /* not over the link */
+	case M_PCINST: case M_ZONE: case M_BATCAL: case M_MENU_VERSION: case M_MENU_NUMBER: /* not over the link */
 		return false;
 	case M_NAME:
 		return SETTINGS_ENABLE_SAVE && s_xf_ok;

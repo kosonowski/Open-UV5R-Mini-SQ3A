@@ -7,7 +7,7 @@
 - Lupa oznacza zwykłe skanowanie. Kolor **MW** na górnej belce wskazuje skanowanie, odbiór, nadawanie, oczekiwanie na wznowienie lub pauzę.
 - **TOT** odlicza czas od rozpoczęcia nadawania i pokazuje go na podkreśleniu nadającego VFO. Przez ostatnie 10 sekund czerwona dioda miga cztery razy na sekundę.
 - **VFO Focus** powiększa jeden VFO podczas Dual Watch i Multiwatch. Na ekranie głównym naciśnij **# (F)** i przytrzymaj **A/B**.
-- **A/B** w menu przełącza kategorie i jedną listę ze wspólną numeracją. Numer pozycji można wpisać na klawiaturze.
+- **System → Numeracja menu** zapamiętuje wybór między jedną listą z unikatowymi numerami (domyślnie) a numeracją w każdym dziale. **A/B** przełącza widok na czas bieżącej sesji.
 - Strony **O radiu** pokazują kody QR projektu i wsparcia na osobnych ekranach dostępnych strzałkami.
 
 - **System → Styl oznaczeń → Wył.** w widoku dwóch VFO ukrywa belkę pod kanałem, powiększa nazwę lub częstotliwość i pogrubia skalę S-metru. Moc nadawania **H/L** widać obok nazwy.
