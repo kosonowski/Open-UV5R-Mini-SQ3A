@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Edytor kanałów w programatorze automatycznie stosuje zmiany w kopii roboczej. Pojedynczy kanał można skopiować jako CSV, zduplikować lub usunąć.
+
 - W Dual Watch czas odbioru jest wyświetlany raz, na górnej belce, w układzie klasycznym i w układzie Duże nazwy.
 
 - Grubszy pasek poziomu mikrofonu podczas nadawania zajmuje miejsce skali S-metru i zachowuje odstęp od nazwy kanału.

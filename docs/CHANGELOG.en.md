@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The channel editor automatically applies changes to the working copy. You can copy a channel as CSV, duplicate it or delete it.
+
 - Dual Watch shows receive time once in the top bar in both the Classic and Large Names layouts.
 
 - The transmit microphone meter fills more of the S-meter area with a clear gap above the channel name.

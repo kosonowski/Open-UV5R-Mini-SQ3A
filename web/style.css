@@ -520,6 +520,7 @@ label.add input { margin: 0; }
 .cps-field > span { font-weight: 600; }
 .cps-field input, .cps-field select, .cps-preset select { font: .84rem var(--f-body); padding: .3rem .35rem;
   border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--ink); min-width: 0; width: 100%; }
+.cps-editor [aria-invalid="true"] { border-color: var(--bad); }
 .cps-check { display: flex; gap: .4rem; align-items: center; font-size: .82rem; }
 .cps-check input { width: 1.05rem; height: 1.05rem; flex: none; }
 .cps-more { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: .3rem; }

@@ -4,7 +4,7 @@ import { androidProgrammer, attachAndroidRadio, AndroidRadioLink, androidAction 
 import { Player } from './lib/audio.js';
 import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js?v=0217';
 import * as tools from './tools.js?v=0217';
-import * as cps from './cps.js?v=0217';
+import * as cps from './cps.js?v=channel-autosave';
 import * as make from './make.js?v=0217';
 import * as sources from './sources.js?v=0217';
 import { asApp, phone } from './lib/pwa.js';

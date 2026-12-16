@@ -1015,11 +1015,10 @@ function csvTones(ch) {
   return { ...o, tone: 'Cross', cross: side(tx) + '->' + side(rx) };
 }
 
-export function csvFromCodeplug(cp) {
+export function csvFromCodeplug(cp, slots) {
   const lines = [CSV_HEAD.join(',')];
-  let loc = 0;
   for (const { slot, ch } of channelList(cp)) {
-    loc++;
+    if (slots && !slots.includes(slot)) continue;
     const t = csvTones(ch);
     const offset = ch.tx && ch.tx !== ch.rx ? Math.abs(ch.tx - ch.rx) : 0;
     lines.push([
@@ -1029,7 +1028,6 @@ export function csvFromCodeplug(cp) {
       ch.narrow ? 'NFM' : 'FM', ((ch.hasExt && STEPS[ch.step]) || 500) / 100 + '',
       ch.scan ? '' : 'S', ch.lowPower ? '1.0W' : '5.0W', '', '', '', '', '',
     ].map(csvCell).join(','));
-    if (loc > CHANNEL_COUNT) break;
   }
   return lines.join('\r\n') + '\r\n';
 }

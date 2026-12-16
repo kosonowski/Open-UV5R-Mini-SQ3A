@@ -381,6 +381,16 @@ test('a CHIRP CSV in and out keeps the channels', () => {
     assert.equal(b.narrow, a.narrow, 'bandwidth of ' + slot);
   }
 });
+test('copying one channel as CSV keeps its memory number and leaves out other channels', () => {
+  const cp = memoryCodeplug();
+  const [header, row, end] = Cps.csvFromCodeplug(cp, [2]).split('\r\n');
+  assert.equal(header, Cps.CSV_HEAD.join(','));
+  assert.match(row, /^3,/);
+  assert.equal(end, '');
+  const rows = Cps.channelsFromCsv(Cps.csvFromCodeplug(cp, [2]));
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].ch.name, Cps.getChannel(cp, 2).name);
+});
 test('CSV tones: Tone is TX only, TSQL both, TSQL-R send, DTCS a code', () => {
   const text = 'Location,Name,Frequency,Duplex,Offset,Tone,rToneFreq,cToneFreq,DtcsCode,DtcsPolarity,Mode,TStep,Skip,Comment,URCALL,RPT1CALL,RPT2CALL,DVCODE\r\n'
     + '1,ONE,145.500000,,0.000000,Tone,88.5,100.0,,NN,FM,5.00,,,,\r\n'
