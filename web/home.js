@@ -1,6 +1,7 @@
 import { initLocale, language } from './lib/locale.js';
 import './lib/screenshot-preview.js?v=lcd-capture';
-import page from './lib/home-page-pl.js';
+import page from './lib/home-page-pl.js?v=radio-gallery';
+import { initRadioGallery } from './lib/radio-gallery.js?v=1';
 
 const oldLinks = new Map([
   ['#android', 'android.html'],
@@ -23,9 +24,9 @@ if (!redirectOldLink()) {
     Pages: 'Strony',
     'Green Baofeng UV-5R Mini': 'Zielony Baofeng UV-5R Mini',
     'Radio screen with Multiwatch, SR3PO and SR3XX': 'Ekran radia z Multiwatch i kanałami SR3PO oraz SR3XX',
-    'SR3PO on VFO-A and simplex 145.550 MHz on VFO-B': 'SR3PO na VFO-A i 145,550 MHz w simpleksie na VFO-B',
-    'Battery history graph': 'Wykres historii akumulatora',
-    'Repeater directory with call signs and frequencies': 'Lista przemienników ze znakami i częstotliwościami',
+    'Radio screen categories': 'Kategorie widoków radia',
+    'Previous category': 'Poprzednia kategoria',
+    'Next category': 'Następna kategoria',
   });
   if (language === 'pl') {
     for (const screen of document.querySelectorAll('[data-screen-pl]')) {
@@ -33,5 +34,10 @@ if (!redirectOldLink()) {
       screen.closest('a').href = screen.src;
     }
   }
+  initRadioGallery(document.querySelector('.radio-gallery'), {
+    pause: language === 'pl' ? page['gallery-pause'] : 'Pause',
+    play: language === 'pl' ? page['gallery-play'] : 'Resume',
+    enlarge: language === 'pl' ? 'Powiększ' : 'Enlarge',
+  });
 }
 document.dispatchEvent(new Event('sq3a-ready'));

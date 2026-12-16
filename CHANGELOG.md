@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Sekcja **Widoki na radiu** pokazuje dwanaście zrzutów w sześciu kategoriach. Karuzelę można zatrzymać, przewijać ręcznie i powiększać zrzuty.
 - Instalator podaje przy przycisku **Instaluj** przyczynę blokady i wskazuje brakujący plik, wybór albo potwierdzenie. Podgląd w programatorze prowadzi do osobnej karty, jeśli dostęp do portu jest zablokowany.
 - Telefon pokazuje pełnoekranowy widok od przygotowania aktualizacji firmware do potwierdzenia po restarcie radia.
 - Logo UV-5R Mini zasłania ekran do czasu wczytania wybranego języka na stronie głównej, w instalatorze i programatorze.
