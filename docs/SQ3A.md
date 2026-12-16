@@ -314,7 +314,9 @@ APRS SQ3A 1.7 to osobny moduł. Źródła, manifest i licencja są w [apps/sq3a/
 
 Jeśli pakiety słychać, a lista stacji jest pusta, najpierw sprawdź samodzielną aplikację APRS. Ustaw **PL/EU 144,800 MHz**, użyj **M1** i zatrzymaj skanowanie. Klawisz `0` zmienia tryb odbioru. M1 wykorzystuje ustawienia Bell 202, a M2 jest trybem eksperymentalnym. W trybie VFO trzeba osobno sprawdzić częstotliwość i modulację APRS.
 
-Wersja rozwojowa udostępnia polecenie **`!fsk`** przez przewód lub BLE. Otwórz APRS, odczytaj liczniki, poczekaj na słyszalny pakiet i odczytaj je ponownie. W natywnej aplikacji robi to przycisk **Diagnostyka odbioru APRS**. Liczniki są kumulacyjne od uruchomienia radia.
+W programatorze połącz radio przez przewód K1 lub Bluetooth i wejdź w **Sterowanie → Diagnostyka APRS**. Otwórz APRS na radiu, kliknij **Rozpocznij**, a przy słyszalnej transmisji kliknij **Słyszę pakiet**. Programator odczytuje co około sekundę `!fsk` i `!state`. Pokazuje częstotliwość, nośną, poziom sygnału oraz zmiany liczników modemu od rozpoczęcia pomiaru. Próbkowanie może przegapić krótką nośną, więc przy problemach przydaje się oznaczenie usłyszanego pakietu.
+
+Zatrzymaj pomiar i wybierz **Zapisz raport (JSON)**. Raport obejmuje ostatnich 300 wpisów, w tym znaczniki czasu, liczniki, częstotliwość i stan modemu. Treści ramek APRS i ustawienia kanałów pozostają poza raportem. W natywnej aplikacji pojedynczy odczyt wykonuje też przycisk **Diagnostyka odbioru APRS**. Surowe liczniki polecenia `!fsk` są kumulacyjne od uruchomienia radia.
 
 | Wynik | Co sprawdzić dalej |
 | --- | --- |

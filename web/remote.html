@@ -36,6 +36,17 @@
   .keypad small { display: block; font-size: .62rem; font-weight: 500; line-height: 1.1; letter-spacing: .06em; opacity: .7; }
   #state { font-family: var(--f-mono); font-size: .85rem; word-break: break-word; }
   #rlog { max-height: 18rem; }
+  #aprs-diag-dialog { width: min(calc(100% - 1.5rem), 39rem); max-height: calc(100dvh - 1.5rem); padding: 1rem; }
+  .aprs-diag-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .5rem; margin-block: .8rem; }
+  .aprs-diag-fields > div { background: var(--surface); border: 1px solid var(--rule); border-radius: .55rem; padding: .4rem .55rem; }
+  .aprs-diag-fields dt { font-size: .82rem; color: var(--muted); line-height: 1.35; }
+  .aprs-diag-fields dd { margin: .2rem 0 0; font-size: .95rem; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .aprs-diag-counters { margin-top: .5rem; }
+  #aprs-diag-dialog .aprs-diag-controls { justify-content: flex-start; margin-top: .65rem; }
+  #aprs-diag-dialog .aprs-diag-footer {
+    position: sticky; bottom: -1rem; margin: .55rem -1rem -1rem; padding: .55rem 1rem .7rem;
+    background: var(--surface); border-top: 1px solid var(--rule);
+  }
   .cmd-row { display: flex; gap: .5rem; margin-top: .6rem; }
   .cmd-row input { flex: 1; min-width: 0; font-family: var(--f-mono); }
   .install { display: flex; gap: .6rem 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: .9rem 0 0;
@@ -182,6 +193,37 @@
       <button value="skip" autofocus data-i18n="cps-connect-skip">Skip</button>
       <button value="read" class="primary" data-i18n="cps-connect-read">Import data</button>
     </div>
+  </form>
+</dialog>
+<dialog id="aprs-diag-dialog" class="cps-dialog" aria-labelledby="aprs-diag-title">
+  <h2 id="aprs-diag-title" tabindex="-1" autofocus data-i18n="aprs-diag-title">APRS diagnostics</h2>
+  <p class="small" data-i18n="aprs-diag-intro">Open APRS on the radio. Start a capture and mark each packet you hear.</p>
+  <p id="aprs-diag-status" class="msg" role="status"></p>
+  <div class="actions aprs-diag-controls">
+    <button id="aprs-diag-start" type="button" class="primary" data-i18n="aprs-diag-start" disabled>Start capture</button>
+    <button id="aprs-diag-stop" type="button" data-i18n="aprs-diag-stop" disabled>Stop capture</button>
+    <button id="aprs-diag-mark" type="button" data-i18n="aprs-diag-mark" disabled>I hear a packet</button>
+  </div>
+  <dl class="aprs-diag-fields">
+    <div><dt data-i18n="aprs-diag-chip">RF chip</dt><dd id="aprs-diag-chip">—</dd></div>
+    <div><dt data-i18n="aprs-diag-modem">Receive modem</dt><dd id="aprs-diag-modem">—</dd></div>
+    <div><dt data-i18n="aprs-diag-mode">Modem mode</dt><dd id="aprs-diag-mode">—</dd></div>
+    <div><dt data-i18n="aprs-diag-freq">Frequency</dt><dd id="aprs-diag-freq">—</dd></div>
+    <div><dt data-i18n="aprs-diag-signal">Signal</dt><dd id="aprs-diag-signal">—</dd></div>
+    <div><dt data-i18n="aprs-diag-time">Last sample</dt><dd id="aprs-diag-time">—</dd></div>
+  </dl>
+  <h3 class="sub-h" data-i18n="aprs-diag-counts">Since the start of this capture</h3>
+  <dl class="aprs-diag-fields aprs-diag-counters">
+    <div><dt data-i18n="aprs-diag-syncs">Synchronizations</dt><dd id="aprs-diag-syncs">—</dd></div>
+    <div><dt data-i18n="aprs-diag-words">FIFO words</dt><dd id="aprs-diag-words">—</dd></div>
+    <div><dt data-i18n="aprs-diag-frames">AX.25 frames</dt><dd id="aprs-diag-frames">—</dd></div>
+    <div><dt data-i18n="aprs-diag-bad">FCS errors</dt><dd id="aprs-diag-bad">—</dd></div>
+    <div><dt data-i18n="aprs-diag-marks">Heard packet marks</dt><dd id="aprs-diag-marks" aria-live="polite">—</dd></div>
+  </dl>
+  <p class="small" data-i18n="aprs-diag-privacy">The report contains reception statistics only. It stays in this browser until you save or share it.</p>
+  <form method="dialog" class="actions aprs-diag-footer">
+    <button id="aprs-diag-save" type="button" data-i18n="aprs-diag-save" disabled>Save report (JSON)</button>
+    <button data-i18n="aprs-diag-close">Close</button>
   </form>
 </dialog>
 <section id="cps-connect-state" class="radio-import" aria-labelledby="cps-import-title" hidden>
@@ -351,7 +393,10 @@
       <p data-i18n="tap-a-key-for-a">Tap a key for a press, hold it for a long press. The page comes back by itself after a refresh, or when the radio
         was off or out of reach.</p>
     </details>
-    <button type="button" id="focus-btn" class="focus-btn" data-i18n="focus-btn">Full screen</button></div>
+    <div class="actions">
+      <button type="button" id="aprs-diag-open" data-i18n="aprs-diag-title">APRS diagnostics</button>
+      <button type="button" id="focus-btn" class="focus-btn" data-i18n="focus-btn">Full screen</button>
+    </div></div>
     <div class="remote">
       <div class="remote-main">
         <div class="lcd-box"><canvas id="lcd" width="256" height="256" aria-label="The radio's screen"></canvas></div>
@@ -605,6 +650,6 @@
 
 <div class="sheet-back" id="sheet-back" hidden></div>
 <button type="button" id="focus-exit" aria-label="Leave full screen">&times;</button>
-<script type="module" src="remote.js?v=1.45"></script>
+<script type="module" src="remote.js?v=aprs-diag"></script>
 </body>
 </html>

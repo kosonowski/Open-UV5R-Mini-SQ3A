@@ -11,6 +11,7 @@ import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
 import { initRemoteLocale, t } from './lib/remote-locale.js';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
+import { aprsDiagnostics } from './lib/aprs-diagnostics.js';
 
 initRemoteLocale();
 cps.start();
@@ -41,6 +42,7 @@ const savedImportMode = get(importModeKey);
 importMode.value = ['auto', 'manual'].includes(savedImportMode) ? savedImportMode : 'ask';
 importMode.addEventListener('change', () => set(importModeKey, importMode.value));
 let link = null, timer = null, polling = false, connecting = false;
+const aprs = aprsDiagnostics({ getLink: () => link, poll });
 let want = null;
 let pic = null, noPic = false, stateAt = 0, stream = false, streamAt = 0, seq = -1, dirty = false, noStream = false;   // noPic: the radio's firmware only knows the text screen
 
@@ -113,6 +115,11 @@ async function poll() {
 }
 async function pollBody() {
   if ($('p-remote').hidden || document.hidden) { await stopStream(); return; }
+  if (aprs.running()) {
+    await stopStream();
+    if (link && !updating() && !cpsRaw) await aprs.sample(link);
+    return;
+  }
   try {
     if (!$('live').checked) await stopStream();
     if ($('live').checked && !noStream && await keepStream()) { /* it comes by itself */ }
@@ -196,6 +203,7 @@ function showImport(phase, title, detail) {
 
 importClose.addEventListener('click', hideImport);
 document.addEventListener('radio-update-start', hideImport);
+document.addEventListener('radio-update-start', aprs.updateStarting);
 
 async function importOnConnect(l) {
   if (androidProgrammer && location.hash === '#updates') return;
@@ -243,6 +251,7 @@ async function finishConnection(l, afterUpdate = false) {
   try { await connected(l, restarted, afterUpdate ? null : () => importOnConnect(l)); }
   finally {
     if (link === l) {
+      aprs.connected();
       if (!timer) timer = setInterval(poll, l.ble ? 1000 : 200);
       poll();
       make.linkChanged();
@@ -401,6 +410,7 @@ async function disconnect(gone) {
   cpsHeard = false;
   document.body.classList.remove('cps-link');
   const l = link; link = null;
+  aprs.disconnected();
   importDialog.close();
   if (!importNotice.hidden && importNotice.dataset.phase === 'reading') {
     showImport('bad', t("Download interrupted"), t("The radio disconnected before the download finished."));
@@ -528,6 +538,7 @@ function tab() {
   cps.shown(now === 'tools');
   make.shown(now === 'make');
   if (now === 'remote') poll();
+  else aprs.leaving();
 }
 window.addEventListener('hashchange', tab);
 tab();

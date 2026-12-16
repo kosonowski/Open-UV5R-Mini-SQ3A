@@ -1,5 +1,9 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Unreleased
+
+- **Remote control → APRS diagnostics** shows live modem and AX.25 receive statistics, marks audible packets and saves a local JSON report.
+
 ## S.1.45 · 16 December 2026
 
 - **Appearance → VFO Highlight → Background** tints the selected panel and keeps both VFOs at full brightness.

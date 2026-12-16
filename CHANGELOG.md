@@ -1,5 +1,9 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Niewydane
+
+- **Sterowanie → Diagnostyka APRS** pokazuje odbiór modemu i dekodera AX.25 na żywo. Można oznaczać słyszalne pakiety i zapisać lokalny raport JSON.
+
 ## S.1.45 · 16 grudnia 2026
 
 - **Wygląd → Oznaczenie VFO → Tło** wyróżnia wybrany panel kolorem tła i utrzymuje pełną jasność obu VFO.
