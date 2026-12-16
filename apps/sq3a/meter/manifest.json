@@ -1,7 +1,7 @@
 {
   "name": "SIGNAL METER",
   "title": "Signal meter",
-  "version": "2.0",
+  "version": "2.1",
   "id": 4,
   "system": "1.2.1",
   "category": "Tools",
@@ -9,6 +9,6 @@
     "std_signal.c"
   ],
   "description": "Centered dBm and S readouts, a 60-second history graph, zoom and adjustable averaging.",
-  "news": "Live history graph, half-dB readout and adjustable averaging. Replaces the old signal meter.",
+  "news": "The history graph starts with the first reading and displays even the weakest samples.",
   "needs": "UI_AppName"
 }

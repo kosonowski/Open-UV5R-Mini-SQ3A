@@ -1490,6 +1490,17 @@ if (process.argv.includes('--signal-meter-app')) {
     check(which >= 0 && !choices.includes('SIGNAL METER'), 'V/M offers one meter shortcut with the older add-on installed');
     check((await radioInfo(r)).ext.some(app => app.id === 4), 'the installed add-on is still detectable for removal');
     await putSetting(r, shortcut.id, which);
+    await r.mode(0);
+    await r.control('RX 0');
+    await r.key('VM', 900);
+    const weak = await r.shot('signal_meter_quiet');
+    const pixel = (frame, x, y) => frame.slice(((y - 13) * 128 + x) * 4, ((y - 13) * 128 + x + 1) * 4);
+    check(pixel(weak, 4, 108) !== pixel(weak, 123, 108), 'quiet RF readings draw a visible trace at the left of the graph');
+    await r.key('UP');
+    await r.key('DOWN');
+    const restored = await r.shot('signal_meter_quiet_after_zoom');
+    check(pixel(restored, 4, 108) === pixel(weak, 4, 108), 'leaving zoom restores weak samples in the history graph');
+    await r.key('EXIT');
     for (const [mode, raw, freq, title] of [
       [3, 14535000, '145.350', '145.350'],
       [2, 43350000, '433.500', '433.500'],

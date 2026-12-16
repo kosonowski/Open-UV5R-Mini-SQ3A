@@ -30,7 +30,7 @@ static UiSignalLevel_t s_level;
 static int16_t s_ref;
 static uint32_t s_freq, s_sample, s_graph_at;
 static char s_side;
-static uint8_t s_history[HISTORY_COUNT], s_window, s_zoom;
+static uint8_t s_history[HISTORY_COUNT], s_history_count, s_window, s_zoom;
 static int8_t s_edit;
 static bool s_details, s_full, s_tx;
 
@@ -126,7 +126,8 @@ static void scale_bar(int level, int before, bool full)
 
 static uint8_t graph_height(int level)
 {
-	return (uint8_t)(bounded(level - MIN_HALF_DBM, 0, 180) * GRAPH_HEIGHT / 180);
+	/* Reserve two pixels for samples at or below the bottom of the scale. */
+	return (uint8_t)(2 + bounded(level - MIN_HALF_DBM, 0, 180) * (GRAPH_HEIGHT - 2) / 180);
 }
 
 static void graph_col(unsigned x, uint8_t height, uint8_t old)
@@ -134,19 +135,27 @@ static void graph_col(unsigned x, uint8_t height, uint8_t old)
 	if (height != old) {
 		uint8_t high = height > old ? height : old;
 		ST7735S_FillRect((uint8_t)(4u + x), (uint8_t)(FLOOR_Y - high), 1,
-		                 height > old ? height - old : old - height, height > old ? COLOR_ACCENT : COLOR_BG);
+		                 height > old ? height - old : old - height, height > old ? COLOR_RX : COLOR_BG);
 	}
 }
 
 static void draw_graph(bool visible, bool full, bool sample)
 {
 	if (visible && full)
-		ST7735S_FillRect(4, FLOOR_Y, 120, 1, COLOR_FAINT);
+		ST7735S_FillRect(4, FLOOR_Y, HISTORY_COUNT, 1, COLOR_DIM);
+
+	/* Fill from the left with real samples. Scroll only after a full minute is present. */
+	uint8_t previous_count = s_history_count;
+	bool scroll = sample && previous_count == HISTORY_COUNT;
+	if (sample && !scroll)
+		s_history_count++;
 	uint8_t next = graph_height(s_level.shown);
-	for (unsigned i = 0; i < HISTORY_COUNT; i++) {
-		uint8_t old = s_history[i];
-		if (sample)
-			s_history[i] = i + 1u < HISTORY_COUNT ? s_history[i + 1u] : next;
+	for (unsigned i = 0; i < s_history_count; i++) {
+		uint8_t old = i < previous_count ? s_history[i] : 0;
+		if (sample && i + 1u == s_history_count)
+			s_history[i] = next;
+		else if (scroll)
+			s_history[i] = s_history[i + 1u];
 		if (visible)
 			graph_col(i, s_history[i], full ? 0 : old);
 	}
@@ -194,6 +203,7 @@ static void enter(void)
 			s_window = saved;
 	}
 	s_freq = 0;
+	s_history_count = 0;
 	s_zoom = 0;
 	s_edit = -1;
 	s_details = false;
@@ -251,7 +261,7 @@ static AppsResult_t tick(bool full)
 	bool tune = s_freq != gVfo.freq || s_side != side;
 	bool tx = RADIO_State() == RADIO_TX;
 	bool update = tune || s_tx != tx || now - s_sample >= 40u;
-	bool point = !tx && now - s_graph_at >= HISTORY_MS;
+	bool point = !tx && (tune || !s_history_count || now - s_graph_at >= HISTORY_MS);
 	int16_t before = s_level.shown;
 
 	full |= s_full || tune || s_tx != tx;
@@ -260,9 +270,7 @@ static AppsResult_t tick(bool full)
 	if (tune) {
 		s_freq = gVfo.freq;
 		s_side = side;
-		memset(s_history, 0, sizeof s_history);
-		s_graph_at = now;
-		point = false;
+		s_history_count = 0;
 	}
 	if (update && !tx) {
 		s_sample = now;

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Updates, Add-ons, and Tools share one radio session in the programmer. **Show all versions** expands the list with one click.
+- **Signal Meter 2.1.** The graph below the S-scale starts with the first reading and displays very weak signals.
 
 ## S.1.2.3 · December 16, 2026
 

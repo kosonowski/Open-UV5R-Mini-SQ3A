@@ -3,6 +3,7 @@
 ## Niewydane
 
 - Programator współdzieli sesję radia między Aktualizacjami, Dodatkami i Narzędziami. Przycisk **Pokaż wszystkie wersje** rozwija listę po jednym kliknięciu.
+- **Miernik S 2.1.** Wykres pod skalą S zaczyna się od pierwszego pomiaru i pokazuje również bardzo słaby sygnał.
 
 ## S.1.2.3 · 16 grudnia 2026
 

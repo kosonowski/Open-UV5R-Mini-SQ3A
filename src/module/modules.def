@@ -304,4 +304,4 @@ module std_repeaters 42 16 0  STD_REPEATERS  radio_rf 1.3 -
 gap 1 0       # retired meter (id 43); keep both Bluetooth modules at their old addresses
 module std_btinfo    44  1 0  STD_BTINFO     bt       1.4 -
 module std_btcps     45  1 0  STD_BTCPS      bt       1.5 -
-module std_signal    46  2 0  STD_SIGNAL     radio    2.0 -
+module std_signal    46  2 0  STD_SIGNAL     radio    2.1 -
