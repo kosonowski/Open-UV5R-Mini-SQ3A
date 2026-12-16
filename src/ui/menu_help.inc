@@ -5,19 +5,6 @@ enum { HELP_WATCH_0 = M_COUNT, HELP_SCAN_0 = HELP_WATCH_0 + 4,
 
 #include "ui/menu_help_data.inc"
 
-/* Dictionary bytes above the LCD glyphs or below space expand to pairs of earlier symbols. */
-static char *menu_help_char(char *out, uint8_t c)
-{
-	while (c >= MENU_HELP_TOKEN_BASE || c < MENU_HELP_LOW_TOKEN_END) {
-		unsigned index = c < MENU_HELP_LOW_TOKEN_END ? 255u + c - MENU_HELP_TOKEN_BASE : c - MENU_HELP_TOKEN_BASE;
-		const uint8_t *pair = menu_help_pairs[index];
-		out = menu_help_char(out, pair[0]);
-		c = pair[1];
-	}
-	*out++ = (char)c;
-	return out;
-}
-
 static const char *menu_help_item(unsigned id, char *out)
 {
 	uint16_t offset = menu_help_offsets[id];
@@ -27,9 +14,6 @@ static const char *menu_help_item(unsigned id, char *out)
 	if (gSq3a.language)
 		while (*text++)
 			;
-	char *end = out;
-	while (*text)
-		end = menu_help_char(end, *text++);
-	*end = 0;
+	UI_UnpackHelp(out, text, menu_help_pairs);
 	return out;
 }

@@ -16,6 +16,7 @@
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --rx-volume      channel volume on manual RX, Dual Watch and Multiwatch
 //   node tests/watch_emu.mjs --mw-meter       signal view follows the heard Multiwatch channel
+//   node tests/watch_emu.mjs --signal-meter-app  the bundled meter follows the live receiver and updates
 //   node tests/watch_emu.mjs --mw-fast        quiet channels, full reception, priority and the saved setting
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
 //   node tests/watch_emu.mjs --tx-display     repeater input on the transmitting side
@@ -1460,6 +1461,64 @@ if (process.argv.includes('--mw-meter')) {
     await checkReceive('145.350', true, 'after PTT-B the receiver listens on that repeater output');
     await r.setting('A/B', 1);
     check((await r.row('FREQUENCY')).value === '433.5 MHZ', 'the original assigned B frequency is still saved');
+  } finally { r.end(); }
+  process.exit(bad ? 1 : 0);
+}
+
+if (process.argv.includes('--signal-meter-app')) {
+  const flash = Buffer.alloc(0x200000, 0xff);
+  flash.set(encodeChannel(newChannel({ name: 'SCAN RX', rx: 14535000, tx: 14475000, squelch: 2, hasExt: true })));
+  const file = 'build/tmp/watch_meter_app_' + process.pid + '.bin';
+  writeFileSync(file, flash);
+  const r = new Emu(file, true, true, true);
+  try {
+    await r.cmd('ping');
+    await r.setting('BAT SAVE', 0);
+    await r.setting('A/B', 1);
+    await r.setting('FREQUENCY', '433.500');
+    await r.setting('A/B', 0);
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('MW RESUME', 1);
+    const shortcut = await r.row('V/M HOLD');
+    const which = (await readOptions(r, shortcut)).indexOf('SIGNAL METER');
+    check(which >= 0, 'the bundled signal-meter app is assignable to V/M hold');
+    await putSetting(r, shortcut.id, which);
+    for (const [mode, raw, freq, title] of [
+      [3, 14535000, '145.350', 'SCAN RX'],
+      [2, 43350000, '433.500', '433.500'],
+      [0, 14520000, '145.200', '145.200'],
+    ]) {
+      await r.mode(mode);
+      await r.control('RX ' + raw + ' 180');
+      await r.wait(1150);
+      check((await r.state()).includes('freq ' + freq + ' RX') && r.speaker, 'receiving ' + freq + ' before opening the app');
+      r.displayEvents = [];
+      r.speakerChanges = [];
+      await r.key('VM', 900);
+      const state = await r.state();
+      check(state.includes('app SIGNAL_METER') && state.includes('freq ' + freq + ' RX') && r.speaker,
+        'the bundled meter keeps the audible ' + freq + ' (' + state + ')');
+      check(r.displayEvents.some(line => line.includes(title)), 'the meter title shows the measured source ' + title);
+      await r.control('RX ' + raw + ' 216');
+      await r.wait(500);
+      const screen = (await r.cmd('screen')).join(' ').replace(/\s/g, '');
+      check(screen.includes('-52DBM') && screen.includes('S9+40'), 'the meter updates dBm and S-units during continuing reception');
+      const pixels = await r.shot('meter_app_' + mode);
+      const graph = pixels.slice((61 - 13) * 128 * 4, (111 - 13) * 128 * 4);
+      check(/[^0]/.test(graph), 'the history graph contains live samples');
+      check(!r.speakerChanges.includes(false), 'opening and refreshing the app does not mute the call');
+      if (mode === 2 || mode === 3) {
+        check((await r.row('A/B')).value === 'A', 'the meter leaves A selected');
+        r.pttTx.length = 0;
+        await r.control('PTT b 100');
+        await r.wait(700);
+        const tx = mode === 3 ? 14475000 : 43350000;
+        check(r.pttTx.join() === String(tx), 'PTT-B goes to the measured side with its TX frequency');
+        check((await r.state()).includes('freq ' + freq + ' RX') && r.speaker, 'reception resumes on the measured VFO after PTT-B');
+      }
+      await r.key('EXIT');
+      await r.control('RX 0');
+    }
   } finally { r.end(); }
   process.exit(bad ? 1 : 0);
 }

@@ -301,6 +301,6 @@ gap 0 0    # was TEXT (id 28): an app of the apps repo now
 module taskman  40 2      0     TASKS      hidden 1.1  -    # in FINDHUB's place (id 27, an app of the apps repo now); was part of the system until 1.0.19
 module std_battery   41  2 0  STD_BATTERY    radio    1.0 -
 module std_repeaters 42 16 0  STD_REPEATERS  radio_rf 1.3 -
-module std_signal    43  1 0  STD_SIGNAL     radio    1.3 -
+module std_signal    43  1 0  STD_SIGNAL     radio    1.4 -
 module std_btinfo    44  1 0  STD_BTINFO     bt       1.4 -
 module std_btcps     45  1 0  STD_BTCPS      bt       1.5 -

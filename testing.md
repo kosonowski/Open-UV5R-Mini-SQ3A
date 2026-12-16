@@ -791,3 +791,4 @@ Do wykonania na stanowisku po ustaleniu wariantu fabrycznego i zakresu prób:
 - [ ] Zebrać referencyjny sygnał YSF z dyskryminatora, sprawdzić tor i obciążenie CPU przed uruchomieniem modułu w radiu.
 
 - [ ] RX: compare Standard and Custom on an FM repeater with and without CTCSS on RX. Verify the cable and BLE receive timeline against the audible tail.
+- [ ] Signal meter: open the bundled meter during an active call on each VFO in Dual Watch and Multiwatch. Check that the received channel, numerical reading and graph agree.

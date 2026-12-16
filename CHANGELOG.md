@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Miernik sygnału otwierany podczas nasłuchu zachowuje słyszany kanał w Dual Watch i Multiwatch. Odświeża poziom dBm, S-metr i wykres podczas trwającej transmisji.
+
 ## S.1.50 · 16 grudnia 2026
 
 - Nowa kategoria **Odbiór** grupuje bramkę, ton RX, głośność, wyrównanie dźwięku i AM FIX. Profil **Własny** pozwala dostroić wyciszanie po zaniku tonu, wzroście szumu FM i spadku sygnału. Programator pokazuje przebieg odbioru na żywo w **Diagnostyce RX**.

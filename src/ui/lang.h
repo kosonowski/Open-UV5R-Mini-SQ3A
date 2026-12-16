@@ -18,6 +18,7 @@
 const char *UI_Local(const char *text);
 const char *UI_AppName(const char *id);
 const char *UI_AppShortcutName(const char *id, const char *shortcut);
+void UI_UnpackHelp(char *out, const uint8_t *text, const uint8_t (*pairs)[2]);
 const char *UI_AppHelp(const char *id, const char *help, char out[UI_APP_HELP_SIZE]);
 void UI_AppTextScope(const char *id, uintptr_t base, unsigned size);
 

@@ -54,15 +54,31 @@ const char *UI_AppShortcutName(const char *id, const char *shortcut)
 	return shortcut;
 }
 
-static char *app_help_char(char *out, uint8_t code)
+/* The help tables use control bytes, the bytes above the LCD glyphs and lowercase ASCII as pair tokens. */
+static char *help_char(char *out, uint8_t code, const uint8_t (*pairs)[2])
 {
-	while (code < 0x20u || code >= 0x89u) {
-		const uint8_t *pair = app_help_pairs[code < 0x20u ? 118u + code : code - 0x89u];
-		out = app_help_char(out, pair[0]);
-		code = pair[1];
+	for (;;) {
+		unsigned i;
+		if (code >= 0x89u)
+			i = code - 0x89u;
+		else if (code < 0x20u)
+			i = 118u + code;
+		else if (code >= 0x61u && code < 0x7eu)
+			i = 150u + code - 0x61u;
+		else
+			break;
+		out = help_char(out, pairs[i][0], pairs);
+		code = pairs[i][1];
 	}
 	*out++ = code == 0x7fu ? '\n' : (char)code;
 	return out;
+}
+
+void UI_UnpackHelp(char *out, const uint8_t *text, const uint8_t (*pairs)[2])
+{
+	while (*text)
+		out = help_char(out, *text++, pairs);
+	*out = 0;
 }
 
 const char *UI_AppHelp(const char *id, const char *help, char out[UI_APP_HELP_SIZE])
@@ -76,10 +92,7 @@ const char *UI_AppHelp(const char *id, const char *help, char out[UI_APP_HELP_SI
 		const AppLocale_t *app = &app_labels[i];
 		if (key == app->help_key && text_cmp(id, app->id) == 0) {
 			const uint8_t *text = app_help_text + (app->help_flags & (APP_LOCALE_NATIVE - 1u));
-			char *end = out;
-			while (*text)
-				end = app_help_char(end, *text++);
-			*end = 0;
+			UI_UnpackHelp(out, text, app_help_pairs);
 			return out;
 		}
 	}

@@ -225,6 +225,10 @@ def files(d):
     for n, a, size in d['vaddr']:
         s.append('. = __data_start + 0x%X; KEEP(*(.data.%s .bss.%s .sdata.%s .sbss.%s))' % (a - VARS, n, n, n, n))
     s.append('. = __data_start + 0x%X;' % VARS_LEN)
+    s.append('ASSERT(__data_start == 0x%08X, "the module data table moved")' % VARS)
+    s.append('ASSERT(DEFINED(gAppTickMs), "gAppTickMs is missing from the module data table")')
+    for n, a, _ in d['vaddr']:
+        s.append('ASSERT(!DEFINED(%s) || %s == 0x%08X, "%s moved out of the module data table")' % (n, n, a, n))
     out['vars.ld'] = '\n'.join(s) + '\n'
     s = ['# %s' % NOTE, '# the modules: where each is linked, its sources and its switch', 'MODULE_LIST :=', 'MODULE_SRC :=']
     for m in d['module']:
@@ -245,7 +249,10 @@ def files(d):
           '  ASSERT(SIZEOF(.system) <= 0x4C000, "the system is too big: leave something out (features.mk)")', '}']
     out['image.ld'] = '\n'.join(s) + '\n'
     s = ['/* %s */' % NOTE, '#ifndef MODULE_MODULES_H', '#define MODULE_MODULES_H', '',
-         '#define API_MAJOR %du' % d['major'], '#define API_COUNT %du' % count, 'enum {']
+         '#define API_MAJOR %du' % d['major'], '#define API_COUNT %du' % count,
+         '/* Keep the named linker section and symbol even under LTO. */',
+         '#define MODULE_VAR(name) __attribute__((used, section(".data." #name)))',
+         'enum {']
     s += ['\tMOD_%s = %d,' % (ENUM.get(m['def'], m['def']), m['id']) for m in d['module']]
     s += ['};', "#define MOD_RAM        0x%08Xu   /* the modules' RAM: the shared area, then each one's own */" % RAM,
           '#define MOD_RAM_SHARED 0x%Xu' % RAM_SHARED, '#define MOD_RAM_END    0x%08Xu' % RAM_END, '', '#endif']

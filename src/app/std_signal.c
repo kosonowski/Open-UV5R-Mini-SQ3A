@@ -24,7 +24,8 @@
 
 static UiMeter_t s_m;
 static uint16_t  s_ms, s_tick_ms;
-static uint32_t  s_typed_v;
+static uint32_t  s_typed_v, s_freq;
+static int      s_channel;
 static uint8_t   s_typed;
 static uint16_t  s_say_ms;               /* a message on the bottom line, for this long */
 
@@ -96,7 +97,10 @@ static void title(void)
 /* a new channel or frequency: the peak and the history start again */
 static void fresh(void)
 {
+	s_freq = gVfo.freq;
+	s_channel = APP_Channel();
 	title();
+	s_m.open = RADIO_State() == RADIO_RX_OPEN;
 	s_m.dbm = dbm_now();
 	s_m.peak_dbm = s_m.dbm;
 	s_m.hist_n = 0;
@@ -215,6 +219,8 @@ static AppsResult_t tick(bool full)
 	if (s_ms >= METER_SAMPLE_MS) {
 		s_ms = 0;
 		if (!tx) {
+			if (s_freq != gVfo.freq || s_channel != APP_Channel())
+				fresh();
 			s_m.dbm = dbm_now();
 			if (s_m.dbm > s_m.peak_dbm)
 				s_m.peak_dbm = s_m.dbm;

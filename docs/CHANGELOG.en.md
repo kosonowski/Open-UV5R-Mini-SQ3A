@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Opening Signal Meter during reception keeps the heard channel in Dual Watch and Multiwatch. The dBm reading, S-units and graph update during the transmission.
+
 ## S.1.50 · 16 December 2026
 
 - The **Receive** menu groups squelch, RX tone, volume, audio leveling and AM FIX. The **Custom** profile exposes mute settings for CTCSS loss, FM noise and a signal drop. The browser programmer shows the live receive timeline in **RX diagnostics**.

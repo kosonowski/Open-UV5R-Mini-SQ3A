@@ -21,6 +21,7 @@
 #include "store/name.h"
 #include "bsp/ac695n.h"
 #include "driver/system.h"
+#include "module/modules.h"
 #include "platform/jl_sdk/bt_glue.h"
 #include "platform/jl_sdk/bt_le.h"
 #if APP_FM_ENABLE
@@ -135,8 +136,8 @@ static BT_ReceiveHandler_t s_rx;
 #define FAST_MS 5000u                    /* and how long after the last such half second it stays fast */
 #define CONN_TIMEOUT 400u
 #define CREDITS 6                        /* of config_btctler_le_acl_total_nums (8) */
-BtLeStats_t gBtLe;
-BtRaw_t gBtRaw;
+BtLeStats_t gBtLe MODULE_VAR(gBtLe);
+BtRaw_t gBtRaw MODULE_VAR(gBtRaw);
 
 /* ------------------------------------------------------------------ events from the controller */
 static void report(const uint8_t *p, int n)  /* LE Advertising Report, after the subevent byte */

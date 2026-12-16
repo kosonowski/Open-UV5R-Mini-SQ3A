@@ -6,6 +6,6 @@ sysinfo 1.6 EC9C8F56
 taskman 1.1 B51CB186
 std_battery 1.0 EA7535CD
 std_repeaters 1.3 F9BFFB5C
-std_signal 1.3 4F2A97C6
+std_signal 1.4 61BA8DEA
 std_btinfo 1.4 9A67E4CE
 std_btcps 1.5 381BE0D7

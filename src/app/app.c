@@ -141,7 +141,7 @@ static uint32_t s_entry_t;               /* gAppsUptimeMs of the last digit: 3 d
 static uint8_t  s_entry_len;
 static uint8_t  s_entry_dot;             /* * typed: how many of them are the MHz; 0: three */
 static uint8_t  s_menu_sel, s_menu_edit;
-uint16_t gAppTickMs = 10;               /* app/app.h APP_TICK_MS */
+uint16_t gAppTickMs MODULE_VAR(gAppTickMs) = 10;               /* app/app.h APP_TICK_MS */
 static uint16_t s_off_ticks, s_batt_ticks;   /* in ms */
 static uint32_t s_light_at, s_tx_ms;     /* last backlight activity, time spent transmitting */
 static uint32_t s_idle_ms;                /* main screen with no key, for auto lock */
@@ -472,10 +472,20 @@ static void dw_end(void);
 static void mw_return_target(bool first);
 static const AppDef_t SIGNAL_VIEW;
 
-/* Multiwatch lent the receiver to the meter without changing the saved VFOs. */
-static bool signal_holds_b(void)
+static bool signal_meter_id(uint8_t id)
 {
-	return s_app == &SIGNAL_VIEW && s_peek && mw_on_a();
+	return id == MOD_METER || id == MOD_STD_SIGNAL;
+}
+
+static bool signal_meter(const AppDef_t *app)
+{
+	return app && (app == &SIGNAL_VIEW || signal_meter_id(MODULES_Id(app)));
+}
+
+/* Keep the receiver on the call the user was hearing without changing the selected VFO. */
+static bool signal_holds_other(void)
+{
+	return s_peek && signal_meter(s_app);
 }
 
 static char *fmt_step(char *b, uint16_t s)        /* 10 Hz units -> "12.5K", "6.25K", "100K" */
@@ -2854,7 +2864,7 @@ static void go(Screen_t s)
 {
 	if (s_awake_outputs && s != SCREEN_MAIN)
 		standby_lights(false);
-	if (mw_on_a() && s != SCREEN_MAIN && !(s == SCREEN_APP && signal_holds_b())) {
+	if (mw_on_a() && s != SCREEN_MAIN && !(s == SCREEN_APP && signal_holds_other())) {
 		dw_end();
 		s_asc.running = s_asc.map_ready = false;
 	}
@@ -4372,9 +4382,16 @@ static void reboot_to_rescue(void)
 /* ------------------------------------------------------------------------------------------- apps (app/apps.h) */
 
 /* ---- for the apps (app/apps.h): the selected side, as the main screen's keys change it */
-bool        APP_ChannelMode(void) { return s_mr; }
-int         APP_Channel(void) { return s_mr ? s_ch : -1; }
-const char *APP_ChannelName(void) { return s_ch_name; }
+bool        APP_ChannelMode(void) { return signal_holds_other() ? tuned_memory() >= 0 : s_mr; }
+int         APP_Channel(void) { return signal_holds_other() ? tuned_memory() : s_mr ? s_ch : -1; }
+const char *APP_ChannelName(void)
+{
+	if (!signal_holds_other())
+		return s_ch_name;
+	if (!mw_on_a())
+		return s_side[s_active ^ 1u].name;
+	return s_asc.reply_listen && gVfo.freq != s_asc.heard.rx ? "" : s_asc.heard.name;
+}
 
 void APP_SetChannelMode(bool mr)
 {
@@ -4781,7 +4798,7 @@ static void app_leave(const AppDef_t *a)
 	SERIAL_Reset(a);
 	IO_Reset(a);                       /* the pins, the wire and the clock are the radio's again (app/io.c) */
 	LIGHT_Reset(s_light_on);          /* the flashlight and LEDs off, the backlight as it was (app/light.c) */
-	if (a == &SIGNAL_VIEW && s_peek && mw_on_a() && RADIO_State() == RADIO_RX_OPEN)
+	if (s_peek && signal_meter(a) && RADIO_State() == RADIO_RX_OPEN)
 		IO_LedRx(true);                 /* the call continues on B without reapplying the receiver */
 	RF_Reset(a);
 	APPDATA_Reset(a);                    /* its bytes stay in the flash, but not open to it any more (app/appdata.c) */
@@ -4803,7 +4820,7 @@ static uint16_t app_code(const char *n)
 
 /* FIND HUB (app/findhub.c) sends for 5 s every minute in the background: its busy() is that tick, its leave() ends it.
  * Not while the FM receiver, another Bluetooth app or an app that listens by itself needs the radio block or the time. */
-uint32_t gFindHub[FINDHUB_LEN / 4u];
+uint32_t gFindHub[FINDHUB_LEN / 4u] MODULE_VAR(gFindHub);
 
 /* an app that needs the radio block (or is being written): those of the Bluetooth menu, the FM radio and UPDATE */
 static bool bt_app(const AppDef_t *a)
@@ -5026,8 +5043,7 @@ static void app_open(const AppDef_t *a)
 		APP_BackgroundEnd();
 	sweep_end();                         /* before the app takes the receiver */
 	BCAST_Stop();                        /* an app has the receiver (and the FM radio app the FM block) to itself */
-	if (!(a == &SIGNAL_VIEW && mw_on_a() && s_peek && s_peek_held &&
-	      RADIO_State() == RADIO_RX_OPEN && RADIO_Carrier()))
+	if (!(s_peek && s_peek_held && RADIO_State() == RADIO_RX_OPEN && RADIO_Carrier() && signal_meter(a)))
 		dw_end();
 	SCAN_Stop();
 	tscan_stop();
@@ -7505,13 +7521,18 @@ static void key_action(uint8_t a)
 #endif
 }
 
+static bool signal_action(uint8_t action)
+{
+	return action == KA_SIGNAL || signal_meter_id((uint8_t)(action - KA_APP0));
+}
+
 /* the action of a BUTTON MAP key, with its shortcut */
 static void key_do(int k)
 {
 	uint8_t a = s_key_act[k];
 
 	/* = resolves its action later. If it didn't open the meter, act on the selected VFO. */
-	if (k <= K_EQHOLD && a != KA_SIGNAL && mw_on_a() && s_peek)
+	if (k <= K_EQHOLD && s_peek && !signal_action(a))
 		dw_end();
 	if (a >= KA_APP0 && a < KA_ZONE && s_key_sub[k]) {
 		const AppDef_t *app = MODULES_Find((uint8_t)(a - KA_APP0));
@@ -7662,7 +7683,7 @@ static bool     s_sleep_paused;         /* the open app was left for the sleep (
 /* Back to the active side: end a listen window on the other side first. */
 static void duty_rx_active(void)
 {
-	if (s_peek && !signal_holds_b())
+	if (s_peek && !signal_holds_other())
 		dw_end();                        /* the active side again (RADIO_Apply) */
 }
 
@@ -8088,7 +8109,7 @@ static void bc_tick(void)
 #endif
 
 /* which app is open; a build without that app: never */
-#define IS_METER (s_app && (s_app == &SIGNAL_VIEW || s_app == MODULES_Find(MOD_METER)))
+#define IS_METER signal_meter(s_app)
 #define IS_APRS (s_app && s_app == MODULES_Find(MOD_APRS))
 #define IS_SUBGHZ (s_app && s_app == MODULES_Find(MOD_SUBGHZ))
 #define IS_FCOPY (s_app && s_app == MODULES_Find(MOD_FCOPY))
@@ -8217,18 +8238,22 @@ static bool key_keeps_call(KEY_Code_t k)
 {
 	static const uint8_t IDS[] = { MOD_SNAKE, MOD_TIMER, MOD_HAMREF };
 
-	if (signal_holds_b())
-		return true;                    /* zoom, reference and EXIT keep the measured channel */
-	if (s_screen == SCREEN_MAIN && mw_on_a() && s_peek) {
+	if (signal_holds_other()) {
+		/* The viewer does not tune. In the editable meter, leave the heard channel only for tuning keys. */
+		KEY_Code_t key = KEY_BASE(k);
+		return s_app == &SIGNAL_VIEW || (s_fkey && (key == KEY_ACT_UP || key == KEY_ACT_DOWN)) ||
+		       (KEY_Digit(key) < 0 && key != KEY_ACT_UP && key != KEY_ACT_DOWN && key != KEY_ACT_VM);
+	}
+	if (s_screen == SCREEN_MAIN && s_peek) {
 		if (k == KEY_EQUALS)            /* its action will be chosen by eq_tick */
-			return s_key_act[K_EQ] == KA_SIGNAL || s_key_act[K_EQ2] == KA_SIGNAL || s_key_act[K_EQHOLD] == KA_SIGNAL;
+			return signal_action(s_key_act[K_EQ]) || signal_action(s_key_act[K_EQ2]) || signal_action(s_key_act[K_EQHOLD]);
 		if (k == KEY_STAR && !s_fkey)
-			return !s_entry_len && s_key_act[K_STAR] == KA_SIGNAL;
+			return !s_entry_len && signal_action(s_key_act[K_STAR]);
 		if (k == KEY_ACT_LAMP)
-			return !s_entry_len && s_key_act[K_LAMP] == KA_SIGNAL;
+			return !s_entry_len && signal_action(s_key_act[K_LAMP]);
 		unsigned slot = held_button_slot(KEY_BASE(k));
 		return KEY_IS_LONG(k) && !s_entry_len && !s_tscan && !SCAN_Active() &&
-		       slot < K_COUNT && s_key_act[slot] == KA_SIGNAL;
+		       slot < K_COUNT && signal_action(s_key_act[slot]);
 	}
 	if (s_screen != SCREEN_APP || !s_app || KEY_BASE(k) == KEY_ACT_EXIT)
 		return false;
@@ -8271,7 +8296,7 @@ static void call_tick(bool ptt)
 
 	if (s_ptt_call && !ptt && !tx && !s_tx_swapped && !s_tail_ms && !s_eot)
 		s_ptt_call = false;
-	if (!RX_PRIORITY || !in_app() || signal_holds_b()) {
+	if (!RX_PRIORITY || !in_app() || signal_holds_other()) {
 		s_call_ms = 0;
 		s_paused = s_ptt_call = false;
 		u->call[0] = 0;
@@ -8537,7 +8562,7 @@ void APP_Tick(void)
 		ptt_a = ptt_b = false;
 	}
 	bool mw_a_handoff = ptt_a && mw_tx_b;         /* B was released, but its tail or end code may still be on air */
-	bool mw_reply_screen = (s_screen == SCREEN_MAIN && !s_active) || (s_screen == SCREEN_APP && signal_holds_b());
+	bool mw_reply_screen = (s_screen == SCREEN_MAIN && !s_active) || (s_screen == SCREEN_APP && signal_holds_other());
 	if (!ptt_b)
 		s_asc.ptt_b_blocked = false;
 	else if (mw_on_a() && (mw_reply_screen || s_screen == SCREEN_SCAN_LIST ||
@@ -8561,7 +8586,7 @@ void APP_Tick(void)
 	if (s_ptt_call)
 		;
 	else if (ptt && s_screen == SCREEN_APP && s_app && s_app->ptt_stays)
-		s_ptt_here = true;               /* the signal meter: transmit on its side, the screen stays */
+		s_ptt_here = !signal_holds_other();  /* on a borrowed receiver the two PTT buttons keep their own sides */
 	else if (ptt && s_screen == SCREEN_APP) { /* PTT leaves an app (the spectrum has the receiver) */
 		const AppDef_t *a = s_app;
 		bool tunes = a && a->ptt_tunes && !s_paused;
@@ -8662,7 +8687,7 @@ void APP_Tick(void)
 	if (s_tx_swapped && !ptt && !s_tail_ms && !s_eot && RADIO_State() != RADIO_TX) {
 		side_switch();                     /* the transmission on the other side is over: back to the selected one */
 		s_tx_swapped = false;
-		if (dual_watch() && (s_screen == SCREEN_MAIN || s_ptt_call)) {
+		if (dual_watch() && (s_screen == SCREEN_MAIN || s_ptt_call || IS_METER)) {
 			/* The reply comes there: listen a moment more. */
 			dw_begin();
 			s_peek_held = true;
@@ -8764,12 +8789,12 @@ void APP_Tick(void)
 	            || RADIO_State() == RADIO_TX || s_tail_ms || s_peek_held || DW_Waiting() || (!s_peek && RADIO_Carrier())
 	            || cw_shown() || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
 	if (mw_on_a()) {
-		if (!signal_holds_b())
+		if (!signal_holds_other())
 			active_scan_tick(s_active || s_screen != SCREEN_MAIN || s_app || s_duty_on || RADIO_OverlayOn()
 			                 || mw_a_press || ptt || s_tail_ms || s_eot || transfer || RADIO_MonitorOn()
 			                 || RADIO_State() == RADIO_TX || SCAN_Active() || s_tscan || s_entry_len || s_mode[0]
 			                 || cw_shown() || bc_mode(&gVfo));
-	} else if (!s_duty_on && !RADIO_OverlayOn() && !transfer)
+	} else if (!s_duty_on && !RADIO_OverlayOn() && !transfer && !signal_holds_other())
 		dw_tick(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]   /* a mode keeps its side */
 		        || !(s_screen == SCREEN_MAIN || (s_screen == SCREEN_APP && dw_in_app()))
 		        || (DW_ManualActive() && (s_key_held != KEY_INVALID || s_tail_ms || s_eot))
@@ -9477,11 +9502,11 @@ bool SETLIST_Get(int id, SetRow_t *o)
 {
 	if (!listed(id))
 		return false;
-	if (!signal_holds_b()) {
+	if (!signal_holds_other()) {
 		dw_end();                        /* gVfo is the active side's */
 		return setlist_get(id, o);
 	}
-	/* Tools reads the selected VFO's settings while the meter keeps receiving on B. */
+	/* Tools reads the selected VFO's settings while the meter keeps receiving on the other side. */
 	Vfo_t tuned = gVfo;
 	gVfo = s_side[s_active].vfo;
 	bool got = setlist_get(id, o);

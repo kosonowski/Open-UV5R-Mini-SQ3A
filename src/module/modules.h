@@ -4,6 +4,8 @@
 
 #define API_MAJOR 1u
 #define API_COUNT 221u
+/* Keep the named linker section and symbol even under LTO. */
+#define MODULE_VAR(name) __attribute__((used, section(".data." #name)))
 enum {
 	MOD_WEATHER = 1,
 	MOD_HEARD = 2,

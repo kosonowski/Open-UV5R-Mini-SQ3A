@@ -5,7 +5,7 @@ from ast import literal_eval
 import json
 from pathlib import Path
 import re
-from mkmenuhelp import pack_pairs, quoted
+from mkmenuhelp import HELP_EXTRA_TOKENS, pack_pairs, quoted
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,7 +138,7 @@ def generate():
         literal(text)
     latin = str.maketrans(GLYPHS)
     compressed, pairs = pack_pairs([text.replace('\n', '\x7f').translate(latin).encode('latin1')
-                                    for text in helps], 0x89, 0x20)
+                                    for text in helps], 0x89, 0x20, HELP_EXTRA_TOKENS)
     offsets, at = [], 0
     for data in compressed:
         offsets.append(at)
