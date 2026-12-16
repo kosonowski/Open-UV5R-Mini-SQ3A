@@ -345,6 +345,12 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   filter: drop-shadow(0 .55rem .65rem rgb(5 17 31 / 22%));
   image-rendering: auto;
 }
+.sq3a-radio-shot .sq3a-radio-secondary {
+  inset: 3% auto auto 18%;
+  height: 88%;
+}
+.sq3a-radio-shot figcaption { text-align: center; }
+.sq3a-model-note { max-width: 46ch; margin: .55rem auto 0; }
 .sq3a-radio-lens {
   position: absolute;
   top: 63%;
@@ -424,6 +430,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 }
 @media (min-width: 62rem) and (pointer: fine) {
   .sq3a-radio-shot .sq3a-radio-photo { left: calc(34% - 1.5rem); }
+  .sq3a-radio-shot .sq3a-radio-secondary { left: calc(18% - 1.5rem); }
   .sq3a-radio-lens::before { width: 2.3rem; }
 }
 .sq3a-android {

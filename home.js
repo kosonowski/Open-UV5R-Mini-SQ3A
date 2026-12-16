@@ -1,6 +1,6 @@
 import { initLocale, language } from './lib/locale.js';
 import './lib/screenshot-preview.js?v=lcd-capture';
-import page from './lib/home-page-pl.js?v=gallery-all';
+import page from './lib/home-page-pl.js?v=mini5';
 import { initRadioGallery } from './lib/radio-gallery.js?v=2';
 
 const oldLinks = new Map([
@@ -23,6 +23,7 @@ if (!redirectOldLink()) {
   initLocale(page, {
     Pages: 'Strony',
     'Green Baofeng UV-5R Mini': 'Zielony Baofeng UV-5R Mini',
+    'Dark Baofeng MINI-5 showing the SQ3A Edition display': 'Ciemny Baofeng MINI-5 z podglądem ekranu SQ3A Edition',
     'Radio screen with Multiwatch, SR3PO and SR3XX': 'Ekran radia z Multiwatch i kanałami SR3PO oraz SR3XX',
     'Radio screen categories': 'Kategorie widoków radia',
     'Previous slide': 'Poprzednie widoki',
