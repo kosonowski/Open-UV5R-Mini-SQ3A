@@ -1,12 +1,29 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "7b878b7c1271c4a5005bb8fe483369e0a791f289",
- "built": "v1.0.46",
+ "head": "f29a391fe0bac9feb656c0e255acabaecfe1b003",
+ "built": "v1.0.47",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.47",
+   "sha": "f29a391fe0bac9feb656c0e255acabaecfe1b003",
+   "date": "2026-12-16",
+   "time": 1797428561,
+   "subject": "release: prepare S.1.47",
+   "buildStamp": "2026-12-16 13:42:41",
+   "edition": "SQ3A"
+  },
+  {
+   "tag": "android-v0.2.17",
+   "sha": "018fc91544f798525105a7577b3a35b77cb521ce",
+   "date": "2026-12-16",
+   "time": 1797425331,
+   "subject": "Use the shared Android programmer and protect firmware updates",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.46",
    "sha": "7b878b7c1271c4a5005bb8fe483369e0a791f289",
@@ -390,14 +407,106 @@
  ],
  "commits": [
   {
+   "sha": "f29a391fe0bac9feb656c0e255acabaecfe1b003",
+   "date": "2026-12-16",
+   "time": 1797428561,
+   "subject": "release: prepare S.1.47",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "tips": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "9c132e04ff410b09"
+  },
+  {
+   "sha": "c2b5941f452e0abd28306e4057d53b5f30f672dc",
+   "date": "2026-12-16",
+   "time": 1797428444,
+   "subject": "menu: group microphone and received DTMF settings",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "bda6e14ded8dd137"
+  },
+  {
+   "sha": "c808738ef0fcec0bdbf71e818341de0c2cd4bf6e",
+   "date": "2026-12-16",
+   "time": 1797428177,
+   "subject": "ui: let VFO layouts share thin and thick S-meters",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "a0a4c7b079ebead1"
+  },
+  {
+   "sha": "467422cc5aed5e546dda83d796acef56fefbbbc9",
+   "date": "2026-12-16",
+   "time": 1797427352,
+   "subject": "Show radio screens in a homepage carousel",
+   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
+   "fw": "b53fbd81583fd480",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "0284ffc7eca5d24c3998a6e1a8930d15dc95860d",
+   "date": "2026-12-16",
+   "time": 1797426648,
+   "subject": "Give the desktop radio preview more space",
+   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
+   "fw": "b53fbd81583fd480",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "57051a20724974aaebbffd72e30adf65aae1085f",
+   "date": "2026-12-16",
+   "time": 1797426053,
+   "subject": "Publish cable installer status messages",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
+   "sha": "8f06bb41a98527b935c2ce27a701498ab5fc313b",
+   "date": "2026-12-16",
+   "time": 1797425906,
+   "subject": "Explain why the cable installer is disabled",
+   "same": "b2626353e70dc68e00fc4d66c3653272a4837b5e",
+   "fw": "b53fbd81583fd480",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "018fc91544f798525105a7577b3a35b77cb521ce",
+   "date": "2026-12-16",
+   "time": 1797425331,
+   "subject": "Use the shared Android programmer and protect firmware updates",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "b53fbd81583fd480"
+  },
+  {
    "sha": "7b878b7c1271c4a5005bb8fe483369e0a791f289",
    "date": "2026-12-16",
    "time": 1797423708,
    "subject": "release: prepare S.1.46 and Android 0.2.16",
    "branches": [
-    "codex/release-s-1-40"
-   ],
-   "tips": [
     "codex/release-s-1-40"
    ],
    "edition": "SQ3A",
@@ -511,20 +620,6 @@
    "fw": "653c1903d2fadd99",
    "switches": 33,
    "edition": "SQ3A"
-  },
-  {
-   "sha": "1487e57c40cecdaf3ce597abbb749666457fd346",
-   "date": "2026-12-16",
-   "time": 1797419200,
-   "subject": "Publish SQ3A Edition website for 8a748b1",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
   },
   {
    "sha": "8a748b1c2b7ed534067a12fbf7f80be3906f646f",
@@ -737,16 +832,6 @@
    "fw": "8c59db198df58b27"
   },
   {
-   "sha": "a68edbf66beaa447def66edff958578af04b9521",
-   "date": "2026-12-16",
-   "time": 1797409749,
-   "subject": "web: enlarge the radio photo on the SQ3A project card",
-   "same": "9cb17460259e8579afbf833f7970c503601ae12f",
-   "fw": "ed978ab71c138950",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
    "sha": "9cb17460259e8579afbf833f7970c503601ae12f",
    "date": "2026-12-16",
    "time": 1797409232,
@@ -769,16 +854,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "19ff5126d744da82"
-  },
-  {
-   "sha": "434a947e56070e6139442cd096b992fb64f36999",
-   "date": "2026-12-16",
-   "time": 1797405712,
-   "subject": "web: pin mobile firmware update action and progress",
-   "same": "b430714ffe7c3020d228d2186bc644ed65767018",
-   "fw": "573d532e27c4406c",
-   "switches": 23,
-   "edition": "SQ3A"
   },
   {
    "sha": "b430714ffe7c3020d228d2186bc644ed65767018",
@@ -1099,45 +1174,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "477ca3be15ce3c8c"
-  },
-  {
-   "sha": "2cab466f8e75955867254506d79db16f44eb6f67",
-   "date": "2026-12-15",
-   "time": 1797359560,
-   "subject": "update: silence receive during transfers",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "42ebefbf8cfd9001"
-  },
-  {
-   "sha": "8745cd85b2806e9f03af401aef4b1125c32a6f38",
-   "date": "2026-12-15",
-   "time": 1797358576,
-   "subject": "help: check the localized Classic shortcut row",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "5a9a7eb45895f334"
-  },
-  {
-   "sha": "5ef691fbefb1bff528bd7effd53ccaec8a66b32b",
-   "date": "2026-12-15",
-   "time": 1797358485,
-   "subject": "help: edit button shortcuts and turn whole pages",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "413875872ec1014f"
   },
   {
    "sha": "619dce07d404a7658546f457865a94bdb2f63ee2",
@@ -2822,7 +2858,6 @@
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
@@ -2859,7 +2894,6 @@
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
@@ -3091,5 +3125,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "7b878b7c1271c4a5005bb8fe483369e0a791f289"
+ "installer": "f29a391fe0bac9feb656c0e255acabaecfe1b003"
 }

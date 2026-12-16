@@ -1,6 +1,5 @@
 {
- "build": "v1.0.46",
+ "build": "v1.0.47",
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "7b878b7c1271c4a5005bb8fe483369e0a791f289",
- "siteRevision": "8f06bb41a98527b935c2ce27a701498ab5fc313b"
+ "head": "f29a391fe0bac9feb656c0e255acabaecfe1b003"
 }

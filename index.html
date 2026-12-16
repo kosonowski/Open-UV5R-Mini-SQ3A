@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="img/app-180.png">
 <meta name="apple-mobile-web-app-title" content="SQ3A Edition">
 <meta name="theme-color" content="#f4f7fb">
-<link rel="stylesheet" href="site.css?v=lcd-capture">
+<link rel="stylesheet" href="site.css?v=radio-gallery">
 <link rel="stylesheet" href="screenshot-preview.css?v=lcd-capture">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="startup.css?v=1">
@@ -66,31 +66,146 @@
     </figure>
   </section>
 
-  <section class="sq3a-section" aria-labelledby="radio-screens-title">
-    <h2 id="radio-screens-title" data-i18n="radio-screens">On the radio</h2>
-    <div class="sq3a-screen-grid">
-      <figure>
-        <a href="img/main_sr3po_direct.png" data-screenshot-preview>
-          <img src="img/main_sr3po_direct.png" width="128" height="128" loading="lazy"
-            alt="SR3PO on VFO-A and simplex 145.550 MHz on VFO-B">
-        </a>
-        <figcaption data-i18n="screen-sr3po">SR3PO and simplex 145.550 MHz</figcaption>
-      </figure>
-      <figure>
-        <a href="img/app_battery_en.png" data-screenshot-preview>
-          <img src="img/app_battery_en.png" data-screen-pl="img/app_battery_pl.png" width="128" height="128" loading="lazy"
-            alt="Battery history graph">
-        </a>
-        <figcaption data-i18n="screen-battery">Battery history</figcaption>
-      </figure>
-      <figure>
-        <a href="img/app_repeaters_en.png" data-screenshot-preview>
-          <img src="img/app_repeaters_en.png" data-screen-pl="img/app_repeaters_pl.png" width="128" height="128" loading="lazy"
-            alt="Repeater directory with call signs and frequencies">
-        </a>
-        <figcaption data-i18n="screen-repeaters">Repeater directory</figcaption>
-      </figure>
+  <section class="sq3a-section radio-gallery" aria-labelledby="radio-screens-title">
+    <div class="radio-gallery-header">
+      <h2 id="radio-screens-title" data-i18n="radio-screens">On the radio</h2>
+      <div class="radio-gallery-controls" data-gallery-controls hidden>
+        <button type="button" data-gallery-play data-i18n="gallery-pause">Pause</button>
+        <button type="button" data-gallery-direction="-1" aria-label="Previous category"><span aria-hidden="true">‹</span></button>
+        <button type="button" data-gallery-direction="1" aria-label="Next category"><span aria-hidden="true">›</span></button>
+      </div>
     </div>
+    <div class="radio-gallery-categories" data-gallery-categories role="group" aria-label="Radio screen categories" hidden>
+      <button type="button" id="gallery-day-night" aria-controls="gallery-panel-day-night" data-i18n="gallery-day-night">Day &amp; night</button>
+      <button type="button" id="gallery-vfo" aria-controls="gallery-panel-vfo" data-i18n="gallery-vfo">VFO modes</button>
+      <button type="button" id="gallery-skins" aria-controls="gallery-panel-skins" data-i18n="gallery-skins">Skins</button>
+      <button type="button" id="gallery-tools" aria-controls="gallery-panel-tools" data-i18n="gallery-tools">Utilities</button>
+      <button type="button" id="gallery-bluetooth" aria-controls="gallery-panel-bluetooth" data-i18n="gallery-bluetooth">Connectivity</button>
+      <button type="button" id="gallery-games" aria-controls="gallery-panel-games" data-i18n="gallery-games">Games</button>
+    </div>
+    <div class="radio-gallery-track" data-gallery-track>
+      <div class="radio-gallery-panel" id="gallery-panel-day-night" role="group" aria-label="Day &amp; night">
+        <figure class="radio-gallery-card">
+          <a href="img/main_daylight.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/main_daylight.png" width="128" height="128" loading="lazy" alt="Daylight display">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-daylight">Daylight display</h3>
+            <p data-i18n="screen-daylight-desc">A white background and dark text make the radio easier to read in bright light.</p>
+          </figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/main_night.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/main_night.png" width="128" height="128" loading="lazy" alt="Dark display">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-night">Dark display</h3>
+            <p data-i18n="screen-night-desc">The dark palette makes the display less distracting after dark. Compare the same two channels in both views.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="radio-gallery-panel" id="gallery-panel-vfo" role="group" aria-label="VFO modes" hidden>
+        <figure class="radio-gallery-card">
+          <a href="img/main_sr3po_direct.png" data-screenshot-preview>
+            <img src="img/main_sr3po_direct.png" width="512" height="512" loading="lazy" alt="Dual VFO">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-sr3po">Dual VFO</h3>
+            <p data-i18n="screen-sr3po-desc">View the SR3PO repeater and the simplex frequency 145.550 MHz together, with an S-meter on the active receiver.</p>
+          </figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/radio-lcd-multiwatch.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/radio-lcd-multiwatch.png" width="128" height="128" loading="lazy" alt="Multiwatch">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-multiwatch">Multiwatch</h3>
+            <p data-i18n="screen-multiwatch-desc">VFO-B scans selected channels and zones. The screen shows the last active channel and what is being scanned.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="radio-gallery-panel" id="gallery-panel-skins" role="group" aria-label="Skins" hidden>
+        <figure class="radio-gallery-card">
+          <a href="img/main_neon.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/main_neon.png" width="128" height="128" loading="lazy" alt="Neon Docks">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-skin-neon">Neon Docks</h3>
+            <p data-i18n="screen-skin-neon-desc">A cyan-accented skin for the radio display. The palette applies to the channel names, indicators and menus.</p>
+          </figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_skins_en.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/app_skins_en.png" data-screen-pl="img/app_skins_pl.png" width="128" height="128" loading="lazy" alt="Skin editor">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-skin-editor">Skin editor</h3>
+            <p data-i18n="screen-skin-editor-desc">Preview the built-in palettes or create your own. The radio can store six named custom skins.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="radio-gallery-panel" id="gallery-panel-tools" role="group" aria-label="Utilities" hidden>
+        <figure class="radio-gallery-card">
+          <a href="img/app_battery_en.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/app_battery_en.png" data-screen-pl="img/app_battery_pl.png" width="128" height="128" loading="lazy" alt="Battery history">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-battery">Battery history</h3>
+            <p data-i18n="screen-battery-desc">See how the charge level changes over time. The add-on also shows voltage and lets you calibrate the reading.</p>
+          </figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_repeaters_en.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/app_repeaters_en.png" data-screen-pl="img/app_repeaters_pl.png" width="128" height="128" loading="lazy" alt="FM repeaters">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-repeaters">FM repeaters</h3>
+            <p data-i18n="screen-repeaters-desc">Search by call sign or region. Listen to a repeater, assign it to a VFO, or save it as a channel.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="radio-gallery-panel" id="gallery-panel-bluetooth" role="group" aria-label="Connectivity" hidden>
+        <figure class="radio-gallery-card">
+          <a href="img/app_btinfo_en.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/app_btinfo_en.png" data-screen-pl="img/app_btinfo_pl.png" width="128" height="128" loading="lazy" alt="Bluetooth information">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-bt-status">Bluetooth information</h3>
+            <p data-i18n="screen-bt-status-desc">Check the Bluetooth mode, radio address and current connection status directly on the radio.</p>
+          </figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_bt_cps_en.png" data-screenshot-preview data-radio-lcd>
+            <img src="img/app_bt_cps_en.png" data-screen-pl="img/app_bt_cps_pl.png" width="128" height="128" loading="lazy" alt="Bluetooth programming">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-bt-cps">Bluetooth programming</h3>
+            <p data-i18n="screen-bt-cps-desc">Open the programming mode to read or edit channels and settings from the programmer.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="radio-gallery-panel" id="gallery-panel-games" role="group" aria-label="Games" hidden>
+        <figure class="radio-gallery-card">
+          <a href="img/app_minisiege.png" data-screenshot-preview>
+            <img src="img/app_minisiege.png" width="256" height="256" loading="lazy" alt="Mini Siege">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-siege">Mini Siege</h3>
+            <p data-i18n="screen-siege-desc">Gather gold, train units and attack the opposing castle in a miniature real-time strategy game.</p>
+          </figcaption>
+        </figure>
+        <figure class="radio-gallery-card">
+          <a href="img/app_snake.png" data-screenshot-preview>
+            <img src="img/app_snake.png" width="512" height="512" loading="lazy" alt="Snake">
+          </a>
+          <figcaption>
+            <h3 data-i18n="screen-snake">Snake</h3>
+            <p data-i18n="screen-snake-desc">Steer the snake with the radio keypad. Collect food while avoiding the walls and your own tail.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+    <p class="radio-gallery-status" role="status" data-gallery-status></p>
   </section>
 
   <section class="sq3a-section" aria-labelledby="sq3a-tools">
@@ -135,7 +250,7 @@
     </ul>
   </section>
 </main>
-<script type="module" src="home.js?v=app-start"></script>
+<script type="module" src="home.js?v=radio-gallery"></script>
 <script type="module" src="lib/pwa.js"></script>
 </body>
 </html>
