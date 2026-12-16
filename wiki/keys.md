@@ -10,10 +10,10 @@ codes are in `src/driver/keyboard.h` and the actions in `src/app/keys.h`.
 | `MENU` | open the menu; in the menu, edit and confirm; in frequency entry, accept | Quick Menu, or the action set in BUTTON MAP |
 | `UP` and `DOWN` | step up and down; move in the menu | the action set in BUTTON MAP |
 | `EXIT` | cancel an entry; leave the menu | |
-| `*` | wide and narrow | key lock |
+| `*` | Next zone in channel mode. In VFO mode or with no zones, changes bandwidth. | key lock |
 | `#` | the F key: a tap turns it on and off | scan |
 | `A/B` | side A or B | opens the watch mode picker |
-| `V/M` | VFO or channel mode | opens the live S-units and dBm view |
+| `V/M` | Cycle through VFO, all channels and zone mode | opens the live S-units and dBm view |
 | `=` | double-press for the scan list | monitor while held |
 | Flashlight | steady, flash every 5 s, every 3 s, every 1 s, off. The button map sets the main-screen action. | the key help page for where you are |
 | `0` to `9` | frequency entry, or letters in a text field | the shortcuts below, or a character |

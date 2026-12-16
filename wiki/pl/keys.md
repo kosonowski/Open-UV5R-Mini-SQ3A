@@ -9,10 +9,10 @@ Domyślne działania klawiszy zależą od ekranu i trybu. Przycisk latarki daje 
 | `MENU` | Otwórz menu, edytuj, zatwierdź | Szybkie menu lub akcja z mapy klawiszy |
 | `GÓRA`, `DÓŁ` | Zmień pozycję lub krok strojenia | Przewijanie lub akcja danego widoku |
 | `EXIT` | Anuluj, wyjdź albo wstrzymaj Multiwatch | W katalogu modułów wybierz usunięcie |
-| `*` | Zmień szerokość lub działanie kontekstowe | Blokada klawiatury |
+| `*` | Następna strefa w trybie kanałowym. W VFO lub przy braku stref zmienia szerokość pasma. | Blokada klawiatury |
 | `#` | Klawisz funkcyjny `F` | Start lub koniec skanu, albo pauza i wznowienie Multiwatch |
 | `A/B` | Przejdź na drugą stronę | Otwórz listę trybów VFO |
-| `V/M` | Przełącz VFO i pamięć kanałów | Pokaż siłę sygnału w jednostkach S i dBm |
+| `V/M` | Przełącz VFO, wszystkie kanały i strefę | Pokaż siłę sygnału w jednostkach S i dBm |
 | `=` | Dwa naciśnięcia otwierają listę skanu | Monitor na czas przytrzymania |
 | Latarka | Światło ciągłe → błysk co 5 s → co 3 s → co 1 s → wyłączenie. Na ekranie głównym działa akcja z mapy klawiszy. | Pomoc klawiszy na bieżącym ekranie |
 | `0`–`9` | Wpisz częstotliwość, numer lub znak | Skrót zależny od ekranu |

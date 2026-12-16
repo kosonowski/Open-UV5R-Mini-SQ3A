@@ -258,6 +258,9 @@ static uint8_t  s_zones, s_zone[2];
 
 static unsigned zone_of(unsigned side) { return s_zone[side] <= s_zones ? s_zone[side] : 0u; }
 
+/* Keep zone names out of the flash bus while drawing the main screen. */
+static char s_zone_label[ZONES_MAX][ZONES_NAME_LEN + 3u] __attribute__((section(".ui_bss.main")));
+
 static int ch_next(int n, int dir)       /* CHANNEL_Next, within the active side's zone */
 {
 	unsigned z = zone_of(s_active);
@@ -719,62 +722,37 @@ static bool reverse_active(unsigned n, const Vfo_t *v, int ch)
 	return s_reverse[n].rx == v->freq && s_reverse[n].tx == v->tx_freq && s_reverse[n].ch == ch;
 }
 
-static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, const char *name)
+static __attribute__((noinline)) void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, const char *name)
 {
-	char b[8], t[8];
+	char b[12], t[8];
 	ToneKind_t rk = TONE_Kind(vf->rx_tone), tk = TONE_Kind(vf->tx_tone);
 	uint8_t dm = gStock.raw[n ? SET_DISP_B : SET_DISP_A];   /* stock display mode: 0 name, 1 frequency, 2 number */
 
 	u->freq = vf->freq;
 	u->channel = mr && ch >= 0 ? (uint16_t)(ch + 1) : 0;
 	u->label[0] = u->big[0] = 0;
-	if (mr && ch >= 0) {
-		char *p = u->label;
-		const char *d = UI_FormatDec(b, (uint32_t)ch + 1, 3);
-		*p++ = 'C'; *p++ = 'H'; *p++ = '-';
-		while (*d)
-			*p++ = *d++;
-		*p++ = ' ';
-		copy_text(p, name, (unsigned)(sizeof u->label - (unsigned)(p - u->label)));
-		if (dm == 2)
-			copy_text(u->big, u->label, 7);
-		else if (dm == 0 && name[0]) {
-			/* the name is the big text, so the small line gives the number and frequency: "005 145.520" (MHz,
-			 * trailing zeros dropped down to 3 decimals; 12 characters at most) */
-			uint32_t f = vf->freq, frac = f % 100000u;
-			char *q = u->label;
-			const char *d2 = UI_FormatDec(b, (uint32_t)ch + 1, 3);
-			int dec = 5;
-			while (*d2)
-				*q++ = *d2++;
-			*q++ = ' ';
-			for (const char *m = put_num(t, (unsigned)(f / 100000u)), *s = t; s < m; s++)
-				*q++ = *s;
-			*q++ = '.';
-			while (dec > 3 && frac % 10u == 0) {
-				frac /= 10u;
-				dec--;
-			}
-			for (int i = dec - 1; i >= 0; i--) {
-				uint32_t p10 = 1;
-				for (int j = 0; j < i; j++)
-					p10 *= 10u;
-				if (q < u->label + sizeof u->label - 1)
-					*q++ = (char)('0' + frac / p10 % 10u);
-			}
-			*q = 0;
-			copy_text(u->big, name, sizeof u->big);
-		}
+	u->zone = false;
+	if (u->channel) {
+		bool named = dm == 0 && name[0];
 		unsigned zone = zone_of(n);
-		if (zone && (dm != 0 || !name[0])) {    /* keep the frequency visible when the large text is the channel name */
-			char z[ZONES_NAME_LEN + 1u];
-			const char *d3 = UI_FormatDec(b, (uint32_t)ch + 1, 3);
-			char *q = u->label;
-			while (*d3)
-				*q++ = *d3++;
-			*q++ = ' ';
-			ZONES_Name(zone - 1u, z);
-			copy_text(q, z, (unsigned)(sizeof u->label - (unsigned)(q - u->label)));
+		UI_FormatDec(u->label + (named ? 0u : 3u), u->channel, 3);
+		if (named) {
+			UI_FormatFreq(b, vf->freq);
+			for (unsigned len = 9u; len > 7u + (vf->freq >= 100000000u) && b[len - 1u] == '0'; len--)
+				b[len - 1u] = 0;
+			u->label[3] = ' ';
+			copy_text(u->label + 4, b + (vf->freq < 10000000u) + (vf->freq < 1000000u), sizeof u->label - 4u);
+			copy_text(u->big, name, sizeof u->big);
+		} else {
+			u->label[0] = 'C'; u->label[1] = 'H'; u->label[2] = '-';
+			u->label[6] = ' ';
+			copy_text(u->label + 7, name, sizeof u->label - 7u);
+			if (dm == 2)
+				copy_text(u->big, u->label, 7);
+		}
+		if (zone && (gAppsUptimeMs & 2048u) && RADIO_State() == RADIO_RX && !(n && mw_on_a())) {
+			copy_text(u->label, s_zone_label[zone - 1u], sizeof u->label);
+			u->zone = true;
 		}
 	}
 	u->am = vf->mod == MOD_USB ? 2 : vf->mod == MOD_AM || (vf->mod == MOD_AUTO && vf->freq >= 10800000u && vf->freq < 13600000u);
@@ -783,7 +761,7 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 	{
 		const char *m = mode_name(s_mode[n]);
 		copy_text(u->mode, m && !u->wfm ? m : "", sizeof u->mode);
-		if ((uint8_t)s_mode[n] == MOD_APRS && !u->wfm)
+		if ((uint8_t)s_mode[n] == MOD_APRS && !u->wfm && !u->zone)
 			UI_FormatFreq(u->label, vf->freq);
 	}
 	if (u->wfm && !(mr && ch >= 0))      /* the station's RDS name, once heard, where "VFO" would be */
@@ -1022,8 +1000,10 @@ static void main_view(UiMain_t *v, uint16_t elapsed)
 	if (ordinary && gSq3a.scan_preview) {
 		UiSide_t *u = &v->side[s_active];
 		copy_text(u->big, preview ? preview->name : s_ch_name, sizeof u->big);
-		copy_text(u->label, UI_Local("SCAN "), sizeof u->label);
-		UI_FormatDec(u->label + 5, (unsigned)(preview ? preview->ch : s_ch) + 1u, 3);
+		if (!zone_of(s_active)) {
+			copy_text(u->label, UI_Local("SCAN "), sizeof u->label);
+			UI_FormatDec(u->label + 5, (unsigned)(preview ? preview->ch : s_ch) + 1u, 3);
+		}
 	}
 	for (unsigned side = 0; side < 2; side++) {
 		v->side[side].state = UI_STATE_IDLE;
@@ -1542,8 +1522,8 @@ static bool s_menu_all;                  /* show the visible rows as one numbere
 #define SI(n) (M_SET0 + (n))             /* SET_ITEMS row n */
 #define BT_ROW (MON_ENABLE && BT_LE_ENABLE)
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
-                                  M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
-static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
+                                  M_STEP, M_SQL, M_ZONE, M_SCANADD, M_CHSAVE, M_CHDEL };
+static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE,
 	                                  SI(44), SI(45), M_MW_FAST, M_DW_RESUME, SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(31), M_MIC_COMPRESS };
 static const uint8_t SEC_DISPLAY[] = {
@@ -2248,8 +2228,7 @@ static const char *menu_value(int i, char *b)
 			return "VFO: NONE";
 		if (!zone_of(s_active))
 			return "ALL";
-		ZONES_Name(zone_of(s_active) - 1u, b);
-		return b;
+		return s_zone_label[zone_of(s_active) - 1u] + 2;
 	case M_CHNAME:
 		if (s_menu_edit)
 			return s_name_buf;
@@ -2391,7 +2370,7 @@ static void watch_set(unsigned mode)
 	s_redraw = true;
 }
 
-/* MENU, SCAN, ZONE after it has chosen z (0 is all channels): the selected side, and its channel when that
+/* A selected channel zone, z (0 is all channels): the selected side, and its channel when that
  * channel is not in the zone. */
 static void zone_apply(unsigned z)
 {
@@ -2400,7 +2379,7 @@ static void zone_apply(unsigned z)
 		channel_show(ZONES_Next(z - 1u, s_ch, +1));
 }
 
-static void menu_change(int i, int dir)
+static __attribute__((noinline)) void menu_change(int i, int dir)
 {
 #if SETTINGS_ENABLE_SAVE
 	if (i == M_SCANADD) {
@@ -2435,7 +2414,7 @@ static void menu_change(int i, int dir)
 			z = (z + s_zones + 1u + (dir < 0 ? -1 : 1)) % (s_zones + 1u);
 		while (z && ZONES_Next(z - 1u, -1, +1) < 0);
 		zone_apply(z);
-		break;
+		return;
 	}
 	case M_NAME: case M_CHNAME:          /* the last character, through what a name may have (ui/textentry.c) */
 		TEXT_Key(&s_name_te, dir > 0 ? KEY_UP : KEY_DOWN, SYSTEM_Ms());
@@ -2479,7 +2458,9 @@ static void menu_change(int i, int dir)
 		s_mr = s_xf_ok && !s_mr;
 		if (s_mr) {
 			int c = s_ch >= 0 ? s_ch : ch_last[s_active];
-			channel_show(CHANNEL_Next(c < 0 ? -1 : c - 1, +1));
+			int found = ch_next(c < 0 ? -1 : c - 1, +1);
+			s_mr = found >= 0;
+			channel_show(found);
 		}
 		else if (s_vfo_kept[s_active]) {     /* where the VFO was, not the channel's frequency */
 			uint8_t volume = gVfo.volume;
@@ -2639,7 +2620,7 @@ static const char *menu_description(unsigned id, char *description)
 
 #define MENU_SCROLL_MS 250u
 
-static void draw_menu(void)
+static __attribute__((noinline)) void draw_menu(void)
 {
 	UiMenu_t m = { 0 };
 	char b[14];
@@ -4029,13 +4010,36 @@ static bool key_fn(KEY_Code_t k, bool held)
 	}
 }
 
+static __attribute__((noinline)) void key_memory(bool zone_step)
+{
+	unsigned zone = zone_of(s_active);
+	if (s_mr && s_zones && (zone_step || !zone))
+		menu_change(M_ZONE, +1);
+	if (!zone_step && (!s_mr || zone || !zone_of(s_active))) {
+		if (!s_mr)
+			s_zone[s_active] = 0;
+		menu_change(M_MEM, 0);
+	}
+	zone = zone_of(s_active);
+	key_note_latest(!s_mr ? "VFO" : zone ? s_zone_label[zone - 1u] : "ALL CHANNELS");
+#if SETTINGS_ENABLE_SAVE
+	save_soon();
+#endif
+}
+
 static bool focus_key(KEY_Code_t k)
 {
 	return s_screen == SCREEN_MAIN && k == KEY_LONG(KEY_ACT_AB) && s_fkey &&
 	       !s_entry_len && !s_tscan && !SCAN_Active();
 }
 
-static void key_main(KEY_Code_t k)
+static void key_bandwidth(void)
+{
+	menu_change(M_BW, +1);
+	key_note(L_BW[bw_index()]);
+}
+
+static __attribute__((noinline)) void key_main(KEY_Code_t k)
 {
 	int d;
 
@@ -4052,6 +4056,7 @@ static void key_main(KEY_Code_t k)
 	}
 	k = KEY_BASE(k);                     /* while typing or scanning, a held key is the key */
 	d = KEY_Digit(k);
+	bool zone_key = k == KEY_STAR && s_mr && s_zones;
 	if (s_fkey && !s_entry_len && !s_tscan && !SCAN_Active()) {
 		s_fkey = false;
 		if (key_fn(k, false))
@@ -4063,8 +4068,13 @@ static void key_main(KEY_Code_t k)
 		key_note("SCAN STOPPED");
 		return;
 	}
-	if (SCAN_Active()) {                 /* any key ends the scan; UP/DOWN turn it round */
-		if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
+	if (SCAN_Active()) {
+		if (zone_key) {
+			int dir = SCAN_Dir();
+			SCAN_Stop();
+			key_memory(true);
+			scan_start(dir);
+		} else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
 			scan_start(k == KEY_ACT_UP ? +1 : -1);
 		else if (k == KEY_0) {           /* stopped on one: not this one again */
 			if (SCAN_Holding()) {
@@ -4128,15 +4138,15 @@ static void key_main(KEY_Code_t k)
 		s_menu_sec = -1;
 		s_menu_sel = M_FREQ;
 		go(SCREEN_MENU);
-	} else if (k == KEY_ACT_BW) {
-		menu_change(M_BW, +1);           /* W, N, and WFM where the FM receiver reaches */
-		RADIO_Apply();
-		key_note(L_BW[bw_index()]);
 	} else if (k == KEY_ACT_LAMP)
 		lamp_step();
-	else if (k == KEY_ACT_AB || k == KEY_ACT_VM) {
-		menu_change(k == KEY_ACT_AB ? M_AB : M_MEM, 0);
-		key_note(k == KEY_ACT_AB ? s_active ? "VFO-B" : "VFO-A" : L_MEM[s_mr]);
+	else if (k == KEY_ACT_VM || zone_key)
+		key_memory(zone_key);
+	else if (k == KEY_ACT_BW)
+		key_bandwidth();
+	else if (k == KEY_ACT_AB) {
+		menu_change(M_AB, 0);
+		key_note(s_active ? "VFO-B" : "VFO-A");
 		changed();
 	}
 }
@@ -5329,7 +5339,7 @@ static void battery_cal_confirm(void)
 }
 
 /* MENU on a row: rows that act at once, rows that ask first (SAVE CH, DEL CH), or edit with UP/DOWN. */
-static void menu_enter(void)
+static __attribute__((noinline)) void menu_enter(void)
 {
 	if (s_mr && (s_menu_sel == M_SHIFT || s_menu_sel == M_OFFSET)) {
 		if (gVfo.rx_only)
@@ -5855,7 +5865,7 @@ static void key_help_map(KEY_Code_t key)
 	}
 }
 
-static void key_menu(KEY_Code_t k)
+static __attribute__((noinline)) void key_menu(KEY_Code_t k)
 {
 	int d = KEY_Digit(k);
 
@@ -6213,7 +6223,7 @@ static const char HELP_MAIN[] =
 	"F UP/DN  SQUELCH\n"
 	"SHORT PRESS:\n"
 	"#  F\n"
-	"*  W/N\n"
+	"*  ZONE\n"
 	"WHILE SCANNING:\n"
 	"0  SKIP\n"
 	"1  UNSKIP\n"
@@ -6263,7 +6273,7 @@ static const char HELP_MAIN_PL[] =
 	"F UP/DN  BLOK. SZUM" PL_O "W\n"
 	"KR" PL_O "TKIE NACI" PL_S "NI" PL_E "CIE:\n"
 	"#  F\n"
-	"*  W" PL_A "SKIE/SZER.\n"
+	"*  STREFA\n"
 	"PODCZAS SKANU:\n"
 	"0  POMI" PL_N "\n"
 	"1  COFNIJ POM.\n"
@@ -6666,6 +6676,11 @@ static void start_from_stock(void)
 	side_save();                            /* without stock settings both sides start as the default VFO */
 	s_side[1] = s_side[0];
 	s_zones = s_xf_ok ? (uint8_t)ZONES_Check() : 0u;
+	for (unsigned z = 0; z < s_zones; z++) {
+		char *label = s_zone_label[z];
+		label[0] = 'Z'; label[1] = ' ';
+		ZONES_Name(z, label + 2);
+	}
 	bool loaded = s_xf_ok && SETTINGS_Load();
 	if (gSq3a.awake_pulse == SQ3A_PULSE_LEGACY)
 		gSq3a.awake_pulse = loaded && ext_ok() && (gStock.ext[EXT_SLEEP] & 0x40u) ? SQ3A_PULSE_LED : SQ3A_PULSE_OFF;
@@ -7306,7 +7321,7 @@ static void key_action(uint8_t a)
 		break;
 	case KA_AB:    key_main(KEY_ACT_AB); break;
 	case KA_VM:    key_main(KEY_ACT_VM); break;
-	case KA_BW:    key_main(KEY_ACT_BW); break;
+	case KA_BW:    key_bandwidth(); break;
 	case KA_LAMP:  lamp_step(); break;
 	case KA_POWER:
 		menu_change(M_POWER, 0);

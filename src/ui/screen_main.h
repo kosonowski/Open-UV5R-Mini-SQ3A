@@ -49,7 +49,7 @@ typedef struct {
 	bool     rx_only;       /* a channel (or VFO) with no transmit: crossed-out TX at the right of the name */
 	uint8_t  squelch;       /* this side's own, 0..9: the "SQ3" tag */
 	bool     wfm;           /* broadcast FM on the MCU's FM receiver: one "WFM" tag instead of FM/AM and W/N */
-	bool     multiwatch : 1, reverse : 1;
+	bool     multiwatch : 1, reverse : 1, zone : 1;
 	char     mode[9];       /* an app's mode (MODULATION): its name instead of FM/AM; "" = none */
 	uint8_t  state;         /* UI_STATE_IDLE, UI_STATE_RX, UI_STATE_TX */
 	char     since[5];      /* how long ago something was heard there: "42S", "5M", "2H"; "" = not since power-on */

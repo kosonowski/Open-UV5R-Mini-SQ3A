@@ -23,6 +23,7 @@ Tu ustawisz podświetlenie, styl ikon VFO, wskazania sygnału, wygląd VFO, jęz
 | `MODULATION` | `AUTO`, FM, AM, USB i tryby modułów. `AUTO` wybiera AM w paśmie lotniczym i FM gdzie indziej. USB służy do odbioru. |
 | `STEP` | Krok od 2,5 do 100 kHz. Dla USB od 0,1 do 4 kHz. |
 | `SQUELCH` | Blokada szumów 0–9 ustawiana osobno dla stron. |
+| `ZONE` | Wybiera strefę kanałów niezależnie dla A i B. Numer wpisany ręcznie pozwala wybrać kanał spoza strefy. |
 | `SCAN ADD` | Gdy **SKANUJ KANAŁ** jest wyłączone, zwykły skan pomija kanał, nawet jeśli w strefie nie ma innych kanałów do skanowania. W Multiwatch możesz dodać go ręcznie. |
 | `SAVE CH`, `DEL CH` | Zapis ustawień VFO do pamięci lub usunięcie kanału. |
 
@@ -31,6 +32,10 @@ Od SQ3A 1.0.29 w trybie **MR** zatwierdź każdą zmianę przesunięcia przez {{
 W programatorze zmiana RX zachowuje dotychczasowy odstęp. Jeśli widzisz np. **286,800 MHz**, sprawdź obie częstotliwości i popraw błędną parę w edytorze kanału. Aktualizacja nie zmienia automatycznie istniejących wpisów.
 
 Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotliwości VFO. Możliwości innych modułów zależą od wersji i sprzętu. [Katalog aplikacji](apps.md) podaje wymagania.
+
+Na ekranie głównym krótkie **V/M** przełącza **VFO → wszystkie kanały → strefa → VFO**. Gdy w pamięci nie ma żadnej strefy z kanałami, radio pomija pozycję strefy. W trybie kanałowym naciśnij krótko {{*}}, aby przejść do następnej strefy. Za ostatnią strefą są wszystkie kanały. Podczas skanowania radio od razu kontynuuje skan w nowej strefie. Długie przytrzymanie gwiazdki blokuje lub odblokowuje klawiaturę.
+
+Strzałki i zwykły skan przeglądają kanały w wybranej strefie. Podczas czuwania i skanowania belka przeplata oznaczenie **Z** i nazwę strefy z odczytem częstotliwości. Przy aktywnym odbiorze lub nadawaniu radio pokazuje częstotliwość. Listę źródeł Multiwatch ustawia się osobno.
 
 ## Skanowanie {#scan}
 
@@ -45,7 +50,6 @@ Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotli
 | `SCAN MODE` | `TIME` wznawia po 5 s od sygnału, `CARRIER` około 2 s po jego zaniku, `SEARCH` zatrzymuje skan. |
 | `SCAN FROM`, `SCAN TO` | Początek i koniec zakresu skanu VFO. Domyślne wartości to 400–470 MHz. |
 | `TONE SCAN`, `TSCAN SAVE` | Wykrywa CTCSS lub DCS. Ustaw, czy wynik ma trafić do RX, TX albo do obu. |
-| `ZONE` | Wybiera strefę kanałów niezależnie dla A i B. Numer wpisany ręcznie pozwala wybrać kanał spoza strefy. |
 
 W SQ3A **POKAŻ KAN. SKANU** pokazuje kolejne sprawdzane kanały. **POWRÓT DUAL WATCH** ustala pauzę po ręcznej zmianie A/B, domyślnie 5 s. **POWRÓT MW** ustala czas ciszy przed wznowieniem skanu. W tym czasie PTT-B korzysta z odebranego kanału B. W **LIŚCIE SKANU** klawisz {{*}} otwiera skład Multiwatch, w którym zaznaczysz strefy i pojedyncze kanały. Lista skanu B automatycznie pomija kanały na częstotliwości odbioru A. Szczegóły są w [instrukcji Multiwatch](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/SQ3A.md#multiwatch-vfo-b).
 

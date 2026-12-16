@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- V/M cycles through frequency mode, all channels and zone mode. Tap `*` to switch zones. The idle display alternates between the zone name and frequency.
+
 - Key shortcuts such as Reverse, VFO selection, squelch and flashlight mode show brief confirmations on the bottom bar in the radio’s display language. Flashlight mode, squelch and tuning step immediately show the latest value. Other confirmations appear in order. The transmit timeout and system messages pause confirmation display timers.
 
 - The programmer's buttons and the **Back up first** checkbox share the same right edge.

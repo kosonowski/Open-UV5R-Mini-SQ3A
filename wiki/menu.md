@@ -34,6 +34,7 @@ SHIFT. This gives 439.200 MHz RX and 431.600 MHz TX. Existing memories need no c
 | MODULATION | AUTO, FM, AM, USB, and modes from apps | AUTO is AM on airband and FM everywhere else. USB is receive only |
 | STEP | 2.5 to 100 kHz | In USB the steps are a 25th of that, 0.1 to 4 kHz |
 | SQUELCH | 0 to 9 | Each side has its own, kept with that side |
+| ZONE | ALL, or a zone's name | UP, DOWN and the channel scan stay in the zone. Each side has its own |
 | SCAN ADD | on, off | Ordinary scan skips channels marked off, even in an empty scan zone. Multiwatch skips them by default. To include one, press `F`, `MENU`, `*` in Multiwatch, mark the individual channel with `MENU` and save with `#`. |
 | SAVE CH | | Writes the VFO's settings to the channel |
 | DEL CH | | Deletes the channel |
@@ -41,6 +42,10 @@ SHIFT. This gives 439.200 MHz RX and 431.600 MHz TX. Existing memories need no c
 An app can add a mode to MODULATION. With the P25 and NXDN apps installed the list gains RX-P25 and
 NXDN48, and the main screen then decodes that voice on its frequency. APRS can be a mode too, and the
 main screen then shows the stations it hears.
+
+On the main screen, tap **V/M** to cycle through **VFO → all channels → zone → VFO**. The radio skips zone mode when no zone contains a channel. In channel mode, tap `*` to move to the next zone. All channels follow the last zone. An active scan continues in the new zone. Hold the star key to lock or unlock the keypad.
+
+The arrows and ordinary scan stay within the selected zone. While idle or scanning, the display alternates between the frequency and the zone name, marked with **Z**. Active reception or transmission shows the frequency. Multiwatch scan sources are configured separately.
 
 ## SCAN
 
@@ -58,7 +63,6 @@ main screen then shows the stations it hears.
 | SCAN TO | a frequency | The top of the VFO scan range |
 | TONE SCAN | | Finds the CTCSS or DCS tone a signal carries |
 | TSCAN SAVE | RX+TX, RX, TX | Where the tone found goes |
-| ZONE | ALL, or a zone's name | UP, DOWN and the channel scan stay in the zone. Each side has its own |
 
 Zones are groups of channels, set up in the web page's [CPS](computer.md). A channel typed by number still
 works from outside the zone. The line under the channel shows its number and the zone's name.

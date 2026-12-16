@@ -785,11 +785,12 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 		if (v->signal_readout != SQ3A_SIGNAL_DBM)
 			draw_vfo_scale(reading, before, meter_y, v->signal_style == SQ3A_SCALE_THIN ? 2 : 0, compact, fresh, bg);
 	}
-	if (panel || s->state != old->state || s->freq != old->freq || s->channel != old->channel ||
+	bool redraw = panel || s->state != old->state || s->freq != old->freq || s->channel != old->channel ||
 	    s->rx_only != old->rx_only || s->reverse != old->reverse || s->high_power != old->high_power ||
 	    s->multiwatch != old->multiwatch || s->wfm != old->wfm || entry != old_entry || (entry && differ(v->entry, s_shown.entry)) ||
 	    differ(s->big, old->big) ||
-	    (s->multiwatch && differ(s->label, old->label))) {
+	    (s->multiwatch && differ(s->label, old->label));
+	if (redraw) {
 		char text[12];
 		ST7735S_FillRect(0, y + 10u, LCD_WIDTH, tags ? 32u : 41u, bg);
 		UI_PrintString(tx ? "TX" : rx ? "RX" : "", 4, y + 14u, ink, bg, 1);
@@ -800,22 +801,26 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 		UI_DrawIcon(s->multiwatch ? &ICON_SIDE_MULTI : n ? &ICON_SIDE_B : &ICON_SIDE_A, 3, info_y - 2u, badge, bg);
 		if (!tags && !s->wfm)
 			UI_PrintString(s->high_power ? "H" : "L", 16, info_y, bright && s->high_power ? COLOR_WARN : info, bg, 1);
-		UI_FormatFreq(text, s->freq);
-		const char *large = entry ? v->entry : s->big[0] ? s->big : text;
+		const char *large = entry ? v->entry : s->big[0] ? s->big : UI_FormatFreq(text, s->freq);
 		unsigned size = length(large);
 		UI_PrintString(large, 29, y + (tags ? 10u : LARGE_NAME_Y), entry ? COLOR_WARN : ink, bg,
 		               (tags ? UI_SCALE_Y3 : UI_SCALE_TALL) | (size <= 5u ? 3u : size <= 8u ? 2u : size <= 11u ? 0u : 1u));
-		if (s->big[0] || entry) {
-			if (!(s->freq % 100u))
-				text[s->freq < 100000000u ? 7 : 8] = 0;
-			UI_PrintString(text, 29, info_y, tx ? COLOR_TX : info, bg, 1);
-		}
 		if (s->rx_only)
 			draw_no_tx(info_y - 2u, bg, true);
 		else if (s->multiwatch && !rx && !tx && s->label[0] >= '0' && s->label[0] <= '9') {
 			char scan[5] = { '>', s->label[0], s->label[1], s->label[2], 0 };
 			UI_PrintString(scan, 101, info_y, COLOR_INFO, bg, 1);
 		}
+	}
+	if (redraw || s->zone != old->zone || (s->zone && differ(s->label, old->label))) {
+		char text[12];
+		const char *line = s->zone ? s->label : "";
+		if (!s->zone && (s->big[0] || entry)) {
+			line = UI_FormatFreq(text, s->freq);
+			if (!(s->freq % 100u))
+				text[s->freq < 100000000u ? 7 : 8] = 0;
+		}
+		UI_PrintPadded(line, 29, info_y, tx ? COLOR_TX : info, bg, 12);
 	}
 	if (tags)
 		draw_tags(s, panel ? 0 : old, y + 42u, bright, v->channel_tags == SQ3A_TAGS_SUBTLE, bg);

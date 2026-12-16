@@ -19,7 +19,8 @@
 //   node tests/watch_emu.mjs --mw-fast        quiet channels, full reception, priority and the saved setting
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
 //   node tests/watch_emu.mjs --tx-display     repeater input on the transmitting side
-//   node tests/watch_emu.mjs --zone-freq      VFO-A RX/TX labels in a zone while Multiwatch scans B
+//   node tests/watch_emu.mjs --zone-freq      zone, RX and TX labels while Multiwatch scans B
+//   node tests/watch_emu.mjs --zone-buttons   V/M, star and scan with and without zones
 //   node tests/watch_emu.mjs --vfo-highlight selected background, full-bright panels and persistence
 //   node tests/watch_emu.mjs --about          About pages and build information
 //   node tests/watch_emu.mjs --system-menu    System navigation and battery calibration
@@ -1675,12 +1676,22 @@ if (process.argv.includes('--zone-freq')) {
   try {
     await r.setting('BAT SAVE', 0);
     await r.setting('SHOW A AS', 0);
-    await r.key('VM');
+    await r.setting('MEMORY', 1);
     for (const digit of '020') await r.key(digit);
     await r.mode(3);
     check(freqs(await r.samples(1000)).includes('145.425'), 'Multiwatch actively probes the B list');
-    const idle = await screen();
-    check(idle.includes('SR3PO') && idle.includes('020439.200'), 'the named A memory in the MULTIWATCH zone shows its receive frequency');
+    for (const [layout, name] of [[0, 'Classic'], [1, 'Large Names']]) {
+      await r.setting('DUAL VFO LAYOUT', layout);
+      const frames = [];
+      for (let i = 0; i < 9; i++) {
+        frames.push(await screen());
+        await r.wait(450);
+      }
+      check(frames.some(text => text.includes('SR3PO') && text.includes('439.200')) &&
+            frames.some(text => text.includes('SR3PO') && text.includes('ZMULTIWATCH')),
+        `${name} alternates the receive frequency and the zone name while idle`);
+    }
+    await r.setting('DUAL VFO LAYOUT', 0);
     await r.control('RX 43920000 174');
     await r.wait(500);
     check((await screen()).includes('020439.200'), 'a carrier on A keeps its receive frequency visible');
@@ -1691,10 +1702,72 @@ if (process.argv.includes('--zone-freq')) {
     await r.wait(650);
     check(r.displayEvents.some(line => /^#text (?:14|15) 14 TX 431\.60000/.test(line)) && r.pttTx.join() === '43160000',
       'the A header matches the repeater input used during transmission');
-    check((await screen()).includes('020439.200'), 'the named A memory restores its receive label');
-    await r.setting('SHOW A AS', 1);
-    check((await screen()).includes('020MULTIWAT'), 'with the frequency shown large, the small label still identifies the zone');
+    const restored = await screen();
+    check(!restored.includes('431.600') && (restored.includes('020439.200') || restored.includes('ZMULTIWATCH')),
+      'the named A memory restores a receive or zone label after PTT');
   } finally { r.end(); }
+  process.exit(bad ? 1 : 0);
+}
+
+if (process.argv.includes('--zone-buttons')) {
+  const fixtures = [
+    { name: 'FIRST A', rx: 14520000 }, { name: 'UNZONED', rx: 14530000 },
+    { name: 'FIRST B', rx: 14540000 }, { name: 'SECOND B', rx: 14550000 },
+  ];
+  for (const zoned of [true, false]) {
+    const image = Buffer.alloc(0x200000, 0xFF);
+    fixtures.forEach((ch, i) => image.set(encodeChannel(newChannel(ch)), i * 32));
+    if (zoned)
+      image.set(encodeZones([{ name: 'ALFA', members: [0] }, { name: 'EMPTY', members: [] },
+        { name: 'BRAVO', members: [2, 3] }]), 0xC000);
+    const path = `build/tmp/watch_zone_buttons_${zoned}_${process.pid}.bin`;
+    writeFileSync(path, image);
+    const r = new Emu(path, true, true);
+    const at = async f => (await r.state()).includes(`freq ${f} RX`);
+    try {
+      await r.setting('LANGUAGE', 0);
+      await r.mode(1);
+      await r.setting('BAT SAVE', 0);
+      await r.setting('FREQUENCY', '146.350');
+      await r.wait(4400);
+      await r.key('VM');
+      check(await at('145.200'), 'V/M opens all saved channels from VFO');
+      await r.key('UP');
+      check(await at('145.300'), 'all channels include memories outside zones');
+      await r.key('VM');
+      if (!zoned) {
+        check(await at('146.350'), 'with no zones V/M returns straight to the saved VFO frequency');
+        continue;
+      }
+      check(await at('145.200'), 'the third V/M position opens the first populated zone');
+      await r.key('UP');
+      check(await at('145.200'), 'UP stays inside the selected zone');
+      await r.key('*');
+      check(await at('145.400'), 'short star skips an empty zone and selects the next populated one');
+      await r.key('UP');
+      check(await at('145.500'), 'UP can select the other channel in the current zone');
+      await r.control('RX 14540000 180');
+      await r.key('#', 900);
+      await r.wait(750);
+      const inside = await r.state();
+      check(inside.includes('freq 145.400 RX') && inside.includes(' carrier '),
+        `ordinary scan finds a carrier in the selected zone: ${inside}`);
+      await r.control('RX 14530000 180');
+      const scan = freqs(await r.samples(3200));
+      check(scan.length && scan.every(f => f === '145.400' || f === '145.500'),
+        `ordinary scan excludes a carrier outside the zone: ${scan.join(', ')}`);
+      await r.key('*');
+      await r.wait(850);
+      const all = await r.state();
+      check(all.includes('freq 145.300 RX') && all.includes(' carrier '),
+        `star switches to all channels and continues scanning: ${all}`);
+      await r.control('RX 0');
+      await r.key('EXIT');
+      await r.key('VM');
+      await r.key('VM');
+      check(await at('146.350'), 'V/M returns from zone mode to the saved VFO frequency');
+    } finally { r.end(); }
+  }
   process.exit(bad ? 1 : 0);
 }
 

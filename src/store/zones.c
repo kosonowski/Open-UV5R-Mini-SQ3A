@@ -86,14 +86,19 @@ void ZONES_ReadMap(unsigned z, uint8_t map[ZONES_BITS_LEN])
 
 int ZONES_Next(unsigned z, int n, int dir)
 {
-	if (n < 0 && dir < 0)
-		n = 0;                           /* "before the first": down starts at the last */
-	for (unsigned k = 1; k <= CHANNEL_COUNT; k++) {
-		int m = (n + dir * (int)k) % (int)CHANNEL_COUNT;
-		if (m < 0)
-			m += (int)CHANNEL_COUNT;
-		if (ZONES_Has(z, (unsigned)m) && CHANNEL_Filled((uint16_t)m))
-			return m;
+	uint8_t map[ZONES_BITS_LEN];
+
+	if (z >= ZONES_MAX)
+		return -1;
+	ZONES_ReadMap(z, map);
+	for (unsigned k = 0; k < CHANNEL_COUNT; k++) {
+		n += dir;
+		if (n < 0)
+			n = CHANNEL_COUNT - 1u;
+		else if ((unsigned)n >= CHANNEL_COUNT)
+			n = 0;
+		if ((map[(unsigned)n >> 3] & (1u << (n & 7))) && CHANNEL_Filled((uint16_t)n))
+			return n;
 	}
 	return -1;
 }
