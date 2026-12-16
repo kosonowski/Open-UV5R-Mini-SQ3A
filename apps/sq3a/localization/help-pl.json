@@ -497,15 +497,28 @@
   },
   "REPEATERS": {
     "title": "PRZEMIENNIKI",
-    "helpKey": "b7879ebe",
+    "helpKey": "f0bf58d7",
+    "nativeText": true,
     "help": [
       "GÓRA/DÓŁ  LISTA",
       "=  ODSŁUCH",
       "1  SZUKAJ ZNAKU",
+      "2  SKAN, 3  USTAW.",
       "V/M  OKRĘG",
+      "PTT  ODPOWIEDZ",
       "MENU  VFO LUB PAMIĘĆ",
       "EXIT  WRÓĆ"
-    ]
+    ],
+    "legacyHelp": {
+      "b7879ebe": [
+        "GÓRA/DÓŁ LISTA",
+        "= ODSŁUCH",
+        "1 SZUKAJ",
+        "V/M OKRĘG",
+        "MENU VFO/PAMIĘĆ",
+        "EXIT WRÓĆ"
+      ]
+    }
   },
   "RICKROLL": {
     "title": "RICKROLL",

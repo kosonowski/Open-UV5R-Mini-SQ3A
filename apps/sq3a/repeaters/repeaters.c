@@ -1,9 +1,18 @@
+#define APP_RF "TX"
 #include "app/userapp.h"
+#include "app/rf.h"
 
 #define ROWS 5u
 #define CALL_LEN 12u
 #define FILTER_LEN 12u
 #define ALL_DISTRICTS 10u
+#define EVERY_DISTRICT 0x03FFu
+#define SCAN_DWELL_MS 110u
+#define SCAN_DISPLAY_MS 1000u
+#define RECENT_COUNT 4u
+#define SCAN_DEFAULT_DELAY 10u
+#define SCAN_MAX_DELAY 60u
+#define SCAN_SETTINGS_KEY 0x52505431u
 
 typedef struct {
 	uint32_t rx, tx;
@@ -17,16 +26,32 @@ typedef struct {
 
 #define COUNT ((uint16_t)(sizeof repeaters / sizeof repeaters[0]))
 
-typedef enum { LIST, SEARCH, DISTRICT, ACTIONS, SAVING } View_t;
-typedef enum { QUIET, SAVED, MEMORY_FULL, WRITE_FAILED, USE_MEMORY, LISTEN_FAILED } Message_t;
+typedef enum { LIST, SEARCH, DISTRICT, OPTIONS, REGIONS, ACTIONS, SAVING } View_t;
+typedef enum { QUIET, SAVED, MEMORY_FULL, WRITE_FAILED, USE_MEMORY, LISTEN_FAILED, TX_FAILED, TX_AMBIGUOUS } Message_t;
+typedef enum { SCAN_OFF, SCAN_SEEK, SCAN_RX, SCAN_HOLD, SCAN_TX } ScanState_t;
+
+typedef struct {
+	uint16_t regions;
+	uint8_t delay, smart;
+} ScanOptions_t;
 
 static const RepeaterFeature_t *radio;
+static const RepeaterScanFeature_t *scanner;
+static const InputFeature_t *input;
+static const RfFeature_t *rf;
+static const StorageFeature_t *store;
+static ScanOptions_t options, draft_options;
+static ScanState_t scan_state;
+static uint16_t candidate, cursor, recent[RECENT_COUNT];
+static uint8_t recent_at, regular_steps, option_row, tx_handle, hold_seconds;
+static uint32_t scan_at, display_at, ptt_since, ptt_contact, save_at;
+static bool ptt_armed, ptt_reply, settings_dirty;
 static View_t view;
 static Message_t message;
 static TextEntry_t text;
 static char query[FILTER_LEN + 1u], draft[FILTER_LEN + 1u];
 static uint16_t selected, top, shown, slot;
-static uint8_t district, draft_district, action;
+static uint8_t draft_district, action;
 static uint32_t listen_at;
 static bool polish, listening, tune_pending, redraw, new_view;
 
@@ -36,8 +61,9 @@ static const char *label(const char *pl, const char *en) { return polish ? pl : 
 static bool matches(uint16_t index, const char *pattern)
 {
 	const char *call = repeaters[index].call;
-	if (district != ALL_DISTRICTS &&
-	    (call[0] != 'S' || call[1] != 'R' || call[2] != '0' + district))
+	if (options.regions != EVERY_DISTRICT &&
+	    (call[0] != 'S' || call[1] != 'R' || call[2] < '0' || call[2] > '9' ||
+	     !(options.regions & (1u << (call[2] - '0')))))
 		return false;
 	for (unsigned i = 0; ; ++i) {
 		const char *a = call + i, *b = pattern;
@@ -91,17 +117,266 @@ static void apply_filter(void)
 	queue_listen();
 }
 
-static void enter(void)
+static bool due(uint32_t now, uint32_t deadline) { return (int32_t)(now - deadline) >= 0; }
+
+static void save_options(void)
 {
-	radio = APP_Repeater();
-	polish = radio->polish();
-	district = ALL_DISTRICTS;
-	query[0] = 0;
-	listening = false;
+	if (!settings_dirty || !store)
+		return;
+	settings_dirty = store->save(SCAN_SETTINGS_KEY, &options, sizeof options) != sizeof options;
+	save_at = gAppsUptimeMs + APPDATA_GAP_MS;
+}
+
+static void change_options(void)
+{
+	if (options.regions != draft_options.regions || options.delay != draft_options.delay ||
+	    options.smart != draft_options.smart) {
+		options = draft_options;
+		settings_dirty = true;
+		save_options();
+	}
 	apply_filter();
 }
 
-static void leave(void) { stop_listening(); }
+static uint8_t single_district(void)
+{
+	for (uint8_t i = 0; i < ALL_DISTRICTS; ++i)
+		if (options.regions == (1u << i))
+			return i;
+	return ALL_DISTRICTS;
+}
+
+static void enter(void)
+{
+	radio = APP_Repeater();
+	scanner = APP_RepeaterScan();
+	input = SYS_Feature(SYS_FEATURE_INPUT, INPUT_FEATURE_REV);
+	rf = SYS_Feature(SYS_FEATURE_RF, RF_FEATURE_REV);
+	if (!rf || !input || !input->claim(INPUT_PTT))
+		input = 0;
+	store = SYS_Feature(SYS_FEATURE_STORE, APPDATA_FEATURE_REV);
+	polish = radio->polish();
+	options = (ScanOptions_t){ EVERY_DISTRICT, SCAN_DEFAULT_DELAY, 0 };
+	if (store && store->load(SCAN_SETTINGS_KEY, &draft_options, sizeof draft_options) == sizeof draft_options &&
+	    draft_options.regions && draft_options.regions <= EVERY_DISTRICT &&
+	    draft_options.delay <= SCAN_MAX_DELAY && draft_options.smart <= 1u)
+		options = draft_options;
+	query[0] = 0;
+	listening = settings_dirty = ptt_armed = false;
+	tx_handle = 0;
+	scan_state = SCAN_OFF;
+	apply_filter();
+}
+
+static void end_scan(void)
+{
+	if (tx_handle) {
+		rf->release(tx_handle);
+		tx_handle = 0;
+	}
+	stop_listening();
+	scan_state = SCAN_OFF;
+	redraw = true;
+}
+
+static void leave(void)
+{
+	end_scan();
+	save_options();
+}
+
+static void show_candidate(void)
+{
+	selected = top = candidate;
+	shown = 0;
+	display_at = gAppsUptimeMs + SCAN_DISPLAY_MS;
+	redraw = true;
+}
+
+static void scan_seek(void)
+{
+	uint16_t next = COUNT;
+	if (options.smart && regular_steps >= 3u) {
+		for (unsigned i = 0; i < RECENT_COUNT; ++i) {
+			uint16_t active = recent[recent_at];
+			recent_at = (uint8_t)((recent_at + 1u) % RECENT_COUNT);
+			if (active != COUNT && active != candidate) {
+				next = active;
+				break;
+			}
+		}
+		regular_steps = 0;
+	}
+	if (next == COUNT) {
+		next = find(cursor == COUNT ? 0 : (int)cursor + 1, 1, query);
+		if (next == COUNT)
+			next = find(0, 1, query);
+		cursor = next;
+		if (regular_steps < 3u)
+			++regular_steps;
+	}
+	if (next == COUNT || !scanner->seek(repeaters[next].rx)) {
+		end_scan();
+		message = LISTEN_FAILED;
+		return;
+	}
+	candidate = next;
+	scan_at = gAppsUptimeMs + SCAN_DWELL_MS;
+	scan_state = SCAN_SEEK;
+	if (due(gAppsUptimeMs, display_at))
+		show_candidate();
+}
+
+static void start_scan(void)
+{
+	if (selected == COUNT)
+		return;
+	if (!input) {
+		message = LISTEN_FAILED;
+		redraw = true;
+		return;
+	}
+	stop_listening();
+	for (unsigned i = 0; i < RECENT_COUNT; ++i)
+		recent[i] = COUNT;
+	recent_at = regular_steps = 0;
+	candidate = cursor = COUNT;
+	display_at = gAppsUptimeMs;
+	message = QUIET;
+	scan_seek();
+}
+
+static void remember_candidate(void)
+{
+	unsigned n = 0;
+	while (n < RECENT_COUNT && recent[n] != candidate)
+		++n;
+	if (n == RECENT_COUNT)
+		n = RECENT_COUNT - 1u;
+	while (n) {
+		recent[n] = recent[n - 1u];
+		--n;
+	}
+	recent[0] = candidate;
+}
+
+static void start_hold(void)
+{
+	scan_state = SCAN_HOLD;
+	hold_seconds = options.delay;
+	scan_at = gAppsUptimeMs + (uint32_t)hold_seconds * 1000u;
+	redraw = true;
+}
+
+static void scan_tick(void)
+{
+	uint32_t now = gAppsUptimeMs;
+	bool carrier = scanner->carrier();
+	switch (scan_state) {
+	case SCAN_SEEK:
+		if (carrier) {
+			scan_state = SCAN_RX;
+			remember_candidate();
+			show_candidate();
+		} else if (due(now, scan_at))
+			scan_seek();
+		break;
+	case SCAN_RX:
+		if (!carrier)
+			start_hold();
+		break;
+	case SCAN_HOLD:
+		if (carrier) {
+			scan_state = SCAN_RX;
+			message = QUIET;
+			redraw = true;
+		} else if (due(now, scan_at)) {
+			message = QUIET;
+			scan_seek();
+			redraw = true;
+		} else {
+			uint8_t seconds = (uint8_t)((scan_at - now + 999u) / 1000u);
+			if (seconds != hold_seconds) {
+				hold_seconds = seconds;
+				redraw = true;
+			}
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+/* A carrier alone cannot identify co-channel repeaters with different uplinks. */
+static bool ambiguous_reply(const Repeater_t *r)
+{
+	for (uint16_t i = 0; i < COUNT; ++i) {
+		const Repeater_t *other = &repeaters[i];
+		if (other->rx == r->rx && (other->tx != r->tx || other->tone != r->tone) && matches(i, query))
+			return true;
+	}
+	return false;
+}
+
+static void ptt_tick(void)
+{
+	if (!input || !rf)
+		return;
+	uint32_t down = input->down() & INPUT_PTT;
+	if (tx_handle && (!(down & ptt_contact) || RADIO_State() != RADIO_TX)) {
+		rf->release(tx_handle);
+		tx_handle = 0;
+		if (scanner->seek(repeaters[candidate].rx)) {
+			start_hold();
+			/* Let the receiver settle on the reply channel even when the delay is zero. */
+			if (!options.delay)
+				scan_at += SCAN_DWELL_MS;
+		} else
+			end_scan();
+	}
+	if (!down) {
+		ptt_contact = 0;
+		ptt_armed = true;
+		return;
+	}
+	if (!ptt_armed)
+		return;
+	if (down != ptt_contact) {
+		ptt_contact = down;
+		ptt_since = gAppsUptimeMs;
+		ptt_reply = view == LIST && scan_state == SCAN_HOLD;
+		return;
+	}
+	if (!due(gAppsUptimeMs, ptt_since + 25u))
+		return;
+	ptt_armed = false; /* one attempt per press, even if a carrier clears or the scanner finds a hit */
+	if (!ptt_reply || view != LIST || scan_state != SCAN_HOLD || down == INPUT_PTT || scanner->carrier())
+		return;
+	const Repeater_t *r = &repeaters[candidate];
+	if (!r->tx || ambiguous_reply(r)) {
+		message = r->tx ? TX_AMBIGUOUS : TX_FAILED;
+		redraw = true;
+		return;
+	}
+	stop_listening();
+	tx_handle = scanner->request_reply(r->tx, r->tone);
+	if (tx_handle && rf->prepare(tx_handle) && rf->key(tx_handle, true)) {
+		scan_state = SCAN_TX;
+		message = QUIET;
+		redraw = true;
+		return;
+	}
+	if (tx_handle) {
+		rf->release(tx_handle);
+		tx_handle = 0;
+	}
+	if (scanner->seek(r->rx))
+		start_hold();
+	else
+		end_scan();
+	message = TX_FAILED;
+	redraw = true;
+}
 
 static void move(KEY_Code_t key)
 {
@@ -149,6 +424,47 @@ static AppsResult_t apply_action(void)
 
 static AppsResult_t key(KEY_Code_t k)
 {
+	if (view == REGIONS) {
+		int digit = KEY_Digit(k);
+		if (digit >= 0) {
+			draft_options.regions ^= (uint16_t)(1u << digit);
+			redraw = true;
+		} else if (k == KEY_STAR) {
+			draft_options.regions = draft_options.regions == EVERY_DISTRICT ? 0u : EVERY_DISTRICT;
+			redraw = true;
+		} else if (k == KEY_MENU && draft_options.regions)
+			switch_view(OPTIONS);
+		else if (k == KEY_EXIT) {
+			draft_options.regions = options.regions;
+			switch_view(OPTIONS);
+		}
+		return APPS_STAY;
+	}
+	if (view == OPTIONS) {
+		if (k == KEY_UP || k == KEY_DOWN) {
+			option_row = (uint8_t)((option_row + (k == KEY_UP ? 3u : 1u)) % 4u);
+			redraw = true;
+		} else if (k == KEY_MENU) {
+			switch (option_row) {
+			case 0: switch_view(REGIONS); break;
+			case 1:
+				draft_options.delay = draft_options.delay + 5u > SCAN_MAX_DELAY ? 0u : (uint8_t)(draft_options.delay + 5u);
+				redraw = true;
+				break;
+			case 2: draft_options.smart ^= 1u; redraw = true; break;
+			default: change_options(); break;
+			}
+		} else if (option_row == 1u && (k == KEY_VM || k == KEY_AB)) {
+			int delay = draft_options.delay + (k == KEY_VM ? -1 : 1);
+			if ((unsigned)delay <= SCAN_MAX_DELAY)
+				draft_options.delay = (uint8_t)delay;
+			redraw = true;
+		} else if (k == KEY_EXIT) {
+			switch_view(LIST);
+			queue_listen();
+		}
+		return APPS_STAY;
+	}
 	if (view == SEARCH) {
 		TextResult_t result = TEXT_Key(&text, k, gAppsUptimeMs);
 		if (result == TEXT_DONE) {
@@ -185,8 +501,10 @@ static AppsResult_t key(KEY_Code_t k)
 	if (view == DISTRICT) {
 		int digit = KEY_Digit(k);
 		if (k == KEY_MENU || digit >= 0) {
-			district = digit >= 0 ? (uint8_t)digit : draft_district;
-			apply_filter();
+			uint8_t district = digit >= 0 ? (uint8_t)digit : draft_district;
+			draft_options = options;
+			draft_options.regions = district == ALL_DISTRICTS ? EVERY_DISTRICT : (uint16_t)(1u << district);
+			change_options();
 		} else if (k == KEY_UP || k == KEY_DOWN) {
 			draft_district = (uint8_t)((draft_district + (k == KEY_UP ? 10u : 1u)) % 11u);
 			redraw = true;
@@ -195,6 +513,18 @@ static AppsResult_t key(KEY_Code_t k)
 			queue_listen();
 		}
 		return APPS_STAY;
+	}
+	if (scan_state == SCAN_TX && k != KEY_EXIT)
+		return APPS_STAY;
+	if (scan_state != SCAN_OFF) {
+		if (k == KEY_EXIT || k == KEY_2) {
+			end_scan();
+			queue_listen();
+			return APPS_STAY;
+		}
+		if (k != KEY_MENU || (scan_state != SCAN_RX && scan_state != SCAN_HOLD))
+			return APPS_STAY;
+		end_scan();
 	}
 	if (k == KEY_EXIT)
 		return APPS_EXIT;
@@ -211,9 +541,16 @@ static AppsResult_t key(KEY_Code_t k)
 		memcpy(draft, query, sizeof draft);
 		TEXT_Start(&text, draft, FILTER_LEN, TEXT_NAME);
 		switch_view(SEARCH);
+	} else if (k == KEY_2) {
+		start_scan();
+	} else if (k == KEY_3) {
+		stop_listening();
+		draft_options = options;
+		option_row = 0;
+		switch_view(OPTIONS);
 	} else if (k == KEY_VM) {
 		stop_listening();
-		draft_district = district;
+		draft_district = single_district();
 		switch_view(DISTRICT);
 	} else if (k == KEY_MENU && selected != COUNT) {
 		stop_listening();
@@ -235,7 +572,10 @@ static void district_text(char *out, uint8_t area)
 static void draw_list(void)
 {
 	char line[24], area[11];
-	district_text(area, district);
+	if (options.regions == EVERY_DISTRICT || single_district() != ALL_DISTRICTS)
+		district_text(area, single_district());
+	else
+		Put(area, label("OKR\202GI", "REGIONS"));
 	char *out = Put(line, area);
 	if (query[0])
 		Put(Put(out, " "), query);
@@ -259,6 +599,25 @@ static void draw_list(void)
 	if (selected == COUNT)
 		Print(2, label("BRAK WYNIK\205W", "NO RESULTS"), COLOR_WARN);
 	Print(6, selected == COUNT ? "" : repeaters[selected].qth, COLOR_INFO);
+	if (scan_state != SCAN_OFF) {
+		if (message == TX_FAILED)
+			Print(7, label("TX NIEDOST\202PNE", "TX UNAVAILABLE"), COLOR_WARN);
+		else if (message == TX_AMBIGUOUS)
+			Print(7, label("NIEPEWNY KANA\203 TX", "AMBIGUOUS TX"), COLOR_WARN);
+		else if (scan_state == SCAN_HOLD) {
+			Put(PutInt(Put(line, label("WZNOWIENIE ZA ", "RESUME IN ")), hold_seconds), " S");
+			Print(7, line, COLOR_INFO);
+		} else if (scan_state == SCAN_RX)
+			Print(7, label("ODBI\205R", "RECEIVING"), COLOR_ACCENT);
+		else if (scan_state == SCAN_TX)
+			Print(7, label("NADAWANIE", "TRANSMITTING"), COLOR_WARN);
+		else
+			Print(7, label("SKANOWANIE", "SCANNING"), COLOR_INFO);
+		Print(8, scan_state == SCAN_HOLD ? label("PTT ODPOWIEDZ", "PTT REPLY") : "", COLOR_DIM);
+		Print(9, scan_state == SCAN_SEEK ? label("EXIT ZATRZYMAJ", "EXIT STOP") :
+		      label("MENU WYB.  EXIT STOP", "MENU PICK  EXIT STOP"), COLOR_DIM);
+		return;
+	}
 	switch (message) {
 	case SAVED:
 		PutInt(Put(line, label("ZAPISANO W KAN. ", "SAVED IN CH ")), slot + 1);
@@ -269,8 +628,8 @@ static void draw_list(void)
 	case LISTEN_FAILED: Print(7, label("ODS\203UCH NIEDOST\202PNY", "LISTEN UNAVAILABLE"), COLOR_WARN); break;
 	default: Print(7, listening ? label("ODS\203UCH W\203.", "LISTEN ON") : label("ODS\203UCH WY\203.", "LISTEN OFF"), COLOR_DIM); break;
 	}
-	Print(8, label("= ODS\203UCH  MENU WYB.", "= LISTEN  MENU PICK"), COLOR_DIM);
-	Print(9, label("1 SZUKAJ  V/M OKR\202G", "1 SEARCH  V/M AREA"), COLOR_DIM);
+	Print(8, label("1 SZUKAJ   2 SKAN", "1 SEARCH   2 SCAN"), COLOR_DIM);
+	Print(9, label("3 UST. SKANU  = RX", "3 SCAN SETUP  = RX"), COLOR_DIM);
 }
 
 static void draw(void)
@@ -295,6 +654,31 @@ static void draw(void)
 		Print(5, label("G\205RA/D\205\203 LUB 0-9", "UP/DOWN OR 0-9"), COLOR_DIM);
 		Print(7, REPEATER_DATE, COLOR_DIM);
 		Print(9, label("MENU WYBIERZ  EXIT", "MENU PICK  EXIT"), COLOR_DIM);
+	} else if (view == OPTIONS) {
+		Print(0, label("USTAWIENIA SKANU", "SCAN SETTINGS"), COLOR_ACCENT);
+		Print(2, label("OKR\202GI", "REGIONS"), option_row == 0 ? COLOR_ACCENT : COLOR_TEXT);
+		Put(PutInt(Put(line, label("WZN\205W PO ", "RESUME DELAY ")), draft_options.delay), " S");
+		Print(3, line, option_row == 1 ? COLOR_ACCENT : COLOR_TEXT);
+		Put(Put(line, label("INTEL. ", "SMART ")),
+		    draft_options.smart ? label("W\203.", "ON") : label("WY\203.", "OFF"));
+		Print(4, line, option_row == 2 ? COLOR_ACCENT : COLOR_TEXT);
+		Print(5, label("ZAPISZ USTAWIENIA", "SAVE SETTINGS"), option_row == 3 ? COLOR_ACCENT : COLOR_TEXT);
+		Print(7, option_row == 1 ? "V/M -1 S   A/B +1 S" : "", COLOR_DIM);
+		Print(9, label(option_row == 1 ? "MENU +5 S  EXIT" : "MENU WYBIERZ  EXIT",
+		               option_row == 1 ? "MENU +5 S  EXIT" : "MENU PICK  EXIT"), COLOR_DIM);
+	} else if (view == REGIONS) {
+		Print(0, label("WYBIERZ OKR\202GI", "SELECT REGIONS"), COLOR_ACCENT);
+		for (unsigned row = 0; row < 5u; ++row) {
+			char *out = line;
+			for (unsigned i = row * 2u; i < row * 2u + 2u; ++i) {
+				out = PutInt(Put(out, "SR"), (int)i);
+				out = Put(out, draft_options.regions & (1u << i) ? " [X]  " : " [ ]  ");
+			}
+			Print((int)row + 1, line, COLOR_TEXT);
+		}
+		Print(7, label("0-9 ZMIE\204  * WSZYST.", "0-9 TOGGLE  * ALL"), COLOR_DIM);
+		Print(9, draft_options.regions ? label("MENU DALEJ  EXIT", "MENU DONE  EXIT") :
+		      label("WYBIERZ MIN. 1 OKR\202G", "SELECT AT LEAST ONE"), COLOR_DIM);
 	} else if (view == ACTIONS) {
 		const Repeater_t *r = &repeaters[selected];
 		Print(0, r->call, COLOR_ACCENT);
@@ -340,6 +724,11 @@ static void save_tick(void)
 
 static AppsResult_t tick(bool full)
 {
+	ptt_tick();
+	if (scan_state != SCAN_OFF)
+		scan_tick();
+	else if (due(gAppsUptimeMs, save_at))
+		save_options();
 	if (view == SAVING && !new_view)
 		save_tick();
 	if (tune_pending && (int32_t)(gAppsUptimeMs - listen_at) >= 0) {
@@ -361,4 +750,4 @@ static AppsResult_t tick(bool full)
 }
 
 USER_APP_RX("REPEATERS", enter, key, tick, leave,
-            "UP/DOWN  BROWSE\n=  LISTEN\n1  SEARCH CALLSIGN\nV/M  DISTRICT\nMENU  VFO OR MEMORY\nEXIT  BACK");
+            "UP/DOWN  BROWSE\n=  LISTEN\n1  SEARCH CALLSIGN\n2  SCAN, 3  SETTINGS\nV/M  DISTRICT\nPTT  REPLY IN HOLD\nMENU  VFO OR MEMORY\nEXIT  BACK");

@@ -110,7 +110,7 @@ def build():
     fns, variables = exported()
     old = frozen()
     left_fn, left_var = set(fns), set(variables)
-    tables = {t[2] for t in mkapi.TABLES} | {'InputEdge_t', 'RepeaterFeature_t', 'RepeaterStore_t'}
+    tables = {t[2] for t in mkapi.TABLES} | {'InputEdge_t', 'RepeaterFeature_t', 'RepeaterScanFeature_t', 'RepeaterStore_t'}
     sections, table_text = [], []
     for h in headers():
         got, notes, shown, defines = [], [], False, []

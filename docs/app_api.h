@@ -124,6 +124,13 @@ typedef struct {
 	bool (*polish)(void);
 } RepeaterFeature_t;
 
+/* app/repeater.h */
+typedef struct {
+	bool (*seek)(uint32_t freq);                       /* preview with at least squelch 1 */
+	bool (*carrier)(void);                            /* qualified carrier on the preview frequency */
+	uint8_t (*request_reply)(uint32_t tx, uint16_t tone); /* guarded RF handle for an FM reply */
+} RepeaterScanFeature_t;
+
 /* app/rf.h */
 typedef struct {
 	uint16_t size;
@@ -286,6 +293,7 @@ int PROGRAM_PollBt(void);   /* frozen */
 
 /* ==== app/repeater.h ==== */
 const RepeaterFeature_t *APP_Repeater(void);
+const RepeaterScanFeature_t *APP_RepeaterScan(void);
 
 /* ==== app/scratch.h ==== */
 uint8_t *SCRATCH_Get(uint32_t *len);     /* for the apps */

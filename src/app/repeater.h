@@ -15,4 +15,12 @@ typedef struct {
 
 const RepeaterFeature_t *APP_Repeater(void);
 
+typedef struct {
+	bool (*seek)(uint32_t freq);                       /* preview with at least squelch 1 */
+	bool (*carrier)(void);                            /* qualified carrier on the preview frequency */
+	uint8_t (*request_reply)(uint32_t tx, uint16_t tone); /* guarded RF handle for an FM reply */
+} RepeaterScanFeature_t;
+
+const RepeaterScanFeature_t *APP_RepeaterScan(void);
+
 #endif

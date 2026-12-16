@@ -5,11 +5,11 @@
 #include "store/sq3a.h"
 
 typedef struct {
-	const char *id, *title;
+	const char *id;
 	uint32_t help_key;
-	const char *help;
-	bool native_text;
+	uint16_t title, help_flags;
 } AppLocale_t;
+#define APP_LOCALE_NATIVE 0x8000u
 typedef struct { const char *id, *key, *title; } AppShortcut_t;
 typedef struct { uint16_t id, pl; } AppPhrase_t;
 #include "ui/apps_pl.inc"
@@ -36,7 +36,7 @@ static const AppLocale_t *app_locale(const char *id)
 const char *UI_AppName(const char *id)
 {
 	const AppLocale_t *app = gSq3a.language ? app_locale(id) : 0;
-	return app ? app->title : id;
+	return app ? app_locale_text + app->title : id;
 }
 
 const char *UI_AppShortcutName(const char *id, const char *shortcut)
@@ -50,13 +50,15 @@ const char *UI_AppShortcutName(const char *id, const char *shortcut)
 
 const char *UI_AppHelp(const char *id, const char *help)
 {
-	const AppLocale_t *app = gSq3a.language && help ? app_locale(id) : 0;
-	if (app) {
-		uint32_t key = 2166136261u;
-		for (const char *p = help; *p; p++)
-			key = (key ^ (uint8_t)*p) * 16777619u;
-		if (key == app->help_key)
-			return app->help;
+	if (!gSq3a.language || !id || !help)
+		return help;
+	uint32_t key = 2166136261u;
+	for (const char *p = help; *p; p++)
+		key = (key ^ (uint8_t)*p) * 16777619u;
+	for (unsigned i = 0; i < sizeof app_labels / sizeof app_labels[0]; ++i) {
+		const AppLocale_t *app = &app_labels[i];
+		if (key == app->help_key && text_cmp(id, app->id) == 0)
+			return app_locale_text + (app->help_flags & (APP_LOCALE_NATIVE - 1u));
 	}
 	return help;
 }
@@ -67,7 +69,7 @@ static uintptr_t s_app_start, s_app_end;
 void UI_AppTextScope(const char *id, uintptr_t base, unsigned size)
 {
 	const AppLocale_t *app = app_locale(id);
-	s_app_start = app && !app->native_text ? base : 0;
+	s_app_start = app && !(app->help_flags & APP_LOCALE_NATIVE) ? base : 0;
 	s_app_end = s_app_start ? base + size : 0;
 }
 

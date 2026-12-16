@@ -63,6 +63,12 @@ static struct {
 	uint8_t     flags, why, mode;      /* mode: RF_MODE_AS_IS or RF_MODE_CW (the request's) */
 	uint8_t     old_power;             /* the user's, put back with the frequency */
 } s_rf __attribute__((section(".ram2.rf")));
+/* Only a repeater reply changes these fields. Restore them along every RF close path. */
+static struct {
+	uint16_t tone;
+	uint8_t mod;
+	bool narrow, rx_only, active;
+} s_repeater __attribute__((section(".ram2.rfrepeater")));
 static uint32_t s_service_last[3] __attribute__((section(".ram2.rfservice")));   /* display/BT/serial, in a session */
 _Static_assert(sizeof(void *) != 4 || sizeof(s_rf) == 32, "the RF state's .ram2 budget changed");
 
@@ -111,6 +117,15 @@ static void rf_stop(void)             /* receive again; the session stays until 
 	s_rf.flags &= (uint8_t)~(S_KEYED | S_TONE);
 }
 
+static void restore_repeater(void)
+{
+	gVfo.tx_tone = s_repeater.tone;
+	gVfo.mod = s_repeater.mod;
+	gVfo.narrow = s_repeater.narrow;
+	gVfo.rx_only = s_repeater.rx_only;
+	s_repeater.active = false;
+}
+
 static bool rf_close(void);            /* forward: the one close path */
 
 static void rf_close_apply(void)      /* the app is done with it: receive, and both VFO fields back */
@@ -134,6 +149,8 @@ static bool rf_close(void)            /* the app is done with it: both VFO field
 		gVfo.tx_freq = s_rf.old_tx;   /* a channel's TX offset is the user's, not ours */
 		gVfo.power = s_rf.old_power;
 	}
+	if (s_repeater.active)
+		restore_repeater();
 	s_rf.old = s_rf.old_tx = 0;
 	s_rf.flags &= (uint8_t)~(S_PREP | S_TUNED | S_SESSION);
 	return had;
@@ -141,6 +158,7 @@ static bool rf_close(void)            /* the app is done with it: both VFO field
 
 void RF_Init(void)                    /* .ram2 is not cleared at start-up */
 {
+	s_repeater.active = false;
 	s_rf.owner = 0;
 	s_rf.freq = s_rf.old = s_rf.old_tx = s_rf.deadline = s_rf.gap_until = 0;
 	s_rf.max_ms = 0;
@@ -278,6 +296,27 @@ uint8_t RF_Request(uint32_t freq, uint8_t power, uint8_t mode, uint16_t max_ms)
 	/* gap_until is left alone: a request after release waits the same 4 + 1 + 5 ms; only RF_Init clears it. */
 	why_set(REASON_NONE);
 	return RF_HANDLE;
+}
+
+bool RF_RepeaterActive(void) { return s_repeater.active; }
+
+uint8_t RF_RequestRepeater(uint32_t freq, uint16_t tone)
+{
+	if ((s_rf.flags & S_PREP) || !freq)
+		return 0;
+	s_repeater.tone = gVfo.tx_tone;
+	s_repeater.mod = gVfo.mod;
+	s_repeater.narrow = gVfo.narrow;
+	s_repeater.rx_only = gVfo.rx_only;
+	s_repeater.active = true;
+	gVfo.mod = MOD_FM;
+	gVfo.rx_only = false;
+	gVfo.narrow = false;
+	gVfo.tx_tone = tone;
+	uint8_t handle = RF_Request(freq, RF_POWER_LOW, RF_MODE_AS_IS, APPTX_CEILING_MS);
+	if (!handle)
+		restore_repeater();
+	return handle;
 }
 
 bool RF_Prepare(uint8_t h)

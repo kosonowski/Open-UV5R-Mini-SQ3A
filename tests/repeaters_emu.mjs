@@ -35,17 +35,20 @@ for (let i = 0; i < 2; ++i) {
   ext.set(vfo, 0x8010 + i * 32);
 }
 ext.writeUInt16LE(crc16(ext.subarray(0x8010, 0x8050)), 0x8050);
-const flash = extImage([module], tmp + '/initial.bin', ext);
+const flash = extImage([module], tmp + '/initial.bin', ext, true);
 const saved = tmp + '/saved.bin';
 
 class Radio extends LineLink {
   constructor(file) {
     super();
+    this.tx = [];
     this.proc = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--dir', dir,
-      '--serve', '--lcd', '--pins', '--calib', '--ext', file], { stdio: ['pipe', 'pipe', 'inherit'] });
+      '--serve', '--lcd', '--pins', '--calib', '--ble-link', '--ext', file], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.proc.stdout }).on('line', line => {
       assert(!line.startsWith('EXT WRITE OUTSIDE'), line);
+      if (line.startsWith('stopped at pc ')) console.error(line);
       if (line.startsWith('#tuned ')) this.tuned = Number(line.slice(7));
+      else if (line.startsWith('#ptt-tx ')) this.tx.push(Number(line.slice(8)));
       else if (line.startsWith('#lcd ')) {
         const pixels = line.split(' ')[2];
         if (pixels !== 'same') this.pixels = pixels;
@@ -57,7 +60,10 @@ class Radio extends LineLink {
   }
 
   async write(bytes) { this.proc.stdin.write(new TextDecoder().decode(bytes).replace(/\r\n/g, '\n') + '\n\n'); }
-  cmd(text) { return super.cmd(text, 30000); }
+  async cmd(text) {
+    try { return await super.cmd(text, 30000); }
+    catch (error) { throw new Error(`Radio command: ${text}`, { cause: error }); }
+  }
   async state() { return (await this.cmd('state'))[0]; }
   async time() { return Number(/up_ms (\d+)/.exec(await this.state())[1]); }
   async wait(ms) {
@@ -158,7 +164,7 @@ try {
   await radio.open();
   await radio.key('MENU');
   await radio.key('1');
-  assert.equal(await radio.frequency(), catalog[0].rx);
+  assert.equal(await radio.frequency(), district[0].rx);
   await radio.init();
   assert.equal(radio.settings.get('A/B').value, 'A');
   await radio.control('EXT ' + saved);
@@ -169,17 +175,94 @@ try {
 radio = new Radio(saved);
 try {
   await radio.init();
-  assert.equal(await radio.frequency(), catalog[0].rx, 'VFO A survives a restart');
+  assert.equal(await radio.frequency(), district[0].rx, 'VFO A survives a restart');
   await radio.key('AB');
   assert.equal(await radio.frequency(), chosen.rx, 'VFO B survives a restart');
   assert.match(await radio.state(), /screen MAIN.*VFO/);
+  await radio.option('LANGUAGE', 'ENGLISH');
+  await radio.key('AB');
+  const original = await radio.frequency();
+  await radio.open();
+
+  async function configureRegions(toggle, delayChanges) {
+    await radio.key('3');
+    await radio.key('MENU');
+    for (const key of toggle) await radio.key(key);
+    await radio.key('MENU');
+    await radio.key('DOWN');
+    for (let i = 0; i < delayChanges; i++) await radio.key('VM');
+    await radio.key('DOWN');
+    if (delayChanges) await radio.key('MENU'); // turn on smart scan
+    await radio.key('DOWN');
+    await radio.key('MENU');
+  }
+
+  async function detect() {
+    await radio.control('RX ' + chosen.rx);
+    await radio.key('2');
+    for (let i = 0; i < 80 && !radio.rx; i++) await radio.wait(100);
+    assert.equal(radio.rx, true, 'scan stops on a carrier within its regions');
+    assert.equal(await radio.frequency(), chosen.rx);
+    assert.match(await radio.screen(), /RECEIVING/);
+  }
+
+  const other = catalog.find(r => r.rx === chosen.rx && r.txTone !== chosen.txTone);
+  assert(other);
+  await configureRegions(['*', '*', other.name[2], chosen.name[2]], 2);
+  await detect();
+  await radio.control('RX 0');
+  await radio.wait(150);
+  await radio.control('PTT b 12');
+  await radio.wait(220);
+  assert.match(await radio.screen(), /AMBIGUOUS TX/);
+  assert.deepEqual(radio.tx, [], 'PTT is refused for ambiguous TX parameters');
+  await radio.key('EXIT');
+
+  await configureRegions([other.name[2], '5'], 0);
+  await detect();
+  await radio.control('PTT a 12');
+  await radio.wait(250);
+  assert.deepEqual(radio.tx, [], 'PTT must not key while receiving');
+  await radio.control('RX 0');
+  await radio.wait(120);
+  assert.match(await radio.screen(), /RESUME IN [78] S/);
+  await radio.control('PTT b');
+  await radio.wait(160);
+  assert.deepEqual(radio.tx, [chosen.tx], 'reply goes to repeater input, not output or saved VFO');
+  assert.equal(await radio.frequency(), chosen.tx, 'the radio is tuned to the input while PTT is held');
+  await radio.control('PTT -');
+  await radio.wait(160);
+  assert.equal(await radio.frequency(), chosen.rx, 'releasing PTT restores repeater output');
+  await radio.control('RX ' + chosen.rx);
+  await radio.wait(160);
+  assert.match(await radio.screen(), /RECEIVING/, 'new carrier interrupts the countdown');
+  await radio.control('RX 0');
+  await radio.wait(160);
+  await radio.control('ELAPSE 9000');
+  await radio.wait(160);
+  assert.match(await radio.screen(), /SCANNING/);
+  await radio.control('PTT b 12');
+  await radio.wait(160);
+  assert.deepEqual(radio.tx, [chosen.tx], 'PTT never keys a channel that is still being scanned');
+  await radio.key('EXIT');
+  assert.equal(await radio.frequency(), original, 'stopping scan restores the VFO');
+
+  await radio.key('EXIT');
+  await radio.open();
+  await radio.key('3');
+  const persisted = await radio.screen();
+  assert.match(persisted, /RESUME DELAY 8 S/);
+  assert.match(persisted, /SMART ON/);
+  await radio.key('EXIT');
+  await radio.key('EXIT');
+
   await radio.option('LANGUAGE', 'POLSKI');
   await radio.open();
   await radio.key('VM');
   await radio.key('3');
   await radio.control('LCD');
   if (radio.pixels) writeFileSync(tmp + '/screen.hex', radio.pixels);
-  console.log('Repeaters: filter, live search, squelched preview, restore, free memory and both saved VFOs verified.');
+  console.log('Repeaters: selection, region scan, adjustable hold, PTT gating and frequency, saved scan settings and both VFOs verified.');
 } finally {
   radio.stop();
 }

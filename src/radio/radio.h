@@ -110,7 +110,8 @@ bool         RADIO_RxAsleep(void);
 void         RADIO_ProbeBegin(void);
 uint16_t     RADIO_ProbeRssi(uint32_t freq, uint16_t settle_us);
 void         RADIO_ProbeEnd(void);
-bool         RADIO_ProbePreview(uint32_t freq);  /* FM, existing squelch, without changing either VFO */
+bool         RADIO_ProbePreview(uint32_t freq, bool scan); /* FM preview; scanning needs squelch at least 1 */
+bool         RADIO_ProbeCarrier(void);
 /* While an app probes: a short look at gVfo (tuned there, read, tuned back where the app was, listening again if it
  * was), true if its signal is above the squelch's open level. For the receive priority (app.c). */
 bool         RADIO_ProbePeek(void);

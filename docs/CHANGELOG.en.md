@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Repeaters** can scan the whole catalogue or selected districts, resume after a configurable delay and revisit recently heard repeaters more often. After the carrier drops, use PTT to reply, or open the menu to assign the repeater to a VFO or save it to memory.
+
 - The magnifier marks ordinary scanning. The **MW** badge changes colour for scanning, receiving, transmitting, waiting to resume, and pause.
 - The transmit timeout countdown starts with transmission and shrinks the transmitting VFO's underline. The red LED flashes four times per second over the last 10 seconds.
 - Tap **# (F)** and hold **A/B** to enlarge one VFO while Dual Watch or Multiwatch keeps running.

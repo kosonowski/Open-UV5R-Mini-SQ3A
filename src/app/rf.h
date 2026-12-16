@@ -64,6 +64,8 @@ void RF_LinkTaken(void);
 void RF_Tick(void);                   /* every app tick: the deadline, and the core taking the radio */
 
 uint8_t RF_Request(uint32_t freq, uint8_t power, uint8_t mode, uint16_t max_ms);
+uint8_t RF_RequestRepeater(uint32_t freq, uint16_t tone);
+bool RF_RepeaterActive(void);
 bool RF_Prepare(uint8_t h);
 bool RF_Key(uint8_t h, bool on);   /* RF_MODE_CW: a mark; off ramps down and returns to receive (prepare again) */
 void RF_Release(uint8_t h);

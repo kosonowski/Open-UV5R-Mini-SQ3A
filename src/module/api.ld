@@ -1,6 +1,6 @@
 /* made by tools/mkapi.py from modules.def: do not edit: the system as the modules see it */
 API_MAJOR = 1;
-API_COUNT = 219;
+API_COUNT = 220;
 memcpy = 0x01E06080;
 memset = 0x01E06084;
 APPS_FormatMhz = 0x01E06088;
@@ -220,6 +220,7 @@ UI_AppText = 0x01E063DC;
 UI_AppName = 0x01E063E0;
 BATTERY_StatsRead = 0x01E063E4;
 THEME_DrawColor = 0x01E063E8;
+APP_RepeaterScan = 0x01E063EC;
 gAppTickMs = 0x00014000;
 gAppsUptimeMs = 0x00014004;
 gAppsTune = 0x00014008;

@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Przemienniki** skanują całą bazę lub wybrane okręgi. Skan wznawia się po ustawionym czasie, a tryb inteligentny częściej sprawdza ostatnio odebrane pozycje. Po zaniku nośnej można odpowiedzieć przez PTT lub wybrać VFO albo zapis do pamięci.
+
 - Lupa oznacza zwykłe skanowanie. Kolor **MW** na górnej belce wskazuje skanowanie, odbiór, nadawanie, oczekiwanie na wznowienie lub pauzę.
 - **TOT** odlicza czas od rozpoczęcia nadawania i pokazuje go na podkreśleniu nadającego VFO. Przez ostatnie 10 sekund czerwona dioda miga cztery razy na sekundę.
 - **VFO Focus** powiększa jeden VFO podczas Dual Watch i Multiwatch. Na ekranie głównym naciśnij **# (F)** i przytrzymaj **A/B**.

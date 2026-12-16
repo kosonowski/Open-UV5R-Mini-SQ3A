@@ -141,7 +141,8 @@ static uint16_t s_cw_wait_ms;            /* just retuned or woken: the level is 
 static uint16_t s_cw_sig_ms;             /* left of the time the chip's squelch counts as open */
 static void beep_end(void);
 static bool     s_probe;       /* an app has the receiver (RADIO_ProbeBegin) */
-static bool     s_probe_preview;
+static uint8_t  s_probe_preview;
+enum { PREVIEW_FREE = 1u, PREVIEW_SCAN };
 
 static void rx_squelch_reset(void)
 {
@@ -427,12 +428,13 @@ static bool     s_listen;                      /* an app's receive preview owns 
 static bool     s_preview_audio;
 static uint8_t  s_preview_samples;
 
-bool RADIO_ProbePreview(uint32_t f)
+bool RADIO_ProbePreview(uint32_t f, bool scan)
 {
 	if (!FREQ_OK(f) || s_state == RADIO_TX || s_parked || s_overlay)
 		return false;
 	RADIO_ProbeBegin();
-	s_listen = s_probe_preview = true;
+	s_listen = true;
+	s_probe_preview = scan ? PREVIEW_SCAN : PREVIEW_FREE;
 	s_preview_audio = false;
 	s_preview_samples = 0;
 	s_probe_band = band_of(f);
@@ -447,6 +449,11 @@ bool RADIO_ProbePreview(uint32_t f)
 	s_rx_asleep = false;
 	s_settle = 4;
 	return true;
+}
+
+bool RADIO_ProbeCarrier(void)
+{
+	return s_probe_preview && s_preview_audio;
 }
 
 uint16_t RADIO_ProbeRssi(uint32_t f, uint16_t settle_us)
@@ -751,10 +758,13 @@ static void squelch_levels(uint32_t freq)
 {
 	uint8_t o, c;
 
+	uint8_t level = gVfo.squelch;
+	if (s_probe_preview == PREVIEW_SCAN && !level)
+		level = 1u;
 	if (CALIB_Present())
-		CALIB_Squelch(freq, gVfo.squelch, &o, &c);
+		CALIB_Squelch(freq, level, &o, &c);
 	else {
-		o = (uint8_t)((-127 + 5 * gVfo.squelch + 160) * 2);
+		o = (uint8_t)((-127 + 5 * level + 160) * 2);
 		c = (uint8_t)(o - 6u);
 	}
 	BK4819_WriteRegister(BK4819_REG_78, (uint16_t)(o << 8 | c));
@@ -863,7 +873,7 @@ void RADIO_Tick(void)
 		return;
 	if (s_probe) {
 		if (s_probe_preview) {
-			bool open = !gVfo.squelch || BK4819_SquelchOpen();
+			bool open = (s_probe_preview == PREVIEW_FREE && !gVfo.squelch) || BK4819_SquelchOpen();
 			if (open == s_preview_audio)
 				s_preview_samples = 0;
 			else if (++s_preview_samples >= 3u) {
@@ -1023,7 +1033,8 @@ bool RADIO_StartTx(void)
 	if (s_rx_asleep)                     /* the receive switches as they always were when transmitting */
 		front_end(band_of(gVfo.freq), false);
 	s_rx_asleep = false;
-	s_probe_preview = s_probe = s_listen = false;    /* the TX set-up writes REG_37 again (BK4819_TxOn) */
+	s_probe_preview = 0;
+	s_probe = s_listen = false;    /* the TX set-up writes REG_37 again (BK4819_TxOn) */
 	s_probe_band = (Band_t)0xFF;
 	s_state = RADIO_TX;
 	BK4819_SetFrequency(tx_freq());
@@ -1178,7 +1189,8 @@ bool RADIO_CwPrepare(void)
 		s_cw_tx.bias = CALIB_PaBias(tx_freq(), gVfo.power);
 		s_cw_tx.gain = CALIB_PaGain(gVfo.power);
 		s_cw_tx.active = true;
-		s_rx_asleep = s_probe_preview = s_probe = s_listen = false;
+		s_probe_preview = 0;
+		s_rx_asleep = s_probe = s_listen = false;
 		s_probe_band = (Band_t)0xFF;
 		IO_LedTx(false);
 	}

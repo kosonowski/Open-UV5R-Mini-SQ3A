@@ -748,11 +748,13 @@ regional resolver.
 
 ## SQ3A repeater catalogue
 
-An app declares `APP_NEEDS "APP_Repeater"` or the equivalent manifest entry before calling `APP_Repeater()`.
+An app declares `APP_NEEDS "APP_Repeater"` or the equivalent manifest entry before calling `APP_Repeater()`. For scan and reply, declare `APP_NEEDS "APP_RepeaterScan"`.
 The interface in `app/repeater.h` can preview FM receive without changing either VFO, assign a complete analogue
 repeater to A or B, or save it to an empty memory. Pass zero to the preview call to restore the radio's usual tune.
 The assignment requires an input frequency and a split the VFO log can keep. The memory operation also accepts
 receive-only entries. Call the memory operation only on a user action.
+
+`APP_RepeaterScan()` supplies a qualified carrier indication for the preview and a guarded RF request for a low-power FM reply with the catalogue's transmit tone. The latter requires `APP_RF`, a physical PTT action through the input feature, and the ordinary RF prepare, key and release calls.
 
 ## Adding an API entry
 
@@ -771,7 +773,7 @@ The renderer translates known application literals. Use `UI_AppText(text)` befor
 ## Frozen calls
 
 These can be used by any app. What they do not have is a promise: their arguments or behaviour may change in a
-later major version of the interface. The 179 names below are frozen; the other 40 exports, named above, are kept
+later major version of the interface. The 179 names below are frozen; the other 41 exports, named above, are kept
 as they are. No function is removed, and API_MAJOR is still 1.
 
 - `APPS_PutInt`, `APP_AprsConf`, `APP_Channel`, `APP_ChannelMode`, `APP_ChannelName`, `APP_CopySave`

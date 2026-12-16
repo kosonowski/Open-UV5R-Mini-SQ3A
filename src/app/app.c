@@ -2836,7 +2836,7 @@ static RepeaterStore_t repeater_save_free(uint16_t slot, const Channel_t *preset
 }
 
 static bool repeater_preview;
-static bool repeater_listen(uint32_t freq)
+static bool repeater_preview_start(uint32_t freq, bool scan)
 {
 	if (!freq) {
 		if (repeater_preview)
@@ -2846,11 +2846,14 @@ static bool repeater_listen(uint32_t freq)
 	}
 	if (!s_app || s_screen != SCREEN_APP || UPD_Busy() || PROGRAM_Busy())
 		return false;
-	if (!RADIO_ProbePreview(freq))
+	if (!RADIO_ProbePreview(freq, scan))
 		return false;
 	repeater_preview = true;
 	return true;
 }
+
+static bool repeater_listen(uint32_t freq) { return repeater_preview_start(freq, false); }
+static bool repeater_seek(uint32_t freq) { return repeater_preview_start(freq, true); }
 
 static bool repeater_assign(unsigned side, const Channel_t *preset)
 {
@@ -2890,6 +2893,12 @@ const RepeaterFeature_t *APP_Repeater(void)
 		.save_free = repeater_save_free,
 		.polish = repeater_polish,
 	};
+	return &feature;
+}
+
+const RepeaterScanFeature_t *APP_RepeaterScan(void)
+{
+	static const RepeaterScanFeature_t feature = { repeater_seek, RADIO_ProbeCarrier, RF_RequestRepeater };
 	return &feature;
 }
 
@@ -8619,7 +8628,7 @@ void APP_Tick(void)
 		save_soon();
 	if (s_fm_wait && (s_fm_wait = s_fm_wait > APP_TICK_MS ? (uint16_t)(s_fm_wait - APP_TICK_MS) : 0) == 0)
 		save_soon();                     /* the FM station has settled */
-	save_tick(ptt || s_tx_swapped || s_asc.replying || s_peek || s_tscan || SCAN_Active() || s_entry_len);
+	save_tick(ptt || RF_RepeaterActive() || s_tx_swapped || s_asc.replying || s_peek || s_tscan || SCAN_Active() || s_entry_len);
 #endif
 	if (s_note_ms)
 		s_note_ms = s_note_ms > APP_TICK_MS ? s_note_ms - APP_TICK_MS : 0;

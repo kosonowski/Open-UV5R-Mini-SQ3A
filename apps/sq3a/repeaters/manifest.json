@@ -1,10 +1,13 @@
 {
   "name": "REPEATERS",
   "title": "Repeaters",
-  "version": "1.0",
+  "version": "1.2",
   "category": "Listen",
-  "description": "Browse the Polish FM repeater catalogue without an internet connection. Search by callsign or district, listen to the highlighted repeater, assign it to VFO A or B, or save it to a free memory.",
-  "needs": "APP_Repeater",
-  "sources": ["repeaters.c", "repeater_db.h"],
-  "news": "Find, listen to and save 2 m and 70 cm FM repeaters."
+  "description": "Scan the Polish FM repeater catalogue offline, across all districts or selected regions. Set the resume delay, reply by PTT, assign a repeater to VFO A or B, or save it to a free memory.",
+  "needs": "APP_RepeaterScan",
+  "sources": [
+    "repeaters.c",
+    "repeater_db.h"
+  ],
+  "news": "Regional scanning, adjustable resume delay, smart scan and PTT reply."
 }

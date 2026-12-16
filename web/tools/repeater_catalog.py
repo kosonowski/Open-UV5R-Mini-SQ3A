@@ -16,7 +16,7 @@ def render_catalog(path, minimum):
     db = json.loads(Path(path).read_text(encoding="utf-8"))
     stamp = dt.date.fromisoformat(db["date"])
     major, minor = map(int, minimum.split("."))
-    version = max((major << 8) | minor, 0x100 + (stamp - dt.date(2026, 12, 15)).days)
+    version = ((major << 8) | minor) + max(0, (stamp - dt.date(2026, 12, 15)).days)
     if not 0x100 <= version <= 0xFFFF:
         raise ValueError("Invalid repeater module version")
     records = db["repeaters"]
