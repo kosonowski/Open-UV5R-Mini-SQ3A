@@ -279,9 +279,10 @@ gap
 mod 40 taskman
 mod 41 std_battery
 mod 42 std_repeaters
-mod 43 std_signal
+gap
 mod 44 std_btinfo
 mod 45 std_btcps
+mod 46 std_signal
 table SYS_FEATURE_INPUT 1 1 4 20 size rev down edges claim release
 table SYS_FEATURE_SERIAL 2 1 4 20 size rev claim read write release
 table SYS_FEATURE_IO 3 1 7 32 size rev pin_claim pin_read pin_write pin_release analog_stream analog_read analog_stop
@@ -293,3 +294,4 @@ table SYS_FEATURE_LAUNCH 8 1 2 12 size rev open read
 table SYS_FEATURE_MEMORY 9 1 2 12 size rev save remove
 table SYS_FEATURE_ZONE 10 1 2 12 size rev get set
 table SYS_FEATURE_THEME 11 3 8 36 size rev get set reset font_get font_set font_info sysfont_get sysfont_set
+table SYS_FEATURE_SIGNAL 12 1 3 16 size rev rate save activity

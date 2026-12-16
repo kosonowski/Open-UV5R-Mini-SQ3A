@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+## S.1.2.2 · 16 grudnia 2026
+
 - Menu **Instalacja** na komputerze otwiera instalator przewodowy od razu w nowej karcie. Na telefonie i pod dotychczasowym adresem sekcji przycisk otwarcia widać od razu.
 
 - Pola potwierdzeń w instalatorze przewodowym są wyrównane do treści. Cały wiersz reaguje na dotknięcie lub kliknięcie.

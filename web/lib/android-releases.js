@@ -1,6 +1,17 @@
 // Android app versions, newest first. These entries are independent of firmware releases.
 export default [
   {
+    version: '0.2.18',
+    pl: { topic: 'Aktualizacja programatora offline', changes: [
+      'Pakiet offline zawiera firmware S.1.2.2 i Miernik S 2.0 z wykresem.',
+      'Programator pokazuje podgląd nowego miernika i możliwość zastąpienia starszej kopii.',
+    ] },
+    en: { topic: 'Offline programmer update', changes: [
+      'The offline package includes firmware S.1.2.2 and Signal Meter 2.0 with a history graph.',
+      'The programmer previews the new meter and can replace an older installed copy.',
+    ] },
+  },
+  {
     version: '0.2.17',
     pl: { topic: 'Wspólny programator i praca offline', changes: [
       'Programator WWW otwiera się od razu. Kanały, strefy, kopie i dołączony katalog działają także bez internetu.',
