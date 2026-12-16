@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Tap **# (F)** and hold **A/B** to enlarge one VFO while Dual Watch or Multiwatch keeps running.
+- In the menu, **A/B** switches between categories and a single numbered list. Type the item number to select it.
+- The project and support QR codes are on separate **About** pages reached with the arrow keys.
+
 - **System → Channel Tags → Off** hides the tags to give the channel name or frequency and the S-meter track more height.
 
 - The programmer rechecks the release list when opening Updates or returning to the tab, including when the browser already has a cached copy.

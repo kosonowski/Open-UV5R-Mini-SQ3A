@@ -118,8 +118,7 @@ A radio running an app without these cannot be flashed again without opening the
 | 4.4a | SQ3A Multiwatch and receive display | **PC and emulator checks** | A is checked after at most one second of unqualified B probes. A 160 ms priority check can also run during the B hold once B has been quiet for a second. Optional MW FAST samples each new B channel 10 ms after tuning and skips a settled channel well below the squelch threshold. PTT-B uses the channel shown on the B panel. MW RETURN CH sets that channel when scanning resumes. PTT-A can take over after PTT-B is released, even through the transmit tail. Overlapping PTT presses still block a change of frequency. EXIT pauses or resumes the scan. Zones and individual channels can share a scan list. See [SQ3A](SQ3A.md) for the controls and [testing](../testing.md#sq3a-edition) for the radio checks. |
 | 4.4b | SQ3A Battery add-on | **PC and emulator checks** | Read-only voltage, calibration and session history, time by radio state and an estimate from the observed discharge trend. Accuracy on a radio has yet to be measured. |
 
-The SQ3A **ABOUT** screen has two pages. The radio page shows the variant and build metadata. The
-software page shows SQ3A contact details and the upstream base release. Both pages are checked in the emulator.
+The SQ3A **ABOUT** screen has four pages. Use the arrow keys for the radio and build, the software credits, the project QR code and the support QR code. In the menu, **A/B** switches from category numbering to a single numbered list. On the main screen, **F** then hold **A/B** toggles the enlarged VFO view while the selected watch mode continues to run.
 
 ## 5. Data and compatibility
 

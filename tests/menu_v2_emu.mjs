@@ -9,7 +9,8 @@ import { decodeChannel, encodeChannel, newChannel } from '../web/lib/cps.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
 
 const tagStyle = process.argv.includes('--tag-style');
-const dir = tagStyle ? `build/tmp/channel-tags-${process.pid}` : 'build/tmp/menu-v2';
+const allMenu = process.argv.includes('--all-menu');
+const dir = `build/tmp/menu-v2-${process.pid}`;
 const legacy = dir + '/legacy.bin', cancelled = dir + '/cancelled.bin', classic = dir + '/classic.bin';
 const sq3aOffset = 0xA800 + 9 * 32;
 mkdirSync(dir, { recursive: true });
@@ -87,6 +88,32 @@ const english = dir + '/power-en.bin';
 const englishImage = Buffer.from(image);
 englishImage[sq3aOffset + 4] = 0;
 writeFileSync(english, englishImage);
+
+if (allMenu) {
+  const radio = new Radio(legacy);
+  try {
+    await radio.keys('MENU', '6');
+    await radio.screen('SYSTEM', '01/', 'WZMOCN. MIKR.');
+    await radio.keys('AB');
+    await radio.screen('CALE MENU', 'GLOSNOSC');
+    await radio.keys('AB');
+    await radio.screen('SYSTEM', '01/', 'WZMOCN. MIKR.');
+    await radio.keys('AB', '8', '8');
+    const flat = await radio.screen('CALE MENU');
+    assert.match(flat, /0?88\/\d{2,3}/);
+    await radio.keys('MENU');
+    const edit = await radio.screen();
+    assert.notEqual(edit, flat, 'MENU opens the selected item');
+    if (edit.includes('MENUV2')) {
+      await radio.keys('AB');
+      assert.equal(await radio.screen(), edit, 'A/B keeps a pending edit open');
+      await radio.keys('EXIT');
+      assert.equal(await radio.screen('CALE MENU'), flat, 'EXIT restores the same global position');
+    }
+    console.log('ok: A/B switches between category and global numbering; 88 selects the global row');
+  } finally { radio.stop(); }
+  process.exit(0);
+}
 
 if (tagStyle) {
   const saved = dir + '/subtle.bin';

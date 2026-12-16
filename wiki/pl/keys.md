@@ -22,6 +22,10 @@ Te przypisania obowiązują przy pierwszym uruchomieniu, także po przejściu z 
 
 W podglądzie **Siła sygnału** naciśnij **GÓRA**, aby włączyć i zawęzić skalę zoomu. **DÓŁ** poszerza lub wyłącza zoom. **MENU** ustawia punkt odniesienia na bieżącym odczycie, a **EXIT** wraca do VFO.
 
+Na ekranie głównym naciśnij krótko **# (F)**, a potem przytrzymaj **A/B**, aby przełączyć **VFO Focus**. Widok powiększa słyszany lub nadający VFO, a podczas ciszy pokazuje wybraną stronę. Dual Watch i Multiwatch nadal pracują.
+
+Podczas przeglądania menu **A/B** przełącza między kategoriami a widokiem **CAŁE MENU**. Wpisz numer widoczny przy pozycji, a następnie otwórz ją przez **MENU**. Na ekranie **O radiu** strzałki prowadzą też do osobnych stron z kodami QR.
+
 ## Wpisywanie częstotliwości {#frequency-entry}
 
 Wpisz sześć cyfr, np. `145520` oznacza 145,520 MHz. `*` zastępuje separator, np. `1296*5` i {{MENU}} daje 1296,500 MHz. Strzałki stroją według ustawionego kroku. Zakres odbiornika obejmuje 18–660 MHz i 840–1300 MHz. Powyżej przerwy skuteczność zależy od toru wejściowego. Format pamięci ogranicza zapis częstotliwości od 1000 MHz.

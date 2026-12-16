@@ -8,7 +8,7 @@ Autorzy projektu bazowego i jego aplikacji. [Open UV-5R Mini](https://github.com
 
 W **MENU → O RADIU** sprawdź nazwę wydania, czas kompilacji i wariant NRF lub NRFB. Oznaczenie **S.1.36** odpowiada tagowi `v1.0.36`. W nazwie wydania pomijamy środkowe zero. Gdy środkowy numer ma inną wartość, pokazujemy wszystkie trzy człony, np. **S.1.2.3** dla `v1.2.3`. Wersja robocza ma po **S.** skrót commitu, np. **S.ABC7A58**. Niżej widać pełny identyfikator kompilacji, w razie potrzeby w dwóch wierszach. Przy zgłoszeniu problemu przyda się zdjęcie całego ekranu.
 
-Strzałka **DÓŁ** otwiera drugą stronę, **Oprogramowanie**. Znajdziesz tam kontakt do Artura Kosonowskiego (SQ3A) oraz informację, że SQ3A Edition powstała z Open-UV5R-Mini v1.0.25. Na trzeciej stronie klawisz **1** wyświetla kod QR do strony projektu, a **2** do „Postaw kawę”. **GÓRA** cofa o stronę, a **EXIT** wraca do menu. Na dwóch pierwszych stronach **1** otwiera **Dane systemu**, jeśli są dostępne w kompilacji. [SQ3A.pl](https://sq3a.pl/) · [Kontakt SDR SQ3A](https://sdr.sq3a.pl/) · [Wydanie bazowe](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/releases/tag/v1.0.25)
+Strzałki **GÓRA** i **DÓŁ** przechodzą kolejno przez cztery strony. **O radiu** pokazuje urządzenie i kompilację, **Oprogramowanie** kontakt i wydanie bazowe, a **Strona WWW** i **Postaw kawę** mają osobne kody QR. **EXIT** wraca do menu. Na dwóch pierwszych stronach **1** otwiera **Dane systemu**, jeśli są dostępne w kompilacji. [SQ3A.pl](https://sq3a.pl/) · [Kontakt SDR SQ3A](https://sdr.sq3a.pl/) · [Wydanie bazowe](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/releases/tag/v1.0.25)
 
 **KOMPILACJA UTC** podaje czas rozpoczęcia budowania pliku w formacie `RRRR-MM-DD GG:MM:SS`. Oznaczenie pochodzi z zegara komputera kompilującego firmware. Instalator pokazuje czas po zakończeniu kompilacji, a **Aplikacje** odczytują go z radia, jeśli firmware udostępnia tę informację. Starsze pliki nie zawierają tej daty.
 
@@ -48,6 +48,8 @@ W **MENU → SYSTEM → WERSJA MENU** wybierz domyślne **V2 Z OPISEM** albo **V
 
 W sekcji **SYSTEM** ustawienia dźwięku i odbioru są na początku. Dalej znajdziesz ekran i S-metr, zasilanie i czuwanie, klawisze i menu, język i start radia oraz diagnostykę. Numery skrótów odpowiadają aktualnej kolejności na liście.
 
+Gdy przeglądasz menu, **A/B** przełącza między kategoriami a widokiem **CAŁE MENU**. W tym widoku wpisz numer pozycji z listy, np. `88`, i naciśnij **MENU**, aby ją otworzyć. Jeżeli po wpisaniu krótszego numeru ekran nadal pokazuje podkreślenie, pierwsze **MENU** zatwierdzi numer. Poszczególne kategorie mają własne numery.
+
 W **MENU → SYSTEM → STYL OZNACZEŃ** tryb **KLASYCZNY** pokazuje pełne kolorowe tła, a **DELIKATNY** kolorowe napisy na stonowanym tle. **WYŁ.** ukrywa oznaczenia pod nazwą lub częstotliwością i wykorzystuje odzyskane miejsce na wyższy tekst oraz grubszy pasek S-metru. Wybór działa w trybach z jednym i dwoma VFO i zapisuje się po wyłączeniu radia.
 
 **MENU → SYSTEM → JASNY EKRAN** włącza białe tło i ciemne napisy na ekranie głównym i w menu. Radio zapamiętuje tryb po wyłączeniu. Aby przełączać go skrótem, otwórz **MENU → SYSTEM → MAPA KLAWISZY**, wybierz gest, np. **= KRÓTKO**, i przypisz **JASNY EKRAN**. Po wyłączeniu trybu wraca aktualna skórka. Osobno instalowane aplikacje korzystają z własnych palet.
@@ -55,6 +57,8 @@ W **MENU → SYSTEM → STYL OZNACZEŃ** tryb **KLASYCZNY** pokazuje pełne kolo
 ## Domyślne klawisze i szybkie menu
 
 Po pierwszym uruchomieniu oprogramowania przytrzymanie **V/M** otwiera wbudowany podgląd siły sygnału z wartościami S i dBm dla wybranego VFO. Przytrzymanie **A/B** pokazuje listę trybów odsłuchu. Dwa naciśnięcia bocznego **=** otwierają listę skanu, a przytrzymanie **=** włącza monitor na czas naciskania. Aktualizacja zachowuje zapisane przypisania.
+
+Na ekranie głównym naciśnij krótko **# (F)** i przytrzymaj **A/B**, aby przełączyć **VFO Focus**. Widok powiększa słyszany lub nadający VFO, a w ciszy pokazuje wybraną stronę. Korzysta z ustawienia **Widok jednego VFO** i układu bez oznaczeń pod kanałem. Dual Watch i Multiwatch działają w tle, a ponowienie skrótu przywraca poprzedni widok.
 
 W widoku **Siła sygnału** odczyt zmienia się co 0,5 dB. Pełny S-metr korzysta z tej samej podziałki co ekran główny. Strzałka **GÓRA** włącza dodatkową skalę 12 dB (±6 dB od punktu odniesienia), a kolejne naciśnięcie zwęża ją do 6 dB (±3 dB). **DÓŁ** poszerza i wyłącza skalę. **MENU** ustawia bieżący odczyt jako punkt odniesienia. Wartość obok zoomu pokazuje zmianę od tego punktu, również poza zakresem paska. Ustawienie **Odświeżanie S-metru** reguluje uśrednianie odczytów.
 

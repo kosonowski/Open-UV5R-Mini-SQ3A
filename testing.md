@@ -93,6 +93,8 @@ By cable:
 - [ ] Delete one app from the page (Sean: it failed on the build before this): the radio says DELETE THIS APP? and MENU DELETE, and it is gone after the restart
 - [ ] Delete several from the page: DELETE THESE APPS? with their names
 - [ ] Menu numbering: use **6** from the main menu to open System. Confirm that it starts at **01**, select a position by number, then open Button Map and check its own counter. Return to the list and check the same numbering in Menu v1 and Menu v2.
+- [ ] In Menu v1 and v2, press A/B to open the full list and enter 88. Open the selected item with MENU. Close the edit, press A/B and check the same item in its category.
+- [ ] With an audible call on B in Dual Watch and Multiwatch, tap # and hold A/B. Check the enlarged B display, then toggle it off. Listen for interruptions and confirm the watch mode and selected side stay the same.
 - [ ] Menu: hold EXIT on an app: DELETE?; EXIT keeps it; MENU deletes it, the radio carries on, the app sharing its flash sector still opens
 - [ ] Menu: hold EXIT on FM RADIO: it asks before deleting it (an app since 1.0.22); a short EXIT on an app still goes back
 - [ ] Menu: the version under OPEN
@@ -263,6 +265,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] VFO to channel mode goes back to the channel you were on, not channel 1
 - [ ] ABOUT and SYSTEM INFO show the release number when installed from a release, the commit otherwise
 - [ ] ABOUT shows the build ID and UTC time. Use DOWN to check the full SQ3A contact and upstream base on SOFTWARE, then UP to return. Open SYSTEM INFO with 1 on page 2 and confirm it returns there. Repeat in Polish and English.
+- [ ] Scroll through ABOUT pages 3 and 4 with the arrow keys. Scan the project QR and the support QR, then return to SOFTWARE with UP.
 - [ ] FM RADIO (an app since 1.0.22): opens with 0 on the main screen and from APPS; plays, seeks, RDS, volume, a call over it, plays on asleep, as before
 - [ ] FM RADIO: read the name and text on two RDS stations in succession. Check that audio and keys stay responsive while RDS is decoding.
 - [ ] KEYS 1.2 (an example, on the page): the KEPT count goes up by one each time it opens — wait at least 5 s after

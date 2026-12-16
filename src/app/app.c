@@ -112,9 +112,8 @@ typedef enum { SCREEN_MAIN, SCREEN_MENU, SCREEN_ABOUT, SCREEN_APP, SCREEN_HELP, 
 static const AppDef_t *s_app;            /* the app open (SCREEN_APP) */
 
 static Screen_t s_screen;
-enum { ABOUT_RADIO, ABOUT_SOFTWARE, ABOUT_LINKS };
+enum { ABOUT_RADIO, ABOUT_SOFTWARE, ABOUT_WEBSITE, ABOUT_COFFEE };
 static uint8_t  s_about_page;
-static bool     s_about_coffee;
 static bool     s_redraw = true;         /* whole screen */
 
 /* Something shown changed. The main screen draws only what differs from what it shows (UI_MainDraw), so it needs no
@@ -274,6 +273,7 @@ static int ch_next(int n, int dir)       /* CHANNEL_Next, within the active side
 #define MODE_REC (STORE_LO + 8u * 32u)
 static uint32_t s_aprs_freq;             /* SQ3A preset or 10 Hz units (MODE_REC 27–31) */
 static bool     s_one;                   /* WATCH MODE SINGLE VFO: the main screen shows the active side only (MODE_REC 25) */
+static bool     s_vfo_focus;             /* presentation only; never retunes the receiver */
 static bool     s_active_scan;           /* WATCH MODE MULTIWATCH VFO-B (MODE_REC 25 has value 2) */
 static bool     s_scan_paused;           /* the current session's Multiwatch switch */
 static bool     s_tx_swapped;            /* temporary PTT swap, separate from the operator's A/B selection */
@@ -604,6 +604,7 @@ static bool cw_shown(void) { return false; }
  * draws what changed. */
 static UiMain_t s_view __attribute__((section(".ui_bss.main")));
 static void single_activity(UiMain_t *v, uint32_t freq, int ch);
+static int tuned_memory(void);
 #define SCAN_DISPLAY_MS 1000u
 static Side_t   s_scan_display;         /* last displayed memory in the ordinary scan */
 static uint32_t s_scan_display_at;
@@ -1045,12 +1046,22 @@ static void main_view(UiMain_t *v)
 		unsigned seconds = s_trx_ms / 1000u;
 		v->mw_elapsed_s = (uint16_t)(1u + (seconds <= 5999u ? seconds : 5999u));   /* MM:SS up to 99:59 */
 	}
-	v->single = s_one && !dual_watch();
+	if (s_vfo_focus && !s_entry_len && (st == RADIO_TX || st == RADIO_RX_OPEN || keep_b))
+		v->active = keep_b ? 1 : s_peek && !s_peek_held ? s_active : tuned;
+	v->single = s_vfo_focus || (s_one && !dual_watch());
 	v->single_view = gSq3a.single_view;
-	if (v->single && v->single_view != SQ3A_VFO_CLASSIC)
-		single_activity(v, preview ? preview->vfo.freq : gVfo.freq, s_mr ? (preview ? preview->ch : s_ch) : -1);
+	if (v->single && v->single_view != SQ3A_VFO_CLASSIC) {
+		if (s_vfo_focus && (v->active != s_active || !s_peek) && !preview) {
+			uint32_t freq = keep_b ? s_asc.candidate.vfo.freq : gVfo.freq;
+			int ch = keep_b ? s_asc.candidate.ch : tuned_memory();
+			single_activity(v, freq, ch);
+		} else if (s_vfo_focus && s_peek && !preview)
+			single_activity(v, s_side[s_active].vfo.freq, s_mr ? s_ch : -1);
+		else
+			single_activity(v, preview ? preview->vfo.freq : gVfo.freq, s_mr ? (preview ? preview->ch : s_ch) : -1);
+	}
 	v->signal_readout = gSq3a.signal_readout;
-	v->channel_tags = gSq3a.channel_tags;
+	v->channel_tags = s_vfo_focus ? SQ3A_TAGS_OFF : gSq3a.channel_tags;
 	v->mic = 0;
 	if (st == RADIO_TX && s_mic_on) {
 		unsigned lit = s_mic / 4u;
@@ -1431,6 +1442,7 @@ static const SetItem_t *menu_setting(int id)
 }
 
 static bool s_menu_hidden;               /* the hidden items are in the list */
+static bool s_menu_all;                  /* show the visible rows as one numbered list */
 
 /* The first page lists the sections and ABOUT. Each list has its own one-based numbers for keypad navigation.
  * CHANNEL holds what a channel keeps (SAVE CH writes it), and squelch. SYSTEM ends with the hidden items. */
@@ -1525,9 +1537,35 @@ static int sec_len(int sec)
 	return SECTIONS[sec].n - (sec == SEC_SYSTEM && !s_menu_hidden ? HIDDEN_N : 0);
 }
 
+static int all_before(int sec)
+{
+	int rows = 0;
+	for (int i = 0; i < sec; i++)
+		rows += sec_len(i);
+	return rows;
+}
+
 static int menu_count(void)
 {
-	return s_menu_sec < 0 ? SEC_TOP + 1 : sec_len(s_menu_sec);
+	return s_menu_all ? all_before(SEC_COUNT) + 1 : s_menu_sec < 0 ? SEC_TOP + 1 : sec_len(s_menu_sec);
+}
+
+static int menu_item_at(int row, int *section)
+{
+	if (s_menu_all) {
+		for (int sec = 0; sec < SEC_COUNT; sec++) {
+			int n = sec_len(sec);
+			if (row < n) {
+				*section = sec;
+				return sec_item(sec, row);
+			}
+			row -= n;
+		}
+		*section = -1;
+		return M_ABOUT;
+	}
+	*section = s_menu_sec;
+	return sec_item(s_menu_sec, row);
 }
 
 static int sec_row(int sec, int id)              /* the row of item id in sec, or 0 */
@@ -1538,6 +1576,11 @@ static int sec_row(int sec, int id)              /* the row of item id in sec, o
 	return 0;
 }
 
+static int menu_row(void)
+{
+	int row = s_menu_sec < 0 ? 0 : sec_row(s_menu_sec, s_menu_sel);
+	return s_menu_all ? row + all_before(s_menu_sec < 0 ? SEC_COUNT : s_menu_sec) : row;
+}
 
 /* an app that can be deleted is selected */
 static bool menu_on_app(void)
@@ -2499,7 +2542,7 @@ static void draw_menu(void)
 	m.cursor = -1;
 	m.corner_warn = s_menu_num_len != 0;
 	m.count = (uint8_t)menu_count();
-	if (s_menu_sec < 0) {                /* the first page: the sections, then ABOUT */
+	if (s_menu_sec < 0 && !s_menu_all) { /* the first page: the sections, then ABOUT */
 		m.title = s_quick_assign ? UI_Local("SET SHORTCUT") : "MENU";
 		m.sel = s_menu_page_sel;
 		m.top = UI_MenuTop(m.sel);
@@ -2518,13 +2561,14 @@ static void draw_menu(void)
 			m.value = UI_Local("MENU: OPEN");
 		else
 			m.value = VERSION_Label();
+		m.note = UI_Local("A/B: ALL ITEMS");
 	} else {
-		const Section_t *sec = &SECTIONS[s_menu_sec];
-		m.title = UI_Local(sec->name);
-		m.sel = (uint8_t)sec_row(s_menu_sec, s_menu_sel);
+		int section;
+		m.title = UI_Local(s_menu_all ? "ALL ITEMS" : SECTIONS[s_menu_sec].name);
+		m.sel = (uint8_t)menu_row();
 		m.top = UI_MenuTop(m.sel);
 		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
-			int id = sec_item(s_menu_sec, m.top + r);
+			int id = menu_item_at(m.top + r, &section);
 			m.name[r] = id >= M_APP0 ? UI_AppName(menu_name(id)) : UI_Local(menu_name(id));
 			m.num[r] = (uint8_t)(m.top + r + 1);
 			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST;
@@ -2590,13 +2634,15 @@ static void draw_menu(void)
 		}
 		m.corner_warn |= s_menu_sel == M_REGION || s_menu_sel == M_TXLOCK || s_menu_sel == M_PCINST;
 	}
+	if (s_menu_all && !s_menu_edit && !m.note)
+		m.note = UI_Local("A/B: SECTIONS");
 	if (s_quick_assign) {
 		if (s_menu_say) {
 			m.value = UI_Local(s_menu_say);
 			m.note = 0;
 			m.warn = true;
 		} else
-			m.note = UI_Local(s_menu_sec < 0 && m.sel < SEC_TOP ? "SELECT ITEM" : "MENU: ASSIGN");
+			m.note = UI_Local(!s_menu_all && s_menu_sec < 0 && m.sel < SEC_TOP ? "SELECT ITEM" : "MENU: ASSIGN");
 	}
 	if (s_menu_num_len) {                /* keep a leading zero while the next digit is pending */
 		UI_FormatDec(m.corner, s_menu_num, s_menu_num_len);
@@ -2639,6 +2685,7 @@ static void go(Screen_t s)
 			s_menu_edit = 0;             /* a name being typed is dropped */
 		TEXT_End();
 		s_menu_hidden = false;           /* the hidden items go with the menu */
+		s_menu_all = false;
 		s_menu_sec = -1;                 /* the menu opens at its first page */
 		s_menu_num_len = 0;
 	}
@@ -2648,10 +2695,8 @@ static void go(Screen_t s)
 		s_quick_assign = false;
 		s_help.map = HELP_MAP_CLOSED;
 	}
-	if (s == SCREEN_ABOUT && (s_screen == SCREEN_MENU || s_screen == SCREEN_QUICK)) {
+	if (s == SCREEN_ABOUT && (s_screen == SCREEN_MENU || s_screen == SCREEN_QUICK))
 		s_about_page = ABOUT_RADIO;
-		s_about_coffee = false;
-	}
 	s_screen = s;
 	app_text_scope(s == SCREEN_APP ? s_app : 0);
 	s_redraw = true;
@@ -3853,10 +3898,22 @@ static bool key_fn(KEY_Code_t k, bool held)
 	}
 }
 
+static bool focus_key(KEY_Code_t k)
+{
+	return s_screen == SCREEN_MAIN && k == KEY_LONG(KEY_ACT_AB) && s_fkey &&
+	       !s_entry_len && !s_tscan && !SCAN_Active();
+}
+
 static void key_main(KEY_Code_t k)
 {
 	int d;
 
+	if (focus_key(k)) {
+		s_vfo_focus = !s_vfo_focus;
+		s_fkey = false;
+		s_redraw = true;
+		return;
+	}
 	if (KEY_IS_LONG(k) && !s_entry_len && !s_tscan && !SCAN_Active()) {
 		key_fn(KEY_BASE(k), true);
 		return;
@@ -4013,7 +4070,7 @@ static void draw_about_software(void)
 static void draw_about_links(void)
 {
 	/* Keep the four-module quiet zone and use fixed colours in every radio theme. */
-	const uint8_t (*qr)[ABOUT_QR_STRIDE] = s_about_coffee ? ABOUT_QR_COFFEE : ABOUT_QR_WEBSITE;
+	const uint8_t (*qr)[ABOUT_QR_STRIDE] = s_about_page == ABOUT_COFFEE ? ABOUT_QR_COFFEE : ABOUT_QR_WEBSITE;
 	const unsigned quiet = 4u, scale = 2u, pixels = (ABOUT_QR_SIZE + 2u * quiet) * scale;
 
 	ST7735S_SetWindow((LCD_WIDTH - pixels) / 2u, 15, pixels, pixels);
@@ -4028,19 +4085,17 @@ static void draw_about_links(void)
 		}
 	}
 	ST7735S_End();
-	UI_PrintString(UI_Local("1  WEBSITE"), 3, 101, s_about_coffee ? COLOR_DIM : COLOR_ACCENT, COLOR_BG, 1);
-	UI_PrintString(UI_Local("2  COFFEE"), 74, 101, s_about_coffee ? COLOR_ACCENT : COLOR_DIM, COLOR_BG, 1);
 }
 
 static void draw_about(void)
 {
-	static const char *const pages[] = { "1/3", "2/3", "3/3" };
-	const char *title = s_about_page == ABOUT_LINKS ? (s_about_coffee ? "BUY A COFFEE" : "WEBSITE")
-	                  : s_about_page == ABOUT_SOFTWARE ? "SOFTWARE" : "ABOUT";
+	static const char *const titles[] = { "ABOUT", "SOFTWARE", "WEBSITE", "BUY A COFFEE" };
+	char page[] = "1/4";
+	page[0] += s_about_page;
 
 	ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
-	UI_TitleBar(UI_Local(title), 0);
-	if (s_about_page == ABOUT_LINKS)
+	UI_TitleBar(UI_Local(titles[s_about_page]), 0);
+	if (s_about_page >= ABOUT_WEBSITE)
 		draw_about_links();
 	else if (s_about_page == ABOUT_SOFTWARE)
 		draw_about_software();
@@ -4048,7 +4103,7 @@ static void draw_about(void)
 		draw_about_radio();
 	ST7735S_FillRect(7, 112, 114, 1, COLOR_BAR);
 	UI_PrintString(UI_Local("UP/DOWN  EXIT"), 3, 117, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString(pages[s_about_page], 108, 117, COLOR_INFO, COLOR_BG, 1);
+	UI_PrintString(page, 108, 117, COLOR_INFO, COLOR_BG, 1);
 }
 
 /* Restart into the boot ROM's USB download mode (the rescue mode), without the USB key. In every build, not only
@@ -4259,12 +4314,14 @@ static void single_activity(UiMain_t *v, uint32_t freq, int ch)
 
 static void signal_history_tick(int tuned_ch, uint8_t sample)
 {
-	if (!s_one || dual_watch()) {
+	if (!s_vfo_focus && (!s_one || dual_watch())) {
 		s_signal_history.freq = 0;
 		return;
 	}
+	if (s_vfo_focus && s_peek && !s_peek_held)
+		return;
 	const Side_t *selected = &s_side[s_active ^ 1u];
-	bool other = s_peek || s_tx_swapped;
+	bool other = !s_vfo_focus && (s_peek || s_tx_swapped);
 	uint32_t freq = other ? selected->vfo.freq : gVfo.freq, second = gAppsUptimeMs / 1000u;
 	int ch = other ? (selected->mr ? selected->ch : -1) : tuned_ch;
 
@@ -5155,6 +5212,7 @@ static void menu_enter(void)
 			app_open(MODULES_Find(MOD_TASKS));
 		return;
 	case M_BTNMAP:
+		s_menu_all = false;
 		menu_open(SEC_MAP, M_EQ_PRESS);
 		return;
 	case M_BATCAL:
@@ -5426,6 +5484,7 @@ static void quick_open(void)
 	s_fkey = false;
 	s_menu_edit = 0;
 	s_menu_hidden = false;
+	s_menu_all = false;
 	go(SCREEN_QUICK);
 }
 
@@ -5552,15 +5611,22 @@ static void menu_select_section(int row)
 		s_menu_say = "NO ITEMS";
 }
 
-/* Digits open a category on the first page or select a row in the open category. */
+static void menu_select_row(int row)
+{
+	int sec, id = menu_item_at(row, &sec);
+	s_menu_sec = (int8_t)sec;
+	s_menu_sel = (uint8_t)id;
+}
+
+/* Digits open a category on the first page or select a numbered row. */
 static void menu_jump(int n)
 {
 	if (n < 1 || n > menu_count())
 		RADIO_Beep(400, 120);
-	else if (s_menu_sec < 0)
+	else if (!s_menu_all && s_menu_sec < 0)
 		menu_select_section(n - 1);
 	else
-		menu_open(s_menu_sec, sec_item(s_menu_sec, n - 1));
+		menu_select_row(n - 1);
 }
 
 /* MENU on DELETE?: only the radio's own key, like every write to its flash */
@@ -5579,9 +5645,10 @@ static void menu_delete(void)
 		return;
 	}
 	s_menu_say = "DELETED";
-	if (!sec_len(s_menu_sec))
+	if (!sec_len(s_menu_sec)) {
 		s_menu_sec = -1;
-	else
+		s_menu_all = false;
+	} else
 		s_menu_sel = sec_item(s_menu_sec, r < sec_len(s_menu_sec) ? r : sec_len(s_menu_sec) - 1);
 	s_redraw = true;
 }
@@ -5635,6 +5702,16 @@ static void key_menu(KEY_Code_t k)
 		menu_show();
 		return;
 	}
+	if (!s_menu_edit && !s_help.map && (k == KEY_ACT_AB || (k == KEY_ACT_EXIT && s_menu_all && !s_menu_num_len))) {
+		s_menu_num_len = 0;
+		s_menu_all = !s_menu_all;
+		if (!s_menu_all && s_menu_sec < 0)
+			s_menu_page_sel = SEC_TOP;
+		else if (s_menu_all && s_menu_sec < 0)
+			menu_select_row(all_before(s_menu_page_sel == SEC_TOP ? SEC_COUNT : s_menu_page_sel));
+		s_redraw = true;
+		return;
+	}
 
 	/* The current list's number, not a value being edited. MENU also accepts a shorter number. */
 	if (s_menu_num_len && d < 0) {
@@ -5649,7 +5726,8 @@ static void key_menu(KEY_Code_t k)
 	if (d >= 0 && !s_menu_edit) {
 		int n = s_menu_num_len ? s_menu_num * 10 + d : d;
 		int count = menu_count();
-		if (++s_menu_num_len >= UI_MenuDigits(count) || (s_menu_sec < 0 && n > 0)) {
+		if (++s_menu_num_len >= UI_MenuDigits(count) ||
+		    (n > 0 && (s_menu_all ? n * 10 > count : s_menu_sec < 0))) {
 			s_menu_num_len = 0;
 			menu_jump(n);
 		} else
@@ -5666,7 +5744,7 @@ static void key_menu(KEY_Code_t k)
 		return;
 	}
 
-	if (s_menu_sec < 0) {                /* the first page */
+	if (s_menu_sec < 0 && !s_menu_all) { /* the first page */
 		if (k == KEY_ACT_EXIT)
 			go(s_quick_assign ? SCREEN_QUICK : SCREEN_MAIN);
 		else if (k == KEY_ACT_MENU)
@@ -5708,9 +5786,9 @@ static void key_menu(KEY_Code_t k)
 		if (s_menu_edit)
 			menu_change(s_menu_sel, -dir);
 		else {
-			int n = sec_len(s_menu_sec) ? sec_len(s_menu_sec) : 1;
-			int r = (sec_row(s_menu_sec, s_menu_sel) + n + dir) % n;
-			s_menu_sel = sec_item(s_menu_sec, r);
+			int n = menu_count();
+			if (n)
+				menu_select_row((menu_row() + n + dir) % n);
 		}
 	} else if (s_menu_edit && s_menu_sel == M_BATCAL && s_bat_action == BAT_CAL_INPUT && (d >= 0 || k == KEY_STAR)) {
 		if (d >= 0) {
@@ -5822,7 +5900,7 @@ static bool key_holds(KEY_Code_t k)
 		return true;
 	if (s_screen == SCREEN_MENU && k == KEY_ACT_EXIT)
 		return menu_on_app() && !s_menu_del && !s_menu_num_len;
-	return s_screen == SCREEN_MAIN && (KEY_Digit(k) >= 0 || k == KEY_HASH || (k == KEY_ACT_AB && s_key_act[K_AB])
+	return s_screen == SCREEN_MAIN && (KEY_Digit(k) >= 0 || k == KEY_HASH || (k == KEY_ACT_AB && (s_fkey || s_key_act[K_AB]))
 	                                   || (k == KEY_ACT_VM && s_key_act[K_VM]) || (k == KEY_ACT_MENU && s_key_act[K_MENU] != KA_MENU_NONE));
 }
 
@@ -5958,6 +6036,7 @@ static const char HELP_MAIN[] =
 	"0  FM RADIO\n"
 	"#  SCAN\n"
 	"F MENU  SCAN LIST\n"
+	"F HOLD A/B  VFO FOCUS\n"
 	"F *  TONE SCAN\n"
 	"F UP/DN  SQUELCH\n"
 	"SHORT PRESS:\n"
@@ -6007,6 +6086,7 @@ static const char HELP_MAIN_PL[] =
 	"0  RADIO FM\n"
 	"#  SKAN\n"
 	"F MENU  LISTA SKANU\n"
+	"F+D" PL_L ". A/B VFO FOCUS\n"
 	"F *  SKAN TON" PL_O "W\n"
 	"F UP/DN  BLOK. SZUM" PL_O "W\n"
 	"KR" PL_O "TKIE NACI" PL_S "NI" PL_E "CIE:\n"
@@ -6166,10 +6246,7 @@ static void draw_help(void)
 		help_shortcuts();
 	UI_HelpAdd(lines);
 	if (s_help.from == SCREEN_ABOUT) {
-		if (s_about_page == ABOUT_LINKS) {
-			UI_HelpAdd(UI_Local("1  WEBSITE"));
-			UI_HelpAdd(UI_Local("2  COFFEE"));
-		} else if (MODULES_Find(MOD_SYSINFO))
+		if (s_about_page < ABOUT_WEBSITE && MODULES_Find(MOD_SYSINFO))
 			UI_HelpAdd(gSq3a.language ? "1  DANE SYSTEMU" : "1  SYSTEM INFO");
 		if (DEBUGGING && s_about_page == ABOUT_RADIO)
 			UI_HelpAdd(gSq3a.language ? "MENU  PRZE" PL_L PL_A "CZ DEBUG" : "MENU  TOGGLE DEBUG");
@@ -8493,7 +8570,8 @@ void APP_Tick(void)
 		go(SCREEN_MAIN);
 	}
 	bool mw_arrow = active_scan_arrow(k);
-	if (k != KEY_INVALID) {
+	bool display_key = (s_screen == SCREEN_MAIN && k == KEY_HASH) || focus_key(k);
+	if (k != KEY_INVALID && !display_key) {
 		DW_ManualActivity();
 		if (!mw_arrow && !key_keeps_call(k))
 			dw_end();                      /* keys act on the active side */
@@ -8515,7 +8593,8 @@ void APP_Tick(void)
 	}
 #if SETTINGS_ENABLE_SAVE
 	bool lamp_key = k == KEY_ACT_LAMP && (s_screen != SCREEN_MAIN || s_key_act[K_LAMP] == KA_LAMP);
-	if (k != KEY_INVALID && !lamp_key && !mw_arrow && !mw_pause_key(k) && !(s_screen == SCREEN_SCAN_LIST && s_mw_edit))
+	if (k != KEY_INVALID && !display_key && !lamp_key && !mw_arrow && !mw_pause_key(k) &&
+	    !(s_screen == SCREEN_SCAN_LIST && s_mw_edit))
 		save_soon();
 	if (s_fm_wait && (s_fm_wait = s_fm_wait > APP_TICK_MS ? (uint16_t)(s_fm_wait - APP_TICK_MS) : 0) == 0)
 		save_soon();                     /* the FM station has settled */
@@ -8526,7 +8605,8 @@ void APP_Tick(void)
 	lamp_tick();
 	if (k != KEY_INVALID && (k != KEY_EQUALS || s_screen == SCREEN_APP) && !ptt && !s_tx_swapped && !s_asc.replying) {
 		/* = is eq_tick's on the main screen; an app gets it as a key */
-		key_feedback();
+		if (!display_key)
+			key_feedback();
 		if (k == KEY_ACT_LAMP) {                 /* tap: the light, on the main screen what BUTTON MAP says */
 			if (s_screen != SCREEN_MAIN)
 				lamp_step();
@@ -8582,17 +8662,16 @@ void APP_Tick(void)
 				reboot_to_rescue();
 			}
 			if (base == KEY_ACT_UP || base == KEY_ACT_DOWN) {
-				if (base == KEY_ACT_UP && s_about_page > ABOUT_RADIO) {
+				uint8_t was = s_about_page;
+				if (base == KEY_ACT_UP && s_about_page > ABOUT_RADIO)
 					--s_about_page;
-					s_redraw = true;
-				} else if (base == KEY_ACT_DOWN && s_about_page < ABOUT_LINKS) {
+				else if (base == KEY_ACT_DOWN && s_about_page < ABOUT_COFFEE)
 					++s_about_page;
-					s_redraw = true;
-				}
-			} else if (s_about_page == ABOUT_LINKS && (k == KEY_1 || k == KEY_2)) {
-				s_about_coffee = k == KEY_2;
+				s_redraw |= was != s_about_page;
+			} else if (s_about_page >= ABOUT_WEBSITE && (k == KEY_1 || k == KEY_2)) {
+				s_about_page = k == KEY_2 ? ABOUT_COFFEE : ABOUT_WEBSITE;
 				s_redraw = true;
-			} else if (k == KEY_1 && s_about_page != ABOUT_LINKS && MODULES_Find(MOD_SYSINFO)) {
+			} else if (k == KEY_1 && s_about_page < ABOUT_WEBSITE && MODULES_Find(MOD_SYSINFO)) {
 				app_open(MODULES_Find(MOD_SYSINFO));       /* EXIT comes back to the same page */
 			} else if (DEBUGGING && s_about_page == ABOUT_RADIO && k == KEY_ACT_MENU) {
 				gDebug = !gDebug;

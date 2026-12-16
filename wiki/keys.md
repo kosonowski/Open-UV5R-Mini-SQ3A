@@ -23,6 +23,10 @@ These are the initial assignments, including when switching from factory firmwar
 
 In the Signal Level view, **UP** enables and narrows the zoom ruler. **DOWN** widens or hides it. **MENU** uses the current reading as its reference, and **EXIT** returns to the VFO.
 
+On the main screen, tap **# (F)** and hold **A/B** to toggle **VFO Focus**. The large panel shows the VFO receiving or transmitting, or the selected VFO when idle. Dual Watch and Multiwatch continue running.
+
+While browsing the menu, **A/B** switches between categories and **ALL ITEMS**. Type the number next to an item and press **MENU** to open it. On the **About** screen, use the arrows to reach each QR code on its own page.
+
 ## Quick Menu
 
 Hold and release **MENU** on the main screen. Press `1`–`9` or `0` to open the assigned setting or app. To change a shortcut, highlight its number with the arrow keys, press `#`, then select a menu item with **MENU**. `*` clears the highlighted shortcut. Pressing an empty number opens the picker.

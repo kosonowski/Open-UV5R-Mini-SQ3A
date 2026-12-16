@@ -2,6 +2,10 @@
 
 ## Niewydane
 
+- **VFO Focus** powiększa jeden VFO podczas Dual Watch i Multiwatch. Na ekranie głównym naciśnij **# (F)** i przytrzymaj **A/B**.
+- **A/B** w menu przełącza kategorie i jedną listę ze wspólną numeracją. Numer pozycji można wpisać na klawiaturze.
+- Strony **O radiu** pokazują kody QR projektu i wsparcia na osobnych ekranach dostępnych strzałkami.
+
 - **System → Styl oznaczeń → Wył.** ukrywa oznaczenia pod kanałem, zwiększa wysokość nazwy lub częstotliwości i pogrubia skalę S-metru.
 
 - Programator odświeża listę wydań po wejściu w Aktualizacje i po powrocie do karty. Pamięć podręczna przeglądarki nie opóźnia sprawdzenia, czy pojawiła się nowsza wersja.

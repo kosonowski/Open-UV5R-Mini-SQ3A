@@ -17,6 +17,7 @@
 //   node tests/watch_emu.mjs --about          About pages and build information
 //   node tests/watch_emu.mjs --system-menu    System navigation and battery calibration
 //   node tests/watch_emu.mjs --single-history Single VFO layout, activity and graph
+//   node tests/watch_emu.mjs --focus         VFO Focus during Dual Watch and Multiwatch
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -96,6 +97,49 @@ class Emu extends LineLink {
 
 
 const freqs = rows => rows.map(x => /freq (\S+)/.exec(x)[1]).filter((f, i, all) => i === 0 || f !== all[i - 1]);
+
+if (process.argv.includes('--focus')) {
+  const file = 'build/tmp/watch_focus.bin';
+  const image = Buffer.alloc(0x200000, 0xFF);
+  image.set(encodeChannel(newChannel({ name: 'FOCUS B', rx: 14535000, tx: 14475000, squelch: 3 })));
+  writeFileSync(file, image);
+  const r = new Emu(file, true, true, true);
+  const screen = async () => (await r.cmd('screen')).join('\n');
+  const toggle = async () => { await r.key('#'); await r.key('AB', 700); };
+  try {
+    await r.cmd('ping');
+    await r.setting('LANGUAGE', 0);
+    await r.setting('BAT SAVE', 0);
+    await r.setting('A/B', 1);
+    await r.setting('FREQUENCY', '145.350');
+    await r.setting('A/B', 0);
+    await r.setting('FREQUENCY', '145.200');
+    for (const [mode, title] of [[2, 'DUAL WATCH'], [3, 'MULTIWATCH VFO-B']]) {
+      await r.mode(mode);
+      const start = await r.up();
+      await r.control('RX 14535000 174');
+      while (!(await r.state()).includes('freq 145.350 RX') || !r.speaker) {
+        if (await r.up() - start > 5000) throw new Error(title + ' did not acquire the B signal');
+        await r.wait(100);
+      }
+      r.speakerChanges = [];
+      await toggle();
+      const focus = await screen();
+      const expected = mode === 2 ? '145.35' : 'FOCUSB';
+      check(focus.includes('LAST RX') && focus.replace(/\s/g, '').includes(expected),
+        title + ' shows the enlarged receiving VFO-B');
+      if (!focus.includes('LAST RX') || !focus.replace(/\s/g, '').includes(expected)) console.log(focus);
+      await toggle();
+      check(!(await screen()).includes('LAST TX'), title + ' returns to the two-VFO view');
+      check(r.speaker && !r.speakerChanges.includes(false), title + ' keeps the audible B signal through both toggles');
+      r.speakerChanges = undefined;
+      check((await r.row()).value === title && (await r.row('A/B')).value === 'A', title + ' and A/B selection are preserved');
+      await r.control('RX 0 0');
+      await r.mode(1);
+    }
+  } finally { r.end(); }
+  process.exit(bad ? 1 : 0);
+}
 
 if (process.argv.includes('--single-history')) {
   const image = Buffer.alloc(0x200000, 0xFF);
@@ -1264,7 +1308,7 @@ async function checkAbout() {
       await r.key('UP', 700);   // even a held UP at the first page stays in ABOUT
       const lines = await r.cmd('screen');
       const text = lines.join('\n');
-      expect(text.includes(radioTitle) && text.includes('1/3') && /\bNRFB?\b/.test(text),
+      expect(text.includes(radioTitle) && text.includes('1/4') && /\bNRFB?\b/.test(text),
         'ABOUT starts at the radio page');
       expect(info.version?.startsWith('SQ3A-') && text.includes(radioVersionLabel(info.version).toUpperCase()) &&
         text.includes(stampLabel) && text.includes(info.stamp), 'ABOUT shows the short version and the exact UTC stamp');
@@ -1274,7 +1318,7 @@ async function checkAbout() {
 
       await r.key('DOWN');
       const software = await screen();
-      expect(software.includes(softwareTitle) && software.includes('2/3') && software.includes('SQ3A EDITION'),
+      expect(software.includes(softwareTitle) && software.includes('2/4') && software.includes('SQ3A EDITION'),
         'DOWN shows the software page');
       expect(software.includes('ARTUR KOSONOWSKI') && software.includes('SQ3A.PL') &&
         software.includes('ARTUR@KOSONOWSKI.PL'), 'software shows the full SQ3A contact');
@@ -1285,39 +1329,39 @@ async function checkAbout() {
       await r.key('LAMP', 700);
       expect((await r.state()).includes('screen HELP'), 'the second page opens contextual help');
       await r.key('EXIT');
-      expect((await screen()).includes('2/3'), 'closing help restores SOFTWARE');
+      expect((await screen()).includes('2/4'), 'closing help restores SOFTWARE');
       await r.key('1');
       expect((await r.state()).includes('app SYSTEM_INFO'), '1 still opens SYSTEM INFO from SOFTWARE');
       expect((await screen()).includes(radioVersionLabel(info.version).toUpperCase()), 'SYSTEM INFO uses the same release label as ABOUT');
       await r.key('EXIT');
-      expect((await screen()).includes('2/3'), 'SYSTEM INFO returns to the previous page');
+      expect((await screen()).includes('2/4'), 'SYSTEM INFO returns to the previous page');
       await r.key('DOWN');
-      await r.key('DOWN', 700);   // even held DOWN stops at the QR page
       let links = await screen();
-      expect(links.includes('3/3') && links.includes(language ? 'STRONA WWW' : 'WEBSITE'),
-        'the last page shows the project website first');
+      expect(links.includes('3/4') && links.includes(language ? 'STRONA WWW' : 'WEBSITE'),
+        'the third page shows the project website');
       const website = await r.shot('about_qr_website_' + locale);
-      await r.key('2');
+      await r.key('DOWN');
+      await r.key('DOWN', 700);   // holding DOWN at the end stays on the coffee code
       links = await screen();
-      expect(links.includes('3/3') && links.includes(language ? 'POSTAW KAW' : 'BUY A COFFEE'),
-        '2 shows the coffee code');
+      expect(links.includes('4/4') && links.includes(language ? 'POSTAW KAW' : 'BUY A COFFEE'),
+        'DOWN shows the coffee code on its own page');
       const coffee = await r.shot('about_qr_coffee_' + locale);
       expect(website !== coffee, 'the two codes draw different pixel patterns');
       await r.key('LAMP', 700);
       expect((await r.state()).includes('screen HELP'), 'the QR page opens contextual help');
       await r.key('EXIT');
       expect((await screen()).includes(language ? 'POSTAW KAW' : 'BUY A COFFEE'), 'help keeps the selected code');
-      await r.key('1');
+      await r.key('UP');
       expect((await r.state()).includes('screen ABOUT') && (await r.shot('about_qr_return_' + locale)) === website,
-        '1 restores the website code on the QR page');
+        'UP restores the website QR page');
       await r.key('UP');
-      expect((await screen()).includes('2/3'), 'UP returns from QR to software');
+      expect((await screen()).includes('2/4'), 'UP returns from QR to software');
       await r.key('UP');
-      expect((await screen()).includes('1/3'), 'UP returns to the radio page');
+      expect((await screen()).includes('1/4'), 'UP returns to the radio page');
       await r.key('EXIT');
       expect((await r.state()).includes('screen MENU'), 'EXIT returns to the menu');
       await r.key('MENU');
-      expect((await screen()).includes('1/3'), 'reopening ABOUT starts at the radio page');
+      expect((await screen()).includes('1/4'), 'reopening ABOUT starts at the radio page');
     } finally { r.end(); }
   }
 }
