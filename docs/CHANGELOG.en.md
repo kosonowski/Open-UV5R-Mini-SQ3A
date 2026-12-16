@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The radio mutes FM squelch tails sooner, including on channels that use CTCSS only for transmit.
+
 - **Repeaters** is now installed by default as an external add-on. Moving an older built-in copy frees 32 KiB of main flash. The installer reports the 76 KiB built-in app limit for the current layout.
 
 - **Large Names** supports the VFO icon strip style, S-meter visibility and style, and the dBm reading. The active VFO can use a navy or daylight-blue background, or dim the other side.

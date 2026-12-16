@@ -47,7 +47,7 @@ static void squelch_levels(uint32_t freq);
 /* the end of a transmission (squelch tail): the audio cut ahead of the squelch closing, see tail_cut() */
 static bool     s_cut;
 static uint16_t s_sig_avg;                    /* the RSSI of what is being heard, 8ths */
-static uint8_t  s_gone;                       /* 10 ms steps it has looked gone (under the open level, the chip open: a dip) */
+static uint8_t  s_gone;                       /* consecutive 10 ms steps of signal loss or FM noise */
 
 /* ------------------------------------------------------------------------------------------- bands
  * The stock app sorts a frequency into five bands (sub_01E3F682 / sub_01E3F6AA) and switches the front end by band
@@ -832,48 +832,35 @@ static void beep_end(void)
 	}
 }
 
-/* The squelch tail (Sean, 2026-12-02: a loud rush for half a second when the other station stops). The chip's squelch
- * closes late, and we wait 150 ms more before believing it, so the speaker played the noise all that time. Once the
- * chip's squelch has closed, the audio alone is muted 30 ms later (unless the RSSI says a signal is still there), while
- * the state stays open for the 150 ms so scan and dual watch see no difference. While the chip's squelch is open the
- * level has to stay 8 dB under what has been heard for 100 ms before the audio is muted: a dip of a few ticks is a
- * fading voice (2026-12-04: 30 ms of it chopped a signal that was still there, while the green LED said RX), a loss
- * that lasts is the station gone and the chip not caught up yet. A signal back above the level is heard again, and one
- * that stays far weaker (about 30 dB at once) with the squelch still open is taken as the new level after 600 ms (as in 1.0.21): without that,
- * the rest of its transmission stayed muted.
- *
- * The level is compared with what has been heard, never with REG_78's open level: on a radio (2026-12-05) the RSSI
- * read a step or more under that level with a strong signal, and a 100 ms compare against it muted the whole signal.
- * The average is held while the audio is cut, so a station that comes back is heard at once. */
+/* Sample the FM noise directly against the chip's close threshold. The hardware squelch can still report
+ * a carrier during the burst, and RSSI alone cannot distinguish it from a clear signal. Give noise and
+ * a confirmed squelch closure 30 ms, and an RSSI dip with the squelch still open 100 ms. Hold the RSSI
+ * reference during a dip. If the carrier survives at a lower level without noise for 600 ms, adopt it.
+ * The receive state has its own timers for scan and watch. Keeping this out of RADIO_Tick saves flash. */
 #define TAIL_LOSS_TICKS 10u
 #define TAIL_WEAKER_TICKS 60u
 #define CTCSS_MUTE_TICKS 5u
-static void tail_cut(bool sq, bool tone_lost)
+static __attribute__((noinline)) void tail_cut(bool sq, bool tone_lost)
 {
-	uint8_t o, c;
-	bool drop, faded, cut;
-
-	sq_levels(&o, &c);
-	faded = s_demod == D_FM && s_rssi + 16u <= s_sig_avg / 8u;   /* 8 dB under what has been heard */
-	drop = faded && s_rssi < o;
-	if (sq) {                            /* the chip says a signal is there: a dip is not the station gone */
-		if (!s_cut)                      /* held while cut: the level a station has to come back to */
-			s_sig_avg = s_sig_avg ? (uint16_t)(s_sig_avg - s_sig_avg / 8u + s_rssi) : (uint16_t)(s_rssi * 8u);
-		s_gone = faded ? (s_gone < 255u ? (uint8_t)(s_gone + 1u) : s_gone) : 0;
-		if (s_gone >= TAIL_WEAKER_TICKS) {
-			s_sig_avg = (uint16_t)(s_rssi * 8u);
-			s_gone = 0;
-		}
-		cut = s_gone >= TAIL_LOSS_TICKS;
-	} else {
-		if (s_rssi >= o && !drop) {      /* closed, but the level says a carrier is still there (a fade, not a tail) */
-			s_gone = 0;
-			s_sig_avg = s_sig_avg ? (uint16_t)(s_sig_avg - s_sig_avg / 8u + s_rssi) : (uint16_t)(s_rssi * 8u);
-		} else if (s_gone < 255u)
-			s_gone++;
-		cut = s_gone >= 3u;
+	bool lost = !sq && s_rssi < (BK4819_ReadRegister(BK4819_REG_78) >> 8);
+	unsigned delay = sq ? TAIL_LOSS_TICKS : 3u;
+	if (s_demod == D_FM) {
+		if ((BK4819_ReadRegister(BK4819_REG_65) & 0x7Fu) > ((BK4819_ReadRegister(BK4819_REG_4F) >> 8) & 0x7Fu)) {
+			lost = true;
+			delay = 3u;
+		} else if (sq)
+			lost = s_rssi + 16u <= s_sig_avg / 8u;    /* 8 dB under the received level */
 	}
-	cut |= tone_lost;                    /* silence the speaker before tone squelch releases the channel */
+	if (!lost) {
+		s_gone = 0;
+		s_sig_avg = (uint16_t)(s_sig_avg - s_sig_avg / 8u + s_rssi);
+	} else if (s_gone < TAIL_WEAKER_TICKS - 1u) {
+		s_gone++;
+	} else if (delay == TAIL_LOSS_TICKS) {
+		s_sig_avg = (uint16_t)(s_rssi * 8u);
+		s_gone = 0;
+	}
+	bool cut = tone_lost || s_gone >= delay;
 	if (cut != s_cut) {
 		s_cut = cut;
 		if (!s_beep_ms)

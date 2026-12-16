@@ -275,6 +275,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] TIMER: start it, EXIT, open TIMER again: it shows the time still running and keeps counting (the app takes the clocks back)
 - [ ] DTMF: hold PTT and press a digit, * or #: the tone goes out while the key is down (1.0.20 sent none)
 - [ ] RX tail: on a channel with receive CTCSS and squelch above 0, drop the tone with the carrier still on. The speaker should mute before the receiver lets go of the channel. Listen for interruptions on weaker signals and compare in Dual Watch and Multiwatch.
+- [ ] FM RX tail with CTCSS on transmit only: receive SR3PO on A in Multiwatch and listen to the end of several calls. Repeat on a scanned B channel. Compare the noise burst and check that weak but understandable speech still plays without interruptions.
 - [ ] Large Names: change VFO Highlight between Dim and Background and select each VFO. Check readability in night and daylight palettes and check that RX and TX keep their own colors.
 - [ ] An app that transmits (SPECTRUM or a game keys through its own leave, TONECALL): left with EXIT while it is keyed, the
   transmission ends with it, the red LED goes out and receive comes back

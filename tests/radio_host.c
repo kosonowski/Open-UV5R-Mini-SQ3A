@@ -571,6 +571,42 @@ int main(void)
 		      "a steady signal a step under the open level is heard (the two are not one scale)");
 		rssi = 20;
 		ticks(20);
+
+		/* TX-only CTCSS: the FM noise rises before the hardware squelch closes.
+		 * The signal level can still look strong during the burst. */
+		gVfo.tx_tone = 885;
+		at(43920000u);
+		regs[BK4819_REG_4F] = 0x2928;
+		rssi = 180;
+		ticks(10);
+		CHECK(!gVfo.rx_tone && af == BK4819_AF_FM, "the receiver is open without an RX tone");
+		regs[BK4819_REG_65] = 0x38;
+		ticks(2);
+		CHECK(af == BK4819_AF_FM, "a 20 ms burst does not cut FM audio");
+		ticks(1);
+		CHECK(af == BK4819_AF_MUTE && RADIO_State() == RADIO_RX_OPEN && RADIO_Carrier(),
+		      "30 ms of FM noise mutes the speaker before releasing the channel");
+		ticks(65);
+		CHECK(af == BK4819_AF_MUTE, "noise stays muted while the chip reports a carrier");
+		regs[BK4819_REG_65] = 0x20;
+		ticks(1);
+		CHECK(af == BK4819_AF_FM, "clear audio returns as soon as the noise subsides");
+		rssi = 156;
+		ticks(9);
+		CHECK(af == BK4819_AF_FM, "a brief RSSI dip keeps the speaker open");
+		ticks(1);
+		CHECK(af == BK4819_AF_MUTE, "a falling RSSI cannot pull its reference down during the 100 ms hold");
+		ticks(50);
+		CHECK(af == BK4819_AF_FM, "a lower clear carrier becomes the new reference at 600 ms");
+		RADIO_Monitor(true);
+		regs[BK4819_REG_65] = 0x38;
+		ticks(8);
+		CHECK(af == BK4819_AF_FM, "monitor keeps the audio open even above the FM noise threshold");
+		regs[BK4819_REG_65] = 0;
+		RADIO_Monitor(false);
+		gVfo.tx_tone = 0;
+		rssi = 20;
+		ticks(20);
 	}
 
 	/* scan timing: hop every dwell, the three resume modes */
