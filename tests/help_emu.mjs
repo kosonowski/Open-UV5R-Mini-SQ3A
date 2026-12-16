@@ -62,8 +62,12 @@ const first = await r.shot('first');
 const firstText = await r.screen();
 const pages = Number(/1\/(\d+)[^0-9]/.exec(firstText)?.[1]);
 assert(pages > 2 && pages < 12, 'help shows a page counter');
-check(firstText.includes('YOUR BUTTONS:') && /1 =[^|]*NONE/.test(firstText) && firstText.includes('7 MENU'),
-  'the first page includes inactive and active numbered shortcuts');
+check(firstText.includes('YOUR BUTTONS:') && /1 =[^|]*NONE/.test(firstText) && firstText.includes('7 MENU') &&
+      firstText.includes('8 *'), 'the first page includes all eight configurable shortcuts');
+await r.key('8');
+check((await r.state()).includes('screen MENU') && (await r.screen()).includes('* PRESS'),
+  'digit 8 opens the star assignment editor');
+await r.key('EXIT');
 
 await r.key('1');
 check((await r.state()).includes('screen MENU') && (await r.screen()).includes('= PRESS'),
@@ -124,22 +128,23 @@ await r.key('EXIT');
 check((await r.state()).includes('app WEATHER'), 'app help returns to the app');
 await r.key('EXIT');
 check(await r.setting('LANGUAGE', 'POLSKI', 'APPEARANCE') === 'POLSKI', 'Polish help selected');
-for (const key of ['MENU', '7', '2', '9']) await r.key(key);
-check((await r.screen()).includes('WERSJA MENU'), 'the selected System row is Menu Version');
-for (const key of ['MENU', 'DOWN', 'MENU']) await r.key(key);
+for (const key of ['MENU', '6', 'UP', 'UP', 'UP', 'MENU']) await r.key(key);
+check((await r.screen()).includes('WERSJA MENU'), 'the selected Appearance row is Menu Version');
+await r.key('DOWN');
+await r.key('MENU');
 check((await r.screen()).replace(/\s/g, '').includes('V1KLASYCZNE'), 'Classic editor selected');
 await r.key('EXIT');
 await r.key('EXIT');
 await r.key('LAMP', 900);
 await r.shot('pl');
 check((await r.screen()).includes('TWOJE SKR'), 'the numbered shortcut page is translated');
-await r.key('6');
+await r.key('8');
 const classic = await r.screen();
-check((await r.state()).includes('screen MENU') && classic.includes('06/07') && classic.includes('V/M PRZYTRZ'),
-  'digit 6 opens the Polish Classic editor for V/M hold');
+check((await r.state()).includes('screen MENU') && classic.includes('08/08') && classic.includes('* KR'),
+  'digit 8 opens the Polish Classic editor for the star press');
 await r.key('UP');
 await r.key('EXIT');
-check((await r.state()).includes('screen HELP') && (await r.row('V/M HOLD')).value === 'SIGNAL LEVEL',
+check((await r.state()).includes('screen HELP') && (await r.row('* PRESS')).value === 'NEXT ZONE',
   'Classic also discards a cancelled draft');
 r.end();
 console.log(bad ? `help_emu: ${bad} failed` : 'help_emu: all passed');

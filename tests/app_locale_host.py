@@ -8,13 +8,14 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 TEST = r'''
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
 #include "store/sq3a.h"
 #include "ui/lang.h"
 
 Sq3aPrefs_t gSq3a;
 
-int main(void)
+int main(int argc, char **argv)
 {
     static const char help[] = "UP  +\nDOWN  -\nV/M  X\nA/B  /\n*  POINT\nMENU  =\n#  CLEAR\nEXIT  BACK/LEAVE";
     static const char other_help[] = "OTHER HELP";
@@ -62,6 +63,22 @@ int main(void)
     assert(UI_AppText(firmware_text) == firmware_text);  /* the app has its own PL/EN switch */
     UI_AppTextScope(0, 0, 0);
     assert(UI_AppText(firmware_text) == firmware_text);
+
+    assert(argc == 2);
+    FILE *catalogue = fopen(argv[1], "rb");
+    assert(catalogue);
+    char phrase[256];
+    while (fgets(phrase, sizeof phrase, catalogue)) {
+        char *translated = strchr(phrase, '\t');
+        assert(translated);
+        *translated++ = 0;
+        char *end = strchr(translated, '\n');
+        assert(end);
+        *end = 0;
+        UI_AppTextScope("CALC", (uintptr_t)phrase, (unsigned)strlen(phrase) + 1u);
+        assert(!strcmp(UI_AppText(phrase), translated));
+    }
+    fclose(catalogue);
     return 0;
 }
 '''
@@ -71,9 +88,19 @@ with TemporaryDirectory() as work:
     source = Path(work) / 'test.c'
     exe = Path(work) / 'test-app-locale.exe'
     source.write_text(TEST, encoding='ascii')
+    phrases = Path(work) / 'phrases.tsv'
+    glyphs = str.maketrans('ĄĆĘŁŃÓŚŹŻ', ''.join(chr(code) for code in range(0x80, 0x89)))
+    catalog = ROOT / 'apps/sq3a/localization/phrases-pl.tsv'
+    rows = []
+    for line in catalog.read_text(encoding='utf-8').splitlines():
+        if line and not line.startswith('//'):
+            key, value = line.split('\t')
+            rows.append(key + '\t' + value.upper().translate(glyphs) + '\n')
+    phrases.write_bytes(''.join(rows).encode('latin1'))
+
     for debugging in (0, 1):
         subprocess.run(['gcc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-DSPLIT_IMAGE=1',
                         f'-DDEBUGGING={debugging}', '-Isrc', str(source), 'src/ui/lang.c', '-o', str(exe)],
                        cwd=ROOT, check=True)
-        subprocess.run([exe], check=True)
-print('app_locale_host: verified Polish and English, debug labels, legacy help and user data')
+        subprocess.run([exe, phrases], check=True)
+print('app_locale_host: verified Polish and English, debug labels, app phrases, legacy help and user data')

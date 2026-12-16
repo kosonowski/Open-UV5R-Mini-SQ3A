@@ -47,6 +47,16 @@ def pool_lines(values, uppercase=True):
     return ['\t' + literal(value, uppercase)[:-1] + r'\000"' for value in values]
 
 
+def packed_offsets(name, values, bits):
+    packed = 0
+    for index, value in enumerate(values):
+        packed |= value << (index * bits)
+    # An extra byte and the C string terminator let the decoder read three bytes at the end.
+    data = packed.to_bytes((len(values) * bits + 7) // 8 + 1, 'little')
+    chunks = ('\t' + quoted(data[i:i + 24]) for i in range(0, len(data), 24))
+    return [f'static const uint8_t {name}[] =', *chunks, ';']
+
+
 def generate_labels():
     glyphs = dict(zip(('A', 'C', 'E', 'L', 'N', 'O', 'S', 'Z_ACUTE', 'Z_DOT'), GLYPHS))
     row_pattern = r'^LABEL\("(?:[^"\\]|\\.)*",\s*(.*?)\)(?=[ \t]*$)|^(#(?:if DEBUGGING|endif))$'
@@ -66,14 +76,8 @@ def generate_labels():
     bits = max(1, (size - 1).bit_length())
 
     def offset_data(values):
-        packed = 0
-        for index, value in enumerate(values):
-            packed |= offsets[value] << (index * bits)
-        # One extra byte and the C string terminator let the decoder read three bytes at the end.
-        data = packed.to_bytes((len(values) * bits + 7) // 8 + 1, 'little')
         return [f'#define LABEL_OFFSET_COUNT {len(values)}u',
-                'static const uint8_t label_offsets[] =',
-                *('\t' + quoted(data[i:i + 24]) for i in range(0, len(data), 24)), ';']
+                *packed_offsets('label_offsets', [offsets[value] for value in values], bits)]
 
     regular = []
     debug_only = False
@@ -164,9 +168,12 @@ def generate():
     pool = pool_lines(pool)
     lines.append('static const char app_phrase_text[] =')
     lines.extend('\t' + row for row in pool[:-1])
-    lines.extend(['\t' + pool[-1] + ';', '', 'static const AppPhrase_t app_phrases[] = {'])
-    lines.extend(f'\t{{ {key}, {value} }},' for key, value in pairs)
-    return '\n'.join([*lines, '};', '#endif', ''])
+    bits = max(1, (max(pos, size) - 1).bit_length())
+    lines.extend(['\t' + pool[-1] + ';', '',
+                  f'#define APP_PHRASE_COUNT {len(pairs)}u',
+                  f'#define APP_PHRASE_OFFSET_BITS {bits}u'])
+    lines.extend(packed_offsets('app_phrase_offsets', [offset for pair in pairs for offset in pair], bits))
+    return '\n'.join([*lines, '#endif', ''])
 
 
 def main():

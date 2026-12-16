@@ -7,6 +7,7 @@
 
 #define SQ3A_PREFS_ADDR (STORE_LO + 9u * CHANNEL_SIZE)  /* SQL1 record; language at byte 4 */
 #define SQ3A_REPEATER_PREFS_ADDR (STORE_LO + 17u * CHANNEL_SIZE)
+#define SQ3A_STAR_PREFS_ADDR (STORE_LO + 21u * CHANNEL_SIZE) /* short star action and app shortcut */
 #define SQ3A_DW_RESUME_MAX 15u
 #define SQ3A_MW_RESUME_MAX 30u
 #define SQ3A_MW_SKIP_MAX 30u

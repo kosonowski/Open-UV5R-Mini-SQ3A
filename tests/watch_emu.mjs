@@ -1717,9 +1717,12 @@ if (process.argv.includes('--zone-buttons')) {
   for (const zoned of [true, false]) {
     const image = Buffer.alloc(0x200000, 0xFF);
     fixtures.forEach((ch, i) => image.set(encodeChannel(newChannel(ch)), i * 32));
-    if (zoned)
+    if (zoned) {
       image.set(encodeZones([{ name: 'ALFA', members: [0] }, { name: 'EMPTY', members: [] },
         { name: 'BRAVO', members: [2, 3] }]), 0xC000);
+      // Older codeplugs can have a zero-filled area with no star assignment marker.
+      image.fill(0, 0xAAA0, 0xAAA3);
+    }
     const path = `build/tmp/watch_zone_buttons_${zoned}_${process.pid}.bin`;
     writeFileSync(path, image);
     const r = new Emu(path, true, true);
@@ -1740,6 +1743,7 @@ if (process.argv.includes('--zone-buttons')) {
         continue;
       }
       check(await at('145.200'), 'the third V/M position opens the first populated zone');
+      check((await r.row('* PRESS')).value === 'NEXT ZONE', 'star defaults to the next zone');
       await r.key('UP');
       check(await at('145.200'), 'UP stays inside the selected zone');
       const actions = await readOptions(r, await r.row('A/B HOLD'));
@@ -1777,12 +1781,28 @@ if (process.argv.includes('--zone-buttons')) {
       await r.key('VM');
       check(await at('146.350'), 'V/M returns from zone mode to the saved VFO frequency');
 
+      await r.key('VM');
+      await r.key('VM');
+      const starOptions = await readOptions(r, await r.row('* PRESS'));
+      check(await r.setting('* PRESS', starOptions.indexOf('W/N')) === 'W/N', 'the short star press is editable');
+      const initialBandwidth = (await r.row('BANDWIDTH')).value;
+      await r.key('*');
+      const bandwidth = (await r.row('BANDWIDTH')).value;
+      check(bandwidth !== initialBandwidth && await at('145.200'), 'a short star press changes bandwidth on the current channel');
+      await r.key('*', 1300);
+      await r.key('*');
+      check((await r.row('BANDWIDTH')).value === bandwidth, 'holding star still locks the reassigned short press');
+      await r.key('*', 1300);
+
       const saved = `build/tmp/watch_zone_keys_saved_${process.pid}.bin`;
       await r.save(saved);
       const reboot = new Emu(saved, true);
       try {
-        check((await reboot.row('A/B HOLD')).value === 'NEXT ZONE' && (await reboot.row('V/M HOLD')).value === 'REVERSE',
-          'the new and existing shortcut assignments both survive a reboot');
+        check((await reboot.row('* PRESS')).value === 'W/N' && (await reboot.row('A/B HOLD')).value === 'NEXT ZONE' &&
+              (await reboot.row('V/M HOLD')).value === 'REVERSE', 'the star assignment and existing shortcuts survive a reboot');
+        await reboot.setting('* PRESS', starOptions.indexOf('NEXT ZONE'));
+        await reboot.key('*');
+        check((await reboot.state()).includes('freq 145.400 RX'), 'the star key can be restored to switching zones');
       } finally { reboot.end(); }
     } finally { r.end(); }
   }

@@ -10,7 +10,7 @@ codes are in `src/driver/keyboard.h` and the actions in `src/app/keys.h`.
 | `MENU` | open the menu; in the menu, edit and confirm; in frequency entry, accept | Quick Menu, or the action set in BUTTON MAP |
 | `UP` and `DOWN` | step up and down; move in the menu | the action set in BUTTON MAP |
 | `EXIT` | cancel an entry; leave the menu | |
-| `*` | Next zone in channel mode. In VFO mode or with no zones, changes bandwidth. | key lock |
+| `*` | Next zone by default. In VFO mode or with no zones, changes bandwidth. The short press is configurable in Button Map. | key lock |
 | `#` | the F key: a tap turns it on and off | scan |
 | `A/B` | side A or B | opens the watch mode picker |
 | `V/M` | Cycle through VFO, all channels and zone mode | opens the live S-units and dBm view |
@@ -141,8 +141,8 @@ takes a space and `. / + # * ( )`. While typing, `#` is the field's own F key, n
 
 ## The button map
 
-MENU then SYSTEM then BUTTON MAP sets what seven key gestures do on the main screen: `=` pressed, `=`
-pressed twice, `=` held, the flashlight key pressed, and `A/B`, `V/M` and `MENU` held. The choices are
+MENU then SYSTEM then BUTTON MAP sets what eight key gestures do on the main screen: `=` pressed, `=`
+pressed twice, `=` held, the flashlight and star keys pressed, and `A/B`, `V/M` and `MENU` held. The choices are
 the actions (MONITOR, SCAN, A/B, VFO/MR, W/N, POWER, LAMP, WATCH MODE MENU, NEXT WATCH MODE, KEY LOCK, SQUELCH +, SQUELCH -,
 REVERSE, CH TO VFO) and every app in the radio. A key held with nothing set works as a press. An app that
 was deleted shows as NO SUCH APP.

@@ -1332,10 +1332,11 @@ static const uint8_t KA_IDS[] = { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA
                                   KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO, KA_SCAN_LIST, KA_DAYLIGHT, KA_QUICK,
                                   KA_WATCH_MENU, KA_SIGNAL, KA_ZONE };    /* as L_KEYACT */
 #define KA_N ((int)sizeof KA_IDS)
-enum { K_EQ, K_EQ2, K_EQHOLD, K_LAMP, K_AB, K_VM, K_MENU, K_COUNT };
+/* The seven original gestures keep their positions in MODE_REC and the stock settings. */
+enum { K_EQ, K_EQ2, K_EQHOLD, K_LAMP, K_AB, K_VM, K_MENU, K_LEGACY_COUNT, K_STAR = K_LEGACY_COUNT, K_COUNT };
 static const uint8_t KEY_DEFAULTS[K_COUNT] = {
 	[K_EQ2] = KA_SCAN_LIST, [K_EQHOLD] = KA_MONITOR, [K_LAMP] = KA_LAMP,
-	[K_AB] = KA_WATCH_MENU, [K_VM] = KA_SIGNAL, [K_MENU] = KA_QUICK,
+	[K_AB] = KA_WATCH_MENU, [K_VM] = KA_SIGNAL, [K_MENU] = KA_QUICK, [K_STAR] = KA_ZONE,
 };
 static uint8_t s_key_act[K_COUNT];
 static uint8_t s_key_sub[K_COUNT];       /* a key set to an app: 0 opens it, 1-4 its shortcut (APP_SHORTCUTS) */
@@ -1475,7 +1476,8 @@ static const char *const L_MENU_TEXT[] = { "STANDARD", "LARGE" };
 #define M_SIGNAL_STYLE (M_RX_LEVEL + 1)
 #define M_BT_LINK      (M_SIGNAL_STYLE + 1)
 #define M_BT_BONDS     (M_BT_LINK + 1)
-#define M_COUNT        (M_BT_BONDS + 1)
+#define M_STAR_PRESS   (M_BT_BONDS + 1)
+#define M_COUNT        (M_STAR_PRESS + 1)
 
 #define EXTRA_ITEM(id) [id - M_MENU_VERSION]
 static const SetItem_t EXTRA_ITEMS[] = {
@@ -1497,6 +1499,7 @@ static const SetItem_t EXTRA_ITEMS[] = {
 	EXTRA_ITEM(M_RX_LEVEL)      = CHOICES("RX LEVELING", &gSq3a.rx_level, 2, L_ONOFF),
 	EXTRA_ITEM(M_SIGNAL_STYLE)  = CHOICES("S-METER STYLE", &gSq3a.signal_style, 3, L_SIGNAL_STYLE),
 };
+static const SetItem_t STAR_PRESS_ITEM = BUTTON("* PRESS", K_STAR);
 #undef NUMBER
 #undef BUTTON
 #undef CHOICES
@@ -1509,6 +1512,8 @@ static const SetItem_t *menu_setting(int id)
 		it = &SET_ITEMS[id - M_SET0];
 	else if (id >= M_MENU_VERSION && id < M_BT_LINK)
 		it = &EXTRA_ITEMS[id - M_MENU_VERSION];
+	else if (id == M_STAR_PRESS)
+		return &STAR_PRESS_ITEM;
 	else
 		return 0;
 	return it->var ? it : 0;
@@ -1541,7 +1546,7 @@ static const uint8_t SEC_SYS[] = {
 	M_REGION, M_TXLOCK, M_PCINST,
 };
 #define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
-static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
+static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27), M_STAR_PRESS };
 static const uint8_t SEC_BT[] = { SI(29), M_BT_PAIR, M_BLE_COMPAT, M_BT_LINK, M_BT_BONDS };
 
 /* APPS and BLUETOOTH: one row per app found in flash (module/loader.h); menu ids M_APP0 + n, the radio apps first,
@@ -1715,15 +1720,15 @@ static bool mode_save(void)
 	uint8_t r[CHANNEL_SIZE] = { 'M', a, b, (uint8_t)('M' + a + b), (uint8_t)(s_vfo_mode[0] >> 8), (uint8_t)(s_vfo_mode[1] >> 8) }, was[CHANNEL_SIZE];
 	bool same = true;
 
-	for (unsigned i = 0; i < K_COUNT; i++)
+	for (unsigned i = 0; i < K_LEGACY_COUNT; i++)
 		r[6u + i] = (uint8_t)(s_key_act[i] + 1u);
-	r[6u + K_COUNT] = 'K';
+	r[6u + K_LEGACY_COUNT] = 'K';
 	r[14] = s_zone[0];
 	r[15] = s_zone[1];
 	r[16] = 'Z';
-	for (unsigned i = 0; i < K_COUNT; i++)
+	for (unsigned i = 0; i < K_LEGACY_COUNT; i++)
 		r[17u + i] = s_key_sub[i];       /* which of the app's shortcuts */
-	r[17u + K_COUNT] = 'S';
+	r[17u + K_LEGACY_COUNT] = 'S';
 	r[25] = s_active_scan ? 2u : s_one;
 	r[26] = 'V';
 	if (s_aprs_freq) {
@@ -1765,22 +1770,22 @@ static unsigned key6(uint8_t a) { return a + 1u <= 63u ? a + 1u : 0u; }
  * have; a key whose code isn't what the record would have written was changed since by an older system: that one wins. */
 static void keys_load(const uint8_t c[])
 {
-	uint8_t k[K_COUNT + 1u];
+	uint8_t k[K_LEGACY_COUNT + 1u];
 
 	if (!gAppsFlashOk)
 		return;
 	EXTFLASH_Read(MODE_REC + 6u, k, sizeof k);
-	if (k[K_COUNT] != 'K')
+	if (k[K_LEGACY_COUNT] != 'K')
 		return;
-	for (unsigned i = 0; i < K_COUNT; i++)
+	for (unsigned i = 0; i < K_LEGACY_COUNT; i++)
 		if (k[i] && k[i] != 0xFFu && k[i] - 1u <= KA_ZONE && key6((uint8_t)(k[i] - 1u)) == c[i])
 			s_key_act[i] = (uint8_t)(k[i] - 1u);
 	{
-		uint8_t sub[K_COUNT + 1u];
+		uint8_t sub[K_LEGACY_COUNT + 1u];
 
 		EXTFLASH_Read(MODE_REC + 17u, sub, sizeof sub);
-		if (sub[K_COUNT] == 'S')
-			for (unsigned i = 0; i < K_COUNT; i++)
+		if (sub[K_LEGACY_COUNT] == 'S')
+			for (unsigned i = 0; i < K_LEGACY_COUNT; i++)
 				if (sub[i] <= 4u && k[i] && s_key_act[i] == (uint8_t)(k[i] - 1u))
 					s_key_sub[i] = sub[i];
 	}
@@ -1932,7 +1937,21 @@ static bool set_setting(const SetItem_t *it, int at)
 		light_wake();
 		return true;
 	}
+#if SETTINGS_ENABLE_SAVE
+	uint8_t star_sub = s_key_sub[K_STAR];
+#endif
 	set_to(it, at);
+#if SETTINGS_ENABLE_SAVE
+	if (it->var == &s_key_act[K_STAR] && gAppsFlashOk &&
+	    (was != *it->var || star_sub != s_key_sub[K_STAR])) {
+		const uint8_t r[] = { '*', *it->var, s_key_sub[K_STAR] };
+		if (STORE_PutSettings(SQ3A_STAR_PREFS_ADDR, r, sizeof r)) {
+			*it->var = was;
+			s_key_sub[K_STAR] = star_sub;
+			return false;
+		}
+	}
+#endif
 	if ((uintptr_t)it->var - (uintptr_t)&gSq3a < sizeof gSq3a) {
 		if (*it->var == was)
 			return true;
@@ -4064,7 +4083,6 @@ static __attribute__((noinline)) void key_main(KEY_Code_t k)
 		return;
 	k = KEY_BASE(k);                     /* while typing or scanning, a held key is the key */
 	d = KEY_Digit(k);
-	bool zone_key = k == KEY_STAR && s_mr && s_zones;
 	if (s_fkey && !s_entry_len && !s_tscan && !SCAN_Active()) {
 		s_fkey = false;
 		if (key_fn(k, false))
@@ -4076,10 +4094,12 @@ static __attribute__((noinline)) void key_main(KEY_Code_t k)
 		key_note("SCAN STOPPED");
 		return;
 	}
+	if (k == KEY_STAR && !s_entry_len && (s_key_act[K_STAR] != KA_ZONE || (s_mr && s_zones))) {
+		key_do(K_STAR);
+		return;
+	}
 	if (SCAN_Active()) {
-		if (zone_key)
-			key_memory(true);
-		else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
+		if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
 			scan_start(k == KEY_ACT_UP ? +1 : -1);
 		else if (k == KEY_0) {           /* stopped on one: not this one again */
 			if (SCAN_Holding()) {
@@ -4145,8 +4165,6 @@ static __attribute__((noinline)) void key_main(KEY_Code_t k)
 		go(SCREEN_MENU);
 	} else if (k == KEY_ACT_LAMP)
 		lamp_step();
-	else if (zone_key)
-		key_memory(true);
 	else if (k == KEY_ACT_VM)
 		key_memory(false);
 	else if (k == KEY_ACT_BW)
@@ -6230,7 +6248,6 @@ static const char HELP_MAIN[] =
 	"F UP/DN  SQUELCH\n"
 	"SHORT PRESS:\n"
 	"#  F\n"
-	"*  ZONE\n"
 	"WHILE SCANNING:\n"
 	"0  SKIP\n"
 	"1  UNSKIP\n"
@@ -6280,7 +6297,6 @@ static const char HELP_MAIN_PL[] =
 	"F UP/DN  BLOK. SZUM" PL_O "W\n"
 	"KR" PL_O "TKIE NACI" PL_S "NI" PL_E "CIE:\n"
 	"#  F\n"
-	"*  STREFA\n"
 	"PODCZAS SKANU:\n"
 	"0  POMI" PL_N "\n"
 	"1  COFNIJ POM.\n"
@@ -6354,8 +6370,8 @@ static const char HELP_MW_EDIT_PL[] =
 
 static void help_shortcuts(void)
 {
-	static const char *const keys[K_COUNT] = { "1 =", "2 X2 =", "3 HOLD =", "4 LAMP", "5 A/B", "6 V/M", "7 MENU" };
-	_Static_assert(K_COUNT + 2u == UI_HELP_ROWS, "the editable shortcuts fill the first help page");
+	static const char *const keys[K_COUNT] = { "1 =", "2 X2 =", "3 HOLD =", "4 LAMP", "5 A/B", "6 V/M", "7 MENU", "8 *" };
+	_Static_assert(K_COUNT + 1u == UI_HELP_ROWS, "the editable shortcuts fill the first help page");
 
 	UI_HelpAdd(UI_Local("YOUR BUTTONS:"));
 	for (unsigned k = 0; k < K_COUNT; k++) {
@@ -6372,7 +6388,7 @@ static void help_shortcuts(void)
 static void help_buttons(const AppDef_t *app)
 {
 	static const char *const KEY[K_COUNT] = { "=  ", "X2 =  ", "HOLD =  ", "LAMP  ", "HOLD A/B  ", "HOLD V/M  ",
-	                                          "HOLD MENU  " };
+	                                          "HOLD MENU  ", "*  " };
 	bool head = false;
 
 	for (int k = 0; k < K_COUNT; k++) {
@@ -6443,7 +6459,7 @@ static void draw_help(void)
 	UI_HelpAdd(more);
 	if (more)
 		help_buttons(s_app);
-	s_help.rows = (uint16_t)UI_HelpEnd(s_help.from == SCREEN_MAIN ? "1-7 EDIT  MENU" : 0);
+	s_help.rows = (uint16_t)UI_HelpEnd(s_help.from == SCREEN_MAIN ? "1-8 EDIT  MENU" : 0);
 }
 
 /* ------------------------------------------------------------------------------------------- entry points */
@@ -6653,11 +6669,19 @@ static void buttons_from_stock(void)
 		s_key_act[i] = KEY_DEFAULTS[i];
 		s_key_sub[i] = 0;
 	}
+	if (s_xf_ok) {
+		uint8_t star[3];
+		EXTFLASH_Read(SQ3A_STAR_PREFS_ADDR, star, sizeof star);
+		if (star[0] == '*' && star[1] <= KA_ZONE && star[2] <= 4u) {
+			s_key_act[K_STAR] = star[1];
+			s_key_sub[K_STAR] = star[2];
+		}
+	}
 	if (!ext_ok())
 		return;
-	uint8_t c[K_COUNT];
+	uint8_t c[K_LEGACY_COUNT];
 	key_codes(c);
-	for (unsigned i = 0; i < K_COUNT; i++)
+	for (unsigned i = 0; i < K_LEGACY_COUNT; i++)
 		if (c[i]) {
 			uint8_t a = (uint8_t)(c[i] - 1u);       /* four apps had numbers of their own */
 			s_key_act[i] = a == 10u ? KA_APP0 + MOD_SPECTRUM : a == 11u ? KA_APP0 + MOD_METER
@@ -8122,6 +8146,8 @@ static bool key_keeps_call(KEY_Code_t k)
 	if (s_screen == SCREEN_MAIN && mw_on_a() && s_peek) {
 		if (k == KEY_EQUALS)            /* its action will be chosen by eq_tick */
 			return s_key_act[K_EQ] == KA_SIGNAL || s_key_act[K_EQ2] == KA_SIGNAL || s_key_act[K_EQHOLD] == KA_SIGNAL;
+		if (k == KEY_STAR && !s_fkey)
+			return !s_entry_len && s_key_act[K_STAR] == KA_SIGNAL;
 		if (k == KEY_ACT_LAMP)
 			return !s_entry_len && s_key_act[K_LAMP] == KA_SIGNAL;
 		unsigned slot = held_button_slot(KEY_BASE(k));

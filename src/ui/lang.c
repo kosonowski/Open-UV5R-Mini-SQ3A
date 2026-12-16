@@ -11,8 +11,14 @@ typedef struct {
 } AppLocale_t;
 #define APP_LOCALE_NATIVE 0x8000u
 typedef struct { const char *id, *key, *title; } AppShortcut_t;
-typedef struct { uint16_t id, pl; } AppPhrase_t;
 #include "ui/apps_pl.inc"
+
+static unsigned packed_offset(const uint8_t *table, unsigned bit, unsigned width)
+{
+	const uint8_t *p = table + (bit >> 3);
+	uint32_t packed = p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16;
+	return (packed >> (bit & 7u)) & ((1u << width) - 1u);
+}
 
 static int text_cmp(const char *a, const char *b)
 {
@@ -99,12 +105,14 @@ const char *UI_AppText(const char *text)
 	/* Only literals in a known running module. User content and formatted buffers are outside this image. */
 	if (!gSq3a.language || p < s_app_start || p >= s_app_end || !*text)
 		return text;
-	unsigned lo = 0, hi = sizeof app_phrases / sizeof app_phrases[0];
+	unsigned lo = 0, hi = APP_PHRASE_COUNT;
 	while (lo < hi) {
 		unsigned i = lo + (hi - lo) / 2u;
-		int cmp = phrase_key_cmp(text, app_phrase_keys + app_phrases[i].id);
+		unsigned bit = i * (2u * APP_PHRASE_OFFSET_BITS);
+		unsigned key = packed_offset(app_phrase_offsets, bit, APP_PHRASE_OFFSET_BITS);
+		int cmp = phrase_key_cmp(text, app_phrase_keys + key);
 		if (!cmp)
-			return app_phrase_text + app_phrases[i].pl;
+			return app_phrase_text + packed_offset(app_phrase_offsets, bit + APP_PHRASE_OFFSET_BITS, APP_PHRASE_OFFSET_BITS);
 		if (cmp < 0)
 			hi = i;
 		else
@@ -129,20 +137,12 @@ static const char *const label_keys[] = {
 _Static_assert(LABEL_OFFSET_COUNT == sizeof label_keys / sizeof label_keys[0],
                "LCD keys and translations must stay in sync");
 
-static const char *label_at(unsigned index)
-{
-	unsigned bit = index * LABEL_OFFSET_BITS;
-	const uint8_t *p = label_offsets + (bit >> 3);
-	uint32_t packed = p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16;
-	return label_translations + ((packed >> (bit & 7u)) & ((1u << LABEL_OFFSET_BITS) - 1u));
-}
-
 const char *UI_Local(const char *text)
 {
 	if (!gSq3a.language || !text || !*text)
 		return text;
 	for (unsigned i = 0; i < sizeof label_keys / sizeof label_keys[0]; i++)
 		if (text_cmp(label_keys[i], text) == 0)
-			return label_at(i);
+			return label_translations + packed_offset(label_offsets, i * LABEL_OFFSET_BITS, LABEL_OFFSET_BITS);
 	return text;
 }

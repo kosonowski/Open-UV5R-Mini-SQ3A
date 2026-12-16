@@ -33,7 +33,7 @@ W programatorze zmiana RX zachowuje dotychczasowy odstęp. Jeśli widzisz np. **
 
 Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotliwości VFO. Możliwości innych modułów zależą od wersji i sprzętu. [Katalog aplikacji](apps.md) podaje wymagania.
 
-Na ekranie głównym krótkie **V/M** przełącza **VFO → wszystkie kanały → strefa → VFO**. Gdy w pamięci nie ma żadnej strefy z kanałami, radio pomija pozycję strefy. W trybie kanałowym naciśnij krótko {{*}}, aby przejść do następnej strefy. Za ostatnią strefą są wszystkie kanały. Podczas skanowania radio od razu kontynuuje skan w nowej strefie. Długie przytrzymanie gwiazdki blokuje lub odblokowuje klawiaturę.
+Na ekranie głównym krótkie **V/M** przełącza **VFO → wszystkie kanały → strefa → VFO**. Gdy w pamięci nie ma żadnej strefy z kanałami, radio pomija pozycję strefy. Domyślnie w trybie kanałowym naciśnij krótko {{*}}, aby przejść do następnej strefy. Za ostatnią strefą są wszystkie kanały. Podczas skanowania radio od razu kontynuuje skan w nowej strefie. Długie przytrzymanie gwiazdki blokuje lub odblokowuje klawiaturę.
 
 Strzałki i zwykły skan przeglądają kanały w wybranej strefie. Podczas czuwania i skanowania belka przeplata oznaczenie **Z** i nazwę strefy z odczytem częstotliwości. Przy aktywnym odbiorze lub nadawaniu radio pokazuje częstotliwość. Listę źródeł Multiwatch ustawia się osobno.
 

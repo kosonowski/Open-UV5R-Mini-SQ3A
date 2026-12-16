@@ -15,7 +15,8 @@ _Static_assert(MW_REC + MW_PAYLOAD + 2u <= QUICK_REC, "Multiwatch overlaps quick
 _Static_assert(QUICK_REC + QUICK_PAYLOAD + 2u <= SQ3A_REPEATER_PREFS_ADDR, "quick menu overlaps repeater settings");
 _Static_assert(SQ3A_REPEATER_PREFS_ADDR + CHANNEL_SIZE <= SCALE_REC, "repeater settings overlap S-meter style");
 _Static_assert(SCALE_REC + CHANNEL_SIZE <= BT_REC, "S-meter style overlaps Bluetooth history");
-_Static_assert(BT_REC + sizeof(BtRecord_t) * SQ3A_BT_SLOTS <= STORE_HI, "Bluetooth history outside settings area");
+_Static_assert(BT_REC + sizeof(BtRecord_t) * SQ3A_BT_SLOTS <= SQ3A_STAR_PREFS_ADDR, "Bluetooth history overlaps star settings");
+_Static_assert(SQ3A_STAR_PREFS_ADDR + 3u <= STORE_HI, "Star settings outside settings area");
 
 #ifndef DEFAULT_LANGUAGE
 #define DEFAULT_LANGUAGE 0

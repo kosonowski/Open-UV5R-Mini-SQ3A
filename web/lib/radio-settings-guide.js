@@ -117,6 +117,7 @@ const guide = {
     '= DOUBLE': ['Przypisuje akcję do dwóch szybkich naciśnięć klawisza =.', 'Assigns an action to two quick presses of the = key.'],
     '= HOLD': ['Przypisuje akcję do przytrzymania klawisza =.', 'Assigns an action to holding the = key.'],
     'LAMP PRESS': ['Ustala akcję klawisza latarki na ekranie głównym.', 'Sets what the flashlight key does on the main screen.'],
+    '* PRESS': ['Ustala akcję krótkiego naciśnięcia gwiazdki na ekranie głównym.', 'Sets what a short press of the star key does on the main screen.'],
     'A/B HOLD': ['Przypisuje akcję do przytrzymania A/B.', 'Assigns an action to holding A/B.'],
     'V/M HOLD': ['Przypisuje akcję do przytrzymania V/M.', 'Assigns an action to holding V/M.'],
     'MENU HOLD': ['Przypisuje akcję do przytrzymania MENU.', 'Assigns an action to holding MENU.'],

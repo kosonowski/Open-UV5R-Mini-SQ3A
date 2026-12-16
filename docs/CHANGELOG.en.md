@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A short press of the star key is configurable in Button Map. It defaults to **Next Zone**. Holding the key locks the keypad.
+
 - Assign **Next Zone** to a gesture in Button Map to switch zones, including during an active scan.
 
 - V/M cycles through frequency mode, all channels and zone mode. Tap `*` to switch zones. The idle display alternates between the zone name and frequency.

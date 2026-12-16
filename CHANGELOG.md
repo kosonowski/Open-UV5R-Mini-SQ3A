@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Krótkie naciśnięcie gwiazdki można przypisać w Mapie klawiszy. Domyślna akcja to **Następna strefa**, a długie przytrzymanie blokuje klawiaturę.
+
 - Akcję **Następna strefa** można przypisać do wybranego skrótu w Mapie klawiszy, także do przełączania stref podczas skanowania.
 
 - V/M przełącza między częstotliwością, wszystkimi kanałami i strefą. Krótkie `*` zmienia strefę, a ekran w czuwaniu przeplata jej nazwę z częstotliwością.

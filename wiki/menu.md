@@ -43,7 +43,7 @@ An app can add a mode to MODULATION. With the P25 and NXDN apps installed the li
 NXDN48, and the main screen then decodes that voice on its frequency. APRS can be a mode too, and the
 main screen then shows the stations it hears.
 
-On the main screen, tap **V/M** to cycle through **VFO → all channels → zone → VFO**. The radio skips zone mode when no zone contains a channel. In channel mode, tap `*` to move to the next zone. All channels follow the last zone. An active scan continues in the new zone. Hold the star key to lock or unlock the keypad.
+On the main screen, tap **V/M** to cycle through **VFO → all channels → zone → VFO**. The radio skips zone mode when no zone contains a channel. In channel mode, the default short press of `*` moves to the next zone. All channels follow the last zone. An active scan continues in the new zone. Hold the star key to lock or unlock the keypad.
 
 The arrows and ordinary scan stay within the selected zone. While idle or scanning, the display alternates between the frequency and the zone name, marked with **Z**. Active reception or transmission shows the frequency. Multiwatch scan sources are configured separately.
 

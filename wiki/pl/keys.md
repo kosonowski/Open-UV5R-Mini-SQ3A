@@ -9,7 +9,7 @@ Domyślne działania klawiszy zależą od ekranu i trybu. Przycisk latarki daje 
 | `MENU` | Otwórz menu, edytuj, zatwierdź | Szybkie menu lub akcja z mapy klawiszy |
 | `GÓRA`, `DÓŁ` | Zmień pozycję lub krok strojenia | Przewijanie lub akcja danego widoku |
 | `EXIT` | Anuluj, wyjdź albo wstrzymaj Multiwatch | W katalogu modułów wybierz usunięcie |
-| `*` | Następna strefa w trybie kanałowym. W VFO lub przy braku stref zmienia szerokość pasma. | Blokada klawiatury |
+| `*` | Domyślnie następna strefa. W VFO lub przy braku stref zmienia szerokość pasma. W Mapie klawiszy ustawisz inną akcję. | Blokada klawiatury |
 | `#` | Klawisz funkcyjny `F` | Start lub koniec skanu, albo pauza i wznowienie Multiwatch |
 | `A/B` | Przejdź na drugą stronę | Otwórz listę trybów VFO |
 | `V/M` | Przełącz VFO, wszystkie kanały i strefę | Pokaż siłę sygnału w jednostkach S i dBm |
@@ -105,7 +105,7 @@ Znak krótkofalarski przyjmuje wielkie litery, cyfry i myślnik. Nazwa kanału d
 
 Aby wybrać własny skrót, otwórz **System → Mapa klawiszy**, wybierz naciśnięcie lub przytrzymanie klawisza i ustaw **Następna strefa**. Skrót działa w trybie kanałowym i pozwala zmienić strefę także podczas skanowania.
 
-W **SYSTEM → MAPA KLAWISZY** przypiszesz akcje do naciśnięcia, podwójnego naciśnięcia i przytrzymania `=`, naciśnięcia latarki i przytrzymania części klawiszy głównych. Dostępne są m.in. monitor, skan, lista skanu, A/B, tryb odsłuchu, blokada, moc, blokada szumów, odwrócenie RX/TX i aplikacje wykryte w radiu.
+W **SYSTEM → MAPA KLAWISZY** przypiszesz akcje do naciśnięcia, podwójnego naciśnięcia i przytrzymania `=`, naciśnięcia latarki lub gwiazdki i przytrzymania części klawiszy głównych. Dostępne są m.in. monitor, skan, lista skanu, A/B, tryb odsłuchu, blokada, moc, blokada szumów, odwrócenie RX/TX i aplikacje wykryte w radiu.
 
 Wybierz na przykład **A/B PRZYTRZYMAJ** i przypisz jeden z dwóch skrótów do trybu odsłuchu.
 
