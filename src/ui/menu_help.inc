@@ -35,11 +35,12 @@ static const MenuHelp_t BAT_SAVE_HELP[] = {
 
 #include "ui/menu_help_data.inc"
 
-/* Dictionary bytes expand to pairs of earlier bytes. Source characters are below 0x90. */
+/* Dictionary bytes above the LCD glyphs or below space expand to pairs of earlier symbols. */
 static char *menu_help_char(char *out, uint8_t c)
 {
-	while (c >= 0x90u) {
-		const uint8_t *pair = menu_help_pairs[c - 0x90u];
+	while (c >= MENU_HELP_TOKEN_BASE || c < MENU_HELP_LOW_TOKEN_END) {
+		unsigned index = c < MENU_HELP_LOW_TOKEN_END ? 255u + c - MENU_HELP_TOKEN_BASE : c - MENU_HELP_TOKEN_BASE;
+		const uint8_t *pair = menu_help_pairs[index];
 		out = menu_help_char(out, pair[0]);
 		c = pair[1];
 	}

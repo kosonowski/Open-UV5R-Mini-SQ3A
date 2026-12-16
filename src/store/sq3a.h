@@ -18,6 +18,7 @@
 #define SQ3A_BACKLIGHT_COUNT 9u
 
 enum { SQ3A_SIGNAL_OFF, SQ3A_SIGNAL_BOTH, SQ3A_SIGNAL_S, SQ3A_SIGNAL_DBM };
+enum { SQ3A_SCALE_AUTO, SQ3A_SCALE_THIN, SQ3A_SCALE_THICK };
 enum { SQ3A_PULSE_OFF, SQ3A_PULSE_LED, SQ3A_PULSE_LIGHT, SQ3A_PULSE_BOTH, SQ3A_PULSE_LEGACY };
 enum { SQ3A_MW_RETURN_LAST, SQ3A_MW_RETURN_VFO_B };
 enum { SQ3A_VFO_HISTORY, SQ3A_VFO_CLASSIC, SQ3A_VFO_GRAPH };
@@ -32,6 +33,7 @@ typedef struct {
 	uint8_t scan_preview;
 	uint8_t boot_screen;              /* SQ3A_BOOT_* */
 	uint8_t signal_readout;           /* SQ3A_SIGNAL_* */
+	uint8_t signal_style;             /* SQ3A_SCALE_* */
 	uint8_t awake_led_period;         /* seconds minus one, the menu index */
 	uint8_t mw_resume_s;
 	uint8_t key_tone;
@@ -62,6 +64,7 @@ typedef struct {
 extern Sq3aPrefs_t gSq3a;
 void SQ3A_Load(bool watch_saved);
 bool SQ3A_Save(void);
+bool SQ3A_SaveSignalStyle(void);
 
 #define SQ3A_MW_BYTES ((CHANNEL_COUNT + 7u) / 8u)
 typedef struct {

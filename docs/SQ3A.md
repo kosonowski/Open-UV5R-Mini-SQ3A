@@ -147,7 +147,9 @@ Wartość S pojawia się po prawej w wierszu kanału. Pod tym wierszem jest pozi
 
 W **MENU → WYŚWIETLANIE → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S** z pełną skalą, **TYLKO dBm** z krótszą skalą lub **WYŁ.** z klasycznymi słupkami. Opcja jest też dostępna w aplikacji Android i **Remote → Tools → Display → S-METER**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
 
-Powyżej S9 skala pokazuje liczby **20, 40 i 60 dB**, a krótkie pionowe kreski oznaczają **+30 i +50 dB**.
+W **MENU → WYGLĄD → STYL S-METRU** wybierz **Cienki**, z liczbami pod paskiem, lub **Gruby**, z liczbami w częściowo wypełnianych segmentach. Oba style działają w układzie jednego i dwóch VFO. **Automatyczny** wybiera grubą skalę w układzie **Duże nazwy**, a cienką w pozostałych.
+
+Powyżej S9 obie skale pokazują liczby **20, 40 i 60 dB**. Na cienkiej skali krótkie pionowe kreski oznaczają **+30 i +50 dB**.
 
 Gdy S-metr jest włączony, podziałkę widać stale na obu wyświetlanych VFO. Każda strona bez pomiaru ma przyciemnioną skalę, także podczas odbioru lub nadawania na drugiej stronie. Ikona anteny świeci na zielono podczas odbioru i na czerwono podczas nadawania.
 

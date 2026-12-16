@@ -7,9 +7,12 @@
 #define MW_PAYLOAD (8u + SQ3A_MW_BYTES)
 #define QUICK_REC (STORE_LO + 15u * CHANNEL_SIZE)
 #define QUICK_PAYLOAD (4u + 4u * SQ3A_QUICK_SLOTS)
+#define SCALE_REC (STORE_LO + 18u * CHANNEL_SIZE)
+#define SCALE_TAG 0xA0u                 /* low bits carry SQ3A_SCALE_*; erased flash is 0xff */
 _Static_assert(MW_REC + MW_PAYLOAD + 2u <= QUICK_REC, "Multiwatch overlaps quick menu");
 _Static_assert(QUICK_REC + QUICK_PAYLOAD + 2u <= SQ3A_REPEATER_PREFS_ADDR, "quick menu overlaps repeater settings");
-_Static_assert(SQ3A_REPEATER_PREFS_ADDR + CHANNEL_SIZE <= STORE_HI, "repeater settings outside settings area");
+_Static_assert(SQ3A_REPEATER_PREFS_ADDR + CHANNEL_SIZE <= SCALE_REC, "repeater settings overlap S-meter style");
+_Static_assert(SCALE_REC < STORE_HI, "S-meter style outside settings area");
 
 #ifndef DEFAULT_LANGUAGE
 #define DEFAULT_LANGUAGE 0
@@ -43,6 +46,11 @@ Sq3aPrefs_t gSq3a = {
 
 void SQ3A_Load(bool watch_saved)
 {
+	uint8_t style;
+	EXTFLASH_Read(SCALE_REC, &style, sizeof style);
+	style -= SCALE_TAG;
+	gSq3a.signal_style = style <= SQ3A_SCALE_THICK ? style : SQ3A_SCALE_AUTO;
+
 	uint8_t r[32];
 	EXTFLASH_Read(SQ3A_PREFS_ADDR, r, sizeof r);
 	if (r[0] != 'S' || r[1] != 'Q' || r[2] != 'L' || r[3] != '1') {
@@ -133,6 +141,16 @@ bool SQ3A_Save(void)
 	                                 (uint8_t)(gSq3a.mw_skip + 1u), gSq3a.backlight_extended, gSq3a.channel_tags, gSq3a.ble_compat,
 	                                 gSq3a.single_view, gSq3a.mw_fast };
 	return STORE_Put(SQ3A_PREFS_ADDR, r) == 0;
+#else
+	return true;
+#endif
+}
+
+bool SQ3A_SaveSignalStyle(void)
+{
+#if SETTINGS_ENABLE_SAVE
+	const uint8_t style = SCALE_TAG | gSq3a.signal_style;
+	return STORE_PutSettings(SCALE_REC, &style, sizeof style) == 0;
 #else
 	return true;
 #endif

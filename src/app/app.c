@@ -1085,6 +1085,7 @@ static void main_view(UiMain_t *v)
 			single_activity(v, preview ? preview->vfo.freq : gVfo.freq, s_mr ? (preview ? preview->ch : s_ch) : -1);
 	}
 	v->signal_readout = gSq3a.signal_readout;
+	v->signal_style = gSq3a.signal_style;
 	v->channel_tags = gSq3a.channel_tags;
 	v->vfo_background = gSq3a.vfo_background;
 	v->vfo_large = gSq3a.vfo_large && !v->single;
@@ -1394,6 +1395,7 @@ static const char *const L_MW_RETURN[] = { "LAST HEARD", "ASSIGNED VFO-B" };
 static const char *const L_CHANNEL_TAGS[] = { "CLASSIC", "SUBTLE", "OFF" };
 static const char *const L_VFO_HIGHLIGHT[] = { "DIM", "BACKGROUND" };
 static const char *const L_VFO_LAYOUT[] = { "CLASSIC", "LARGE NAMES" };
+static const char *const L_SIGNAL_STYLE[] = { "AUTOMATIC", "THIN", "THICK" };
 static const char *const L_SINGLE_VIEW[] = { "RX/TX HISTORY", "CLASSIC", "HISTORY + GRAPH" };
 static const char *const L_MENU_VERSION[] = { "V1 CLASSIC", "V2 DETAILS" };
 static const char *const L_MENU_NUMBER[] = { "GLOBAL", "BY SECTION" };
@@ -1443,7 +1445,8 @@ static const char *const L_MENU_TEXT[] = { "STANDARD", "LARGE" };
 #define M_VFO_LAYOUT   (M_VFO_HIGHLIGHT + 1)
 #define M_MIC_COMPRESS (M_VFO_LAYOUT + 1)
 #define M_RX_LEVEL     (M_MIC_COMPRESS + 1)
-#define M_COUNT        (M_RX_LEVEL + 1)
+#define M_SIGNAL_STYLE (M_RX_LEVEL + 1)
+#define M_COUNT        (M_SIGNAL_STYLE + 1)
 
 #define EXTRA_ITEM(id) [id - M_MENU_VERSION]
 static const SetItem_t EXTRA_ITEMS[] = {
@@ -1463,6 +1466,7 @@ static const SetItem_t EXTRA_ITEMS[] = {
 	EXTRA_ITEM(M_VFO_LAYOUT)    = CHOICES("DUAL VFO LAYOUT", &gSq3a.vfo_large, 2, L_VFO_LAYOUT),
 	EXTRA_ITEM(M_MIC_COMPRESS)  = CHOICES("MIC COMPRESSOR", &gSq3a.mic_compress, 2, L_ONOFF),
 	EXTRA_ITEM(M_RX_LEVEL)      = CHOICES("RX LEVELING", &gSq3a.rx_level, 2, L_ONOFF),
+	EXTRA_ITEM(M_SIGNAL_STYLE)  = CHOICES("S-METER STYLE", &gSq3a.signal_style, 3, L_SIGNAL_STYLE),
 };
 #undef NUMBER
 #undef BUTTON
@@ -1495,7 +1499,7 @@ static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCA
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), M_MIC_COMPRESS };
 static const uint8_t SEC_DISPLAY[] = {
 	SI(0), M_DAYLIGHT, SI(15), SI(16), M_CHANNEL_TAGS, M_VFO_HIGHLIGHT, M_VFO_LAYOUT, M_SINGLE_VIEW,
-	SI(40), SI(46), SI(32), SI(38), M_BATT, SI(39), M_NAME, SI(34), M_MENU_VERSION, M_MENU_TEXT,
+	SI(40), SI(46), SI(32), SI(38), M_BATT, SI(39), M_NAME, SI(34), M_MENU_VERSION, M_MENU_TEXT, M_SIGNAL_STYLE,
 };
 static const uint8_t SEC_SYS[] = {
 	M_VOL, M_RX_LEVEL, SI(31), SI(1), SI(43), SI(28), SI(35), M_TOT_SOUND,
@@ -1904,7 +1908,7 @@ static bool set_setting(const SetItem_t *it, int at)
 	if ((uintptr_t)it->var - (uintptr_t)&gSq3a < sizeof gSq3a) {
 		if (*it->var == was)
 			return true;
-		if (gAppsFlashOk && !SQ3A_Save()) {
+		if (gAppsFlashOk && !(it->var == &gSq3a.signal_style ? SQ3A_SaveSignalStyle() : SQ3A_Save())) {
 			*it->var = was;
 			return false;
 		}

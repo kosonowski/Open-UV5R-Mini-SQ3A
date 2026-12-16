@@ -67,6 +67,7 @@ typedef struct {
 	UiActivity_t activity;
 	uint8_t  graph[UI_HISTORY_POINTS]; /* chronological RSSI / 2 + 1; zero is a gap */
 	uint8_t  signal_readout; /* SQ3A_SIGNAL_*: scale below the header, dBm in the right column */
+	uint8_t  signal_style;   /* SQ3A_SCALE_* */
 	char     entry[10];     /* typed digits, shown large on the active side; "" when not typing */
 	uint8_t  fkey;          /* UI_F_ (ui/status.h) */
 	uint8_t  dual_wait_s;   /* visible countdown while Dual Watch waits after A/B */

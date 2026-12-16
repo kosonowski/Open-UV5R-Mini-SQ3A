@@ -493,6 +493,8 @@ SQ3A uses byte 10 of its `SQL1` record at `0xA920` to select the startup picture
 The default startup screen reads the existing radio name at `0xA800` and uses the initial battery ADC reading.
 The displayed percent uses the same SQ3A calibration scale as the main screen.
 Byte 11 hides the numeric receive level when set to 1. Older `SQL1` records keep the readout enabled.
+The independent S-meter style at `0xAA40` uses `0xA0` for automatic, `0xA1` for thin and `0xA2` for thick.
+The automatic style preserves the layout-specific defaults when the record is absent.
 
 ### The instruction cache
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Appearance → S-meter style** selects a thin or thick scale in any VFO layout. Automatic uses the layout’s usual scale.
+
 - The home page shows twelve radio screenshots across six carousel categories, with manual navigation, a pause control and image previews.
 - The cable installer explains why **Install** is disabled, including missing files, hardware selection and acknowledgements. The embedded view links to the standalone installer when serial access is blocked.
 - A full-screen view covers firmware preparation, progress and verification after the radio restarts.

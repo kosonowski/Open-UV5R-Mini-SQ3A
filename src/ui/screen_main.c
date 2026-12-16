@@ -693,11 +693,35 @@ static void draw_no_tx(uint8_t y, uint16_t bg)
 	ST7735S_End();
 }
 
-static int large_meter_end(const UiSide_t *s)
+static int block_level(int delta, int s_width, int db_width)
 {
-	int delta = side_signal_delta(s->signal_dbm == UI_SIGNAL_NONE ? 0 : s);
-	return delta <= -108 ? 4 : delta < 0 ? 4 + (delta + 108) * 2 / 3
-	                          : delta < 120 ? 76 + delta * 2 / 5 : 124;
+	if (delta < 0)
+		return delta > -108 ? (delta + 108) * s_width / 12 : 0;
+	return 9 * s_width + (delta < 120 ? delta * db_width / 40 : 3 * db_width);
+}
+
+/* Nine S units, then three 20 dB blocks. The last active block can fill partway. */
+static void draw_block_scale(int delta, int previous, uint8_t y, bool compact, bool fresh)
+{
+	const int s_width = compact ? 5 : 8, db_width = compact ? 9 : 16;
+	const int end = SCALE_LEFT + block_level(delta, s_width, db_width);
+	const int prev = SCALE_LEFT + block_level(previous, s_width, db_width);
+	if (!fresh && end == prev)
+		return;
+	for (int i = 0, x = SCALE_LEFT, width; i < 12; i++, x += width + 1) {
+		width = (i < 9 ? s_width : db_width) - 1;
+		int right = x + width;
+		if (!fresh && ((end <= x && prev <= x) || (end >= right && prev >= right)))
+			continue;
+		int fill = end >= right ? width : end > x ? end - x : 0;
+		if (fill < width)
+			ST7735S_FillRect(x + fill, y, width - fill, LARGE_METER_H, COLOR_FAINT);
+		if (fill)
+			ST7735S_FillRect(x, y, fill, LARGE_METER_H, COLOR_RX);
+		if (i >= 9 || (compact ? i % 4 == 0 : i % 2 == 0))
+			scale_label(i < 9 ? i + 1 : (i - 8) * 0x20, x + (width + 1) / 2, y + 1u,
+			            compact ? 74 : 122, fill >= width - 1 ? COLOR_BG : COLOR_TEXT);
+	}
 }
 
 static void large_side(const UiMain_t *v, uint8_t n, bool full)
@@ -716,28 +740,20 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 	if (tx && v->mic) {
 		bool fresh = panel || !old_tx || !s_shown.mic;
 		if (fresh) {
-			ST7735S_FillRect(0, meter_y, LCD_WIDTH, 8, bg);
+			ST7735S_FillRect(0, y + 1u, LCD_WIDTH, 9, bg);
 			UI_PrintString("MIC", 4, meter_y, COLOR_TX, bg, 1);
 		}
 		draw_mic(meter_y, v->mic - 1, fresh ? -1 : s_shown.mic - 1, 28, LARGE_METER_H);
 	} else {
-		int end = large_meter_end(s), prev = panel || (old_tx && s_shown.mic) ? -1 : large_meter_end(old);
-		if (!panel && prev < 0)
-			ST7735S_FillRect(0, meter_y, LCD_WIDTH, 8, bg);
-		for (int x = 4, i = 0; i < 12; i++) {
-			int width = i < 9 ? 8 : 16, right = x + width - 1;
-			if (prev < 0 || (end != prev && (end > x || prev > x) && (end < right || prev < right))) {
-				int fill = end > right ? width - 1 : end > x ? end - x : 0;
-				if (fill < width - 1)
-					ST7735S_FillRect(x + fill, meter_y, width - 1 - fill, LARGE_METER_H, COLOR_FAINT);
-				if (fill)
-					ST7735S_FillRect(x, meter_y, fill, LARGE_METER_H, COLOR_RX);
-				if (i >= 9 || !(i & 1))
-					scale_label(i < 9 ? i + 1 : (i - 8) * 0x20, x + width / 2, meter_y + 1u, 124,
-					            fill >= width - 2 ? COLOR_BG : COLOR_TEXT);
-			}
-			x += width;
-		}
+		bool from_mic = old_tx && s_shown.mic;
+		int delta = side_signal_delta(s->signal_dbm == UI_SIGNAL_NONE ? 0 : s);
+		int previous = side_signal_delta(old->signal_dbm == UI_SIGNAL_NONE ? 0 : old);
+		if (!panel && from_mic)
+			ST7735S_FillRect(0, y + 1u, LCD_WIDTH, 9, bg);
+		if (v->signal_style != SQ3A_SCALE_THIN)
+			draw_block_scale(delta, previous, meter_y, false, panel || from_mic);
+		else if (panel || from_mic || delta != previous)
+			draw_signal_scale(delta, previous, y + 1u, 3, false, panel || from_mic, bg);
 	}
 	if (panel || s->state != old->state || s->freq != old->freq || s->channel != old->channel ||
 	    s->rx_only != old->rx_only || s->reverse != old->reverse || s->high_power != old->high_power ||
@@ -785,7 +801,9 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	bool typing = active && v->entry[0], typed = was && s_shown.entry[0];
 	bool expanded = v->single && v->single_view != SQ3A_VFO_CLASSIC;
 	bool tags_off = !v->single && v->channel_tags == SQ3A_TAGS_OFF;
+	bool blocks = v->signal_style == SQ3A_SCALE_THICK;
 	uint8_t track = tags_off ? 4u : 3u;
+	uint8_t scale_height = blocks ? 8u : track + 6u;
 	uint8_t name_scale = tags_off ? UI_SCALE_Y3 : expanded ? UI_SCALE_TALL : 0u;
 	uint8_t name_height = name_scale ? (uint8_t)(16u + (name_scale >> 3)) : 15u;
 	uint8_t y = expanded ? SINGLE_Y : v->single ? 20u : (uint8_t)(panel_y(n) - (!n && v->signal_readout));
@@ -855,15 +873,20 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	if (bars && (changed || s->meter != o->meter || s->state != o->state))
 		draw_meter((uint8_t)(y + 1), s, changed ? 0 : o, bg);
 	if (!full && mic != old_mic)
-		ST7735S_FillRect(0, (uint8_t)(y + SIGNAL_Y), LCD_WIDTH, old_scale ? (uint8_t)(track + 6u) : 3, bg);
+		ST7735S_FillRect(0, (uint8_t)(y + SIGNAL_Y), LCD_WIDTH, old_scale ? scale_height : 3u, bg);
 	if (mic && (changed || v->mic != s_shown.mic))
 		draw_mic((uint8_t)(y + SIGNAL_Y), v->mic - 1, changed ? -1 : s_shown.mic - 1, SCALE_LEFT, 3);
 	else if (scale && (changed || s->signal_dbm != o->signal_dbm || (scaled && s->freq != o->freq))) {
 		const UiSide_t *reading = scaled ? s : 0;
 		const UiSide_t *previous = !full && old_scaled ? o : 0;
 		draw_signal_text(reading, previous, v->signal_readout, y, changed, bg);
-		draw_signal_scale(side_signal_delta(reading), side_signal_delta(previous), (uint8_t)(y + SIGNAL_Y),
-		                  track, v->signal_readout != SQ3A_SIGNAL_S, full || !old_scale, bg);
+		int delta = side_signal_delta(reading), prev = side_signal_delta(previous);
+		uint8_t meter_y = y + SIGNAL_Y;
+		bool compact = v->signal_readout != SQ3A_SIGNAL_S;
+		if (blocks)
+			draw_block_scale(delta, prev, meter_y, compact, full || !old_scale);
+		else
+			draw_signal_scale(delta, prev, meter_y, track, compact, full || !old_scale, bg);
 	}
 	if (typing) {
 		if (!full && !typed && (expanded || tags_off || o->rx_only))
@@ -925,7 +948,7 @@ void UI_MainDraw(const UiMain_t *v, bool full)
 {
 	/* the one side shown has changed, or the layout has: everything again */
 	if (v->channel_tags != s_shown.channel_tags || v->vfo_background != s_shown.vfo_background || v->vfo_large != s_shown.vfo_large ||
-	    v->single != s_shown.single || v->signal_readout != s_shown.signal_readout ||
+	    v->single != s_shown.single || v->signal_readout != s_shown.signal_readout || v->signal_style != s_shown.signal_style ||
 	    (v->single && (v->active != s_shown.active || v->single_view != s_shown.single_view)))
 		full = true;
 	if (full)

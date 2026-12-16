@@ -79,7 +79,7 @@ class Radio extends LineLink {
 }
 
 function reading(panel, dbm, units) {
-  const [header, scale] = { A: ['10', '18'], B: ['44', '4C'], single: ['18', '20'] }[panel];
+  const [header, scale] = { A: ['10', '18'], B: ['44', '4C'], single: ['10', '18'] }[panel];
   return [...(units ? [header + ' ' + units] : []), ...(dbm != null ? [scale + ' ' + dbm + ' DBM'] : [])];
 }
 
@@ -98,6 +98,7 @@ try {
     rows.push(...await radio.section(section));
   const set = (name, value) => putSetting(radio, rows.find(row => row.name === name).id, value);
   assert.equal(rows.find(row => row.name === 'S-METER').value, 'S + DBM');
+  assert.equal(rows.find(row => row.name === 'S-METER STYLE').value, 'AUTOMATIC');
   assert.equal(rows.find(row => row.name === 'S-METER RATE').value, 'LIVE');
 
   await set('WATCH MODE', 1);          // both panels, only the selected side receives
@@ -174,6 +175,10 @@ try {
   await radio.readouts([]);
   assert.equal((await set('S-METER', 1)).value, 'S + DBM');
   await radio.readouts(reading('A', -83, 'S9+10'));
+  assert.equal((await set('S-METER STYLE', 1)).value, 'THIN');
+  await radio.readouts(reading('A', -83, 'S9+10'));
+  assert.equal((await set('S-METER STYLE', 2)).value, 'THICK');
+  await radio.readouts(reading('A', -83, 'S9+10'));
   assert.equal((await set('S-METER', 2)).value, 'S ONLY');
   await radio.readouts(reading('A', null, 'S9+10'));
   assert.equal((await set('S-METER', 3)).value, 'DBM ONLY');
@@ -199,6 +204,7 @@ try {
   const display = await radio.section('APPEARANCE');
   assert.equal(display.find(row => row.name === 'S-METER').value, 'DBM ONLY');
   assert.equal(display.find(row => row.name === 'S-METER RATE').value, '300 MS');
+  assert.equal(display.find(row => row.name === 'S-METER STYLE').value, 'THICK');
   assert.equal((await radio.section('SYSTEM')).find(row => row.name === 'LED INTERVAL').value, '12S');
   console.log('All four readout modes work. The selected display, S-meter rate and LED interval survive restart.');
   await set('BAT SAVE', 0);

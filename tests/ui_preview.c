@@ -761,8 +761,79 @@ int main(int argc, char **argv)
 		}
 	}
 
-	/* TX uses the transmitting panel's signal row, including when only one VFO or classic bars are shown. */
+	/* Both scales fit in the Single VFO history view and switch cleanly to the microphone meter. */
 	gSq3a.language = 1;
+	{
+		static uint16_t thin[LCD_HEIGHT][LCD_WIDTH], incremental[LCD_HEIGHT][LCD_WIDTH];
+		UiMain_t m = { 0 };
+		m.single = true;
+		m.single_view = SQ3A_VFO_HISTORY;
+		m.activity.rx_age = 60;
+		m.activity.tx_age = 600;
+		m.signal_readout = SQ3A_SIGNAL_BOTH;
+		m.side[0].state = UI_STATE_RX;
+		m.side[0].signal_dbm = -63;
+		m.side[0].freq = 43920000u;
+		m.side[0].squelch = 3;
+		m.side[0].high_power = true;
+		m.side[0].shift = -1;
+		m.side[0].tone_kind = UI_TONE_CTCSS;
+		strcpy(m.side[0].tone, "110.9");
+		strcpy(m.side[0].label, "001 439.200");
+		strcpy(m.side[0].big, "SR3PO");
+		strcpy(m.battery_text, "90%");
+		m.signal_style = SQ3A_SCALE_THIN;
+		UI_MainDraw(&m, true);
+		memcpy(thin, fb, sizeof fb);
+		snprintf(path, sizeof path, "%s/smeter_thin_single.ppm", dir);
+		dump(path);
+
+		m.signal_style = SQ3A_SCALE_THICK;
+		UI_MainDraw(&m, false);
+		if (thin[30][6] == COLOR_RX || fb[30][6] != COLOR_RX ||
+		    memcmp(&thin[36], &fb[36], sizeof fb[0] * (LCD_HEIGHT - 36u))) {
+			puts("FAIL: thick S-meter did not fit above the Single VFO name and history");
+			return 1;
+		}
+		snprintf(path, sizeof path, "%s/smeter_thick_single.ppm", dir);
+		dump(path);
+		m.side[0].state = UI_STATE_TX;
+		m.side[0].signal_dbm = UI_SIGNAL_NONE;
+		m.mic = 8;
+		UI_MainDraw(&m, false);
+		memcpy(incremental, fb, sizeof fb);
+		UI_MainDraw(&m, true);
+		if (memcmp(incremental, fb, sizeof fb)) {
+			puts("FAIL: TX left old thick S-meter pixels");
+			return 1;
+		}
+		m.side[0].state = UI_STATE_RX;
+		m.side[0].signal_dbm = -100;
+		m.mic = 0;
+		UI_MainDraw(&m, false);
+		memcpy(incremental, fb, sizeof fb);
+		UI_MainDraw(&m, true);
+		if (memcmp(incremental, fb, sizeof fb)) {
+			puts("FAIL: RX left old microphone pixels");
+			return 1;
+		}
+		m.single = false;
+		m.vfo_large = true;
+		m.side[1].signal_dbm = UI_SIGNAL_NONE;
+		UI_MainDraw(&m, false);
+		if (fb[12][4] != COLOR_BAR || fb[19][4] != COLOR_RX) {
+			puts("FAIL: thick meter in Large Names");
+			return 1;
+		}
+		m.signal_style = SQ3A_SCALE_THIN;
+		UI_MainDraw(&m, false);
+		if (fb[12][4] != COLOR_RX || fb[21][4] != COLOR_BAR) {
+			puts("FAIL: thin meter in Large Names");
+			return 1;
+		}
+	}
+
+	/* TX uses the transmitting panel's signal row, including when only one VFO or classic bars are shown. */
 	{
 		static uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
 		UiMain_t m = v;

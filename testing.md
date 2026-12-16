@@ -254,7 +254,8 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] Alternate −85/−86 dBm faster than 250 ms on the main screen and in SIGNAL METER. Hold −86 dBm and verify the display follows. Try a 2 dB step, retune, and check that carrier loss clears the main readout immediately.
 - [ ] Na NRF i NRFB sprawdzić odstępy na skali, dBm po prawej przy −99 i −100 dBm oraz ustawienie 300, 500 i 1000 ms podczas odbioru na A i B. Po zmianie kanału sprawdzić pierwszy odczyt oraz zgodność wartości S, dBm i paska.
 - [ ] Scan a saved list with **SHOW SCAN CH** on and off. Check that the display advances roughly once per second while the receiver continues to scan at the same speed. Repeat for the small Multiwatch B row. Check that a received channel appears immediately when the scan stops on it.
-- [ ] SQ3A SYSTEM → S-METER: turn it off, check the receive bars without the numeric readout and power-cycle. Turn it back on and check S-units and dBm during reception.
+- [ ] SQ3A APPEARANCE → S-METER: turn it off, check the receive bars without the numeric readout and power-cycle. Turn it back on and check S-units and dBm during reception.
+- [ ] SQ3A APPEARANCE → S-METER STYLE: check both scales in Single VFO with RX/TX history, classic Dual VFO and Large Names. Check RX on A and B, TX microphone level, then restart and verify the chosen style.
 - [ ] MODULATION, USB: an SSB station on 2 m or 70 cm (or another radio's carrier, which gives a tone that changes as you tune) with squelch 0; is speech understood
 - [ ] USB: UP and DOWN tune by 0.1 to 4 kHz (a 25th of STEP); PTT says NO TX IN AM/USB
 - [ ] After USB or AM, FM on the same side and the other side sounds as before, with dual watch too; the spectrum as before
