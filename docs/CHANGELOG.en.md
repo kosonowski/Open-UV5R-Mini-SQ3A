@@ -4,6 +4,8 @@
 
 ## S.1.2.2 · December 16, 2026
 
+### Signal history and FM radio fixes
+
 - The desktop **Installer** menu opens the cable installer in a new tab. Phones and existing installer section links show the launch button immediately.
 
 - Cable installer confirmation checkboxes sit next to their labels. The entire row responds to taps and clicks.
