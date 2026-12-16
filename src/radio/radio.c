@@ -847,7 +847,8 @@ static void beep_end(void)
  * The average is held while the audio is cut, so a station that comes back is heard at once. */
 #define TAIL_LOSS_TICKS 10u
 #define TAIL_WEAKER_TICKS 60u
-static void tail_cut(bool sq)
+#define CTCSS_MUTE_TICKS 5u
+static void tail_cut(bool sq, bool tone_lost)
 {
 	uint8_t o, c;
 	bool drop, faded, cut;
@@ -872,6 +873,7 @@ static void tail_cut(bool sq)
 			s_gone++;
 		cut = s_gone >= 3u;
 	}
+	cut |= tone_lost;                    /* silence the speaker before tone squelch releases the channel */
 	if (cut != s_cut) {
 		s_cut = cut;
 		if (!s_beep_ms)
@@ -882,6 +884,7 @@ static void tail_cut(bool sq)
 void RADIO_Tick(void)
 {
 	bool sq;
+	BK4819_Tone_t css = BK4819_TONE_OFF;
 
 	if (s_mute_ms && (s_mute_ms = s_mute_ms > 10u ? (uint16_t)(s_mute_ms - 10u) : 0) == 0 && s_state == RADIO_RX_OPEN)
 		audio(true);
@@ -931,7 +934,8 @@ void RADIO_Tick(void)
 	/* Tone squelch: heard for 30 ms to open, missing for 200 ms to close (DCS and CTCSS decoders drop out briefly
 	 * on a weak signal). */
 	if (gVfo.rx_tone) {
-		if (BK4819_CssHeard(css_kind(gVfo.rx_tone))) {
+		css = css_kind(gVfo.rx_tone);
+		if (BK4819_CssHeard(css)) {
 			s_tone_miss = 0;
 			if (s_tone_count < 3u && ++s_tone_count == 3u)
 				s_tone_heard = true;
@@ -953,7 +957,7 @@ void RADIO_Tick(void)
 				audio(true);
 		}
 	} else {
-		tail_cut(sq);
+		tail_cut(sq, css == BK4819_TONE_CTCSS && s_tone_miss >= CTCSS_MUTE_TICKS);
 		s_close_count = !sq ? s_close_count + 1 : 0;
 		if (s_close_count >= 15 || !s_tone_heard) {         /* 150 ms of quiet, or the tone gone */
 			s_state = RADIO_RX;

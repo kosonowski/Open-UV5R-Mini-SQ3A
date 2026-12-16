@@ -422,9 +422,18 @@ int main(void)
 		ticks(5);
 		CHECK(RADIO_State() == RADIO_RX_OPEN && amp, "tone heard: opens");
 		css_heard_mask = 0;
-		ticks(10);
-		CHECK(RADIO_State() == RADIO_RX_OPEN, "short drop-out: still open");
-		ticks(15);
+		ticks(4);
+		CHECK(af == BK4819_AF_FM && RADIO_State() == RADIO_RX_OPEN, "brief CTCSS dropout preserves audio");
+		ticks(1);
+		CHECK(af == BK4819_AF_MUTE && RADIO_State() == RADIO_RX_OPEN && RADIO_ToneHeard(),
+		      "CTCSS lost for 50 ms: suppress the tail even with a strong carrier");
+		css_heard_mask = 1u << BK4819_TONE_CTCSS;
+		ticks(1);
+		CHECK(af == BK4819_AF_FM && RADIO_State() == RADIO_RX_OPEN, "tone return restores audio before the squelch closes");
+		css_heard_mask = 0;
+		ticks(19);
+		CHECK(RADIO_State() == RADIO_RX_OPEN && af == BK4819_AF_MUTE, "retain the channel through the original debounce");
+		ticks(1);
 		CHECK(RADIO_State() == RADIO_RX && !amp, "tone gone: shuts");
 		gVfo.rx_tone = 106;
 		at(14552000u);
@@ -435,6 +444,9 @@ int main(void)
 		css_heard_mask = 1u << BK4819_TONE_DCS_I;
 		ticks(5);
 		CHECK(RADIO_State() == RADIO_RX_OPEN, "inverted DCS heard: open");
+		css_heard_mask = 0;
+		ticks(5);
+		CHECK(RADIO_State() == RADIO_RX_OPEN && af == BK4819_AF_FM, "CTCSS fast mute leaves DCS audio timing alone");
 		gVfo.rx_tone = 0;
 		at(14552000u);
 		CHECK(css_mode == 0, "no tone: sub-audio off");
