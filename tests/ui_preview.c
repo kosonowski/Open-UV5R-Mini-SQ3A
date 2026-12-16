@@ -1130,6 +1130,16 @@ int main(int argc, char **argv)
 			}
 			snprintf(path, sizeof path, "%s/menu_font_medium.ppm", dir);
 			dump(path);
+			look.name[0] = PL_A PL_C PL_E PL_L PL_N PL_O PL_S PL_Z_ACUTE PL_Z_DOT;
+			UI_MenuDrawText(&look, true, true, 0);
+			unsigned x = 28, y = 13;
+			if (fb[y + 12][x + 5] != COLOR_TEXT || fb[y + 12][x + 2 * 8 + 5] != COLOR_TEXT ||
+			    fb[y + 6][x + 3 * 8 + 3] != COLOR_TEXT ||
+			    fb[y][x + 7 * 8 + 4] != COLOR_TEXT || fb[y][x + 8 * 8 + 4] != COLOR_BG ||
+			    fb[y + 1][x + 8 * 8 + 3] != COLOR_TEXT) {
+				puts("FAIL: the menu font must draw Polish ogoneks, stroke, acute and dot");
+				return 1;
+			}
 			gSq3a.language = 0;
 		}
 

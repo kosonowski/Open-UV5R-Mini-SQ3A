@@ -1,5 +1,6 @@
 /* Open-UV5R-Mini: the menu screen. See ui/screen_menu.h. */
 #include "ui/screen_menu.h"
+#include "app/monitor.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
 #include "ui/theme.h"
@@ -11,6 +12,61 @@
 #define MENU_RULE_Y    98                  /* the line under the list */
 #define MENU_VALUE_Y   99                  /* the value, with the note's line under it */
 #define MENU_VALUE_H   29                  /* down to the bottom of the panel */
+
+#define MENU_GLYPH_W    8u            /* seven pixels and one column of spacing */
+
+static void menu_print_large(const char *text, uint8_t x, uint8_t y, uint16_t bg)
+{
+	static const uint8_t glyphs[][9] = {
+#include "ui/menu_glyphs.inc"
+	};
+	_Static_assert(sizeof glyphs / sizeof glyphs[0] == 36u, "expected digits and uppercase letters");
+
+	for (const char *p = text; *p; p++, x += MENU_GLYPH_W) {
+		uint8_t c = (uint8_t)*p;
+		unsigned accent = c - 0x80u;
+		if (accent < 9u)
+			c = "ACELNOSZZ"[accent];
+		if (c >= 'a' && c <= 'z')
+			c -= 'a' - 'A';
+		unsigned index;
+		if (c >= '0' && c <= '9')
+			index = c - '0';
+		else if (c >= 'A' && c <= 'Z')
+			index = 10u + c - 'A';
+		else {
+			char punctuation[2] = { (char)c, 0 };
+			ST7735S_FillRect(x, y, MENU_GLYPH_W, 13, bg);
+			UI_PrintString(punctuation, x + 1u, y + 5u, COLOR_TEXT, bg, 1);
+			continue;
+		}
+#if MON_ENABLE
+		MON_Char((char)c, x, y, 1);
+#endif
+		uint8_t rows[13] = { 0 };
+		for (unsigned r = 0; r < sizeof glyphs[0]; r++)
+			rows[r + 3u] = glyphs[index][r];
+		if (accent == 0u || accent == 2u) {         /* Ą, Ę */
+			rows[12] = 0x03u;
+		} else if (accent == 3u) {                  /* Ł */
+			rows[6] |= 0x08u;
+			rows[7] |= 0x30u;
+		} else if (accent == 8u) {                  /* Ż */
+			rows[1] = 0x08u;
+		} else if (accent < 9u) {                   /* Ć, Ń, Ó, Ś, Ź */
+			rows[0] = 0x04u;
+			rows[1] = 0x08u;
+		}
+
+		ST7735S_SetWindow(x, y, MENU_GLYPH_W, sizeof rows);
+		for (unsigned r = 0; r < sizeof rows; r++) {
+			for (unsigned bit = 0x40u; bit; bit >>= 1)
+				ST7735S_PushPixel(rows[r] & bit ? COLOR_TEXT : bg);
+			ST7735S_PushPixel(bg);
+		}
+		ST7735S_End();
+	}
+}
 
 static unsigned text_len(const char *s)
 {
@@ -185,7 +241,7 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		unsigned x = m->num[r] ? 10u + digits * 6u : 6u;
 		unsigned right = m->right[r] ? 125u - 6u * text_len(m->right[r]) : 128u;
 		unsigned len = text_len(name);
-		unsigned max = (right - x) / (large ? UI_MEDIUM_CELL : 6u);
+		unsigned max = (right - x) / (large ? MENU_GLYPH_W : 6u);
 		unsigned scroll = 0;
 		bool sel = row == m->sel;
 		if (large && sel && len > max) {
@@ -201,7 +257,7 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 			s_menu_drawn.scroll = (uint8_t)scroll;
 
 		uint8_t y = (uint8_t)(13u + step * r);
-		uint8_t meta_y = (uint8_t)(y + 2u);
+		uint8_t meta_y = (uint8_t)(y + (large ? 4u : 2u));
 		uint16_t bg = sel ? COLOR_ACCENT : COLOR_BG;
 		if (!name_only)
 			ST7735S_FillRect(0, y, 128, (uint8_t)(step - 1u), bg);
@@ -217,7 +273,10 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		for (; j < max && scroll + j < len; ++j)
 			text[j] = name[scroll + j];
 		text[j] = 0;
-		UI_PrintString(text, (uint8_t)x, large ? y : meta_y, COLOR_TEXT, bg, large ? UI_SCALE_MEDIUM : 1);
+		if (large)
+			menu_print_large(text, (uint8_t)x, y, bg);
+		else
+			UI_PrintString(text, (uint8_t)x, meta_y, COLOR_TEXT, bg, 1);
 		if (!name_only && m->right[r])
 			UI_PrintString(m->right[r], (uint8_t)right, meta_y, sel ? COLOR_TEXT : COLOR_DIM, bg, 1);
 	}

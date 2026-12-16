@@ -42,17 +42,15 @@ static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, ui
 	uint8_t column_scale = scale & UI_SCALE_WIDTH_MASK;
 	uint8_t row_scale = scale >> 6;
 	row_scale = row_scale ? row_scale + 2u : column_scale;
-	bool medium = scale == UI_SCALE_MEDIUM;
-	uint8_t height = medium ? 12u : 8u * row_scale;
 #if MON_ENABLE
 	MON_Char(c, x, y, column_scale ? column_scale : 1u);
 #endif
 
-	ST7735S_SetWindow(x, y, width, height);
-	for (uint8_t row = 0; row < height; row++) {
-		uint8_t gr = medium ? row * 2u / 3u : row / row_scale;
+	ST7735S_SetWindow(x, y, width, 8 * row_scale);
+	for (uint8_t row = 0; row < 8 * row_scale; row++) {
+		uint8_t gr = row / row_scale;
 		for (uint8_t col = 0; col < width; col++) {
-			uint8_t gc = medium ? col * 3u / 4u : column_scale ? col / column_scale : col * 2u / 3u;
+			uint8_t gc = column_scale ? col / column_scale : col * 2u / 3u;
 			int on = gc < glyph_w && gr < glyph_h && (glyph[gc] >> gr) & 1;
 			ST7735S_PushPixel(on ? fg : bg);
 		}
@@ -63,7 +61,7 @@ static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, ui
 uint8_t UI_PrintString(const char *str, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale)
 {
 	uint8_t column_scale = scale & UI_SCALE_WIDTH_MASK;
-	uint8_t width = scale == UI_SCALE_MEDIUM ? UI_MEDIUM_CELL : column_scale ? 6u * column_scale : 9u;
+	uint8_t width = column_scale ? 6u * column_scale : 9u;
 	str = UI_AppText(str);
 	while (*str && x + width <= LCD_WIDTH) {
 		draw_char(*str++, x, y, fg, bg, scale, width);

@@ -2,7 +2,7 @@
 
 ## Niewydane
 
-- Większa czcionka menu mieści sześć pozycji naraz. Zaznaczone długie nazwy przewijają się.
+- Większa czcionka menu ma osobno rysowane litery pikselowe i polskie znaki. Mieści sześć pozycji, a długa zaznaczona nazwa się przewija.
 
 - **Wygląd → Układ dwóch VFO → Duże nazwy** dodaje duże nazwy kanałów i pełną skalę S-metru do +60 dB. Segmenty wypełniają się stopniowo.
 - **Kompresor mikr.** ogranicza różnice poziomu nadawanej mowy FM, a **Wyrównanie RX** przycisza głośniejsze sygnały głosowe. Obie opcje są domyślnie wyłączone.
