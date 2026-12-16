@@ -4,6 +4,8 @@
 
 - Menu **Instalacja** na komputerze otwiera instalator przewodowy od razu w nowej karcie. Na telefonie i pod dotychczasowym adresem sekcji przycisk otwarcia widać od razu.
 
+- Pola potwierdzeń w instalatorze przewodowym są wyrównane do treści. Cały wiersz reaguje na dotknięcie lub kliknięcie.
+
 ## S.1.2.1 · 16 grudnia 2026
 
 - Instalator pokazuje domyślne skróty radia. Przytrzymanie **4** otwiera wbudowany miernik sygnału, jeśli osobny miernik jest niedostępny. **F → 4** uruchamia zainstalowany FREQ COPY.

@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Nowe życie Twojego Baofenga. Radia UV-5R Mini i MINI-5 z powiększonym ekranem Multiwatch.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=flash-ack">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="img/app-180.png">
 <meta name="apple-mobile-web-app-title" content="UV-5R Mini">
@@ -297,18 +297,24 @@
       </ol>
       <div id="rescue" class="rescue" hidden>
         <p id="rescue-text"></p>
-        <label data-i18n="ackRescue" class="ack"><input type="checkbox" id="confirm" autocomplete="off"> I can open the case and recover this radio through
-          the ROM rescue mode, and I have a full flash backup of it.</label>
+        <label class="flash-ack">
+          <input type="checkbox" id="confirm" autocomplete="off">
+          <span data-i18n="ackRescue">I can open the case and recover this radio through the ROM rescue mode, and I have a full flash backup of it.</span>
+        </label>
       </div>
       <div id="nrfb-risk" class="rescue" hidden>
         <p data-i18n="nrfbRisk"><b data-i18n="nrfbRiskBold">NRFB has been tested on a small number of radios, including one V0.05 unit.</b> Match the file to the factory version. If it doesn't start on yours, or its update mode doesn't work there, the cable can't bring
           the radio back.</p>
         <p data-i18n="nrfbTroubleshooting">An NRFB V0.05 user reported a loader stuck after error 0x88. For diagnosis, keep the byte log and note the factory version and exact error code. See <a data-i18n="nrfbIssue" href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/51">upstream issue #51</a>.</p>
-        <label data-i18n="ackNrfb" class="ack"><input type="checkbox" id="ack-nrfb" autocomplete="off"> My radio shows <span class="lcd sm">5RMINI
-          NRFB</span> and I accept that very few have tried this.</label>
+        <label class="flash-ack">
+          <input type="checkbox" id="ack-nrfb" autocomplete="off">
+          <span data-i18n="ackNrfb">My radio shows <span class="lcd sm">5RMINI NRFB</span> and I accept that very few have tried this.</span>
+        </label>
       </div>
-      <label data-i18n="ackUse" class="ack"><input type="checkbox" id="ack" autocomplete="off"> I have read the risks above. This build is untested and I
-        flash it at my own risk.</label>
+      <label class="flash-ack">
+        <input type="checkbox" id="ack" autocomplete="off">
+        <span data-i18n="ackUse">I have read the risks above. This build is untested and I flash it at my own risk.</span>
+      </label>
       <p id="serial-msg" class="msg" role="status"></p>
       <div class="actions">
         <button data-i18n="flashButton" id="b-flash" type="button" class="primary" aria-describedby="serial-msg" disabled>Flash</button>
@@ -361,7 +367,7 @@
     (<a href="sdk/LICENSE.jieli">Apache-2.0</a>). Source:
     <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">github.com/MegaTheLEGEND/Open-UV5R-Mini</a>.</p>
 </footer>
-<script type="module" src="app.js?v=cable-entry"></script>
+<script type="module" src="app.js?v=flash-ack"></script>
 <script type="module" src="lib/pwa.js"></script>
 </body>
 </html>

@@ -160,8 +160,23 @@ details summary { cursor: pointer; color: var(--muted); font-size: .88rem; }
 .howto li { margin: .25rem 0; }
 .rescue { border: 1px solid var(--warn); background: var(--warn-bg); border-radius: 4px; padding: .8rem .9rem; margin: .8rem 0; }
 .rescue p { margin: 0 0 .6rem; }
-.rescue input { display: block; margin-top: .35rem; width: 100%; max-width: 20rem; font: .95rem var(--f-mono);
-  padding: .4rem .5rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--surface); color: var(--ink); }
+.flash-ack {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: start;
+  gap: .7rem;
+  min-block-size: 2.75rem;
+  margin-block: .6rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--control-border);
+  border-radius: .5rem;
+  background: var(--surface);
+  cursor: pointer;
+}
+.flash-ack input { inline-size: 100%; block-size: 1.25rem; margin: .15rem 0 0; accent-color: var(--accent); cursor: inherit; }
+.flash-ack:is(:hover, :focus-within, :has(input:checked)) { border-color: var(--accent); }
+.flash-ack:has(input:checked) { background: var(--wash); }
+.rescue .flash-ack { margin-block-end: 0; }
 .ack { display: flex; gap: .55rem; align-items: start; margin: .6rem 0; }
 .ack input { margin-top: .3rem; }
 progress { width: 100%; height: .5rem; accent-color: var(--accent); }
@@ -362,7 +377,7 @@ label.add input { margin: 0; }
   button, a.button, .app-acts button, .app-acts .add, .seg button, .ver-row button { min-height: 3rem; font-size: .95rem; }
   a.button { display: inline-grid; place-items: center; }
   button.link { min-height: 0; padding: .2rem .1rem; }
-  input[type="text"], input[type="search"], select, .ver-row select, .ver-row input, .filters input, .feat select, .rescue input {
+  input[type="text"], input[type="search"], select, .ver-row select, .ver-row input, .filters input, .feat select {
     min-height: 3rem; font-size: 16px; }  /* 16 px: iPhones zoom in on smaller ones */
   input[type="file"] { width: 100%; min-height: 3rem; font-size: .95rem; }
   input[type="file"]::file-selector-button { min-height: 2.4rem; padding: 0 .8rem; margin-right: .6rem; }
