@@ -138,8 +138,7 @@ instead: **`src/bt/gatt.c`**, pure C, about 300 lines, from the Bluetooth Core S
 
 The Nordic UART Service is what most "BLE serial" phone apps (Serial Bluetooth Terminal, nRF Connect, Bluefruit
 Connect) and Web Bluetooth pages speak. ATT MTU stays 23, so a notification carries 20 bytes and every packet fits
-one 27-byte link-layer packet. Pairing is our own too ([below](#pairing-mode)); nothing is written to
-flash. `python tests/btle_host.py` walks a phone's discovery, writes and notifications through it (73 checks with
+one 27-byte link-layer packet. Pairing is our own too ([below](#pairing-mode)). `python tests/btle_host.py` walks a phone's discovery, writes and notifications through it (73 checks with
 the advertising parser).
 
 How it runs (`bt_le.c`): `BT_Init(handler)` starts Bluetooth and advertises connectable (`ADV_IND`, every 100 ms)
@@ -230,14 +229,14 @@ Paired with an older build (its address was a public one): remove the radio on t
 | --- | --- |
 | Pairing mode | **5** in BT SERIAL or BT CHIRP: on for 60 s (the line shows `PAIRING ON 59S`), 5 again for off; it ends by itself once a phone has paired. Outside it a pairing request gets "pairing not supported" |
 | Method | LE legacy pairing. On a protected link the radio is DisplayOnly, requires **passkey entry** with bonding and requires 128-bit encryption. A central with keyboard input enters the radio's six-digit PIN. |
-| Bonding with no key store | The long-term key we hand out is AES(ER, EDIV‖Rand), and the phone keeps EDIV and Rand with it. When it comes back it sends them, and the radio makes the same key again. ER is a secret made at each Bluetooth start from this radio's own BTIF block (0xFE000) and calibration bytes, never written, so a paired phone reconnects encrypted after power cycles with nothing stored (AGENTS.md rule 6) |
+| Bonding with no key store | The long-term key we hand out is AES(ER, EDIV‖Rand), and the phone keeps EDIV and Rand with it. When it comes back it sends them, and the radio makes the same key again. ER is a secret made at each Bluetooth start from this radio's own BTIF block (0xFE000) and calibration bytes, never written, so a paired phone reconnects encrypted after power cycles without a key store |
 | Encryption | the controller's (LE Encryption feature on: `config_btctler_le_features = 1`); the key comes from `SMP_LongTermKey` on each LE Long Term Key Request |
 | Paired only (on by default) | `ENABLE_BT_PAIRED_ONLY=1`: the serial service answers "insufficient authentication" until the link is encrypted, so only a paired phone or PC can use BT SERIAL, install apps over Bluetooth or program the radio with BT CHIRP. 0 = anybody may |
 | Line on screen | `5 PAIRING MODE`, `PAIRING ON nnS`, `KEY nnnnnn`, `PAIRED, ENCRYPTED`, `PAIR FAILED` |
 
 Limits: no LE Secure Connections (it needs P-256 ECDH, not written), so the pairing is the old kind: someone who
 records the pairing itself over the air can work the key out (more work with a passkey). Phones that insist on
-Secure Connections only won't pair. Forgetting a phone: remove the radio on the phone; the radio keeps nothing. A
+Secure Connections only won't pair. To forget a bond, remove the radio on the phone. The radio keeps up to eight opaque bond labels in its private settings area for display. It records a new label only after completed pairing or a successful encrypted reconnect. The history does not contain keys and does not control which connections are accepted. A
 radio's ER changes only if its BTIF or calibration bytes change. Random numbers come from AES under ER of a counter,
 the time and the radio's own Bluetooth events. `python tests/btle_host.py` runs whole pairings (passkey, wrong
 passkey, Just Works, a reconnect with the kept key) against the module.

@@ -10,6 +10,17 @@ void     BTLE_Tick(void);
 bool     BTLE_IsOn(void);
 uint32_t BTLE_Reports(void);
 
+enum { BTLE_LINK_ACTIVE = 1u, BTLE_LINK_READY = 2u, BTLE_LINK_ENCRYPTED = 4u, BTLE_LINK_CLOSING = 8u };
+typedef struct {
+	uint32_t bond_id;                    /* display identifier, zero until the bond is authenticated */
+	uint8_t  addr[6];                    /* remote address, most significant byte first */
+	uint8_t  flags;
+} BtLeLinkInfo_t;
+BtLeLinkInfo_t BTLE_LinkInfo(void);
+/* BT Info module: fill the active link if requested. With ids, return the stored count;
+ * otherwise return the page selected by the menu (0 = link, 1 = paired devices, 2 = diagnostics). */
+unsigned APP_BtDevices(BtLeLinkInfo_t *link, uint32_t *ids);
+
 /* for the cable monitor and BT INFO: how far the start got and what came back */
 typedef struct {
 	uint8_t  step;                       /* 0 off, 1-6 start steps (6 = running), 20 stopping */

@@ -35,7 +35,9 @@ int main(void)
     assert(!strcmp(UI_Local("PROGRAMMING BT"), "PROGRAMOWANIE BT"));
     assert(!strcmp(UI_Local("READING DATA"), "ODCZYT DANYCH"));
     assert(!strcmp(UI_Local("WRITING DATA"), "ZAPIS DANYCH"));
-    assert(!strcmp(UI_Local("NO TONE MATCH"), "TON NIEZGODNY"));
+#define LABEL(en, pl) assert(!strcmp(UI_Local(en), pl));
+#include "ui/labels_pl.inc"
+#undef LABEL
     assert(!strcmp(UI_Local("DEPLETED"), "ROZ" PL_L "ADOW."));
     assert(!strcmp(UI_AppName("CALC"), "KALKULATOR"));
     assert(!strcmp(UI_AppName("SKINS"), "SK" PL_O "RKI SQ3A"));

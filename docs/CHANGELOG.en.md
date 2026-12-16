@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The **Bluetooth** menu shows the active BLE connection and up to eight bonds seen by the radio. Existing bonds appear when the devices reconnect.
+
 - The **Installer** tab scrolls with the workspace, with the status strip above the form. A grouped checklist selects which apps to build in.
 
 ## S.1.48 · 16 December 2026

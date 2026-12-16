@@ -130,6 +130,9 @@ int main(void)
 	hci_packet_handler(4, e, sizeof e);
 	run(100);
 	check(s_conn && req_slow == 1 && !req_fast, "a new link: slow asked");
+	BtLeLinkInfo_t info = BTLE_LinkInfo();
+	check(info.flags == BTLE_LINK_ACTIVE && !info.bond_id && info.addr[0] == 6 && info.addr[5] == 1,
+	      "active link shows the remote address in display order");
 	for (unsigned h = 1; h < 40 && !got; h++) {           /* the RX characteristic's value: the handle that takes a write */
 		rx_handle = (uint16_t)h;
 		write20(0);
@@ -240,16 +243,33 @@ int main(void)
 	phone(L2CAP_CID_ATT, notify, sizeof notify);
 	run(20);
 	check(auth_errors == 2 && !BT_IsConnected(), "the stable address still rejects unencrypted GATT subscriptions");
+	const uint8_t resume[] = { 0x3E, 13, 0x05, 0x40, 0, 1, 2, 3, 4, 5, 6, 7, 8, 1, 0 };
+	hci_packet_handler(4, resume, sizeof resume);
+	run(20);
+	check(!BTLE_LinkInfo().bond_id, "a key request alone does not identify a paired link");
 	hci_packet_handler(4, encrypted, sizeof encrypted);
 	run(20);
 	check(BT_PairState() == BT_PAIR_PAIRED && BT_Passkey() < 0, "an already paired link is recognized without a PIN");
 	phone(L2CAP_CID_ATT, notify, sizeof notify);
 	run(20);
 	check(BT_IsConnected(), "the paired client subscribes with no new pairing window");
+	info = BTLE_LinkInfo();
+	check(info.bond_id && (info.flags & (BTLE_LINK_READY | BTLE_LINK_ENCRYPTED)) ==
+	      (BTLE_LINK_READY | BTLE_LINK_ENCRYPTED), "an encrypted and subscribed link reports its bond label");
 	BT_Disconnect();
 	check(disconnects == 1 && BT_PairState() == BT_PAIR_DISCONNECTING && !BT_Pairable(), "explicit disconnect waits for the controller");
 	hci_packet_handler(4, dropped, sizeof dropped);
 	check(BT_PairState() == BT_PAIR_NONE, "only the current link's disconnect event completes the handoff");
+	check(!BTLE_LinkInfo().flags && !BTLE_LinkInfo().bond_id, "disconnect clears the active link");
+	e[8] ^= 0x20;
+	hci_packet_handler(4, e, sizeof e);
+	hci_packet_handler(4, resume, sizeof resume);
+	run(20);
+	hci_packet_handler(4, encrypted, sizeof encrypted);
+	run(20);
+	check(BTLE_LinkInfo().bond_id == info.bond_id && BTLE_LinkInfo().addr[5] != info.addr[5],
+	      "the same bond keeps its label when the peer address changes");
+	hci_packet_handler(4, dropped, sizeof dropped);
 	BT_SerialMode(BT_SERIAL_PAIRED_RPA);
 	run(30);
 	check((s_ra[5] & 0xC0u) == 0x40u, "turning compatibility off switches back to private advertising");

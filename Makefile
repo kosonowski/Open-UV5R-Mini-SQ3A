@@ -98,7 +98,7 @@ $(BUILD)/src/app/version.o: CFLAGS += -DFW_SHOW='"$(FW_SHOW)"' -DFW_LABEL='"$(FW
 
 # The system's files where size matters more than speed: a whole system has to fit the patch stage (tools/mkpatch.py)
 SMALL := $(addprefix $(BUILD)/src/,app/app.o app/version.o app/updater.o app/monitor.o app/remset.o app/program.o app/keytest.o \
-  app/taskman.o store/name.o store/channels.o store/zones.o app/btpair.o ui/screen_main.o ui/screen_menu.o ui/status.o ui/screen_help.o ui/textentry.o ui/theme.o bt/gatt.o bt/smp.o \
+  app/taskman.o store/name.o store/channels.o store/zones.o store/sq3a.o app/btpair.o ui/helper.o ui/lang.o ui/screen_main.o ui/screen_menu.o ui/status.o ui/screen_help.o ui/textentry.o ui/theme.o bt/gatt.o bt/smp.o \
   module/loader.o module/shelf.o app/apps.o app/bcast.o app/flat.o app/fmradio.o app/monpic.o app/textcore.o store/settings.o ui/screen_apps.o \
   bt/le_adv.o driver/crash.o driver/aes.o radio/aprs.o radio/ax25.o radio/dtmfseq.o radio/dualwatch.o radio/scan.o radio/txlock.o \
   radio/txt.o radio/txtaes.o platform/jl_sdk/bt_glue.o platform/jl_sdk/fm_glue.o \
@@ -117,8 +117,11 @@ FLAGS_FILE := $(BUILD)/flags.txt
 $(shell mkdir -p $(BUILD); echo '$(FEATURE_FLAGS)' | cmp -s - $(FLAGS_FILE) || echo '$(FEATURE_FLAGS)' > $(FLAGS_FILE))
 
 # The Bluetooth controller's settings as LLVM bitcode, so link-time optimisation sees their values with JieLi's
-# (bitcode) library and drops the parts they switch off (classic Bluetooth, TWS, test modes)
-$(BUILD)/src/platform/jl_sdk/bt_glue.o: CFLAGS += -flto
+# (bitcode) library and drops the parts they switch off. LTO also keeps the system UI inside its flash slot.
+LTO_OBJ := $(addprefix $(BUILD)/src/,app/app.o bt/gatt.o platform/jl_sdk/bt_glue.o platform/jl_sdk/bt_le.o \
+  store/settings.o store/sq3a.o ui/helper.o ui/lang.o ui/screen_apps.o ui/status.o)
+$(LTO_OBJ): CFLAGS += -flto
+$(LTO_OBJ): Makefile
 $(BUILD)/%.o: %.c $(FLAGS_FILE)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@

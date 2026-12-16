@@ -71,7 +71,7 @@ MODULE_SRC += src/app/std_btinfo.c
 ifneq ($(ENABLE_APP_STD_BTINFO),0)
 MODULE_LIST += std_btinfo
 endif
-$(BUILD)/mod/std_btinfo.elf: MOD_ARGS := --defsym=APP_DEF=APP_STD_BTINFO --defsym=APP_AT=0x01E54000 --defsym=APP_UNITS=1 --defsym=APP_RAM=0x0002A900 --defsym=APP_RAM_LEN=1536 --defsym=APP_ID=44 --defsym=APP_FLAGS=5 --defsym=APP_VER=0x0103
+$(BUILD)/mod/std_btinfo.elf: MOD_ARGS := --defsym=APP_DEF=APP_STD_BTINFO --defsym=APP_AT=0x01E54000 --defsym=APP_UNITS=1 --defsym=APP_RAM=0x0002A900 --defsym=APP_RAM_LEN=1536 --defsym=APP_ID=44 --defsym=APP_FLAGS=5 --defsym=APP_VER=0x0104
 $(BUILD)/mod/std_btinfo.elf: $(BUILD)/src/app/std_btinfo.o
 MOD_OBJ_std_btinfo := $(BUILD)/src/app/std_btinfo.o
 

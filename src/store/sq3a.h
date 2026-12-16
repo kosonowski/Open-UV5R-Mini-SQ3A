@@ -80,4 +80,8 @@ bool SQ3A_MwSave(const Sq3aMw_t *selection);
 bool SQ3A_QuickLoad(uint32_t refs[SQ3A_QUICK_SLOTS]);
 bool SQ3A_QuickSave(const uint32_t refs[SQ3A_QUICK_SLOTS]);
 
+#define SQ3A_BT_SLOTS 8u
+unsigned SQ3A_BtList(uint32_t ids[SQ3A_BT_SLOTS]);
+void SQ3A_BtRemember(uint32_t id);
+
 #endif

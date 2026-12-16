@@ -138,10 +138,16 @@
   },
   "BT INFO": {
     "title": "DANE BLUETOOTH",
-    "helpKey": "dbee05c8",
+    "helpKey": "56c55b3a",
     "help": [
-      "EXIT  WYJDŹ"
-    ]
+      "GÓRA/DÓŁ  STRONY",
+      "EXIT  WRÓĆ"
+    ],
+    "legacyHelp": {
+      "dbee05c8": [
+        "EXIT  WYJDŹ"
+      ]
+    }
   },
   "BT SERIAL": {
     "title": "TERMINAL BT",

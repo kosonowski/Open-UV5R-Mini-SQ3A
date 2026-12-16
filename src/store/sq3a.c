@@ -8,11 +8,14 @@
 #define QUICK_REC (STORE_LO + 15u * CHANNEL_SIZE)
 #define QUICK_PAYLOAD (4u + 4u * SQ3A_QUICK_SLOTS)
 #define SCALE_REC (STORE_LO + 18u * CHANNEL_SIZE)
+#define BT_REC (STORE_LO + 19u * CHANNEL_SIZE)
+typedef struct { uint32_t id, inverted; } BtRecord_t;
 #define SCALE_TAG 0xA0u                 /* low bits carry SQ3A_SCALE_*; erased flash is 0xff */
 _Static_assert(MW_REC + MW_PAYLOAD + 2u <= QUICK_REC, "Multiwatch overlaps quick menu");
 _Static_assert(QUICK_REC + QUICK_PAYLOAD + 2u <= SQ3A_REPEATER_PREFS_ADDR, "quick menu overlaps repeater settings");
 _Static_assert(SQ3A_REPEATER_PREFS_ADDR + CHANNEL_SIZE <= SCALE_REC, "repeater settings overlap S-meter style");
-_Static_assert(SCALE_REC < STORE_HI, "S-meter style outside settings area");
+_Static_assert(SCALE_REC + CHANNEL_SIZE <= BT_REC, "S-meter style overlaps Bluetooth history");
+_Static_assert(BT_REC + sizeof(BtRecord_t) * SQ3A_BT_SLOTS <= STORE_HI, "Bluetooth history outside settings area");
 
 #ifndef DEFAULT_LANGUAGE
 #define DEFAULT_LANGUAGE 0
@@ -216,5 +219,45 @@ bool SQ3A_QuickSave(const uint32_t refs[SQ3A_QUICK_SLOTS])
 #else
 	(void)refs;
 	return false;
+#endif
+}
+
+static bool bt_record_valid(const BtRecord_t *record)
+{
+	return record->id && record->inverted == ~record->id;
+}
+
+unsigned SQ3A_BtList(uint32_t ids[SQ3A_BT_SLOTS])
+{
+	BtRecord_t records[SQ3A_BT_SLOTS];
+	unsigned count = 0;
+	EXTFLASH_Read(BT_REC, (uint8_t *)records, sizeof records);
+	for (unsigned i = 0; i < SQ3A_BT_SLOTS; i++)
+		if (bt_record_valid(&records[i]))
+			ids[count++] = records[i].id;
+	return count;
+}
+
+void SQ3A_BtRemember(uint32_t id)
+{
+#if SETTINGS_ENABLE_SAVE
+	BtRecord_t records[SQ3A_BT_SLOTS];
+	unsigned slot = SQ3A_BT_SLOTS;
+	if (!id)
+		return;
+	EXTFLASH_Read(BT_REC, (uint8_t *)records, sizeof records);
+	for (unsigned i = 0; i < SQ3A_BT_SLOTS; i++) {
+		if (records[i].id == id && bt_record_valid(&records[i]))
+			return;
+		if (slot == SQ3A_BT_SLOTS && records[i].id == UINT32_MAX && records[i].inverted == UINT32_MAX)
+			slot = i;
+	}
+	/* Append only. A BT connection cannot cause the shared settings sector to be erased. */
+	if (slot < SQ3A_BT_SLOTS) {
+		const BtRecord_t record = { id, ~id };
+		STORE_PutSettings(BT_REC + slot * sizeof record, (const uint8_t *)&record, sizeof record);
+	}
+#else
+	(void)id;
 #endif
 }

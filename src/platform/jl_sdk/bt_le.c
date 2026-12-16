@@ -11,7 +11,7 @@
  * ("btram", firmware.ld), set up fresh at every start. Scanning, non-connectable advertising (beacons), and one
  * connection as a peripheral for the serial link (BT_Init): connectable advertising under the radio's name (store/name.h) with the Nordic
  * UART Service, whose GATT server is bt/gatt.c. Pairing (bt/smp.h): legacy pairing in pairing mode, passkey on
- * the screen, keys made again from a secret instead of stored. Nothing is written to flash (docs/BLUETOOTH.md). */
+ * the screen, keys made again from a secret instead of stored (docs/BLUETOOTH.md). */
 #include <stddef.h>
 #include "bt/bt.h"
 #include "bt/gatt.h"
@@ -91,6 +91,7 @@ static struct {
 	uint8_t  peer[6], peer_type;         /* the phone's address as on the air (LSB first) */
 	uint8_t  ltk_rand[8];
 	uint16_t ltk_ediv;
+	uint32_t resume_id, bond_id;         /* display only, unrelated to link authorization */
 	uint8_t  pool[16];                   /* randomness gathered from the radio's events */
 	uint32_t rnd_n;
 } R BTRAM_BSS;
@@ -386,11 +387,10 @@ int hci_packet_handler(uint8_t type, const uint8_t *packet, uint16_t size)
 			R.frag_want = 0;
 			GATT_Reset(gRadioName, s_rx);
 			GATT_Secure(serial_secure(), false);
-			if (size >= 14) {
-				R.peer_type = packet[7] & 1u;
-				for (int i = 0; i < 6; i++)
-					R.peer[i] = packet[8 + i];
-			}
+			R.resume_id = R.bond_id = 0;
+			R.peer_type = size >= 14 ? packet[7] & 1u : 0;
+			for (int i = 0; i < 6; i++)
+				R.peer[i] = size >= 14 ? packet[8 + i] : 0;
 			{
 				uint8_t id[6];
 				for (int i = 0; i < 6; i++)
@@ -780,6 +780,23 @@ static void close_link(void)
 	ll_hci_disconnect(s_handle, 0x13);
 }
 
+/* Make a local, opaque label from the bond's identifiers. Use a separate input domain from the LTK. */
+static uint32_t bond_label(uint16_t ediv, const uint8_t rand[8])
+{
+	uint8_t block[16] = { (uint8_t)ediv, (uint8_t)(ediv >> 8) }, out[16];
+	bool long_term = ediv != 0;
+	for (unsigned i = 0; i < 8; i++) {
+		block[2 + i] = rand[i];
+		long_term |= rand[i] != 0;
+	}
+	if (!long_term)
+		return 0;
+	block[15] = 'D';
+	SMP_Aes(s_er, block, out);
+	uint32_t id = (uint32_t)out[0] | (uint32_t)out[1] << 8 | (uint32_t)out[2] << 16 | (uint32_t)out[3] << 24;
+	return id ? id : 1u;
+}
+
 void BTLE_Tick(void)
 {
 	if (!s_on)
@@ -795,9 +812,10 @@ void BTLE_Tick(void)
 	if (s_conn && s_ltk_due) {           /* the key for this link: the pairing's, or a paired phone's */
 		uint8_t ltk[16];
 		s_ltk_due = 0;
-		if (SMP_LongTermKey(R.ltk_rand, R.ltk_ediv, ltk))
+		if (SMP_LongTermKey(R.ltk_rand, R.ltk_ediv, ltk)) {
+			R.resume_id = bond_label(R.ltk_ediv, R.ltk_rand);
 			ll_hci_long_term_key_request_reply(s_handle, ltk);
-		else
+		} else
 			ll_hci_long_term_key_request_nagative_reply(s_handle);
 	}
 	if (s_conn && s_sec_due) {           /* asks the phone to encrypt: with the key it has, or it pairs */
@@ -811,6 +829,8 @@ void BTLE_Tick(void)
 		s_enc_due = 0;
 		s_sec_due = 0;
 		SMP_Encrypted();
+		if (R.resume_id)
+			R.bond_id = R.resume_id;
 		GATT_Secure(serial_secure(), true);
 		s_key_at = 0;
 	}
@@ -819,8 +839,11 @@ void BTLE_Tick(void)
 	if (s_conn && SMP_IsEncrypted() && s_key_at < 4) {
 		uint8_t k[SMP_MAX];
 		int n = SMP_Key(s_key_at, k);
-		if ((!n || l2cap_send(L2CAP_CID_SMP, k, n)) && ++s_key_at == 4u)
+		if ((!n || l2cap_send(L2CAP_CID_SMP, k, n)) && ++s_key_at == 4u) {
+			if (SMP_Key(1, k) == 11)
+				R.bond_id = bond_label((uint16_t)(k[1] | k[2] << 8), k + 3);
 			SMP_KeysSent();
+		}
 	}
 	if (s_conn && s_mic_row >= 4u) {     /* out of step for good: a new link, as the standard says */
 		s_mic_row = 0;
@@ -944,6 +967,25 @@ void BT_SerialMode(uint8_t mode)
 }
 
 bool BT_IsConnected(void) { return s_conn && !s_closing && GATT_NotifyOn(); }
+
+BtLeLinkInfo_t BTLE_LinkInfo(void)
+{
+	BtLeLinkInfo_t info = { 0 };
+	if (!s_conn)
+		return info;
+	info.flags = BTLE_LINK_ACTIVE;
+	if (SMP_IsEncrypted()) {
+		info.flags |= BTLE_LINK_ENCRYPTED;
+		info.bond_id = R.bond_id;
+	}
+	if (BT_IsConnected())
+		info.flags |= BTLE_LINK_READY;
+	if (s_closing)
+		info.flags |= BTLE_LINK_CLOSING;
+	for (unsigned i = 0; i < 6; i++)
+		info.addr[i] = R.peer[5 - i];
+	return info;
+}
 
 /* Sends in notifications of up to 20 bytes. Waits (running the controller) while its buffers are full, up to 2 s. */
 int BT_Send(const uint8_t *data, uint16_t len)

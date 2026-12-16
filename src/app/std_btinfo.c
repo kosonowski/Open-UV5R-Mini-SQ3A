@@ -4,15 +4,14 @@
  * What the linked Bluetooth backend can do (bt/bt.h BT_Caps), whether a link is up, the radio's own address if the
  * backend knows it, and the first bytes of the stock firmware's Bluetooth info area (BTIF, flash 0xFE000 on both kinds),
  * read only, raw, as stored. Refreshed every second; any key goes back.
- * Its state is in .ram2 (the stock app's RAM, free under our firmware): .bss is full. */
+ * UP/DOWN change between the current connection, the saved bonds and controller diagnostics. */
 #include "app/userapp.h"
 #define APP_BT 1                         /* under BLUETOOTH, the link lent to it */
 #include "app/app.h"
 #include "bt/bt.h"
 #include "driver/flash.h"
-#if BT_LE_ENABLE
 #include "platform/jl_sdk/bt_le.h"
-#endif
+#include "store/sq3a.h"
 #include "ui/screen_apps.h"
 
 #define BTIF_ADDR 0xFE000u               /* NRF and NRFB alike (their app-area directories) */
@@ -20,7 +19,10 @@
 static struct {
 	UiInfo_t p;
 	char     caps[13], scan[13], link[13], addr[13], btif0[13], btif1[13], stack[13];
-	uint16_t ms;
+	char pair[SQ3A_BT_SLOTS][10], number[SQ3A_BT_SLOTS][3];
+	uint32_t drawn_at;
+	uint8_t page;
+	bool repaint;
 } S __attribute__((section(".ram2.btinfo")));
 
 static char *put(char *o, const char *s) { while (*s) *o++ = *s++; *o = 0; return o; }
@@ -36,7 +38,7 @@ static char *hex(char *o, const uint8_t *b, unsigned n)
 	return o;
 }
 
-static void fill(void)
+static void fill_diagnostics(void)
 {
 	uint8_t c = BT_Caps(), a[6];
 	char *o;
@@ -80,7 +82,7 @@ static void fill(void)
 		put(S.addr, "UNKNOWN");
 }
 
-static void enter(void)
+static void read_btif(void)
 {
 	uint8_t b[10];
 	uint32_t e = FLASH_Read(BTIF_ADDR, b, sizeof b);
@@ -93,8 +95,10 @@ static void enter(void)
 		hex(put(S.btif0, "READ ERR "), b, 1);
 		S.btif1[0] = 0;
 	}
-	for (int r = 0; r < UI_INFO_ROWS; r++)
-		S.p.label[r] = S.p.value[r] = 0;
+}
+
+static void diagnostics(void)
+{
 	S.p.title = "BT INFO";
 	S.p.label[0] = "BACKEND";  S.p.value[0] = BT_Backend();
 	S.p.label[1] = "LINKS";    S.p.value[1] = S.caps;
@@ -104,27 +108,100 @@ static void enter(void)
 	S.p.label[5] = "BTIF 0-5"; S.p.value[5] = S.btif0;
 	S.p.label[6] = "BTIF 6-9"; S.p.value[6] = S.btif1;
 	S.p.label[7] = "CONTROL";  S.p.value[7] = S.stack;
-	S.p.hint = "EXIT: BACK";
-	S.ms = 0;
-	fill();
+	fill_diagnostics();
+}
+
+static void put_id(char *out, uint32_t id)
+{
+	uint8_t bytes[4] = { (uint8_t)(id >> 24), (uint8_t)(id >> 16), (uint8_t)(id >> 8), (uint8_t)id };
+	hex(out, bytes, sizeof bytes);
+}
+
+static void link_status(void)
+{
+	BtLeLinkInfo_t link;
+	APP_BtDevices(&link, 0);
+	S.p.title = "ACTIVE LINKS";
+	S.p.label[0] = "LINK";
+	S.p.value[0] = !(link.flags & BTLE_LINK_ACTIVE) ? "NO LINK" :
+	              link.flags & BTLE_LINK_CLOSING ? "CLOSING" :
+	              link.flags & BTLE_LINK_READY ? "CONNECTED" : "WAITING";
+	S.p.label[2] = "ADDRESS";
+	S.p.value[2] = S.addr;
+	S.p.label[3] = "SECURITY";
+	S.p.value[3] = link.flags & BTLE_LINK_ENCRYPTED ? "ENCRYPTED" : "-";
+	S.p.label[4] = "ID";
+	S.p.value[4] = S.pair[0];
+	put(S.addr, "-");
+	put(S.pair[0], "-");
+	if (link.flags & BTLE_LINK_ACTIVE)
+		hex(S.addr, link.addr, sizeof link.addr);
+	if (link.bond_id)
+		put_id(S.pair[0], link.bond_id);
+}
+
+static void paired_devices(void)
+{
+	BtLeLinkInfo_t link;
+	uint32_t ids[SQ3A_BT_SLOTS];
+	unsigned count = APP_BtDevices(&link, ids);
+	S.p.title = "PAIRED DEVICES";
+	S.p.label[0] = "BONDS";
+	APPS_PutInt(S.link, (int)count);
+	S.p.value[0] = S.link;
+	for (unsigned i = 0; i < SQ3A_BT_SLOTS; i++) {
+		char *number = S.number[i];
+		number[0] = i < count ? (char)('1' + i) : ' ';
+		number[1] = ' ';
+		number[2] = 0;
+		S.p.label[i + 1] = number;
+		S.p.value[i + 1] = S.pair[i];
+		S.pair[i][0] = 0;
+		if (i < count) {
+			S.pair[i][0] = ids[i] == link.bond_id ? '>' : ' ';
+			put_id(S.pair[i] + 1, ids[i]);
+		}
+	}
+}
+
+static void enter(void)
+{
+	S.page = (uint8_t)APP_BtDevices(0, 0);
+	S.repaint = true;
+	S.drawn_at = 0;
+	read_btif();
 }
 
 static void leave(void) {}
 
 static AppsResult_t key(KEY_Code_t k)
 {
-	return k == KEY_EXIT ? APPS_EXIT : APPS_STAY;
+	if (k == KEY_EXIT)
+		return APPS_EXIT;
+	if (k == KEY_UP || k == KEY_DOWN) {
+		S.page = (uint8_t)((S.page + (k == KEY_DOWN ? 1u : 2u)) % 3u);
+		S.repaint = true;
+	}
+	return APPS_STAY;
 }
 
 static AppsResult_t tick(bool full)
 {
-	if ((S.ms = (uint16_t)(S.ms + APP_TICK_MS)) >= 1000u) {   /* the tick is not always 10 ms */
-		S.ms = 0;
-		fill();
-		UI_InfoDraw(&S.p, full);
-	} else if (full)
-		UI_InfoDraw(&S.p, true);
+	if (gAppsUptimeMs - S.drawn_at >= 500u || full || S.repaint) {
+		S.drawn_at = gAppsUptimeMs;
+		for (unsigned i = 0; i < UI_INFO_ROWS; i++)
+			S.p.label[i] = S.p.value[i] = 0;
+		S.p.hint = "UP/DOWN  EXIT";
+		if (!S.page)
+			link_status();
+		else if (S.page == 1)
+			paired_devices();
+		else
+			diagnostics();
+		UI_InfoDraw(&S.p, full || S.repaint);
+		S.repaint = false;
+	}
 	return APPS_STAY;
 }
 
-USER_APP_FULL("BT INFO", enter, key, tick, leave, false, false, "EXIT  LEAVE", 0);
+USER_APP_FULL("BT INFO", enter, key, tick, leave, false, false, "UP/DN  PAGES\nEXIT  BACK", 0);

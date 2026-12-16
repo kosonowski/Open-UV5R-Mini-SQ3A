@@ -10,6 +10,8 @@ Sterowanie radiem z aplikacji Android i programatora WWW korzysta z Bluetooth LE
 | --- | --- |
 | `BLUETOOTH` | Włącza łącze BLE i przywraca je przy rozruchu, jeśli zapis ustawień jest aktywny. |
 | **PAROWANIE BT** | Pokazuje nazwę radia. Wyszukiwanie trwa do dwóch minut. Kiedy urządzenie rozpocznie parowanie, radio pokazuje sześciocyfrowy PIN aktywnej próby. **MENU** ponawia zakończoną próbę, a **EXIT** zamyka ekran. |
+| **AKTYWNE ŁĄCZA** | Pokazuje stan bieżącego połączenia, jego adres BLE, szyfrowanie i identyfikator pary. |
+| **SPAROWANE URZ.** | Pokazuje do ośmiu par zapisanych w radiu. Znak > wskazuje parę używaną w bieżącym połączeniu. |
 | **ZGODNOŚĆ BLE** | Przy włączonym Bluetooth rozgłasza nazwę i stały adres, aby Windows mógł ponownie odnaleźć sparowane radio po zamknięciu okna parowania. Ustawienie jest domyślnie wyłączone. |
 | `BLE SCAN` | Ustawia urządzenia według siły sygnału. {{MENU}} pokazuje szczegóły, {{1}} zmienia tryb skanowania, {{0}} czyści widok. |
 | `BT BEACON` | Rozgłasza nazwę, iBeacon lub adres. {{MENU}} przełącza rozgłaszanie, strzałki ustawiają odstęp. |
@@ -29,6 +31,8 @@ Pełna lista jest w [katalogu Bluetooth](apps-bluetooth.md).
 Jeżeli radio znika z listy Chrome po zakończeniu parowania, włącz **MENU → BLUETOOTH → ZGODNOŚĆ BLE**. Przy kolejnych połączeniach zostaw Bluetooth włączony i wybierz radio w programatorze. W tym trybie nazwa i stały adres są widoczne dla pobliskich urządzeń, a sterowanie nadal wymaga zapisanej pary.
 
 Gdy radio odrzuca połączenie, rozłącz inne urządzenie sterujące i zamknij na nim aplikację lub kartę, która automatycznie wznawia połączenie. W razie błędu zapisanej pary usuń ją w systemowych ustawieniach Bluetooth, otwórz okno parowania ponownie i wpisz bieżący kod. Ekran **Dane Bluetooth** służy do diagnostyki.
+
+Radio wpisuje parę na listę po zakończeniu parowania albo po pierwszym szyfrowanym połączeniu po aktualizacji. Identyfikator pary pozostaje ten sam, kiedy telefon zmienia prywatny adres BLE. Ponowne parowanie może utworzyć kolejny identyfikator. Usunięcie pary w telefonie nie usuwa wpisu z historii radia. Strzałki przełączają aktywne łącze, zapisane pary i diagnostykę.
 
 ## Łącze podczas nadawania {#while-transmitting}
 

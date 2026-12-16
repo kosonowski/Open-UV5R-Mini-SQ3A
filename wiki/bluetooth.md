@@ -11,6 +11,8 @@ LE, run from the main loop, so Bluetooth costs power only while an app uses it.
 | --- | --- |
 | BLUETOOTH | ON keeps a link for paired phones and PCs, and brings it up at every start |
 | BT PAIRING | Shows the radio's Bluetooth name, time left to pair and the PIN |
+| ACTIVE LINKS | Shows the current BLE address, connection state, encryption and bond ID. |
+| PAIRED DEVICES | Lists up to eight bonds seen by the radio. A > marks the active bond. |
 | BLE COMPATIBILITY | Keeps the name and fixed address visible for Windows while Bluetooth is on. Off by default. |
 | BLE SCAN | Devices around you, strongest first. `MENU` shows details, `1` switches active and passive, `0` clears |
 | BT BEACON | Makes the radio a beacon: its name, an iBeacon or a web address. `MENU` turns it on and off, `UP` and `DOWN` set the interval |
@@ -29,6 +31,8 @@ to open the pairing window. If a client is connected, **MENU** confirms disconne
 once that link closes. **EXIT** cancels the prompt and keeps the link. Several devices can keep their bonds. The radio
 handles one active control session at a time. If the operating system ends a pairing attempt, press **MENU** and use
 the PIN shown for the new attempt.
+
+The radio records bonds when pairing completes or when a previously paired device reconnects with encryption. The ID stays the same when the device changes its private BLE address. Pairing again can create another ID, and removing the bond on the phone leaves the historical entry on the radio. Use the arrow keys to switch between the connection, saved bonds and diagnostics.
 
 The radio has a name of its own, set in MENU then SYSTEM then RADIO NAME, and each radio has its own
 Bluetooth address.

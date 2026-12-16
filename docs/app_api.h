@@ -171,6 +171,13 @@ typedef struct {
 	bool     (*set)(unsigned zone);
 } ZoneFeature_t;
 
+/* platform/jl_sdk/bt_le.h */
+typedef struct {
+	uint32_t bond_id;                    /* display identifier, zero until the bond is authenticated */
+	uint8_t  addr[6];                    /* remote address, most significant byte first */
+	uint8_t  flags;
+} BtLeLinkInfo_t;
+
 /* ui/theme.h */
 #define THEME_FEATURE_REV 3u
 /* The table an app reads through SYS_Feature (module/feature.h, SYS_FEATURE_THEME). */
@@ -416,6 +423,9 @@ uint32_t          SHELF_Free(void);      /* sectors */   /* frozen */
 
 /* ==== platform/jl_sdk/bt_le.h ==== */
 uint32_t BTLE_Reports(void);   /* frozen */
+/* BT Info module: fill the active link if requested. With ids, return the stored count;
+ * otherwise return the page selected by the menu (0 = link, 1 = paired devices, 2 = diagnostics). */
+unsigned APP_BtDevices(BtLeLinkInfo_t *link, uint32_t *ids);
 extern BtLeStats_t gBtLe;
 
 /* ==== platform/jl_sdk/fmrx.h ==== */

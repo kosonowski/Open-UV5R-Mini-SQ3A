@@ -1446,7 +1446,9 @@ static const char *const L_MENU_TEXT[] = { "STANDARD", "LARGE" };
 #define M_MIC_COMPRESS (M_VFO_LAYOUT + 1)
 #define M_RX_LEVEL     (M_MIC_COMPRESS + 1)
 #define M_SIGNAL_STYLE (M_RX_LEVEL + 1)
-#define M_COUNT        (M_SIGNAL_STYLE + 1)
+#define M_BT_LINK      (M_SIGNAL_STYLE + 1)
+#define M_BT_BONDS     (M_BT_LINK + 1)
+#define M_COUNT        (M_BT_BONDS + 1)
 
 #define EXTRA_ITEM(id) [id - M_MENU_VERSION]
 static const SetItem_t EXTRA_ITEMS[] = {
@@ -1478,7 +1480,7 @@ static const SetItem_t *menu_setting(int id)
 	const SetItem_t *it;
 	if (id >= M_SET0 && id < M_SETEND)
 		it = &SET_ITEMS[id - M_SET0];
-	else if (id >= M_MENU_VERSION && id < M_COUNT)
+	else if (id >= M_MENU_VERSION && id < M_BT_LINK)
 		it = &EXTRA_ITEMS[id - M_MENU_VERSION];
 	else
 		return 0;
@@ -1513,7 +1515,7 @@ static const uint8_t SEC_SYS[] = {
 };
 #define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
-static const uint8_t SEC_BT[] = { SI(29), M_BT_PAIR, M_BLE_COMPAT };
+static const uint8_t SEC_BT[] = { SI(29), M_BT_PAIR, M_BLE_COMPAT, M_BT_LINK, M_BT_BONDS };
 
 /* APPS and BLUETOOTH: one row per app found in flash (module/loader.h); menu ids M_APP0 + n, the radio apps first,
  * then the Bluetooth ones, which have their own top-level section (Sean, 2026-11-27) */
@@ -1669,6 +1671,8 @@ static const char *menu_name(int i)
 	case M_BTNMAP:  return "BUTTON MAP";
 	case M_SCANLIST: return "SCAN LIST";
 	case M_BT_PAIR:  return "BT PAIRING";
+	case M_BT_LINK:  return "ACTIVE LINKS";
+	case M_BT_BONDS: return "PAIRED DEVICES";
 	case M_QUICK:    return "QUICK MENU";
 	case M_REGION:  return "REGION";
 	case M_TXLOCK:  return "TX LOCK";
@@ -2183,7 +2187,8 @@ static const char *menu_value(int i, char *b)
 #else
 	case M_CHSAVE: case M_CHDEL: case M_SCANADD: return "NO SAVE";
 #endif
-	case M_SLEEPNOW: case M_BTNMAP: case M_SCANLIST: case M_BT_PAIR: case M_QUICK: return "PRESS MENU";
+	case M_SLEEPNOW: case M_BTNMAP: case M_SCANLIST: case M_BT_PAIR: case M_BT_LINK: case M_BT_BONDS:
+	case M_QUICK: return "PRESS MENU";
 	case M_NAME:
 		return s_menu_edit ? s_name_buf : gRadioName;
 	case M_ZONE:
@@ -2573,6 +2578,10 @@ static const char *menu_description(unsigned id, char *description)
 		help = &SCAN_MODE_HELP[scanmode_index()];
 	else if (id == M_BSAVE)
 		help = &BAT_SAVE_HELP[s_bsave < sizeof BAT_SAVE_HELP / sizeof BAT_SAVE_HELP[0] ? s_bsave : 0];
+	else if (id == M_BT_LINK)
+		return UI_Local("SHOWS THE CURRENT BLE LINK.");
+	else if (id == M_BT_BONDS)
+		return UI_Local("SHOWS BONDS SEEN BY THE RADIO.");
 	else
 		return menu_help_item(id, description);
 	return gSq3a.language ? help->pl : help->en;
@@ -5115,10 +5124,37 @@ static void draw_bt_pair(bool full)
 	}
 	shown_seconds = seconds;
 }
+
+static void remember_bt_device(void)
+{
+#if SETTINGS_ENABLE_SAVE
+	static uint32_t last;
+	uint32_t id = BTLE_LinkInfo().bond_id;
+	if (id != last && (!id || (gAppsFlashOk && RADIO_State() != RADIO_TX && !UPD_Busy() && !REMSET_Busy()))) {
+		if (id)
+			SQ3A_BtRemember(id);
+		last = id;
+	}
+#endif
+}
 #endif
 #else
 static void bt_switch(void) {}
 #endif
+
+unsigned APP_BtDevices(BtLeLinkInfo_t *link, uint32_t *ids)
+{
+	if (link) {
+#if BT_LE_ENABLE
+		*link = BTLE_LinkInfo();
+#else
+		*link = (BtLeLinkInfo_t){ 0 };
+#endif
+	}
+	if (ids)
+		return gAppsFlashOk ? SQ3A_BtList(ids) : 0;
+	return s_menu_sel == M_BT_LINK ? 0u : s_menu_sel == M_BT_BONDS ? 1u : 2u;
+}
 
 /* the remote control's link, and the app in the background */
 static void bg_tick(void)
@@ -5130,6 +5166,9 @@ static void bg_tick(void)
 	if (BT_IsConnected() || taken)
 		alone = gAppsUptimeMs;
 	bt_pair_tick();
+#if BT_ROW
+	remember_bt_device();
+#endif
 	if (gMonBt && (!taken || s_app == &APP_UPDATE)) {
 		if (gMonBt == 2 && gAppsUptimeMs - alone > 300000u)   /* on by itself, and off by itself */
 			gMonBt = 0;
@@ -5264,6 +5303,9 @@ static void menu_enter(void)
 		quick_open();
 		return;
 #if BT_ROW
+	case M_BT_LINK: case M_BT_BONDS:
+		app_open(MODULES_Find(MOD_STD_BTINFO));
+		return;
 	case M_BT_PAIR:
 		if (KEYBOARD_Poll() == KEY_INVALID)
 			s_menu_say = "PRESS IT ON THE RADIO";
@@ -8968,7 +9010,7 @@ static bool is_setting(int id)           /* a menu row that is a value to change
 {
 	switch (id) {
 	case M_SCAN: case M_TSCAN: case M_CHSAVE: case M_CHDEL: case M_SLEEPNOW: case M_TASKS: case M_BTNMAP: case M_ABOUT:
-	case M_SCANLIST: case M_QUICK:
+	case M_SCANLIST: case M_QUICK: case M_BT_LINK: case M_BT_BONDS:
 #if KEYTEST_ENABLE
 	case M_KEYTEST:
 #endif

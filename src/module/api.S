@@ -440,6 +440,8 @@
 	goto THEME_DrawColor
 	.balign 4
 	goto APP_RepeaterScan
+	.balign 4
+	goto APP_BtDevices
 /* a function this build leaves out: a module calling it gets 0 back */
 	.section .text.api_none,"ax"
 	.weak APPS_FormatMhz
@@ -878,5 +880,7 @@ BATTERY_StatsRead:
 THEME_DrawColor:
 	.weak APP_RepeaterScan
 APP_RepeaterScan:
+	.weak APP_BtDevices
+APP_BtDevices:
 	r0 = 0
 	rts

@@ -119,27 +119,7 @@ void UI_AppTextScope(const char *id, uintptr_t base, unsigned size) { (void)id; 
 
 /* Keep the existing English keys as mergeable strings. Store the Polish
  * translations together so their indexes use two bytes instead of pointers. */
-#define LABEL_FIELD_(line) label_##line
-#define LABEL_FIELD(line) LABEL_FIELD_(line)
-typedef struct {
-#define LABEL(en, pl) char LABEL_FIELD(__LINE__)[sizeof(pl)];
-#include "ui/labels_pl.inc"
-#undef LABEL
-} LabelTranslations_t;
-
-static const LabelTranslations_t label_translations = {
-#define LABEL(en, pl) pl,
-#include "ui/labels_pl.inc"
-#undef LABEL
-};
-
-static const uint16_t label_offsets[] = {
-#define LABEL(en, pl) offsetof(LabelTranslations_t, LABEL_FIELD(__LINE__)),
-#include "ui/labels_pl.inc"
-#undef LABEL
-};
-#undef LABEL_FIELD
-#undef LABEL_FIELD_
+#include "ui/labels_pl_data.inc"
 
 static const char *const label_keys[] = {
 #define LABEL(en, pl) en,
@@ -147,7 +127,8 @@ static const char *const label_keys[] = {
 #undef LABEL
 };
 
-_Static_assert(sizeof label_translations <= UINT16_MAX, "Polish label offsets must fit");
+_Static_assert(sizeof label_offsets / sizeof label_offsets[0] == sizeof label_keys / sizeof label_keys[0],
+               "LCD keys and translations must stay in sync");
 
 const char *UI_Local(const char *text)
 {
@@ -155,6 +136,6 @@ const char *UI_Local(const char *text)
 		return text;
 	for (unsigned i = 0; i < sizeof label_keys / sizeof label_keys[0]; i++)
 		if (text_cmp(label_keys[i], text) == 0)
-			return (const char *)&label_translations + label_offsets[i];
+			return label_translations + label_offsets[i];
 	return text;
 }

@@ -257,6 +257,7 @@ round those checks, so don't. You are the one who is on the air.
 | `SCRATCH_Get(&len)` | the 16 KB scratch buffer and its length, from `app/scratch.h`; another app that asks ends a background app | `uint32_t len; uint8_t *buf = SCRATCH_Get(&len);` |
 | `SYS_Feature(id, rev)` | the feature table for `id`, or 0; its members are in the table below | `const InputFeature_t *in = (const InputFeature_t *)SYS_Feature(SYS_FEATURE_INPUT, INPUT_FEATURE_REV);` |
 | `BT_AclSend(data, len, first)` | one Bluetooth ACL packet of up to 27 bytes (`#include "bt/bt.h"`): 1 on its way, 0 no room, -1 no link | `BT_AclSend((const uint8_t *)buf, 20, true);` |
+| `APP_BtDevices(link, ids)` | optional outputs for the current BLE link and the saved bond labels. Include `platform/jl_sdk/bt_le.h` for `BtLeLinkInfo_t` and reserve `SQ3A_BT_SLOTS` entries from `store/sq3a.h` if requesting the list. The result is the number of labels with `ids` or the selected BT Info page without it. | `APP_BtDevices(&link, NULL)` |
 | `malloc(n)` | a block from the app's own heap (`APP_Malloc`), given back when the app closes; the declaration is in `bt/bt.h` | `char *p = malloc(64);` |
 | `free(p)` | gives it back | `if (p) free(p);` |
 
@@ -773,7 +774,7 @@ The renderer translates known application literals. Use `UI_AppText(text)` befor
 ## Frozen calls
 
 These can be used by any app. What they do not have is a promise: their arguments or behaviour may change in a
-later major version of the interface. The 179 names below are frozen; the other 41 exports, named above, are kept
+later major version of the interface. The 179 names below are frozen; the other 42 exports, named above, are kept
 as they are. No function is removed, and API_MAJOR is still 1.
 
 - `APPS_PutInt`, `APP_AprsConf`, `APP_Channel`, `APP_ChannelMode`, `APP_ChannelName`, `APP_CopySave`
