@@ -9,7 +9,7 @@
 - **Kompresor mikr.** ogranicza różnice poziomu nadawanej mowy FM, a **Wyrównanie RX** przycisza głośniejsze sygnały głosowe. Obie opcje są domyślnie wyłączone.
 - Przełączanie zakładek programatora, w tym przejście na **Start**, zachowuje połączenie z radiem i trwający odczyt, zapis lub aktualizację. Postęp jest widoczny nad bieżącym widokiem.
 
-- **Sterowanie → Diagnostyka APRS** pokazuje odbiór modemu i dekodera AX.25 na żywo. Można oznaczać słyszalne pakiety i zapisać lokalny raport JSON.
+- **Diagnostyka** pokazuje na żywo kolejne pomiary APRS oraz dziennik komunikacji z radiem, w tym przebieg programowania. Pomiar APRS rusza po otwarciu zakładki i połączeniu radia. Plik JSON jest opcjonalny.
 
 ## S.1.45 · 16 grudnia 2026
 

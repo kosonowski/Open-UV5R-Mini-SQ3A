@@ -1,6 +1,6 @@
 import { initLocale, language } from './locale.js';
-import page from './remote-page-pl.js?v=workspace-vfo';
-import messages from './remote-messages-pl.js?v=workspace-vfo';
+import page from './remote-page-pl.js?v=radio-diagnostics';
+import messages from './remote-messages-pl.js?v=radio-diagnostics';
 import systemNotes from './system-news-pl.js?v=1.43';
 
 const attributes = {

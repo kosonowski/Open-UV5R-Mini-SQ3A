@@ -1,6 +1,7 @@
 import { downloadFile } from './android-link.js';
 import { language } from './locale.js';
 import { t } from './remote-locale.js';
+import { diagnosticsTimeline } from './radio-diagnostics.js';
 
 const fields = ['syncs', 'words', 'frames', 'bad'];
 const maxEntries = 300;
@@ -36,7 +37,8 @@ function readState(lines) {
 
 export function aprsDiagnostics({ getLink, poll }) {
   const view = id => document.getElementById('aprs-diag-' + id);
-  const dialog = view('dialog');
+  const timeline = diagnosticsTimeline(view('log'), view('empty'));
+  let open = false, ready = false, automatic = true, supported = true;
   let capture = null, entries = [], dropped = 0, previous = null;
   let totals, next = 0, heard = 0, stateKey = '';
 
@@ -47,7 +49,7 @@ export function aprsDiagnostics({ getLink, poll }) {
   }
 
   function controls() {
-    view('start').disabled = !!capture || !getLink();
+    view('start').disabled = !!capture || !ready || !supported;
     view('stop').disabled = !capture;
     view('mark').disabled = !capture;
     view('save').disabled = entries.length === 0;
@@ -59,12 +61,35 @@ export function aprsDiagnostics({ getLink, poll }) {
     status(reason);
   }
 
+  function sampleSignal(radio) {
+    const rssi = radio.rssiDbm === null || radio.direction === 'TX' ? '—' : number.format(radio.rssiDbm) + ' dBm';
+    return !radio.direction ? rssi : t(radio.direction === 'TX'
+      ? 'Transmitting' : radio.carrier ? 'Carrier · {0}' : 'Quiet · {0}', rssi);
+  }
+
   function record(data) {
     entries.push(data);
     if (entries.length > maxEntries) {
       entries.shift();
       dropped++;
     }
+    const summaries = {
+      start: () => t('APRS capture started'),
+      stop: () => t('APRS capture stopped'),
+      pause: () => t('APRS capture paused while diagnostics is closed.'),
+      resume: () => t('APRS capture resumed'),
+      heard: () => t('Heard packet marked'),
+      restart: () => t('The radio restarted during the capture'),
+      error: () => t('APRS sample unavailable'),
+      sample: () => {
+        const { radio, active, sinceStart: counts } = data;
+        const freq = radio.frequencyMHz === null ? '—' : frequency.format(radio.frequencyMHz) + ' MHz';
+        return t('{0} · {1} · {2} · sync {3} · FIFO {4} · AX.25 {5} · FCS errors {6}',
+          freq, sampleSignal(radio), t(active ? 'Listening' : 'Inactive'),
+          ...fields.map(key => number.format(counts[key])));
+      },
+    };
+    timeline.add(summaries[data.type](), data.at);
     controls();
   }
 
@@ -74,21 +99,25 @@ export function aprsDiagnostics({ getLink, poll }) {
     view('mode').textContent = ['M0 · 1200/1800 Hz', 'M1 · 1200/2400 Hz'][mode];
     view('modem').textContent = t(active ? 'Listening' : 'Inactive');
     view('freq').textContent = radio.frequencyMHz === null ? '—' : frequency.format(radio.frequencyMHz) + ' MHz';
-    const rssi = radio.rssiDbm === null || radio.direction === 'TX' ? '—' : number.format(radio.rssiDbm) + ' dBm';
-    view('signal').textContent = !radio.direction ? rssi : t(radio.direction === 'TX'
-      ? 'Transmitting' : radio.carrier ? 'Carrier · {0}' : 'Quiet · {0}', rssi);
+    view('signal').textContent = sampleSignal(radio);
     view('time').textContent = time.format(new Date(sample.at));
     for (const key of fields) view(key).textContent = number.format(totals[key]);
   }
 
-  async function sample(link) {
+  function unsupported() {
+    supported = false;
+    stop('This firmware does not report APRS modem data.');
+  }
+
+  async function sample(link, canContinue) {
     const run = capture;
     if (!run || performance.now() < next) return;
     next = performance.now() + 1000;
     try {
       const modem = readModem(await link.cmd('fsk', 1600, false));
       if (capture !== run) return;
-      if (!modem) return stop('This firmware does not report APRS modem data.');
+      if (!modem) return unsupported();
+      if (!canContinue()) return;
       const radio = readState(await link.cmd('state', 1600, false));
       if (capture !== run) return;
       const reset = previous && radio.uptimeMs !== null && previous.radio.uptimeMs !== null
@@ -109,31 +138,37 @@ export function aprsDiagnostics({ getLink, poll }) {
       status(hint);
     } catch (error) {
       if (capture !== run) return;
-      if (error.message.startsWith('err')) return stop('This firmware does not report APRS modem data.');
+      if (error.message.startsWith('err')) return unsupported();
       record({ type: 'error', at: new Date().toISOString() });
       status('No new sample. Check the radio connection.');
     }
   }
 
-  view('open').onclick = () => {
-    dialog.showModal();
-    controls();
-    if (!capture && !entries.length) status(getLink() ? 'Ready to start.' : 'Connect a radio to start.');
-  };
-  view('start').onclick = () => {
+  function start(reset = true) {
     const link = getLink();
-    if (!link || capture) return;
+    if (!open || !ready || !supported || !link || capture) return;
+    automatic = true;
     capture = {};
-    entries = [];
-    dropped = next = heard = 0;
+    next = 0;
     previous = null;
-    totals = Object.fromEntries(fields.map(key => [key, 0]));
-    for (const key of ['chip', 'mode', 'modem', 'freq', 'signal', 'time', 'marks', ...fields]) view(key).textContent = '—';
-    record({ type: 'start', at: new Date().toISOString(), transport: link.ble ? 'ble' : 'cable' });
+    if (reset) {
+      entries = [];
+      timeline.clear();
+      dropped = heard = 0;
+      totals = Object.fromEntries(fields.map(key => [key, 0]));
+      for (const key of ['chip', 'mode', 'modem', 'freq', 'signal', 'time', 'marks', ...fields]) view(key).textContent = '—';
+      record({ type: 'start', at: new Date().toISOString(), transport: link.ble ? 'ble' : 'cable' });
+    } else record({ type: 'resume', at: new Date().toISOString() });
+    controls();
     status('Reading APRS diagnostics…');
     poll();
+  }
+  view('start').onclick = () => start();
+  view('stop').onclick = () => {
+    automatic = false;
+    record({ type: 'stop', at: new Date().toISOString() });
+    stop('APRS capture stopped');
   };
-  view('stop').onclick = () => { stop('Capture stopped. You can save the report.'); poll(); };
   view('mark').onclick = () => {
     if (!capture) return;
     record({ type: 'heard', at: new Date().toISOString(), latestSampleAt: previous?.at ?? null });
@@ -147,20 +182,33 @@ export function aprsDiagnostics({ getLink, poll }) {
       status('Could not save the diagnostics report.');
     }
   };
-  dialog.addEventListener('close', () => {
-    if (capture) stop('Capture stopped. You can save the report.');
-    poll();
-  });
-
+  controls();
+  status('Connect a radio to start.');
   return {
     running: () => !!capture,
     sample,
     connected: () => {
+      ready = supported = true;
+      if (open && automatic) start();
       controls();
-      if (dialog.open && !entries.length) status('Ready to start.');
     },
-    disconnected: () => stop('The radio disconnected. Reconnect to start a new capture.'),
-    leaving: () => { if (dialog.open) dialog.close(); },
-    updateStarting: () => { if (capture) stop('Capture stopped for the firmware or add-on update.'); },
+    disconnected: () => {
+      ready = false;
+      stop('The radio disconnected. Reconnect to start a new capture.');
+    },
+    shown: on => {
+      open = on;
+      if (on && automatic && supported) start(!entries.length);
+      else if (!on && capture) {
+        record({ type: 'pause', at: new Date().toISOString() });
+        stop('APRS capture paused while diagnostics is closed.');
+      }
+    },
+    updateStarting: () => {
+      if (capture) {
+        stop('Capture stopped for the firmware or add-on update.');
+        automatic = false;
+      }
+    },
   };
 }

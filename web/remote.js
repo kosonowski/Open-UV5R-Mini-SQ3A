@@ -12,6 +12,7 @@ import { language } from './lib/locale.js';
 import { initRemoteLocale, t } from './lib/remote-locale.js';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { aprsDiagnostics } from './lib/aprs-diagnostics.js';
+import { radioDiagnostics } from './lib/radio-diagnostics.js';
 import { projectViews } from './lib/site.js';
 
 initRemoteLocale();
@@ -44,6 +45,7 @@ importMode.value = ['auto', 'manual'].includes(savedImportMode) ? savedImportMod
 importMode.addEventListener('change', () => set(importModeKey, importMode.value));
 let link = null, timer = null, polling = false, connecting = false;
 const aprs = aprsDiagnostics({ getLink: () => link, poll });
+const radioTrace = radioDiagnostics();
 let want = null;
 let pic = null, noPic = false, stateAt = 0, stream = false, streamAt = 0, seq = -1, dirty = false, noStream = false;   // noPic: the radio's firmware only knows the text screen
 
@@ -109,18 +111,21 @@ async function stopStream() {
 }
 
 async function poll() {
-  if (!link || polling || updating() || transferLocked() || cpsRaw) return active || Promise.resolve();
+  if (!link || polling || updating() || transferLocked() || radioBusy()) return active || Promise.resolve();
   polling = true;
   active = pollBody().finally(() => { polling = false; active = null; });
   return active;
 }
 async function pollBody() {
-  if ($('p-remote').hidden || document.hidden) { await stopStream(); return; }
-  if (aprs.running()) {
+  if (document.hidden) { await stopStream(); return; }
+  if (!$('p-diagnostics').hidden) {
     await stopStream();
-    if (link && !updating() && !cpsRaw) await aprs.sample(link);
+    const l = link;
+    const available = () => link === l && !updating() && !transferLocked() && !radioBusy();
+    if (l && aprs.running() && available()) await aprs.sample(l, available);
     return;
   }
+  if ($('p-remote').hidden) { await stopStream(); return; }
   try {
     if (!$('live').checked) await stopStream();
     if ($('live').checked && !noStream && await keepStream()) { /* it comes by itself */ }
@@ -302,6 +307,7 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
     }
     if (link || (want && !port)) await disconnect();
     l = kind === 'ble' ? new BleRemote() : new SerialRemote();
+    l.onTrace = radioTrace.trace;
     if (kind === 'ble') {
       if (!port) msg(t("Connecting to the radio via Bluetooth…"));
       await l.open(chosen, () => { if (!port) msg(t("If Windows or your phone asks for a PIN, enter the code shown on the radio.")); }, !!port);
@@ -316,6 +322,7 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
       return false;
     }
     link = l;
+    radioTrace.connected(kind);
     if (kind === 'ble') {
       l.onClosed = () => { if (link === l && !awaitingRestart(l)) lost(l.dev); };
       keepAwake();
@@ -333,7 +340,7 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
       if (link === l) msg(transferProblem(e, 'Could not read the radio data. Check the connection and try again.'), 'bad');
     });
   } catch (e) {
-    if (l) await l.close();
+    if (l) { await l.close(); radioTrace.failed(kind); }
     if (!port) {
       const bleProblems = {
         link: 'Could not open the Bluetooth link. Disconnect the other phone or computer and try again.',
@@ -437,6 +444,7 @@ async function disconnect(gone) {
   cpsHeard = false;
   document.body.classList.remove('cps-link');
   const l = link; link = null;
+  if (l) radioTrace.disconnected();
   aprs.disconnected();
   importDialog.close();
   if (!importNotice.hidden && importNotice.dataset.phase === 'reading') {
@@ -550,7 +558,7 @@ if (!navigator.serial || phone) {       // a phone: Bluetooth first
 
 // The URL selects a workspace view; all views use the same radio connection.
 const FIRST = asApp() || phone ? 'remote' : 'apps';   // a phone is for the remote control
-const TABS = { updates: t("Updates"), apps: t("Add-ons"), remote: t("Remote control"), tools: t("Tools"), make: t("Make an app") };
+const TABS = { updates: t("Updates"), apps: t("Add-ons"), remote: t("Remote control"), diagnostics: t("Diagnostics"), tools: t("Tools"), make: t("Make an app") };
 const frame = $('project-frame');
 const projectUrl = file => new URL(file, new URL('.', location.href));
 const projectByPath = new Map(Object.entries(projectViews).map(([id, [file]]) => [projectUrl(file).pathname, id]));
@@ -612,8 +620,9 @@ function tab() {
   tools.shown(now === 'tools');
   cps.shown(now === 'tools');
   make.shown(now === 'make');
-  if (now === 'remote') poll();
-  else aprs.leaving();
+  aprs.shown(now === 'diagnostics');
+  if (now === 'diagnostics') radioTrace.shown();
+  if (now === 'remote' || now === 'diagnostics') poll();
 }
 window.addEventListener('hashchange', tab);
 tab();
@@ -683,6 +692,8 @@ if (entry.searchParams.get('connect') === '1') {
 }
 attachAndroidRadio(l => {
   link = l;
+  l.onTrace = radioTrace.trace;
+  radioTrace.connected(l.ble ? 'ble' : 'cable');
   l.onEvent = e => log('# ' + e);
   l.onPic = gotPic;
   document.body.classList.add('linked');
