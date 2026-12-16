@@ -96,6 +96,7 @@ By cable:
 - [ ] In Menu v1 and v2, press A/B to open the full list and enter 88. Open the selected item with MENU. Close the edit, press A/B and check the same item in its category.
 - [ ] With an audible call on B in Dual Watch and Multiwatch, tap # and hold A/B. Check the enlarged B display, then toggle it off. Listen for interruptions and confirm the watch mode and selected side stay the same.
 - [ ] Set Channel Tags to Off. Check each side's H/L in the two-VFO display and the normal tags in Single VFO and VFO Focus. Change the transmit power and save a channel. Check the operation text and the disk icon, then check that the icon clears.
+- [ ] With a 15-second TX timeout, check the text and underline on PTT-A and PTT-B, including Multiwatch. Check the faster red LED during the final 10 seconds, automatic TX cutoff and the local beep. Set TX timeout to Off and confirm the regular underlines return.
 - [ ] Menu: hold EXIT on an app: DELETE?; EXIT keeps it; MENU deletes it, the radio carries on, the app sharing its flash sector still opens
 - [ ] Menu: hold EXIT on FM RADIO: it asks before deleting it (an app since 1.0.22); a short EXIT on an app still goes back
 - [ ] Menu: the version under OPEN

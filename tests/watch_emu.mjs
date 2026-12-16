@@ -57,7 +57,8 @@ class Emu extends LineLink {
         this.speaker = speaker;
       }
       else if (l.startsWith('#text ')) {
-        if (l.includes('MW: A TRANSMIT')) this.sawTxA = true;
+        if (l.includes('MW: A TRANSMIT') || /^#text \d+ 0 TOT \d+:\d\d VFO-A$/.test(l))
+          this.sawTxA = true;
         this.displayEvents?.push(l);
       }
       else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');
@@ -1238,6 +1239,7 @@ async function checkTxDisplay() {
     await r.cmd('ping');
     await r.control('BATT 696');
     await r.mode(1);
+    await r.setting('TX TIMEOUT', 1);
     await r.setting('FREQUENCY', '439.200');
     await r.setting('OFFSET', '7.6');
     await r.setting('SHIFT', 2);
@@ -1245,6 +1247,7 @@ async function checkTxDisplay() {
     check((await screen()).includes('439.20000'), 'A VFO shows the repeater output in receive');
     let lines = await transmit('a');
     check(lines.includes('431.60000'), 'A VFO shows the repeater input during PTT-A');
+    check(lines.includes('TOT 0:15 VFO-A'), 'PTT-A counts down from the start of transmission');
     check(/^#text (?:14|15) 104 MIC/m.test(lines), 'PTT-A puts the mic meter in the A panel');
     check((await screen()).includes('439.20000'), 'A VFO restores the repeater output after PTT-A');
 
@@ -1265,6 +1268,7 @@ async function checkTxDisplay() {
     lines = await transmit('b');
     check(/#text (?:6\d|7\d) 14 TX 431\.42500/.test(lines) && !lines.includes('TX 431.60000'),
       'replying on B in Multiwatch draws the B input on the B panel');
+    check(lines.includes('TOT 0:15 VFO-B'), 'Multiwatch PTT-B shows the countdown for B');
     check(/^#text 66 104 MIC/m.test(lines) && !/^#text (?:14|15) 104 MIC/m.test(lines),
       'replying on B puts the mic meter only in the B panel');
     check(!(await screen()).includes('TX431.42500'), 'Multiwatch B discards its temporary TX label on return');
@@ -1281,6 +1285,8 @@ async function checkTxDisplay() {
       check(lastTimer?.trimEnd() === '#text 2 28',
         `the transmit timer clears after PTT-${side.toUpperCase()}`);
     }
+    await r.setting('TX TIMEOUT', 0);
+    check(!(await transmit('a')).includes('TOT '), 'turning TOT off hides the countdown');
   } finally { r.end(); }
 }
 if (process.argv.includes('--tx-display')) {

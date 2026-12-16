@@ -163,7 +163,7 @@ static uint8_t  s_awake_outputs;
 static uint8_t  s_mic_on = 1;            /* MIC METER: 1 shows the bar and reads the chip for it, 0 neither; saved in bit 7 of EXT_SLEEP (inverted) */
 static uint8_t  s_mic;                   /* the microphone level while transmitting after the gain, in quarter segments (0..48), falling slowly */
 static uint32_t s_trx_ms;                /* how long the radio has been transmitting, or receiving with squelch open */
-static uint8_t  s_tot_left_s;            /* seconds before the TX time-out ends this transmission, in the last 10 */
+static uint8_t  s_tot_left_s;            /* seconds until the TX time-out, zero when inactive */
 static uint8_t  s_am_fix = 1;            /* MENU -> AM FIX (radio.c) */
 static uint8_t  s_lock_ptt;              /* the key lock also locks PTT (MENU -> LOCK PTT) */
 #define PTT_LOCKED (s_lock_ptt && gStock.raw[SET_KEY_LOCK] && !s_ptt_down)
@@ -438,6 +438,15 @@ static char *put_num(char *p, unsigned n)          /* decimal, no padding; retur
 		*p++ = t[--i];
 	return p;
 }
+
+static char *put_minutes_seconds(char *p, unsigned seconds)
+{
+	p = put_num(p, seconds / 60u);
+	*p++ = ':';
+	UI_FormatDec(p, seconds % 60u, 2);
+	return p + 2;
+}
+
 static bool     s_tscan;                 /* tone scan running */
 static uint16_t s_tscan_last, s_tscan_ms;
 static uint8_t  s_tscan_same;
@@ -841,10 +850,7 @@ static void timer_text(UiStatus_t *v)
 		*p++ = (char)('0' + m % 60u / 10u);
 		*p++ = (char)('0' + m % 60u % 10u);
 	} else {
-		p = put_num(p, (unsigned)(s / 60u));
-		*p++ = ':';
-		*p++ = (char)('0' + s % 60u / 10u);
-		*p++ = (char)('0' + s % 60u % 10u);
+		p = put_minutes_seconds(p, s);
 	}
 	*p = 0;
 }
@@ -1084,20 +1090,29 @@ static void main_view(UiMain_t *v)
 
 	/* bottom line, most important first */
 	v->bottom_color = COLOR_DIM;
+	v->tot_fill = 0;
 	const char *refusal = TOT_Refusal();
 	if (refusal) {
 		copy_text(v->bottom, UI_Local(refusal), sizeof v->bottom);
 		v->bottom_color = COLOR_TX;
+	} else if (st == RADIO_TX && s_tot_left_s) {
+		char *p = v->bottom;
+		copy_text(p, "TOT ", 5);
+		p = put_minutes_seconds(p + 4, s_tot_left_s);
+		*p++ = ' ';
+		copy_text(p, tuned ? "VFO-B" : "VFO-A", 6);
+		v->tot_fill = (uint8_t)(UI_TOT_WIDTH - s_tx_ms * UI_TOT_WIDTH / (TOT_STEP_MS * gStock.raw[SET_TOT]));
+		v->bottom_color = COLOR_TX;
 	} else if (s_note_ms && s_note) {
 		copy_text(v->bottom, UI_Local(s_note), sizeof v->bottom);
 		v->bottom_color = s_note_color;
-	} else if (RADIO_State() == RADIO_TX && RADIO_TxToneOn() && s_key_held == KEY_EQUALS) {
+	} else if (st == RADIO_TX && RADIO_TxToneOn() && s_key_held == KEY_EQUALS) {
 		copy_text(v->bottom, "1750 HZ", sizeof v->bottom);
 		v->bottom_color = COLOR_WARN;
-	} else if (RADIO_MonitorOn() && RADIO_State() != RADIO_TX) {
+	} else if (RADIO_MonitorOn() && st != RADIO_TX) {
 		copy_text(v->bottom, UI_Local("MONITOR"), sizeof v->bottom);
 		v->bottom_color = COLOR_RX;
-	} else if (gVfo.rx_tone && !s_tscan && !mw && RADIO_State() != RADIO_TX && RADIO_Carrier()) {
+	} else if (gVfo.rx_tone && !s_tscan && !mw && st != RADIO_TX && RADIO_Carrier()) {
 		/* a signal on a channel with a receive tone: say whether its tone matches (open) or not (stays muted) */
 		bool ok = RADIO_ToneHeard();
 		copy_text(v->bottom, UI_Local(ok ? "TONE OK" : "NO TONE MATCH"), sizeof v->bottom);
@@ -1109,15 +1124,6 @@ static void main_view(UiMain_t *v)
 			*p++ = *q++;
 		copy_text(p, s_tscan_last ? TONE_Format(b, s_tscan_last) : "...", 8);
 		v->bottom_color = COLOR_WARN;
-	} else if (RADIO_State() == RADIO_TX && s_tot_left_s) {
-		char *p = v->bottom;
-		const char *q = UI_Local("TX ENDS IN ");
-		while (*q)
-			*p++ = *q++;
-		p = put_num(p, s_tot_left_s);
-		*p++ = 'S';
-		*p = 0;
-		v->bottom_color = COLOR_TX;
 	} else if (mw && !SCAN_Active() && !s_dtmf_len && !cw_shown()) {
 		unsigned wait = s_asc.resume_ms;
 		const char *status;
@@ -1166,19 +1172,15 @@ static void main_view(UiMain_t *v)
 			*p++ = 'S';
 			*p = 0;
 		}
-	} else if ((RADIO_State() == RADIO_TX || RADIO_State() == RADIO_RX_OPEN) && s_trx_ms >= 1000u && !s_dtmf_len && !cw_shown()) {
+	} else if ((st == RADIO_TX || st == RADIO_RX_OPEN) && s_trx_ms >= 1000u && !s_dtmf_len && !cw_shown()) {
 		/* how long this transmission or reception has gone on: "TX 0:42" */
 		uint32_t t = s_trx_ms / 1000u;
 		char *p = v->bottom;
-		*p++ = RADIO_State() == RADIO_TX ? 'T' : 'R';
+		*p++ = st == RADIO_TX ? 'T' : 'R';
 		*p++ = 'X';
 		*p++ = ' ';
-		p = put_num(p, (unsigned)(t / 60u));
-		*p++ = ':';
-		*p++ = (char)('0' + t % 60u / 10u);
-		*p++ = (char)('0' + t % 10u);
-		*p = 0;
-		v->bottom_color = RADIO_State() == RADIO_TX ? COLOR_TX : COLOR_RX;
+		put_minutes_seconds(p, t);
+		v->bottom_color = st == RADIO_TX ? COLOR_TX : COLOR_RX;
 	} else if (s_dtmf_len) {
 		char *p = v->bottom;
 		*p++ = 'D'; *p++ = 'T'; *p++ = 'M'; *p++ = 'F'; *p++ = ' ';

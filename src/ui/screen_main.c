@@ -691,9 +691,17 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	if (full || active != was || s->multiwatch != o->multiwatch) {
 		const Icon_t *badge = s->multiwatch ? &ICON_SIDE_MULTI : n ? &ICON_SIDE_B : &ICON_SIDE_A;
 		UI_DrawIcon(badge, 2, (uint8_t)(y + 1), s->multiwatch ? COLOR_WARN : active ? COLOR_ACCENT : COLOR_DIM, COLOR_BG);
-		if (!v->single)
-			ST7735S_FillRect(0, v->signal_readout ? (n ? 112u : 62u) : (uint8_t)(y + PANEL_H - 1),
-			                 LCD_WIDTH, 1, active ? COLOR_ACCENT : COLOR_BAR);
+	}
+	uint8_t remaining = s->state == UI_STATE_TX ? v->tot_fill : 0;
+	uint8_t previous = o->state == UI_STATE_TX ? s_shown.tot_fill : 0;
+	if (full || active != was || remaining != previous) {
+		unsigned line = v->single ? 111u : v->signal_readout ? (n ? 112u : 62u) : y + PANEL_H - 1u;
+		if (remaining) {
+			ST7735S_FillRect(0, (uint8_t)line, remaining, 1, COLOR_TX);
+			if (remaining < UI_TOT_WIDTH)
+				ST7735S_FillRect(remaining, (uint8_t)line, UI_TOT_WIDTH - remaining, 1, COLOR_FAINT);
+		} else
+			ST7735S_FillRect(0, (uint8_t)line, LCD_WIDTH, 1, !v->single && active ? COLOR_ACCENT : COLOR_BAR);
 	}
 	if (full || active != was || differ(s->label, o->label))
 		UI_PrintPadded(s->label[0] ? s->label : "VFO", 14, (uint8_t)(y + 2), active ? COLOR_TEXT : COLOR_DIM, COLOR_BG, 12);
@@ -798,8 +806,6 @@ void UI_MainDraw(const UiMain_t *v, bool full)
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
 	draw_status(v, full);
 	if (v->single) {
-		if (full)                            /* the line over the bottom text, where side B's panel ends */
-			ST7735S_FillRect(0, PANEL_Y0 + 2 * PANEL_H + PANEL_GAP - 1, LCD_WIDTH, 1, COLOR_BAR);
 		draw_side(v, v->active, full);
 		if (v->single_view != SQ3A_VFO_CLASSIC)
 			draw_single_history(v, full);

@@ -7,6 +7,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#define TOT_STEP_MS 15000u
+#define TOT_WARN_MS 10000u
+
 /* The timer's two values live in the caller (app.c), so taking the code out adds no static storage. */
 /* True on the tick that reaches the limit; the timer has called RADIO_EndTx() then. */
 bool TOT_Tick(uint32_t *tx_ms, uint8_t *left_s, bool tx, uint8_t tot, uint32_t tick_ms);

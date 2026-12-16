@@ -54,6 +54,8 @@ W **MENU → SYSTEM → STYL OZNACZEŃ** tryb **KLASYCZNY** pokazuje pełne kolo
 
 Po zapisie do pamięci w prawym dolnym rogu na chwilę pojawia się dyskietka. Skróty pokazują na dole wynik działania, np. wybraną moc nadawania. Po zapisaniu kanału komunikat podaje jego numer.
 
+W **MENU → NADAWANIE → LIMIT CZASU TX** ustaw czas ciągłego nadawania. Podkreślenie nadawczego VFO skraca się, a na dole widać czas do końca, np. **TOT 0:07 VFO-B**. Przez ostatnie dziesięć sekund czerwona dioda miga cztery razy na sekundę. Po osiągnięciu limitu radio kończy nadawanie i daje lokalny sygnał dźwiękowy.
+
 **MENU → SYSTEM → JASNY EKRAN** włącza białe tło i ciemne napisy na ekranie głównym i w menu. Radio zapamiętuje tryb po wyłączeniu. Aby przełączać go skrótem, otwórz **MENU → SYSTEM → MAPA KLAWISZY**, wybierz gest, np. **= KRÓTKO**, i przypisz **JASNY EKRAN**. Po wyłączeniu trybu wraca aktualna skórka. Osobno instalowane aplikacje korzystają z własnych palet.
 
 ## Domyślne klawisze i szybkie menu

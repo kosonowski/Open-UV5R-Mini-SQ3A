@@ -29,6 +29,8 @@ static int applies;
 static int monitor;
 static int overlay_on, overlay_off;
 static int beeps, beep_hz, beep_ms;
+static bool tx_led;
+static unsigned tx_led_writes;
 static uint32_t now;
 static uint32_t s_clock = 1000u;
 static uint32_t tot_tx_ms;
@@ -48,7 +50,7 @@ void RADIO_Apply(void) { applies++; }
 void RADIO_Monitor(bool on) { if (!on) monitor++; }
 void RADIO_Overlay(bool on) { if (on) overlay_on++; else overlay_off++; }
 void RADIO_Beep(uint16_t hz, uint16_t ms) { beep_hz = hz; beep_ms = ms; beeps++; }
-void IO_LedTx(bool on) { (void)on; }
+void IO_LedTx(bool on) { tx_led = on; tx_led_writes++; }
 void RADIO_BeepCancel(void) { }
 const char *RADIO_TxRefusalAt(uint32_t f) { return f == 999u ? "NO TX PATH" : 0; }
 /* CW is a mode of the same table: these are asked only when the test requests RF_MODE_CW, and must never be reached by
@@ -88,6 +90,7 @@ static void reset(void)
 	blocked = false;
 	beeps = 0;
 	beep_hz = beep_ms = 0;
+	tx_led_writes = 0;
 	tot_tx_ms = 0;
 	tot_left_s = 0;
 }
@@ -152,12 +155,21 @@ int main(void)
 
 	begin(true, false);
 	TOT_Tick(&tot_tx_ms, &tot_left_s, true, 1, 10);   /* leave some time, then receive must clear it */
+	ok(tot_left_s == 15 && !tx_led_writes, "countdown starts before the LED warning");
 	TOT_Tick(&tot_tx_ms, &tot_left_s, false, 1, 10);
+	ok(!tot_left_s && !tot_tx_ms, "receiving clears the timer and its display");
+	ok(!TOT_Tick(&tot_tx_ms, &tot_left_s, true, 0, 20000u) && !tot_left_s && !tx_led_writes,
+	   "TOT off leaves transmission and the red LED alone");
 	for (int i = 0; i < 500; i++)
 		TOT_Tick(&tot_tx_ms, &tot_left_s, true, 1, 10);
-	ok(tot_left_s == 10 && state == RADIO_TX, "the last-10-second countdown starts at 10 s");
+	ok(tot_left_s == 10 && state == RADIO_TX && tx_led, "the red LED warning starts with 10 s left");
+	TOT_Tick(&tot_tx_ms, &tot_left_s, true, 1, 125);
+	ok(!tx_led, "red LED off after 125 ms of the warning");
+	TOT_Tick(&tot_tx_ms, &tot_left_s, true, 1, 125);
+	ok(tx_led, "red LED on again after another 125 ms");
+	TOT_Tick(&tot_tx_ms, &tot_left_s, false, 1, 10);
 	bool early = false;
-	for (int i = 0; i < 999; i++)             /* 15 s at 10 ms: stock TOT setting 1 */
+	for (int i = 0; i < 1499; i++)            /* 15 s at 10 ms: stock TOT setting 1 */
 		if (TOT_Tick(&tot_tx_ms, &tot_left_s, true, 1, 10)) { early = true; break; }
 	ok(!early && state == RADIO_TX, "a receive gap resets TOT, so the full 15 s remains");
 	ok(TOT_AppTick(&tot_tx_ms, &tot_left_s, true, 1, 10), "the real app TOT path returns the timeout");

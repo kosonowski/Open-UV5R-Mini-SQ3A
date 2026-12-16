@@ -252,6 +252,42 @@ int main(int argc, char **argv)
 		UI_MainDraw(&m, false);
 		snprintf(path, sizeof path, "%s/main_save_notice.ppm", dir);
 		dump(path);
+
+		m.saved = false;
+		m.side[0].state = UI_STATE_IDLE;
+		m.side[0].signal_dbm = UI_SIGNAL_NONE;
+		m.side[1].state = UI_STATE_TX;
+		m.tot_fill = 60;
+		m.mic = 7;
+		m.side[1].multiwatch = true;
+		m.mw_elapsed_s = 9;
+		m.mw_transmitting = true;
+		strcpy(m.side[1].label, "TX 144.750");
+		strcpy(m.side[1].big, "SR3XX");
+		strcpy(m.bottom, "TOT 0:07 VFO-B");
+		m.bottom_color = COLOR_TX;
+		UI_MainDraw(&m, true);
+		if (fb[62][59] != COLOR_ACCENT || fb[112][59] != COLOR_TX || fb[112][60] != COLOR_FAINT) {
+			puts("FAIL: TOT uses the wrong VFO underline or length");
+			return 1;
+		}
+		snprintf(path, sizeof path, "%s/main_tot_vfo_b.ppm", dir);
+		dump(path);
+		m.tot_fill = 28;
+		UI_MainDraw(&m, false);
+		m.side[1].state = UI_STATE_IDLE;
+		m.side[0].state = UI_STATE_TX;
+		UI_MainDraw(&m, false);
+		if (fb[62][27] != COLOR_TX || fb[62][28] != COLOR_FAINT || fb[112][28] != COLOR_BAR) {
+			puts("FAIL: the TOT bar did not move to VFO-A");
+			return 1;
+		}
+		m.tot_fill = 0;
+		UI_MainDraw(&m, false);
+		if (fb[62][28] != COLOR_ACCENT) {
+			puts("FAIL: the TOT bar did not restore the normal underline");
+			return 1;
+		}
 		gSq3a.language = 0;
 		UI_MainDraw(&v, true);
 	}

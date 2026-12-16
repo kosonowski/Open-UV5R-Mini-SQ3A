@@ -3,7 +3,8 @@
  *   y 0-10    status bar: F, DW/MW, Multiwatch RX/TX time, scan, lamp, warning, battery (ui/status.h)
  *   y 13-60   side A: badge, channel label, RX/TX icon; receive signal or microphone level; frequency and tags
  *   y 64-111  side B: the same
- *   y 116-127 bottom line: DTMF heard and notifications (TX refused, saved, tone match); blank otherwise
+ *   the transmitting VFO's underline shows the remaining transmit time
+ *   y 118-125 bottom line: TX countdown, DTMF and notifications
  *
  * With `single` set only the active side is shown, in the middle of the screen, with more room between its rows.
  *
@@ -26,6 +27,8 @@ enum { UI_TONE_NONE = 0, UI_TONE_CTCSS = 1, UI_TONE_DCS = 2 };
 #define UI_MIC_SEGS   12   /* segments of the transmitting side's microphone meter */
 #define UI_HISTORY_POINTS 60u
 #define UI_HISTORY_NONE UINT32_MAX
+
+#define UI_TOT_WIDTH 128u
 
 typedef struct {
 	uint32_t rx_age, tx_age;    /* seconds since completion, or UI_HISTORY_NONE */
@@ -76,6 +79,7 @@ typedef struct {
 	char     battery_text[6];   /* "84%" or "4.1V" shown instead of the battery icon; "" = the icon */
 	uint8_t  mic;           /* TX side's microphone level: 0 = hidden, else 1 + the number of segments lit */
 	char     bottom[22];
+	uint8_t  tot_fill;      /* remaining transmit time in the active TX underline, zero means ordinary lines */
 	uint16_t bottom_color;
 } UiMain_t;
 
