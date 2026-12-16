@@ -2,6 +2,10 @@
 
 ## Niewydane
 
+## S.1.2.3 · 16 grudnia 2026
+
+### Wybudzanie ekranu klawiaturą
+
 - Pierwsze naciśnięcie klawisza funkcyjnego po automatycznym wygaszeniu tylko budzi ekran. Radio ignoruje też przytrzymanie i powtarzanie tego klawisza. PTT działa od razu.
 
 ## S.1.2.2 · 16 grudnia 2026

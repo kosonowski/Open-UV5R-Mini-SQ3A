@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## S.1.2.3 · December 16, 2026
+
+### Wake the display with a key
+
 - A function key pressed after the screen times out only wakes the display. Holding that key cannot trigger shortcuts or repeats. PTT still works on the first press.
 
 ## S.1.2.2 · December 16, 2026
