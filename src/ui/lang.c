@@ -117,8 +117,7 @@ const char *UI_AppText(const char *text)
 void UI_AppTextScope(const char *id, uintptr_t base, unsigned size) { (void)id; (void)base; (void)size; }
 #endif
 
-/* Keep the existing English keys as mergeable strings. Store the Polish
- * translations together so their indexes use two bytes instead of pointers. */
+/* English keys remain mergeable strings. The Polish pool uses packed offsets. */
 #include "ui/labels_pl_data.inc"
 
 static const char *const label_keys[] = {
@@ -127,8 +126,16 @@ static const char *const label_keys[] = {
 #undef LABEL
 };
 
-_Static_assert(sizeof label_offsets / sizeof label_offsets[0] == sizeof label_keys / sizeof label_keys[0],
+_Static_assert(LABEL_OFFSET_COUNT == sizeof label_keys / sizeof label_keys[0],
                "LCD keys and translations must stay in sync");
+
+static const char *label_at(unsigned index)
+{
+	unsigned bit = index * LABEL_OFFSET_BITS;
+	const uint8_t *p = label_offsets + (bit >> 3);
+	uint32_t packed = p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16;
+	return label_translations + ((packed >> (bit & 7u)) & ((1u << LABEL_OFFSET_BITS) - 1u));
+}
 
 const char *UI_Local(const char *text)
 {
@@ -136,6 +143,6 @@ const char *UI_Local(const char *text)
 		return text;
 	for (unsigned i = 0; i < sizeof label_keys / sizeof label_keys[0]; i++)
 		if (text_cmp(label_keys[i], text) == 0)
-			return label_translations + label_offsets[i];
+			return label_at(i);
 	return text;
 }

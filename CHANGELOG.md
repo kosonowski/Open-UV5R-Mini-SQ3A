@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Akcję **Następna strefa** można przypisać do wybranego skrótu w Mapie klawiszy, także do przełączania stref podczas skanowania.
+
 - V/M przełącza między częstotliwością, wszystkimi kanałami i strefą. Krótkie `*` zmienia strefę, a ekran w czuwaniu przeplata jej nazwę z częstotliwością.
 
 - Skróty klawiatury, m.in. Reverse, zmiana VFO, blokady szumów i trybu latarki, pokazują krótkie potwierdzenia na dolnej belce w języku radia. Latarka, bramka szumów i krok strojenia od razu pokazują aktualną wartość. Pozostałe potwierdzenia pojawiają się po kolei. Licznik TOT i komunikaty systemowe wstrzymują odliczanie czasu wyświetlania.

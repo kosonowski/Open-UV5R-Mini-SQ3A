@@ -147,6 +147,8 @@ the actions (MONITOR, SCAN, A/B, VFO/MR, W/N, POWER, LAMP, WATCH MODE MENU, NEXT
 REVERSE, CH TO VFO) and every app in the radio. A key held with nothing set works as a press. An app that
 was deleted shows as NO SUCH APP.
 
+Assign **NEXT ZONE** to a gesture to cycle through channel zones. The shortcut works in channel mode, including while scanning.
+
 Assign **WATCH MODE MENU** to **A/B HOLD** to open the list with a long press. The current mode has an asterisk. Use
 the arrows to select, `MENU` to confirm and `EXIT` to cancel. Assign **NEXT WATCH MODE** to cycle directly through
 **Single VFO → Single Watch → Dual Watch → Multiwatch VFO-B → Single VFO**. A short press of `A/B` still changes sides.

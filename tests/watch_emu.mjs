@@ -1742,8 +1742,13 @@ if (process.argv.includes('--zone-buttons')) {
       check(await at('145.200'), 'the third V/M position opens the first populated zone');
       await r.key('UP');
       check(await at('145.200'), 'UP stays inside the selected zone');
-      await r.key('*');
-      check(await at('145.400'), 'short star skips an empty zone and selects the next populated one');
+      const actions = await readOptions(r, await r.row('A/B HOLD'));
+      check(await r.setting('A/B HOLD', actions.indexOf('NEXT ZONE')) === 'NEXT ZONE',
+        'Next Zone can be assigned in Button Map');
+      const other = await readOptions(r, await r.row('V/M HOLD'));
+      await r.setting('V/M HOLD', other.indexOf('REVERSE'));
+      await r.key('AB', 700);
+      check(await at('145.400'), 'the assigned long press skips an empty zone and selects the next populated one');
       await r.key('UP');
       check(await at('145.500'), 'UP can select the other channel in the current zone');
       await r.control('RX 14540000 180');
@@ -1761,11 +1766,24 @@ if (process.argv.includes('--zone-buttons')) {
       const all = await r.state();
       check(all.includes('freq 145.300 RX') && all.includes(' carrier '),
         `star switches to all channels and continues scanning: ${all}`);
+      await r.control('RX 14520000 180');
+      await r.key('AB', 700);
+      await r.wait(850);
+      const changed = await r.state();
+      check(changed.includes('freq 145.200 RX') && changed.includes(' carrier '),
+        `the custom shortcut switches zones while the scan is active: ${changed}`);
       await r.control('RX 0');
       await r.key('EXIT');
       await r.key('VM');
-      await r.key('VM');
       check(await at('146.350'), 'V/M returns from zone mode to the saved VFO frequency');
+
+      const saved = `build/tmp/watch_zone_keys_saved_${process.pid}.bin`;
+      await r.save(saved);
+      const reboot = new Emu(saved, true);
+      try {
+        check((await reboot.row('A/B HOLD')).value === 'NEXT ZONE' && (await reboot.row('V/M HOLD')).value === 'REVERSE',
+          'the new and existing shortcut assignments both survive a reboot');
+      } finally { reboot.end(); }
     } finally { r.end(); }
   }
   process.exit(bad ? 1 : 0);

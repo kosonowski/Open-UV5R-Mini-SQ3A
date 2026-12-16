@@ -71,7 +71,9 @@ with TemporaryDirectory() as work:
     source = Path(work) / 'test.c'
     exe = Path(work) / 'test-app-locale.exe'
     source.write_text(TEST, encoding='ascii')
-    subprocess.run(['gcc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-DSPLIT_IMAGE=1',
-                    '-Isrc', str(source), 'src/ui/lang.c', '-o', str(exe)], cwd=ROOT, check=True)
-    subprocess.run([exe], check=True)
-print('app_locale_host: verified Polish and English, legacy help and user data')
+    for debugging in (0, 1):
+        subprocess.run(['gcc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-DSPLIT_IMAGE=1',
+                        f'-DDEBUGGING={debugging}', '-Isrc', str(source), 'src/ui/lang.c', '-o', str(exe)],
+                       cwd=ROOT, check=True)
+        subprocess.run([exe], check=True)
+print('app_locale_host: verified Polish and English, debug labels, legacy help and user data')

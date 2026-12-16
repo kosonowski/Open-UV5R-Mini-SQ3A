@@ -1318,19 +1318,19 @@ static const char *const L_SIDETONE[] = { "OFF", "KEYS", "ID", "BOTH" };
 static const char *const L_MENU_EXIT[] = { "5S", "10S", "15S", "20S", "25S", "30S", "35S", "40S", "45S", "50S",
                                            "60S" };
 /* What a key of BUTTON MAP does (K5 features 1.13 monitor, 4.18 assignable keys): one of these, or KA_APP0 + an app's id.
- * Saved in 6 bits as the number + 1 (EXT_EQ), so new ones go in at the end, below KA_APP0, and app ids end at 39. The gaps
- * are SPECTRUM, SIG METER, FREQ COPY and WEATHER from before any app could be picked (start_from_stock). MONITOR on a key
+ * The legacy settings store six bits and MODE_REC stores the full action byte. Keep the old action and app numbers.
+ * New built-in actions follow the app range. The gaps are the old fixed shortcuts to apps. MONITOR on a key
  * that is held: open while it is; else on until pressed again. While transmitting, = held always sends 1750 Hz. */
 enum { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK, KA_SQL_UP = 12, KA_SQL_DOWN,
        KA_REVERSE = 15, KA_TOVFO, KA_SCAN_LIST = 18, KA_DAYLIGHT, KA_QUICK, KA_MENU_NONE, KA_WATCH_MENU, KA_SIGNAL,
-       KA_APP0 = 23, KA_MAX = 63 };
+       KA_APP0 = 23, KA_APP_MAX = 127, KA_ZONE = KA_APP0 + KA_APP_MAX + 1, KA_MAX = 63 };
 static const char *const L_KEYACT[] = { "NONE", "MONITOR", "SCAN", "A/B", "VFO/MR", "W/N", "POWER",
                                         "LAMP", "NEXT WATCH MODE", "KEY LOCK",
                                         "SQUELCH +", "SQUELCH -", "REVERSE", "CH TO VFO", "SCAN LIST", "DAYLIGHT DISPLAY",
-                                        "QUICK MENU", "WATCH MODE MENU", "SIGNAL LEVEL" };
+                                        "QUICK MENU", "WATCH MODE MENU", "SIGNAL LEVEL", "NEXT ZONE" };
 static const uint8_t KA_IDS[] = { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK,
                                   KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO, KA_SCAN_LIST, KA_DAYLIGHT, KA_QUICK,
-                                  KA_WATCH_MENU, KA_SIGNAL };    /* as L_KEYACT */
+                                  KA_WATCH_MENU, KA_SIGNAL, KA_ZONE };    /* as L_KEYACT */
 #define KA_N ((int)sizeof KA_IDS)
 enum { K_EQ, K_EQ2, K_EQHOLD, K_LAMP, K_AB, K_VM, K_MENU, K_COUNT };
 static const uint8_t KEY_DEFAULTS[K_COUNT] = {
@@ -1708,9 +1708,6 @@ static const char *menu_name(int i)
 	}
 }
 
-/* BUTTON MAP's choices: KA_IDS, then the apps in the radio as the menu lists them (those with numbers it has room for) */
-#define KA_APP_MAX 127u                 /* 39 until 1.0.18 (6 bits); the whole byte is in MODE_REC now */
-
 static bool mode_save(void)
 {
 #if SETTINGS_ENABLE_SAVE
@@ -1776,7 +1773,7 @@ static void keys_load(const uint8_t c[])
 	if (k[K_COUNT] != 'K')
 		return;
 	for (unsigned i = 0; i < K_COUNT; i++)
-		if (k[i] && k[i] != 0xFFu && k[i] - 1u <= KA_APP0 + KA_APP_MAX && key6((uint8_t)(k[i] - 1u)) == c[i])
+		if (k[i] && k[i] != 0xFFu && k[i] - 1u <= KA_ZONE && key6((uint8_t)(k[i] - 1u)) == c[i])
 			s_key_act[i] = (uint8_t)(k[i] - 1u);
 	{
 		uint8_t sub[K_COUNT + 1u];
@@ -3925,6 +3922,20 @@ static unsigned held_button_slot(KEY_Code_t k)
  * a key with no second job, which then does its usual one. */
 static bool key_fn(KEY_Code_t k, bool held)
 {
+	if (held) {
+		unsigned b = held_button_slot(k);
+		uint8_t action = b < K_COUNT ? s_key_act[b] : KA_NONE;
+		if (SCAN_Active() && action != KA_ZONE)
+			return false;
+		if (b < K_COUNT) {
+			if (action == KA_MONITOR) {
+				s_mon_held = k;
+				RADIO_Monitor(true);
+			} else
+				key_do(b);
+			return true;
+		}
+	}
 	switch (k) {
 	case KEY_1: {                        /* the next tuning step */
 		char t[16];
@@ -3982,16 +3993,6 @@ static bool key_fn(KEY_Code_t k, bool held)
 			key_note("VFO ONLY");
 		return true;
 	case KEY_ACT_AB: case KEY_ACT_VM: case KEY_ACT_MENU:
-		if (held) {                      /* BUTTON MAP */
-			unsigned b = held_button_slot(k);
-			uint8_t a = s_key_act[b];
-			if (a == KA_MONITOR) {
-				s_mon_held = k;          /* open while held (eq_tick) */
-				RADIO_Monitor(true);
-			} else
-				key_do(b);
-			return true;
-		}
 		if (k == KEY_ACT_MENU) {
 			key_action(KA_SCAN_LIST);   /* F, then MENU */
 			return true;
@@ -4012,6 +4013,13 @@ static bool key_fn(KEY_Code_t k, bool held)
 
 static __attribute__((noinline)) void key_memory(bool zone_step)
 {
+	if (zone_step && (!s_mr || !s_zones)) {
+		key_note_latest(s_zones ? "VFO: NONE" : "NO ZONES");
+		return;
+	}
+	int dir = zone_step && SCAN_Active() ? SCAN_Dir() : 0;
+	if (dir)
+		SCAN_Stop();
 	unsigned zone = zone_of(s_active);
 	if (s_mr && s_zones && (zone_step || !zone))
 		menu_change(M_ZONE, +1);
@@ -4022,6 +4030,8 @@ static __attribute__((noinline)) void key_memory(bool zone_step)
 	}
 	zone = zone_of(s_active);
 	key_note_latest(!s_mr ? "VFO" : zone ? s_zone_label[zone - 1u] : "ALL CHANNELS");
+	if (dir)
+		scan_start(dir);
 #if SETTINGS_ENABLE_SAVE
 	save_soon();
 #endif
@@ -4050,10 +4060,8 @@ static __attribute__((noinline)) void key_main(KEY_Code_t k)
 		s_redraw = true;
 		return;
 	}
-	if (KEY_IS_LONG(k) && !s_entry_len && !s_tscan && !SCAN_Active()) {
-		key_fn(KEY_BASE(k), true);
+	if (KEY_IS_LONG(k) && !s_entry_len && !s_tscan && key_fn(KEY_BASE(k), true))
 		return;
-	}
 	k = KEY_BASE(k);                     /* while typing or scanning, a held key is the key */
 	d = KEY_Digit(k);
 	bool zone_key = k == KEY_STAR && s_mr && s_zones;
@@ -4069,12 +4077,9 @@ static __attribute__((noinline)) void key_main(KEY_Code_t k)
 		return;
 	}
 	if (SCAN_Active()) {
-		if (zone_key) {
-			int dir = SCAN_Dir();
-			SCAN_Stop();
+		if (zone_key)
 			key_memory(true);
-			scan_start(dir);
-		} else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
+		else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
 			scan_start(k == KEY_ACT_UP ? +1 : -1);
 		else if (k == KEY_0) {           /* stopped on one: not this one again */
 			if (SCAN_Holding()) {
@@ -4140,8 +4145,10 @@ static __attribute__((noinline)) void key_main(KEY_Code_t k)
 		go(SCREEN_MENU);
 	} else if (k == KEY_ACT_LAMP)
 		lamp_step();
-	else if (k == KEY_ACT_VM || zone_key)
-		key_memory(zone_key);
+	else if (zone_key)
+		key_memory(true);
+	else if (k == KEY_ACT_VM)
+		key_memory(false);
 	else if (k == KEY_ACT_BW)
 		key_bandwidth();
 	else if (k == KEY_ACT_AB) {
@@ -7321,6 +7328,7 @@ static void key_action(uint8_t a)
 		break;
 	case KA_AB:    key_main(KEY_ACT_AB); break;
 	case KA_VM:    key_main(KEY_ACT_VM); break;
+	case KA_ZONE:  key_memory(true); break;
 	case KA_BW:    key_bandwidth(); break;
 	case KA_LAMP:  lamp_step(); break;
 	case KA_POWER:
@@ -7405,7 +7413,7 @@ static void key_do(int k)
 	/* = resolves its action later. If it didn't open the meter, act on the selected VFO. */
 	if (k <= K_EQHOLD && a != KA_SIGNAL && mw_on_a() && s_peek)
 		dw_end();
-	if (a >= KA_APP0 && s_key_sub[k]) {
+	if (a >= KA_APP0 && a < KA_ZONE && s_key_sub[k]) {
 		const AppDef_t *app = MODULES_Find((uint8_t)(a - KA_APP0));
 
 		if (app)

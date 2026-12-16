@@ -103,6 +103,8 @@ Znak krótkofalarski przyjmuje wielkie litery, cyfry i myślnik. Nazwa kanału d
 
 ## Mapa klawiszy {#the-button-map}
 
+Aby wybrać własny skrót, otwórz **System → Mapa klawiszy**, wybierz naciśnięcie lub przytrzymanie klawisza i ustaw **Następna strefa**. Skrót działa w trybie kanałowym i pozwala zmienić strefę także podczas skanowania.
+
 W **SYSTEM → MAPA KLAWISZY** przypiszesz akcje do naciśnięcia, podwójnego naciśnięcia i przytrzymania `=`, naciśnięcia latarki i przytrzymania części klawiszy głównych. Dostępne są m.in. monitor, skan, lista skanu, A/B, tryb odsłuchu, blokada, moc, blokada szumów, odwrócenie RX/TX i aplikacje wykryte w radiu.
 
 Wybierz na przykład **A/B PRZYTRZYMAJ** i przypisz jeden z dwóch skrótów do trybu odsłuchu.
