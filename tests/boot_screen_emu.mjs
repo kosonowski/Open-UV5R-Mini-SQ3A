@@ -112,7 +112,8 @@ if (process.argv.includes('--installer-layout-defaults')) {
   await boot(saved, 752, async radio => {
     assert.deepEqual(values(await layout(radio)), ['SINGLE WATCH', 'S ONLY', 'SUBTLE']);
   });
-  const legacy = Buffer.from(clean);
+  const legacy = readFileSync(saved);
+  legacy.fill(0xFF, prefsAddr, prefsAddr + 32);
   legacy[modeAddr + 25] = 1;
   legacy[modeAddr + 26] = 'V'.charCodeAt(0);
   await boot(writeFixture(dir + '/layout-old-watch.bin', legacy), 752, async radio => {
