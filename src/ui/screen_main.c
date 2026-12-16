@@ -1,6 +1,7 @@
 /* Open-UV5R-Mini: the main screen (layout in ui/screen_main.h). */
 #include "ui/screen_main.h"
 #include "driver/st7735s.h"
+#include "ui/font.h"
 #include "ui/helper.h"
 #include "ui/icons.h"
 #include "ui/lang.h"
@@ -237,9 +238,9 @@ static void dbm_text(char *text, int dbm)
 		p[-1] = '-';
 	UI_FormatDec(p, magnitude, digits);
 	text[4] = ' ';
-	text[5] = 'd';
+	text[5] = UI_UNIT_DBM[0];
 	text[6] = 'B';
-	text[7] = 'm';
+	text[7] = UI_UNIT_DBM[2];
 }
 
 static void signal_text(SignalText_t *out, const UiSide_t *s)
@@ -378,7 +379,7 @@ static void draw_signal_zoom(int delta, int previous, uint8_t zoom, bool full)
 		char left[] = "-0", right[] = "+0";
 		left[1] = right[1] = (char)('0' + zoom);
 		UI_PrintString(zoom == 3u ? "ZOOM 6 dB" : "ZOOM 12 dB", 4, 86, COLOR_TEXT, COLOR_BG, 1);
-		UI_PrintString("dB", 110, 86, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(UI_UNIT_DB, 110, 86, COLOR_DIM, COLOR_BG, 1);
 		ST7735S_FillRect(4, 100, 120, 3, COLOR_FAINT);
 		for (int tick = -(int)zoom; tick <= zoom; tick++) {
 			uint8_t at = zoom_x(2 * tick, zoom);
@@ -410,7 +411,7 @@ void UI_SignalView(uint32_t freq, char side, int16_t half_dbm, int16_t previous,
 		UI_TitleBar(UI_Local("SIGNAL LEVEL"), 0);
 		ST7735S_FillRect(0, BAR_H, LCD_WIDTH, LCD_HEIGHT - BAR_H, COLOR_BG);
 		UI_PrintString(header, 19, 14, COLOR_TEXT, COLOR_BG, 1);
-		UI_PrintString("dBm", 104, 41, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(UI_UNIT_DBM, 104, 41, COLOR_DIM, COLOR_BG, 1);
 		UI_PrintString(UI_Local(zoom ? "MENU REF  = RX/TX" : "UP/DN ZOOM  = RX/TX"), 4, 118, COLOR_DIM, COLOR_BG, 1);
 	}
 	UI_PrintString(level + 4, 77, 35, COLOR_TEXT, COLOR_BG, 2);
@@ -613,7 +614,7 @@ static void draw_single_history(const UiMain_t *v, bool full)
 		UI_PrintString(UI_Local(graph ? "RX" : "LAST RX"), 6, HISTORY_Y, COLOR_DIM, COLOR_BG, 1);
 		UI_PrintString(UI_Local(graph ? "TX" : "LAST TX"), graph ? 80 : 70, HISTORY_Y, COLOR_DIM, COLOR_BG, 1);
 		if (graph) {
-			UI_PrintString("DBM", 54, HISTORY_Y, COLOR_DIM, COLOR_BG, 1);
+			UI_PrintString(UI_UNIT_DBM, 54, HISTORY_Y, COLOR_DIM, COLOR_BG, 1);
 			UI_PrintString("-60", 1, GRAPH_Y, COLOR_DIM, COLOR_BG, 1);
 			UI_PrintString("-120", 1, GRAPH_Y + GRAPH_H - 8, COLOR_DIM, COLOR_BG, 1);
 		}
@@ -724,6 +725,12 @@ static void draw_block_scale(int delta, int previous, uint8_t y, bool compact, b
 	}
 }
 
+static uint16_t active_vfo_bg(void)
+{
+	uint16_t tint = COLOR_BAR;
+	return tint != COLOR_BG ? tint : COLOR_BG ^ RGB565(24, 28, 40);
+}
+
 static void large_side(const UiMain_t *v, uint8_t n, bool full)
 {
 	const UiSide_t *s = &v->side[n], *old = &s_shown.side[n];
@@ -731,7 +738,9 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 	bool old_tx = old->state == UI_STATE_TX;
 	uint8_t y = n ? 63 : BAR_H;
 	uint8_t meter_y = y + LARGE_METER_Y;
-	uint16_t bg = active ? COLOR_BAR : COLOR_BG, ink = freq_color(s, true);
+	bool bright = active || v->vfo_background;
+	uint16_t bg = active && v->vfo_background ? active_vfo_bg() : COLOR_BG;
+	uint16_t ink = freq_color(s, bright), info = bright ? COLOR_INFO : COLOR_DIM;
 	uint16_t badge = s->multiwatch ? COLOR_WARN : active ? COLOR_ACCENT : COLOR_DIM;
 	bool panel = full || v->active != s_shown.active;
 	bool entry = active && v->entry[0], old_entry = s_shown.active == n && s_shown.entry[0];
@@ -765,9 +774,9 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 		UI_PrintString(tx ? "TX" : rx ? "RX" : "", 4, y + 14u, ink, bg, 1);
 		if (s->reverse)
 			UI_PrintString("R", 17, y + 14u, COLOR_WARN, bg, 1);
-		UI_PrintString(s->channel ? UI_FormatDec(text, s->channel, 3) : "VFO", 4, y + 26u, COLOR_TEXT, bg, 1);
+		UI_PrintString(s->channel ? UI_FormatDec(text, s->channel, 3) : "VFO", 4, y + 26u, bright ? COLOR_TEXT : COLOR_DIM, bg, 1);
 		UI_DrawIcon(s->multiwatch ? &ICON_SIDE_MULTI : n ? &ICON_SIDE_B : &ICON_SIDE_A, 3, y + 41u, badge, bg);
-		UI_PrintString(s->high_power ? "H" : "L", 16, y + 43u, s->high_power ? COLOR_WARN : COLOR_INFO, bg, 1);
+		UI_PrintString(s->high_power ? "H" : "L", 16, y + 43u, bright && s->high_power ? COLOR_WARN : info, bg, 1);
 		UI_FormatFreq(text, s->freq);
 		const char *large = entry ? v->entry : s->big[0] ? s->big : text;
 		unsigned size = length(large);
@@ -776,7 +785,7 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 		if (s->big[0] || entry) {
 			if (!(s->freq % 100u))
 				text[s->freq < 100000000u ? 7 : 8] = 0;
-			UI_PrintString(text, 29, y + 43u, tx ? COLOR_TX : COLOR_INFO, bg, 1);
+			UI_PrintString(text, 29, y + 43u, tx ? COLOR_TX : info, bg, 1);
 		}
 		if (s->rx_only)
 			draw_no_tx(y + 42u, bg);
@@ -813,10 +822,8 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	uint16_t bg = COLOR_BG;
 
 	if (highlight) {
-		if (active) {
-			uint16_t tint = COLOR_BAR; /* navy in the default theme, light blue in daylight */
-			bg = tint != bg ? tint : bg ^ RGB565(24, 28, 40);
-		}
+		if (active)
+			bg = active_vfo_bg();
 		if (full ? active : active != was) {
 			uint8_t split = panel_y(1);
 			ST7735S_FillRect(0, n ? split : BAR_H, LCD_WIDTH, n ? BOTTOM_Y - split : split - BAR_H, bg);

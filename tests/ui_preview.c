@@ -306,6 +306,7 @@ int main(int argc, char **argv)
 	{
 		UiMain_t m = v;
 		m.vfo_large = m.dual_watch = true;
+		m.vfo_background = true;
 		strcpy(m.battery_text, "93%");
 		side(&m.side[0], 43920000u, "001", UI_TONE_NONE, "");
 		side(&m.side[1], 43890000u, "002", UI_TONE_NONE, "");
@@ -317,6 +318,25 @@ int main(int argc, char **argv)
 		UI_MainDraw(&m, true);
 		snprintf(path, sizeof path, "%s/large_vfo_idle.ppm", dir);
 		dump(path);
+		m.vfo_background = false;
+		UI_MainDraw(&m, false);
+		unsigned dim_name = 0;
+		for (unsigned y = 74; y < 106; y++)
+			for (unsigned x = 29; x < 128; x++)
+				dim_name += fb[y][x] == COLOR_DIM;
+		if (fb[21][0] != COLOR_BG || !dim_name) {
+			puts("FAIL: Large Names must remove the tint and dim the inactive VFO in Dim mode");
+			return 1;
+		}
+		m.vfo_background = true;
+		m.active = 1;
+		UI_MainDraw(&m, false);
+		if (fb[21][0] != COLOR_BG || fb[73][0] != COLOR_BAR) {
+			puts("FAIL: Large Names background must follow the selected VFO");
+			return 1;
+		}
+		m.active = 0;
+		UI_MainDraw(&m, false);
 		m.side[1].state = UI_STATE_RX;
 		m.side[1].signal_dbm = -63;
 		m.mw_elapsed_s = 18;
@@ -819,6 +839,7 @@ int main(int argc, char **argv)
 		}
 		m.single = false;
 		m.vfo_large = true;
+		m.vfo_background = true;
 		m.side[1].signal_dbm = UI_SIGNAL_NONE;
 		UI_MainDraw(&m, false);
 		if (fb[12][4] != COLOR_BAR || fb[19][4] != COLOR_RX) {

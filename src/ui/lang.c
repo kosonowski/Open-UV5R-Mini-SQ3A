@@ -68,9 +68,10 @@ static uintptr_t s_app_start, s_app_end;
 
 static int phrase_key_char(const char **text, uint8_t code)
 {
-	if (code < 128u)
+	if (code >= 0x20u && code < 0x80u)
 		return (uint8_t)*(*text)++ - code;
-	const uint8_t *pair = app_phrase_pairs[code - 128u];
+	/* Printable ASCII stays literal. Dictionary tokens use 0x80..0xff, then 0x01..0x1f. */
+	const uint8_t *pair = app_phrase_pairs[code < 0x20u ? 127u + code : code - 128u];
 	int cmp = phrase_key_char(text, pair[0]);
 	return cmp ? cmp : phrase_key_char(text, pair[1]);
 }

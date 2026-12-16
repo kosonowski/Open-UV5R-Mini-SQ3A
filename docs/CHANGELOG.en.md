@@ -1,5 +1,10 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## Unreleased
+
+- The speaker mutes sooner when a received CTCSS tone drops while the repeater still holds its carrier.
+- Large Names honors the VFO Background and Dim options. Signal readouts display **dBm** with its standard capitalization.
+
 ## S.1.47 · 16 December 2026
 
 - **Transmit** groups microphone gain and compression. **System** groups DTMF decoding and how long received digits stay on screen.

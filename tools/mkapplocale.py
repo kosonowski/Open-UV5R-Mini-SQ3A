@@ -72,7 +72,10 @@ def generate():
         phrases[key] = value
     # Compress only the search keys. Translations are returned as pointers into flash.
     ordered = sorted(phrases.items())
-    keys, dictionary = pack_pairs([key.encode('ascii') for key, _ in ordered], 0x80)
+    keys = [key.encode('ascii') for key, _ in ordered]
+    if any(min(key) < 0x20 for key in keys):
+        raise ValueError('LCD phrase keys must contain printable ASCII only')
+    keys, dictionary = pack_pairs(keys, 0x80, 0x20)
     lines.append('static const uint8_t app_phrase_pairs[][2] = {')
     lines.extend(f'\t{{ {left}, {right} }},' for left, right in dictionary)
     lines.extend(['};', '', 'static const uint8_t app_phrase_keys[] ='])

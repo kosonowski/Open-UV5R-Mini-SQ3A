@@ -7,6 +7,9 @@
 #define FONT_FIRST 0x20
 #define FONT_LAST  0x5F
 
+#define UI_UNIT_DB  "\211B"
+#define UI_UNIT_DBM UI_UNIT_DB "\212"
+
 extern const uint8_t gFont5x7[FONT_LAST - FONT_FIRST + 1][5];
 
 #endif

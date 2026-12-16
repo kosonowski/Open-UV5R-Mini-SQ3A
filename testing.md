@@ -271,6 +271,8 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] Squelch 1 opens on a weak station the monitor hears (162.400 read -118 dBm), stays open while it is there and closes when it goes; 2 to 9 open on progressively stronger signals (2026-12-05: no level but 0 opened on it)
 - [ ] TIMER: start it, EXIT, open TIMER again: it shows the time still running and keeps counting (the app takes the clocks back)
 - [ ] DTMF: hold PTT and press a digit, * or #: the tone goes out while the key is down (1.0.20 sent none)
+- [ ] RX tail: on a channel with receive CTCSS and squelch above 0, drop the tone with the carrier still on. The speaker should mute before the receiver lets go of the channel. Listen for interruptions on weaker signals and compare in Dual Watch and Multiwatch.
+- [ ] Large Names: change VFO Highlight between Dim and Background and select each VFO. Check readability in night and daylight palettes and check that RX and TX keep their own colors.
 - [ ] An app that transmits (SPECTRUM or a game keys through its own leave, TONECALL): left with EXIT while it is keyed, the
   transmission ends with it, the red LED goes out and receive comes back
 - [ ] TX TIMEOUT 0 (unlimited): a PTT held for two minutes is not cut, and the next PTT works

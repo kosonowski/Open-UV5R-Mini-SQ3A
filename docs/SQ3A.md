@@ -64,7 +64,7 @@ Gdy przeglądasz menu, **A/B** przełącza między kategoriami a widokiem **CAŁ
 
 W **MENU → WYGLĄD → STYL IKON VFO** tryb **KLASYCZNY** pokazuje pełne kolorowe tła, a **DELIKATNY** kolorowe napisy na stonowanym tle. W widoku dwóch VFO **WYŁ.** ukrywa belkę, powiększa litery, centruje nazwę w pionie i pogrubia skalę S-metru. Obok nazwy lub częstotliwości nadal widać moc nadawania **H** lub **L**, a na kanale odbiorczym przekreślone **TX**. Przy odwróconych częstotliwościach odbioru i nadawania nad S-metrem właściwego VFO pojawia się **R**. Przy ustawieniu **WYŁ.** jedno VFO wyświetla klasyczne oznaczenia.
 
-W **MENU → WYGLĄD → OZNACZENIE VFO** wybierz **TŁO**, aby oba VFO zachowały pełną jasność. Wybrane VFO ma delikatne granatowe tło, a w trybie dziennym jasnoniebieskie. Kolory odbioru i nadawania pokazują, która strona pracuje. **PRZYCIEMNIENIE** zachowuje klasyczny wygląd.
+W **MENU → WYGLĄD → OZNACZENIE VFO** wybierz **TŁO**, aby oba VFO zachowały pełną jasność. Wybrane VFO ma delikatne granatowe tło, a w trybie dziennym jasnoniebieskie. **PRZYCIEMNIENIE** przyciemnia nieaktywną stronę. Oba ustawienia działają także w układzie **Duże nazwy**. Kolory odbioru i nadawania pokazują, która strona pracuje.
 
 Przy wyłączonym radiu przytrzymaj **1** (jedno VFO), **2** (dwa VFO z nasłuchem aktywnej strony), **3** (Dual Watch) albo **4** (Multiwatch VFO-B) i włącz radio. Po uruchomieniu puść klawisz. Wybrany tryb jest zapamiętywany na kolejne uruchomienia.
 
@@ -273,6 +273,10 @@ W **SKANOWANIE → POWRÓT DUAL WATCH** (`DW RESUME`) ustaw od 1 do 15 sekund i 
 Jeśli w trakcie tej pauzy nadasz przyciskiem PTT drugiej strony, radio będzie na niej nasłuchiwało odpowiedzi. Po zakończeniu rozmowy lub krótkim oczekiwaniu bez sygnału wróci na wybraną stronę i rozpocznie odliczanie od nowa. Gdy naciśnięcia PTT A i B nakładają się, przed kolejnym nadaniem puść oba przyciski.
 
 Pozostałe sekundy widać w górnym pasku. Po wznowieniu nasłuchu ten sam obszar ponownie pokazuje oznaczenie **DW**.
+
+### Wyciszenie końca odbioru z CTCSS
+
+Jeśli odbiór kanału wymaga tonu CTCSS, radio wycisza głośnik po około 50 ms od chwili, gdy dekoder przestaje wykrywać ton. Przemiennik może w tym czasie wciąż nadawać nośną. Gdy ton wróci przed zamknięciem odbioru, dźwięk wraca od razu. Przy bramce szumów ustawionej na 0 lub podczas ręcznego odsłuchu blokada tonu jest pomijana.
 
 ### Dekoder DTMF
 

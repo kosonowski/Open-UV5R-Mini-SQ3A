@@ -22,6 +22,7 @@ int main(void)
                                       "0       ZAPIS/SAVE\n3       PL/EN\nEXIT    WR" PL_O PL_C "/BACK";
     static const char firmware_text[] = "MENU START";
     static const char fm_text[] = "SEARCHING...";
+    static const char unnamed[] = "(NO NAME)";
     char user_text[] = "MENU START";
 
     assert(!strcmp(UI_AppName("CALC"), "CALC"));
@@ -50,6 +51,8 @@ int main(void)
     assert(!strcmp(UI_AppText(firmware_text), "MENU URUCHOM"));
     UI_AppTextScope("FM RADIO", (uintptr_t)fm_text, sizeof fm_text);
     assert(!strcmp(UI_AppText(fm_text), "SZUKANIE..."));
+    UI_AppTextScope("FM RADIO", (uintptr_t)unnamed, sizeof unnamed);
+    assert(!strcmp(UI_AppText(unnamed), "(BEZ NAZWY)"));
 
     UI_AppTextScope("MY OWN APP", (uintptr_t)firmware_text, sizeof firmware_text);
     assert(UI_AppText(firmware_text) == firmware_text);
