@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The cable installer explains why **Install** is disabled, including missing files, hardware selection and acknowledgements. The embedded view links to the standalone installer when serial access is blocked.
 - A full-screen view covers firmware preparation, progress and verification after the radio restarts.
 - The UV-5R Mini logo covers the home page, installer and programmer while the selected language loads.
 - **Baofeng UV5R 0.2.17** opens the shared programmer, includes an offline catalogue and uses an Android service to maintain the radio session.

@@ -23,6 +23,10 @@ Zachowaj pełny zrzut pamięci, w tym kalibrację swojego egzemplarza. Kalibracj
 - **Instalator w przeglądarce.** Otwórz [Instalator](../flash.html?lang=pl) w Chrome lub Edge na komputerze. Wybierz wariant i wersję, wczytaj pliki właściwe dla radia, a potem wybierz funkcje lub własny obraz BIN. Instalator weryfikuje zestaw plików i kompiluje lokalnie w przeglądarce.
 - **Własna kompilacja.** [Dokumentacja kompilacji](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/docs/BUILDING.md) opisuje narzędzia oraz `make ufw` z właściwym fabrycznym plikiem. Obraz BIN SQ3A można również udostępnić instalatorowi przez opcję **Mój plik**.
 
+## Gdy przycisk Instaluj jest nieaktywny
+
+Sprawdź komunikat przy przycisku w kroku 4. Nawet po kompilacji instalator potrzebuje właściwego fabrycznego pliku i poprawki programu rozruchowego. Gdy obraz przejdzie kontrolę, pozostają potwierdzenia pod instrukcją, w tym zgoda na ryzyko, informacja o NRFB dla tego wariantu oraz kopia flash i możliwość odzyskania przez ROM, jeśli strona o nie pyta. Otwórz instalator przewodowy w osobnej karcie Chrome lub Edge na komputerze. Wybór portu następuje po kliknięciu przycisku **Instaluj**.
+
 ## Tryb aktualizacji {#the-update-mode}
 
 Tryb przewodowy uruchamia się przez **PTT-A + `=` przy włączaniu radia**. Obsługuje go instalator i `tools/uv5r_flasher.py`. W tym trybie UART korzysta z pinów USB układu, RX z pinu 61 (`D+`), a TX z pinu 62 (`D-`). Przy przerwanym zapisie wybierz procedurę odpowiadającą stanowi urządzenia w [pomocy](help.md#the-flash-stopped-part-way).

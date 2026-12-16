@@ -27,11 +27,10 @@ the page. **No build is known to be safe to flash** (read [TESTING.md](TESTING.m
 5. **Build**. The first time it downloads the compiler (about 21 MB, kept by the browser); a build takes a few
    seconds. Then the page combines it with your files and shows every check (the same as
    `tools/ufwcheck.py` and `tools/uv5r_flasher.py`). You can download `firmware.bin` or the `.ufw`.
-6. **Flash**: tick that you've read the risks, and that you can open
-   the case and recover the radio with the ROM rescue mode; press Flash, pick the cable's port, then switch the radio on with **PTT-A** + `=` held. If an update
+6. **Flash**. Open the cable installer in its own tab. The message next to Flash explains what is still required, including the risk acknowledgement, the NRFB acknowledgement, or the full flash backup and ROM recovery acknowledgement when applicable. When ready, press Flash and pick the cable's port. Use **PTT-A** + `=` at power-on to enter the radio's update mode. If an update
    stops part-way: switch the radio off and on with no keys and press Flash again; the loader carries on.
-   The full-page progress screen locks website navigation until the operation ends. After one minute without progress,
-   you can confirm hiding the details. This leaves the operation running and keeps navigation locked.
+   The full-page progress screen locks website navigation until the operation ends. If a minute passes without progress,
+   the screen shows a warning while the installation remains active.
 
 The version picker shows the verified UTC build time when it is listed in `web/data/release-builds.json`. For a new release,
 record the timestamp embedded in the published images against the release's full commit SHA. The browser displays the actual
