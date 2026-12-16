@@ -16,6 +16,8 @@ Pierwsze osobne wydanie SQ3A z własnym tagiem to **S.1.26**. Instalator używa 
 
 ## Strona projektu i programator
 
+Podgląd linków do serwisu korzysta z pliku [sq3a-og-v5.jpg](../web/img/sq3a-og-v5.jpg) w rozmiarze 1200 × 630 px. Powiększenie zawiera [zrzut ekranu Multiwatch](../web/img/radio-lcd-multiwatch.png). Zdjęcie MINI-5 pokazuje kompozycję z [rzeczywistym zrzutem ekranu SQ3A Edition](../web/img/main_sr3po_direct.png). Przy zmianie grafiki zaktualizuj jej nazwę i metadane Open Graph w publicznych plikach HTML. Serwisy społecznościowe mogą przez pewien czas używać zapisanego podglądu.
+
 Oficjalny adres instalatora i programatora to [uv5r.sq3a.pl](https://uv5r.sq3a.pl/). Na nowej domenie ponownie wybierz radio lub port w oknie uprawnień przeglądarki. Dane robocze zapisane lokalnie w starym programatorze możesz przenieść przez eksport i import listy kanałów. Dotychczasowy programator otworzysz przez [adres do odzyskiwania danych lokalnych](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?legacy=1&lang=pl#tools). Kod i wydania są w [publicznym repozytorium](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A).
 
 [O projekcie](../web/about.html) zawiera przegląd funkcji projektu bazowego i SQ3A Edition po polsku i angielsku. Spis treści prowadzi do opisu m.in. skanowania, zasilania, programatora oraz Androida, a odnośniki przy sekcjach otwierają odpowiednie rozdziały wiki.
