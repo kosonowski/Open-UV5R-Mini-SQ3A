@@ -17,6 +17,7 @@
 //   node tests/watch_emu.mjs --mw-fast        quiet channels, full reception, priority and the saved setting
 //   node tests/watch_emu.mjs --mw-exclude-a   skip B memories on A's current receive frequency
 //   node tests/watch_emu.mjs --tx-display     repeater input on the transmitting side
+//   node tests/watch_emu.mjs --zone-freq      VFO-A RX/TX labels in a zone while Multiwatch scans B
 //   node tests/watch_emu.mjs --about          About pages and build information
 //   node tests/watch_emu.mjs --system-menu    System navigation and battery calibration
 //   node tests/watch_emu.mjs --single-history Single VFO layout, activity and graph
@@ -1384,7 +1385,7 @@ async function checkTxDisplay() {
   const image = Buffer.alloc(0x200000, 0xFF);
   image.set(encodeChannel(newChannel({ name: 'SR3PO', rx: 43920000, tx: 43160000 })));
   image.set(encodeChannel(newChannel({ name: 'SR3XX', rx: 43902500, tx: 43142500, scan: false })), 32);
-  const path = 'build/tmp/watch_tx_display.bin';
+  const path = `build/tmp/watch_tx_display_${process.pid}.bin`;
   writeFileSync(path, image);
   const r = new Emu(path, true, true);
   const screen = async () => (await r.cmd('screen')).join('\n').replace(/[ \t]/g, '');
@@ -1451,6 +1452,44 @@ async function checkTxDisplay() {
 }
 if (process.argv.includes('--tx-display')) {
   await checkTxDisplay();
+  process.exit(bad ? 1 : 0);
+}
+
+if (process.argv.includes('--zone-freq')) {
+  const a = 19; // Channel 020, as in the two-panel view.
+  const image = Buffer.alloc(0x200000, 0xFF);
+  image.set(encodeChannel(newChannel({ name: 'SR3PO', rx: 43920000, tx: 43160000 })), a * 32);
+  image.set(encodeChannel(newChannel({ name: 'SCAN B', rx: 14542500, tx: 14542500 })));
+  image.set(encodeZones([{ name: 'MULTIWATCH', members: [a] }]), 0xC000);
+  image.set([1, 0, 'Z'.charCodeAt(0)], 0xA900 + 14); // Saved zone for A only.
+  const path = `build/tmp/watch_zone_freq_${process.pid}.bin`;
+  writeFileSync(path, image);
+  const r = new Emu(path, true, true);
+  const screen = async () => (await r.cmd('screen')).join('\n').replace(/[ \t]/g, '');
+
+  try {
+    await r.setting('BAT SAVE', 0);
+    await r.setting('SHOW A AS', 0);
+    await r.key('VM');
+    for (const digit of '020') await r.key(digit);
+    await r.mode(3);
+    check(freqs(await r.samples(1000)).includes('145.425'), 'Multiwatch actively probes the B list');
+    const idle = await screen();
+    check(idle.includes('SR3PO') && idle.includes('020439.200'), 'the named A memory in the MULTIWATCH zone shows its receive frequency');
+    await r.control('RX 43920000 174');
+    await r.wait(500);
+    check((await screen()).includes('020439.200'), 'a carrier on A keeps its receive frequency visible');
+    await r.control('RX 0');
+    await r.wait(250);
+    r.displayEvents = [];
+    await r.control('PTT a 100');
+    await r.wait(650);
+    check(r.displayEvents.some(line => /^#text (?:14|15) 14 TX 431\.60000/.test(line)) && r.pttTx.join() === '43160000',
+      'the A header matches the repeater input used during transmission');
+    check((await screen()).includes('020439.200'), 'the named A memory restores its receive label');
+    await r.setting('SHOW A AS', 1);
+    check((await screen()).includes('020MULTIWAT'), 'with the frequency shown large, the small label still identifies the zone');
+  } finally { r.end(); }
   process.exit(bad ? 1 : 0);
 }
 

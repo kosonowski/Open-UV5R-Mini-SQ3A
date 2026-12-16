@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- In the channel name view, the VFO header shows the frequency while a zone is selected. Repeater transmission shows the TX frequency, then restores RX when PTT is released.
 - Pausing Multiwatch shows a red status with an **EXIT** hint on the right. Writing channels or zones through the programmer immediately refreshes the scan list.
 - The installer makes **Advanced settings** easier to find and keeps the section collapsed by default.
 - The write confirmation now translates the entire summary of radio changes into Polish.

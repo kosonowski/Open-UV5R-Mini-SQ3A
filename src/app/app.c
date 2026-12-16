@@ -729,14 +729,15 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 			*q = 0;
 			copy_text(u->big, name, sizeof u->big);
 		}
-		if (zone_of(n)) {                /* in a zone: the number and the zone's name, "005 REPEATER" */
+		unsigned zone = zone_of(n);
+		if (zone && (dm != 0 || !name[0])) {    /* keep the frequency visible when the large text is the channel name */
 			char z[ZONES_NAME_LEN + 1u];
 			const char *d3 = UI_FormatDec(b, (uint32_t)ch + 1, 3);
 			char *q = u->label;
 			while (*d3)
 				*q++ = *d3++;
 			*q++ = ' ';
-			ZONES_Name(zone_of(n) - 1u, z);
+			ZONES_Name(zone - 1u, z);
 			copy_text(q, z, (unsigned)(sizeof u->label - (unsigned)(q - u->label)));
 		}
 	}

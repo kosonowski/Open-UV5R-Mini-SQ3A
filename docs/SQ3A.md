@@ -205,6 +205,8 @@ Jeśli SR3PO ma już prawidłowe ustawienia, pozostaw je bez zmian. Jeśli wróc
 3. W **KIERUNEK SHIFTU** wybierz **−** i zatwierdź przez **MENU**.
 4. Przełącz kanał i wróć na SR3PO. Dla odbioru 439,200 MHz i przesunięcia −7,600 MHz częstotliwość nadawania wynosi 431,600 MHz.
 
+W widoku z dużą nazwą kanału nad nazwą widać częstotliwość odbioru, również po wybraniu strefy. Gdy nadajesz na przemienniku, wiersz pokazuje **TX** i częstotliwość nadawania. Po zwolnieniu PTT wraca częstotliwość odbioru.
+
 Nie trzeba używać **ZAPISZ KANAŁ**. Aktualizacja zachowuje dotychczasowe wpisy. Własne ustawienia VFO pozostają oddzielne.
 
 Radio zapisuje w kanale dwie częstotliwości. Jeśli widzisz nietypowy odstęp, odczytaj kanał w programatorze i sprawdź obie wartości. Przykładowo RX 144,800 MHz i TX 431,600 MHz dają **+286,800 MHz**, a RX 439,200 MHz i TX 152,400 MHz dają **−286,800 MHz**. Jeśli RX i TX są jednakowe, kanał pracuje bez przesunięcia.
