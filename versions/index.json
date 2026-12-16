@@ -1,12 +1,21 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "f29a391fe0bac9feb656c0e255acabaecfe1b003",
- "built": "v1.0.47",
+ "head": "d5da9f707bcaecda2d8baf3718f60d352759c794",
+ "built": "v1.0.48",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.48",
+   "sha": "d5da9f707bcaecda2d8baf3718f60d352759c794",
+   "date": "2026-12-16",
+   "time": 1797429933,
+   "subject": "release: prepare S.1.48",
+   "buildStamp": "2026-12-16 14:05:33",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.47",
    "sha": "f29a391fe0bac9feb656c0e255acabaecfe1b003",
@@ -407,14 +416,64 @@
  ],
  "commits": [
   {
+   "sha": "d5da9f707bcaecda2d8baf3718f60d352759c794",
+   "date": "2026-12-16",
+   "time": 1797429933,
+   "subject": "release: prepare S.1.48",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "tips": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "66c4de1e81c116d9"
+  },
+  {
+   "sha": "2983ade91d615949bb8f7dec9156bbb51a4f06fe",
+   "date": "2026-12-16",
+   "time": 1797429534,
+   "subject": "ui: honor Large Names highlighting and render dBm",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "1c0a90bcb27db20b"
+  },
+  {
+   "sha": "76b82c42363b7e55ccb7bd426185367aa78e38d3",
+   "date": "2026-12-16",
+   "time": 1797429505,
+   "subject": "radio: mute repeater tails when receive CTCSS drops",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "4afa86538b3618e9"
+  },
+  {
+   "sha": "2c39ced429b90ca834a0af594f447426498b1f90",
+   "date": "2026-12-16",
+   "time": 1797428826,
+   "subject": "Publish SQ3A Edition website for f29a391",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
    "sha": "f29a391fe0bac9feb656c0e255acabaecfe1b003",
    "date": "2026-12-16",
    "time": 1797428561,
    "subject": "release: prepare S.1.47",
    "branches": [
-    "codex/release-s-1-40"
-   ],
-   "tips": [
     "codex/release-s-1-40"
    ],
    "edition": "SQ3A",
@@ -464,20 +523,6 @@
    "fw": "b53fbd81583fd480",
    "switches": 33,
    "edition": "SQ3A"
-  },
-  {
-   "sha": "57051a20724974aaebbffd72e30adf65aae1085f",
-   "date": "2026-12-16",
-   "time": 1797426053,
-   "subject": "Publish cable installer status messages",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
   },
   {
    "sha": "8f06bb41a98527b935c2ce27a701498ab5fc313b",
@@ -1135,45 +1180,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "e48528c1219ddb33"
-  },
-  {
-   "sha": "014c4bf27d821e4ec7e8efb3738bc7a6273a559b",
-   "date": "2026-12-15",
-   "time": 1797360717,
-   "subject": "multiwatch: keep the B scan label while A receives",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "23b6f69177aea242"
-  },
-  {
-   "sha": "7c1afd99c57397054dd62163b267ea6c0d4ed883",
-   "date": "2026-12-15",
-   "time": 1797360271,
-   "subject": "signal meter: keep the received Multiwatch channel",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "a2237f88b9d3642c"
-  },
-  {
-   "sha": "e529144f6b687ed7e4196796fbe96e62a3e67551",
-   "date": "2026-12-15",
-   "time": 1797359944,
-   "subject": "battery: add session history and runtime add-on",
-   "branches": [
-    "codex/ble-pairing-screen",
-    "codex/release-s-1-40"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "477ca3be15ce3c8c"
   },
   {
    "sha": "619dce07d404a7658546f457865a94bdb2f63ee2",
@@ -3125,5 +3131,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "f29a391fe0bac9feb656c0e255acabaecfe1b003"
+ "installer": "d5da9f707bcaecda2d8baf3718f60d352759c794"
 }
