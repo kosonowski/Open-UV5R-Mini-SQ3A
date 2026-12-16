@@ -66,6 +66,25 @@ const char *UI_AppHelp(const char *id, const char *help)
 #if defined(SPLIT_IMAGE) && SPLIT_IMAGE && !CORE_BUILD
 static uintptr_t s_app_start, s_app_end;
 
+static int phrase_key_char(const char **text, uint8_t code)
+{
+	if (code < 128u)
+		return (uint8_t)*(*text)++ - code;
+	const uint8_t *pair = app_phrase_pairs[code - 128u];
+	int cmp = phrase_key_char(text, pair[0]);
+	return cmp ? cmp : phrase_key_char(text, pair[1]);
+}
+
+static int phrase_key_cmp(const char *text, const uint8_t *key)
+{
+	while (*key) {
+		int cmp = phrase_key_char(&text, *key++);
+		if (cmp)
+			return cmp;
+	}
+	return (uint8_t)*text;
+}
+
 void UI_AppTextScope(const char *id, uintptr_t base, unsigned size)
 {
 	const AppLocale_t *app = app_locale(id);
@@ -82,7 +101,7 @@ const char *UI_AppText(const char *text)
 	unsigned lo = 0, hi = sizeof app_phrases / sizeof app_phrases[0];
 	while (lo < hi) {
 		unsigned i = lo + (hi - lo) / 2u;
-		int cmp = text_cmp(text, app_phrase_text + app_phrases[i].id);
+		int cmp = phrase_key_cmp(text, app_phrase_keys + app_phrases[i].id);
 		if (!cmp)
 			return app_phrase_text + app_phrases[i].pl;
 		if (cmp < 0)

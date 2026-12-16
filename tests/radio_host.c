@@ -63,7 +63,10 @@ uint32_t tuned_freq;
 void BK4819_SetFrequency(uint32_t f) { tuned_freq = f; }
 static bool narrow_filter;
 void BK4819_SetFilterBandwidth(bool n) { narrow_filter = n; }
-void BK4819_SetVolume(uint8_t v) { (void)v; }
+static uint8_t volume;
+static bool leveling;
+bool APP_RxLeveling(void) { return leveling; }
+void BK4819_SetVolume(uint8_t v) { volume = v; }
 void BK4819_SetGpio(uint8_t m, bool on) { reg33 = (uint16_t)(on ? (reg33 | m) : (reg33 & ~m)); }
 void BK4819_SetPa(uint8_t bias, uint8_t gain) { reg36 = bias ? (uint16_t)(bias << 8 | gain) : 0x7F; }
 static uint16_t css_tenths, css_heard_mask;
@@ -758,21 +761,42 @@ int main(void)
 	CHECK(!amp && af == BK4819_AF_MUTE, "muted while the count runs");
 	ticks(30);
 	CHECK(amp && af == BK4819_AF_FM, "audio back after 300 ms");
+	leveling = true;
+	rssi = 155;
+	regs[0x6F] = 100;
+	ticks(2);
+	CHECK(volume == RADIO_RxVolume() - 4, "loud speech is attenuated");
+	regs[0x6F] = 10;
+	ticks(29);
+	CHECK(volume == RADIO_RxVolume() - 4, "attenuation is held through gaps between syllables");
+	ticks(1);
+	CHECK(volume == RADIO_RxVolume() - 3, "the baseline volume returns gradually");
+	regs[0x58] = 1;
+	ticks(1);
+	CHECK(volume == RADIO_RxVolume(), "FSK is excluded from receive leveling");
+	regs[0x58] = 0;
+	leveling = false;
 
 	/* tones sent while transmitting: the stock DTMF table, one tones of 1000-2100 Hz, roger beep */
 	gVfo.power = POWER_LOW;
 	at(14552000u);
 	CHECK(!RADIO_TxTone(1, false), "no tone sent unless transmitting");
 	if (RADIO_StartTx()) {
+		regs[0x29] = 0xAA00u;
+		regs[0x31] = 0x0010u;
+		RADIO_CompressVoice();
+		CHECK(regs[0x29] == 0x6B40u && regs[0x31] == 0x0018u, "voice compressor applies its mild profile");
 		CHECK(RADIO_TxTone(1, false) && tx_tones_on == 2 && tx_w1 == 0x1C1C && tx_w2 == 0x30C2 && !tx_mon,
 		      "DTMF 1 = 697 + 1209 Hz, words as stock (%04X %04X)", tx_w1, tx_w2);
 		CHECK(RADIO_TxTone(0, false) && tx_w1 == 0x25F3 && tx_w2 == 0x35E1, "DTMF 0 = 941 + 1336 Hz");
+		CHECK(regs[0x31] == 0x0010u, "tone generation bypasses voice compression");
 		CHECK(RADIO_TxTone(15, false) && tx_w1 == 0x25F3 && tx_w2 == 0x3B91, "DTMF # = 941 + 1477 Hz");
 		CHECK(!RADIO_TxTone(16, false) && !RADIO_TxTone(21, false), "codes 16 and 21 are not sent");
 		CHECK(RADIO_TxTone(19, true) && tx_tones_on == 1 && tx_w1 == 18067 && !tx_w2 && tx_mon &&
 		      reg30 == 0xC3FA && amp, "tone 19 = 1750 Hz (stock 175 x 1032444 / 10000), heard locally, mic out");
 		RADIO_TxToneOff();
 		CHECK(!tx_tones_on && !tx_mon && reg30 == 0xC1FE && !RADIO_TxToneOn(), "tone off: back to the mic");
+		CHECK(regs[0x31] == 0x0018u, "voice compression resumes after the tone");
 		RADIO_TxTone(1, true);
 		tx_mon = 0;              /* would be set again if the monitor were switched for the next code */
 		RADIO_TxToneSilence();
@@ -796,6 +820,7 @@ int main(void)
 		gVfo.tx_tone = 0;
 		RADIO_TxTone(5, true);
 		RADIO_EndTx();
+		CHECK(regs[0x29] == 0xAA00u && regs[0x31] == 0x0010u, "transmit restores the original compressor registers");
 		tail_mode = -1;
 		RADIO_TxTail();
 		CHECK(tail_mode == -1, "no tail unless transmitting");
@@ -1411,6 +1436,7 @@ int main(void)
 		noise = true;
 		uint16_t threshold = reg78 >> 8;
 		rssi = threshold - 12u;
+		ticks(4);
 		CHECK(RADIO_RxClearlyQuiet(), "fast Multiwatch: a settled channel below the margin is quiet");
 		rssi = threshold - 8u;
 		CHECK(!RADIO_RxClearlyQuiet(), "fast Multiwatch: keep a weak sample near the squelch threshold");

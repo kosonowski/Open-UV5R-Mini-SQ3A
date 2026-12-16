@@ -142,6 +142,7 @@ static uint16_t s_cw_sig_ms;             /* left of the time the chip's squelch 
 static void beep_end(void);
 static bool     s_probe;       /* an app has the receiver (RADIO_ProbeBegin) */
 static uint8_t  s_probe_preview;
+static uint8_t  s_rx_cut, s_rx_release;
 enum { PREVIEW_FREE = 1u, PREVIEW_SCAN };
 
 static void rx_squelch_reset(void)
@@ -155,6 +156,7 @@ static void rx_squelch_reset(void)
 }
 
 __attribute__((weak)) int8_t APP_RxCorrection(void) { return 0; }
+__attribute__((weak)) bool APP_RxLeveling(void) { return false; }
 
 uint8_t RADIO_RxVolume(void)
 {
@@ -164,6 +166,7 @@ uint8_t RADIO_RxVolume(void)
 
 static void audio(bool open)
 {
+	s_rx_cut = s_rx_release = 0;
 	if (s_mute_ms || s_parked)
 		open = false;
 	if (open && !s_cut)
@@ -173,6 +176,29 @@ static void audio(bool open)
 		BK4819_AF_MUTE);
 	IO_Amp(AUDIO_RX, open);
 	IO_LedRx(open);
+}
+
+/* REG_6F measures audio. Hold attenuation through syllables and restore one gain step every 300 ms. */
+static void level_rx(bool carrier)
+{
+	if (s_state != RADIO_RX_OPEN || s_mute_ms || s_cut)
+		return;
+	uint8_t cut = 0;
+	if (carrier && APP_RxLeveling() && !(BK4819_ReadRegister(0x58) & 1u)) {
+		int excess = (BK4819_ReadRegister(0x6F) & 127) - 0x56;
+		cut = excess >= 8 ? 4u : excess > 0 ? (uint8_t)((excess + 1) / 2) : 0u;
+		if (cut < s_rx_cut) {
+			if (++s_rx_release < 30u)
+				return;
+			cut = s_rx_cut - 1u;
+		}
+	}
+	s_rx_release = 0;
+	if (cut != s_rx_cut) {
+		uint8_t volume = RADIO_RxVolume();
+		s_rx_cut = cut;
+		BK4819_SetVolume(volume > cut ? volume - cut : 0);
+	}
 }
 
 /* ------------------------------------------------------------------------------------------- AM and USB
@@ -892,6 +918,8 @@ void RADIO_Tick(void)
 		am_fix();
 	sq = BK4819_SquelchOpen();
 	cw_level(sq);
+	if (s_demod == D_FM)
+		level_rx(sq && s_tone_heard);
 	if (gVfo.squelch == 0 || s_monitor) {
 		if (s_state != RADIO_RX_OPEN) {
 			s_state = RADIO_RX_OPEN;
@@ -1320,6 +1348,24 @@ static void pitch_off(void)
 	IO_Amp(AUDIO_TONE, false);
 }
 
+static uint16_t s_voice_comp_ratio, s_voice_comp_control;
+static bool s_voice_comp;
+
+void RADIO_CompressVoice(void)
+{
+	s_voice_comp_ratio = BK4819_ReadRegister(0x29);
+	s_voice_comp_control = BK4819_ReadRegister(0x31);
+	BK4819_WriteRegister(0x29, 0x6B40u);   /* mild 1.33:1 and Beken's default reference and noise points */
+	BK4819_WriteRegister(0x31, s_voice_comp_control | 8u);
+	s_voice_comp = true;
+}
+
+static void voice_comp(bool on)
+{
+	if (s_voice_comp)
+		BK4819_WriteRegister(0x31, (s_voice_comp_control & ~8u) | (on ? 8u : 0u));
+}
+
 void RADIO_EndTx(void)
 {
 	if (s_state != RADIO_TX && !s_cw_tx.active)
@@ -1339,6 +1385,11 @@ void RADIO_EndTx(void)
 		RADIO_TxToneOff();
 	}
 	BK4819_SetPa(0, 0);
+	if (s_voice_comp) {
+		BK4819_WriteRegister(0x31, s_voice_comp_control);
+		BK4819_WriteRegister(0x29, s_voice_comp_ratio);
+		s_voice_comp = false;
+	}
 	BK4819_CssOff();
 	front_end(band_of(gVfo.freq), false);
 	IO_LedTx(false);
@@ -1367,6 +1418,7 @@ bool RADIO_TxTone(uint8_t code, bool monitor)
 	}
 	pitch_off();
 	RADIO_TxToneOff();
+	voice_comp(false);
 	BK4819_TxTonesOn(code < 16);
 	if (monitor) {
 		IO_Amp(AUDIO_TONE, true);
@@ -1438,6 +1490,7 @@ void RADIO_TxToneOff(void)
 	if (!s_txtone)
 		return;
 	BK4819_TxTonesOff();
+	voice_comp(true);
 	if (s_txmon) {
 		BK4819_TxMonitor(false);
 		BK4819_SetVolume(gVfo.volume);
@@ -1453,6 +1506,7 @@ void RADIO_Roger(void)
 	if (s_state != RADIO_TX || s_cw_tx.active)
 		return;
 	RADIO_TxToneOff();
+	voice_comp(false);
 	BK4819_TxTonesOn(true);
 	IO_Amp(AUDIO_TONE, true);
 	BK4819_TxMonitor(true);

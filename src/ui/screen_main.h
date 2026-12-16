@@ -56,6 +56,7 @@ typedef struct {
 	bool     since_new;     /* less than a minute */
 	int8_t   meter;         /* 0..UI_METER_BARS bars lit; -1 = this side isn't tuned now, no meter */
 	int16_t  signal_dbm;    /* estimated receive level, or UI_SIGNAL_NONE */
+	uint16_t channel;       /* one-based displayed memory, zero for frequency mode */
 } UiSide_t;
 
 typedef struct {
@@ -75,7 +76,8 @@ typedef struct {
 	int8_t   battery;       /* 0..4 bars, -1 unknown */
 	bool     battery_low, battery_hide;
 	uint8_t  channel_tags;  /* SQ3A_TAGS_* */
-	bool     vfo_background;
+	bool     vfo_background : 1, vfo_large : 1;
+	uint8_t  tot_seconds;
 	uint16_t timer;         /* as in UiStatus_t */
 	char     battery_text[6];   /* "84%" or "4.1V" shown instead of the battery icon; "" = the icon */
 	uint8_t  mic;           /* TX side's microphone level: 0 = hidden, else 1 + the number of segments lit */

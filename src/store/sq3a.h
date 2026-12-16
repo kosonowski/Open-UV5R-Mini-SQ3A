@@ -55,6 +55,7 @@ typedef struct {
 	uint8_t tot_sound;
 	uint8_t menu_large;
 	uint8_t vfo_background;
+	uint8_t vfo_large, mic_compress, rx_level;
 	uint8_t pending_watch;           /* first-install mode + 1, cleared after both settings writes */
 } Sq3aPrefs_t;
 

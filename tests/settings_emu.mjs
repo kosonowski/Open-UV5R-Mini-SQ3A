@@ -41,7 +41,7 @@ check(!row('REGION') && !row('TX LOCK') && !row('PC INSTALL') && !row('SAVE CH')
 check(!row('CH NAME'), 'no channel name while on a VFO');
 const system = conf.sections.find(s => s.name === 'SYSTEM').rows.map(r => r.name);
 for (const group of [
-  ['VOLUME', 'MIC GAIN', 'BEEP', 'KEY SOUND', 'AM FIX', 'DTMF RX', 'TOT SOUND'],
+  ['VOLUME', 'RX LEVELING', 'MIC GAIN', 'BEEP', 'KEY SOUND', 'AM FIX', 'DTMF RX', 'TOT SOUND'],
   ['BAT SAVE', 'SLEEP', 'CHG SLEEP', 'AWAKE LED', 'LED INTERVAL', 'LOW BATTERY LED'],
   ['AUTO LOCK', 'LOCK PTT', 'MENU EXIT'],
 ]) {
@@ -49,11 +49,23 @@ for (const group of [
   check(first >= 0 && group.every((name, i) => system[first + i] === name), `SYSTEM keeps ${group.join(', ')} together`);
 }
 const display = conf.sections.find(s => s.name === 'APPEARANCE').rows.map(r => r.name);
-check(['BACKLIGHT', 'DAYLIGHT DISPLAY', 'SHOW A AS', 'SHOW B AS', 'CHANNEL TAGS', 'VFO HIGHLIGHT', 'SINGLE VFO VIEW',
+check(['BACKLIGHT', 'DAYLIGHT DISPLAY', 'SHOW A AS', 'SHOW B AS', 'CHANNEL TAGS', 'VFO HIGHLIGHT', 'DUAL VFO LAYOUT', 'SINGLE VFO VIEW',
   'S-METER', 'S-METER RATE', 'MIC METER', 'SHOW SCAN CH', 'BATTERY', 'BOOT SCREEN', 'RADIO NAME', 'LANGUAGE']
   .every((name, i) => display[i] === name && !system.includes(name)), 'display settings are in DISPLAY only');
 check((await readOptions(link, row('BACKLIGHT'))).join(',') === 'ALWAYS,5S,10S,15S,20S,30S,1 MIN,2 MIN,3 MIN',
   'the live programmer reads the old and extended backlight choices');
+check((await readOptions(link, row('DUAL VFO LAYOUT'))).join(',') === 'CLASSIC,LARGE NAMES',
+  'the live programmer reads both dual VFO layouts');
+for (const name of ['DUAL VFO LAYOUT', 'MIC COMPRESSOR', 'RX LEVELING']) {
+  const setting = row(name);
+  check(!!setting, name + ' is available in the live programmer');
+  if (!setting) continue;
+  const options = await readOptions(link, setting);
+  await putSetting(link, setting.id, 1);
+  check((await readSection(link, conf.sections.find(s => s.rows.includes(setting)).id)).find(r => r.id === setting.id)?.value === options[1],
+    name + ' updates through the live programmer');
+  await putSetting(link, setting.id, 0);
+}
 if (process.argv.includes('--no-aprs')) {
   check(!all().some(r => r.name.startsWith('APRS')) && !!row('FM RADIO STATION'), 'without the APRS app its settings are not listed, the others are');
   p.kill();

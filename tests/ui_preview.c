@@ -304,6 +304,53 @@ int main(int argc, char **argv)
 	snprintf(path, sizeof path, "%s/main_idle.ppm", dir);
 	dump(path);
 	{
+		UiMain_t m = v;
+		m.vfo_large = m.dual_watch = true;
+		strcpy(m.battery_text, "93%");
+		side(&m.side[0], 43920000u, "001", UI_TONE_NONE, "");
+		side(&m.side[1], 43890000u, "002", UI_TONE_NONE, "");
+		strcpy(m.side[0].big, "SR3PO");
+		strcpy(m.side[1].big, "SR3PX");
+		m.side[0].channel = 1;
+		m.side[0].high_power = true;
+		m.side[1].channel = 2;
+		UI_MainDraw(&m, true);
+		snprintf(path, sizeof path, "%s/large_vfo_idle.ppm", dir);
+		dump(path);
+		m.side[1].state = UI_STATE_RX;
+		m.side[1].signal_dbm = -63;
+		m.mw_elapsed_s = 18;
+		UI_MainDraw(&m, false);
+		if (fb[66][99] != COLOR_RX || fb[66][100] != COLOR_FAINT || fb[66][122] != COLOR_FAINT) {
+			puts("FAIL: S9+30 must half-fill the +40 segment on VFO B");
+			return 1;
+		}
+		snprintf(path, sizeof path, "%s/large_vfo_rx.ppm", dir);
+		dump(path);
+		drawn = 0;
+		UI_MainDraw(&m, false);
+		if (drawn) {
+			puts("FAIL: unchanged large VFO redraws pixels");
+			return 1;
+		}
+		m.side[0].state = UI_STATE_TX;
+		m.side[0].freq = 43160000u;
+		m.side[1].state = UI_STATE_IDLE;
+		m.side[1].signal_dbm = UI_SIGNAL_NONE;
+		m.mw_badge_role = THEME_TX;
+		m.tot_seconds = 179;
+		m.tot_fill = 121;
+		m.mic = 10;
+		UI_MainDraw(&m, false);
+		if (fb[14][28] != COLOR_RX || fb[62][120] != COLOR_TX || fb[66][99] != COLOR_FAINT) {
+			puts("FAIL: microphone, countdown bar or muted second meter");
+			return 1;
+		}
+		snprintf(path, sizeof path, "%s/large_vfo_tx.ppm", dir);
+		dump(path);
+		UI_MainDraw(&v, true);
+	}
+	{
 		static const char *const styles[] = { "classic", "subtle", "off" };
 		static uint16_t incremental[LCD_HEIGHT][LCD_WIDTH];
 		UiMain_t m = { 0 };

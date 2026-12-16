@@ -87,7 +87,13 @@ void SQ3A_Load(bool watch_saved)
 	gSq3a.key_tone = r[15] == 1;
 	gSq3a.mw_a_interval = r[16] < SQ3A_MW_A_INTERVAL_MAX ? r[16] : 0;
 	gSq3a.mw_smart = r[17] == 1;
-	gSq3a.menu_details = r[18] != 1;    /* prior records leave the byte at zero */
+	/* Low two bits keep the legacy menu format; zero is the default in old records. */
+	gSq3a.menu_details = (r[18] & 3u) != 1u;
+	if (r[18] < 32u) {
+		gSq3a.vfo_large = r[18] >> 2 & 1u;
+		gSq3a.mic_compress = r[18] >> 3 & 1u;
+		gSq3a.rx_level = r[18] >> 4 & 1u;
+	}
 	if (r[19] && r[19] <= SQ3A_PULSE_LEGACY)
 		gSq3a.awake_pulse = (uint8_t)(r[19] - 1u);
 	gSq3a.low_battery_led = r[20] == 1;
@@ -119,7 +125,9 @@ bool SQ3A_Save(void)
 	                                 meter ? 2u * highlight : 1u, meter ? meter : 0x80u * highlight,
 	                                 (uint8_t)(gSq3a.awake_led_period + 1u),
 	                                 (uint8_t)(gSq3a.mw_resume_s + 1u), gSq3a.key_tone,
-	                                 gSq3a.mw_a_interval, gSq3a.mw_smart, (uint8_t)(gSq3a.menu_details + 1u),
+	                                 gSq3a.mw_a_interval, gSq3a.mw_smart,
+	                                 (uint8_t)(gSq3a.menu_details + 1u + 4u * gSq3a.vfo_large +
+	                                           8u * gSq3a.mic_compress + 16u * gSq3a.rx_level),
 	                                 (uint8_t)(gSq3a.awake_pulse + 1u), gSq3a.low_battery_led, gSq3a.signal_window,
 	                                 gSq3a.daylight, gSq3a.mw_return, gSq3a.battery_ref, gSq3a.battery_ref_percent,
 	                                 (uint8_t)(gSq3a.mw_skip + 1u), gSq3a.backlight_extended, gSq3a.channel_tags, gSq3a.ble_compat,

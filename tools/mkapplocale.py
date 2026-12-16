@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+from mkmenuhelp import pack_pairs, quoted
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,19 +70,25 @@ def generate():
         if key in phrases or not key or not value or len(value) > 21:
             raise ValueError(f'Invalid or duplicated LCD phrase at line {i}: {key!r}')
         phrases[key] = value
-    # A phrase is one byte per LCD cell. Pool offsets keep both columns at 16 bits.
+    # Compress only the search keys. Translations are returned as pointers into flash.
+    ordered = sorted(phrases.items())
+    keys, dictionary = pack_pairs([key.encode('ascii') for key, _ in ordered], 0x80)
+    lines.append('static const uint8_t app_phrase_pairs[][2] = {')
+    lines.extend(f'\t{{ {left}, {right} }},' for left, right in dictionary)
+    lines.extend(['};', '', 'static const uint8_t app_phrase_keys[] ='])
+    lines.extend('\t' + quoted(key + b'\0') for key in keys)
+    lines[-1] += ';'
     pool, offsets, pairs = [], {}, []
-    size = 0
-    for key, value in sorted(phrases.items()):
-        pair = []
-        for text, encoded in [(key, json.dumps(key)), (value.upper(), literal(value))]:
-            if text not in offsets:
-                offsets[text] = size
-                size += len(text) + 1
-                pool.append(encoded[:-1] + r'\000"')
-            pair.append(offsets[text])
-        pairs.append(tuple(pair))
-    if size > 65536:
+    pos = size = 0
+    for key, (_, value) in zip(keys, ordered):
+        text = value.upper()
+        if text not in offsets:
+            offsets[text] = size
+            size += len(text) + 1
+            pool.append(literal(text)[:-1] + r'\000"')
+        pairs.append((pos, offsets[text]))
+        pos += len(key) + 1
+    if max(pos, size) > 65536:
         raise ValueError('LCD phrase pool exceeds the 16-bit offsets')
     lines.append('static const char app_phrase_text[] =')
     lines.extend('\t' + row for row in pool[:-1])

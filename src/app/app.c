@@ -691,6 +691,7 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 	uint8_t dm = gStock.raw[n ? SET_DISP_B : SET_DISP_A];   /* stock display mode: 0 name, 1 frequency, 2 number */
 
 	u->freq = vf->freq;
+	u->channel = mr && ch >= 0 ? (uint16_t)(ch + 1) : 0;
 	u->label[0] = u->big[0] = 0;
 	if (mr && ch >= 0) {
 		char *p = u->label;
@@ -1065,7 +1066,7 @@ static void main_view(UiMain_t *v)
 	                 : (st == RADIO_RX_OPEN || (keep_b && b_state == UI_STATE_RX)) ? THEME_RX
 	                 : (s_asc.resume_ms || s_asc.clock.silence || s_asc.clock.wait_a) ? THEME_WARN : THEME_INFO;
 	v->mw_elapsed_s = 0;
-	if (mw && (st == RADIO_RX_OPEN || st == RADIO_TX)) {
+	if ((mw || gSq3a.vfo_large) && (st == RADIO_RX_OPEN || st == RADIO_TX)) {
 		unsigned seconds = s_trx_ms / 1000u;
 		v->mw_elapsed_s = (uint16_t)(1u + (seconds <= 5999u ? seconds : 5999u));   /* MM:SS up to 99:59 */
 	}
@@ -1086,6 +1087,8 @@ static void main_view(UiMain_t *v)
 	v->signal_readout = gSq3a.signal_readout;
 	v->channel_tags = gSq3a.channel_tags;
 	v->vfo_background = gSq3a.vfo_background;
+	v->vfo_large = gSq3a.vfo_large && !v->single;
+	v->tot_seconds = st == RADIO_TX ? s_tot_left_s : 0;
 	v->saved = s_saved_ms != 0;
 	v->mic = 0;
 	if (st == RADIO_TX && s_mic_on) {
@@ -1390,6 +1393,7 @@ static const SetItem_t SET_ITEMS[] = {
 static const char *const L_MW_RETURN[] = { "LAST HEARD", "ASSIGNED VFO-B" };
 static const char *const L_CHANNEL_TAGS[] = { "CLASSIC", "SUBTLE", "OFF" };
 static const char *const L_VFO_HIGHLIGHT[] = { "DIM", "BACKGROUND" };
+static const char *const L_VFO_LAYOUT[] = { "CLASSIC", "LARGE NAMES" };
 static const char *const L_SINGLE_VIEW[] = { "RX/TX HISTORY", "CLASSIC", "HISTORY + GRAPH" };
 static const char *const L_MENU_VERSION[] = { "V1 CLASSIC", "V2 DETAILS" };
 static const char *const L_MENU_NUMBER[] = { "GLOBAL", "BY SECTION" };
@@ -1436,7 +1440,10 @@ static const char *const L_MENU_TEXT[] = { "STANDARD", "LARGE" };
 #define M_TOT_SOUND (M_MENU_NUMBER + 1)
 #define M_MENU_TEXT (M_TOT_SOUND + 1)
 #define M_VFO_HIGHLIGHT (M_MENU_TEXT + 1)
-#define M_COUNT         (M_VFO_HIGHLIGHT + 1)
+#define M_VFO_LAYOUT   (M_VFO_HIGHLIGHT + 1)
+#define M_MIC_COMPRESS (M_VFO_LAYOUT + 1)
+#define M_RX_LEVEL     (M_MIC_COMPRESS + 1)
+#define M_COUNT        (M_RX_LEVEL + 1)
 
 #define EXTRA_ITEM(id) [id - M_MENU_VERSION]
 static const SetItem_t EXTRA_ITEMS[] = {
@@ -1453,6 +1460,9 @@ static const SetItem_t EXTRA_ITEMS[] = {
 	EXTRA_ITEM(M_TOT_SOUND)     = CHOICES("TOT SOUND", &gSq3a.tot_sound, 2, L_ONOFF),
 	EXTRA_ITEM(M_MENU_TEXT)     = CHOICES("MENU TEXT", &gSq3a.menu_large, 2, L_MENU_TEXT),
 	EXTRA_ITEM(M_VFO_HIGHLIGHT) = CHOICES("VFO HIGHLIGHT", &gSq3a.vfo_background, 2, L_VFO_HIGHLIGHT),
+	EXTRA_ITEM(M_VFO_LAYOUT)    = CHOICES("DUAL VFO LAYOUT", &gSq3a.vfo_large, 2, L_VFO_LAYOUT),
+	EXTRA_ITEM(M_MIC_COMPRESS)  = CHOICES("MIC COMPRESSOR", &gSq3a.mic_compress, 2, L_ONOFF),
+	EXTRA_ITEM(M_RX_LEVEL)      = CHOICES("RX LEVELING", &gSq3a.rx_level, 2, L_ONOFF),
 };
 #undef NUMBER
 #undef BUTTON
@@ -1482,13 +1492,13 @@ static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
 	                                  SI(44), SI(45), M_MW_FAST, M_DW_RESUME, SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
-static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12) };
+static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), M_MIC_COMPRESS };
 static const uint8_t SEC_DISPLAY[] = {
-	SI(0), M_DAYLIGHT, SI(15), SI(16), M_CHANNEL_TAGS, M_VFO_HIGHLIGHT, M_SINGLE_VIEW,
+	SI(0), M_DAYLIGHT, SI(15), SI(16), M_CHANNEL_TAGS, M_VFO_HIGHLIGHT, M_VFO_LAYOUT, M_SINGLE_VIEW,
 	SI(40), SI(46), SI(32), SI(38), M_BATT, SI(39), M_NAME, SI(34), M_MENU_VERSION, M_MENU_TEXT,
 };
 static const uint8_t SEC_SYS[] = {
-	M_VOL, SI(31), SI(1), SI(43), SI(28), SI(35), M_TOT_SOUND,
+	M_VOL, M_RX_LEVEL, SI(31), SI(1), SI(43), SI(28), SI(35), M_TOT_SOUND,
 	M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
 	SI(13), M_LOCKPTT, M_BTNMAP, M_QUICK, SI(14), M_MENU_NUMBER,
 	M_TASKS,
@@ -3358,6 +3368,8 @@ static int tuned_memory(void)
 	}
 	return s_mr ? s_ch : -1;
 }
+
+bool APP_RxLeveling(void) { return gSq3a.rx_level && s_screen != SCREEN_APP; }
 
 int8_t APP_RxCorrection(void)
 {
@@ -8377,6 +8389,8 @@ void APP_Tick(void)
 		gTotTx.tx_why = UPD_Busy() ? "NO TX: UPDATING" : busy_lock ? "NO TX: BUSY"
 		                         : tx_batt_locked() ? "NO TX: BATTERY LOW" : RADIO_TxRefusal();
 		gTotTx.tx_refused = gTotTx.tx_why || !RADIO_StartTx();
+		if (!gTotTx.tx_refused && gSq3a.mic_compress)
+			RADIO_CompressVoice();
 		if (gTotTx.tx_refused)
 			RADIO_Beep(400, 150);
 		else {
@@ -8482,7 +8496,8 @@ void APP_Tick(void)
 		                         RADIO_State() == RADIO_TX, APP_TICK_MS);
 		if (v == VOX_START && !UPD_Busy() && !tx_busy_locked(s_mr) && !tx_batt_locked()) {
 			dw_end();
-			RADIO_StartTx();
+			if (RADIO_StartTx() && gSq3a.mic_compress)
+				RADIO_CompressVoice();
 			if (DEBUG_ON)
 				note("TX BY VOX", COLOR_WARN);
 		} else if (v == VOX_STOP)
