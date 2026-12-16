@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- W programatorze tabela kanałów i edytor po prawej korzystają z tej samej wysokości. Przewijanie listy i wybór strzałkami zachowują widoczną pozycję.
 - Większa czcionka menu ma osobno rysowane litery pikselowe i polskie znaki. Mieści sześć pozycji, a długa zaznaczona nazwa się przewija.
 
 - **Wygląd → Układ dwóch VFO → Duże nazwy** dodaje duże nazwy kanałów i pełną skalę S-metru do +60 dB. Segmenty wypełniają się stopniowo.

@@ -198,7 +198,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #cps-bulk-dialog .actions { margin-block-end: 0; }
 #cps-bulk-dialog button { min-height: 2.75rem; }
 #cps-tablebox { height: auto; max-height: clamp(23rem,calc(100dvh - 26rem),58rem);
-  border: none; border-top: 1px solid var(--rule); border-radius: 0; }
+  overflow-anchor: none; border: none; border-top: 1px solid var(--rule); border-radius: 0; }
 #cps-table th { background: var(--paper); color: var(--muted); text-transform: none; letter-spacing: normal;
   font: 550 .8rem var(--f-body); padding-block: .72rem; }
 #cps-table td { height: 3.65rem; font-size: .86rem; }
@@ -227,16 +227,24 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   #cps-channels .cps-main {
     grid-template-columns: minmax(0, 1fr) clamp(16rem, 19vw, 22rem);
     gap: 1rem;
+    align-items: stretch;
+    block-size: max(16rem, calc(100dvh - max(calc(var(--head) + .75rem), var(--cps-workspace-top, 0px))
+      - var(--cps-bulk-space, 0px) - .6rem));
   }
+  #cps-channels .cps-listbox { display: flex; flex-direction: column; min-block-size: 0; }
+  #cps-channels #cps-tablebox {
+    flex: 1 1 0; min-block-size: 0; max-block-size: none;
+  }
+  #cps-channels #cps-tablebox[data-scroll-y] { overscroll-behavior-y: contain; }
   #cps-tablebox:not(.dragging) .cps-tr.cur:not(.sel) td {
     box-shadow: inset 0 1px var(--accent), inset 0 -1px var(--accent);
   }
   #cps-edit, #ce-close { display: none; }
   .cps-inspector {
-    display: block;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    position: sticky;
-    top: calc(var(--head) + .75rem);
+    min-block-size: 0;
   }
   .cps-inspector-empty, .cps-inspector .cps-editor {
     border: 1px solid var(--rule);
@@ -251,8 +259,8 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
     display: flex;
     flex-direction: column;
     position: static;
-    max-height: max(10rem, calc(100dvh - max(calc(var(--head) + .75rem), var(--cps-inspector-start, 0px))
-      - var(--cps-bulk-space, 0px) - .6rem));
+    flex: 1 1 0;
+    min-block-size: 0;
     overflow: hidden;
   }
   .cps-inspector .cps-editor > .cps-grid {

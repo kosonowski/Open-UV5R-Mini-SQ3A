@@ -19,6 +19,7 @@ const WORK = 'cps.work';
 const EMPTY = Cps.blankCodeplug();
 const PANES = ['channels', 'repeaters', 'zones', 'settings', 'dtmf', 'vfo', 'radio', 'file'];
 const ROW_LIMIT = 400;
+const VIRTUAL_MIN_ROWS = 80;
 const desktopChannels = matchMedia('(min-width: 75rem)');
 
 const state = {
@@ -327,17 +328,17 @@ function buildChannelsPane() {
     if (!Cps.channelList(state.cp).length) { showPane('repeaters'); return; }
     $('cps-q').value = state.q = '';
     for (const k of ['used', 'band', 'scan', 'zone']) $('cps-' + k).value = state[k] = k === 'used' ? 'used' : 'all';
-    render();
+    renderFilteredChannels();
   });
   const preset = $('cps-preset');
   for (const p of Cps.PRESETS) preset.append(new Option(t(p.name), p.id));
   preset.addEventListener('change', presetChanged);
   presetChanged();
-  $('cps-q').addEventListener('input', () => { state.q = $('cps-q').value; render(); });
+  $('cps-q').addEventListener('input', () => { state.q = $('cps-q').value; renderFilteredChannels(); });
   for (const k of ['used', 'band', 'scan']) {
-    $('cps-' + k).addEventListener('change', () => { state[k] = $('cps-' + k).value; render(); });
+    $('cps-' + k).addEventListener('change', () => { state[k] = $('cps-' + k).value; renderFilteredChannels(); });
   }
-  $('cps-zone').addEventListener('change', () => { state.zone = $('cps-zone').value; render(); });
+  $('cps-zone').addEventListener('change', () => { state.zone = $('cps-zone').value; renderFilteredChannels(); });
   $('cps-all').addEventListener('change', () => {
     for (const r of state.shown) if (r.ch) {
       if ($('cps-all').checked) state.sel.add(r.slot); else state.sel.delete(r.slot);
@@ -389,11 +390,17 @@ function buildChannelsPane() {
       if (next) moveCursor(next.slot, e);
     } else if (e.key === ' ') { e.preventDefault(); selectRow(slot, e); }
   });
+  const tablebox = $('cps-tablebox');
   let scrollAt = 0;
-  $('cps-tablebox').addEventListener('scroll', () => {
-    if (editing || scrollAt) return;
-    scrollAt = requestAnimationFrame(() => { scrollAt = 0; paintRows(); });
-  });
+  const refreshVisibleRows = () => {
+    if (editing || scrollAt || !state.visible || state.pane !== 'channels') return;
+    scrollAt = requestAnimationFrame(() => {
+      scrollAt = 0;
+      if (!editing && state.visible && state.pane === 'channels') paintRows(false);
+    });
+  };
+  tablebox.addEventListener('scroll', refreshVisibleRows, { passive: true });
+  new ResizeObserver(refreshVisibleRows).observe(tablebox);
   $('cps-backdrop').addEventListener('click', closeEditor);
   $('cb-open').addEventListener('click', () => $('cps-bulk-dialog').showModal());
   $('cb-clear').addEventListener('click', () => {
@@ -413,12 +420,15 @@ function buildChannelsPane() {
       layoutFrame = 0;
       channels.style.setProperty('--cps-bulk-height', bulk.offsetHeight + 'px');
       if (desktopChannels.matches)
-        channels.style.setProperty('--cps-inspector-start', Math.ceil(main.getBoundingClientRect().top) + 'px');
+        channels.style.setProperty('--cps-workspace-top', Math.ceil(main.getBoundingClientRect().top) + 'px');
     });
   }
   const panels = new ResizeObserver(measureChannelPanels);
-  panels.observe(channels);
+  panels.observe(channels.querySelector('.channel-search'));
+  panels.observe(channels.querySelector('.cps-toolbar'));
+  panels.observe($('cps-filters'));
   panels.observe(bulk);
+  window.addEventListener('resize', measureChannelPanels, { passive: true });
   window.addEventListener('scroll', () => {
     if (desktopChannels.matches) measureChannelPanels();
   }, { passive: true });
@@ -604,8 +614,9 @@ async function loadRepeaters() {
 
 /* -------------------------------------------------------------------------------------- the channel table */
 
-// Only the rows in view are in the page, between two filler rows, so all 999 slots scroll without a pause.
-let rowH = 0, editing = null, editorSource = '';
+// Large lists keep only nearby rows in the DOM. Ordinary channel lists stay intact while scrolling.
+let rowH = 0, paintedRows, firstPainted, lastPainted, paintedHeight;
+let editing = null, editorSource = '';
 
 function openEditor(slot) {
   if (!Cps.getChannel(state.cp, slot)) return;
@@ -644,12 +655,19 @@ function selectRow(slot, e, focus = true) {
   if (focus) $('cps-rows')?.querySelector(`tr[data-slot="${slot}"]`)?.focus({ preventScroll: true });
 }
 
+function revealChannel(slot) {
+  const at = state.shown.findIndex(r => r.slot === slot);
+  if (at < 0 || !rowH) return;
+  const box = $('cps-tablebox');
+  const top = at * rowH;
+  const bottom = top + rowH + $('cps-table').tHead.getBoundingClientRect().height;
+  if (top < box.scrollTop) box.scrollTop = top;
+  else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
+  paintRows(false);
+}
+
 function moveCursor(slot, e) {
-  const box = $('cps-tablebox'), tr = $('cps-rows')?.querySelector(`tr[data-slot="${slot}"]`);
-  if (!tr && box) {
-    const head = $('cps-table').tHead.offsetHeight, at = state.shown.findIndex(r => r.slot === slot);
-    if (at >= 0) { box.scrollTop = head + at * (rowH || 26) - box.clientHeight / 2; paintRows(); }
-  }
+  revealChannel(slot);
   selectRow(slot, e);
 }
 
@@ -734,22 +752,32 @@ function padRow(height) {
   return tr;
 }
 
-function paintRows() {
+function paintRows(force = true) {
   const tb = $('cps-rows'), box = $('cps-tablebox');
   if (!tb || !box) return;
-  const rows = state.shown, head = $('cps-table')?.tHead.offsetHeight || 0;
-  const before = tb.querySelector('tr.cps-tr');
-  if (before && before.offsetHeight) rowH = before.offsetHeight;
-  const h = rowH || 58;
-  const top = Math.max(0, box.scrollTop - head);
-  const first = Math.min(rows.length, Math.max(0, Math.floor(top / h) - 4));
-  const last = Math.min(rows.length, first + Math.ceil((box.clientHeight || 400) / h) + 9);
+  const rows = state.shown;
+  const measured = tb.querySelector('tr.cps-tr')?.getBoundingClientRect().height;
+  const h = rowH = measured || rowH || 58;
+  let first = 0, last = rows.length;
+  if (rows.length >= VIRTUAL_MIN_ROWS) {
+    const height = box.clientHeight || 400, head = $('cps-table').tHead.getBoundingClientRect().height;
+    const top = Math.min(box.scrollTop, Math.max(0, head + rows.length * h - height));
+    first = Math.max(0, Math.floor(top / h) - 4);
+    last = Math.min(rows.length, Math.ceil((top + height) / h) + 4);
+  }
+  if (!force && paintedRows === rows && first === firstPainted && last === lastPainted && h === paintedHeight) {
+    box.toggleAttribute('data-scroll-y', box.scrollHeight > box.clientHeight + 1);
+    return;
+  }
   const frag = document.createDocumentFragment();
   if (first) frag.append(padRow(first * h));
   for (let i = first; i < last; i++) frag.append(channelRow(rows[i]));
   if (last < rows.length) frag.append(padRow((rows.length - last) * h));
-  tb.textContent = '';
-  tb.append(frag);
+  const focusedSlot = document.activeElement?.matches('#cps-rows .cps-tr') ? document.activeElement.dataset.slot : null;
+  tb.replaceChildren(frag);
+  if (focusedSlot !== null) tb.querySelector(`tr[data-slot="${focusedSlot}"]`)?.focus({ preventScroll: true });
+  paintedRows = rows; firstPainted = first; lastPainted = last; paintedHeight = h;
+  box.toggleAttribute('data-scroll-y', box.scrollHeight > box.clientHeight + 1);
 }
 
 function paintSelection() {
@@ -1122,6 +1150,11 @@ function refreshZoneFilter() {
   sel.value = state.zone;
 }
 
+function renderFilteredChannels() {
+  $('cps-tablebox').scrollTop = 0;
+  render();
+}
+
 function renderChannels() {
   if (!$('cps-rows')) return;
   refreshZoneFilter();
@@ -1479,11 +1512,7 @@ function moveSelected(options) {
     state.cur = state.anchor = to[0];
     state.editorOpen = false;
   });
-  const at = state.shown.findIndex(r => r.slot === to[0]);
-  if (at >= 0 && !$('cps-rows').querySelector(`tr[data-slot="${to[0]}"]`)) {
-    $('cps-tablebox').scrollTop = at * (rowH || 36);
-    paintRows();
-  }
+  revealChannel(to[0]);
   paneMsg(t("First selected channel is now at {0}.", to[0] + 1), 'good');
 }
 

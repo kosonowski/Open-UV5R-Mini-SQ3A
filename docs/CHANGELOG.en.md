@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The programmer aligns the channel list and the editor on desktop. Scrolling and arrow-key navigation keep the current row in view.
 - The larger menu font uses dedicated pixel glyphs, including Polish letters. Six items fit on screen, and long highlighted names scroll.
 
 - **Appearance → Dual VFO Layout → Large Names** adds large channel names and full S-meter scales up to +60 dB with gradually filled segments.

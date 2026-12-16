@@ -34,6 +34,8 @@ Po zatwierdzeniu aktualizacji radio wyłącza odbiornik VHF/UHF i wycisza głoś
 
 [Formularz zgłoszenia błędu](https://uv5r.sq3a.pl/report.html?lang=pl) wypełnia tytuł i treść na GitHubie. Po zalogowaniu możesz je sprawdzić, opublikować i śledzić odpowiedzi. Zgłoszenie jest publiczne. W [GitHub Issues](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues) właściciel odpowiada komentarzem, oznacza przyjęte zgłoszenie etykietą `status: przyjęte` i zamyka je po opisaniu wyniku jako **Completed** (`status: naprawione`) albo **Not planned** (`status: odrzucone`). W opisie naprawy warto podać wydanie albo odnośnik do poprawki.
 
+Na komputerze tabela kanałów i edytor po prawej mają wspólną wysokość. Przy długiej liście nagłówek tabeli pozostaje widoczny, a przy krótkiej przewijasz stronę. Po zawężeniu wyników wyszukiwanie pokazuje listę od początku.
+
 [Instrukcja programatora](../wiki/pl/computer.md) opisuje przesunięcie TX względem RX oraz kolejność kanałów. Przeciągnięcie wstawia wiersze we wskazane miejsce w pełnej pamięci, również podczas filtrowania. Wybór konkretnego numeru zachowuje dotychczasową zamianę miejscami dla jednego kanału. Operacje sprawdza `node tests/cps_host.mjs`.
 
 ## Język polski
