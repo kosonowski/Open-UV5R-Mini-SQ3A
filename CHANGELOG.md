@@ -2,7 +2,11 @@
 
 ## Niewydane
 
-- **Styl ikon VFO → Wył.** ukrywa belkę pod nazwą także w widoku jednego VFO i w VFO Focus. Historia RX/TX i wykres pozostają dostępne zgodnie z wybranym widokiem.
+## v2.1.4 · 16 grudnia 2026
+
+### Jedno VFO i VFO Focus
+
+- **Styl ikon VFO → Wył.** ukrywa belkę w widoku jednego VFO i w VFO Focus. Nazwa lub duża częstotliwość jest wtedy o 4 piksele niżej. Historia RX/TX i wykres wynikają z wybranego widoku.
 
 ## v2.1.3 · 16 grudnia 2026
 

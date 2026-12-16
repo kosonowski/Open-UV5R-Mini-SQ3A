@@ -462,10 +462,15 @@ if (process.argv.includes('--single-history')) {
     await r.setting('BAT SAVE', 0);
     await r.mode(0);
     await r.setting('SINGLE VFO VIEW', 0);
+    await r.setting('CHANNEL TAGS', 0);
     if ((await r.state()).includes(' VFO ')) await r.key('VM');
     for (const digit of '001') await r.key(digit);
     check(r.displayEvents.some(l => l === '#text 36 10 ABCDEFGHIJKL'),
       'the full 12-character memory fits on one tall row');
+    await r.setting('CHANNEL TAGS', 2);
+    await r.wait(480);
+    check(r.displayEvents.some(l => l === '#text 40 10 ABCDEFGHIJKL'),
+      'Single VFO lowers the name by four pixels with the tag strip hidden');
     check((await screen()).includes('LAST TX'), 'single VFO shows both history fields');
     await r.control('RX 14520000 180');
     await r.wait(1550);

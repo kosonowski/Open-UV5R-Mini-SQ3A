@@ -880,6 +880,8 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	uint8_t y = expanded ? SINGLE_Y : v->single ? 20u : top + (v->signal_readout ? 1u : 2u);
 	uint8_t big = compact ? (v->signal_readout ? 26u : 21u)
 	             : expanded ? SINGLE_BIG : v->single ? (v->signal_readout ? 28u : 22u) : v->signal_readout ? PANEL_BIG : 14u;
+	if (v->single && tags_off)
+		big += 4u;
 	uint8_t tags = expanded ? SINGLE_TAGS : v->single ? 52u : v->signal_readout ? PANEL_TAGS : 35u;
 	uint16_t bg = active && highlight ? active_vfo_bg() : COLOR_BG;
 
