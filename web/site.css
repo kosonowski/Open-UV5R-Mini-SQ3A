@@ -394,6 +394,10 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 @media (min-width: 48rem) {
   .sq3a-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 }
+@media (min-width: 62rem) and (pointer: fine) {
+  .sq3a-radio-shot .sq3a-radio-photo { left: calc(34% - 1.5rem); }
+  .sq3a-radio-lens::before { width: 2.3rem; }
+}
 .sq3a-android {
   display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem;
   margin-bottom: 2rem; padding: clamp(1rem, 3vw, 1.65rem);
