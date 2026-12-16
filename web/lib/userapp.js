@@ -46,7 +46,7 @@ export function hasNeeds(files, code) {
 export const warnOf = code => /^[ \t]*#[ \t]*define[ \t]+APP_WARN[ \t]+"([^"\n]{1,120})"/m.exec(code)?.[1] || '';
 
 // #define APP_ID 9: ours that were in a build once; 0: none
-const idOf = code => { const id = +(/^[ \t]*#[ \t]*define[ \t]+APP_ID[ \t]+(\d+)/m.exec(code)?.[1] || 0); return MOVED.includes(id) ? id : 0; };
+export const idOf = code => { const id = +(/^[ \t]*#[ \t]*define[ \t]+APP_ID[ \t]+(\d+)/m.exec(code)?.[1] || 0); return MOVED.includes(id) ? id : 0; };
 const quiet = code => /^[ \t]*#[ \t]*define[ \t]+APP_QUIET[ \t]+1/m.test(code);
 // #define APP_BT 1: a Bluetooth app (under BLUETOOTH in the menu, and the system lends it the link; system 1.0.18)
 const btOf = code => /^[ \t]*#[ \t]*define[ \t]+APP_BT[ \t]+1/m.test(code);

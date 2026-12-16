@@ -96,6 +96,12 @@ for (const [id, name] of [[1, 'WEATHER'], [2, 'HEARD']]) {
   const moved = shelfId([internal], name, code);
   check(moved.id === id && moved.gone[0] === internal && shelfId([], name, code).id === id,
     name + ' keeps its shortcut ID when moved and when installed on a new radio');
+  const version = { layout: 4, api: 1, extra: [{ name, sum: 1 }] };
+  const app = { name, code, sum: 1 };
+  const olderRadio = { layout: 4, api: 1, shelf: {}, all: [internal], mods: [internal] };
+  const state = radio => ourRows([app], { versions: [version] }, radio)[0].state;
+  check(state(olderRadio) === 'installed' && state({ ...olderRadio, shelf: { minid: 1 } }) === 'update',
+    name + ' is offered for migration only after the new firmware has started');
 }
 check(roomOfVersion(files) === 76 && appRoomOf(4, true) === 76 && appRoomOf(3, true) === 84, 'each layout reports its own flash capacity');
 // the page's rows
