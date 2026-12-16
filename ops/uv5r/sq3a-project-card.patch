@@ -22,14 +22,14 @@
      }
 
 +    .app-card-with-photo .app-card-inner {
-+      padding-inline-end: clamp(88px, 30%, 116px);
++      padding-inline-end: clamp(109px, calc(30% + 14px), 140px);
 +    }
 +
 +    .app-card-photo {
 +      position: absolute;
-+      inset: 20px 14px 20px auto;
-+      width: min(28%, 96px);
-+      height: calc(100% - 40px);
++      inset: 14px 0 14px auto;
++      width: min(42%, 166px);
++      height: calc(100% - 28px);
 +      object-fit: contain;
 +      object-position: center;
 +      pointer-events: none;
