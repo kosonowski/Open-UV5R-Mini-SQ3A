@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The installer lists published releases and their verified build times. Firmware and add-on transfers lock navigation until the operation ends.
+- Mini Siege has a Polish description and an in-game screenshot.
 - The default firmware build includes Repeaters, Battery, Signal Meter, Bluetooth Information and Bluetooth Programming.
 - The installer previews the VFO layout after startup. On first installation you can choose the VFO mode, S-meter display and icon strip style. The welcome screen has separate settings.
 - The home page has a new radio cutout with an overlapping LCD close-up. The sharing image shows key features and two firmware screen previews.

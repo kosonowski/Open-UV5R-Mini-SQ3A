@@ -153,7 +153,7 @@
     .remote-page .hint { display: none; }
   }
 </style>
-<link rel="stylesheet" href="site.css?v=1.43">
+<link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="screenshot-preview.css">
 <script src="theme.js"></script>
 </head>
@@ -194,13 +194,6 @@
   <progress id="cps-connect-progress" max="1" value="0" aria-label="Radio import progress" aria-describedby="cps-connect-msg"></progress>
 </section>
 <div id="cps-import-live" class="radio-import-live" role="status" aria-atomic="true"></div>
-<dialog id="a-radio-approval" class="cps-dialog" aria-labelledby="a-approval-title" aria-describedby="a-approval-detail">
-  <h2 id="a-approval-title" data-i18n="a-approval-title">Confirm on the radio</h2>
-  <p id="a-approval-detail" data-i18n="a-approval-detail">Press MENU on the radio to continue or EXIT on the radio to cancel.</p>
-  <div class="actions">
-    <button id="a-approval-hide" type="button" autofocus data-i18n="a-approval-hide">Hide this message</button>
-  </div>
-</dialog>
 <section id="a-activity" class="radio-import fw-activity" aria-labelledby="a-stage" hidden>
   <div class="radio-import-head">
     <h2 id="a-stage" role="status"></h2>
@@ -245,7 +238,7 @@
           <label id="a-target-label" for="a-sysver" class="fw-field-label" data-i18n="a-target-label">Version to install</label>
           <select id="a-sysver"></select>
           <p id="a-sysline" class="small"></p>
-          <button id="a-sys-archive" class="link small" type="button" aria-controls="a-sysver" aria-expanded="false" hidden data-i18n="show-older-versions">Show older versions</button>
+          <button id="a-sys-archive" class="link small" type="button" aria-controls="a-sysver" aria-expanded="false" hidden data-i18n="show-all-versions">Show all versions</button>
         </div>
       </div>
       <div id="a-newsbox" class="fw-changes" hidden>
@@ -317,7 +310,7 @@
       <div class="app-catalogue-head">
         <h2 id="a-catalogue" data-i18n="a-catalogue">Add-on catalogue</h2>
         <label id="a-verrow" class="pick small" hidden data-i18n="a-verrow">Apps from version <select id="a-version"></select></label>
-        <button id="a-app-archive" class="link small" type="button" aria-controls="a-version" aria-expanded="false" hidden data-i18n="show-older-versions">Show older versions</button>
+        <button id="a-app-archive" class="link small" type="button" aria-controls="a-version" aria-expanded="false" hidden data-i18n="show-all-versions">Show all versions</button>
         <button id="a-all" type="button" hidden data-i18n="a-all">Select updates</button>
         <button id="a-every" type="button" hidden data-i18n="a-every">Install others</button>
       </div>

@@ -131,7 +131,8 @@ const localizedScreens = new Map([['BATTERY', 'app_battery'], ['SKINS', 'app_ski
 // an app's picture, or a tile with its first letters (the radio's own screen colours)
 export function appPicture(a) {
   const localized = localizedScreens.get(a.name);
-  const src = localized ? `img/${localized}_${language}.png` : a.pic || (a.img && `img/${a.img}.png`);
+  const src = localized ? `img/${localized}_${language}.png` :
+    a.name === 'MINI SIEGE' ? 'img/app_minisiege.png' : a.pic || (a.img && `img/${a.img}.png`);
   if (src) {
     const i = document.createElement('img');
     i.src = src; i.width = i.height = 96; i.alt = ''; i.loading = 'lazy';

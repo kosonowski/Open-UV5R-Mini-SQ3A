@@ -2,14 +2,14 @@
 import { SerialRemote, BleRemote, parseScreen, Picture } from './lib/remote.js';
 import { androidProgrammer, attachAndroidRadio, AndroidRadioLink } from './lib/android-link.js';
 import { Player } from './lib/audio.js';
-import { awaitingRestart, cancelRestart, connected, disconnected, updating } from './apps.js?v=1.43';
+import { awaitingRestart, cancelRestart, connected, disconnected, transferLocked, updating } from './apps.js';
 import * as tools from './tools.js';
 import * as cps from './cps.js';
 import * as make from './make.js';
 import * as sources from './sources.js';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
-import { initRemoteLocale, t } from './lib/remote-locale.js?v=1.43';
+import { initRemoteLocale, t } from './lib/remote-locale.js';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 
 initRemoteLocale();
@@ -510,6 +510,7 @@ if (!navigator.serial || phone) {       // a phone: Bluetooth first
 const FIRST = asApp() || phone ? 'remote' : 'apps';   // a phone is for the remote control
 const TABS = { updates: t("Updates"), apps: t("Add-ons"), remote: t("Remote control"), tools: t("Tools"), make: t("Make an app") };
 function tab() {
+  if (transferLocked()) return;
   const hash = location.hash.slice(1);
   const now = Object.hasOwn(TABS, hash) ? hash : FIRST;
   for (const id in TABS) {

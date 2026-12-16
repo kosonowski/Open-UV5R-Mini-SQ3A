@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Instalator pokazuje oficjalne wydania i dostępne czasy kompilacji. Przesyłanie firmware i dodatków blokuje nawigację do zakończenia operacji.
+- Karta Mini Siege ma polski opis i zrzut ekranu z gry.
 - Domyślna kompilacja zawiera Przemienniki, Baterię, Miernik sygnału, Informacje o Bluetooth i Programowanie przez Bluetooth.
 - Instalator pokazuje układ VFO po uruchomieniu. Przy pierwszej instalacji można ustawić tryb VFO, S-metr i styl dolnej belki ikon. Ekran powitalny ma osobny wybór.
 - Strona główna ma nowe wycięte zdjęcie radia i nakładkę ze zbliżeniem LCD. Grafika udostępniania pokazuje najważniejsze funkcje i dwa podglądy firmware.

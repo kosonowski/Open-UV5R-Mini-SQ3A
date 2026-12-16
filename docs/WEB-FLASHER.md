@@ -15,12 +15,12 @@ the page. **No build is known to be safe to flash** (read [TESTING.md](TESTING.m
    (decrypted in the page with the link's key) and MM9PDY's to-stock patch (it adds the update loader the stock
    file lacks) from the site's own unmodified copy, else from his GitHub repo at a pinned commit. Each must match its pinned SHA-256. If a download
    fails, load your own copies (see [BUILDING.md](BUILDING.md) section 2).
-4. **Version, apps and features**: pick a release, a branch's newest commit or a recent commit, or type any commit hash,
-   branch or tag. The feature list is that version's own `features.mk` (a switch you set keeps its setting in
-   every version that has it). The page shows the same `git checkout` and `make` commands for a PC build.
+4. **Version, apps and features**: pick a published SQ3A release. The list starts with five releases and can expand to show the rest.
+   A direct installer link with `?version=` can still load a specific source version. The feature list uses that version's own
+   `features.mk`. The page shows the same `git checkout` and `make` commands for a PC build.
    The apps (`ENABLE_APP_*`) are cards to pick from; picking a Bluetooth app switches Bluetooth on. A version
    without app modules (before 2026-11-28, so release 1.0.1 too) can't change its apps after flashing, and one from
-   before `make nrfb` is not offered for NRFB (the page then goes to the newest commit).
+   before `make nrfb` is not offered for NRFB (the page then goes to the newest release).
    SUB-GHZ and APRS start **off** on the page and are marked experimental, whatever `features.mk` says
    (`EXPERIMENTAL` in `web/app.js`); tick them to build them in. Bluetooth follows `features.mk`: `ENABLE_BT_LE` and
    `ENABLE_BT_PAIRED_ONLY` are on.
@@ -30,6 +30,12 @@ the page. **No build is known to be safe to flash** (read [TESTING.md](TESTING.m
 6. **Flash**: tick that you've read the risks, and that you can open
    the case and recover the radio with the ROM rescue mode; press Flash, pick the cable's port, then switch the radio on with **PTT-A** + `=` held. If an update
    stops part-way: switch the radio off and on with no keys and press Flash again; the loader carries on.
+   The full-page progress screen locks website navigation until the operation ends. After one minute without progress,
+   you can confirm hiding the details. This leaves the operation running and keeps navigation locked.
+
+The version picker shows the verified UTC build time when it is listed in `web/data/release-builds.json`. For a new release,
+record the timestamp embedded in the published images against the release's full commit SHA. The browser displays the actual
+build time of its own output after compiling.
 
 ## What the site holds, and what it doesn't
 

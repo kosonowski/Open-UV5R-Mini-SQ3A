@@ -153,9 +153,14 @@ def make_versions(out, recent, toolchain='', toolchains=(), installer_head=False
             rows.append({'sha': sha, 'date': date, 'time': int(t), 'subject': subj})
         return rows
     head = git('rev-parse', 'HEAD', text=True).strip()
+    with open(os.path.join(ROOT, 'web', 'data', 'release-builds.json'), encoding='utf-8') as f:
+        release_builds = json.load(f)
     releases = []
     for tag in git('tag', '--sort=-creatordate', text=True).split():
-        releases.append({'tag': tag, **log('-n', '1', tag + '^{commit}')[0]})
+        row = {'tag': tag, **log('-n', '1', tag + '^{commit}')[0]}
+        if row['sha'] in release_builds:
+            row['buildStamp'] = release_builds[row['sha']]
+        releases.append(row)
     branches = {}
     for ref in git('for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes/origin', text=True).split():
         name = re.sub(r'^refs/(heads|remotes/origin)/', '', ref)

@@ -2,7 +2,7 @@
 // update, adding and removing, and the system's own update. remote.js owns the link and calls connected() and
 // disconnected(). See docs/PATCH-UPDATE.md.
 import { buildFirmware } from './lib/build.js?v=1.43';
-import { loadIndex, loadVersion, buildName, versionLabel, radioVersionLabel, isSq3aRelease, latestSq3a, recentVersionOptions } from './lib/versions.js';
+import { loadIndex, loadVersion, buildName, versionLabel, radioVersionLabel, isSq3aRelease, latestSq3a, recentVersionOptions, releaseOption, formatBuildStamp } from './lib/versions.js';
 import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
 import { loadMarket, fetchApp, shelf } from './lib/market.js';
@@ -13,15 +13,17 @@ import { systemNews, appNews } from './lib/news.js?v=1.43';
 import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
 import { KINDS } from './lib/ufw.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
-import { t, textIn } from './lib/remote-locale.js?v=1.43';
+import { t, textIn } from './lib/remote-locale.js';
 import { androidProgrammer } from './lib/android-link.js';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { language, number } from './lib/locale.js';
 import { catalogue, updates, warnings } from './lib/catalog-pl.js';
 import './lib/screenshot-preview.js';
+import { transferScreen } from './lib/transfer-screen.js';
 
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
+const transfer = transferScreen(language);
 let link = null, have = null, index = null, market = null, version = null, busy = false, own = null, ours = [];
 let after = () => {};                    // what to do when the radio restarts (remote.js)
 let restart = null;
@@ -32,6 +34,7 @@ let show = 'all', search = params.get('search') || '', categoryFilter = '';
 const SHOW_MODS = params.has('mods');   // apps needing a hardware change, not tried with it yet (ours.js HW)
 const picked = new Map();                // app id -> 'add' | 'remove': changes waiting to be sent in one go
 export const updating = () => busy;
+export const transferLocked = () => transfer.active;
 export const awaitingRestart = session => restart?.session === session;
 const actionsLocked = () => busy || !!restart || connectionSetup;
 function feedbackIn(hostId) {
@@ -51,7 +54,8 @@ export const marketVersion = () => {       // the newest of the site's that the 
 // An app needs a newer system: the newest of the site's is chosen at the top, if this radio can go to it. -> its name, or ''
 // fits: async sha -> has that version what the app needs?
 export async function chooseNewer(fits) {
-  const v = market?.versions[0];
+  const newest = index && latestSq3a(index);
+  const v = newest && market?.versions.find(v => v.sha === newest.sha);
   if (actionsLocked() || own || !v || !have || !(await fits(v.sha))) return '';
   if (!systemTarget(v.sha).system) return '';          // it has that one, or the site doesn't know the radio's
   renderSystemVersions(v.sha);
@@ -60,7 +64,7 @@ export async function chooseNewer(fits) {
   const name = displayVersion(v);
   feedbackIn('a-system-feedback');
   msg(t('Version {0} selected. Use “{1}” to install it.', name, $('a-sys').textContent));
-  return name + (v.release ? '' : t(", which is not released yet"));
+  return name;
 }
 export const hasApp = id => !!have?.all.some(m => m.id === id);   // in the connected radio
 
@@ -81,15 +85,15 @@ function hideStage() {
 }
 
 $('a-activity-close').addEventListener('click', hideStage);
-const approval = $('a-radio-approval');
-$('a-approval-hide').addEventListener('click', () => approval.close());
 
 function stage(text, state = 'active', detail = '') {
+  const active = state === 'active' || state === 'confirm';
+  if (active) transfer.stage(text, detail);
+  else transfer.end();
   const box = $('a-activity'), label = $('a-stage');
   if (!box.hidden && label.textContent === text && box.dataset.state === state) return;
   clearTimeout(stageTimer);
   box.hidden = false;
-  const active = state === 'active' || state === 'confirm';
   $('a-activity-close').hidden = active;
   const instruction = $('a-activity-instruction');
   instruction.textContent = detail;
@@ -104,6 +108,7 @@ function stage(text, state = 'active', detail = '') {
 function bar(done, total) {
   if (!(total > 0)) return;
   const fraction = Math.min(1, done / total);
+  transfer.progress(fraction);
   $('abar').value = fraction;
   $('a-percent').textContent = percent.format(Math.floor(fraction * 100) / 100);
 }
@@ -457,19 +462,19 @@ async function run(hostId, fn) {
     log(message);
   }
   try { await awake?.release(); } catch { /* */ }
+  if (!restart) transfer.end();
   busy = false; render();
 }
 
 async function menu(session, system, n, label, notes = []) {
   if (session !== link) throw new TransferMessage(t('the radio went away'));
+  transfer.start();
+  stage(t('Preparing the transfer…'));
   await askRadio(session, system, n, label, notes);
   if (session !== link) throw new TransferMessage(t('the radio went away'));
-  stage(t('Waiting for confirmation on the radio…'), 'confirm', t('Press MENU on the radio to go ahead.'));
+  stage(t('Waiting for confirmation on the radio…'), 'confirm', t('Press MENU on the radio to continue or EXIT to cancel.'));
   msg(t("Press MENU on the radio to go ahead."));
-  if (typeof approval.showModal === 'function') approval.showModal();
-  let r;
-  try { r = await waitMenu(session, () => link === session); }
-  finally { approval.close(); }
+  const r = await waitMenu(session, () => link === session);
   if (session !== link) throw new TransferMessage(t('the radio went away'));
   if (r !== 'go') { await bye(session); throw new TransferMessage(r === 'no' ? t("Later was chosen on the radio. Nothing changed.") : t("Nobody pressed MENU on the radio. Nothing changed.")); }
   stage(t('Preparing the transfer…'));
@@ -549,7 +554,9 @@ export const installOwn = (mods, say, progress) => ownRun(async (session, radio)
   await menu(session, false, mods.length, one ? mods[0].name : tr('{0} OWN APPS', mods.length),
     [...(one ? [tr(same ? 'YOUR OWN APP AGAIN' : 'YOUR OWN APP')] : mods.slice(0, 4).map(m => m.name)), tr('NOT CHECKED BY US')]);
   say(t("Sending. Keep the radio on."));
-  await install(session, radio, null, { ...transferOptions, system: false, mods, progress, finalize: finalizeUpdate(session, { mods }) });
+  await install(session, radio, null, { ...transferOptions, system: false, mods,
+    progress: (done, total) => { bar(done, total); progress?.(done, total); },
+    finalize: finalizeUpdate(session, { mods }) });
   say(t("{0}: sent. Look in MENU, APPS after the restart.", mods.map(m => m.name).join(', ')), 'good');
 });
 export const removeOwn = (mod, say) => ownRun(async (session, radio) => {
@@ -573,6 +580,8 @@ async function buildSystem(sha = $('a-sysver').value) {
   const name = buildName(index, v, cfgCode(v.features, sw));
   msg(t("Building ") + displayVersion(v) + t(". The first time downloads the compiler (21 MB)."));
   const r = await buildFirmware(BASE, v, sw, name, buildLog, KINDS[kind].goal, '', name === have.build ? have.stamp : undefined, buildProgress);
+  const time = formatBuildStamp(r.stamp, language);
+  if (time) log(t('This file was built on {0}', time));
   await remember(r.bin, sw, v.sha);
   return r.bin;
 }
@@ -667,32 +676,22 @@ const updateSystem = () => run('a-system-feedback', async (session, radio) => {
 
 const CABLE = t("Needs one full cable update: PTT-A and = at power-on, then Build and flash.");
 
-function renderVersionOptions(id, toggleId, releases, all, selected) {
+function renderVersionOptions(id, toggleId, releases, selected) {
   const sel = $(id), toggle = $(toggleId), expanded = toggle.getAttribute('aria-expanded') === 'true';
-  const recent = releases.length ? releases : all;
-  const rows = expanded ? all : recentVersionOptions(recent, selected, all);
+  const rows = expanded ? releases : recentVersionOptions(releases, selected);
   sel.replaceChildren(...rows.map(([value, name]) => new Option(name, value)));
   sel.value = selected || '';
-  toggle.hidden = all.length <= rows.length && !expanded;
-  toggle.textContent = t(expanded ? 'Hide older versions' : 'Show older versions');
+  toggle.hidden = releases.length <= 5;
+  toggle.textContent = t(expanded ? 'Show the latest 5 versions' : 'Show all versions');
 }
 function renderAppVersions(selected) {
-  const list = market?.versions || [];
-  const option = v => [v.sha, `${displayVersion(v)} (${v.date})${v.release ? '' : t(", newest, not released")}`];
-  const releases = list.filter(v => {
-    const ref = releaseRef(v.sha);
-    return ref && isSq3aRelease(ref);
-  });
-  renderVersionOptions('a-version', 'a-app-archive', releases.map(option), list.map(option), selected);
+  const releases = (index?.releases || []).filter(r => isSq3aRelease(r) && market?.versions.some(v => v.sha === r.sha));
+  renderVersionOptions('a-version', 'a-app-archive', releases.map(r => releaseOption(r, language)), selected);
+  $('a-verrow').hidden = releases.length < 2;
 }
 function renderSystemVersions(selected) {
-  const option = r => [r.sha, `${versionLabel(r)} (${r.date})`];
-  const commits = index?.commits || [], releases = index?.releases || [];
-  const all = commits.map(c => {
-    const rel = releaseRef(c.sha);
-    return rel ? option(rel) : [c.sha, `${versionLabel(c)} (${c.date}) ${t(c.subject).slice(0, 50)}`];
-  });
-  renderVersionOptions('a-sysver', 'a-sys-archive', releases.filter(isSq3aRelease).map(option), all, selected);
+  const releases = (index?.releases || []).filter(isSq3aRelease);
+  renderVersionOptions('a-sysver', 'a-sys-archive', releases.map(r => releaseOption(r, language)), selected);
 }
 
 for (const [id, toggleId, refresh] of [['a-version', 'a-app-archive', renderAppVersions], ['a-sysver', 'a-sys-archive', renderSystemVersions]]) {
@@ -704,21 +703,20 @@ for (const [id, toggleId, refresh] of [['a-version', 'a-app-archive', renderAppV
 }
 
 // --- start, link up, link down
-const defaultSystem = catalogue => catalogue && (catalogue.installer || latestSq3a(catalogue)?.sha || catalogue.head);
+const defaultSystem = catalogue => catalogue && latestSq3a(catalogue)?.sha;
 const defaultApps = () => {
   const versions = market?.versions || [];
-  const compatible = versions.filter(v => marketFits(v, have));
-  const usable = compatible.length ? compatible : versions;
-  return usable.find(v => v.sha === index?.installer) || usable.find(v => v.release) || usable[0] || null;
+  const releases = (index?.releases || []).filter(isSq3aRelease)
+    .map(r => versions.find(v => v.sha === r.sha)).filter(Boolean);
+  return releases.find(v => marketFits(v, have)) || releases[0] || null;
 };
 
 function showCatalogue(appSha, systemSha) {
-  const chosen = market?.versions.find(v => v.sha === appSha);
+  const chosen = isSq3aRelease(releaseRef(appSha) || {}) ? market?.versions.find(v => v.sha === appSha) : null;
   selectedApps = chosen?.sha || '';
   version = chosen || defaultApps();
   renderAppVersions(version?.sha);
-  $('a-verrow').hidden = (market?.versions.length || 0) < 2;
-  renderSystemVersions(commit(systemSha)?.sha || defaultSystem(index));
+  renderSystemVersions(isSq3aRelease(releaseRef(systemSha) || {}) ? systemSha : defaultSystem(index));
   render();
 }
 
@@ -866,7 +864,6 @@ export async function connected(l, restarted, importData = null) {
 
 export function disconnected() {
   notice.close();
-  approval.close();
   link = have = null;
   connectionSetup = infoError = false;
   picked.clear();

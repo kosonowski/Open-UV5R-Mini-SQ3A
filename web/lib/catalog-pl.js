@@ -1,6 +1,7 @@
 // Display names and descriptions for the apps shipped in the SQ3A catalogue.
 // The radio and the updater still use the original app name as the identifier.
 export const catalogue = {
+  'MINI SIEGE': ['Mini Siege', 'Średniowieczna strategia czasu rzeczywistego. Zbieraj złoto, rekrutuj osadników, pieszych i rycerzy, buduj wieże i zdobądź zamek przeciwnika. Do wyboru są trzy mapy, cztery frakcje i trzy poziomy trudności.'],
   'AES TEXT': ['Tekst AES', 'Szyfrowane wiadomości tekstowe w serwerach i kanałach. Hasło tworzy serwer z dziesięcioma kanałami. Radio śledzi serwery, do których dołączyło.'],
   ANTENNA: ['Długość anteny', 'Oblicza długość anteny dla wybranej częstotliwości, z uwzględnieniem przewodu, kabla koncentrycznego lub wolnej przestrzeni.'],
   APRS: ['APRS', 'Odbiera i wysyła pozycje oraz wiadomości APRS. Tryb modulacji APRS wyświetla odebrane stacje i wiadomości na ekranie radia.'],

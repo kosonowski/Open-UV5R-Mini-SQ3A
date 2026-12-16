@@ -72,6 +72,19 @@ export function validStamp(stamp) {
   return Number.isFinite(d.getTime()) && buildStamp(d) === stamp;
 }
 
+export function formatBuildStamp(stamp, language) {
+  if (!stamp || !validStamp(stamp)) return '';
+  const date = new Date(stamp.replace(' ', 'T') + 'Z');
+  return new Intl.DateTimeFormat(language === 'pl' ? 'pl-PL' : 'en-GB', {
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short',
+  }).format(date);
+}
+
+export function releaseOption(row, language) {
+  return [row.sha, `${versionLabel(row)} · ${formatBuildStamp(row.buildStamp, language) || row.date}`];
+}
+
 // What the firmware calls itself (FW_BUILD; the Makefile uses git describe): a release's tag, else the short hash, then
 // "-web", the id of the compiler that built it (index.toolchain, a hash of llvm.wasm) and the settings code (cfg.js:
 // the switch values, "-c<hex>"). Two compilers, or two switch sets, give two names, so a build this site cannot

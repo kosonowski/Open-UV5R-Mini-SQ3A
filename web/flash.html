@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="img/app-180.png">
 <meta name="apple-mobile-web-app-title" content="UV-5R Mini">
 <meta name="theme-color" content="#f4f7fb">
-<link rel="stylesheet" href="site.css?v=vfo-layout">
+<link rel="stylesheet" href="site.css">
 <script src="theme.js"></script>
 </head>
 <body class="flash-page">
@@ -59,8 +59,7 @@
     <h2 data-i18n="headingRisk" id="h-risk" class="label">Before installation</h2>
     <div class="body">
       <p data-i18n="beforeInstall">Make a full backup of the radio's flash memory. In step 1 select the radio variant that matches its factory firmware. In step 2 select the firmware version you want to install.</p>
-      <p data-i18n="riskFirst"><b data-i18n="riskFirstStrong">No build is known to be safe to flash.</b> This firmware is still being written, and so far it has run on
-        exactly one radio.</p>
+      <p data-i18n="riskFirst"><strong data-i18n="riskFirstStrong">Install this firmware at your own risk.</strong> This software is under active development and is provided without warranty. Installation may damage the radio or prevent it from starting. The authors accept no liability for resulting damage to the extent permitted by law.</p>
       <p data-i18n="riskRecovery">The cable update mode lives in the app: it's our code that looks for a PTT button and <kbd>=</kbd> at power-on, not a
         boot loader. So if a build crashes before it gets that far, you can't flash the radio over the cable any more.
         Getting it back then means opening the case and using the chip's ROM mode, with wires on the G, M and P pads,
@@ -132,13 +131,9 @@
           <label data-i18n="labelVersion" for="ver">Version to install</label>
           <select id="ver"></select>
         </div>
-        <button id="ver-archive" class="link small" type="button" aria-controls="ver" aria-expanded="false" hidden>Show older versions</button>
-        <form class="ver-row" id="ver-form">
-          <label data-i18n="labelRef" for="ver-ref">Or any commit</label>
-          <input id="ver-ref" type="text" spellcheck="false" autocomplete="off" placeholder="hash, branch or tag">
-          <button data-i18n="loadVersion" type="submit">Load</button>
-        </form>
+        <button id="ver-archive" class="link small" type="button" aria-controls="ver" aria-expanded="false" hidden data-i18n="showAllVersions">Show all versions</button>
         <p id="ver-msg" class="msg"></p>
+        <p id="version-time" class="small" hidden></p>
       </div>
       <fieldset id="startup-options" class="startup-options" aria-describedby="startup-note" hidden>
         <legend data-i18n="startupHeading">First startup</legend>
@@ -287,7 +282,6 @@
         flash it at my own risk.</label>
       <div class="actions">
         <button data-i18n="flashButton" id="b-flash" type="button" class="primary" disabled>Flash</button>
-        <button data-i18n="cancelButton" id="b-cancel" type="button" disabled>Cancel</button>
         <button data-i18n="traceButton" id="b-dl-trace" type="button" disabled>Download byte log</button>
       </div>
       <progress id="progress" max="1" value="0"></progress>
@@ -337,7 +331,7 @@
     (<a href="sdk/LICENSE.jieli">Apache-2.0</a>). Source:
     <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">github.com/MegaTheLEGEND/Open-UV5R-Mini</a>.</p>
 </footer>
-<script type="module" src="app.js?v=vfo-layout"></script>
+<script type="module" src="app.js"></script>
 <script type="module" src="lib/pwa.js"></script>
 </body>
 </html>

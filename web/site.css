@@ -24,11 +24,11 @@ main.wrap, main.wrap.wide { padding-block: 2rem 3rem; }
 .site-nav-footer { margin: auto -.25rem 0; padding-block-start: 1rem; }
 .site-support-copy { margin: 0 .45rem .55rem; color: #c7d8ed; font-size: .84rem; line-height: 1.4; text-wrap: pretty; }
 .site-nav .site-support {
-  gap: .65rem; min-height: 3.375rem; padding: .45rem .8rem .45rem .45rem; margin-block: 0 .4rem;
-  border-radius: 999px; background: #007744; color: #fff; font-size: .95rem; font-weight: 700; line-height: 1.2;
+  gap: .55rem; min-height: 3.6rem; padding: .45rem .65rem .45rem .45rem; margin-block: 0 .4rem;
+  border-radius: 999px; background: #007744; color: #fff; font-size: 1.125rem; font-weight: 700; line-height: 1.2;
   box-shadow: 0 .35rem .85rem #009b5a2e;
 }
-.site-support-label { min-width: 0; overflow-wrap: anywhere; }
+.site-support-label { min-width: 0; }
 .site-nav .site-support:hover { background: #00814a; }
 @media (prefers-reduced-motion: no-preference) {
   .site-nav .site-support { animation: site-support-pulse 12s 4s infinite; }
@@ -99,7 +99,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   width: min(25rem, calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   padding: .9rem 1rem 1rem;
-  border: 1px solid var(--control-border); border-inline-start: .25rem solid var(--import-tone);
+  border: 1px solid var(--control-border);
   border-radius: .85rem; background: var(--surface); color: var(--ink);
   box-shadow: 0 .5rem 1.65rem rgb(0 0 0 / .24);
 }
@@ -112,11 +112,33 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .radio-import-head button { flex: none; min-height: 2rem; padding: 0 .2rem .25rem; }
 .radio-import progress { display: block; margin-top: .8rem; height: .65rem; appearance: none; border: 0;
   border-radius: 999px; overflow: hidden; background: var(--rule); }
-.radio-import progress::-webkit-progress-bar { background: var(--rule); border-radius: 999px; }
-.radio-import progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
-.radio-import progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+:is(.radio-import, .transfer-screen) progress::-webkit-progress-bar { background: var(--rule); border-radius: 999px; }
+:is(.radio-import, .transfer-screen) progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+:is(.radio-import, .transfer-screen) progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .radio-import[hidden], .radio-import [hidden] { display: none; }
 .radio-import-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.radio-import[data-phase="good"] h2, .radio-import[data-phase="bad"] h2 { color: var(--import-tone); }
+.radio-transfer-active { overflow: hidden; }
+.transfer-screen[open] {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none;
+  margin: 0; padding: clamp(1rem, 5vw, 3rem); border: 0; border-radius: 0;
+  background: var(--paper); color: var(--ink); overscroll-behavior: contain;
+}
+.transfer-screen::backdrop { background: var(--paper); }
+.transfer-screen-body {
+  inline-size: min(100%, 35rem); padding: clamp(1rem, 5vw, 2rem);
+  background: var(--surface); border: 1px solid var(--rule); border-radius: .9rem;
+}
+.transfer-screen h2 { margin: 0 0 1rem; font-size: clamp(1.3rem, 4vw, 1.7rem); }
+.transfer-screen-stage { font-weight: 650; }
+.transfer-screen progress { display: block; inline-size: 100%; block-size: .75rem; accent-color: var(--accent); }
+.transfer-screen progress[value] { appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: var(--rule); }
+.transfer-screen-percent { margin: .35rem 0 0; min-block-size: 1.5em; text-align: end; font-variant-numeric: tabular-nums; }
+.transfer-screen-protection, .transfer-screen-instruction { color: var(--muted); }
+.transfer-screen button { max-inline-size: 100%; white-space: normal; }
+.transfer-screen-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.transfer-screen [hidden] { display: none; }
 #fw-summary { font-weight: 600; color: var(--accent); }
 #fw-action { color: var(--muted); }
 
