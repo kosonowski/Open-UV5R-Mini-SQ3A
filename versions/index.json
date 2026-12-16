@@ -14,7 +14,8 @@
    "time": 1797455028,
    "subject": "release: SQ3A S.1.2.4",
    "buildStamp": "2026-12-16 21:01:17",
-   "edition": "SQ3A"
+   "edition": "SQ3A",
+   "label": "v2.1.3"
   },
   {
    "tag": "v1.2.3",
@@ -23,7 +24,8 @@
    "time": 1797452819,
    "subject": "release: SQ3A S.1.2.3",
    "buildStamp": "2026-12-16 20:26:47",
-   "edition": "SQ3A"
+   "edition": "SQ3A",
+   "label": "v2.1.2"
   },
   {
    "tag": "v1.2.2",
@@ -32,7 +34,8 @@
    "time": 1797451898,
    "subject": "docs: name the S.1.2.2 release in both languages",
    "buildStamp": "2026-12-16 20:03:31",
-   "edition": "SQ3A"
+   "edition": "SQ3A",
+   "label": "v2.1.1"
   },
   {
    "tag": "v1.2.1",
