@@ -90,6 +90,13 @@ const builtInRepeaters = { id: 42, name: 'REPEATERS', at: 0x1E5D000, ver: 0x103,
 const repeatersId = shelfId([builtInRepeaters], 'REPEATERS');
 check(repeatersId.id === 42 && repeatersId.gone[0] === builtInRepeaters, 'Repeaters keeps its ID when moved out of main flash');
 check(shelfId([], 'REPEATERS', '#define APP_ID 42').id === 42, 'fresh external Repeaters uses its reserved ID');
+for (const [id, name] of [[1, 'WEATHER'], [2, 'HEARD']]) {
+  const internal = { id, name, ext: false };
+  const code = '#define APP_ID ' + id;
+  const moved = shelfId([internal], name, code);
+  check(moved.id === id && moved.gone[0] === internal && shelfId([], name, code).id === id,
+    name + ' keeps its shortcut ID when moved and when installed on a new radio');
+}
 check(roomOfVersion(files) === 76 && appRoomOf(4, true) === 76 && appRoomOf(3, true) === 84, 'each layout reports its own flash capacity');
 // the page's rows
 const market = { versions: [{ sha: 'a', api: 0x10000 | 5, apps: [] }, { sha: 'b', api: 0x10000 | 4, apps: [], extra: ents.filter(e => e.name !== 'SAT').map(e => ({ name: e.name, sum: e.sum, size: 900, crc: 1, api: 1, file: 'f' })) }] };

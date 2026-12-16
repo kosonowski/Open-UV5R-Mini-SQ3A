@@ -17,6 +17,10 @@ Transmit tests: into a dummy load or on a band you may use, lowest power.
 
 - [ ] Sprawdzić równe odstępy i wysokość VFO-A i VFO-B w obu układach dwóch VFO, także w Multiwatch z grubym S-metrem i wyłączonymi ikonami. Podczas nadawania sprawdzić, czy pasek TOT jest przy właściwym VFO.
 
+## SQ3A installation in flash layout 4
+
+- [ ] Zaktualizować S.1.50 do S.1.2.1 w zakładce Aktualizacje przez Bluetooth. Przenieść istniejące Kanały pogodowe i Ostatnio odebrane z karty Dodatki. Po restarcie sprawdzić, czy skróty uruchamiają obie aplikacje oraz czy historia odbioru jest nadal dostępna na ekranie VFO.
+
 ## SQ3A Signal Level in Multiwatch
 
 - [ ] While receiving a scanned channel on B with A selected, hold **V/M**. Check continuous audio and the B frequency in the meter. Use the zoom, allow the signal to drop, then press **EXIT** and check that Multiwatch resumes with A still selected. Repeat with an active call on A. Check that PTT-B from the meter uses the measured repeater's input and then listens to its output.

@@ -79,7 +79,7 @@ BUILD_EXT = ('.c', '.h', '.S', '.s', '.ld', '.inc', '.mk')
 def is_build_file(path):
     if '/' not in path:
         return path == 'Makefile' or path.endswith('.mk')
-    return path.startswith(('src/', 'apps/sq3a/battery/', 'apps/sq3a/repeaters/')) and path.endswith(BUILD_EXT)
+    return path.startswith(('src/', 'apps/sq3a/battery/', 'apps/sq3a/repeaters/', 'apps/sq3a/weather/', 'apps/sq3a/heard/')) and path.endswith(BUILD_EXT)
 
 
 def git(*args, **kw):
@@ -296,7 +296,7 @@ def make_apps(out, src, repeaters=REPEATER_SNAPSHOT):
     manifests = {os.path.basename(os.path.dirname(p)): p
                  for p in glob.glob(os.path.join(src, '*', 'manifest.json'))}
     pinned = {name: os.path.join(ROOT, 'apps', 'sq3a', name, 'manifest.json')
-              for name in ('aprs', 'battery', 'repeaters', 'skins')}
+              for name in ('aprs', 'battery', 'heard', 'repeaters', 'skins', 'weather')}
     manifests.update(pinned)
     for name, p in sorted(manifests.items()):
         d = os.path.dirname(p)

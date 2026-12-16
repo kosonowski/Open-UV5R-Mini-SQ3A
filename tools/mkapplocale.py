@@ -180,21 +180,27 @@ def generate():
     lines.extend('\t' + quoted(key + b'\0') for key in keys)
     lines[-1] += ';'
     pool, offsets, size = suffix_pool(value.upper() for _, value in ordered)
-    pairs = []
+    block_size = 8
+    key_blocks = []
     pos = 0
-    for key, (_, value) in zip(keys, ordered):
-        pairs.append((pos, offsets[value.upper()]))
+    for i, key in enumerate(keys):
+        if i % block_size == 0:
+            key_blocks.append(pos)
         pos += len(key) + 1
     if max(pos, size) > 65536:
         raise ValueError('LCD phrase pool exceeds the 16-bit offsets')
     pool = pool_lines(pool)
     lines.append('static const char app_phrase_text[] =')
     lines.extend('\t' + row for row in pool[:-1])
-    bits = max(1, (max(pos, size) - 1).bit_length())
+    key_bits = max(1, (pos - 1).bit_length())
+    text_bits = max(1, (size - 1).bit_length())
     lines.extend(['\t' + pool[-1] + ';', '',
-                  f'#define APP_PHRASE_COUNT {len(pairs)}u',
-                  f'#define APP_PHRASE_OFFSET_BITS {bits}u'])
-    lines.extend(packed_offsets('app_phrase_offsets', [offset for pair in pairs for offset in pair], bits))
+                  f'#define APP_PHRASE_COUNT {len(ordered)}u',
+                  f'#define APP_PHRASE_BLOCK_SIZE {block_size}u',
+                  f'#define APP_PHRASE_KEY_BITS {key_bits}u',
+                  f'#define APP_PHRASE_TEXT_BITS {text_bits}u'])
+    lines.extend(packed_offsets('app_phrase_key_blocks', key_blocks, key_bits))
+    lines.extend(packed_offsets('app_phrase_text_offsets', [offsets[value.upper()] for _, value in ordered], text_bits))
     return '\n'.join([*lines, '#endif', ''])
 
 

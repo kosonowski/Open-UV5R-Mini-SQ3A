@@ -138,11 +138,14 @@ const char *UI_AppText(const char *text)
 	unsigned lo = 0, hi = APP_PHRASE_COUNT;
 	while (lo < hi) {
 		unsigned i = lo + (hi - lo) / 2u;
-		unsigned bit = i * (2u * APP_PHRASE_OFFSET_BITS);
-		unsigned key = packed_offset(app_phrase_offsets, bit, APP_PHRASE_OFFSET_BITS);
-		int cmp = phrase_key_cmp(text, app_phrase_keys + key);
+		unsigned block = i / APP_PHRASE_BLOCK_SIZE;
+		const uint8_t *key = app_phrase_keys + packed_offset(app_phrase_key_blocks, block * APP_PHRASE_KEY_BITS, APP_PHRASE_KEY_BITS);
+		/* Scan at most one block of short encoded keys instead of storing an offset for each one. */
+		for (unsigned skip = i % APP_PHRASE_BLOCK_SIZE; skip; skip--)
+			while (*key++) {}
+		int cmp = phrase_key_cmp(text, key);
 		if (!cmp)
-			return app_phrase_text + packed_offset(app_phrase_offsets, bit + APP_PHRASE_OFFSET_BITS, APP_PHRASE_OFFSET_BITS);
+			return app_phrase_text + packed_offset(app_phrase_text_offsets, i * APP_PHRASE_TEXT_BITS, APP_PHRASE_TEXT_BITS);
 		if (cmp < 0)
 			hi = i;
 		else

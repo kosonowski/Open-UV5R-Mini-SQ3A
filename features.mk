@@ -65,9 +65,9 @@ override ENABLE_APP_FINDHUB := 0
 # not the APPS list.
 ENABLE_APP_SYSINFO  ?= 1
 # WEATHER: the NOAA / Canadian weather radio channels, receive only (src/app/weather.c).
-ENABLE_APP_WEATHER  ?= 1
+ENABLE_APP_WEATHER  ?= 0
 # HEARD: the last receptions, with how long and how long ago (src/app/heard.c).
-ENABLE_APP_HEARD    ?= 1
+ENABLE_APP_HEARD    ?= 0
 # Standard SQ3A tools in main flash. Add-ons with the same names can still be updated on the external shelf.
 ENABLE_APP_STD_BATTERY   ?= 1
 # REPEATERS is installed from Add-ons by default. Keep the built-in switch for custom images.

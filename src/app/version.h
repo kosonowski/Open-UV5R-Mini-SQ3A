@@ -7,7 +7,7 @@
 
 #define FW_NAME    "UV-5R MINI"
 #define FW_PREFIX  "S."
-#define FW_VERSION "1.0.49"
+#define FW_VERSION "1.2.1"
 #define FW_AUTHOR  "Artur Kosonowski"
 #define FW_UPSTREAM_BASE "v1.0.25"       /* starting release of the SQ3A fork */
 #include "variant.h"

@@ -1,0 +1,11 @@
+{
+  "name": "WEATHER",
+  "id": 1,
+  "title": "Weather channels",
+  "version": "1.2",
+  "category": "Listen",
+  "description": "Listen to NOAA and Canadian weather channels and find the strongest signal.",
+  "source": "weather.c",
+  "system": "1.2.1",
+  "news": "Installs in external flash and keeps the existing radio shortcuts."
+}

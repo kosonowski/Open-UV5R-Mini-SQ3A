@@ -7,7 +7,7 @@ import { parseFeatures } from './features.js?v=1.43';
 const BUILD_EXT = /\.(c|h|S|s|ld|inc|mk)$/;
 export function isBuildFile(path) {
   if (!path.includes('/')) return path === 'Makefile' || path.endsWith('.mk');
-  return ['src/', 'apps/sq3a/battery/', 'apps/sq3a/repeaters/'].some(dir => path.startsWith(dir)) && BUILD_EXT.test(path);
+  return ['src/', 'apps/sq3a/battery/', 'apps/sq3a/repeaters/', 'apps/sq3a/weather/', 'apps/sq3a/heard/'].some(dir => path.startsWith(dir)) && BUILD_EXT.test(path);
 }
 
 export async function loadIndex(base) {

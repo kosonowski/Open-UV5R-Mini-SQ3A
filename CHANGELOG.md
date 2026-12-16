@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- **Kanały pogodowe** i **Ostatnio odebrane** instalują się domyślnie jako dodatki w zewnętrznym flash. Istniejące kopie można przenieść po aktualizacji z karty Dodatki. Skróty zachowują przypisania.
 - Wyrównano wysokość VFO-A i VFO-B oraz odstępy przy nazwie kanału, skali sygnału i pasku odliczania TOT na ekranie dwóch VFO.
 - Miernik sygnału otwierany podczas nasłuchu zachowuje słyszany kanał w Dual Watch i Multiwatch. Odświeża poziom dBm, S-metr i wykres podczas trwającej transmisji.
 

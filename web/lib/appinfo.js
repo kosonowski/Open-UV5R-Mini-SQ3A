@@ -11,11 +11,13 @@ export const APPS = [
     text: 'Broadcast radio from 64 to 108 MHz with presets and RDS. It needs a system built with FM, which the usual builds are.',
     news: { '2.0': 'Now an app of its own instead of part of the system',
       '2.1': 'Polish FM messages and RDS labels' } },
-  { id: 1, sw: 'ENABLE_APP_WEATHER', name: 'WEATHER', title: 'Weather', cat: 'Listen', img: 'app_weather',
+  { moved: true, id: 1, sw: 'ENABLE_APP_WEATHER', name: 'WEATHER', title: 'Weather', cat: 'Listen', img: 'app_weather',
     text: 'The NOAA and Canadian weather channels. It finds the strongest one when you open it.',
-    news: { '1.1': 'Picks the strongest channel reliably: reads each one three times.' } },
-  { id: 2, sw: 'ENABLE_APP_HEARD', name: 'HEARD', title: 'Heard', cat: 'Tools', img: 'app_heard',
-    text: 'What you received last: where, for how long and how long ago. Pick one to go there.' },
+    news: { '1.1': 'Picks the strongest channel reliably: reads each one three times.',
+      '1.2': 'Can be installed in external flash without changing shortcuts.' } },
+  { moved: true, id: 2, sw: 'ENABLE_APP_HEARD', name: 'HEARD', title: 'Heard', cat: 'Tools', img: 'app_heard',
+    text: 'What you received last: where, for how long and how long ago. Pick one to go there.',
+    news: { '1.1': 'Can be installed in external flash without changing shortcuts.' } },
   { moved: true, id: 3, sw: 'ENABLE_APP_SPECTRUM', name: 'SPECTRUM', title: 'Spectrum', cat: 'Tools', img: 'app_spectrum',
     text: 'The band around your frequency as bars, with the peak marked.',
     news: { '1.1': 'EXIT stops listening and goes back to the sweep', '1.2': 'Up to 1300 MHz' } },
@@ -143,7 +145,8 @@ const localizedScreens = new Map([
   ['BATTERY', 'app_battery'], ['BT CPS', 'app_bt_cps'], ['BT INFO', 'app_btinfo'],
   ['SKINS', 'app_skins'], ['TASK MANAGER', 'app_taskman'], ['REPEATERS', 'app_repeaters'],
 ]);
-const catalogueScreens = new Map([['MINI SIEGE', 'app_minisiege'], ['RNS TNC', 'app_rns_tnc']]);
+const catalogueScreens = new Map([['MINI SIEGE', 'app_minisiege'], ['RNS TNC', 'app_rns_tnc'],
+  ['WEATHER', 'app_weather'], ['HEARD', 'app_heard']]);
 
 // an app's picture, or a tile with its first letters (the radio's own screen colours)
 export function appPicture(a) {

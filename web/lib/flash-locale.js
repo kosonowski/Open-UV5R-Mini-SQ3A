@@ -24,6 +24,7 @@ const page = {
   oldVersion: "{0} Pierwsza aktualizacja z takiej wersji wymaga pełnej instalacji przez przewód. Kolejne możesz wykonywać w zakładce {1}.",
   oldVersionUpdates: "Aktualizacje",
   oldVersionTitle: "Aktualizujesz z wersji 1.0.22 lub starszej?",
+  sameLayoutNotice: "Masz już firmware SQ3A z układem flash 4? Skorzystaj z zakładki {0}. Przewód K1 jest potrzebny przy pierwszej instalacji lub zmianie układu pamięci.",
   phoneNote: "Do instalacji przez przewód potrzebny jest komputer z Chrome lub Edge. Na tym urządzeniu możesz skompilować i pobrać plik. Strony {0} i {1} działają przez Bluetooth na telefonie z Androidem.",
   phoneRemote: "Sterowanie",
   headingRisk: "Przed instalacją",

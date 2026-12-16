@@ -1,0 +1,11 @@
+{
+  "name": "HEARD",
+  "id": 2,
+  "title": "Last heard",
+  "version": "1.1",
+  "category": "Tools",
+  "description": "See recently heard channels and frequencies, the time since reception and how long it lasted.",
+  "source": "heard.c",
+  "system": "1.2.1",
+  "news": "Installs in external flash and keeps the existing radio shortcuts."
+}
