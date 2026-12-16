@@ -1,6 +1,6 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Niewydane
+## S.1.46 · 16 grudnia 2026
 
 - Zbliżenie na stronie głównej pokazuje zrzut ekranu radia z aktywnym Multiwatch.
 
@@ -14,6 +14,8 @@
 - Przełączanie zakładek programatora, w tym przejście na **Start**, zachowuje połączenie z radiem i trwający odczyt, zapis lub aktualizację. Postęp jest widoczny nad bieżącym widokiem.
 
 - **Diagnostyka** pokazuje na żywo kolejne pomiary APRS oraz dziennik komunikacji z radiem, w tym przebieg programowania. Pomiar APRS rusza po otwarciu zakładki i połączeniu radia. Plik JSON jest opcjonalny.
+
+- **Baofeng UV5R 0.2.16** zawiera aktualny programator, w tym diagnostykę na żywo, poprawione przewijanie kanałów i aktualizacje dodatków.
 
 ## S.1.45 · 16 grudnia 2026
 

@@ -1,6 +1,6 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Unreleased
+## S.1.46 · 16 December 2026
 
 - The home page magnifier shows a radio screenshot with Multiwatch active.
 
@@ -14,6 +14,8 @@
 - Switching programmer tabs, including **Home**, keeps the radio connected during reads, writes, and updates. Progress stays visible above the current view.
 
 - **Diagnostics** shows live APRS samples and a radio communication log, including programming traffic. APRS capture starts when the tab is open and the radio connects. JSON export is optional.
+
+- **Baofeng UV5R 0.2.16** includes the updated programmer, with live diagnostics, improved channel scrolling and add-on updates.
 
 ## S.1.45 · 16 December 2026
 
