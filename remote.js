@@ -583,15 +583,33 @@ const projectUrl = file => new URL(file, new URL('.', location.href));
 const projectByPath = new Map(Object.entries(projectViews).map(([id, [file]]) => [projectUrl(file).pathname, id]));
 projectByPath.set(projectUrl('wiki/en/index.html').pathname, 'wiki');
 const standaloneInstaller = $('project-install-link');
+let installerSizeObserver;
 $('theme').addEventListener('change', syncFrameTheme);
 function syncFrameTheme() {
   if (frame.contentDocument) frame.contentWindow.SQ3A_THEME?.apply(document.documentElement.dataset.theme, false);
 }
 
+function clearInstallerSize() {
+  installerSizeObserver?.disconnect();
+  installerSizeObserver = null;
+  frame.style.removeProperty('height');
+}
+
 frame.addEventListener('load', () => {
+  clearInstallerSize();
   const doc = frame.contentDocument;
   if (!doc) return;
   doc.documentElement.classList.add('workspace-frame');
+  if (doc.body.classList.contains('flash-page')) {
+    // Measure the body, since scrollHeight cannot shrink below the frame's current height.
+    const fitInstaller = () => {
+      const height = Math.ceil(doc.body.getBoundingClientRect().height);
+      if (height) frame.style.height = `${height}px`;
+    };
+    installerSizeObserver = new ResizeObserver(fitInstaller);
+    installerSizeObserver.observe(doc.body);
+    fitInstaller();
+  }
   syncFrameTheme();
   doc.addEventListener('click', event => {
     const a = event.target.closest('a[href]');
@@ -632,6 +650,7 @@ function tab() {
     url.searchParams.set('lang', language);
     frame.title = project[language === 'pl' ? 1 : 2];
     if (now === 'flash') standaloneInstaller.querySelector('a').href = url.href;
+    clearInstallerSize();
     frame.dataset.view = now;
     frame.src = url.href;
   }

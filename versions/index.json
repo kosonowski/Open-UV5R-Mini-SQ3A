@@ -1,12 +1,21 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "d5da9f707bcaecda2d8baf3718f60d352759c794",
- "built": "v1.0.48",
+ "head": "2417dc78c3e1827f9def37a584a23dd2f3e68840",
+ "built": "v1.0.49",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.49",
+   "sha": "2417dc78c3e1827f9def37a584a23dd2f3e68840",
+   "date": "2026-12-16",
+   "time": 1797433548,
+   "subject": "release: prepare S.1.49",
+   "buildStamp": "2026-12-16 15:05:13",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.48",
    "sha": "d5da9f707bcaecda2d8baf3718f60d352759c794",
@@ -416,14 +425,106 @@
  ],
  "commits": [
   {
+   "sha": "2417dc78c3e1827f9def37a584a23dd2f3e68840",
+   "date": "2026-12-16",
+   "time": 1797433548,
+   "subject": "release: prepare S.1.49",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "tips": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "81f68898ff8d610a"
+  },
+  {
+   "sha": "3665de4b03e1e86d139bfc260448631fb27d2145",
+   "date": "2026-12-16",
+   "time": 1797433547,
+   "subject": "web: show all radio previews and explain firmware use",
+   "same": "69717f9872194738ad208756140de03a08d451fe",
+   "fw": "2eb67e5888294d2f",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "69717f9872194738ad208756140de03a08d451fe",
+   "date": "2026-12-16",
+   "time": 1797433265,
+   "subject": "ui: match thick S-meter colors to the thin scale",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "2eb67e5888294d2f"
+  },
+  {
+   "sha": "cb5e3dbec3975004462b23dbf789293ba9c74597",
+   "date": "2026-12-16",
+   "time": 1797432983,
+   "subject": "web: connect UV-5R to optional SQ3A visit statistics",
+   "same": "dcbba0e98f6a391568f4f1183e8b198ff98b2b88",
+   "fw": "64c6fe4d2727fa4e",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "dcbba0e98f6a391568f4f1183e8b198ff98b2b88",
+   "date": "2026-12-16",
+   "time": 1797432483,
+   "subject": "ui: strengthen the active VFO navy background",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "64c6fe4d2727fa4e"
+  },
+  {
+   "sha": "d74f650b97fb8d4888cbd1d67bab24954d18716c",
+   "date": "2026-12-16",
+   "time": 1797432314,
+   "subject": "radio: show active BLE links and remembered bonds",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "6a0158302156fb8d"
+  },
+  {
+   "sha": "589fecc6ba566ff6f84fec2980e11d59ded1b434",
+   "date": "2026-12-16",
+   "time": 1797430889,
+   "subject": "web: fix installer scrolling and simplify app selection",
+   "same": "d5da9f707bcaecda2d8baf3718f60d352759c794",
+   "fw": "66c4de1e81c116d9",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "128694b5f9eea34aa90017121b312ecad9740ac2",
+   "date": "2026-12-16",
+   "time": 1797430152,
+   "subject": "Publish SQ3A Edition website for d5da9f7",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
    "sha": "d5da9f707bcaecda2d8baf3718f60d352759c794",
    "date": "2026-12-16",
    "time": 1797429933,
    "subject": "release: prepare S.1.48",
    "branches": [
-    "codex/release-s-1-40"
-   ],
-   "tips": [
     "codex/release-s-1-40"
    ],
    "edition": "SQ3A",
@@ -453,20 +554,6 @@
    "edition": "SQ3A",
    "switches": 33,
    "fw": "4afa86538b3618e9"
-  },
-  {
-   "sha": "2c39ced429b90ca834a0af594f447426498b1f90",
-   "date": "2026-12-16",
-   "time": 1797428826,
-   "subject": "Publish SQ3A Edition website for f29a391",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
   },
   {
    "sha": "f29a391fe0bac9feb656c0e255acabaecfe1b003",
@@ -735,56 +822,6 @@
    "fw": "b35cae3c8c15a57c"
   },
   {
-   "sha": "88cad380b02c2a97e224319922274f5a37fc6317",
-   "date": "2026-12-16",
-   "time": 1797416228,
-   "subject": "Make installer advanced settings easier to find",
-   "same": "b2558d8564a4e2717d9524fe17d101b6875470b7",
-   "fw": "2219c1d123a4efcc",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "8e9dc9f5f72cedab535d2877a0f4b0e1dba185df",
-   "date": "2026-12-16",
-   "time": 1797416067,
-   "subject": "Localize the radio write confirmation",
-   "same": "b2558d8564a4e2717d9524fe17d101b6875470b7",
-   "fw": "2219c1d123a4efcc",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "1a8cf9d9eeba2915a8777a35df74f4db4539e6d3",
-   "date": "2026-12-16",
-   "time": 1797415885,
-   "subject": "Keep channel details and bulk edits in view on desktop",
-   "same": "b2558d8564a4e2717d9524fe17d101b6875470b7",
-   "fw": "2219c1d123a4efcc",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "fb505c7b3df3976dc5fe0eae2e2bcb45ef65cf7b",
-   "date": "2026-12-16",
-   "time": 1797415406,
-   "subject": "Protect web firmware transfers and simplify the release list",
-   "same": "b2558d8564a4e2717d9524fe17d101b6875470b7",
-   "fw": "2219c1d123a4efcc",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "b37b31b5b2ed132e257570e31a99c66b87b55c64",
-   "date": "2026-12-16",
-   "time": 1797414486,
-   "subject": "Keep bundled tools available alongside existing add-ons",
-   "same": "b2558d8564a4e2717d9524fe17d101b6875470b7",
-   "fw": "2219c1d123a4efcc",
-   "switches": 33,
-   "edition": "SQ3A"
-  },
-  {
    "sha": "b2558d8564a4e2717d9524fe17d101b6875470b7",
    "date": "2026-12-16",
    "time": 1797414103,
@@ -795,26 +832,6 @@
    "edition": "SQ3A",
    "switches": 33,
    "fw": "2219c1d123a4efcc"
-  },
-  {
-   "sha": "6309116c486ec8772b53b852d0a8cd108993b9e0",
-   "date": "2026-12-16",
-   "time": 1797413464,
-   "subject": "installer: polish the localized VFO layout controls",
-   "same": "10970c55fd08aa764bc21f4bd51533729cf5ca70",
-   "fw": "87a8c425072f1c58",
-   "switches": 28,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "4f22ebcc4c854f162d992e0f3ac47332099c3eaf",
-   "date": "2026-12-16",
-   "time": 1797413307,
-   "subject": "tests: preserve a valid legacy watch fixture",
-   "same": "10970c55fd08aa764bc21f4bd51533729cf5ca70",
-   "fw": "87a8c425072f1c58",
-   "switches": 28,
-   "edition": "SQ3A"
   },
   {
    "sha": "10970c55fd08aa764bc21f4bd51533729cf5ca70",
@@ -1128,58 +1145,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "dddd6f55e5ba722b"
-  },
-  {
-   "sha": "27f2e51f9a12815a9f26c0fe5a2c0128fd5ff1cf",
-   "date": "2026-12-15",
-   "time": 1797365046,
-   "subject": "locale: complete Polish programming and firmware screen labels",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "8da29b534c1e46eb"
-  },
-  {
-   "sha": "3abf881669b7616d9c09b168a0d427b60d2ea574",
-   "date": "2026-12-15",
-   "time": 1797363771,
-   "subject": "bluetooth: keep a stable identity for Windows reconnects",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "036cbb84ecd743b3"
-  },
-  {
-   "sha": "da7790680e00d5bdad9e33e56dbc7331ed0ccd5f",
-   "date": "2026-12-15",
-   "time": 1797362808,
-   "subject": "display: show Multiwatch receive time and transfer progress",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "d3cb7d36c802afaf"
-  },
-  {
-   "sha": "a1a3ae4a10bce631de06c80df3f0fe987889bb12",
-   "date": "2026-12-15",
-   "time": 1797361341,
-   "subject": "display: add a subtle channel tag style",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "e48528c1219ddb33"
   },
   {
    "sha": "619dce07d404a7658546f457865a94bdb2f63ee2",
@@ -2827,7 +2792,6 @@
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
@@ -3131,5 +3095,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "d5da9f707bcaecda2d8baf3718f60d352759c794"
+ "installer": "2417dc78c3e1827f9def37a584a23dd2f3e68840"
 }
