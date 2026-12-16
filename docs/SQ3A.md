@@ -24,6 +24,8 @@ W [Instalacji](https://uv5r.sq3a.pl/flash.html?lang=pl) sekcja **Przed instalacj
 
 W [Aktualizacjach](https://uv5r.sq3a.pl/remote.html?lang=pl#updates) zaktualizujesz system i sprawdzisz dostępność nowszych modułów. Do instalowania, aktualizowania i usuwania modułów służą [Dodatki](https://uv5r.sq3a.pl/remote.html?lang=pl#apps). Przełączanie widoków zachowuje połączenie z radiem.
 
+Po wejściu do **Dodatków** programator odczytuje z połączonego radia, które moduły są zainstalowane. Możesz ponowić odczyt przyciskiem **Odśwież z radia**. Przełącznik **Kafelki / Lista** zapamiętuje wybrany widok w przeglądarce. Kliknij miniaturę, aby powiększyć podgląd ekranu radia.
+
 Na telefonie przycisk **Aktualizuj system** jest przypięty do dołu zakładki **Aktualizacje**. Pływające okno pod nagłówkiem pokazuje etapy od pobrania kompilatora do sprawdzenia wyniku po restarcie.
 
 Po zatwierdzeniu aktualizacji radio wyłącza odbiornik VHF/UHF i wycisza głośnik. Przewód i Bluetooth nadal przesyłają dane. Odbiór wraca po zakończeniu instalacji, w tym po ewentualnym restarcie, po anulowaniu lub po upływie czasu bez danych. Odczyt danych z radia pozostawia odbiór aktywny.

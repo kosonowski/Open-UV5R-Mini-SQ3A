@@ -7,10 +7,10 @@ import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
 import { loadMarket, fetchApp, shelf } from './lib/market.js';
 import { roomOf, verText, systemOf, sectorSum, headOf } from './lib/patch.js';
-import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, marketFits, repeaterCatalogueUpdate, CATS, HW } from './lib/ours.js';
+import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, marketFits, repeaterCatalogueUpdate, CATS, HW, RF_WARN } from './lib/ours.js';
 import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js?v=1.43';
-import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
+import { APP_ROOM, RUN_KB, appPicture, appAuthor, appTile } from './lib/appinfo.js';
 import { KINDS } from './lib/ufw.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
 import { t, textIn } from './lib/remote-locale.js';
@@ -28,15 +28,18 @@ let link = null, have = null, index = null, market = null, version = null, busy 
 let after = () => {};                    // what to do when the radio restarts (remote.js)
 let restart = null;
 let connectionSetup = false, infoError = false, selectedApps = '';
+let catalogueVisible = false, catalogueCheck = null, lastAddonRead = 0;
 let stageTimer;
 const params = new URLSearchParams(location.search);
 let show = 'all', search = params.get('search') || '', categoryFilter = '';
+let catalogueView = 'cards';
+try { if (localStorage.getItem('sq3a-addon-view') === 'list') catalogueView = 'list'; } catch { /* private window */ }
 const SHOW_MODS = params.has('mods');   // apps needing a hardware change, not tried with it yet (ours.js HW)
 const picked = new Map();                // app id -> 'add' | 'remove': changes waiting to be sent in one go
 export const updating = () => busy;
 export const transferLocked = () => transfer.active;
 export const awaitingRestart = session => restart?.session === session;
-const actionsLocked = () => busy || !!restart || connectionSetup;
+const actionsLocked = () => busy || !!restart || connectionSetup || !!catalogueCheck || infoError;
 function feedbackIn(hostId) {
   const host = $(hostId), panel = $('a-feedback');
   if (panel.parentElement === host || busy || restart) return;
@@ -73,6 +76,7 @@ function msg(t, kind = '') { for (const id of ['amsg', 'upmsg']) { $(id).textCon
 function log(t) { const l = $('alog'); $('a-transfer-details').hidden = false; l.textContent += t + '\n'; l.scrollTop = l.scrollHeight; }
 const buildLog = message => log(preparationProgress(message));
 const percent = new Intl.NumberFormat(language, { style: 'percent' });
+const readTime = new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' });
 function hideStage() {
   clearTimeout(stageTimer);
   const box = $('a-activity');
@@ -169,14 +173,17 @@ function systemTarget(sha = $('a-sysver').value) {
   return { system, h, then };
 }
 const split2 = v => v.apps.length > 0;
-const catalogueTitles = { APRS: 'APRS', SKINS: 'Radio skins' };
+const catalogueTitles = { APRS: 'APRS', SKINS: 'Themes' };
 function displayApp(x, locale = language) {
-  const translation = locale === 'pl' ? catalogue[x.name] : null;
+  const translation = locale === 'pl' && Object.hasOwn(catalogue, x.name) ? catalogue[x.name] : null;
   if (!translation) return Object.hasOwn(catalogueTitles, x.name) ? { ...x, title: catalogueTitles[x.name] } : x;
   const [title, text] = translation;
   const news = Object.fromEntries(Object.entries(x.news || {}).map(([ver, text]) => [ver, updates[x.name]?.[ver] ?? text]));
-  const warn = x.warn && [warnings[x.name], x.rf && textIn(locale, 'RF: it can transmit; the core checks the band, power and every other refusal.')].filter(Boolean).join(' ');
-  return { ...x, title, text, warn: warn || x.warn, news };
+  const warn = x.warn && [
+    warnings[x.name] ?? x.warn.replace(RF_WARN, '').trim(),
+    x.rf && textIn(locale, RF_WARN),
+  ].filter(Boolean).join(' ');
+  return { ...x, title, text, warn, news };
 }
 const newsLines = (x, locale = language) => {
   const n = appNews(displayApp(x, locale), x.mod?.ver || 0, x.app.ver || 0x100);
@@ -200,7 +207,7 @@ function showNews(n) {
 const kindOf = () => Object.keys(KINDS).find(k => KINDS[k].kind === have?.kind);
 
 // --- the shelf
-const BADGE = { installed: t("Installed"), update: t("Update"), available: '', old: t("Needs newer system"), builtin: t("Part of the system"), unknown: t("Installed") };
+const BADGE = { installed: t("Installed"), update: t("Update"), available: t("Not installed"), old: t("Needs newer system"), builtin: t("Part of the system"), unknown: t("Installed") };
 const hasAddonUpdate = x => x.state === 'update' ||
   (x.state === 'old' && x.mod && (!x.mod.ver || !x.app.ver || x.app.ver > x.mod.ver));
 
@@ -233,7 +240,7 @@ function wanted(x) {
 }
 
 function cardPicture(app) {
-  const picture = appPicture(app);
+  const picture = appPicture({ ...app, pic: app.pic || ours.find(other => other.name === app.name)?.pic });
   if (picture.tagName !== 'IMG') return picture;
   const url = new URL(picture.src);
   if (!['http:', 'https:'].includes(url.protocol)) return picture;
@@ -244,6 +251,7 @@ function cardPicture(app) {
   preview.setAttribute('aria-label', t("Enlarge the radio screen for {0}", app.title));
   if (globalThis.HTMLDialogElement?.prototype.showModal) preview.setAttribute('aria-haspopup', 'dialog');
   preview.append(picture, el('span', null, t("Enlarge")));
+  picture.addEventListener('error', () => preview.replaceWith(appTile(app.title)), { once: true });
   return preview;
 }
 
@@ -252,7 +260,8 @@ function card(app) {
   const c = el('article', 'app-card' + (picked.has(x.id) ? ' picked' : '')), b = el('div', 'app-body');
   const head = el('div', 'app-head');
   head.append(el('h3', null, x.title));
-  const badge = x.move && x.mod.ver >= x.app.ver ? t("Can move") : x.moves ? t("Must move") : x.ours && x.state === 'old' ? t("Needs newer system") : BADGE[x.state];
+  const badge = x.state === 'available' && !have ? '' : x.move && x.mod.ver >= x.app.ver ? t("Can move")
+    : x.moves ? t("Must move") : BADGE[x.state];
   if (badge) head.append(el('span', 'badge ' + x.state, badge));
   if (x.exp) head.append(el('span', 'exp', t("experimental")));
   b.append(head, el('p', 'app-text', x.text));
@@ -303,7 +312,7 @@ function card(app) {
     }
     c.append(warning);
   }
-  if (acts.childNodes.length) (x.warn ? c : b).append(acts);
+  if (acts.childNodes.length) (x.warn || catalogueView === 'list' ? c : b).append(acts);
   return c;
 }
 
@@ -364,6 +373,10 @@ function render() {
   // Listen (remote.js) only with the AUDIO LINK app in the radio
   document.getElementById('b-listen').hidden = !have?.all.some(m => m.name === 'AUDIO LINK');
   const list = apps(), box = $('a-cards');
+  box.classList.toggle('app-list-view', catalogueView === 'list');
+  box.setAttribute('aria-busy', Boolean(connectionSetup || catalogueCheck));
+  for (const view of ['cards', 'list'])
+    $('a-view-' + view).setAttribute('aria-pressed', catalogueView === view);
   for (const id of [...picked.keys()]) if (!list.some(x => x.id === id && (picked.get(id) === 'remove' ? x.mod : x.state === 'available' || x.state === 'update' || x.other))) picked.delete(id);
   const target = systemTarget(), updates = list.filter(hasAddonUpdate), installable = list.filter(x => x.state === 'update');
   const free = list.filter(x => x.state === 'available');
@@ -406,14 +419,16 @@ function render() {
   const locked = actionsLocked();
   const status = $('a-catalogue-status');
   const message = connectionSetup ? (have ? 'Waiting for the radio data import…' : 'Checking which add-ons the radio supports…')
-    : infoError ? 'The radio is connected, but its add-on list could not be read.'
+    : catalogueCheck ? 'Reading installed add-ons…'
+    : infoError ? (have ? 'Could not refresh the add-ons. Showing the last successful read.' : 'The radio is connected, but its add-on list could not be read.')
     : !have ? 'Connect a radio to install or delete add-ons.'
     : !version ? 'The app catalogue is unavailable. Try refreshing the page.'
-    : '';
-  const statusText = message ? t(message) : '';
+    : lastAddonRead ? 'Add-on list read at {0}.' : '';
+  const statusText = message ? t(message, readTime.format(lastAddonRead)) : '';
   if (status.textContent !== statusText) status.textContent = statusText;
   status.hidden = !message;
-  $('a-read-again').hidden = !infoError || connectionSetup;
+  $('a-read-again').hidden = !link;
+  $('a-read-again').disabled = !!(busy || restart || connectionSetup || catalogueCheck);
   $('a-all').disabled = locked;
   $('a-all').textContent = t('Select updates ({0})', installable.length);
   $('a-all').hidden = !have || !installable.length;
@@ -741,7 +756,7 @@ const ready = (async () => {
 })();
 
 let checkingReleases = false;
-const catalogueInUse = () => actionsLocked() || own || picked.size;
+const catalogueInUse = () => busy || !!restart || connectionSetup || own || picked.size;
 async function refreshReleases() {
   await ready;
   if (checkingReleases || catalogueInUse()) return;
@@ -809,19 +824,66 @@ function showUpgrade() {
 }
 $('fw-later').addEventListener('click', () => notice.close());
 
+async function installedOn(session) {
+  const info = await radioInfo(session);
+  if (!(info.layout >= GOOD_LAYOUT)) throw new TransferMessage(t("This build writes apps to the wrong place. Flash the newest build by cable once."));
+  return info;
+}
+
+function useInventory(info) {
+  have = info;
+  infoError = false;
+  lastAddonRead = Date.now();
+  if (!selectedApps) {
+    version = defaultApps();
+    renderAppVersions(version?.sha);
+  }
+}
+
+export async function refreshVisibleAddons() {
+  if (!catalogueVisible || !link || link.lent || busy || restart || connectionSetup || catalogueCheck) return;
+  const session = link;
+  catalogueCheck = session;
+  render();
+  try {
+    const info = await installedOn(session);
+    if (link !== session || catalogueCheck !== session) return;
+    if (infoError) msg('');
+    useInventory(info);
+  } catch (e) {
+    if (link !== session || catalogueCheck !== session) return;
+    infoError = true;
+    feedbackIn('a-app-feedback');
+    msg(transferProblem(e, 'The radio is connected, but its add-on list could not be read.'), 'bad');
+  } finally {
+    if (catalogueCheck === session) {
+      catalogueCheck = null;
+      render();
+      document.dispatchEvent(new Event('radio-addons'));
+    }
+  }
+}
+
+export function addonsShown(on) {
+  if (catalogueVisible === on) return;
+  catalogueVisible = on;
+  if (on) void refreshVisibleAddons();
+}
+
 export async function connected(l, restarted, importData = null) {
   if (link === l && (have || connectionSetup)) return;
   notice.close();
   link = l; after = restarted; have = null; picked.clear();
+  catalogueCheck = null;
+  lastAddonRead = 0;
   connectionSetup = true;
   if (infoError) msg('');
   infoError = false;
   render();
   try {
-    const info = await radioInfo(l);
+    const info = await installedOn(l);
     if (link !== l) return;
-    if (!(info.layout >= GOOD_LAYOUT)) throw new TransferMessage(t("This build writes apps to the wrong place. Flash the newest build by cable once."));
-    have = info;
+    useInventory(info);
   } catch (e) {
     if (link !== l) return;
     infoError = true;
@@ -842,10 +904,6 @@ export async function connected(l, restarted, importData = null) {
       msg(t('Update the repeater catalogue in Add-ons.'), 'warn');
     } else stage(t(pending.mods.length ? 'Firmware and repeater catalogue updated' : 'Firmware update confirmed'), 'good');
   }
-  if (!selectedApps) {
-    version = defaultApps();
-    renderAppVersions(version?.sha);
-  }
   render();
   try { await importData?.(); }
   finally {
@@ -865,6 +923,8 @@ export async function connected(l, restarted, importData = null) {
 export function disconnected() {
   notice.close();
   link = have = null;
+  catalogueCheck = null;
+  lastAddonRead = 0;
   connectionSetup = infoError = false;
   picked.clear();
   if (!restart && !busy) hideStage();
@@ -873,6 +933,11 @@ export function disconnected() {
 }
 
 for (const id of ['all', 'in', 'up', 'out']) $('f-' + id).addEventListener('click', () => { show = id; render(); });
+for (const view of ['cards', 'list']) $('a-view-' + view).addEventListener('click', () => {
+  catalogueView = view;
+  try { localStorage.setItem('sq3a-addon-view', view); } catch { /* private window */ }
+  render();
+});
 $('a-search').value = search;
 $('a-search').addEventListener('input', e => { search = e.target.value; render(); });
 const sectionOptions = el('optgroup'), typeOptions = el('optgroup');
@@ -901,7 +966,7 @@ $('a-version').addEventListener('change', e => {
   picked.clear();
   render();
 });
-$('a-read-again').addEventListener('click', () => { if (link) connected(link, after); });
+$('a-read-again').addEventListener('click', refreshVisibleAddons);
 $('a-sysver').addEventListener('change', () => { own = null; $('a-file').value = ''; render(); });
 $('a-sys').addEventListener('click', updateSystem);
 $('a-file').addEventListener('change', async e => {

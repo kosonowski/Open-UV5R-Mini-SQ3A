@@ -581,6 +581,15 @@ body:has(#a-radio-approval[open]) #a-activity { visibility: hidden; }
 #p-apps .app-card > .app-warn { grid-column: 1 / -1; margin: 0; }
 #p-apps .app-card > .app-acts { grid-column: 2; }
 #p-apps .app-acts { flex-wrap: wrap; }
+.app-list-view .app-grid { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+.app-list-view .app-card { grid-template-columns: 3.75rem minmax(0, 1fr); gap: .5rem .85rem; padding: .65rem .8rem; }
+.app-list-view .app-pic { width: 3.75rem; height: 3.75rem; }
+.app-list-view .app-meta { margin-block-end: 0; }
+.app-list-view .app-body { align-self: center; }
+@media (min-width: 62rem) {
+  .app-list-view .app-card { grid-template-columns: 3.75rem minmax(0, 1fr) max-content; }
+  #p-apps .app-list-view .app-card > .app-acts { grid-column: 3; grid-row: 1; align-self: center; margin: 0; }
+}
 #a-version { max-width: min(100%,24rem); }
 #p-remote .remote { margin-top: 1.3rem; }
 #p-remote .keypad button { padding: .6rem 0; }

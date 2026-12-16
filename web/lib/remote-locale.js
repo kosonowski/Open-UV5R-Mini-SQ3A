@@ -8,6 +8,7 @@ const attributes = {
   Pages: 'Strony',
   'Search apps': 'Szukaj aplikacji',
   'App category': 'Kategoria aplikacji',
+  'Catalogue view': 'Widok katalogu',
   Show: 'Filtr aplikacji',
   'Link of a GitHub repository': 'Link do repozytorium GitHub',
   'What the radio hears (AUDIO LINK, needs the receive-audio wire for analog)': 'Dźwięk odbierany przez radio. W trybie analogowym AUDIO LINK wymaga przewodu audio odbiornika.',

@@ -126,20 +126,29 @@ export function appAuthor(author) {
   return [language === 'pl' ? ' · autor ' : ' · by ', a];
 }
 
-const localizedScreens = new Map([['BATTERY', 'app_battery'], ['SKINS', 'app_skins'], ['TASK MANAGER', 'app_taskman'], ['REPEATERS', 'app_repeaters']]);
+const localizedScreens = new Map([
+  ['BATTERY', 'app_battery'], ['BT CPS', 'app_bt_cps'], ['BT INFO', 'app_btinfo'],
+  ['SKINS', 'app_skins'], ['TASK MANAGER', 'app_taskman'], ['REPEATERS', 'app_repeaters'],
+]);
+const catalogueScreens = new Map([['MINI SIEGE', 'app_minisiege'], ['RNS TNC', 'app_rns_tnc']]);
 
 // an app's picture, or a tile with its first letters (the radio's own screen colours)
 export function appPicture(a) {
   const localized = localizedScreens.get(a.name);
+  const catalogue = catalogueScreens.get(a.name);
   const src = localized ? `img/${localized}_${language}.png` :
-    a.name === 'MINI SIEGE' ? 'img/app_minisiege.png' : a.pic || (a.img && `img/${a.img}.png`);
+    catalogue ? `img/${catalogue}.png` : a.pic || (a.img && `img/${a.img}.png`);
   if (src) {
     const i = document.createElement('img');
-    i.src = src; i.width = i.height = 96; i.alt = ''; i.loading = 'lazy';
+    i.src = src; i.width = i.height = 96; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer';
     i.className = 'app-pic';
     return i;
   }
+  return appTile(a.title);
+}
+
+export function appTile(title) {
   const d = document.createElement('div');
-  d.className = 'app-pic app-tile'; d.textContent = a.title.replace(/^(BT|BLE) /, '').slice(0, 4).toUpperCase(); d.setAttribute('aria-hidden', 'true');
+  d.className = 'app-pic app-tile'; d.textContent = title.replace(/^(BT|BLE) /, '').slice(0, 4).toUpperCase(); d.setAttribute('aria-hidden', 'true');
   return d;
 }

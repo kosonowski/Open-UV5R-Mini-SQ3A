@@ -2,7 +2,7 @@
 import { SerialRemote, BleRemote, parseScreen, Picture } from './lib/remote.js';
 import { androidProgrammer, attachAndroidRadio, AndroidRadioLink } from './lib/android-link.js';
 import { Player } from './lib/audio.js';
-import { awaitingRestart, cancelRestart, connected, disconnected, transferLocked, updating } from './apps.js';
+import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating } from './apps.js';
 import * as tools from './tools.js';
 import * as cps from './cps.js';
 import * as make from './make.js';
@@ -168,6 +168,7 @@ async function cpsRelease() {
   document.body.classList.remove('cps-link');
   if (cpsHeard) { cpsHeard = false; if (link) $('b-listen').click(); }
   tools.resumeSettings();
+  void refreshVisibleAddons();
   if (link && !timer) { timer = setInterval(poll, link.ble ? 1000 : 200); poll(); }
 }
 // what cps.js asks of the page; it has no link of its own
@@ -522,6 +523,7 @@ function tab() {
   $('page-h').textContent = TABS[now];
   $('page-h').hidden = now === 'tools';
   document.querySelector('main')?.classList.toggle('wide', now === 'tools');   // the CPS needs the width
+  addonsShown(now === 'apps');
   tools.shown(now === 'tools');
   cps.shown(now === 'tools');
   make.shown(now === 'make');

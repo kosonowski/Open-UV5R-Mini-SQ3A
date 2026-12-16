@@ -19,11 +19,13 @@ export const sumOf = code => crc32(new TextEncoder().encode(code));
 
 // one source file -> what its card needs
 export function entry(code, path, pictures = []) {
-  const name = nameOf(code), pic = path.replace(/^.*\//, '').replace(/\.(c|cpp)$/, '.png'), cat = word(code, 'CATEGORY'), news = word(code, 'NEWS'), hw = word(code, 'MOD', 400), tried = word(code, 'MOD_TRIED', 120), rf = rfOf(code);
+  const parts = path.split('/');
+  const pic = [parts.at(-2) && parts.at(-2) + '.png', parts.at(-1).replace(/\.(c|cpp)$/, '.png')].find(p => pictures.includes(p));
+  const name = nameOf(code), cat = word(code, 'CATEGORY'), news = word(code, 'NEWS'), hw = word(code, 'MOD', 400), tried = word(code, 'MOD_TRIED', 120), rf = rfOf(code);
   if (!name) throw new Error(path + ': no USER_APP line');
   const ver = versionOf(code);
   return { name, ver, author: authorOf(code), path, code, sum: sumOf(code), title: word(code, 'TITLE') || name, cat: hw ? HW : CATS.includes(cat) && cat !== HW ? cat : 'Other', text: aboutOf(code, name).replace(/^./, c => c.toUpperCase()), rf: !!rf,
-    warn: [hw && 'Hardware mod: it needs ' + hw.replace(/[.]$/, '') + '.' + (tried ? '' : ' Not yet tried with the change on a radio.'), rf && RF_WARN, warnOf(code)].filter(Boolean).join(' '), hidden: false, news: news ? { [`${ver >> 8}.${ver & 255}`]: news } : {}, pic: pictures.includes(pic) ? 'apps/pictures/' + pic : null };
+    warn: [hw && 'Hardware mod: it needs ' + hw.replace(/[.]$/, '') + '.' + (tried ? '' : ' Not yet tried with the change on a radio.'), rf && RF_WARN, warnOf(code)].filter(Boolean).join(' '), hidden: false, news: news ? { [`${ver >> 8}.${ver & 255}`]: news } : {}, pic: pic ? 'apps/pictures/' + pic : null };
 }
 
 // of the site's copy: its code, with its manifest (mksite.py: code, or files: [{name, text}])
@@ -45,16 +47,23 @@ export async function newerOurs(site, now = Date.now(), get = (u, o) => fetch(u,
     if (kept.sha === site.sha || !kept.apps) return null;
     const pinned = site.apps.filter(a => a.pinned);
     const names = new Set(pinned.map(a => a.name));
-    const updated = kept.apps.map(a => entry(a.code, a.path, site.pictures)).filter(a => !names.has(a.name));
+    const updated = kept.apps.map(a => {
+      const app = entry(a.code, a.path, site.pictures);
+      if (!app.pic && a.picture?.startsWith(`https://raw.githubusercontent.com/${OURS.owner}/${OURS.name}/`))
+        app.pic = a.picture;
+      return app;
+    }).filter(a => !names.has(a.name));
     return { sha: kept.sha, pictures: site.pictures, apps: [...updated, ...pinned] };
   };
   let kept = null;
   try { kept = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { /* private window */ }
+  if (kept?.pictureVersion !== 1) kept = null;
   if (kept && kept.at > now - EVERY && kept.from === site.sha) return open(kept);
   try {
     const r = await fetchRepo(OURS, get, kept?.apps ? [site.sha, kept.sha] : [site.sha]);
     const older = !r.same && r.time < (site.time || 0);      // GitHub answers with an older commit for a while after a push
-    kept = { at: now, from: site.sha, sha: r.sha, apps: older ? null : r.same ? (r.sha === site.sha ? null : kept.apps) : r.apps.map(a => ({ path: a.path, code: a.code })) };
+    kept = { at: now, from: site.sha, sha: r.sha, pictureVersion: 1,
+      apps: older ? null : r.same ? (r.sha === site.sha ? null : kept.apps) : r.apps.map(({ path, code, picture }) => ({ path, code, picture })) };
     try { localStorage.setItem(STORE, JSON.stringify(kept)); } catch { /* full, or a private window */ }
     return open(kept);
   } catch { return null; }

@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- Katalog dodatków odczytuje listę z połączonego radia przy wejściu i przyciskiem **Odśwież z radia**. Ma też widok listy, uzupełnione podglądy i polskie opisy. Dodatek **Motywy** ma krótszy tytuł na stronie.
 - W widoku z dużą nazwą kanału górny wiersz VFO pokazuje częstotliwość także w wybranej strefie. Podczas nadawania na przemienniku widać częstotliwość TX, a po zwolnieniu PTT wraca RX.
 - Po wstrzymaniu Multiwatch radio wyświetla czerwony komunikat i podpowiedź **EXIT** po prawej. Po zapisie kanałów lub stref przez programator od razu odświeża listę skanowania.
 - Instalator wyróżnia sekcję **Ustawienia zaawansowane** i domyślnie ją zwija.

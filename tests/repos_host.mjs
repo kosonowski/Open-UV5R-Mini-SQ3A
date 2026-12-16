@@ -66,9 +66,13 @@ Object.assign(FILES, {
   'eight/eight.c': plain('EIGHT'), 'eight/manifest.json': JSON.stringify({ name: 'EIGHT', version: '1.0', author: 'octocat' }),
   'nine/nine.c': plain('NINE'), 'nine/manifest.json': JSON.stringify({ name: 'NINE', version: '1.0', author: '@octocat/../x' }),
 });
+FILES['four/manifest.json'] = JSON.stringify({ ...JSON.parse(FILES['four/manifest.json']), picture: 'screen.png' });
+FILES['four/screen.png'] = '';
 r = await fetchRepo(parseRepo('me/apps'), github());
 check(r.apps.map(a => a.name).join() === 'FOUR,SEVEN' && r.apps[0].ver === 0x203 && r.apps[0].about.startsWith("Says 'four'"), 'with a manifest: ' + JSON.stringify(r.apps.map(a => [a.name, a.ver, a.about])));
 check(r.apps[0].code.startsWith(plain('FOUR')) && /APP_TITLE "Four"\n/.test(r.apps[0].code) && /APP_CATEGORY "Games"\n/.test(r.apps[0].code) && /APP_QUIET 1\n/.test(r.apps[0].code), 'its lines are after the source');
+check(r.apps[0].picture === `https://raw.githubusercontent.com/me/apps/${'c'.repeat(40)}/four/screen.png` &&
+  r.apps[1].picture === undefined, 'the preview uses the manifest file from the same commit, when present');
 check(r.apps[0].author === '@octo-cat' && cardOf(r.apps[0].code, 'four/four.c').author === '@octo-cat' && r.apps[1].author === '' && cardOf(r.apps[1].code, 'seven/seven.c').author === '', 'the author, for the card; none without one');
 check(r.skipped.map(s => s.path).sort().join() === 'eight/eight.c,five/five.c,huge.c,nine/nine.c,six/six.c', 'a wrong name or author, damaged JSON: left out: ' + JSON.stringify(r.skipped));
 
