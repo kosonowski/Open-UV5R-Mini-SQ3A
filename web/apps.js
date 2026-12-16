@@ -1,7 +1,7 @@
 // The Apps tab of remote.html: every app there is, with or without a radio; what is in the connected radio, what has an
 // update, adding and removing, and the system's own update. remote.js owns the link and calls connected() and
 // disconnected(). See docs/PATCH-UPDATE.md.
-import { buildFirmware } from './lib/build.js';
+import { buildFirmware } from './lib/build.js?v=1.43';
 import { loadIndex, loadVersion, buildName, versionLabel, radioVersionLabel, isSq3aRelease, latestSq3a, recentVersionOptions } from './lib/versions.js';
 import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
@@ -9,11 +9,11 @@ import { loadMarket, fetchApp, shelf } from './lib/market.js';
 import { roomOf, verText, systemOf, sectorSum, headOf } from './lib/patch.js';
 import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, marketFits, repeaterCatalogueUpdate, CATS, HW } from './lib/ours.js';
 import { buildOwn, withApp } from './lib/ownbuild.js';
-import { systemNews, appNews } from './lib/news.js';
+import { systemNews, appNews } from './lib/news.js?v=1.43';
 import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
 import { KINDS } from './lib/ufw.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, inSlot, bye, compare, install, commitOf, firmwareUpgrade } from './lib/updater.js';
-import { t, textIn } from './lib/remote-locale.js';
+import { t, textIn } from './lib/remote-locale.js?v=1.43';
 import { androidProgrammer } from './lib/android-link.js';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { language, number } from './lib/locale.js';

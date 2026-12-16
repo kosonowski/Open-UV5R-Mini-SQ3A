@@ -2,14 +2,14 @@
 import { SerialRemote, BleRemote, parseScreen, Picture } from './lib/remote.js';
 import { androidProgrammer, attachAndroidRadio, AndroidRadioLink } from './lib/android-link.js';
 import { Player } from './lib/audio.js';
-import { awaitingRestart, cancelRestart, connected, disconnected, updating } from './apps.js';
+import { awaitingRestart, cancelRestart, connected, disconnected, updating } from './apps.js?v=1.43';
 import * as tools from './tools.js';
 import * as cps from './cps.js';
 import * as make from './make.js';
 import * as sources from './sources.js';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
-import { initRemoteLocale, t } from './lib/remote-locale.js';
+import { initRemoteLocale, t } from './lib/remote-locale.js?v=1.43';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 
 initRemoteLocale();

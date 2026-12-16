@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-16T08:37:00Z', text: 'Startup screen adds the project logo and direct VFO' },
   { at: '2026-12-16T08:05:04Z', text: 'Larger, scrolling radio menu text and a Reverse indicator' },
   { at: '2026-12-16T08:05:04Z', text: 'A/B returns to VFO-A during Multiwatch reception on B' },
   { at: '2026-12-16T08:05:04Z', text: 'Polish characters on the installation progress screen' },

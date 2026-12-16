@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  "Startup screen adds the project logo and direct VFO": "Ekran startowy z logo projektu lub od razu VFO",
   "Larger, scrolling radio menu text and a Reverse indicator": "Duży tekst menu z przewijaniem oraz wskaźnik Reverse",
   "A/B returns to VFO-A during Multiwatch reception on B": "A/B wraca na VFO-A podczas odbioru Multiwatch na B",
   "Polish characters on the installation progress screen": "Polskie znaki na ekranie postępu instalacji",

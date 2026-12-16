@@ -1,15 +1,15 @@
 // The page: pick the radio and files, the switches, build, check, flash. See docs/WEB-FLASHER.md.
 import { KINDS, sha256, prepareImage, needsRescueWarning, RESCUE_WARNING, ufwcheck, applyPatch, checkImage } from './lib/ufw.js';
 import { PROG_BAUD, PIC_BYTES, writePicture, readPicture, pictureFrom, drawRgb565, BLANK_PICTURE } from './lib/radio.js';
-import { buildFirmware } from './lib/build.js';
+import { buildFirmware } from './lib/build.js?v=1.43';
 import { fetchStock, fetchPatch, SOURCES } from './lib/fetchstock.js';
-import { loadIndex, loadVersion, installerSha, buildName, versionLabel, isSq3aRelease, recentVersionOptions } from './lib/versions.js';
+import { loadIndex, loadVersion, installerSha, buildName, versionLabel, isSq3aRelease, recentVersionOptions } from './lib/versions.js?v=1.43';
 import { cfgCode } from './lib/cfg.js';
 import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
-import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js';
+import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=1.43';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 
 initFlashLocale();

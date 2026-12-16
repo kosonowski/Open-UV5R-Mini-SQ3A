@@ -1,7 +1,7 @@
 import { initLocale, language } from './locale.js';
 import page from './remote-page-pl.js';
-import messages from './remote-messages-pl.js';
-import systemNotes from './system-news-pl.js';
+import messages from './remote-messages-pl.js?v=1.43';
+import systemNotes from './system-news-pl.js?v=1.43';
 
 const attributes = {
   'For example Multiwatch or DTMF': 'Np. Multiwatch lub DTMF',
