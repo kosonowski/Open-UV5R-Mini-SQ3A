@@ -1,6 +1,6 @@
 // Apps from other repositories (web/lib/repos.js), with a made-up GitHub; nothing is fetched.
 //   node tests/repos_host.mjs
-import { newerOurs, repeaterCatalogueUpdate, entry as cardOf } from '../web/lib/ours.js';
+import { newerOurs, repeaterCatalogueUpdate, shelfVersion, entry as cardOf } from '../web/lib/ours.js';
 import { parseRepo, repoName, repoUrl, sameRepo, fetchRepo, stateOf, aboutOf } from '../web/lib/repos.js';
 import { splitFiles } from '../web/lib/appfiles.js';
 
@@ -15,6 +15,14 @@ check(repoName(parseRepo('https://github.com/a/b/tree/dev/radio/apps')) === 'a/b
 check(sameRepo(parseRepo('A/B'), parseRepo('https://github.com/a/b')), 'the same one, other letters');
 for (const t of ['', 'x', 'https://gitlab.com/a/b', 'ftp://github.com/a/b', 'a/..', 'a/b/issues', 'a b/c', 'https://github.com/a/b/tree/dev/../..', '-a/b', 'a/b/tree/x%2Fy'])
   check(throws(t) !== '', `refused: "${t}": ${throws(t)}`);
+
+const shelves = { versions: [
+  { sha: 'newer', layout: 4, api: 0x100dc, extra: [] },
+  { sha: 'other layout', layout: 3, api: 0x100d0, extra: [] },
+  { sha: 'supported', layout: 4, api: 0x100d4, extra: [] },
+] };
+check(shelfVersion(shelves, { layout: 4, api: 0x100d4 })?.sha === 'supported', 'the shelf uses a catalogue matching the radio layout and API');
+check(shelfVersion(shelves, { layout: 4, api: 0x100d3 }) === null, 'the shelf does not offer a newer API to the radio');
 
 const catalogue = { pinned: true, name: 'REPEATERS', ver: 0x101, sum: 42 };
 const version = { extra: [{ name: 'REPEATERS', sum: 42 }] };

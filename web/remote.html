@@ -194,6 +194,22 @@
   <progress id="cps-connect-progress" max="1" value="0" aria-label="Radio import progress" aria-describedby="cps-connect-msg"></progress>
 </section>
 <div id="cps-import-live" class="radio-import-live" role="status" aria-atomic="true"></div>
+<dialog id="a-radio-approval" class="cps-dialog" aria-labelledby="a-approval-title" aria-describedby="a-approval-detail">
+  <h2 id="a-approval-title" data-i18n="a-approval-title">Confirm on the radio</h2>
+  <p id="a-approval-detail" data-i18n="a-approval-detail">Press MENU on the radio to continue or EXIT on the radio to cancel.</p>
+  <div class="actions">
+    <button id="a-approval-hide" type="button" autofocus data-i18n="a-approval-hide">Hide this message</button>
+  </div>
+</dialog>
+<section id="a-activity" class="radio-import fw-activity" aria-labelledby="a-stage" hidden>
+  <div class="radio-import-head">
+    <h2 id="a-stage" role="status"></h2>
+    <span id="a-percent" aria-hidden="true"></span>
+    <button id="a-activity-close" type="button" class="link" data-i18n="cps-import-close" hidden>Close</button>
+  </div>
+  <p id="a-activity-instruction" hidden></p>
+  <progress id="abar" max="1" aria-labelledby="a-stage" hidden></progress>
+</section>
 <main class="wrap">
 <aside id="install" class="install" hidden>
   <p id="i-text"></p>
@@ -246,13 +262,6 @@
       </details>
       <div id="a-system-feedback">
         <div id="a-feedback">
-          <div id="a-activity" class="fw-activity" hidden>
-            <div class="fw-stage">
-              <p id="a-stage" role="status"></p>
-              <span id="a-percent" aria-hidden="true"></span>
-            </div>
-            <progress id="abar" max="1" aria-labelledby="a-stage" hidden></progress>
-          </div>
           <p id="amsg" class="msg" aria-live="polite"></p>
           <details id="a-transfer-details" hidden>
             <summary data-i18n="a-update-log">Technical details</summary>
@@ -312,6 +321,8 @@
         <button id="a-all" type="button" hidden data-i18n="a-all">Select updates</button>
         <button id="a-every" type="button" hidden data-i18n="a-every">Install others</button>
       </div>
+      <p id="a-catalogue-status" class="small" role="status" hidden></p>
+      <button id="a-read-again" class="link" type="button" data-i18n="a-read-again" hidden>Retry the add-on check</button>
       <div class="filters">
         <input id="a-search" type="search" placeholder="Search apps" aria-label="Search apps">
         <select id="a-category" aria-label="App category"></select>
@@ -326,7 +337,7 @@
     <div id="a-cart" class="cart" hidden>
       <span id="a-cart-text"></span>
       <button id="a-clear" type="button" data-i18n="a-clear">Clear</button>
-      <button id="a-apply" type="button" class="primary" data-i18n="a-apply">Apply</button>
+      <button id="a-apply" type="button" class="primary" data-i18n="a-apply">Send changes to the radio</button>
     </div>
   </section>
 

@@ -323,21 +323,12 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 .fw-changes ul { margin-block: .35rem 0; padding-inline-start: 1.1rem; }
 .fw-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem .5rem; }
 .fw-actions button { min-height: 2.75rem; }
-.fw-activity { display: grid; gap: .55rem; padding: .85rem; margin-block: 1rem .5rem;
-  background: var(--paper); border: 1px solid var(--rule); border-radius: .55rem; }
-.fw-stage { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; font-weight: 650; }
-#a-stage { margin: 0; overflow-wrap: anywhere; }
-#a-percent { font-variant-numeric: tabular-nums; color: var(--accent); }
-.fw-activity[data-state="good"] { border-color: var(--ok); }
-.fw-activity[data-state="bad"] { border-color: var(--bad); }
-#abar { display: block; height: .75rem; border-radius: 999px; overflow: hidden; }
-#abar[value] { appearance: none; border: 0; background: var(--rule); color: var(--accent); }
-#abar[value]::-webkit-progress-bar { background: var(--rule); }
-#abar[value]::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
-#abar[value]::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
-@media (prefers-reduced-motion: no-preference) {
-  #abar[value]::-webkit-progress-value { transition: width .16s ease-out; }
-}
+#a-stage { overflow-wrap: anywhere; }
+body:has(#a-radio-approval[open]) #a-activity { visibility: hidden; }
+.fw-activity[data-state="good"] { --import-tone: var(--ok); }
+.fw-activity[data-state="bad"] { --import-tone: var(--bad); }
+.fw-activity progress:not([value]) { appearance: auto; }
+#a-catalogue-status { margin-block: .4rem; }
 #a-system > details { margin-block-start: .65rem; }
 #a-transfer-details { margin-block-start: .65rem; }
 #a-system summary, #a-transfer-details summary, .app-storage summary { cursor: pointer; color: var(--accent); font-weight: 600; }

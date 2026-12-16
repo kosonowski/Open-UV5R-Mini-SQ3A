@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Katalog **Dodatki** sprawdza zgodność z radiem przed importem danych. Instalacja i usuwanie pokazują okno z instrukcją potwierdzenia na radiu, a pasek postępu pozostaje widoczny przy przewijaniu. Komunikat po odczycie sam znika. Karta **Przemienniki** ma powiększany zrzut ekranu po polsku i angielsku.
+
 - **Przemienniki** skanują całą bazę lub wybrane okręgi. Skan wznawia się po ustawionym czasie, a tryb inteligentny częściej sprawdza ostatnio odebrane pozycje. Po zaniku nośnej można odpowiedzieć przez PTT lub wybrać VFO albo zapis do pamięci.
 
 - Lupa oznacza zwykłe skanowanie. Kolor **MW** na górnej belce wskazuje skanowanie, odbiór, nadawanie, oczekiwanie na wznowienie lub pauzę.

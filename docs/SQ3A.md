@@ -276,7 +276,7 @@ Przy włączonym **SYSTEM → DŹWIĘK KLAWISZY** opcja **TYP DŹWIĘKU KLAW.** 
 
 ## APRS dla Polski
 
-APRS SQ3A 1.7 to osobny moduł. Źródła, manifest i licencja są w [apps/sq3a/aprs](../apps/sq3a/aprs/). W przeglądarce otwórz **Dodatki**, wyszukaj **APRS SQ3A**, połącz radio i wybierz **Zainstaluj → Zastosuj**. Po instalacji otwórz na radiu **MENU → APLIKACJE → APRS**. Modulacja **APRS** pojawia się po zainstalowaniu modułu.
+APRS SQ3A 1.7 to osobny moduł. Źródła, manifest i licencja są w [apps/sq3a/aprs](../apps/sq3a/aprs/). W przeglądarce otwórz **Dodatki**, wyszukaj **APRS SQ3A**, połącz radio i wybierz **Zainstaluj → Wyślij zmiany do radia**. Po instalacji otwórz na radiu **MENU → APLIKACJE → APRS**. Modulacja **APRS** pojawia się po zainstalowaniu modułu.
 
 - W samodzielnej aplikacji **APRS → `*` → FREQ → MENU** wybierz **PL/EU 144.800** albo **AUTO REGION** klawiszami góra/dół, lub wpisz częstotliwość w MHz. Zatwierdź przez MENU, a następnie wyjdź z ustawień, aby przestroić odbiornik.
 - W **Remote → Tools → APRS FREQUENCY** przy zamkniętej aplikacji wpisz `PL/EU`, `AUTO` lub częstotliwość od 130 do 520 MHz. Ustawienie jest wspólne z aplikacją APRS 1.6. Pola regionu i blokady nadawania zachowują własne znaczenie.

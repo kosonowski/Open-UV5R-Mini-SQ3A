@@ -190,12 +190,11 @@ function showImport(phase, title, detail) {
   importNotice.dataset.phase = phase;
   importNotice.hidden = false;
   importLive.textContent = `${title}. ${detail}`;
-  if (phase === 'good') importHideTimer = setTimeout(() => {
-    if (!importNotice.matches(':focus-within')) hideImport();
-  }, 6000);
+  if (phase === 'good') importHideTimer = setTimeout(hideImport, 3500);
 }
 
 importClose.addEventListener('click', hideImport);
+document.addEventListener('radio-update-start', hideImport);
 
 async function importOnConnect(l) {
   if (androidProgrammer && location.hash === '#updates') return;
@@ -234,17 +233,19 @@ async function importOnConnect(l) {
   }
   if (link !== l) return;
   const success = result?.kind === 'good';
+  if (importDialog.open) importDialog.close();
   showImport(success ? 'good' : 'bad', t(success ? "Download complete" : "Download failed"),
     result?.text ?? t("Could not read the radio data. Check the connection and try again."));
 }
 
 async function finishConnection(l, afterUpdate = false) {
-  try { if (!afterUpdate) await importOnConnect(l); }
+  try { await connected(l, restarted, afterUpdate ? null : () => importOnConnect(l)); }
   finally {
     if (link === l) {
       if (!timer) timer = setInterval(poll, l.ble ? 1000 : 200);
       poll();
-      connected(l, restarted).finally(() => { make.linkChanged(); sources.render(); });
+      make.linkChanged();
+      sources.render();
       tools.connected(l);
     }
   }

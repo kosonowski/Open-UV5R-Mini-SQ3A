@@ -14,7 +14,7 @@
 
 ## Katalog aplikacji {#the-apps-page}
 
-Połącz radio przez przewód lub BLE. Katalog pokazuje moduły obecne, dostępne i wymagające aktualizacji. Wybierz pozycje i użyj **Zastosuj**. Szczegóły opisuje [Aktualizacja systemu i aplikacji](updates.md).
+Połącz radio przez przewód lub BLE. Katalog pokazuje moduły obecne, dostępne i wymagające aktualizacji. Wybierz pozycje i użyj **Wyślij zmiany do radia**. Szczegóły opisuje [Aktualizacja systemu i aplikacji](updates.md).
 
 ## Programator kanałów i stref {#the-cps-channels-and-zones}
 

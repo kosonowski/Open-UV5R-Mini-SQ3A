@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The **Add-ons** catalogue checks radio compatibility before importing data. Installing or deleting add-ons opens instructions for confirming on the radio, and transfer progress stays visible while scrolling. The import notice closes automatically after a successful read. **Repeaters** has an enlargeable screenshot in both languages.
+
 - **Repeaters** can scan the whole catalogue or selected districts, resume after a configurable delay and revisit recently heard repeaters more often. After the carrier drops, use PTT to reply, or open the menu to assign the repeater to a VFO or save it to memory.
 
 - The magnifier marks ordinary scanning. The **MW** badge changes colour for scanning, receiving, transmitting, waiting to resume, and pause.

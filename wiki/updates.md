@@ -15,7 +15,7 @@ Open [Updates](../remote.html?lang=en#updates) to choose and install firmware. T
 1. Connect the radio over the cable, or over Bluetooth with BT SERIAL, and open
    [Add-ons](../remote.html?lang=en#apps).
 2. The page shows the apps the radio has, the ones it can take, and the ones with a newer version.
-3. Pick what you want and press Apply. After you confirm, the radio writes the modules and restarts.
+3. Pick the changes and press **Send changes to the radio**. When the browser asks for confirmation, press `MENU` on the radio. Transfer progress remains visible while you scroll. The radio restarts after saving the changes.
 
 An app can also be deleted on the radio: hold `EXIT` on it in the APPS or BLUETOOTH menu until
 `DELETE?` shows, then press `MENU`. A deleted built-in app comes back with a full cable update, or with

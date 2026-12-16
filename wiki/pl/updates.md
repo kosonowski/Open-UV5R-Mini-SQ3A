@@ -9,8 +9,8 @@ Na stronie [Aktualizacje](../remote.html?lang=pl#updates) wybierz wersję oprogr
 ## Instalowanie i usuwanie modułów {#install-update-and-delete-apps}
 
 1. Połącz radio i otwórz [Dodatki](../remote.html?lang=pl#apps).
-2. Zaznacz moduły do dodania, zaktualizowania lub usunięcia i wybierz **Zastosuj**.
-3. Po potwierdzeniu operacji radio zapisuje moduły i uruchamia się ponownie.
+2. Zaznacz moduły do dodania, zaktualizowania lub usunięcia i wybierz **Wyślij zmiany do radia**.
+3. Gdy przeglądarka wyświetli potwierdzenie, naciśnij {{MENU}} na radiu. Pasek postępu pozostaje widoczny podczas przewijania. Po zapisaniu zmian radio uruchomi się ponownie.
 
 Moduł możesz usunąć również w menu **APLIKACJE** lub **BLUETOOTH**. Przytrzymaj {{EXIT}} na pozycji i potwierdź przez {{MENU}}. Moduł wbudowany można odzyskać razem z pełnym obrazem lub zainstalować osobno, jeśli katalog ma jego zgodną wersję.
 
