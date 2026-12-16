@@ -248,6 +248,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] MENU: BANDWIDTH, MODULATION, SCAN MODE, TSCAN SAVE, RX TONE and TX TONE step through all values, both ways
 - [ ] AM FIX (SYSTEM): airband, near and far stations, on and off: which sounds better; the squelch still opens and closes; the S-meter doesn't jump
 - [ ] SQ3A main screen: check S-units and dBm with known RF input levels on VHF/UHF. Confirm that the reading follows the receiving side in Dual Watch and Multiwatch and clears when the signal goes away or during TX.
+- [ ] In each thick S-meter layout, check that the fill stays green through S9 and turns to the same colour as the thin scale above S9.
 - [ ] With S-meter enabled, check the dimmed scale on both VFOs while idle, while changing A/B, and on the quiet side during RX or TX. Check that the microphone meter still replaces the scale on the transmitting side.
 - [ ] SQ3A 1.0.26 on NRF and NRFB. Vary a steady carrier through −100/−99 and −84/−83 dBm. Check that the digits and bars update without a blank row or leftover digits. On a continuous B signal, watch several priority checks of A. Confirm B stays readable until A takes over or the B signal ends.
 - [ ] SQ3A 1.0.27 on NRF and NRFB. Open SIGNAL METER 1.3. Check −66 to −65 dBm with S9+20 and −100 to −99 dBm. Hold a signal for more than 13 seconds. Look for clipped letters, flashing or a stalled history. Reset the peak with F then UP and check that one bright marker remains inside the track. Toggle the tone with *.

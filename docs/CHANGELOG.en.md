@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## S.1.49 · 16 December 2026
+
+- The home page carousel shows 41 radio screens in eight categories with short captions. The firmware overview gives practical examples.
+
 - The thick S-meter fills green through S9 and uses the same color as the thin scale above S9.
 
 - **Visit statistics** lets visitors opt in to UV‑5R Mini page view measurement in SQ3A Statistics and withdraw their choice.

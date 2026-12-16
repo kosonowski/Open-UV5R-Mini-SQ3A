@@ -2,6 +2,10 @@
 
 ## Niewydane
 
+## S.1.49 · 16 grudnia 2026
+
+- Karuzela na stronie głównej pokazuje 41 widoków radia w ośmiu kategoriach. Przy zrzutach zostały krótkie podpisy. Opis funkcji firmware zawiera przykłady użycia.
+
 - Gruby S-metr jest zielony do S9 włącznie. Powyżej S9 używa tego samego koloru co cienka skala.
 
 - Menu **Statystyki odwiedzin** pozwala dobrowolnie włączyć pomiar odsłon UV‑5R Mini w panelu SQ3A Statistics i wycofać zgodę.
