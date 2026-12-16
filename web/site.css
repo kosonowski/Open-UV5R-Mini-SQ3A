@@ -580,10 +580,14 @@ body:has(#a-radio-approval[open]) #a-activity { visibility: hidden; }
   border: 1px solid var(--rule); border-radius: .8rem; }
 .addon-updates h2 { margin: 0 0 .65rem; font-size: 1.25rem; }
 .addon-updates p { margin: 0; }
-.addon-updates ul { list-style: none; padding: 0; margin: 0 0 .85rem; }
-.addon-updates li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .65rem 0;
+.addon-update-list { list-style: none; padding: 0; margin: 0 0 .85rem; }
+.addon-update-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .65rem 0;
   border-bottom: 1px solid var(--rule); }
-.addon-updates .addon-update-version { color: var(--muted); font-variant-numeric: tabular-nums; }
+.addon-update-list .addon-update-version { color: var(--muted); font-variant-numeric: tabular-nums; }
+.addon-update-actions { justify-content: flex-start; }
+.addon-update-actions:has(> :not([hidden])) { margin-block-start: .55rem; }
+.addon-update-actions:not(:has(> :not([hidden]))) { display: none; }
+#a-after-system-list { max-height: min(38dvh, 18rem); overflow: auto; }
 .app-storage { padding: .6rem 0; }
 .app-storage .slot-bar { margin-block-start: .65rem; }
 .app-catalogue { margin-block-start: 1.35rem; }

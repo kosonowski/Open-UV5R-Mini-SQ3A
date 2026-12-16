@@ -158,7 +158,7 @@
     .remote-page .hint { display: none; }
   }
 </style>
-<link rel="stylesheet" href="site.css?v=radio-diagnostics">
+<link rel="stylesheet" href="site.css?v=addon-updates">
 <link rel="stylesheet" href="screenshot-preview.css">
 <script src="theme.js"></script>
 </head>
@@ -187,6 +187,15 @@
       <button value="skip" autofocus data-i18n="cps-connect-skip">Skip</button>
       <button value="read" class="primary" data-i18n="cps-connect-read">Import data</button>
     </div>
+  </form>
+</dialog>
+<dialog id="a-after-system" class="cps-dialog" aria-labelledby="a-after-system-title" aria-describedby="a-after-system-text">
+  <h2 id="a-after-system-title" data-i18n="a-after-system-title">Add-on updates are available</h2>
+  <p id="a-after-system-text" data-i18n="a-after-system-text">The firmware update is complete. Install these add-on updates now? Confirm the installation with MENU on the radio.</p>
+  <ul id="a-after-system-list" class="addon-update-list"></ul>
+  <form method="dialog" class="actions">
+    <button type="submit" value="later" data-i18n="a-after-system-later" autofocus>Later</button>
+    <button id="a-after-system-install" type="button" class="primary" data-i18n="a-after-system-install">Update add-ons</button>
   </form>
 </dialog>
 <section id="cps-connect-state" class="radio-import" aria-labelledby="cps-import-title" hidden>
@@ -280,8 +289,12 @@
     <section class="addon-updates" aria-labelledby="a-available-title">
       <h2 id="a-available-title" data-i18n="addon-updates">Available add-on updates</h2>
       <p id="a-available-status" class="small"></p>
-      <ul id="a-available-list" hidden></ul>
-      <a id="a-view-app-updates" href="#apps" class="button" data-i18n="view-addon-updates" hidden>Review updates in Add-ons</a>
+      <ul id="a-available-list" class="addon-update-list" hidden></ul>
+      <div class="actions addon-update-actions">
+        <button id="a-install-app-updates" type="button" class="primary" data-i18n="a-after-system-install" hidden disabled>Update add-ons</button>
+        <a id="a-view-app-updates" href="#apps" class="button" data-i18n="view-addon-updates" hidden>Review updates in Add-ons</a>
+      </div>
+      <div id="a-addon-update-feedback"></div>
     </section>
   </section>
 
@@ -662,6 +675,6 @@
 
 <div class="sheet-back" id="sheet-back" hidden></div>
 <button type="button" id="focus-exit" aria-label="Leave full screen">&times;</button>
-<script type="module" src="remote.js?v=radio-diagnostics"></script>
+<script type="module" src="remote.js?v=addon-updates"></script>
 </body>
 </html>

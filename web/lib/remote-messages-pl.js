@@ -1,5 +1,6 @@
 // Polish display text for the radio workspace.
 export default {
+  "Update add-ons ({0})": "Zaktualizuj dodatki ({0})",
   "Diagnostics": "Diagnostyka",
   "Bluetooth connected": "Połączono przez Bluetooth",
   "Cable connected": "Połączono przez przewód",
@@ -287,7 +288,7 @@ export default {
   "Radio reconnected": "Radio ponownie połączone",
   "Firmware update confirmed": "Aktualizacja oprogramowania potwierdzona",
   "Firmware and repeater catalogue updated": "Zaktualizowano oprogramowanie i bazę przemienników",
-  "Update the repeater catalogue in Add-ons.": "Zaktualizuj bazę przemienników w zakładce Dodatki.",
+  "The repeater catalogue update is still available.": "Aktualizacja bazy przemienników jest jeszcze dostępna.",
   "UPDATE REPEATER CATALOG": "AKTUALIZACJA BAZY RPT",
   "The radio is running a different firmware build": "Radio uruchomiło inną wersję oprogramowania",
   "Restart could not be confirmed": "Brak potwierdzenia ponownego uruchomienia",

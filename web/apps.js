@@ -26,7 +26,7 @@ const BASE = new URL('.', import.meta.url).href;
 const transfer = transferScreen(language);
 let link = null, have = null, index = null, market = null, version = null, busy = false, own = null, ours = [];
 let after = () => {};                    // what to do when the radio restarts (remote.js)
-let restart = null;
+let restart = null, addonOfferSession = null;
 let connectionSetup = false, infoError = false, selectedApps = '';
 let catalogueVisible = false, catalogueCheck = null, lastAddonRead = 0;
 let stageTimer;
@@ -140,9 +140,9 @@ const displayVersion = v => {
   const ref = releaseRef(v.sha) || commit(v.sha);
   return ref ? versionLabel(ref) : v.name || versionLabel(v);
 };
-function apps() {
-  const h = here(), v = version && commit(version.sha);
-  const std = shelf(version, have, !!(h && v && h.time >= v.time));
+function apps(appVersion = version) {
+  const h = here(), v = appVersion && commit(appVersion.sha);
+  const std = shelf(appVersion, have, !!(h && v && h.time >= v.time));
   // some of ours are a part of older versions: those count while the radio has no room for apps in the external flash
   const here_ = have ? !!have.shelf : !!shelfVersion(market, null), mine = ourRows(ours, market, have)
     .filter(o => o.name !== 'NEAR RPTRS' && (!o.hidden || o.mod || SHOW_MODS))
@@ -151,12 +151,12 @@ function apps() {
     : [...std.filter(x => !(x.state === 'unknown' && mine.some(o => o.name === x.name))), ...mine.filter(o => !std.some(x => x.name === o.name && x.state !== 'unknown'))];
 }
 // the chosen ones as they go to the radio, in order; gone: what is deleted first
-async function getApps(list, gone = []) {
+async function getApps(list, gone, appVersion) {
   let now = { ...have, mods: have.mods.filter(m => !gone.includes(m)), ext: have.ext.filter(m => !gone.includes(m)), all: have.all.filter(m => !gone.includes(m)) };
   if (now.shelf) now.shelf = { ...now.shelf, free: now.shelf.of - now.ext.reduce((a, m) => a + m.sectors, 0) };
   const out = [];
   for (const x of list) {
-    if (!x.ours) { out.push(await fetchApp(BASE, version.sha, x.app)); continue; }
+    if (!x.ours) { out.push(await fetchApp(BASE, appVersion.sha, x.app)); continue; }
     const v = shelfVersion(market, have);
     let m = await fetchOurs(BASE, v, x, now);
     if (!m) {
@@ -322,9 +322,11 @@ function category(name) {
   return name === 'Listen' && language === 'pl' ? 'Odbiór' : t(name);
 }
 
-function showAddonUpdates(updates) {
-  const list = $('a-available-list'), status = $('a-available-status');
-  const rows = updates.map(x => {
+const newerInstalledAddons = appVersion => apps(appVersion).filter(x =>
+  x.mod && hasAddonUpdate(x) && (!x.mod.ver || !x.app.ver || x.app.ver > x.mod.ver));
+
+function addonUpdateRows(updates) {
+  return updates.map(x => {
     const line = el('li');
     const installed = verText(x.mod?.ver), next = verText(x.app.ver);
     const version = installed && next ? `${installed} → ${next}` : next || '';
@@ -333,12 +335,23 @@ function showAddonUpdates(updates) {
     if (x.state === 'old') line.append(el('span', 'badge old', t("Needs newer system")));
     return line;
   });
-  list.replaceChildren(...rows);
-  list.hidden = !rows.length;
-  $('a-view-app-updates').hidden = !rows.length;
-  status.hidden = !!rows.length;
-  status.textContent = !have ? t('Connect the radio to check for add-on updates.')
-    : !version ? t('The app catalogue is unavailable.') : t('No newer versions of installed add-ons.');
+}
+
+function showAddonUpdates(locked) {
+  const appVersion = defaultApps(), updates = newerInstalledAddons(appVersion);
+  const list = $('a-available-list'), status = $('a-available-status'), install = $('a-install-app-updates');
+  const count = updates.filter(x => x.state === 'update').length;
+  list.replaceChildren(...addonUpdateRows(updates));
+  list.hidden = !updates.length;
+  $('a-view-app-updates').hidden = !updates.length;
+  install.hidden = !count;
+  install.disabled = locked;
+  if (count) install.textContent = t('Update add-ons ({0})', count);
+  status.hidden = !!updates.length && !infoError;
+  status.textContent = connectionSetup || restart ? t('Reading installed add-ons…')
+    : infoError ? t('The radio is connected, but its add-on list could not be read.')
+    : !have ? t('Connect the radio to check for add-on updates.')
+    : !appVersion ? t('The app catalogue is unavailable.') : t('No newer versions of installed add-ons.');
 }
 
 function renderCatalogue(box, rows) {
@@ -438,7 +451,7 @@ function render() {
   $('a-every').disabled = locked;
   $('a-every').textContent = t("Install others ({0})", free.length);
   showNews(have ? newsOf({ ...target, ups: [] }) : []);
-  showAddonUpdates(updates.filter(x => !x.mod?.ver || !x.app.ver || x.app.ver > x.mod.ver));
+  showAddonUpdates(locked);
   // what waits
   const n = picked.size, adds = [...picked.values()].filter(v => v === 'add').length;
   $('a-cart').hidden = !n || !have || locked;
@@ -482,6 +495,7 @@ async function run(hostId, fn) {
   try { await awake?.release(); } catch { /* */ }
   if (!restart) transfer.end();
   busy = false; render();
+  showAddonOffer();
 }
 
 async function menu(session, system, n, label, notes = []) {
@@ -544,19 +558,36 @@ function addonsMatch(radio, { mods, removed }) {
   }) && removed.every(mod => !installed(mod));
 }
 
-// the picked changes: deletes first, then the rest, one restart
-const apply = () => run('a-app-feedback', async (session, radio) => {
-  const list = apps().filter(x => picked.has(x.id));
-  if (!list.length) return;
-  const gone = list.filter(x => picked.get(x.id) === 'remove').map(x => x.mod), add = list.filter(x => picked.get(x.id) === 'add');
+// Both views use the same path for preparation, radio confirmation and verification after restart.
+async function installAppChanges(session, radio, appVersion, add, gone = []) {
+  const count = add.length + gone.length;
+  if (!count) return;
   stage(t("Getting the apps…"));
-  const mods = await getApps(add, gone);
-  await menu(session, false, list.length, list.length === 1 ? (gone.length ? 'DELETE ' : '') + list[0].name : mods.length ? displayVersion(version) : 'DELETE APPS', mods.length ? newsOf({ system: false, ups: add }, radioLocale()) : gone.length > 1 ? gone.map(m => m.name) : []);
+  const mods = await getApps(add, gone, appVersion);
+  let label = 'DELETE APPS';
+  if (count === 1) label = add.length ? add[0].name : 'DELETE ' + gone[0].name;
+  else if (mods.length) label = appVersion ? displayVersion(appVersion) : 'UPDATE APPS';
+  const notes = mods.length ? newsOf({ system: false, ups: add }, radioLocale()) : gone.length > 1 ? gone.map(m => m.name) : [];
+  await menu(session, false, count, label, notes);
   stage(mods.length ? t('Preparing the transfer…') : t('Removing apps…'));
   msg(mods.length ? t("Sending. Keep the radio on.") : t("Deleting."));
   await install(session, radio, null, { ...transferOptions, system: false, mods, removes: gone, progress: bar,
     finalize: finalizeUpdate(session, { mods, removed: gone }) });
+}
+
+const apply = () => run('a-app-feedback', (session, radio) => {
+  const list = apps().filter(x => picked.has(x.id));
+  const gone = list.filter(x => picked.get(x.id) === 'remove').map(x => x.mod);
+  const add = list.filter(x => picked.get(x.id) === 'add');
+  return installAppChanges(session, radio, version, add, gone);
 });
+
+function installAddonUpdates() {
+  const appVersion = defaultApps();
+  const add = newerInstalledAddons(appVersion).filter(x => x.state === 'update');
+  if (add.length) return run('a-addon-update-feedback', (session, radio) =>
+    installAppChanges(session, radio, appVersion, add));
+}
 
 // apps of people's own (make.js, sources.js): built for this radio already
 const ownRun = async fn => {
@@ -793,7 +824,23 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 
 // Only show the browser prompt for a known upgrade. Don't open a simultaneous
 // request on the radio or start writing when the user asks to see its details.
-const notice = $('fw-notice');
+const notice = $('fw-notice'), addonOffer = $('a-after-system');
+function showAddonOffer() {
+  if (!addonOfferSession || addonOfferSession !== link || actionsLocked() || !have) return false;
+  addonOfferSession = null;
+  const updates = newerInstalledAddons(defaultApps()).filter(x => x.state === 'update');
+  if (!updates.length) return false;
+  $('a-after-system-list').replaceChildren(...addonUpdateRows(updates));
+  $('a-after-system-install').textContent = t('Update add-ons ({0})', updates.length);
+  addonOffer.showModal();
+  return true;
+}
+$('a-install-app-updates').addEventListener('click', installAddonUpdates);
+$('a-after-system-install').addEventListener('click', () => {
+  addonOffer.close();
+  installAddonUpdates();
+});
+
 function showUpgrade() {
   if (androidProgrammer && location.hash === '#updates') return false;
   const update = firmwareUpgrade(index, have);
@@ -876,6 +923,8 @@ export function addonsShown(on) {
 export async function connected(l, restarted, importData = null) {
   if (link === l && (have || connectionSetup)) return;
   notice.close();
+  addonOffer.close();
+  let systemConfirmed = false;
   link = l; after = restarted; have = null; picked.clear();
   catalogueCheck = null;
   lastAddonRead = 0;
@@ -902,10 +951,13 @@ export async function connected(l, restarted, importData = null) {
       if (addonsMatch(have, pending)) stage(t('Add-on changes confirmed'), 'good');
       else stage(t('The radio reconnected, but the add-on changes could not be confirmed'), 'bad');
     } else if (have.sum !== pending.sum) stage(t('The radio is running a different firmware build'), 'bad');
-    else if (pending.cataloguePending || !addonsMatch(have, pending)) {
-      stage(t('Firmware update confirmed'), 'good');
-      msg(t('Update the repeater catalogue in Add-ons.'), 'warn');
-    } else stage(t(pending.mods.length ? 'Firmware and repeater catalogue updated' : 'Firmware update confirmed'), 'good');
+    else {
+      systemConfirmed = true;
+      if (pending.cataloguePending || !addonsMatch(have, pending)) {
+        stage(t('Firmware update confirmed'), 'good');
+        msg(t('The repeater catalogue update is still available.'), 'warn');
+      } else stage(t(pending.mods.length ? 'Firmware and repeater catalogue updated' : 'Firmware update confirmed'), 'good');
+    }
   }
   render();
   try { await importData?.(); }
@@ -917,6 +969,10 @@ export async function connected(l, restarted, importData = null) {
   }
   await ready;
   if (link !== l || !have) return;
+  if (systemConfirmed) {
+    addonOfferSession = l;
+    if (showAddonOffer() || addonOfferSession) return;
+  }
   if (!showUpgrade() && market?.versions.some(v => v.layout > have.layout)) {
     feedbackIn('a-system-feedback');
     msg(CABLE, 'warn');
@@ -925,6 +981,8 @@ export async function connected(l, restarted, importData = null) {
 
 export function disconnected() {
   notice.close();
+  addonOffer.close();
+  addonOfferSession = null;
   link = have = null;
   catalogueCheck = null;
   lastAddonRead = 0;

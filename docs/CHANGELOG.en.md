@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Updates** can install newer versions of installed add-ons directly. After a successful firmware update and reconnection, the programmer offers to install any remaining compatible add-on updates.
+
 - The programmer aligns the channel list and the editor on desktop. Scrolling and arrow-key navigation keep the current row in view.
 - The larger menu font uses dedicated pixel glyphs, including Polish letters. Six items fit on screen, and long highlighted names scroll.
 
