@@ -199,9 +199,11 @@ function build() {
   render();
 }
 
-function showPane(name) {
+function showPane(name, pickingRepeater = false) {
   if (!PANES.includes(name)) name = 'channels';
   if (name !== 'channels') $('cps-bulk-dialog').close();
+  repeaters.fromChannels = name === 'repeaters' && pickingRepeater;
+  $('rpt-cancel').hidden = !repeaters.fromChannels;
   state.pane = name;
   $('p-tools').dataset.cpsPane = name;
   $('tool-picker').value = name;
@@ -220,7 +222,10 @@ function buildChannelsPane() {
     <div class="channel-search">
       <input id="cps-q" type="search" placeholder="${esc(t("Search channels"))}…" aria-label="${esc(t("Search channels"))}">
       <button id="cps-filter" type="button" aria-expanded="false" aria-controls="cps-filters">${esc(t("Filters"))}</button>
-      <button id="cps-add" class="primary" type="button">${esc(t("Add channel"))}</button>
+      <div class="channel-add-actions">
+        <button id="cps-add" class="primary" type="button">${esc(t("Add channel"))}</button>
+        <button id="cps-add-repeater" type="button">${esc(t("Add repeater"))}</button>
+      </div>
     </div>
     <div class="cps-toolbar" role="group" aria-label="${esc(t("Channels"))}">
       <div id="selection-actions" hidden>
@@ -326,9 +331,7 @@ function buildChannelsPane() {
   });
   $('empty-action').addEventListener('click', () => {
     if (!Cps.channelList(state.cp).length) { showPane('repeaters'); return; }
-    $('cps-q').value = state.q = '';
-    for (const k of ['used', 'band', 'scan', 'zone']) $('cps-' + k).value = state[k] = k === 'used' ? 'used' : 'all';
-    renderFilteredChannels();
+    clearChannelFilters();
   });
   const preset = $('cps-preset');
   for (const p of Cps.PRESETS) preset.append(new Option(t(p.name), p.id));
@@ -442,6 +445,16 @@ function buildChannelsPane() {
     render();
     openEditor(at);
   });
+  $('cps-add-repeater').addEventListener('click', () => {
+    repeaters.picked.clear();
+    $('rpt-q').value = '';
+    $('rpt-band').value = 'all';
+    $('rpt-channels').hidden = true;
+    paneMsg('', '', 'rpt-msg');
+    showPane('repeaters', true);
+    renderRepeaterList();
+    $('rpt-q').focus();
+  });
   $('cps-dup').addEventListener('click', () => duplicateChannel(currentSlot()));
   $('cps-del').addEventListener('click', deleteSelected);
   $('cps-edit').addEventListener('click', () => openEditor(currentSlot()));
@@ -493,7 +506,7 @@ function presetChanged() {
 
 /* --------------------------------------------------------------------------------------- repeater directory */
 
-const repeaters = { rows: null, picked: new Set(), shown: [], loading: false };
+const repeaters = { rows: null, picked: new Set(), shown: [], loading: false, fromChannels: false };
 
 function buildRepeatersPane() {
   $('cps-repeaters').innerHTML = `
@@ -504,6 +517,7 @@ function buildRepeatersPane() {
       <label class="cps-field">${esc(t("Band"))}
         <select id="rpt-band"><option value="all">${esc(t("All bands"))}</option><option value="2m">2 m</option><option value="70cm">70 cm</option></select>
       </label>
+      <button id="rpt-cancel" type="button" hidden>${esc(t("Back to channels"))}</button>
     </div>
     <p class="small"><a id="rpt-source">Przemienniki.eu</a> <span id="rpt-date"></span></p>
     <p id="rpt-status" class="msg" role="status"></p>
@@ -520,6 +534,12 @@ function buildRepeatersPane() {
   $('rpt-q').addEventListener('input', renderRepeaterList);
   $('rpt-band').addEventListener('change', renderRepeaterList);
   $('rpt-retry').addEventListener('click', loadRepeaters);
+  $('rpt-cancel').addEventListener('click', () => {
+    repeaters.picked.clear();
+    renderRepeaterList();
+    showPane('channels');
+    $('cps-add-repeater').focus();
+  });
   $('rpt-channels').addEventListener('click', () => { showPane('channels'); $('ct-channels').focus(); });
   $('rpt-all').addEventListener('change', () => {
     for (const row of repeaters.shown) {
@@ -547,9 +567,18 @@ function buildRepeatersPane() {
     });
     repeaters.picked.clear();
     renderRepeaterList();
+    const result = t("Added to the draft: {0}. Already present: {1}.", number.format(additions.length), number.format(duplicate));
+    if (additions.length && repeaters.fromChannels) {
+      showPane('channels');
+      const visible = new Set(state.shown.map(row => row.slot));
+      if (additions.some(({ slot }) => !visible.has(slot))) clearChannelFilters();
+      revealChannel(state.cur);
+      $('cps-rows').querySelector(`tr[data-slot="${state.cur}"]`)?.focus();
+      paneMsg(result, 'good');
+      return;
+    }
     if (additions.length) $('rpt-channels').hidden = false;
-    paneMsg(t("Added to the draft: {0}. Already present: {1}.", number.format(additions.length), number.format(duplicate)),
-      additions.length ? 'good' : '', 'rpt-msg');
+    paneMsg(result, additions.length ? 'good' : '', 'rpt-msg');
   });
 }
 
@@ -1153,6 +1182,12 @@ function refreshZoneFilter() {
 function renderFilteredChannels() {
   $('cps-tablebox').scrollTop = 0;
   render();
+}
+
+function clearChannelFilters() {
+  $('cps-q').value = state.q = '';
+  for (const k of ['used', 'band', 'scan', 'zone']) $('cps-' + k).value = state[k] = k === 'used' ? 'used' : 'all';
+  renderFilteredChannels();
 }
 
 function renderChannels() {

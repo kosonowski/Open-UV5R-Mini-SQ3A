@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Add repeater** in the Channels tab opens the directory and returns to the list with the newly added channels selected.
+
 - The channel editor automatically applies changes to the working copy. You can copy a channel as CSV, duplicate it or delete it.
 
 - Dual Watch shows receive time once in the top bar in both the Classic and Large Names layouts.

@@ -141,6 +141,8 @@ export default {
   "Call sign, town, locator or frequency": "Znak, miejscowość, lokator lub częstotliwość",
   "Try again": "Spróbuj ponownie",
   "Add selected to channels": "Dodaj zaznaczone do kanałów",
+  "Add repeater": "Dodaj przemiennik",
+  "Back to channels": "Wróć do kanałów",
   "Open channels": "Otwórz kanały",
   "Search results": "Wyniki wyszukiwania",
   "Too few free channel slots. Select fewer repeaters.": "Za mało wolnych miejsc w pamięci. Zaznacz mniej przemienników.",

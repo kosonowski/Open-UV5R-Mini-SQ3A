@@ -186,6 +186,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
   font: .9rem var(--f-body); color: var(--ink); background: var(--surface);
   min-height: 2.7rem; border: 1px solid var(--rule); border-radius: .5rem; padding: .5rem .8rem; }
 #cps-q { flex: 1 1 10rem; }
+.channel-add-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 #cps-filters { order: 1; padding-top: 0; }
 #cps-filter[aria-expanded=true], #cps-filter.filtered { background: var(--wash); color: var(--accent); }
 #cps-add::before { content: "+"; margin-right: .4rem; font-size: 1.12rem; }
@@ -776,6 +777,8 @@ body:has(#a-radio-approval[open]) #a-activity { visibility: hidden; }
   .channel-search, #cps-channels .cps-toolbar, #cps-filters, .channel-foot { padding: .75rem; gap: .4rem; }
   #cps-q { flex: 1 1 7rem; font-size: .85rem; padding-inline: .5rem; }
   .channel-search button { padding-inline: .55rem; font-size: .8rem; }
+  .channel-add-actions { flex: 1 1 100%; }
+  .channel-add-actions button { flex: 1; min-height: 2.75rem; }
   .cps-toolbar .cps-btn, .cps-menu summary { font-size: .8rem; min-height: 2.5rem; }
   #selection-actions { display: grid; flex: 1 1 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
   #selection-actions .cps-btn { min-height: 2.75rem; justify-content: center; text-align: center;

@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Przycisk **Dodaj przemiennik** w zakładce **Kanały** otwiera wyszukiwarkę katalogu i po dodaniu wraca do listy z zaznaczonymi nowymi kanałami.
+
 - Edytor kanałów w programatorze automatycznie stosuje zmiany w kopii roboczej. Pojedynczy kanał można skopiować jako CSV, zduplikować lub usunąć.
 
 - W Dual Watch czas odbioru jest wyświetlany raz, na górnej belce, w układzie klasycznym i w układzie Duże nazwy.
