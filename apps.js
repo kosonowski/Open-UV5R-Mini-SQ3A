@@ -7,7 +7,7 @@ import { cfgCode, cfgSwitches } from './lib/cfg.js';
 import { remember, recall } from './lib/buildcache.js';
 import { loadMarket, fetchApp, shelf } from './lib/market.js';
 import { roomOf, verText, systemOf, sectorSum, headOf } from './lib/patch.js';
-import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, repeaterCatalogueUpdate, CATS, HW } from './lib/ours.js';
+import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, marketFits, repeaterCatalogueUpdate, CATS, HW } from './lib/ours.js';
 import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js';
 import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
@@ -25,17 +25,20 @@ const BASE = new URL('.', import.meta.url).href;
 let link = null, have = null, index = null, market = null, version = null, busy = false, own = null, ours = [];
 let after = () => {};                    // what to do when the radio restarts (remote.js)
 let restart = null;
+let connectionSetup = false, infoError = false, selectedApps = '';
+let stageTimer;
 const params = new URLSearchParams(location.search);
 let show = 'all', search = params.get('search') || '', categoryFilter = '';
 const SHOW_MODS = params.has('mods');   // apps needing a hardware change, not tried with it yet (ours.js HW)
 const picked = new Map();                // app id -> 'add' | 'remove': changes waiting to be sent in one go
 export const updating = () => busy;
 export const awaitingRestart = session => restart?.session === session;
+const actionsLocked = () => busy || !!restart || connectionSetup;
 function feedbackIn(hostId) {
   const host = $(hostId), panel = $('a-feedback');
   if (panel.parentElement === host) return;
   host.append(panel);
-  $('a-activity').hidden = true;
+  if (!restart) hideStage();
   $('a-transfer-details').hidden = true;
   msg('');
 }
@@ -43,14 +46,13 @@ export const radioApps = () => have?.all || null;
 export const radioHave = () => have;
 export const ourNames = () => ours.map(a => a.name);
 export const marketVersion = () => {       // the newest of the site's that the connected radio can run apps of
-  const fits = v => !have || (v.api >>> 16 === have.api >>> 16 && (v.api & 0xFFFF) <= (have.api & 0xFFFF));
-  return market?.versions.find(fits)?.sha || null;
+  return market?.versions.find(v => marketFits(v, have))?.sha || null;
 };
 // An app needs a newer system: the newest of the site's is chosen at the top, if this radio can go to it. -> its name, or ''
 // fits: async sha -> has that version what the app needs?
 export async function chooseNewer(fits) {
   const v = market?.versions[0];
-  if (busy || restart || own || !v || !have || !(await fits(v.sha))) return '';
+  if (actionsLocked() || own || !v || !have || !(await fits(v.sha))) return '';
   if (!systemTarget(v.sha).system) return '';          // it has that one, or the site doesn't know the radio's
   renderSystemVersions(v.sha);
   render();
@@ -67,15 +69,32 @@ function msg(t, kind = '') { for (const id of ['amsg', 'upmsg']) { $(id).textCon
 function log(t) { const l = $('alog'); $('a-transfer-details').hidden = false; l.textContent += t + '\n'; l.scrollTop = l.scrollHeight; }
 const buildLog = message => log(preparationProgress(message));
 const percent = new Intl.NumberFormat(language, { style: 'percent' });
-function stage(text, state = 'active') {
+function hideStage() {
+  clearTimeout(stageTimer);
+  if ($('a-activity').contains(document.activeElement)) $('b-one').focus({ preventScroll: true });
+  $('a-activity').hidden = true;
+}
+
+$('a-activity-close').addEventListener('click', hideStage);
+const approval = $('a-radio-approval');
+$('a-approval-hide').addEventListener('click', () => approval.close());
+
+function stage(text, state = 'active', detail = '') {
   const box = $('a-activity'), label = $('a-stage');
+  if (!box.hidden && label.textContent === text && box.dataset.state === state) return;
+  clearTimeout(stageTimer);
   box.hidden = false;
-  if (label.textContent === text && box.dataset.state === state) return;
+  const active = state === 'active' || state === 'confirm';
+  $('a-activity-close').hidden = active;
+  const instruction = $('a-activity-instruction');
+  instruction.textContent = detail;
+  instruction.hidden = !detail;
   box.dataset.state = state;
   label.textContent = text;
   $('a-percent').textContent = '';
   $('abar').removeAttribute('value');
-  $('abar').hidden = state !== 'active';
+  $('abar').hidden = !active;
+  if (state === 'good') stageTimer = setTimeout(hideStage, 4500);
 }
 function bar(done, total) {
   if (!(total > 0)) return;
@@ -120,6 +139,7 @@ async function getApps(list, gone = []) {
     const v = shelfVersion(market, have);
     let m = await fetchOurs(BASE, v, x, now);
     if (!m) {
+      stage(t('Preparing add-on {0}…', x.name));
       msg(t("Building {0}, which is newer than this page. The first time downloads the compiler (21 MB).", x.name));
       m = await buildOwn(x.code, v.sha, now, buildLog, () => {}, []);
     }
@@ -179,7 +199,7 @@ const catalogueSections = new Map([
 const amateurRadioApps = new Set([
   'ANTENNA', 'APRS', 'CHANNELS', 'CW BEACON', 'ENH SPECTRUM', 'FREQ COPY', 'FREQ LIST',
   'GLASS', 'HAM REF', 'HEARD', 'LEVEL', 'MDC ID', 'MORSE', 'SAT', 'SIGNAL METER',
-  'SPECTRUM', 'TEXT', 'TONECALL', 'WATERFALL', 'ZONES',
+  'REPEATERS', 'SPECTRUM', 'TEXT', 'TONECALL', 'WATERFALL', 'ZONES',
 ]);
 
 function catalogueSection(app) {
@@ -237,14 +257,14 @@ function card(app) {
   const acts = el('div', 'app-acts');
   const btn = (text, what, primary) => {
     const on = picked.get(x.id) === what, e = el('button', primary && !on ? 'primary' : '', on ? t("Undo") : text);
-    e.type = 'button'; e.disabled = busy || !!restart || !have;
+    e.type = 'button'; e.disabled = actionsLocked() || !have;
     if (!have) e.title = t("Connect a radio first");
     e.setAttribute('aria-label', (on ? t("Undo: ") : '') + text + ' ' + x.title);
     e.onclick = () => { on ? picked.delete(x.id) : picked.set(x.id, what); render(); };
     acts.append(e);
   };
   if (x.state === 'available') btn(t("Install"), 'add', true);
-  if (x.state === 'old' && have) {
+  if (x.state === 'old' && have && version) {
     const upgrade = el('a', 'button', t('Open firmware updates'));
     upgrade.href = '#updates';
     acts.append(upgrade);
@@ -344,6 +364,8 @@ function render() {
   }
   // the radio
   $('a-off').hidden = !!have;
+  $('a-off').textContent = t(connectionSetup ? 'Checking which add-ons the radio supports…'
+    : infoError ? 'The radio is connected, but its add-on list could not be read.' : 'Connect the radio');
   $('a-sysnow').hidden = $('a-on').hidden = $('a-build').hidden = $('a-build-details').hidden = !have;
   if (have) {
     const room = APP_ROOM - (have.shelf ? RUN_KB : 0), used = have.mods.filter(m => !have.shelf || !inSlot(m)).reduce((a, m) => a + roomOf(m.size) / 1024, 0);
@@ -366,7 +388,17 @@ function render() {
     $('a-sysnow').textContent = [installed, kindOf()?.toUpperCase(), have.batt >= 0 ? t("Battery {0}", percent.format(have.batt / 100)) : ''].filter(Boolean).join(' · ');
     $('a-build').textContent = have.stamp ? `${have.build} · ${have.stamp} UTC` : have.build;
   }
-  const locked = busy || !!restart;
+  const locked = actionsLocked();
+  const status = $('a-catalogue-status');
+  const message = connectionSetup ? (have ? 'Waiting for the radio data import…' : 'Checking which add-ons the radio supports…')
+    : infoError ? 'The radio is connected, but its add-on list could not be read.'
+    : !have ? 'Connect a radio to install or delete add-ons.'
+    : !version ? 'The app catalogue is unavailable. Try refreshing the page.'
+    : '';
+  const statusText = message ? t(message) : '';
+  if (status.textContent !== statusText) status.textContent = statusText;
+  status.hidden = !message;
+  $('a-read-again').hidden = !infoError || connectionSetup;
   $('a-all').disabled = locked;
   $('a-all').textContent = t('Select updates ({0})', installable.length);
   $('a-all').hidden = !have || !installable.length;
@@ -377,7 +409,7 @@ function render() {
   showAddonUpdates(updates.filter(x => !x.mod?.ver || !x.app.ver || x.app.ver > x.mod.ver));
   // what waits
   const n = picked.size, adds = [...picked.values()].filter(v => v === 'add').length;
-  $('a-cart').hidden = !n || !have;
+  $('a-cart').hidden = !n || !have || locked;
   $('a-cart-text').textContent = [adds && t("{0} to install or update", adds), n - adds && t("{0} to delete", n - adds)].filter(Boolean).join(', ');
   $('a-apply').disabled = $('a-clear').disabled = locked;
   for (const id of ['a-sys', 'a-version', 'a-file', 'a-sysver', 'a-sys-archive', 'a-app-archive'])
@@ -396,9 +428,10 @@ function systemLine() {
 
 // --- doing things: one at a time, buttons off, the page's other polling stopped
 async function run(hostId, fn) {
-  if (busy || restart || !link || !have) return;
+  if (actionsLocked() || !link || !have) return;
   const session = link, radio = have;
   feedbackIn(hostId);
+  document.dispatchEvent(new Event('radio-update-start'));
   busy = true; render();
   $('alog').textContent = '';
   $('a-transfer-details').hidden = true;
@@ -408,7 +441,7 @@ async function run(hostId, fn) {
   try { awake = await navigator.wakeLock?.request('screen'); } catch { /* not allowed now */ }
   try { await fn(session, radio); } catch (e) {
     const message = t("Not done: ") + transferProblem(e);
-    stage(t('Update stopped'), 'bad');
+    stage(t('Update stopped'), 'bad', message);
     msg(message, 'bad');
     log(message);
   }
@@ -419,9 +452,13 @@ async function run(hostId, fn) {
 async function menu(session, system, n, label, notes = []) {
   if (session !== link) throw new TransferMessage(t('the radio went away'));
   await askRadio(session, system, n, label, notes);
-  stage(t('Waiting for confirmation on the radio…'));
+  if (session !== link) throw new TransferMessage(t('the radio went away'));
+  stage(t('Waiting for confirmation on the radio…'), 'confirm', t('Press MENU on the radio to go ahead.'));
   msg(t("Press MENU on the radio to go ahead."));
-  const r = await waitMenu(session, () => link === session);
+  if (typeof approval.showModal === 'function') approval.showModal();
+  let r;
+  try { r = await waitMenu(session, () => link === session); }
+  finally { approval.close(); }
   if (session !== link) throw new TransferMessage(t('the radio went away'));
   if (r !== 'go') { await bye(session); throw new TransferMessage(r === 'no' ? t("Later was chosen on the radio. Nothing changed.") : t("Nobody pressed MENU on the radio. Nothing changed.")); }
   stage(t('Preparing the transfer…'));
@@ -447,7 +484,7 @@ function finalizeUpdate(session, { sum, mods = [], removed = [], cataloguePendin
     pending.timeout = setTimeout(() => {
       if (restart !== pending) return;
       restart = null;
-      stage(t('Restart could not be confirmed'), 'bad');
+      stage(t('Restart could not be confirmed'), 'bad', t('Reconnect the radio once its main screen is visible.'));
       msg(t('Reconnect the radio once its main screen is visible.'), 'warn');
       render();
     }, system ? 125000 : 45000);
@@ -478,7 +515,7 @@ const apply = () => run('a-app-feedback', async (session, radio) => {
   const list = apps().filter(x => picked.has(x.id));
   if (!list.length) return;
   const gone = list.filter(x => picked.get(x.id) === 'remove').map(x => x.mod), add = list.filter(x => picked.get(x.id) === 'add');
-  msg(t("Getting the apps…"));
+  stage(t("Getting the apps…"));
   const mods = await getApps(add, gone);
   await menu(session, false, list.length, list.length === 1 ? (gone.length ? 'DELETE ' : '') + list[0].name : mods.length ? displayVersion(version) : 'DELETE APPS', mods.length ? newsOf({ system: false, ups: add }, radioLocale()) : gone.length > 1 ? gone.map(m => m.name) : []);
   stage(mods.length ? t('Preparing the transfer…') : t('Removing apps…'));
@@ -490,7 +527,7 @@ const apply = () => run('a-app-feedback', async (session, radio) => {
 // apps of people's own (make.js, sources.js): built for this radio already
 const ownRun = async fn => {
   if (!link || !have) throw new TransferMessage(t("connect a radio first"));
-  if (busy || restart) throw new TransferMessage(t("something else is being sent"));
+  if (actionsLocked()) throw new TransferMessage(t("something else is being sent"));
   let failed = null;
   await run('a-app-feedback', async (session, radio) => { try { await fn(session, radio); } catch (e) { failed = e; throw e; } });
   if (failed) throw failed;
@@ -656,10 +693,17 @@ for (const [id, toggleId, refresh] of [['a-version', 'a-app-archive', renderAppV
 
 // --- start, link up, link down
 const defaultSystem = catalogue => catalogue && (catalogue.installer || latestSq3a(catalogue)?.sha || catalogue.head);
-const defaultApps = () => market?.versions.find(v => v.sha === index?.installer) || market?.versions.find(v => v.release) || market?.versions[0] || null;
+const defaultApps = () => {
+  const versions = market?.versions || [];
+  const compatible = versions.filter(v => marketFits(v, have));
+  const usable = compatible.length ? compatible : versions;
+  return usable.find(v => v.sha === index?.installer) || usable.find(v => v.release) || usable[0] || null;
+};
 
 function showCatalogue(appSha, systemSha) {
-  version = market?.versions.find(v => v.sha === appSha) || defaultApps();
+  const chosen = market?.versions.find(v => v.sha === appSha);
+  selectedApps = chosen?.sha || '';
+  version = chosen || defaultApps();
   renderAppVersions(version?.sha);
   $('a-verrow').hidden = (market?.versions.length || 0) < 2;
   renderSystemVersions(commit(systemSha)?.sha || defaultSystem(index));
@@ -683,11 +727,11 @@ const ready = (async () => {
     });
     document.dispatchEvent(new Event('our-apps'));
   } catch { /* a bare copy of the site */ }
-  showCatalogue();
+  showCatalogue(selectedApps);
 })();
 
 let checkingReleases = false;
-const catalogueInUse = () => busy || restart || own || picked.size;
+const catalogueInUse = () => actionsLocked() || own || picked.size;
 async function refreshReleases() {
   await ready;
   if (checkingReleases || catalogueInUse()) return;
@@ -703,7 +747,7 @@ async function refreshReleases() {
     nextMarket.versions = nextMarket.versions.filter(v => v.layout >= GOOD_LAYOUT);
     // Keep the current catalogue if the two published indexes are out of step or a transfer began while checking.
     if (catalogueInUse() || !nextMarket.versions.some(v => v.sha === target)) return;
-    const appSha = version !== defaultApps() ? version?.sha : null;
+    const appSha = selectedApps;
     const selected = $('a-sysver').value;
     const systemSha = selected !== defaultSystem(index) ? selected : null;
     index = next;
@@ -755,30 +799,26 @@ function showUpgrade() {
 }
 $('fw-later').addEventListener('click', () => notice.close());
 
-export async function connected(l, restarted) {
-  if (link === l && have) return;
+export async function connected(l, restarted, importData = null) {
+  if (link === l && (have || connectionSetup)) return;
   notice.close();
   link = l; after = restarted; have = null; picked.clear();
-  await ready;
-  if (link !== l) return;
-  let info;
-  try { info = await radioInfo(l); } catch {
+  connectionSetup = true;
+  if (infoError) msg('');
+  infoError = false;
+  render();
+  try {
+    const info = await radioInfo(l);
     if (link !== l) return;
+    if (!(info.layout >= GOOD_LAYOUT)) throw new TransferMessage(t("This build writes apps to the wrong place. Flash the newest build by cable once."));
+    have = info;
+  } catch (e) {
+    if (link !== l) return;
+    infoError = true;
     feedbackIn(location.hash === '#updates' ? 'a-system-feedback' : 'a-app-feedback');
-    msg(t("This build cannot change apps yet. Flash a current build by cable once."));
-    render();
-    return;
+    msg(transferProblem(e, 'The radio is connected, but its add-on list could not be read.'), 'bad');
   }
-  if (link !== l) return;
-  have = info;
-  if (have.layout < GOOD_LAYOUT) {
-    have = null;
-    feedbackIn(location.hash === '#updates' ? 'a-system-feedback' : 'a-app-feedback');
-    msg(t("This build writes apps to the wrong place. Flash the newest build by cable once."), 'bad');
-    render();
-    return;
-  }
-  if (restart) {
+  if (have && restart) {
     const pending = restart;
     clearTimeout(pending.timeout);
     restart = null;
@@ -792,7 +832,20 @@ export async function connected(l, restarted) {
       msg(t('Update the repeater catalogue in Add-ons.'), 'warn');
     } else stage(t(pending.mods.length ? 'Firmware and repeater catalogue updated' : 'Firmware update confirmed'), 'good');
   }
+  if (!selectedApps) {
+    version = defaultApps();
+    renderAppVersions(version?.sha);
+  }
   render();
+  try { await importData?.(); }
+  finally {
+    if (link === l) {
+      connectionSetup = false;
+      render();
+    }
+  }
+  await ready;
+  if (link !== l || !have) return;
   if (!showUpgrade() && market?.versions.some(v => v.layout > have.layout)) {
     feedbackIn('a-system-feedback');
     msg(CABLE, 'warn');
@@ -801,9 +854,11 @@ export async function connected(l, restarted) {
 
 export function disconnected() {
   notice.close();
+  approval.close();
   link = have = null;
+  connectionSetup = infoError = false;
   picked.clear();
-  if (!restart && !busy) $('a-activity').hidden = true;
+  if (!restart && !busy) hideStage();
   msg('');
   render();
 }
@@ -831,7 +886,13 @@ $('a-all').addEventListener('click', () => {
   render();
 });
 $('a-every').addEventListener('click', () => { for (const x of apps()) if (x.state === 'available') picked.set(x.id, 'add'); render(); });
-$('a-version').addEventListener('change', e => { version = market.versions.find(v => v.sha === e.target.value); picked.clear(); render(); });
+$('a-version').addEventListener('change', e => {
+  selectedApps = e.target.value;
+  version = market.versions.find(v => v.sha === selectedApps);
+  picked.clear();
+  render();
+});
+$('a-read-again').addEventListener('click', () => { if (link) connected(link, after); });
 $('a-sysver').addEventListener('change', () => { own = null; $('a-file').value = ''; render(); });
 $('a-sys').addEventListener('click', updateSystem);
 $('a-file').addEventListener('change', async e => {

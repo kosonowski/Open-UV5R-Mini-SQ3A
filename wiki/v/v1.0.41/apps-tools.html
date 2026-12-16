@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utility apps | SQ3A Edition</title>
+<meta name="description" content="The measurement and lookup apps: spectrum, waterfall, signal meter, channels, frequency list and the rest.">
+<meta name="theme-color" content="#f4f7fb">
+<script src="../../../theme.js"></script>
+<link rel="stylesheet" href="wiki.css">
+<link rel="stylesheet" href="screenshot-preview.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">SQ3A</span> Wiki</a>
+  <select id="ver" aria-label="Wiki version"><option value="../../en/apps-tools.html">Current wiki</option><option value="apps-tools.html" selected>v1.0.41 (archive, English)</option><option value="../v1.0.40/apps-tools.html">v1.0.40 (archive, English)</option><option value="../v1.0.39/apps-tools.html">v1.0.39 (archive, English)</option><option value="../v1.0.38/apps-tools.html">v1.0.38 (archive, English)</option><option value="../v1.0.37/apps-tools.html">v1.0.37 (archive, English)</option><option value="../v1.0.36/apps-tools.html">v1.0.36 (archive, English)</option><option value="../v1.0.35/apps-tools.html">v1.0.35 (archive, English)</option><option value="../v1.0.34/apps-tools.html">v1.0.34 (archive, English)</option><option value="../v1.0.33/apps-tools.html">v1.0.33 (archive, English)</option><option value="../v1.0.32/apps-tools.html">v1.0.32 (archive, English)</option><option value="../v1.0.31/apps-tools.html">v1.0.31 (archive, English)</option><option value="../v1.0.30/apps-tools.html">v1.0.30 (archive, English)</option><option value="../v1.0.29/apps-tools.html">v1.0.29 (archive, English)</option><option value="../v1.0.28/apps-tools.html">v1.0.28 (archive, English)</option><option value="../v1.0.27/apps-tools.html">v1.0.27 (archive, English)</option><option value="../v1.0.26/apps-tools.html">v1.0.26 (archive, English)</option><option value="../v1.0.25/apps-tools.html">v1.0.25 (archive, English)</option><option value="../v1.0.24/apps-tools.html">v1.0.24 (archive, English)</option><option value="../v1.0.23/apps-tools.html">v1.0.23 (archive, English)</option><option value="../v1.0.22/apps-tools.html">v1.0.22 (archive, English)</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html?lang=en">About</a>
+    <a href="../../../flash.html?lang=en">Installer</a>
+    <a href="../../../remote.html?lang=en#apps">Apps</a>
+    <a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A">GitHub</a>
+    <a class="language" href="../../apps-tools.html" hreflang="pl" lang="pl">Polski</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html" class="on">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot"><a href="https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/blob/codex/android-sq3a/wiki/README.md">How to edit the wiki</a></p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Apps</p>
+    <h1>Utility apps</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#antenna">ANTENNA</a></li><li><a href="#calc">CALC</a></li><li><a href="#channels">CHANNELS</a></li><li><a href="#enh-spectrum">ENH SPECTRUM</a></li><li><a href="#flashmap">FLASHMAP</a></li><li><a href="#freq-copy">FREQ COPY</a></li><li><a href="#freq-list">FREQ LIST</a></li><li><a href="#ham-ref">HAM REF</a></li><li><a href="#level">LEVEL</a></li><li><a href="#metronome">METRONOME</a></li><li><a href="#radio-id">RADIO ID</a></li><li><a href="#rickroll">RICKROLL</a></li><li><a href="#signal-meter">SIGNAL METER</a></li><li><a href="#spectrum">SPECTRUM</a></li><li><a href="#theme">THEME</a></li><li><a href="#timer">TIMER</a></li><li><a href="#tonecall">TONECALL</a></li><li><a href="#waterfall">WATERFALL</a></li><li><a href="#zones">ZONES</a></li></ul></nav>
+<p>From <a href="https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps" rel="noopener">UV-5R-Mini-Apps</a>. For help with the keys, hold the flashlight key with the app open.</p>
+<h2 id="antenna">ANTENNA</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.8</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/antenna.png" data-screenshot-preview aria-label="Enlarge image – ANTENNA screen"><img src="img/apps/antenna.png" alt="ANTENNA screen"></a><figcaption>ANTENNA screen</figcaption></figure>
+<p>How long an antenna for a frequency is, in wire, coax or free space.</p>
+<h2 id="calc">CALC</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.8</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/calc.png" data-screenshot-preview aria-label="Enlarge image – CALC screen"><img src="img/apps/calc.png" alt="CALC screen"></a><figcaption>CALC screen</figcaption></figure>
+<p>A calculator with eight digits. As on the PortaPack and the Flipper.</p>
+<h2 id="channels">CHANNELS</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/chbook.png" data-screenshot-preview aria-label="Enlarge image – CHANNELS screen"><img src="img/apps/chbook.png" alt="CHANNELS screen"></a><figcaption>CHANNELS screen</figcaption></figure>
+<p>Your channel list with names. Scroll, pick, talk.</p>
+<h2 id="enh-spectrum">ENH SPECTRUM</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>0.6</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/spectrum2.png" data-screenshot-preview aria-label="Enlarge image – ENH SPECTRUM screen"><img src="img/apps/spectrum2.png" alt="ENH SPECTRUM screen"></a><figcaption>ENH SPECTRUM screen</figcaption></figure>
+<p>The UV-K5 spectrum: 16 to 128 columns, the squelch level yours, the peak kept and heard.</p>
+<h2 id="flashmap">FLASHMAP</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/flashmap.png" data-screenshot-preview aria-label="Enlarge image – FLASHMAP screen"><img src="img/apps/flashmap.png" alt="FLASHMAP screen"></a><figcaption>FLASHMAP screen</figcaption></figure>
+<p>A read-only map of the radio's 2 MB external flash: every area with its address range, size and how much of it is blank, the apps on the shelf, and a hex or text dump of any of it.</p>
+<p><strong>Warning:</strong> Experimental, read only.</p>
+<h2 id="freq-copy">FREQ COPY</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/fcopy.png" data-screenshot-preview aria-label="Enlarge image – FREQ COPY screen"><img src="img/apps/fcopy.png" alt="FREQ COPY screen"></a><figcaption>FREQ COPY screen</figcaption></figure>
+<p>Hold a transmitting radio nearby and it finds the frequency and tone, then saves both.</p>
+<h2 id="freq-list">FREQ LIST</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/freqlist.png" data-screenshot-preview aria-label="Enlarge image – FREQ LIST screen"><img src="img/apps/freqlist.png" alt="FREQ LIST screen"></a><figcaption>FREQ LIST screen</figcaption></figure>
+<p>Calling frequencies, APRS, the ISS, marine, air and licence-free channels. Pick one and the VFO goes there.</p>
+<h2 id="ham-ref">HAM REF</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/hamref.png" data-screenshot-preview aria-label="Enlarge image – HAM REF screen"><img src="img/apps/hamref.png" alt="HAM REF screen"></a><figcaption>HAM REF screen</figcaption></figure>
+<p>Phonetic alphabet, Q codes, RST and Morse to look up.</p>
+<h2 id="level">LEVEL</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.8</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/level.png" data-screenshot-preview aria-label="Enlarge image – LEVEL screen"><img src="img/apps/level.png" alt="LEVEL screen"></a><figcaption>LEVEL screen</figcaption></figure>
+<p>The signal's lowest, average and highest, and four readings kept to compare antennas or places. After Level on the PortaPack.</p>
+<h2 id="metronome">METRONOME</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.8</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/metronome.png" data-screenshot-preview aria-label="Enlarge image – METRONOME screen"><img src="img/apps/metronome.png" alt="METRONOME screen"></a><figcaption>METRONOME screen</figcaption></figure>
+<p>30 to 240 beats a minute, with a stress on the first of each bar. As on the PortaPack and the Flipper.</p>
+<h2 id="radio-id">RADIO ID</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.0</td><td>1.0.8</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/radioid.png" data-screenshot-preview aria-label="Enlarge image – RADIO ID screen"><img src="img/apps/radioid.png" alt="RADIO ID screen"></a><figcaption>RADIO ID screen</figcaption></figure>
+<p>Shows the 32-byte per-radio record the factory wrote at the end of the stock data area, for both radio kinds, read only. The stock firmware's hardware version is text inside the stock app, which Open replaces, so this record is what is left to compare radios by.</p>
+<p><strong>Warning:</strong> Read only.</p>
+<h2 id="rickroll">RICKROLL</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.4</td><td>1.0.25</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/rickroll.png" data-screenshot-preview aria-label="Enlarge image – RICKROLL screen"><img src="img/apps/rickroll.png" alt="RICKROLL screen"></a><figcaption>RICKROLL screen</figcaption></figure>
+<p>The chorus of Never Gonna Give You Up as tones on the selected channel, with a second voice. MENU sends, UP/DOWN and # * set the tempo, 4/6 transpose. A part ends before the 60-second limit and the next one follows.</p>
+<h2 id="signal-meter">SIGNAL METER</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.3</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/meter.png" data-screenshot-preview aria-label="Enlarge image – SIGNAL METER screen"><img src="img/apps/meter.png" alt="SIGNAL METER screen"></a><figcaption>SIGNAL METER screen</figcaption></figure>
+<p>Level, S-units, peak and history for fox hunting, with a tick that speeds up.</p>
+<h2 id="spectrum">SPECTRUM</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.5</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/spectrum.png" data-screenshot-preview aria-label="Enlarge image – SPECTRUM screen"><img src="img/apps/spectrum.png" alt="SPECTRUM screen"></a><figcaption>SPECTRUM screen</figcaption></figure>
+<p>The band around your frequency as bars, with the peak marked.</p>
+<h2 id="theme">THEME</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.3</td><td>1.0.25</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/theme.png" data-screenshot-preview aria-label="Enlarge image – THEME screen"><img src="img/apps/theme.png" alt="THEME screen"></a><figcaption>THEME screen</figcaption></figure>
+<p>Sets the colors of the radio's own screens, the font of the channel name, and the font the menus and settings are drawn in, from the fonts on the Tools page. The built-in apps and apps from the Apps page keep their own colors.</p>
+<p><strong>Warning:</strong> Hold EXIT while switching on to get the default colors back.</p>
+<h2 id="timer">TIMER</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.4</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/timer.png" data-screenshot-preview aria-label="Enlarge image – TIMER screen"><img src="img/apps/timer.png" alt="TIMER screen"></a><figcaption>TIMER screen</figcaption></figure>
+<p>Stopwatch and countdown. The countdown can repeat, handy for the ten-minute ID.</p>
+<h2 id="tonecall">TONECALL</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.8</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/tonecall.png" data-screenshot-preview aria-label="Enlarge image – TONECALL screen"><img src="img/apps/tonecall.png" alt="TONECALL screen"></a><figcaption>TONECALL screen</figcaption></figure>
+<p>Opens repeaters with a tone burst, 1000, 1450, 1750 or 2100 Hz. After the tone keys of RT-890 and UV-K5 firmwares.</p>
+<h2 id="waterfall">WATERFALL</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.4</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/waterfall.png" data-screenshot-preview aria-label="Enlarge image – WATERFALL screen"><img src="img/apps/waterfall.png" alt="WATERFALL screen"></a><figcaption>WATERFALL screen</figcaption></figure>
+<p>The band over time as colours, so you can see what was sent a moment ago. Put the marker on it and tune there.</p>
+<h2 id="zones">ZONES</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>2.0</td><td>1.0.25</td></tr></tbody></table></div>
+<figure><a class="screenshot-link" href="img/apps/zones.png" data-screenshot-preview aria-label="Enlarge image – ZONES screen"><img src="img/apps/zones.png" alt="ZONES screen"></a><figcaption>ZONES screen</figcaption></figure>
+<p>Lists the zones on the selected side, and the channels in one of them. MENU puts that side in the zone.</p>
+<nav class="pager"><a class="prev" href="apps-listen.html"><span>Previous</span>Receiver apps</a><a class="next" href="apps-digital.html"><span>Next</span>Digital mode apps</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>SQ3A Edition is an independent fork maintained by Artur Kosonowski. <a href="https://sq3a.pl/">SQ3A.pl</a> · <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">Open UV-5R Mini</a></p>
+  <p>Back up the radio before updating. <a href="../../../flash.html?lang=en">Installer</a></p>
+</footer>
+<script src="wiki.js"></script>
+<script type="module" src="screenshot-preview.js"></script>
+</body>
+</html>

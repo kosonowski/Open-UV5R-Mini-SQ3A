@@ -1,12 +1,20 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "4fd4539e95d54d2dbfd8de1b3336086948b36777",
- "built": "v1.0.40",
+ "head": "f9e89b9dca879ed47bf8d5937853e7267c1d2323",
+ "built": "v1.0.41",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
+  {
+   "tag": "v1.0.41",
+   "sha": "f9e89b9dca879ed47bf8d5937853e7267c1d2323",
+   "date": "2026-12-16",
+   "time": 1797402783,
+   "subject": "release: prepare S.1.41 and Android 0.2.11",
+   "edition": "SQ3A"
+  },
   {
    "tag": "v1.0.40",
    "sha": "4fd4539e95d54d2dbfd8de1b3336086948b36777",
@@ -335,10 +343,10 @@
  ],
  "commits": [
   {
-   "sha": "4fd4539e95d54d2dbfd8de1b3336086948b36777",
-   "date": "2026-12-15",
-   "time": 1797369760,
-   "subject": "release: finish the Polish APRS notes and repeater smoke test",
+   "sha": "f9e89b9dca879ed47bf8d5937853e7267c1d2323",
+   "date": "2026-12-16",
+   "time": 1797402783,
+   "subject": "release: prepare S.1.41 and Android 0.2.11",
    "branches": [
     "codex/release-s-1-40"
    ],
@@ -347,13 +355,119 @@
    ],
    "edition": "SQ3A",
    "switches": 23,
-   "fw": "3771afea1bace0e9"
+   "fw": "7cc2d44396a62d4b"
   },
   {
-   "sha": "28d8f79fd44db16249d8967b398a726ae4ff24f8",
+   "sha": "2f2644bd462b74d2e5e4b7ae9806ad55a63b91af",
+   "date": "2026-12-16",
+   "time": 1797402633,
+   "subject": "Compact the repeater list and group commands under MENU",
+   "same": "d2ecb4d6bb42301f87f81717d7e35f367ce9d790",
+   "fw": "da022db09312cf4a",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "7004fb5d9caee18fc61c2e12f69278401834b31f",
+   "date": "2026-12-16",
+   "time": 1797402092,
+   "subject": "Restore add-on actions and keep radio transfer feedback visible",
+   "same": "d2ecb4d6bb42301f87f81717d7e35f367ce9d790",
+   "fw": "da022db09312cf4a",
+   "switches": 23,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "d2ecb4d6bb42301f87f81717d7e35f367ce9d790",
+   "date": "2026-12-16",
+   "time": 1797400975,
+   "subject": "Remember global or per-section radio menu numbering",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "da022db09312cf4a"
+  },
+  {
+   "sha": "3387f04057ce1aaadd5146b9d2ac0e9cd841a5be",
+   "date": "2026-12-16",
+   "time": 1797400432,
+   "subject": "Add regional scanning and guarded PTT to Repeaters",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "e2808834524754ac"
+  },
+  {
+   "sha": "bb7a5f137e150e20ac671d9a818c4cbf212794a0",
+   "date": "2026-12-16",
+   "time": 1797399010,
+   "subject": "ui: show Multiwatch state by color and keep the scan magnifier separate",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "7980e2122a4ab2e1"
+  },
+  {
+   "sha": "32bfb5336009bb12fe3bf4b61680f28da8271322",
+   "date": "2026-12-16",
+   "time": 1797398687,
+   "subject": "ui: show TX timeout in the transmitting VFO underline",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "6e7c0f8979f39842"
+  },
+  {
+   "sha": "f4117b5bc3cbd0b027c7bd92a0a10d0c91251e32",
+   "date": "2026-12-16",
+   "time": 1797398196,
+   "subject": "ui: show TX power with compact VFO panels and confirm saves with an icon",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "4b02006e0a4bb334"
+  },
+  {
+   "sha": "376b3043ed0f46da1542ee4d176d95af46c0f6c2",
+   "date": "2026-12-16",
+   "time": 1797397644,
+   "subject": "ui: add VFO Focus, full menu navigation and QR pages",
+   "branches": [
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 23,
+   "fw": "38d665609a9b1054"
+  },
+  {
+   "sha": "56d01abf3f236747aeb2ea81cc5849cbbaeed7ca",
    "date": "2026-12-15",
-   "time": 1797369306,
-   "subject": "release: integrate firmware, programmer and Android for S.1.40",
+   "time": 1797370939,
+   "subject": "web: publish release list refresh",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
+   "sha": "4fd4539e95d54d2dbfd8de1b3336086948b36777",
+   "date": "2026-12-15",
+   "time": 1797369760,
+   "subject": "release: finish the Polish APRS notes and repeater smoke test",
    "branches": [
     "codex/release-s-1-40"
    ],
@@ -378,82 +492,6 @@
    "fw": "c857d2bd36f68080"
   },
   {
-   "sha": "b52bdf33a130f7cc33568c563c5edb50397014db",
-   "date": "2026-12-15",
-   "time": 1797368328,
-   "subject": "display: fit tall channel names on one VFO row",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "130e39400af6eeeb"
-  },
-  {
-   "sha": "45449375f522db2ce7f46c7b87c71e281b79ddcf",
-   "date": "2026-12-15",
-   "time": 1797368075,
-   "subject": "test: follow the new system menu order",
-   "same": "8bd5bef179f8ae0b39d97ff59d8494a6e0d4e0e8",
-   "fw": "685eb418d64b63bc",
-   "switches": 23,
-   "edition": "SQ3A"
-  },
-  {
-   "sha": "8bd5bef179f8ae0b39d97ff59d8494a6e0d4e0e8",
-   "date": "2026-12-15",
-   "time": 1797367898,
-   "subject": "display: add single VFO activity and signal history",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "685eb418d64b63bc"
-  },
-  {
-   "sha": "c2d4f9ff6aa2e95ce04f5727fde4e491226b438e",
-   "date": "2026-12-15",
-   "time": 1797366798,
-   "subject": "display: color the Multiwatch receive and transmit timer",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "1938a4f6b81b8347"
-  },
-  {
-   "sha": "16630b716410b502cfa53c261afbe8c76d40d5ce",
-   "date": "2026-12-15",
-   "time": 1797366464,
-   "subject": "channels: add per-memory receive volume correction",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "db4900581cdb96ec"
-  },
-  {
-   "sha": "61fc3ef9265853293ecb133d310a8d21adc4807d",
-   "date": "2026-12-15",
-   "time": 1797365844,
-   "subject": "web: publish grouped add-on catalogue",
-   "branches": [
-    "gh-pages"
-   ],
-   "tips": [
-    "gh-pages"
-   ],
-   "switches": 0,
-   "fw": "44136fa355b3678a"
-  },
-  {
    "sha": "bae76e56c72934106ee9d6d8f81a2a93a4c068a4",
    "date": "2026-12-15",
    "time": 1797365751,
@@ -468,19 +506,6 @@
    "edition": "SQ3A",
    "switches": 23,
    "fw": "6305f03c73f5efd8"
-  },
-  {
-   "sha": "4957b3acf31b9d30522a9faf40958e7663ecd6ec",
-   "date": "2026-12-15",
-   "time": 1797365633,
-   "subject": "locale: translate app choices and actions in radio shortcuts",
-   "branches": [
-    "codex/release-s-1-40",
-    "codex/repeater-app"
-   ],
-   "edition": "SQ3A",
-   "switches": 23,
-   "fw": "971f5683ecefe062"
   },
   {
    "sha": "619dce07d404a7658546f457865a94bdb2f63ee2",
@@ -2387,7 +2412,6 @@
     "codex/multiwatch-ptt-b-receive",
     "codex/mw-return-channel",
     "codex/quick-menu",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
@@ -2439,5 +2463,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "4fd4539e95d54d2dbfd8de1b3336086948b36777"
+ "installer": "f9e89b9dca879ed47bf8d5937853e7267c1d2323"
 }
