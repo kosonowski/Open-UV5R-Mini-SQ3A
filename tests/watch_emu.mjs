@@ -6,6 +6,7 @@
 //   node tests/watch_emu.mjs --mw-back        A/B interrupts B reception for the resume delay
 //   node tests/watch_emu.mjs --mw-reload      pause hint and fresh scan after a CPS channel write
 //   node tests/watch_emu.mjs --reverse-badge  compact Reverse indicator on the main screen
+//   node tests/watch_emu.mjs --key-notes      localized, queued keypad confirmations
 //   node tests/watch_emu.mjs --mw-return      Multiwatch return channel and preference persistence
 //   node tests/watch_emu.mjs --mw-ptt-b       listen on the repeater output after PTT-B
 //   node tests/watch_emu.mjs --ptt-matrix     A/B receive and PTT across watch modes
@@ -312,6 +313,66 @@ if (process.argv.includes('--reverse-badge')) {
     await toggle();
     check((await r.state()).includes('freq 439.200'), 'the second toggle restores the original frequency');
     check(badge(await r.shot('reverse_restored')) === badge(original), 'the badge disappears when Reverse is off');
+  } finally { r.end(); }
+  process.exit(bad ? 1 : 0);
+}
+
+if (process.argv.includes('--key-notes')) {
+  const r = new Emu(null, true, true);
+  const notices = () => r.displayEvents
+    .filter(line => line.startsWith('#text 118 0 '))
+    .map(line => line.slice(12).trimEnd());
+  const shortcut = async key => { await r.key('#'); await r.key(key); };
+  r.displayEvents = [];
+  try {
+    await r.cmd('ping');
+    await r.mode(1);
+    await r.setting('BAT SAVE', 0);
+    await r.control('BATT 696');
+    await r.setting('TX TIMEOUT', 1);
+    await r.setting('FREQUENCY', '439.200');
+    await r.setting('OFFSET', '7.6');
+    await r.setting('SHIFT', 2);
+    await r.wait(5000);
+
+    const messages = [
+      ['REVERSE', 'REVERSE OFF', 'SQUELCH 4', 'SQUELCH 5'],
+      ['ZAMIANA RX/TX', 'POWR\x85T RX/TX', 'BRAMKA  4', 'BRAMKA  5'],
+    ];
+    for (const [language, expected] of messages.entries()) {
+      await r.setting('LANGUAGE', language);
+      await r.setting('SQUELCH', 3);
+      r.displayEvents.length = 0;
+      await shortcut('AB');
+      await shortcut('AB');
+      check(notices().at(-1) === expected[0],
+        `Reverse stays visible when the next shortcut is pressed (language ${language})`);
+      await shortcut('UP');
+      await shortcut('UP');
+      await r.wait(9500);
+      const drawn = [...new Set(notices().filter(text => expected.includes(text)))];
+      check(drawn.join('|') === expected.join('|'),
+        `four confirmations appear in order with each squelch value preserved (language ${language}): ${drawn.join(' / ')}`);
+      check(!expected.includes(notices().at(-1)), 'the last confirmation expires');
+    }
+
+    r.displayEvents.length = 0;
+    await shortcut('AB');
+    await shortcut('AB');
+    await r.control('PTT a 100');
+    await r.wait(5400);
+    const drawn = notices();
+    const tot = drawn.findIndex(text => text.startsWith('TOT '));
+    check(tot >= 0 && drawn.lastIndexOf(messages[1][1]) > tot,
+      'TX timeout has priority, and waiting confirmations continue after PTT release');
+
+    await r.setting('LANGUAGE', 0);
+    r.displayEvents.length = 0;
+    for (let i = 0; i < 5; i++) await r.key('LAMP');
+    await r.wait(9500);
+    const lamp = [...new Set(notices().filter(text => text.startsWith('FLASHLIGHT')))];
+    check(lamp.join('|') === 'FLASHLIGHT ON|FLASHLIGHT: 5S|FLASHLIGHT: 3S|FLASHLIGHT OFF',
+      `a burst keeps the active message, earlier waiting entries and the final lamp state: ${lamp.join(' / ')}`);
   } finally { r.end(); }
   process.exit(bad ? 1 : 0);
 }

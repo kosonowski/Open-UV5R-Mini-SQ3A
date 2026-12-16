@@ -175,7 +175,7 @@ static uint16_t s_note_color;
 static uint32_t s_note_ms;
 static uint16_t s_saved_ms;
 
-static void note(const char *text, uint16_t color)
+static __attribute__((noinline)) void note(const char *text, uint16_t color)
 {
 	s_note = text;
 	s_note_color = color;
@@ -652,6 +652,23 @@ static void copy_text(char *d, const char *s, unsigned n)
 	d[i] = 0;
 }
 
+#define KEY_NOTE_COUNT 4u
+#define KEY_NOTE_MS 2200u
+static struct {
+	char text[KEY_NOTE_COUNT][sizeof ((UiMain_t *)0)->bottom];
+	uint16_t visible_ms;
+	uint8_t first, count;
+} s_key_notes __attribute__((section(".ui_bss.notifications")));
+
+static __attribute__((noinline)) void key_note(const char *text)
+{
+	/* Keep the current and oldest waiting messages. On overflow, retain the newest result as well. */
+	if (s_key_notes.count < KEY_NOTE_COUNT)
+		s_key_notes.count++;
+	unsigned slot = (s_key_notes.first + s_key_notes.count - 1u) % KEY_NOTE_COUNT;
+	copy_text(s_key_notes.text[slot], UI_Local(text), sizeof s_key_notes.text[slot]);
+}
+
 /* Broadcast FM in the VFO (release 1.0.0, ROADMAP 3.13): the WFM bandwidth on a frequency the MCU's FM receiver
  * covers (64-108 MHz) plays there through the MCU's FM receiver instead of the BK4819 (bc_tick). */
 static bool bc_mode(const Vfo_t *v)
@@ -905,7 +922,7 @@ static void status_fill(void)
 	timer_text(v);
 }
 
-static void main_view(UiMain_t *v)
+static void main_view(UiMain_t *v, uint16_t elapsed)
 {
 	uint8_t other = (uint8_t)(s_active ^ 1u), tuned = (uint8_t)(s_active ^ (s_peek ? 1u : 0u));
 	const Side_t *o = &s_side[other];
@@ -1130,6 +1147,15 @@ static void main_view(UiMain_t *v)
 	} else if (st == RADIO_TX && RADIO_TxToneOn() && s_key_held == KEY_EQUALS) {
 		copy_text(v->bottom, "1750 HZ", sizeof v->bottom);
 		v->bottom_color = COLOR_WARN;
+	} else if (s_key_notes.count && st != RADIO_TX && !s_entry_len) {
+		copy_text(v->bottom, s_key_notes.text[s_key_notes.first], sizeof v->bottom);
+		v->bottom_color = COLOR_INFO;
+		s_key_notes.visible_ms += elapsed;
+		if (s_key_notes.visible_ms >= KEY_NOTE_MS) {
+			s_key_notes.visible_ms = 0;
+			s_key_notes.first = (s_key_notes.first + 1u) % KEY_NOTE_COUNT;
+			s_key_notes.count--;
+		}
 	} else if (RADIO_MonitorOn() && st != RADIO_TX) {
 		copy_text(v->bottom, UI_Local("MONITOR"), sizeof v->bottom);
 		v->bottom_color = COLOR_RX;
@@ -1229,10 +1255,10 @@ static void main_view(UiMain_t *v)
 
 static void scan_display_refresh(void);
 
-static void draw_main(void)
+static void draw_main(uint16_t elapsed)
 {
 	scan_display_refresh();
-	main_view(&s_view);
+	main_view(&s_view, elapsed);
 	UI_MainDraw(&s_view, s_redraw);
 }
 
@@ -1923,6 +1949,9 @@ static bool set_setting(const SetItem_t *it, int at)
 			s_dtmf_len = 0;
 			s_dtmf[0] = 0;
 			s_dtmf_ms = 0;
+		} else if (it->var == &gSq3a.language) {
+			s_key_notes.count = 0;
+			s_key_notes.visible_ms = 0;
 		} else if (it->var == &gSq3a.dw_resume_s && DW_ManualActive())
 			DW_ManualDelay((uint16_t)(gSq3a.dw_resume_s * 1000u));
 		else if (it->var == &gSq3a.mw_return && mw_on_a() && !s_scan_paused && !s_asc.clock.held && !s_asc.reply_listen)
@@ -3506,7 +3535,7 @@ static void active_scan_reject(KEY_Code_t key)
 			s_mw_hot[i].number = 0;
 	s_asc.hot_turn = false;
 	dw_end();
-	note(permanent ? "MW: FREQ SKIPPED" : "MW: TIMED SKIP", COLOR_INFO);
+	key_note(permanent ? "MW: FREQ SKIPPED" : "MW: TIMED SKIP");
 }
 
 #if SETTINGS_ENABLE_SAVE
@@ -3864,10 +3893,8 @@ static void lamp_step(void)
 	s_lamp_mode = (uint8_t)((s_lamp_mode + 1u) % (sizeof LAMP_MODES / sizeof LAMP_MODES[0]));
 	s_lamp_ms = 0;
 	IO_Lamp(s_lamp_mode != LAMP_OFF);
-	if (s_screen == SCREEN_MAIN) {
-		note(LAMP_MODES[s_lamp_mode].label, COLOR_INFO);
-		s_note_ms = 1500u;
-	}
+	if (s_screen == SCREEN_MAIN)
+		key_note(LAMP_MODES[s_lamp_mode].label);
 }
 
 static void lamp_tick(void)
@@ -3900,12 +3927,12 @@ static bool key_fn(KEY_Code_t k, bool held)
 {
 	switch (k) {
 	case KEY_1: {                        /* the next tuning step */
-		static char t[16] = "STEP ";
+		char t[16];
 		char b[12];
 		menu_change(M_STEP, +1);
 		copy_text(t, UI_Local("STEP "), sizeof t);
 		copy_text(t + 5, fmt_step(b, RADIO_Step()), sizeof t - 5u);
-		note(t, COLOR_INFO);
+		key_note(t);
 		changed();
 #if SETTINGS_ENABLE_SAVE
 		save_soon();
@@ -3925,26 +3952,25 @@ static bool key_fn(KEY_Code_t k, bool held)
 			return true;
 		gStock.raw[0x3A] = gStock.raw[0x3A] == 1u ? 0u : 1u;
 		VOX_Reset();
-		note(gStock.raw[0x3A] ? "VOX ON" : "VOX OFF", COLOR_INFO);
+		key_note(gStock.raw[0x3A] ? "VOX ON" : "VOX OFF");
 #if SETTINGS_ENABLE_SAVE
 		save_soon();
 #endif
 		return true;
 	case KEY_8: key_action(KA_DW); return true;
-	case KEY_9:
-		key_action(KA_MONITOR);
-		note(RADIO_MonitorOn() ? "MONITOR ON" : "MONITOR OFF", COLOR_INFO);
-		return true;
-	case KEY_0:
+	case KEY_9: key_action(KA_MONITOR); return true;
+	case KEY_0: {
 #if APP_FM_ENABLE
-		if (MODULES_Find(MOD_FMRADIO))        /* FM RADIO: an app module since 1.0.22 */
-			app_open(MODULES_Find(MOD_FMRADIO));
-		else
-			RADIO_Beep(400, 120);
-#else
-		RADIO_Beep(400, 120);
+		const AppDef_t *fm = MODULES_Find(MOD_FMRADIO);
+		if (fm) {
+			app_open(fm);
+			return true;
+		}
 #endif
+		key_note("APP NOT INSTALLED");
+		RADIO_Beep(400, 120);
 		return true;
+	}
 	case KEY_HASH:                       /* held: scan (# tapped is F, taken before this) */
 		if (held)
 			key_action(KA_SCAN);
@@ -3952,6 +3978,8 @@ static bool key_fn(KEY_Code_t k, bool held)
 	case KEY_STAR:                       /* F then *: the tone scan (K5: CTCSS / DCS scan); held is the key lock */
 		if (!s_mr)
 			tscan_start();
+		else
+			key_note("VFO ONLY");
 		return true;
 	case KEY_ACT_AB: case KEY_ACT_VM: case KEY_ACT_MENU:
 		if (held) {                      /* BUTTON MAP */
@@ -3973,8 +4001,10 @@ static bool key_fn(KEY_Code_t k, bool held)
 	case KEY_ACT_UP: key_action(KA_SQL_UP); return true;
 	case KEY_ACT_DOWN: key_action(KA_SQL_DOWN); return true;
 	case KEY_ACT_EXIT:
-		if (!held && s_active_scan)
+		if (!held && s_active_scan) {
 			watch_set(1u);                /* F then EXIT: two ordinary VFOs, listening on A */
+			key_note(L_WATCH[watch_mode()]);
+		}
 		return true;
 	default: return false;
 	}
@@ -3992,6 +4022,7 @@ static void key_main(KEY_Code_t k)
 
 	if (focus_key(k)) {
 		s_vfo_focus = !s_vfo_focus;
+		key_note(s_vfo_focus ? "VFO FOCUS ON" : "VFO FOCUS OFF");
 		s_fkey = false;
 		s_redraw = true;
 		return;
@@ -4010,6 +4041,7 @@ static void key_main(KEY_Code_t k)
 
 	if (s_tscan) {                       /* any key ends the tone scan */
 		tscan_stop();
+		key_note("SCAN STOPPED");
 		return;
 	}
 	if (SCAN_Active()) {                 /* any key ends the scan; UP/DOWN turn it round */
@@ -4020,11 +4052,11 @@ static void key_main(KEY_Code_t k)
 				skip_this();
 				SCAN_Skip();
 				scan_hop();
-				note("SKIPPED (1 UNDOES)", COLOR_INFO);
+				key_note("SKIPPED (1 UNDOES)");
 			}
 		} else if (k == KEY_1) {
 			skip_clear();
-			note("SKIPS CLEARED", COLOR_INFO);
+			key_note("SKIPS CLEARED");
 		} else {
 			SCAN_Stop();
 			if (k == KEY_ACT_EXIT) {         /* EXIT: back where the scan started; any other key keeps the find */
@@ -4034,8 +4066,8 @@ static void key_main(KEY_Code_t k)
 					vfo_retune(s_scan_from);
 					RADIO_Apply();
 				}
-				note("SCAN CANCELLED", COLOR_DIM);
 			}
+			key_note(k == KEY_ACT_EXIT ? "SCAN CANCELLED" : "SCAN STOPPED");
 		}
 		return;
 	}
@@ -4080,12 +4112,12 @@ static void key_main(KEY_Code_t k)
 	} else if (k == KEY_ACT_BW) {
 		menu_change(M_BW, +1);           /* W, N, and WFM where the FM receiver reaches */
 		RADIO_Apply();
-		note(L_BW[bw_index()], COLOR_INFO);
+		key_note(L_BW[bw_index()]);
 	} else if (k == KEY_ACT_LAMP)
 		lamp_step();
 	else if (k == KEY_ACT_AB || k == KEY_ACT_VM) {
 		menu_change(k == KEY_ACT_AB ? M_AB : M_MEM, 0);
-		note(k == KEY_ACT_AB ? s_active ? "VFO-B" : "VFO-A" : L_MEM[s_mr], COLOR_INFO);
+		key_note(k == KEY_ACT_AB ? s_active ? "VFO-B" : "VFO-A" : L_MEM[s_mr]);
 		changed();
 	}
 }
@@ -5530,7 +5562,7 @@ static void key_watch_picker(KEY_Code_t k)
 		if (k == KEY_ACT_MENU && s_menu_sel != watch_mode()) {
 			watch_set(s_menu_sel);
 			RADIO_Apply();
-			note(L_WATCH[watch_mode()], COLOR_INFO);
+			key_note(L_WATCH[watch_mode()]);
 		}
 		go(SCREEN_MAIN);
 	}
@@ -7227,14 +7259,21 @@ static void key_feedback(void)
 static void key_action(uint8_t a)
 {
 	switch (a) {
-	case KA_MONITOR: RADIO_Monitor(!RADIO_MonitorOn()); break;
+	case KA_MONITOR:
+		RADIO_Monitor(!RADIO_MonitorOn());
+		key_note(RADIO_MonitorOn() ? "MONITOR ON" : "MONITOR OFF");
+		break;
 	case KA_SCAN:
 		if (mw_on_a())
 			mw_toggle_pause();
-		else if (SCAN_Active())
+		else if (SCAN_Active()) {
 			SCAN_Stop();
-		else
+			key_note("SCAN STOPPED");
+		} else {
 			scan_start(+1);
+			if (SCAN_Active())
+				key_note("SCAN");
+		}
 		break;
 	case KA_SCAN_LIST: scan_list_open(); break;
 	case KA_QUICK: quick_open(); break;
@@ -7242,7 +7281,7 @@ static void key_action(uint8_t a)
 	case KA_SIGNAL: app_open(&SIGNAL_VIEW); break;
 	case KA_DAYLIGHT:
 		if (set_setting(menu_setting(M_DAYLIGHT), !gSq3a.daylight))
-			note(gSq3a.daylight ? "DAYLIGHT ON" : "DAYLIGHT OFF", COLOR_INFO);
+			key_note(gSq3a.daylight ? "DAYLIGHT ON" : "DAYLIGHT OFF");
 		else
 			note("SAVE FAILED", COLOR_TX);
 		break;
@@ -7253,19 +7292,19 @@ static void key_action(uint8_t a)
 	case KA_POWER:
 		menu_change(M_POWER, 0);
 		RADIO_Apply();
-		note(gVfo.rx_only ? "RX ONLY" : gVfo.power == POWER_LOW ? "POWER LOW" : "POWER HIGH", COLOR_INFO);
+		key_note(gVfo.rx_only ? "RX ONLY" : gVfo.power == POWER_LOW ? "POWER LOW" : "POWER HIGH");
 		break;
 	case KA_DW:
 		menu_change(M_DW, 0);
-		note(L_WATCH[watch_mode()], COLOR_INFO);
+		key_note(L_WATCH[watch_mode()]);
 		break;
 	case KA_LOCK:
 		gStock.raw[SET_KEY_LOCK] = 1;
-		note("KEYS LOCKED", COLOR_WARN);
+		key_note("KEYS LOCKED");
 		break;
 	case KA_SQL_UP:
 	case KA_SQL_DOWN: {                  /* squelch one step, shown on the bottom line (K5 feature 4.19) */
-		static char t[12] = "SQUELCH ";
+		char t[12];
 		if (a == KA_SQL_UP ? gVfo.squelch < 9 : gVfo.squelch > 0)
 			gVfo.squelch = (uint8_t)(a == KA_SQL_UP ? gVfo.squelch + 1u : gVfo.squelch - 1u);
 		RADIO_Apply();
@@ -7273,7 +7312,7 @@ static void key_action(uint8_t a)
 		copy_text(t, UI_Local("SQUELCH "), sizeof t);
 		t[8] = (char)('0' + gVfo.squelch);
 		t[9] = 0;
-		note(t, COLOR_INFO);
+		key_note(t);
 		break;
 	}
 	case KA_REVERSE:                     /* listen on a repeater's input, send on its output; again: back */
@@ -7294,11 +7333,12 @@ static void key_action(uint8_t a)
 			s_reverse[s_active].tx = f;
 			s_reverse[s_active].ch = ch;
 			RADIO_Apply();
-			note(undo ? "REVERSE OFF" : "REVERSE", COLOR_INFO);
+			key_note(undo ? "REVERSE OFF" : "REVERSE");
 		}
 		break;
 	case KA_TOVFO:                       /* the channel as a VFO that can be tuned and changed */
 		if (!s_mr) {
+			key_note("ALREADY IN VFO");
 			RADIO_Beep(400, 120);
 			return;
 		}
@@ -7307,7 +7347,7 @@ static void key_action(uint8_t a)
 		s_ch_name[0] = 0;
 		s_vfo_mode[s_active] = s_mode[s_active];
 		mode_save();
-		note("CHANNEL TO VFO", COLOR_INFO);
+		key_note("CHANNEL TO VFO");
 		break;
 	default:
 		if (a >= KA_APP0)
@@ -7350,6 +7390,7 @@ static void eq_tick(bool ptt)
 	if (s_mon_held != KEY_INVALID && s_key_held != s_mon_held) {
 		s_mon_held = KEY_INVALID;
 		RADIO_Monitor(false);
+		key_note("MONITOR OFF");
 	}
 	down = s_key_held == KEY_EQUALS && !s_wait_release && s_screen == SCREEN_MAIN && !ptt
 	            && RADIO_State() != RADIO_TX && !gStock.raw[SET_KEY_LOCK] && !s_entry_len;
@@ -7381,8 +7422,10 @@ static void eq_tick(bool ptt)
 	}
 	if (!down && held) {
 		held = false;
-		if (s_key_act[K_EQHOLD] == KA_MONITOR)
+		if (s_key_act[K_EQHOLD] == KA_MONITOR) {
 			RADIO_Monitor(false);
+			key_note("MONITOR OFF");
+		}
 	}
 	if (!down && taps) {
 		if (taps >= 2) {
@@ -8691,7 +8734,7 @@ void APP_Tick(void)
 	 * works. Auto lock (setting 0x10): locks after KEY_AUTOLOCK_MS on the main screen with no key (our timing). */
 	if (k == KEY_ACT_LOCK) {
 		gStock.raw[SET_KEY_LOCK] = !gStock.raw[SET_KEY_LOCK];
-		note(gStock.raw[SET_KEY_LOCK] ? "KEYS LOCKED" : "KEYS UNLOCKED", COLOR_WARN);
+		key_note(gStock.raw[SET_KEY_LOCK] ? "KEYS LOCKED" : "KEYS UNLOCKED");
 		RADIO_Beep(gStock.raw[SET_KEY_LOCK] ? 800 : 1200, 60);
 #if SETTINGS_ENABLE_SAVE
 		save_soon();
@@ -8955,8 +8998,8 @@ void APP_Tick(void)
 			return;
 		static uint16_t drawn_ms;        /* while sweeping, the screen only now and then: it takes longer than a look */
 		if (!s_sweep || s_redraw || (drawn_ms = (uint16_t)(drawn_ms + APP_TICK_MS)) >= 80u) {
+			draw_main(drawn_ms ? drawn_ms : APP_TICK_MS);
 			drawn_ms = 0;
-			draw_main();
 		}
 	} else if (s_redraw && s_screen == SCREEN_ABOUT)
 		draw_about();

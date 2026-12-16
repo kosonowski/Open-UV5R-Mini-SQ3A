@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Skróty klawiatury, m.in. Reverse, zmiana VFO, blokady szumów i trybu latarki, pokazują krótkie potwierdzenia na dolnej belce w języku radia. Kolejka wyświetla je po kolei, z pierwszeństwem dla licznika TOT i komunikatów systemowych.
+
 - Przyciski programatora i opcja **Najpierw wykonaj kopię** mają wspólną prawą krawędź.
 
 - Przycisk **Dodaj przemiennik** w zakładce **Kanały** otwiera wyszukiwarkę katalogu i po dodaniu wraca do listy z zaznaczonymi nowymi kanałami.

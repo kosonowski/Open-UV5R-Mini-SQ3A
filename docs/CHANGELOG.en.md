@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Key shortcuts such as Reverse, VFO selection, squelch and flashlight mode show brief confirmations on the bottom bar in the radio’s display language. A queue displays them in order, while the transmit timeout and system messages take priority.
+
 - The programmer's buttons and the **Back up first** checkbox share the same right edge.
 
 - **Add repeater** in the Channels tab opens the directory and returns to the list with the newly added channels selected.
