@@ -50,6 +50,7 @@ typedef struct {
 	uint8_t single_view;              /* SQ3A_VFO_* */
 	uint8_t mw_fast;
 	uint8_t menu_by_section;
+	uint8_t tot_sound;
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;

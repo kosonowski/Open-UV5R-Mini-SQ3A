@@ -5,7 +5,7 @@
  * order. Each case starts a keyed RF session and a claimed PTT, then takes the app away one way:
  *  - EXIT, eviction, the power switch;
  *  - the app's ceiling (APPTX_Tick, as app.c calls it) and the real TOT code (TOT_AppTick driven to 15 s; it calls
- *    TOT_Tick and TOT_Response);
+ *    TOT_Tick and TOT_Notify);
  *  - low battery (the core's refusal check ends it on the next tick);
  *  - an app that stopped using the session and never unkeyed while the core still ran: RF_Tick ends it at its own
  *    deadline and puts the frequency back (a tick that never returns needs the watchdog, DECISIONS 3);
@@ -19,6 +19,9 @@
 #include "app/input.h"
 #include "app/rf.h"
 #include "app/tot.h"
+#include "store/sq3a.h"
+
+Sq3aPrefs_t gSq3a = { .tot_sound = 1 };
 #include "radio/radio.h"
 #include "ui/theme.h"
 
@@ -200,10 +203,12 @@ int main(void)
 	finished("TOT: receive, PA off, both VFO fields back", true);
 
 	begin(true, true);              /* PTT is held from the start, through the timeout */
+	gSq3a.tot_sound = 0;
 	bool held_hit = false;
 	for (int i = 0; i < 1500; i++)
 		if (TOT_AppTick(&tot_tx_ms, &tot_left_s, true, 1, 10)) { held_hit = true; break; }
-	ok(held_hit && state == RADIO_RX, "TOT times out while PTT is held");
+	ok(held_hit && state == RADIO_RX && beeps == 0, "muted TOT still cuts TX while PTT is held");
+	gSq3a.tot_sound = 1;
 	ok(!INPUT_Taken(INPUT_PTT),
 	   "TOT releases a held PTT claim immediately; s_mute starts only when the app leaves");
 	ok(INPUT_Claim(INPUT_PTT), "the held PTT's claim bit is free after TOT, not merely masked");

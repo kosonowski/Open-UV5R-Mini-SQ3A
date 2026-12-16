@@ -39,8 +39,7 @@ bool TOT_BottomLine(char *out, uint8_t max, uint16_t *color);
  * the same app-level TOT path rather than only the timer or only the response. */
 bool TOT_AppTick(uint32_t *tx_ms, uint8_t *left_s, bool tx, uint8_t tot, uint32_t tick_ms);
 
-/* The app's response to a timeout: set its outcome, publish the reason, beep, close the keyed RF session through
- * RF_Tick (the app stays the RF owner) and release the app's PTT claim now, rather than waiting for the leave. */
-void TOT_Response(void);
+/* Publish the timeout and, if enabled, play the local tone after TX has ended. */
+void TOT_Notify(void);
 
 #endif

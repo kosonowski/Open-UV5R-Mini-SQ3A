@@ -9,6 +9,7 @@
 #include "driver/io.h"
 #include "module/feature.h"
 #include "radio/radio.h"
+#include "store/sq3a.h"
 #include "ui/theme.h"
 
 TOT_TxState_t gTotTx;
@@ -72,21 +73,22 @@ bool TOT_Tick(uint32_t *tx_ms, uint8_t *left_s, bool tx, uint8_t tot, uint32_t t
 	return false;
 }
 
+void TOT_Notify(void)
+{
+	gTotTx.tot_hit = gTotTx.tx_refused = true;
+	gTotTx.tx_why = "TX TIME OUT";
+	if (gSq3a.tot_sound)
+		RADIO_Beep(400, 300);
+}
+
 bool TOT_AppTick(uint32_t *tx_ms, uint8_t *left_s, bool tx, uint8_t tot, uint32_t tick_ms)
 {
 	if (!TOT_Tick(tx_ms, left_s, tx, tot, tick_ms))
 		return false;
-	TOT_Response();
-	return true;
-}
-
-void TOT_Response(void)
-{
-	gTotTx.tot_hit = gTotTx.tx_refused = true;
-	gTotTx.tx_why = "TX TIME OUT";
-	RADIO_Beep(400, 300);
+	TOT_Notify();
 	RF_Tick();                       /* the keyed session closes; ownership stays with the app */
 #if INPUT_ENABLE
 	INPUT_Release(INPUT_PTT);        /* the app keeps its other contacts; PTT can be claimed again */
 #endif
+	return true;
 }

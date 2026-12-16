@@ -101,9 +101,9 @@ await boot(initial, 752, async radio => {
   }
   writeFileSync(`${dir}/identity.rgb565be`, radio.frame);
   const conf = await readConf(radio);
-  const system = conf.sections.find(s => s.name === 'SYSTEM');
-  assert.ok(system);
-  const rows = await readSection(radio, system.id);
+  const display = conf.sections.find(s => s.name === 'DISPLAY');
+  assert.ok(display);
+  const rows = await readSection(radio, display.id);
   const nameSetting = rows.find(row => row.name === 'RADIO NAME');
   bootSetting = rows.find(row => row.name === 'BOOT SCREEN');
   assert.equal(bootSetting.value, 'TEXT');

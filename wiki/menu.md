@@ -1,13 +1,17 @@
 # The menu
 
-`MENU` opens **All items** by default, with a unique number for every item. Choose **System → Menu numbering → By section** to open the section list instead. In that view, type the section number, such as `6` for System, then the item number within that section. **A/B** switches the view for the current session.
+`MENU` opens the section list. Items have unique global numbers by default, including inside each section. **System → Menu numbering → By section** starts every section at `01`. **A/B** switches between sections and **All items**.
 
 Type the number shown beside an item to select it, then press `MENU` to open it. If the number could be the start of a longer one, the radio briefly waits for another digit. You can also enter a leading zero or confirm a shorter number with `MENU`. Lists with over 99 items use three digits.
 
 A menu left alone closes after the time set in MENU EXIT. Hold the flashlight key on any page to see what
 the menu's keys do; `EXIT` goes back. [Keys and shortcuts](keys.md) has that page for every screen.
 
-In the default **Menu v2**, press `MENU` on a setting to open a screen with its name, value and help in the radio's language. Use the arrows to change the value, `MENU` to confirm or finish editing and `EXIT` to return to the list. Settings such as volume still take effect as you change them. Choose **SYSTEM → MENU VERSION → V1 CLASSIC** to edit values on the list.
+In the default **Menu v2**, press `MENU` on a setting to open a screen with its name, value and help in the radio's language. Use the arrows to change the value, `MENU` to confirm or finish editing and `EXIT` to return to the list. Settings such as volume still take effect as you change them. Choose **DISPLAY → MENU VERSION → V1 CLASSIC** to edit values on the list.
+
+## DISPLAY
+
+Here you can set the backlight, VFO icon style, signal readings, language and startup screen. Battery calibration and **TOT Sound** are in **System**.
 
 ## CHANNEL
 

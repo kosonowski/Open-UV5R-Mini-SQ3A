@@ -1,5 +1,15 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## S.1.42 · 16 December 2026
+
+### Menus, display settings and TOT sound
+
+- **MENU** opens the section list. Items have global numbers by default, including inside sections. **A/B** opens the full list and **System → Menu numbering** can enable numbering by section.
+- **Display** groups backlight, VFO layout, meter, language and startup settings. Battery calibration stays in **System**.
+- With channel tags off, the channel name and frequency sit lower in each panel of the two-VFO layout.
+- **System → TOT Sound** controls the local tone after a transmit timeout. It defaults to **On**.
+- The web programmer and **Baofeng UV5R 0.2.12** show the updated labels and the TOT sound switch.
+
 ## S.1.41 · 16 December 2026
 
 ### Repeaters, VFO Focus, Multiwatch and add-ons

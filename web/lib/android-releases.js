@@ -1,6 +1,23 @@
 // Android app versions, newest first. These entries are independent of firmware releases.
 export default [
   {
+    version: '0.2.12',
+    pl: {
+      topic: 'Ustawienia wyświetlania i dźwięku TOT',
+      changes: [
+        'Programator obsługuje podział na Wyświetlanie i System w firmware S.1.42.',
+        'Uzupełniono polską nazwę Styl ikon VFO oraz opis przełącznika Dźwięk TOT.',
+      ],
+    },
+    en: {
+      topic: 'Display settings and TOT sound',
+      changes: [
+        'The programmer supports the Display and System sections in firmware S.1.42.',
+        'The TOT sound switch has a label and help text in both languages.',
+      ],
+    },
+  },
+  {
     version: '0.2.11',
     pl: {
       topic: 'Instalacja i usuwanie dodatków',

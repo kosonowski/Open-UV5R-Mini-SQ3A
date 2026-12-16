@@ -92,7 +92,7 @@ By cable:
 - [ ] On a radio with the updated core, the bar after restart keeps filling through verification and copying, including at the halfway point.
 - [ ] Delete one app from the page (Sean: it failed on the build before this): the radio says DELETE THIS APP? and MENU DELETE, and it is gone after the restart
 - [ ] Delete several from the page: DELETE THESE APPS? with their names
-- [ ] Menu numbering: use **6** from the main menu to open System. Confirm that it starts at **01**, select a position by number, then open Button Map and check its own counter. Return to the list and check the same numbering in Menu v1 and Menu v2.
+- [ ] MENU opens categories. Confirm that System and Display show global item numbers. Switch to numbering by section, confirm it starts at 01 and restart the radio. In System, turn TOT Sound off and on and reach the TX timeout in each mode. Verify the cutoff and LED in both cases.
 - [ ] In Menu v1 and v2, press A/B to open the full list and enter 88. Open the selected item with MENU. Close the edit, press A/B and check the same item in its category.
 - [ ] With an audible call on B in Dual Watch and Multiwatch, tap # and hold A/B. Check the enlarged B display, then toggle it off. Listen for interruptions and confirm the watch mode and selected side stay the same.
 - [ ] Check the magnifier during ordinary scan. In Multiwatch, verify the top badge is blue while scanning, green on RX, red on TX, amber while waiting to resume and grey after EXIT.

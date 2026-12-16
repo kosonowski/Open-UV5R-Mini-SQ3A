@@ -1,5 +1,15 @@
 # Open UV-5R Mini · SQ3A Edition
 
+## S.1.42 · 16 grudnia 2026
+
+### Menu, wyświetlanie i dźwięk TOT
+
+- **MENU** otwiera kategorie. Pozycje w działach mają domyślnie globalne numery. **A/B** otwiera pełną listę, a **System → Numeracja menu** pozwala używać numeracji w każdym dziale.
+- Dział **Wyświetlanie** zbiera ustawienia podświetlenia, VFO, mierników, języka i ekranu startowego. Kalibracja akumulatora pozostaje w **Systemie**.
+- **Styl ikon VFO** zastępuje nazwę **Styl oznaczeń**. Po wyłączeniu ikon nazwa kanału i częstotliwość są niżej, bliżej środka każdego panelu dwóch VFO.
+- **System → Dźwięk TOT** pozwala wyciszyć lokalny ton odtwarzany po odcięciu nadawania. Domyślna wartość to **Wł.**
+- Programator WWW i **Baofeng UV5R 0.2.12** pokazują aktualne nazwy ustawień oraz przełącznik dźwięku TOT.
+
 ## S.1.41 · 16 grudnia 2026
 
 ### Przemienniki, VFO Focus, Multiwatch i dodatki

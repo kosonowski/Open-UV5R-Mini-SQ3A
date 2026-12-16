@@ -94,7 +94,7 @@ writeFileSync(filename, flash);
 let radio = new Radio(filename);
 try {
   const rows = [];
-  for (const section of ['CHANNEL', 'SCAN', 'SYSTEM'])
+  for (const section of ['CHANNEL', 'SCAN', 'SYSTEM', 'DISPLAY'])
     rows.push(...await radio.section(section));
   const set = (name, value) => putSetting(radio, rows.find(row => row.name === name).id, value);
   assert.equal(rows.find(row => row.name === 'S-METER').value, 'S + DBM');
@@ -166,7 +166,7 @@ try {
   radio.proc.kill();
 
   radio = new Radio(saved);
-  const smeter = (await radio.section('SYSTEM')).find(row => row.name === 'S-METER');
+  const smeter = (await radio.section('DISPLAY')).find(row => row.name === 'S-METER');
   assert.equal(smeter.value, 'OFF');
   await set('WATCH MODE', 1);
   await set('FREQUENCY', '145.520');
@@ -196,10 +196,10 @@ try {
   radio.proc.kill();
 
   radio = new Radio(enabled);
-  const system = await radio.section('SYSTEM');
-  assert.equal(system.find(row => row.name === 'S-METER').value, 'DBM ONLY');
-  assert.equal(system.find(row => row.name === 'S-METER RATE').value, '300 MS');
-  assert.equal(system.find(row => row.name === 'LED INTERVAL').value, '12S');
+  const display = await radio.section('DISPLAY');
+  assert.equal(display.find(row => row.name === 'S-METER').value, 'DBM ONLY');
+  assert.equal(display.find(row => row.name === 'S-METER RATE').value, '300 MS');
+  assert.equal((await radio.section('SYSTEM')).find(row => row.name === 'LED INTERVAL').value, '12S');
   console.log('All four readout modes work. The selected display, S-meter rate and LED interval survive restart.');
   await set('BAT SAVE', 0);
   await set('LED INTERVAL', 1);

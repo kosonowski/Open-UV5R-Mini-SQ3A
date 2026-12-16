@@ -82,7 +82,7 @@ for (let b = 0; b < built.length; b += BATCH) {
     polish || batch.some(x => x.dir === 'meter'));
   await r.cmd('ping');
   await r.home();
-  if (polish) check(await r.set('LANGUAGE', 'POLSKI', 'SYSTEM'), 'Polish selected through the unmodified radio protocol');
+  if (polish) check(await r.set('LANGUAGE', 'POLSKI', 'DISPLAY'), 'Polish selected through the unmodified radio protocol');
   for (const x of batch) {
     let mapped = false;
     try {

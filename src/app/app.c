@@ -1372,25 +1372,11 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("MW SMART", &gSq3a.mw_smart, 2, L_ONOFF),
 	CHOICES("S-METER RATE", &gSq3a.signal_window, SQ3A_SIGNAL_WINDOW_MAX + 1u, L_SIGNAL_RATE),
 };
-static const SetItem_t LOW_BATT_LED = CHOICES("LOW BATTERY LED", &gSq3a.low_battery_led, 2, L_ONOFF);
-static const SetItem_t DAYLIGHT = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2, L_ONOFF);
 static const char *const L_MW_RETURN[] = { "LAST HEARD", "ASSIGNED VFO-B" };
-static const SetItem_t MW_RETURN = CHOICES("MW RETURN CH", &gSq3a.mw_return, 2, L_MW_RETURN);
-static const SetItem_t MW_SKIP_TIME = NUMBER("MW SKIP TIME", &gSq3a.mw_skip, SQ3A_MW_SKIP_MAX, 1, 1, "MIN", SET_NUMBER);
 static const char *const L_CHANNEL_TAGS[] = { "CLASSIC", "SUBTLE", "OFF" };
-static const SetItem_t CHANNEL_TAGS = CHOICES("CHANNEL TAGS", &gSq3a.channel_tags, 3, L_CHANNEL_TAGS);
-static const SetItem_t BLE_COMPAT = CHOICES("BLE COMPATIBILITY", &gSq3a.ble_compat, 2, L_ONOFF);
 static const char *const L_SINGLE_VIEW[] = { "RX/TX HISTORY", "CLASSIC", "HISTORY + GRAPH" };
-static const SetItem_t SINGLE_VIEW = CHOICES("SINGLE VFO VIEW", &gSq3a.single_view, 3, L_SINGLE_VIEW);
-static const SetItem_t MW_FAST = CHOICES("MW FAST", &gSq3a.mw_fast, 2, L_ONOFF);
 static const char *const L_MENU_VERSION[] = { "V1 CLASSIC", "V2 DETAILS" };
-static const char *const L_MENU_NUMBER[] = { "ALL ITEMS", "BY SECTION" };
-static const SetItem_t MENU_VERSION = CHOICES("MENU VERSION", &gSq3a.menu_details, 2, L_MENU_VERSION);
-static const SetItem_t MENU_NUMBER = CHOICES("MENU NUMBERING", &gSq3a.menu_by_section, 2, L_MENU_NUMBER);
-#undef NUMBER
-#undef BUTTON
-#undef CHOICES
-#undef RAW
+static const char *const L_MENU_NUMBER[] = { "GLOBAL", "BY SECTION" };
 #define SET_COUNT  ((int)(sizeof SET_ITEMS / sizeof SET_ITEMS[0]))
 #define M_SETEND   (M_SET0 + SET_COUNT)  /* first item after the setting bytes */
 #define M_BATT     (M_SET0 + 17)
@@ -1430,31 +1416,38 @@ static const SetItem_t MENU_NUMBER = CHOICES("MENU NUMBERING", &gSq3a.menu_by_se
 #define M_SINGLE_VIEW (M_BLE_COMPAT + 1)
 #define M_MW_FAST  (M_SINGLE_VIEW + 1)
 #define M_MENU_NUMBER (M_MW_FAST + 1)
-#define M_COUNT    (M_MENU_NUMBER + 1)
+#define M_TOT_SOUND (M_MENU_NUMBER + 1)
+#define M_COUNT     (M_TOT_SOUND + 1)
+
+#define EXTRA_ITEM(id) [id - M_MENU_VERSION]
+static const SetItem_t EXTRA_ITEMS[] = {
+	EXTRA_ITEM(M_MENU_VERSION)  = CHOICES("MENU VERSION", &gSq3a.menu_details, 2, L_MENU_VERSION),
+	EXTRA_ITEM(M_LOW_BATT_LED)  = CHOICES("LOW BATTERY LED", &gSq3a.low_battery_led, 2, L_ONOFF),
+	EXTRA_ITEM(M_DAYLIGHT)      = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2, L_ONOFF),
+	EXTRA_ITEM(M_MW_RETURN)     = CHOICES("MW RETURN CH", &gSq3a.mw_return, 2, L_MW_RETURN),
+	EXTRA_ITEM(M_MW_SKIP)       = NUMBER("MW SKIP TIME", &gSq3a.mw_skip, SQ3A_MW_SKIP_MAX, 1, 1, "MIN", SET_NUMBER),
+	EXTRA_ITEM(M_CHANNEL_TAGS)  = CHOICES("CHANNEL TAGS", &gSq3a.channel_tags, 3, L_CHANNEL_TAGS),
+	EXTRA_ITEM(M_BLE_COMPAT)    = CHOICES("BLE COMPATIBILITY", &gSq3a.ble_compat, 2, L_ONOFF),
+	EXTRA_ITEM(M_SINGLE_VIEW)   = CHOICES("SINGLE VFO VIEW", &gSq3a.single_view, 3, L_SINGLE_VIEW),
+	EXTRA_ITEM(M_MW_FAST)       = CHOICES("MW FAST", &gSq3a.mw_fast, 2, L_ONOFF),
+	EXTRA_ITEM(M_MENU_NUMBER)   = CHOICES("MENU NUMBERING", &gSq3a.menu_by_section, 2, L_MENU_NUMBER),
+	EXTRA_ITEM(M_TOT_SOUND)     = CHOICES("TOT SOUND", &gSq3a.tot_sound, 2, L_ONOFF),
+};
+#undef NUMBER
+#undef BUTTON
+#undef CHOICES
+#undef RAW
 
 static const SetItem_t *menu_setting(int id)
 {
+	const SetItem_t *it;
 	if (id >= M_SET0 && id < M_SETEND)
-		return SET_ITEMS[id - M_SET0].var ? &SET_ITEMS[id - M_SET0] : 0;
-	if (id == M_LOW_BATT_LED)
-		return &LOW_BATT_LED;
-	if (id == M_MW_RETURN)
-		return &MW_RETURN;
-	if (id == M_MW_SKIP)
-		return &MW_SKIP_TIME;
-	if (id == M_CHANNEL_TAGS)
-		return &CHANNEL_TAGS;
-	if (id == M_BLE_COMPAT)
-		return &BLE_COMPAT;
-	if (id == M_SINGLE_VIEW)
-		return &SINGLE_VIEW;
-	if (id == M_MW_FAST)
-		return &MW_FAST;
-	if (id == M_MENU_VERSION)
-		return &MENU_VERSION;
-	if (id == M_MENU_NUMBER)
-		return &MENU_NUMBER;
-	return id == M_DAYLIGHT ? &DAYLIGHT : 0;
+		it = &SET_ITEMS[id - M_SET0];
+	else if (id >= M_MENU_VERSION && id < M_COUNT)
+		it = &EXTRA_ITEMS[id - M_MENU_VERSION];
+	else
+		return 0;
+	return it->var ? it : 0;
 }
 
 static bool s_menu_hidden;               /* the hidden items are in the list */
@@ -1467,20 +1460,16 @@ static bool s_menu_all;                  /* show the visible rows as one numbere
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE,
-	                                  SI(44), SI(45), M_MW_FAST, M_DW_RESUME, SI(38), SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
-static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
+	                                  SI(44), SI(45), M_MW_FAST, M_DW_RESUME, SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
+static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12) };
+static const uint8_t SEC_DISPLAY[] = {
+	SI(0), M_DAYLIGHT, SI(15), SI(16), M_CHANNEL_TAGS, M_SINGLE_VIEW,
+	SI(40), SI(46), SI(32), SI(38), M_BATT, SI(39), M_NAME, SI(34), M_MENU_VERSION,
+};
 static const uint8_t SEC_SYS[] = {
-	/* Audio and receive */
-	M_VOL, SI(31), SI(1), SI(43), SI(28), SI(35),
-	/* Display and signal meter */
-	SI(0), SI(15), SI(16), SI(40), SI(46), M_DAYLIGHT, M_CHANNEL_TAGS, M_SINGLE_VIEW,
-	/* Battery, standby and sleep */
-	M_BATT, M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
-	/* Keys and menu */
-	SI(13), M_LOCKPTT, M_BTNMAP, M_QUICK, SI(14), M_MENU_NUMBER, M_MENU_VERSION,
-	/* Language and startup */
-	SI(34), M_NAME, SI(39),
-	/* Diagnostics */
+	M_VOL, SI(31), SI(1), SI(43), SI(28), SI(35), M_TOT_SOUND,
+	M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
+	SI(13), M_LOCKPTT, M_BTNMAP, M_QUICK, SI(14), M_MENU_NUMBER,
 	M_TASKS,
 #if KEYTEST_ENABLE
 	M_KEYTEST,
@@ -1514,11 +1503,12 @@ static const Section_t SECTIONS[] = {
 	{ "APPS",      0, 0, 0 },
 	{ "BLUETOOTH", 0, 0, 1 },
 	{ "SYSTEM",   SEC_SYS,  sizeof SEC_SYS, 0 },     /* the hidden items are at its end */
+	{ "DISPLAY",  SEC_DISPLAY, sizeof SEC_DISPLAY, 0 },
 	{ "BUTTON MAP", SEC_KEYS, sizeof SEC_KEYS, 0 },  /* a page of SYSTEM's, not on the first one */
 };
 #define SEC_COUNT ((int)(sizeof SECTIONS / sizeof SECTIONS[0]))
 #define SEC_MAP    (SEC_COUNT - 1)       /* BUTTON MAP */
-#define SEC_SYSTEM (SEC_COUNT - 2)
+#define SEC_SYSTEM (SEC_COUNT - 3)
 #define SEC_TOP    SEC_MAP               /* how many are on the first page, before ABOUT */
 static int8_t  s_menu_sec = -1;          /* the section open; -1 = the first page */
 static uint8_t s_menu_page_sel;          /* the first page's selected row (SEC_TOP = ABOUT) */
@@ -1567,9 +1557,19 @@ static int menu_count(void)
 	return s_menu_all ? all_before(SEC_COUNT) + 1 : s_menu_sec < 0 ? SEC_TOP + 1 : sec_len(s_menu_sec);
 }
 
-static int menu_item_at(int row, int *section)
+static bool menu_global_numbers(void)
 {
-	if (s_menu_all) {
+	return s_menu_all || (s_menu_sec >= 0 && !gSq3a.menu_by_section && !s_help.map);
+}
+
+static int menu_number_count(void)
+{
+	return menu_global_numbers() ? all_before(SEC_COUNT) + 1 : menu_count();
+}
+
+static int menu_item_at(int row, int *section, bool flat)
+{
+	if (flat) {
 		for (int sec = 0; sec < SEC_COUNT; sec++) {
 			int n = sec_len(sec);
 			if (row < n) {
@@ -2550,6 +2550,8 @@ static void draw_menu(void)
 	m.cursor = -1;
 	m.corner_warn = s_menu_num_len != 0;
 	m.count = (uint8_t)menu_count();
+	m.number_count = (uint8_t)menu_number_count();
+	uint8_t number_base = menu_global_numbers() && !s_menu_all ? (uint8_t)all_before(s_menu_sec) : 0;
 	if (s_menu_sec < 0 && !s_menu_all) { /* the first page: the sections, then ABOUT */
 		m.title = s_quick_assign ? UI_Local("SET SHORTCUT") : "MENU";
 		m.sel = s_menu_page_sel;
@@ -2576,9 +2578,9 @@ static void draw_menu(void)
 		m.sel = (uint8_t)menu_row();
 		m.top = UI_MenuTop(m.sel);
 		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
-			int id = menu_item_at(m.top + r, &section);
+			int id = menu_item_at(m.top + r, &section, s_menu_all);
 			m.name[r] = id >= M_APP0 ? UI_AppName(menu_name(id)) : UI_Local(menu_name(id));
-			m.num[r] = (uint8_t)(m.top + r + 1);
+			m.num[r] = (uint8_t)(number_base + m.top + r + 1);
 			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST;
 		}
 		const SetItem_t *button = s_menu_sec == SEC_MAP ? menu_setting(s_menu_sel) : 0;
@@ -2657,10 +2659,10 @@ static void draw_menu(void)
 		m.corner[s_menu_num_len] = '_';
 		m.corner[s_menu_num_len + 1u] = 0;
 	} else if (!s_quick_assign || s_menu_sec >= 0) {
-		uint8_t digits = UI_MenuDigits(m.count);
-		UI_FormatDec(m.corner, m.count ? m.sel + 1u : 0u, digits);
+		uint8_t digits = UI_MenuDigits(m.number_count);
+		UI_FormatDec(m.corner, m.count ? number_base + m.sel + 1u : 0u, digits);
 		m.corner[digits] = '/';
-		UI_FormatDec(m.corner + digits + 1u, m.count, digits);
+		UI_FormatDec(m.corner + digits + 1u, m.number_count, digits);
 	}
 	UI_MenuDraw(&m, s_redraw);
 }
@@ -4007,8 +4009,8 @@ static void key_main(KEY_Code_t k)
 		freq_step(-1);
 	else if (k == KEY_ACT_MENU) {
 		s_menu_edit = 0;
-		s_menu_all = !gSq3a.menu_by_section;
-		s_menu_sec = s_menu_all ? 0 : -1;
+		s_menu_all = false;
+		s_menu_sec = -1;
 		s_menu_sel = M_FREQ;
 		go(SCREEN_MENU);
 	} else if (k == KEY_ACT_BW) {
@@ -5625,9 +5627,14 @@ static void menu_select_section(int row)
 		s_menu_say = "NO ITEMS";
 }
 
-static void menu_select_row(int row)
+static void menu_select_row(int row, bool flat)
 {
-	int sec, id = menu_item_at(row, &sec);
+	int sec, id = menu_item_at(row, &sec, flat);
+	if (!s_menu_all && sec < 0) {
+		menu_select_section(SEC_TOP);
+		return;
+	}
+	s_redraw |= !s_menu_all && s_menu_sec != sec;
 	s_menu_sec = (int8_t)sec;
 	s_menu_sel = (uint8_t)id;
 }
@@ -5635,12 +5642,12 @@ static void menu_select_row(int row)
 /* Digits open a category on the first page or select a numbered row. */
 static void menu_jump(int n)
 {
-	if (n < 1 || n > menu_count())
+	if (n < 1 || n > menu_number_count())
 		RADIO_Beep(400, 120);
 	else if (!s_menu_all && s_menu_sec < 0)
 		menu_select_section(n - 1);
 	else
-		menu_select_row(n - 1);
+		menu_select_row(n - 1, menu_global_numbers());
 }
 
 /* MENU on DELETE?: only the radio's own key, like every write to its flash */
@@ -5718,15 +5725,11 @@ static void key_menu(KEY_Code_t k)
 	}
 	if (!s_menu_edit && !s_help.map && (k == KEY_ACT_AB || (k == KEY_ACT_EXIT && s_menu_all && !s_menu_num_len))) {
 		s_menu_num_len = 0;
-		if (k == KEY_ACT_EXIT && !gSq3a.menu_by_section && !s_quick_assign && !s_menu_hidden) {
-			go(SCREEN_MAIN);
-			return;
-		}
 		s_menu_all = !s_menu_all;
 		if (!s_menu_all && s_menu_sec < 0)
 			s_menu_page_sel = SEC_TOP;
 		else if (s_menu_all && s_menu_sec < 0)
-			menu_select_row(all_before(s_menu_page_sel == SEC_TOP ? SEC_COUNT : s_menu_page_sel));
+			menu_select_row(all_before(s_menu_page_sel == SEC_TOP ? SEC_COUNT : s_menu_page_sel), true);
 		s_redraw = true;
 		return;
 	}
@@ -5743,7 +5746,7 @@ static void key_menu(KEY_Code_t k)
 	}
 	if (d >= 0 && !s_menu_edit) {
 		int n = s_menu_num_len ? s_menu_num * 10 + d : d;
-		int count = menu_count();
+		int count = menu_number_count();
 		if (++s_menu_num_len >= UI_MenuDigits(count) || (n > 0 && n * 10 > count)) {
 			s_menu_num_len = 0;
 			menu_jump(n);
@@ -5807,7 +5810,7 @@ static void key_menu(KEY_Code_t k)
 		else {
 			int n = menu_count();
 			if (n)
-				menu_select_row((menu_row() + n + dir) % n);
+				menu_select_row((menu_row() + n + dir) % n, s_menu_all);
 		}
 	} else if (s_menu_edit && s_menu_sel == M_BATCAL && s_bat_action == BAT_CAL_INPUT && (d >= 0 || k == KEY_STAR)) {
 		if (d >= 0) {
@@ -7114,7 +7117,7 @@ static void key_action(uint8_t a)
 	case KA_WATCH_MENU: watch_picker_open(); break;
 	case KA_SIGNAL: app_open(&SIGNAL_VIEW); break;
 	case KA_DAYLIGHT:
-		if (set_setting(&DAYLIGHT, !gSq3a.daylight))
+		if (set_setting(menu_setting(M_DAYLIGHT), !gSq3a.daylight))
 			note(gSq3a.daylight ? "DAYLIGHT ON" : "DAYLIGHT OFF", COLOR_INFO);
 		else
 			note("SAVE FAILED", COLOR_TX);
@@ -8390,11 +8393,8 @@ void APP_Tick(void)
 	 * through the tail or the PTT-ID code after it. That is what the ceiling counts, so the radio's own
 	 * transmissions keep the TX TIMEOUT rule and nothing else (app/apptx.c). */
 	bool app_tx = (s_app != 0 || s_bg != 0) && !s_ptt_down && !s_tail_ms && !s_eot;
-	if (APPTX_Tick(APP_TICK_MS, app_tx, gStock.raw[SET_TOT])) {
-		gTotTx.tot_hit = gTotTx.tx_refused = true;
-		gTotTx.tx_why = "TX TIME OUT";
-		RADIO_Beep(400, 300);
-	}
+	if (APPTX_Tick(APP_TICK_MS, app_tx, gStock.raw[SET_TOT]))
+		TOT_Notify();
 	APPTX_Guard();                       /* the PA off behind a transmission that ended without RADIO_EndTx */
 	RF_Tick();                           /* the app RF deadline, and the core taking the radio (app/rf.c) */
 	tscan_tick();

@@ -73,8 +73,8 @@ await r.cmd('ping');
 let rows = await r.rows();
 check(rows.map(x => x.name).join(', ') === '= PRESS, = DOUBLE, = HOLD, LAMP PRESS, A/B HOLD, V/M HOLD, MENU HOLD', 'the page: ' + rows.map(x => x.name).join(', '));
 check(values(rows) === defaults, 'a stock settings record gets the button defaults: ' + values(rows));
-const sys = await r.rows('SYSTEM');
-check(sys.find(x => x.name === 'BACKLIGHT').value === '5S', 'stock backlight is imported');
+const display = await r.rows('DISPLAY');
+check(display.find(x => x.name === 'BACKLIGHT').value === '5S', 'stock backlight is imported');
 await r.key('AB', 900);
 await at(r, 'screen WATCH MODE', 'long A/B opens the watch mode picker on first boot');
 await r.key('EXIT');
@@ -158,16 +158,16 @@ check(savedQuick.includes('1 EMPTY') && savedQuick.includes('9 TX TIMEOUT') && s
 await r.key('0');
 await at(r, `app ${appName}`, 'the saved app ID still launches the app');
 await r.home();
-await r.set('LANGUAGE', 'POLSKI', 'SYSTEM');
-await r.set('DAYLIGHT DISPLAY', 'ON', 'SYSTEM');
+await r.set('LANGUAGE', 'POLSKI', 'DISPLAY');
+await r.set('DAYLIGHT DISPLAY', 'ON', 'DISPLAY');
 await r.key('MENU', 900);
 const polishQuick = await r.screen();
 check(polishQuick.includes('SZYBKIE MENU') && polishQuick.includes('1 WOLNE'), 'Polish Quick Menu in daylight mode');
 await r.key('1');
 check((await r.screen()).includes('PRZYPISZ SKR'), 'the Polish picker title fits the display');
 await r.home();
-await r.set('DAYLIGHT DISPLAY', 'OFF', 'SYSTEM');
-await r.set('LANGUAGE', 'ENGLISH', 'SYSTEM');
+await r.set('DAYLIGHT DISPLAY', 'OFF', 'DISPLAY');
+await r.set('LANGUAGE', 'ENGLISH', 'DISPLAY');
 await r.set('MENU HOLD', 'NONE');
 await r.set('A/B HOLD', 'NONE');
 await r.set('V/M HOLD', 'NONE');
@@ -256,7 +256,7 @@ check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, LAMP, WATCH MODE MENU, SI
 await r.key('MENU');
 for (let i = 0; i < 5; i++) await r.key('DOWN');
 await r.key('MENU');                     // SYSTEM
-for (let i = 0; i < 24; i++) await r.key('DOWN');   // BUTTON MAP follows AUTO LOCK and LOCK PTT
+for (let i = 0; i < 17; i++) await r.key('DOWN');   // BUTTON MAP follows AUTO LOCK and LOCK PTT
 await r.key('MENU');                     // BUTTON MAP
 for (let i = 0; i < 3; i++) await r.key('DOWN');
 await r.key('MENU');                     // LAMP PRESS: LAMP, one on
@@ -330,7 +330,7 @@ r.end();
     await r.key('VM', 900);
     check(await readScan() === mode && (await r.state()).includes('screen MAIN'), `long V/M selects ${mode} directly`);
   }
-  await r.set('LANGUAGE', 'POLSKI', 'SYSTEM');
+  await r.set('LANGUAGE', 'POLSKI', 'DISPLAY');
   await r.save(saved);
   r.end();
 

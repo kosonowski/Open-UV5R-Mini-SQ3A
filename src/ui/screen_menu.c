@@ -40,7 +40,7 @@ static uint32_t hash(const char *s) { return hash_add(0u, s); }
 static void menu_title_bar(const UiMenu_t *m, const char *title)
 {
 	const unsigned title_cells = (UI_BAR_RIGHT_END - 12u - 3u) / 6u;
-	unsigned room = title_cells - (2u * UI_MenuDigits(m->count) + 1u);
+	unsigned room = title_cells - (2u * UI_MenuDigits(m->number_count ? m->number_count : m->count) + 1u);
 	char short_title[15];
 
 	if (!m->corner[0] || text_len(title) <= room) {
@@ -149,7 +149,7 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 	uint32_t vhash = hash_add(hash(value), note), chash = hash(m->corner);
 	bool all, value_again, corner_again;
 	char n[4];
-	uint8_t digits = UI_MenuDigits(m->count);
+	uint8_t digits = UI_MenuDigits(m->number_count ? m->number_count : m->count);
 
 	if (m->detail_title) {
 		detail_draw(m, full, flags);

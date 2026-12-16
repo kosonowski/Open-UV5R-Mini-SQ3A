@@ -686,7 +686,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	uint8_t name_scale = tags_off ? UI_SCALE_Y3 : expanded ? UI_SCALE_TALL : 0u;
 	uint8_t name_height = name_scale ? (uint8_t)(16u + (name_scale >> 3)) : 15u;
 	uint8_t y = expanded ? SINGLE_Y : v->single ? 20u : (uint8_t)(panel_y(n) - (!n && v->signal_readout));
-	uint8_t big = tags_off ? (v->signal_readout ? 23u : 18u)
+	uint8_t big = tags_off ? (v->signal_readout ? (n ? 24u : 26u) : 21u)
 	             : expanded ? SINGLE_BIG : v->single ? 26u : v->signal_readout ? PANEL_BIG : 14u;
 	uint8_t tags = expanded ? SINGLE_TAGS : v->single ? 52u : v->signal_readout ? PANEL_TAGS : 35u;
 	char b[12];

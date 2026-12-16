@@ -41,15 +41,17 @@ check(!row('REGION') && !row('TX LOCK') && !row('PC INSTALL') && !row('SAVE CH')
 check(!row('CH NAME'), 'no channel name while on a VFO');
 const system = conf.sections.find(s => s.name === 'SYSTEM').rows.map(r => r.name);
 for (const group of [
-  ['VOLUME', 'MIC GAIN', 'BEEP', 'KEY SOUND', 'AM FIX', 'DTMF RX'],
-  ['BACKLIGHT', 'SHOW A AS', 'SHOW B AS', 'S-METER', 'S-METER RATE', 'DAYLIGHT DISPLAY', 'CHANNEL TAGS'],
-  ['BATTERY', 'BAT SAVE', 'SLEEP', 'CHG SLEEP', 'AWAKE LED', 'LED INTERVAL', 'LOW BATTERY LED'],
+  ['VOLUME', 'MIC GAIN', 'BEEP', 'KEY SOUND', 'AM FIX', 'DTMF RX', 'TOT SOUND'],
+  ['BAT SAVE', 'SLEEP', 'CHG SLEEP', 'AWAKE LED', 'LED INTERVAL', 'LOW BATTERY LED'],
   ['AUTO LOCK', 'LOCK PTT', 'MENU EXIT'],
-  ['LANGUAGE', 'RADIO NAME', 'BOOT SCREEN'],
 ]) {
   const first = system.indexOf(group[0]);
   check(first >= 0 && group.every((name, i) => system[first + i] === name), `SYSTEM keeps ${group.join(', ')} together`);
 }
+const display = conf.sections.find(s => s.name === 'DISPLAY').rows.map(r => r.name);
+check(['BACKLIGHT', 'DAYLIGHT DISPLAY', 'SHOW A AS', 'SHOW B AS', 'CHANNEL TAGS', 'SINGLE VFO VIEW',
+  'S-METER', 'S-METER RATE', 'MIC METER', 'SHOW SCAN CH', 'BATTERY', 'BOOT SCREEN', 'RADIO NAME', 'LANGUAGE']
+  .every((name, i) => display[i] === name && !system.includes(name)), 'display settings are in DISPLAY only');
 check((await readOptions(link, row('BACKLIGHT'))).join(',') === 'ALWAYS,5S,10S,15S,20S,30S,1 MIN,2 MIN,3 MIN',
   'the live programmer reads the old and extended backlight choices');
 if (process.argv.includes('--no-aprs')) {

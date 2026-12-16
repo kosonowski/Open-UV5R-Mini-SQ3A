@@ -226,7 +226,7 @@ int main(int argc, char **argv)
 					puts("FAIL: the channel tag style uses the wrong meter height");
 					return 1;
 				}
-				if (!single && style == SQ3A_TAGS_OFF && (fb[43][119] != COLOR_WARN || fb[95][119] != COLOR_DIM)) {
+				if (!single && style == SQ3A_TAGS_OFF && (fb[46][119] != COLOR_WARN || fb[96][119] != COLOR_DIM)) {
 					puts("FAIL: the compact layout does not show both transmit power levels");
 					return 1;
 				}

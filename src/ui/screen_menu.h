@@ -26,6 +26,7 @@ typedef struct {
 	char        corner[8];             /* top right: "05/43", or the number being typed ("1_") */
 	bool        corner_warn;           /* corner in yellow (a hidden item, or typing) */
 	uint8_t     count;                 /* rows in the list */
+	uint8_t     number_count;          /* total used for numbering, or 0 to use count */
 	uint8_t     sel;                   /* selected row, 0-based */
 	uint8_t     top;                   /* first row on screen */
 	bool        edit;                  /* the value is being changed */

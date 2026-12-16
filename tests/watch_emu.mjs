@@ -1426,13 +1426,10 @@ await r.control('BATT 752');
 await r.wait(9000);
 check(/\b9\d%/.test((await r.cmd('screen')).join('\n')), 'the uncalibrated battery reads below 100%');
 await r.key('MENU');
-await r.key('UP');
-await r.key('UP');
-await r.key('UP');   // the previous menu was SCAN
-await r.key('MENU'); // SYSTEM
-for (let i = 0; i < 15; i++) await r.key('DOWN');  // BATTERY CAL follows BATTERY in the power controls
+await r.key('6'); // SYSTEM
+for (let i = 0; i < 7; i++) await r.key('DOWN'); // BATTERY CAL starts the power controls
 const batteryMenu = (await r.cmd('screen')).join('\n');
-const batteryNumber = batteryMenu.match(/\b(\d{2})\/\d{2}\b/)?.[1];
+const batteryNumber = batteryMenu.match(/\b(\d{2,3})\/\d{2,3}\b/)?.[1];
 check(batteryNumber && batteryMenu.includes('BATTERY CAL'), 'the relocated battery calibration shows its item number');
 if (batteryNumber) {
   await r.key('UP');
@@ -1460,7 +1457,7 @@ if (systemMenuOnly) {
   }
   async function batteryMenu(radio) {
     await radio.key('MENU');
-    await radio.key('6');              // select SYSTEM before entering its local row number
+    await radio.key('6');              // select SYSTEM before entering the item number
     for (const digit of batteryNumber) await radio.key(digit);
     await radio.key('MENU');
   }

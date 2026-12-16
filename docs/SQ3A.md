@@ -36,7 +36,7 @@ Po zatwierdzeniu aktualizacji radio wyłącza odbiornik VHF/UHF i wycisza głoś
 - **Strona w przeglądarce**. Polski jest domyślnym językiem strony projektu, instalatora, katalogu aplikacji, sterowania i narzędzi. Pole **PL / EN** pozwala przełączyć się na angielski i zapamiętuje wybór w przeglądarce. Na małym ekranie menu w lewym górnym rogu zawiera wybór języka i motywu. Wyszukiwarka katalogu działa także po oryginalnych nazwach aplikacji i przyjmuje polskie hasła bez znaków diakrytycznych. Podstawowe identyfikatory protokołu, wpisy katalogów zewnętrznych i dane wczytane z radia zachowują oryginalną treść.
 - **Instalator w przeglądarce**. Po przełączeniu języka instalator otwiera stronę od nowa i resetuje wybrane pliki oraz potwierdzenia ryzyka. Pierwszeństwo ma wersja wskazana przy budowie serwisu przez `--installer-head`. W innym przypadku instalator proponuje najnowsze wydanie SQ3A. Bez wydań forka korzysta z gałęzi `sq3a`, jeśli jest dostępna.
 - **Instalator na komputerze**. Polecenie `python tools/uv5r_flasher.py --lang pl` otwiera polskie okno. Bez parametru wybiera język z ustawień systemowych. Dzienniki protokołu, interfejs CLI i szczegóły błędów bibliotek pozostają po angielsku.
-- **Radiotelefon**. W angielskim menu wybierz **MENU → SYSTEM → LANGUAGE → POLSKI**. Powrót przez **MENU → SYSTEM → JĘZYK → ENGLISH**. Tryby menu, lista skanowania i aplikacje korzystają z polskich znaków. System tłumaczy nazwy i pomoc klawiszy 50 dodatkowych modułów oraz ich rozpoznane stałe etykiety. Zakres weryfikacji i pozostałe teksty opisuje [audyt lokalizacji](SQ3A-LOCALIZATION.md).
+- **Radiotelefon**. W angielskim menu wybierz **MENU → DISPLAY → LANGUAGE → POLSKI**. Powrót przez **MENU → WYŚWIETLANIE → JĘZYK → ENGLISH**. Tryby menu, lista skanowania i aplikacje korzystają z polskich znaków. System tłumaczy nazwy i pomoc klawiszy 50 dodatkowych modułów oraz ich rozpoznane stałe etykiety. Zakres weryfikacji i pozostałe teksty opisuje [audyt lokalizacji](SQ3A-LOCALIZATION.md).
 
 ## Menu v2 na radiu
 
@@ -44,13 +44,13 @@ Wejdź do sekcji menu, zaznacz ustawienie i naciśnij **MENU**. Na osobnym ekran
 
 Strzałki zmieniają wartość, **MENU** zatwierdza lub kończy edycję, a **EXIT** wraca do listy. Ustawienia stosowane na bieżąco, takie jak głośność, nadal reagują od razu. Przy **Skanuj kanał** w Menu v2 zatwierdź zmianę drugim naciśnięciem **MENU**. Skróty i pozycje uruchamiające aplikacje lub skanowanie otwierają je bezpośrednio.
 
-W **MENU → SYSTEM → WERSJA MENU** wybierz domyślne **V2 Z OPISEM** albo **V1 KLASYCZNE**, gdzie edycja odbywa się na liście. Zatwierdź wybór klawiszem **MENU**. Radio zapamięta go po wyłączeniu.
+W **MENU → WYŚWIETLANIE → WERSJA MENU** wybierz domyślne **V2 Z OPISEM** albo **V1 KLASYCZNE**, gdzie edycja odbywa się na liście. Zatwierdź wybór klawiszem **MENU**. Radio zapamięta go po wyłączeniu.
 
-W sekcji **SYSTEM** ustawienia dźwięku i odbioru są na początku. Dalej znajdziesz ekran i S-metr, zasilanie i czuwanie, klawisze i menu, język i start radia oraz diagnostykę. Numery skrótów odpowiadają aktualnej kolejności na liście.
+W **WYŚWIETLANIU** znajdziesz podświetlenie, wygląd VFO, S-metr, wskaźnik baterii, ekran startowy, język i wersję menu. **SYSTEM** zawiera dźwięk, kalibrację akumulatora, zasilanie, klawisze i diagnostykę. **System → Dźwięk TOT** włącza lub wyłącza lokalny sygnał po odcięciu nadawania. Domyślnie sygnał jest włączony.
 
-Gdy przeglądasz menu, **A/B** przełącza między kategoriami a widokiem **CAŁE MENU**. W tym widoku wpisz numer pozycji z listy, np. `88`, i naciśnij **MENU**, aby ją otworzyć. Jeżeli po wpisaniu krótszego numeru ekran nadal pokazuje podkreślenie, pierwsze **MENU** zatwierdzi numer. Poszczególne kategorie mają własne numery.
+Gdy przeglądasz menu, **A/B** przełącza między kategoriami a widokiem **CAŁE MENU**. W tym widoku wpisz numer pozycji z listy, np. `88`, i naciśnij **MENU**, aby ją otworzyć. Jeżeli po wpisaniu krótszego numeru ekran nadal pokazuje podkreślenie, pierwsze **MENU** zatwierdzi numer. Menu otwiera listę kategorii, a pozycje w działach mają domyślnie wspólną numerację. **System → Numeracja menu** pozwala przełączyć numerację na osobną dla każdego działu.
 
-W **MENU → SYSTEM → STYL OZNACZEŃ** tryb **KLASYCZNY** pokazuje pełne kolorowe tła, a **DELIKATNY** kolorowe napisy na stonowanym tle. W widoku dwóch VFO **WYŁ.** ukrywa belkę, powiększa litery i pogrubia skalę S-metru. Obok nazwy lub częstotliwości nadal widać moc nadawania **H** lub **L**, a na kanale odbiorczym przekreślone **TX**. Przy ustawieniu **WYŁ.** jedno VFO wyświetla klasyczne oznaczenia.
+W **MENU → WYŚWIETLANIE → STYL IKON VFO** tryb **KLASYCZNY** pokazuje pełne kolorowe tła, a **DELIKATNY** kolorowe napisy na stonowanym tle. W widoku dwóch VFO **WYŁ.** ukrywa belkę, powiększa litery, centruje nazwę w pionie i pogrubia skalę S-metru. Obok nazwy lub częstotliwości nadal widać moc nadawania **H** lub **L**, a na kanale odbiorczym przekreślone **TX**. Przy ustawieniu **WYŁ.** jedno VFO wyświetla klasyczne oznaczenia.
 
 Po zapisie do pamięci w prawym dolnym rogu na chwilę pojawia się dyskietka. Skróty pokazują na dole wynik działania, np. wybraną moc nadawania. Po zapisaniu kanału komunikat podaje jego numer.
 
@@ -121,7 +121,7 @@ Gdy Multiwatch odtwarza kanał na B, przytrzymaj **V/M**, aby mierzyć ten kana�
 
 Wartość S pojawia się po prawej w wierszu kanału. Pod tym wierszem jest pozioma skala, a po włączeniu dBm także przybliżony poziom sygnału, np. **−83 dBm** pod **S9+10**. Odczyt pojawia się przy odbierającej stronie A albo B, także w trybach Dual Watch i Multiwatch VFO-B. Powyżej S9 wartość S jest podawana co 10 dB, jak w aplikacji SIGNAL METER. Na VHF/UHF **S9 odpowiada −93 dBm**. [IARU Region 1, zalecenie R.1](https://www.iaru-r1.org/wp-content/uploads/2024/11/VHF_Handbook_V10_02.pdf#page=107)
 
-W **MENU → SYSTEM → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S** z pełną skalą, **TYLKO dBm** z krótszą skalą lub **WYŁ.** z klasycznymi słupkami. Opcja jest też dostępna w aplikacji Android i **Remote → Tools → SYSTEM → S-METER**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
+W **MENU → WYŚWIETLANIE → S-METR** wybierz **S + dBm** (domyślnie), **TYLKO S** z pełną skalą, **TYLKO dBm** z krótszą skalą lub **WYŁ.** z klasycznymi słupkami. Opcja jest też dostępna w aplikacji Android i **Remote → Tools → Display → S-METER**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
 
 Powyżej S9 skala pokazuje liczby **20, 40 i 60 dB**, a krótkie pionowe kreski oznaczają **+30 i +50 dB**.
 
