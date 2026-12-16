@@ -271,7 +271,6 @@
       </div>
       <p id="src-msg" class="msg small"></p>
       <ul id="src-checks" class="checks"></ul>
-      <p id="serial-msg" class="msg"></p>
       <ol class="howto">
         <li data-i18n="flashStep1">Plug the K1 cable into the radio and the computer.</li>
         <li data-i18n="flashStep2">Switch the radio off. Hold <b>PTT-A</b> and <kbd>=</kbd> at power-on and release when the screen shows <span class="lcd sm">UPDATE...</span> If that combination does not open update mode, turn the radio off and try <b>PTT-B</b> with <kbd>=</kbd>.</li>
@@ -291,8 +290,10 @@
       </div>
       <label data-i18n="ackUse" class="ack"><input type="checkbox" id="ack" autocomplete="off"> I have read the risks above. This build is untested and I
         flash it at my own risk.</label>
+      <p id="serial-msg" class="msg" role="status"></p>
       <div class="actions">
-        <button data-i18n="flashButton" id="b-flash" type="button" class="primary" disabled>Flash</button>
+        <a id="flash-standalone" data-i18n="flashOpenStandalone" href="flash.html" target="_blank" rel="noopener" class="button" hidden>Open in a new tab</a>
+        <button data-i18n="flashButton" id="b-flash" type="button" class="primary" aria-describedby="serial-msg" disabled>Flash</button>
         <button data-i18n="traceButton" id="b-dl-trace" type="button" disabled>Download byte log</button>
       </div>
       <progress id="progress" max="1" value="0"></progress>
@@ -342,7 +343,7 @@
     (<a href="sdk/LICENSE.jieli">Apache-2.0</a>). Source:
     <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">github.com/MegaTheLEGEND/Open-UV5R-Mini</a>.</p>
 </footer>
-<script type="module" src="app.js?v=firmware-screen"></script>
+<script type="module" src="app.js?v=install-status"></script>
 <script type="module" src="lib/pwa.js"></script>
 </body>
 </html>

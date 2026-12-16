@@ -9,7 +9,7 @@ import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
-import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js';
+import { cableProgress, flashResult, initFlashLocale, label, language, number, tr } from './lib/flash-locale.js?v=install-status';
 import { preparationProgress, TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { transferScreen } from './lib/transfer-screen.js?v=0217';
 
@@ -17,7 +17,7 @@ initFlashLocale();
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
 const state = { pictureBusy: false, variant: null, stock: null, patch: null, bin: null, img: null, checks: null, building: false,
-  flashing: false, trace: [], source: 'build', own: null, ownName: '', appCheck: null };
+  flashing: false, trace: [], source: 'build', own: null, ownName: '', appCheck: null, imageError: '' };
 let meta, index, version = null, feats = [];   // feats: this version's switches (features.mk)
 const transfer = transferScreen(language);
 
@@ -445,7 +445,7 @@ $('b-build').addEventListener('click', async () => {
 // the loader added (the to-stock patch alone). Each gets the same checks; every one needs the user's stock file,
 // which is what proves the radio kind and that only the app window differs.
 async function combine(log = logTo($('build-log'))) {
-  state.img = null; state.checks = null; state.appCheck = null;
+  state.img = null; state.checks = null; state.appCheck = null; state.imageError = '';
   const srcLog = s => { log(s); msg($('src-msg'), s); };
   if (!state.stock || !state.patch) { showChecks(); return; }
   try {
@@ -479,6 +479,7 @@ async function combine(log = logTo($('build-log'))) {
   } catch (e) {
     state.img = null; state.checks = null;
     const message = tr('invalidImage', 'Not flashable: ') + transferProblem(e, 'Could not read the file. Check its format and try again.');
+    state.imageError = message;
     srcLog(message);
     if (state.source !== 'build') msg($('src-msg'), message, 'bad');
   }
@@ -532,19 +533,40 @@ $('b-dl-bin').addEventListener('click', () => download(state.bin, `firmware${suf
 $('b-dl-ufw').addEventListener('click', () => download(state.img, `open-uv5r-mini${suffix()}-${state.build}.ufw`));
 
 // --- 4. flash
-function flashAllowed() {
-  if (!state.img || !state.variant || !hwOk() || state.flashing || !('serial' in navigator)) return false;
-  if (!state.checks.every(c => c[1]) || !state.crcs.ok || !ufwcheck(state.img, state.appCheck).ok) return false;
-  if (needsRescueWarning(state.checks) && !$('confirm').checked) return false;
-  if (state.variant !== 'nrf' && !$('ack-nrfb').checked) return false;
-  return $('ack').checked;
+function flashBlocker() {
+  const policy = document.permissionsPolicy ?? document.featurePolicy;
+  if (policy?.allowsFeature('serial') === false) return window === window.top
+    ? { text: tr('serialPolicyBlocked', 'This page is blocked from using the serial port by browser policy.'), kind: 'bad' }
+    : { text: tr('serialFrameBlocked', 'Open the cable installer in its own tab to use the serial port.'), standalone: true };
+  if (!navigator.serial) return { text: tr('noSerial', 'Flashing needs Chrome or Edge on a computer with Web Serial support.'), kind: 'bad' };
+  if (state.flashing) return { text: tr('flashWorking', 'Installation is in progress.') };
+  if (!state.variant) return { text: tr('flashNeedVariant', 'Select your radio variant in step 1.') };
+  if (!hwOk()) return { text: tr('flashNeedHardware', 'Select the hardware version in step 1.') };
+  if (state.building) return { text: tr('flashBuilding', 'Wait for the build and image checks to finish.') };
+  if (!state.stock) return { text: tr('flashNeedStock', 'Load the matching factory firmware file in step 1.') };
+  if (!state.patch) return { text: tr('flashNeedPatch', 'Load the matching loader patch in step 1.') };
+  if (state.imageError && (state.source !== 'build' || state.bin)) return { text: state.imageError, kind: 'bad' };
+  if (!state.img || !state.checks) return { text: state.source === 'file'
+    ? tr('flashNeedImage', 'Load the file to install and wait for it to pass the image checks.')
+    : tr('flashNeedBuild', 'Prepare an installation image. For a browser build, click Build in step 3.') };
+  if (!state.checks.every(c => c[1]) || !state.crcs?.ok || !ufwcheck(state.img, state.appCheck).ok) {
+    return { text: tr('failedImage', 'A check failed: this image will not be flashed.'), kind: 'bad' };
+  }
+  if (needsRescueWarning(state.checks) && !$('confirm').checked) {
+    return { text: tr('flashNeedRescue', 'Confirm the full flash backup and ROM recovery requirements above.') };
+  }
+  if (state.variant !== 'nrf' && !$('ack-nrfb').checked) {
+    return { text: tr('flashNeedNrfb', 'Confirm the NRFB notice above.') };
+  }
+  if (!$('ack').checked) return { text: tr('flashNeedRisk', 'Read the risks and tick the installation acknowledgement above.') };
+  return null;
 }
 $('ack-nrfb').addEventListener('change', refresh);
 $('ack').addEventListener('change', refresh);
 $('confirm').addEventListener('change', refresh);
 
 $('b-flash').addEventListener('click', async () => {
-  if (!flashAllowed()) return;
+  if (flashBlocker()) return;
   const log = logTo($('flash-log'));
   $('flash-log').textContent = '';
   state.trace = []; state.flashing = true; $('progress').value = 0; refresh();
@@ -649,14 +671,11 @@ function refresh() {
   startupSettings.disabled = state.building || state.flashing;
   $('b-dl-bin').disabled = !state.bin;
   $('b-dl-ufw').disabled = !state.img || state.source !== 'build';
-  $('b-flash').disabled = !flashAllowed();
+  const blocker = flashBlocker();
+  $('b-flash').disabled = !!blocker;
   $('b-dl-trace').disabled = !state.trace.length;
-  const s = $('serial-msg');
-  if (!('serial' in navigator)) msg(s, tr('noSerial', 'This browser has no Web Serial: flashing needs Chrome or Edge on a desktop computer. You can still build and download the .ufw.'), 'bad');
-  else if (!state.img) msg(s, state.source === 'build' ? tr('missingBuild', 'Flash unlocks once there is a build combined with your stock files (steps 1 and 3).')
-    : tr('missingImage', 'Flash unlocks once your stock files (step 1) and the file to flash are loaded and pass every check.'));
-  else if (!state.checks.every(c => c[1])) msg(s, tr('failedImage', 'A check failed: this image will not be flashed.'), 'bad');
-  else msg(s, '');
+  msg($('serial-msg'), blocker?.text ?? tr('flashReady', 'Ready. Select the programming cable after clicking Install.'), blocker?.kind ?? (blocker ? 'warn' : 'good'));
+  $('flash-standalone').hidden = !blocker?.standalone;
   status();
 }
 
@@ -702,5 +721,6 @@ function status() {
   if (!version && newest && (asked || start) !== newest) await pickVersion(newest);
 })();
 
-$('phone-note').hidden = 'serial' in navigator;
+$('phone-note').hidden = !!navigator.serial;
+$('flash-standalone').href = location.href;
 document.dispatchEvent(new Event('sq3a-ready'));
