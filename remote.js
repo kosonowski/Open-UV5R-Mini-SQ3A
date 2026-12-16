@@ -4,13 +4,13 @@ import { androidProgrammer, attachAndroidRadio, AndroidRadioLink, androidAction 
 import { Player } from './lib/audio.js';
 // The other workspace modules share this exact URL and its radio session.
 import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js';
-import * as tools from './tools.js?v=shared-updates';
-import * as cps from './cps.js?v=channel-repeater';
+import * as tools from './tools.js?v=workspace-layout';
+import * as cps from './cps.js?v=workspace-layout';
 import * as make from './make.js?v=shared-updates';
 import * as sources from './sources.js?v=shared-updates';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
-import { initRemoteLocale, t } from './lib/remote-locale.js?v=cable-entry';
+import { initRemoteLocale, t } from './lib/remote-locale.js?v=workspace-layout';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=0217';
 import { radioDiagnostics } from './lib/radio-diagnostics.js?v=rxdiag';
@@ -497,7 +497,7 @@ $('b-listen').addEventListener('click', async () => {
 });
 $('b-cable').addEventListener('click', () => { connectionChoices(false); if (androidProgrammer) androidAction('usb'); else connect('cable'); });
 $('b-ble').addEventListener('click', () => { connectionChoices(false); if (androidProgrammer) androidAction('ble'); else connect('ble'); });
-// the top bar's one button: Disconnect while linked; Connect asks which kind if there are two, else it just connects
+// The connection menu also controls how the programmer reads the radio after connecting.
 $('b-one').addEventListener('click', () => {
   if (nativeConnecting && !transferLocked() && !updating()) { androidAction('disconnect'); return; }
   if (want && !link) {
@@ -509,9 +509,7 @@ $('b-one').addEventListener('click', () => {
   if (link) { set('last', ''); disconnect(); return; }
   if ($('link-row').hidden) return;
   if (document.body.classList.contains('choosing')) { connectionChoices(false); return; }
-  const cable = !$('b-cable').hidden, ble = !$('b-ble').hidden;
-  if (cable && ble) { connectionChoices(true); return; }
-  connect(ble ? 'ble' : 'cable');
+  connectionChoices(true);
 });
 for (const id of ['b-off', 'b-off2']) $(id).addEventListener('click', () => {
   if (radioBusy() || updating() || transferLocked()) return;
@@ -606,34 +604,68 @@ frame.addEventListener('load', () => {
   if (!doc) return;
   doc.documentElement.classList.add('workspace-frame');
   syncFrameTheme();
-  doc.addEventListener('click', event => {
-    const a = event.target.closest('a[href]');
-    if (event.defaultPrevented || event.button || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey ||
-        !a || a.target || a.hasAttribute('download')) return;
-    const url = new URL(a.href);
-    if (url.origin !== location.origin) {
-      if (['https:', 'http:'].includes(url.protocol)) { a.target = '_blank'; a.rel = 'noopener'; }
-      return;
-    }
-    if (url.pathname === doc.location.pathname && url.hash) return;
-    const route = url.pathname === location.pathname ? url.hash.slice(1) || 'remote' : projectByPath.get(url.pathname);
-    if (!Object.hasOwn(TABS, route) && !Object.hasOwn(projectViews, route)) return;
-    if (androidProgrammer && Object.hasOwn(projectViews, route) && route !== 'home') {
-      event.preventDefault();
-      location.assign(new URL(url.pathname + url.search + url.hash, 'https://uv5r.sq3a.pl/'));
-      return;
-    }
-    if (route === 'flash' && url.pathname === installerUrl.pathname) {
-      url.searchParams.set('lang', language);
-      a.href = url.href;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      return;
-    }
-    event.preventDefault();
-    location.hash = route;
-  });
+  doc.addEventListener('click', navigateProjectLink);
 });
+
+function navigateProjectLink(event) {
+  const a = event.target.closest('a[href]');
+  if (event.defaultPrevented || event.button || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey ||
+      !a || a.target || a.hasAttribute('download') || a.hasAttribute('data-screenshot-preview')) return;
+  const url = new URL(a.href);
+  if (url.origin !== location.origin) {
+    if (['https:', 'http:'].includes(url.protocol)) { a.target = '_blank'; a.rel = 'noopener'; }
+    return;
+  }
+  if (event.currentTarget.nodeType === Node.DOCUMENT_NODE && url.pathname === event.currentTarget.location.pathname && url.hash) return;
+  const route = url.pathname === location.pathname ? url.hash.slice(1) || 'remote' : projectByPath.get(url.pathname);
+  if (!Object.hasOwn(TABS, route) && !Object.hasOwn(projectViews, route)) return;
+  if (androidProgrammer && Object.hasOwn(projectViews, route) && route !== 'home') {
+    event.preventDefault();
+    location.assign(new URL(url.pathname + url.search + url.hash, 'https://uv5r.sq3a.pl/'));
+    return;
+  }
+  event.preventDefault();
+  location.hash = route;
+  if (route === 'tools' && url.searchParams.has('cps'))
+    $('ct-' + url.searchParams.get('cps'))?.click();
+}
+
+const homePanel = $('p-home');
+let homeLoad;
+homePanel.addEventListener('click', navigateProjectLink);
+function showHomeContent() {
+  if (homeLoad) return;
+  const url = projectUrl(projectViews.home[0]);
+  url.searchParams.set('lang', language);
+  const status = document.createElement('p');
+  status.className = 'note';
+  status.setAttribute('role', 'status');
+  status.textContent = t("Loading the home page…");
+  homePanel.replaceChildren(status);
+  homeLoad = Promise.all([fetch(url), import('./lib/home-content.js')]).then(async ([response, { initHomeContent }]) => {
+    if (!response.ok) throw new Error('Home page unavailable');
+    const template = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('main');
+    if (!template?.querySelector('#sq3a-title')) throw new Error('Home page content missing');
+    for (const link of template.querySelectorAll('a[href]')) {
+      const href = new URL(link.getAttribute('href'), url);
+      if (link.hasAttribute('data-wiki-link')) href.pathname = projectUrl(language === 'pl' ? 'wiki/index.html' : 'wiki/en/index.html').pathname;
+      if (href.origin === url.origin && href.pathname.endsWith('.html')) href.searchParams.set('lang', language);
+      link.href = href.href;
+    }
+    homePanel.replaceChildren(...template.children);
+    initHomeContent(homePanel);
+  }).catch(() => {
+    homeLoad = null;
+    status.textContent = t("Could not load the home page.");
+    const fallback = document.createElement('a');
+    fallback.href = url.href;
+    fallback.target = '_blank';
+    fallback.rel = 'noopener';
+    fallback.textContent = t("Open the home page in a new tab");
+    status.append(' ', fallback);
+    homePanel.replaceChildren(status);
+  });
+}
 
 function tab() {
   const hash = location.hash.slice(1);
@@ -646,9 +678,12 @@ function tab() {
   for (const id of Object.keys(projectViews))
     id === now ? $('n-' + id).setAttribute('aria-current', 'page') : $('n-' + id).removeAttribute('aria-current');
   const showInstaller = now === 'flash';
+  const showHome = !androidProgrammer && now === 'home';
   $('p-flash').hidden = !showInstaller;
-  $('p-project').hidden = !project || showInstaller;
-  if (project && !showInstaller && frame.dataset.view !== now) {
+  homePanel.hidden = !showHome;
+  if (showHome) showHomeContent();
+  $('p-project').hidden = !project || showInstaller || showHome;
+  if (project && !showInstaller && !showHome && frame.dataset.view !== now) {
     const url = projectUrl(now === 'wiki' && language === 'en' ? 'wiki/en/index.html' : project[0]);
     url.searchParams.set('lang', language);
     frame.title = project[language === 'pl' ? 1 : 2];

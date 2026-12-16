@@ -19,7 +19,7 @@ import { preparationProgress, TransferMessage, transferProblem } from './lib/tra
 import { language, number } from './lib/locale.js';
 import { catalogue, updates, warnings } from './lib/catalog-pl.js?v=meter-v2';
 import './lib/screenshot-preview.js';
-import { transferScreen } from './lib/transfer-screen.js?v=0217';
+import { transferScreen } from './lib/transfer-screen.js?v=addon-progress';
 
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
@@ -485,11 +485,12 @@ async function run(hostId, fn) {
   feedbackIn(hostId);
   document.dispatchEvent(new Event('radio-update-start'));
   busy = true; render();
-  transfer.start(hostId === 'a-system-feedback');
+  const operation = hostId === 'a-system-feedback' ? 'firmware' : 'add-ons';
+  transfer.start(operation === 'firmware' || hostId === 'a-addon-update-feedback', operation);
   $('alog').textContent = '';
   $('a-transfer-details').hidden = true;
   msg('');
-  $('a-activity').dataset.operation = hostId === 'a-system-feedback' ? 'firmware' : 'add-ons';
+  $('a-activity').dataset.operation = operation;
   stage(t('Preparing the update…'));
   let awake = null;                      // a phone's screen going off would stop the transfer
   try { awake = await navigator.wakeLock?.request('screen'); } catch { /* not allowed now */ }
