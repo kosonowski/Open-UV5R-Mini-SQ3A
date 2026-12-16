@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Channel Tags → Off** also hides the strip below the name in Single VFO and VFO Focus. RX/TX history and the graph remain available according to the selected view.
+
 ## v2.1.3 · December 16, 2026
 
 ### Startup preferences and Signal Meter

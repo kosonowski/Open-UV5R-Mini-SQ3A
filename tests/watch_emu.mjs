@@ -409,6 +409,8 @@ if (process.argv.includes('--focus')) {
     await r.cmd('ping');
     await r.setting('LANGUAGE', 0);
     await r.setting('BAT SAVE', 0);
+    await r.setting('SINGLE VFO VIEW', 0);
+    await r.setting('CHANNEL TAGS', 2);
     await r.setting('A/B', 1);
     await r.setting('FREQUENCY', '145.350');
     await r.setting('A/B', 0);
@@ -428,6 +430,10 @@ if (process.argv.includes('--focus')) {
       check(focus.includes('LAST RX') && focus.replace(/\s/g, '').includes(expected),
         title + ' shows the enlarged receiving VFO-B');
       if (!focus.includes('LAST RX') || !focus.replace(/\s/g, '').includes(expected)) console.log(focus);
+      await r.shot('focus_tags_off_' + mode);
+      const rowSize = 128 * 4;
+      check(/^0+$/.test(r.last.slice(69 * rowSize, 78 * rowSize)),
+        title + ' keeps the tag strip hidden in VFO Focus');
       await toggle();
       check(!(await screen()).includes('LAST TX'), title + ' returns to the two-VFO view');
       check(r.speaker && !r.speakerChanges.includes(false), title + ' keeps the audible B signal through both toggles');

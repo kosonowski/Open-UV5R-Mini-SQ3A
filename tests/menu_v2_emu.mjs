@@ -341,9 +341,17 @@ if (tagStyle) {
     const dualOff = await radio.frame();
     for (const y of [50, 102]) assert.equal(pixel(dualOff, 3, y), 0xffff, 'Off clears the tag area on both VFOs');
     capture('light_off', dualOff);
+
+    await radio.configure({ 'WATCH MODE': 0 });
+    const singleOff = await snapshot();
+    assert.equal((await tagRow()).value, 'OFF');
+    for (let y = labelY; y < labelY + 9; y++)
+      for (let x = 0; x < 128; x++)
+        assert.equal(pixel(singleOff, x, y), 0xffff, 'Single VFO leaves the tag row empty');
+    capture('light_single_off', singleOff);
     await radio.save(saved);
     assert.equal(readFileSync(saved)[sq3aOffset + 28], 2, 'the selected style is stored in SQL1');
-    console.log('ok: the programmer previews all styles in Daylight and Off clears both VFOs');
+    console.log('ok: Off stays in effect when switching from Dual Watch to Single VFO in Daylight');
   } finally { radio.stop(); }
   radio = new Radio(saved);
   try {

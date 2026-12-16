@@ -869,15 +869,16 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	bool highlight = !v->single && v->vfo_background, bright_side = active || highlight;
 	bool typing = active && v->entry[0], typed = was && s_shown.entry[0];
 	bool expanded = v->single && v->single_view != SQ3A_VFO_CLASSIC;
-	bool tags_off = !v->single && v->channel_tags == SQ3A_TAGS_OFF;
+	bool tags_off = v->channel_tags == SQ3A_TAGS_OFF;
+	bool compact = !v->single && tags_off;
 	bool blocks = v->signal_style == SQ3A_SCALE_THICK;
-	uint8_t track = tags_off ? 4u : 3u;
+	uint8_t track = compact ? 4u : 3u;
 	uint8_t scale_height = blocks ? 8u : track + 6u;
-	uint8_t name_scale = tags_off ? UI_SCALE_Y3 : expanded ? UI_SCALE_TALL : 0u;
+	uint8_t name_scale = compact ? UI_SCALE_Y3 : expanded ? UI_SCALE_TALL : 0u;
 	uint8_t name_height = name_scale ? (uint8_t)(16u + (name_scale >> 3)) : 15u;
 	uint8_t top = panel_y(n);
 	uint8_t y = expanded ? SINGLE_Y : v->single ? 20u : top + (v->signal_readout ? 1u : 2u);
-	uint8_t big = tags_off ? (v->signal_readout ? 26u : 21u)
+	uint8_t big = compact ? (v->signal_readout ? 26u : 21u)
 	             : expanded ? SINGLE_BIG : v->single ? (v->signal_readout ? 28u : 22u) : v->signal_readout ? PANEL_BIG : 14u;
 	uint8_t tags = expanded ? SINGLE_TAGS : v->single ? 52u : v->signal_readout ? PANEL_TAGS : 35u;
 	uint16_t bg = active && highlight ? active_vfo_bg() : COLOR_BG;
@@ -948,15 +949,15 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		               full || !old_scale, bg);
 	}
 	if (typing) {
-		if (!full && !typed && (expanded || tags_off || o->rx_only))
+		if (!full && !typed && (expanded || compact || o->rx_only))
 			ST7735S_FillRect(0, (uint8_t)(y + big), LCD_WIDTH, name_height, bg);
 		if (full || !typed || differ(v->entry, s_shown.entry))
 			UI_PrintString(v->entry, 10, (uint8_t)(y + big), COLOR_WARN, bg, 2);
 	} else if (full || typed || active != was || (!s->big[0] && s->freq != o->freq) || differ(s->big, o->big) || s->state != o->state
-	           || s->rx_only != o->rx_only || (tags_off && (s->high_power != o->high_power || s->wfm != o->wfm))) {
+	           || s->rx_only != o->rx_only || (compact && (s->high_power != o->high_power || s->wfm != o->wfm))) {
 		uint8_t bx = s->rx_only ? 2u : 10u;
 		unsigned width = s->rx_only ? NOTX_RIGHT - ICON_NOTX_TEXT.w - bx - 2u : LCD_WIDTH - bx - 2u;
-		unsigned tall_width = s->rx_only || tags_off ? NOTX_RIGHT - ICON_NOTX_TEXT.w - 4u : LCD_WIDTH - 4u;
+		unsigned tall_width = s->rx_only || compact ? NOTX_RIGHT - ICON_NOTX_TEXT.w - 4u : LCD_WIDTH - 4u;
 		const char *t = s->big;
 		uint16_t color = freq_color(s, bright_side);
 		if (!full)                           /* clear the previous name and icon together */
@@ -987,8 +988,8 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			UI_PrintString(l2, bx, (uint8_t)(y + big + 8), color, bg, 1);
 		}
 		if (s->rx_only)
-			draw_no_tx((uint8_t)(y + big + (tags_off ? 6u : expanded ? 10u : 1u)), bg, false);
-		else if (tags_off && !s->wfm)
+			draw_no_tx((uint8_t)(y + big + (compact ? 6u : expanded ? 10u : 1u)), bg, false);
+		else if (compact && !s->wfm)
 			UI_PrintString(s->high_power ? "H" : "L", 119, (uint8_t)(y + big + 8u),
 			               bright_side ? s->high_power ? COLOR_WARN : COLOR_INFO : COLOR_DIM, bg, 1);
 	}

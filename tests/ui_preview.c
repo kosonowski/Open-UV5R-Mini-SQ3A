@@ -573,9 +573,13 @@ int main(int argc, char **argv)
 					puts("FAIL: the compact layout does not show both transmit power levels");
 					return 1;
 				}
-				if (single && style == SQ3A_TAGS_OFF && fb[69][3] != COLOR_INFO) {
-					puts("FAIL: Off hid the channel tags in Single VFO");
-					return 1;
+				if (single && style == SQ3A_TAGS_OFF) {
+					for (unsigned y = 69; y < 78; y++)
+						for (unsigned x = 0; x < LCD_WIDTH; x++)
+							if (fb[y][x] != COLOR_BG) {
+								puts("FAIL: Off left channel tags visible in Single VFO");
+								return 1;
+							}
 				}
 				snprintf(path, sizeof path, "%s/tags_%s_%s.ppm", dir, single ? "single" : "dual", styles[style]);
 				dump(path);

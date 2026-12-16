@@ -80,7 +80,7 @@ W **WYGLĄDZIE** znajdziesz podświetlenie, wygląd VFO, S-metr, wskaźnik bater
 
 Gdy przeglądasz menu, **A/B** przełącza między kategoriami a widokiem **CAŁE MENU**. W tym widoku wpisz numer pozycji z listy, np. `88`, i naciśnij **MENU**, aby ją otworzyć. Jeżeli po wpisaniu krótszego numeru ekran nadal pokazuje podkreślenie, pierwsze **MENU** zatwierdzi numer. Menu otwiera listę kategorii, a pozycje w działach mają domyślnie wspólną numerację. **System → Numeracja menu** pozwala przełączyć numerację na osobną dla każdego działu.
 
-W **MENU → WYGLĄD → STYL IKON VFO** tryb **KLASYCZNY** pokazuje pełne kolorowe tła, a **DELIKATNY** kolorowe napisy na stonowanym tle. W widoku dwóch VFO **WYŁ.** ukrywa belkę, powiększa litery, centruje nazwę w pionie i pogrubia skalę S-metru. Obok nazwy lub częstotliwości nadal widać moc nadawania **H** lub **L**, a na kanale odbiorczym przekreślone **TX**. Przy odwróconych częstotliwościach odbioru i nadawania nad S-metrem właściwego VFO pojawia się **R**. Przy ustawieniu **WYŁ.** jedno VFO wyświetla klasyczne oznaczenia. W układzie **Duże nazwy** możesz wybrać każdy styl belki. Wyłączenie belki zwiększa wysokość liter, a moc H/L nadal widać obok oznaczenia VFO.
+W **MENU → WYGLĄD → STYL IKON VFO** tryb **KLASYCZNY** pokazuje pełne kolorowe tła, a **DELIKATNY** kolorowe napisy na stonowanym tle. **WYŁ.** ukrywa belkę w widoku jednego i dwóch VFO oraz w VFO Focus. W klasycznym układzie dwóch VFO dodatkowo powiększa litery, centruje nazwę w pionie i pogrubia skalę S-metru. Obok nazwy lub częstotliwości w widoku dwóch VFO nadal widać moc nadawania **H** lub **L**. Kanał odbiorczy jest oznaczony przekreślonym **TX**. Przy odwróconych częstotliwościach odbioru i nadawania nad S-metrem właściwego VFO pojawia się **R**. W układzie **Duże nazwy** możesz wybrać każdy styl belki. Wyłączenie belki zwiększa wysokość liter, a moc H/L nadal widać obok oznaczenia VFO.
 
 W **MENU → WYGLĄD → OZNACZENIE VFO** wybierz **TŁO**, aby oba VFO zachowały pełną jasność. Wybrane VFO ma delikatne granatowe tło, a w trybie dziennym jasnoniebieskie. **PRZYCIEMNIENIE** przyciemnia nieaktywną stronę. Oba ustawienia działają także w układzie **Duże nazwy**. Kolory odbioru i nadawania pokazują, która strona pracuje.
 
@@ -126,9 +126,9 @@ Biblioteka i używana skórka są dostępne po restarcie radia. Usunięcie aplik
 
 W **kroku 2 instalatora → Pierwsze uruchomienie** wybierz język menu oraz **Układ VFO po uruchomieniu**. Podgląd LCD reaguje na wybór trybu VFO, S-metru i dolnej belki ikon. Przy opcji **Zachowaj tryb radia** podgląd pokazuje przykład z dwoma VFO. **Ekran powitalny** to osobny wybór.
 
-Ustawienia trafiają do kompilacji z instalatora i służą do pierwszej konfiguracji radia bez zapisanych preferencji SQ3A. Aktualizacja zachowuje zapisane preferencje i tryb VFO. Opcja wyłączenia dolnej belki ikon działa w widoku dwóch VFO.
+Ustawienia trafiają do kompilacji z instalatora i służą do pierwszej konfiguracji radia bez zapisanych preferencji SQ3A. Aktualizacja zachowuje zapisane preferencje i tryb VFO. Styl ikon VFO wybierasz dla widoku jednego i dwóch VFO.
 
-Domyślnie podświetlenie i limit bezczynności menu wynoszą 30 s. Menu numeruje pozycje od 01 w każdym dziale, a **A/B** otwiera listę z numeracją globalną. W widoku dwóch VFO belka ikon jest wyłączona. Jeden VFO pokazuje historię RX/TX i wykres. S-metr pokazuje jednostki S z uśrednianiem 500 ms. W czuwaniu dioda pulsuje co 5 s, a niski poziom baterii sygnalizuje dwoma krótkimi czerwonymi błyskami.
+Domyślnie podświetlenie i limit bezczynności menu wynoszą 30 s. Menu numeruje pozycje od 01 w każdym dziale, a **A/B** otwiera listę z numeracją globalną. Belka ikon VFO jest wyłączona. Jeden VFO pokazuje historię RX/TX i wykres. S-metr pokazuje jednostki S z uśrednianiem 500 ms. W czuwaniu dioda pulsuje co 5 s, a niski poziom baterii sygnalizuje dwoma krótkimi czerwonymi błyskami.
 
 Wybierz **Nazwa i bateria**, **Logo projektu** albo **Od razu ekran VFO**. Po instalacji możesz zmienić te ustawienia w **MENU → WYŚWIETLANIE → JĘZYK** i **EKRAN STARTOWY**. Własny obraz wgrasz z instalatora po podłączeniu radia.
 

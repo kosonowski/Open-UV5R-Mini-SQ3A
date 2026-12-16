@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Styl ikon VFO → Wył.** ukrywa belkę pod nazwą także w widoku jednego VFO i w VFO Focus. Historia RX/TX i wykres pozostają dostępne zgodnie z wybranym widokiem.
+
 ## v2.1.3 · 16 grudnia 2026
 
 ### Ustawienia startowe i Miernik S

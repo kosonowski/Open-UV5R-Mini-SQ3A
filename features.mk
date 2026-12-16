@@ -149,7 +149,7 @@ DEFAULT_LANGUAGE    ?= 0
 DEFAULT_BOOT_SCREEN ?= 0
 # Main screen on a device without SQ3A preferences: 0 off, 1 S + dBm, 2 S, 3 dBm.
 DEFAULT_S_METER     ?= 2
-# VFO icon strip: 0 classic, 1 subtle, 2 off for the two-panel display.
+# VFO icon strip: 0 classic, 1 subtle, 2 off.
 DEFAULT_VFO_ICONS   ?= 2
 # Watch mode: 0 keep existing radio mode, 1 Single VFO, 2 two VFOs, 3 Dual Watch, 4 Multiwatch.
 DEFAULT_WATCH_MODE  ?= 0
