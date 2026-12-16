@@ -338,8 +338,8 @@ static void draw_signal_scale(int delta, int previous, uint8_t y, uint8_t height
 	for (unsigned i = 0; i + 1 < sizeof SCALE_MARKS / sizeof SCALE_MARKS[0]; i++) {
 		int left = scale_x(2 * SCALE_MARKS[i].offset, right) + (i != 0);
 		int next = scale_x(2 * SCALE_MARKS[i + 1].offset, right);
-		uint16_t color = falling ? COLOR_FAINT : SCALE_MARKS[i].offset < 48 ? COLOR_RX : COLOR_WARN;
-		scale_fill(left, next, low, high, y, height, color);
+		unsigned role = falling ? THEME_FAINT : SCALE_MARKS[i].offset < 48 ? THEME_RX : THEME_WARN;
+		scale_fill(left, next, low, high, y, height, THEME_DrawColor(role));
 		if (fresh && i)
 			ST7735S_FillRect((uint8_t)(left - 1), y, 1, height, bg);
 	}
@@ -434,16 +434,17 @@ static void draw_signal_text(const UiSide_t *s, const UiSide_t *prev, uint8_t mo
 		signal_cells(now.units, header_cleared ? "     " : old.units, SIGNAL_R - 5u * 6u, (uint8_t)(y + 2), COLOR_RX, bg);
 }
 
-static void draw_mic(uint8_t y, int level, int old, uint8_t x, uint8_t height)
+static void draw_mic(uint8_t y, int level, int old, bool compact, uint8_t height)
 {
-	const uint8_t step = (LCD_WIDTH - x - SCALE_LEFT) / UI_MIC_SEGS;
-	for (int i = 0; i < UI_MIC_SEGS; i++) {
-		bool lit = i < level;
-		if (old >= 0 && lit == (i < old))
-			continue;
-		uint16_t color = !lit ? COLOR_FAINT : i * 6 >= UI_MIC_SEGS * 5 ? COLOR_TX
-		                                  : i * 3 >= UI_MIC_SEGS * 2 ? COLOR_WARN : COLOR_RX;
-		ST7735S_FillRect((uint8_t)(x + i * step), y, (uint8_t)(step - 1u), height, color);
+	const uint8_t x = compact ? 28u : SCALE_LEFT;
+	const uint8_t step = compact ? (LCD_WIDTH - 28u - SCALE_LEFT) / UI_MIC_SEGS
+	                             : (LCD_WIDTH - 2u * SCALE_LEFT) / UI_MIC_SEGS;
+	int first = old < 0 ? 0 : old < level ? old : level;
+	int last = old < 0 ? UI_MIC_SEGS : old > level ? old : level;
+	for (int i = first; i < last; i++) {
+		unsigned role = i >= level ? THEME_FAINT : i >= UI_MIC_SEGS * 5 / 6 ? THEME_TX
+		                                       : i >= UI_MIC_SEGS * 2 / 3 ? THEME_WARN : THEME_RX;
+		ST7735S_FillRect((uint8_t)(x + i * step), y, (uint8_t)(step - 1u), height, THEME_DrawColor(role));
 	}
 }
 
@@ -727,7 +728,7 @@ static void draw_block_scale(int delta, int previous, uint8_t y, bool compact, b
 		if (fill < width)
 			ST7735S_FillRect(x + fill, y, width - fill, LARGE_METER_H, COLOR_FAINT);
 		if (fill)
-			ST7735S_FillRect(x, y, fill, LARGE_METER_H, i < 9 ? COLOR_RX : COLOR_WARN);
+			ST7735S_FillRect(x, y, fill, LARGE_METER_H, THEME_DrawColor(i < 9 ? THEME_RX : THEME_WARN));
 		if (i >= 9 || (compact ? i % 4 == 0 : i % 2 == 0))
 			scale_label(i < 9 ? i + 1 : (i - 8) * 0x20, x + (width + 1) / 2, y + 1u,
 			            compact ? 74 : 122, fill >= width - 1 ? COLOR_BG : COLOR_TEXT);
@@ -767,27 +768,22 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 	bool entry = active && v->entry[0], old_entry = s_shown.active == n && s_shown.entry[0];
 	if (panel)
 		ST7735S_FillRect(0, y, LCD_WIDTH, 52, bg);
-	if (tx && v->mic) {
-		bool fresh = panel || !old_tx || !s_shown.mic;
-		if (fresh) {
-			ST7735S_FillRect(0, y + 1u, LCD_WIDTH, 9, bg);
+	bool mic = tx && v->mic, was_mic = old_tx && s_shown.mic;
+	bool fresh = panel || mic != was_mic;
+	if (!panel && fresh)
+		ST7735S_FillRect(0, y + 1u, LCD_WIDTH, 9, bg);
+	if (mic) {
+		if (fresh)
 			UI_PrintString("MIC", 4, meter_y, COLOR_TX, bg, 1);
-		}
-		draw_mic(meter_y, v->mic - 1, fresh ? -1 : s_shown.mic - 1, 28, LARGE_METER_H);
-	} else {
-		bool from_mic = old_tx && s_shown.mic;
-		bool fresh = panel || from_mic;
-		if (!panel && from_mic)
-			ST7735S_FillRect(0, y + 1u, LCD_WIDTH, 9, bg);
-		if (v->signal_readout && (fresh || s->signal_dbm != old->signal_dbm || s->freq != old->freq)) {
-			bool compact = v->signal_readout != SQ3A_SIGNAL_S;
-			const UiSide_t *reading = s->signal_dbm == UI_SIGNAL_NONE ? 0 : s;
-			const UiSide_t *before = fresh || old->signal_dbm == UI_SIGNAL_NONE ? 0 : old;
-			if (compact)
-				draw_signal_text(reading, before, SQ3A_SIGNAL_DBM, meter_y - SIGNAL_Y, false, bg);
-			if (v->signal_readout != SQ3A_SIGNAL_DBM)
-				draw_vfo_scale(reading, before, meter_y, v->signal_style == SQ3A_SCALE_THIN ? 2 : 0, compact, fresh, bg);
-		}
+		draw_mic(y + 1u, v->mic - 1, fresh ? -1 : s_shown.mic - 1, true, 8);
+	} else if (v->signal_readout && (fresh || s->signal_dbm != old->signal_dbm || s->freq != old->freq)) {
+		bool compact = v->signal_readout != SQ3A_SIGNAL_S;
+		const UiSide_t *reading = s->signal_dbm == UI_SIGNAL_NONE ? 0 : s;
+		const UiSide_t *before = fresh || old->signal_dbm == UI_SIGNAL_NONE ? 0 : old;
+		if (compact)
+			draw_signal_text(reading, before, SQ3A_SIGNAL_DBM, meter_y - SIGNAL_Y, false, bg);
+		if (v->signal_readout != SQ3A_SIGNAL_DBM)
+			draw_vfo_scale(reading, before, meter_y, v->signal_style == SQ3A_SCALE_THIN ? 2 : 0, compact, fresh, bg);
 	}
 	if (panel || s->state != old->state || s->freq != old->freq || s->channel != old->channel ||
 	    s->rx_only != old->rx_only || s->reverse != old->reverse || s->high_power != old->high_power ||
@@ -904,10 +900,11 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		UI_PrintPadded(UI_Local("MIC"), 104, (uint8_t)(y + 2), COLOR_TX, bg, 4);
 	if (bars && (changed || s->meter != o->meter || s->state != o->state))
 		draw_meter((uint8_t)(y + 1), s, changed ? 0 : o, bg);
+	uint8_t mic_height = big > 14u ? 8u : 3u;
 	if (!full && mic != old_mic)
-		ST7735S_FillRect(0, (uint8_t)(y + SIGNAL_Y), LCD_WIDTH, old_scale ? scale_height : 3u, bg);
+		ST7735S_FillRect(0, (uint8_t)(y + SIGNAL_Y), LCD_WIDTH, old_scale ? scale_height : mic_height, bg);
 	if (mic && (changed || v->mic != s_shown.mic))
-		draw_mic((uint8_t)(y + SIGNAL_Y), v->mic - 1, changed ? -1 : s_shown.mic - 1, SCALE_LEFT, 3);
+		draw_mic((uint8_t)(y + SIGNAL_Y), v->mic - 1, changed ? -1 : s_shown.mic - 1, false, mic_height);
 	else if (scale && (changed || s->signal_dbm != o->signal_dbm || (scaled && s->freq != o->freq))) {
 		const UiSide_t *reading = scaled ? s : 0;
 		const UiSide_t *previous = !full && old_scaled ? o : 0;

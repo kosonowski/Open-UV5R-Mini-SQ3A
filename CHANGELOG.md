@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Grubszy pasek poziomu mikrofonu podczas nadawania zajmuje miejsce skali S-metru i zachowuje odstęp od nazwy kanału.
+
 - Radio szybciej wycisza szum na końcu odbioru FM, także na kanałach z tonem CTCSS ustawionym tylko do nadawania.
 
 - **Przemienniki** instaluje się domyślnie jako dodatek w pamięci zewnętrznej. Przeniesienie wcześniejszej kopii wbudowanej zwalnia 32 KiB w głównej pamięci flash. Instalator podaje limit 76 KiB dla aplikacji wbudowanych we współczesnym układzie pamięci.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The transmit microphone meter fills more of the S-meter area with a clear gap above the channel name.
+
 - The radio mutes FM squelch tails sooner, including on channels that use CTCSS only for transmit.
 
 - **Repeaters** is now installed by default as an external add-on. Moving an older built-in copy frees 32 KiB of main flash. The installer reports the 76 KiB built-in app limit for the current layout.

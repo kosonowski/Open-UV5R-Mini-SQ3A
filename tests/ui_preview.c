@@ -378,7 +378,7 @@ int main(int argc, char **argv)
 		m.tot_fill = 121;
 		m.mic = 10;
 		UI_MainDraw(&m, false);
-		if (fb[19][28] != COLOR_RX || fb[62][120] != COLOR_TX || fb[65][99] != COLOR_FAINT) {
+		if (fb[12][28] != COLOR_RX || fb[19][28] != COLOR_RX || fb[62][120] != COLOR_TX || fb[65][99] != COLOR_FAINT) {
 			puts("FAIL: microphone, countdown bar or muted second meter");
 			return 1;
 		}
@@ -808,7 +808,8 @@ int main(int argc, char **argv)
 		m.side[0].signal_dbm = UI_SIGNAL_NONE;
 		m.mic = 8;
 		UI_MainDraw(&m, false);
-		if (fb[20][95] != COLOR_TX || fb[21][96] != COLOR_BG || fb[23][4] != COLOR_RX || fb[27][5] != COLOR_BG ||
+		if (fb[20][95] != COLOR_TX || fb[21][96] != COLOR_BG ||
+		    fb[23][4] != COLOR_RX || fb[30][4] != COLOR_RX || fb[31][4] != COLOR_BG ||
 		    fb[75][4] != COLOR_FAINT) {
 			puts("FAIL: TX must use the microphone level and the shortened red antenna");
 			return 1;
@@ -1016,6 +1017,7 @@ int main(int argc, char **argv)
 			UiMain_t rx = v;
 			unsigned tx_side = panel != 0;
 			unsigned y = panel == 2 ? 24u : panel == 1 ? 75u : mode ? 23u : 24u;
+			unsigned height = panel == 2 || mode != SQ3A_SIGNAL_OFF ? 8u : 3u;
 			static uint16_t before[LCD_HEIGHT][LCD_WIDTH], bottom[10][LCD_WIDTH];
 			rx.single = panel == 2;
 			rx.active = panel == 2 ? 1 : 0;
@@ -1043,7 +1045,8 @@ int main(int argc, char **argv)
 			t.bottom_color = COLOR_TX;
 			t.mic = 1;
 			UI_MainDraw(&t, false);
-			if (fb[y][4] != COLOR_FAINT) {
+			if (fb[y][4] != COLOR_FAINT || fb[y + height - 1u][4] != COLOR_FAINT ||
+			    fb[y - 1u][4] != COLOR_BG || fb[y + height][4] != COLOR_BG) {
 				puts("FAIL: the empty microphone track is missing from the TX panel");
 				return 1;
 			}
@@ -1051,7 +1054,7 @@ int main(int argc, char **argv)
 			t.mic = 8;                     /* seven green segments */
 			drawn = 0;
 			UI_MainDraw(&t, false);
-			if (drawn != 7u * 9u * 3u || fb[y][64] != COLOR_RX || fb[y][74] != COLOR_FAINT) {
+			if (drawn != 7u * 9u * height || fb[y + height - 1u][64] != COLOR_RX || fb[y][74] != COLOR_FAINT) {
 				puts("FAIL: the microphone level redraws more than the changed segments");
 				return 1;
 			}
