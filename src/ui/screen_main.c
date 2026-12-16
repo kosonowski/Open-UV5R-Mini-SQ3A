@@ -727,8 +727,11 @@ static void draw_block_scale(int delta, int previous, uint8_t y, bool compact, b
 
 static uint16_t active_vfo_bg(void)
 {
+	uint16_t bg = COLOR_BG;
+	if (bg == THEME_DEFAULT_BG)
+		return RGB565(16, 48, 112);
 	uint16_t tint = COLOR_BAR;
-	return tint != COLOR_BG ? tint : COLOR_BG ^ RGB565(24, 28, 40);
+	return tint != bg ? tint : bg ^ RGB565(24, 28, 40);
 }
 
 static void large_side(const UiMain_t *v, uint8_t n, bool full)

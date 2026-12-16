@@ -331,7 +331,7 @@ int main(int argc, char **argv)
 		m.vfo_background = true;
 		m.active = 1;
 		UI_MainDraw(&m, false);
-		if (fb[21][0] != COLOR_BG || fb[73][0] != COLOR_BAR) {
+		if (fb[21][0] != COLOR_BG || fb[73][0] != RGB565(16, 48, 112)) {
 			puts("FAIL: Large Names background must follow the selected VFO");
 			return 1;
 		}
@@ -346,7 +346,7 @@ int main(int argc, char **argv)
 			return 1;
 		}
 		for (unsigned x = 0; x < LCD_WIDTH; x++) {
-			if (fb[20][x] != COLOR_BAR || fb[21][x] != COLOR_BAR ||
+			if (fb[20][x] != RGB565(16, 48, 112) || fb[21][x] != RGB565(16, 48, 112) ||
 			    fb[72][x] != COLOR_BG || fb[73][x] != COLOR_BG) {
 				puts("FAIL: leave two clear rows between each S-meter and the name");
 				return 1;
@@ -374,7 +374,7 @@ int main(int argc, char **argv)
 			return 1;
 		}
 		for (unsigned x = 28; x < LCD_WIDTH; x++) {
-			if (fb[20][x] != COLOR_BAR || fb[21][x] != COLOR_BAR) {
+			if (fb[20][x] != RGB565(16, 48, 112) || fb[21][x] != RGB565(16, 48, 112)) {
 				puts("FAIL: leave two clear rows between the microphone meter and the name");
 				return 1;
 			}
@@ -842,13 +842,13 @@ int main(int argc, char **argv)
 		m.vfo_background = true;
 		m.side[1].signal_dbm = UI_SIGNAL_NONE;
 		UI_MainDraw(&m, false);
-		if (fb[12][4] != COLOR_BAR || fb[19][4] != COLOR_RX) {
+		if (fb[12][4] != RGB565(16, 48, 112) || fb[19][4] != COLOR_RX) {
 			puts("FAIL: thick meter in Large Names");
 			return 1;
 		}
 		m.signal_style = SQ3A_SCALE_THIN;
 		UI_MainDraw(&m, false);
-		if (fb[12][4] != COLOR_RX || fb[21][4] != COLOR_BAR) {
+		if (fb[12][4] != COLOR_RX || fb[21][4] != RGB565(16, 48, 112)) {
 			puts("FAIL: thin meter in Large Names");
 			return 1;
 		}

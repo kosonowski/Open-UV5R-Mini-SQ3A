@@ -133,7 +133,7 @@ if (process.argv.includes('--vfo-highlight')) {
     return false;
   };
   const panels = (frame, a, b) => pixel(frame, 1, 45) === a && pixel(frame, 1, 97) === b;
-  const navy = 0x10c4, daylightBlue = 0xe77e;
+  const navy = 0x118e, daylightBlue = 0xe77e;
 
   try {
     await r.setting('BAT SAVE', 0);

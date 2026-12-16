@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Tryb **Oznaczenie VFO → Tło** wyróżnia aktywne VFO wyraźniejszym granatem na czarnym ekranie.
+
 - Menu **Bluetooth** pokazuje aktywne połączenie BLE i do ośmiu par zapamiętanych przez radio. Wcześniejsza para trafia na listę po ponownym połączeniu.
 
 - Zakładka **Instalacja** przewija się razem ze stroną, a belka stanu pozostaje nad formularzem. Aplikacje do kompilacji wybiera się z listy pogrupowanej według kategorii.
