@@ -183,6 +183,8 @@ W **MENU → SYSTEM → PULS CZUWANIA** wybierz **WYŁ.**, **DIODA**, **PODŚWIE
 
 Po zgaśnięciu podświetlenia sterownik LCD zasypia, jeśli ustawienia czuwania i ostrzeżenie przed uśpieniem nie wymagają błysku. Gdy błysk jest przewidziany, panel pozostaje aktywny z czarną planszą. Radio nie przesyła wtedy nowych klatek interfejsu do LCD. Po naciśnięciu klawisza lub otwarciu blokady szumów podświetlenie wraca po narysowaniu aktualnego obrazu. Wybudzenie uśpionego sterownika trwa około 120 ms. Stan odbiornika zależy od ustawień **OSZCZĘDZANIE** i **UŚPIENIE**. Podgląd w programatorze nadal się odświeża przy wygaszonym LCD.
 
+Po automatycznym wygaszeniu pierwszy klawisz funkcyjny tylko przywraca obraz. Puść go i naciśnij ponownie, aby wywołać funkcję. Przytrzymanie klawisza wybudzającego także nie uruchamia skrótu. PTT-A i PTT-B działają od razu.
+
 **ODSTĘP BŁYSKÓW** ustala wspólny odstęp od 1 do 60 sekund (domyślnie 5). **ALARM BATERII** to osobny przełącznik. Po włączeniu radio daje dwa krótkie czerwone błyski w czuwaniu, gdy fabryczna kalibracja wskazuje niski poziom baterii. Czerwony sygnał ma wtedy pierwszeństwo przed zielonym pulsem. Alarm jest wyciszony podczas wykrytego ładowania, odbioru z otwartą blokadą i nadawania. Po aktualizacji dotychczasowe ustawienie zielonej diody zostaje zachowane. Alarm domyślnie jest wyłączony.
 
 Czasy nasłuchu w trybach 1:1, 1:2 i 1:4 oraz zasady budzenia radia opisuje [instrukcja menu](../wiki/pl/menu.md).

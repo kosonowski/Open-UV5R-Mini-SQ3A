@@ -6186,6 +6186,7 @@ void APP_MonKey(KEY_Code_t k, uint16_t ms)
 	s_mon_keys[s_mon_w % MON_KEYS].k = k;
 	s_mon_keys[s_mon_w % MON_KEYS].ms = ms;
 	s_mon_w++;
+	light_wake();                        /* a remote operator already sees the screen */
 }
 
 /* the key held for the PC now, else what the keypad says */
@@ -6244,7 +6245,7 @@ static KEY_Code_t key_event(void)
 	k = cand_ms >= KEY_DEBOUNCE_MS ? cand : last;
 
 	s_key_held = k;
-	if (s_wait_release) {                    /* a key held since power-on: nothing until it is let go */
+	if (s_wait_release) {                    /* ignore the whole press that powered on or woke the display */
 		if (cand == KEY_INVALID && cand_ms >= KEY_DEBOUNCE_MS)
 			s_wait_release = false;
 		last = queued = KEY_INVALID;
@@ -8875,6 +8876,15 @@ void APP_Tick(void)
 	}
 
 	k = key_event();
+	bool key_down = s_key_held != KEY_INVALID;
+	if ((k != KEY_INVALID || key_down) && (s_asleep || (!s_light_on && !ST7735S_BacklightRequested()))) {
+		sleep_wake();
+		s_menu_ms = s_idle_ms = 0;
+		k = KEY_INVALID;
+		s_wait_release = true;
+	}
+	if (s_wait_release)
+		s_key_held = KEY_INVALID;         /* no shortcuts, tones or app input until the key is released */
 #if INPUT_ENABLE
 	INPUT_Tick(gAppsUptimeMs, s_key_held, app_ptt, raw_ptt | s_ptt_filtered);
 	/* a key an app claimed is that app's: it is read through the feature's down() and edges() and goes no further here
@@ -8882,11 +8892,6 @@ void APP_Tick(void)
 	if (k != KEY_INVALID && (unsigned)KEY_BASE(k) < 32u && INPUT_Taken(INPUT_BIT((unsigned)KEY_BASE(k))))
 		k = KEY_INVALID;
 #endif
-	if (s_asleep && (k != KEY_INVALID || s_key_held != KEY_INVALID)) {
-		sleep_wake();                      /* the key that wakes the radio does nothing else */
-		k = KEY_INVALID;
-		s_wait_release = true;
-	}
 	/* while transmitting, a held digit, * or # sends its DTMF pair (stock 0x01E5457E / 0x01E5072C) */
 	if (RADIO_State() == RADIO_TX && DTMFSEQ_Busy())
 		k = KEY_INVALID;                   /* keys wait while a PTT-ID is sent */
@@ -8916,7 +8921,7 @@ void APP_Tick(void)
 	}
 	if (k != KEY_INVALID || ptt)
 		flat_key();
-	if (k != KEY_INVALID || s_key_held != KEY_INVALID)   /* a press lights the screen and still does its job */
+	if (k != KEY_INVALID || key_down)
 		light_wake();
 	/* Key lock (stock setting 0x1B, kept across power-off): * held 1 s locks and unlocks; while locked, only PTT
 	 * works. Auto lock (setting 0x10): locks after KEY_AUTOLOCK_MS on the main screen with no key (our timing). */
@@ -9103,7 +9108,7 @@ void APP_Tick(void)
 		saving = s_save_due;             /* a change still to be written: stay awake until it is */
 #endif
 		/* every screen sleeps the same way (Sean, 2026-11-27); an app keeps running with its screen off */
-		sleep_tick(RF_SessionActive() || transfer || file_phase || UPD_KeepsLight() || ptt || s_key_held != KEY_INVALID || RADIO_State() != RADIO_RX || SCAN_Active() || s_tscan
+		sleep_tick(RF_SessionActive() || transfer || file_phase || UPD_KeepsLight() || ptt || key_down || RADIO_State() != RADIO_RX || SCAN_Active() || s_tscan
 		           || s_entry_len || s_eot || s_tail_ms || saving);
 	}
 	if (s_news_ms) {

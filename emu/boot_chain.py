@@ -316,8 +316,9 @@ def main():
             line = sys.stdin.readline()
             if not line or line.startswith('QUIT'):
                 raise StopIteration
-            if line.startswith('KEY '):      # KEY n: a key of the radio's own held for a while, once the keys are read
-                held[:] = [int(line[4:]), 60]
+            if line.startswith('KEY '):      # KEY n [polls]: a physical key, down for a number of keyboard reads
+                key, *polls = line[4:].split()
+                held[:] = [int(key), int(polls[0]) if polls else 60]
                 line = ''
             if line.startswith('PTT '):      # PTT a|b|ab|- [ticks]: hold the switches, optionally for a fixed time
                 w, *duration = line[4:].split()

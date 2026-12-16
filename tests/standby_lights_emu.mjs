@@ -1,6 +1,7 @@
 // SQ3A_FW_DIR=build/fw node tests/standby_lights_emu.mjs
 // Add --screen to verify the LCD panel and its backlight independently.
 // Add --lamp to verify the flashlight key and the timing on its own pin.
+// Add --wake-keys to check that a physical press only wakes the timed-out screen.
 // Add --backlight to verify the extended timeout, including after a restart.
 // Add --transfer [--ble] [--pl] to verify LCD wake, progress and locale during radio transfers.
 import assert from 'node:assert/strict';
@@ -14,10 +15,11 @@ import { askRadio, bye } from '../web/lib/updater.js';
 const transferTest = process.argv.includes('--transfer');
 const ble = transferTest && process.argv.includes('--ble');
 const polish = transferTest && process.argv.includes('--pl');
-const screenTest = transferTest || process.argv.includes('--screen');
+const wakeKeys = process.argv.includes('--wake-keys');
+const screenTest = transferTest || wakeKeys || process.argv.includes('--screen');
 const lampTest = process.argv.includes('--lamp');
 const backlightTest = process.argv.includes('--backlight');
-const fixture = transferTest ? 'transfer' : backlightTest ? 'backlight' : lampTest ? 'lamp' : screenTest ? 'screen' : 'lights';
+const fixture = transferTest ? 'transfer' : backlightTest ? 'backlight' : lampTest ? 'lamp' : wakeKeys ? 'wake-keys' : screenTest ? 'screen' : 'lights';
 const file = `build/tmp/standby-${fixture}${transferTest ? '-' + process.pid : ''}.bin`;
 const saved = 'build/tmp/standby-lights-saved.bin';
 const image = Buffer.alloc(0x200000, 255);
@@ -41,7 +43,7 @@ writeFileSync(file, image);
 class Radio extends LineLink {
   constructor(flash) {
     super();
-    this.level = { red: false, green: false, lamp: false, backlight: false, panel: false };
+    this.level = { red: false, green: false, speaker: false, lamp: false, backlight: false, panel: false };
     this.events = [];
     this.panelPower = [];
     this.texts = [];
@@ -56,6 +58,7 @@ class Radio extends LineLink {
       if (line.startsWith('#pb ')) {
         const pins = parseInt(line.slice(4), 16);
         this.pin('green', !!(pins & 0x0200));
+        this.pin('speaker', !!(pins & 0x0100));
         this.pin('backlight', !!(pins & 0x0080));
         this.pin('lamp', !!(pins & 0x0040));
       } else if (line.startsWith('#pr ')) this.pin('red', !!(parseInt(line.slice(4), 16) & 1));
@@ -99,6 +102,72 @@ class Radio extends LineLink {
   async set(name, value) { return (await putSetting(this, this.row(name).id, value)).value; }
   rises(name) { return this.events.filter(event => event.name === name && event.on); }
   stop() { this.proc.kill(); }
+}
+
+if (wakeKeys) {
+  const radio = new Radio(file);
+  const state = async () => (await radio.cmd('state'))[0];
+  const darken = async () => {
+    await radio.control('ELAPSE 5500');
+    await radio.wait(360);
+    assert(!radio.level.panel && !radio.level.backlight, 'the display is fully asleep');
+  };
+  const physical = async (code, polls = 20) => {
+    await radio.control('KEY ' + code + ' ' + polls);
+    await radio.wait(polls * 5 + 230);
+  };
+  try {
+    await radio.settings();
+    await radio.set('SLEEP', 0);
+    await radio.set('BAT SAVE', 0);
+    await radio.set('AWAKE LED', 0);
+
+    await darken();
+    await physical(5);                   // MENU
+    assert(radio.level.panel && radio.level.backlight && (await state()).includes('screen MAIN'), 'first MENU wakes without opening the menu');
+    await physical(5);
+    assert((await state()).includes('screen MENU'), 'second MENU opens the menu');
+    await darken();
+    await physical(8);                   // EXIT
+    assert(radio.level.backlight && (await state()).includes('screen MENU'), 'first EXIT wakes without leaving the menu');
+    await physical(8);
+    assert((await state()).includes('screen MAIN'), 'second EXIT leaves the menu');
+
+    await darken();
+    await physical(2, 170);              // hold V/M
+    assert(radio.level.backlight && (await state()).includes('screen MAIN'), 'holding the wake key does not open its shortcut');
+    await physical(2, 170);
+    assert((await state()).includes('app SIGNAL_METER'), 'a fresh hold opens the signal meter');
+    await physical(8);
+
+    await darken();
+    const before = (await state()).match(/freq (\S+)/)?.[1];
+    await physical(6, 170);              // hold UP past auto-repeat
+    assert((await state()).includes('freq ' + before + ' '), 'waking with UP never repeats or changes frequency');
+    await physical(6);
+    assert(!(await state()).includes('freq ' + before + ' '), 'a fresh UP changes frequency');
+
+    await darken();
+    radio.events.length = 0;
+    await physical(0, 170);              // hold =
+    assert(radio.level.backlight && radio.rises('speaker').length === 0, 'waking with = does not open the monitor');
+
+    await darken();
+    await radio.cmd('key MENU 80');
+    await radio.wait(260);
+    assert(radio.level.backlight && (await state()).includes('screen MENU'), 'a command from the programmer still acts on the first press');
+    await physical(8);
+
+    await radio.set('WATCH MODE', 1);
+    await radio.set('FREQUENCY', '145.500');
+    await darken();
+    radio.events.length = 0;
+    await radio.control('PTT a 150');    // the monitor link responds after the simulated press
+    await radio.wait(300);
+    assert(radio.rises('red').length === 1 && radio.level.backlight, 'PTT-A still transmits and wakes on the first press');
+    console.log('Wake-only physical presses, holds, repeat, remote keys and immediate PTT verified.');
+  } finally { radio.stop(); }
+  process.exit();
 }
 
 if (backlightTest) {
@@ -295,17 +364,20 @@ if (screenTest) {
     assert(radio.level.backlight && radio.level.panel, 'the key can wake the radio during a black flash');
     await radio.control('LCD');
     assert.match(radio.pixels, /^0{65536}$/, 'every physical pixel is RGB565 black during a flash');
-    await radio.cmd('key MENU 80');
+    await radio.control('KEY 5 20');
     await radio.wait(250);
     assert(radio.level.panel && radio.level.backlight, 'pressing a key restores the display and backlight');
-    assert((await radio.cmd('state'))[0].includes('screen MENU'));
+    assert((await radio.cmd('state'))[0].includes('screen MAIN'), 'the key that wakes the black display does not open the menu');
     const show = radio.panelPower.at(-1);
     assert.equal(show.command, '29');
     assert.equal(radio.panelPower.length, powerAt + 1, 'waking from black needs no SLPOUT delay');
     assert(!show.backlight, 'the lamp turns off before the new image is drawn');
     assert(show.frames > blackFrames, 'a fresh frame is sent before the backlight returns');
     await radio.control('LCD');
-    assert(radio.pixels.includes('ffffffff'), 'the selected light background comes back with the menu');
+    assert(radio.pixels.includes('ffffffff'), 'the selected light background comes back');
+    await radio.control('KEY 5 20');
+    await radio.wait(260);
+    assert((await radio.cmd('state'))[0].includes('screen MENU'), 'a new press opens the menu after waking');
 
     await radio.cmd('key EXIT 80');
     await radio.set('AWAKE LED', 0);
