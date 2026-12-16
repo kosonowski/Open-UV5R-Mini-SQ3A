@@ -524,10 +524,6 @@ label.add input { margin: 0; }
 .cps-check input { width: 1.05rem; height: 1.05rem; flex: none; }
 .cps-more { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: .3rem; }
 .cps-more summary { cursor: pointer; color: var(--muted); font-size: .82rem; }
-.cps-bulk { border: 1px solid var(--accent); border-radius: 4px; background: var(--surface); padding: .5rem .6rem; margin: .5rem 0; }
-.cps-bulk .cps-grid { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); margin: .3rem 0; }
-.cps-bulk .actions { margin: .2rem 0 0; }
-.cps-bulk button { padding: .35rem .55rem; font-size: .8rem; }
 #cps-backdrop { position: fixed; inset: 0; z-index: 18; background: rgb(0 0 0 / .35); }
 @media (min-width: 75rem) { #cps-backdrop { display: none !important; } }
 

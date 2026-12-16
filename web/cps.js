@@ -200,6 +200,7 @@ function build() {
 
 function showPane(name) {
   if (!PANES.includes(name)) name = 'channels';
+  if (name !== 'channels') $('cps-bulk-dialog').close();
   state.pane = name;
   $('p-tools').dataset.cpsPane = name;
   $('tool-picker').value = name;
@@ -309,7 +310,12 @@ function buildChannelsPane() {
     <div class="channel-foot">
       <span class="small">${esc(t("Drag the handle to reorder channels."))}</span>
     </div>
-    <section id="cps-bulk" class="cps-bulk" aria-labelledby="cps-bulk-title" hidden></section>
+    <div id="cps-bulk" class="cps-bulk" hidden>
+      <strong id="cps-bulk-count" role="status"></strong>
+      <button id="cb-open" class="primary" type="button" aria-haspopup="dialog">${esc(t("Bulk edit"))}</button>
+      <button id="cb-clear" type="button">${esc(t("Deselect all"))}</button>
+    </div>
+    <dialog id="cps-bulk-dialog" class="cps-dialog" aria-labelledby="cps-bulk-title" aria-describedby="cb-count"></dialog>
     <p id="cps-pane-msg" class="msg" aria-live="polite"></p>`;
 
   $('cps-filter').addEventListener('click', () => {
@@ -389,6 +395,12 @@ function buildChannelsPane() {
     scrollAt = requestAnimationFrame(() => { scrollAt = 0; paintRows(); });
   });
   $('cps-backdrop').addEventListener('click', closeEditor);
+  $('cb-open').addEventListener('click', () => $('cps-bulk-dialog').showModal());
+  $('cb-clear').addEventListener('click', () => {
+    state.sel.clear();
+    render();
+    $('cps-all').focus({ preventScroll: true });
+  });
   $('cps-menu').addEventListener('click', e => { if (e.target.closest('button')) $('cps-menu').open = false; });
   desktopChannels.addEventListener('change', () => {
     if (state.visible && state.pane === 'channels') renderChannels();
@@ -396,17 +408,20 @@ function buildChannelsPane() {
   const bulk = $('cps-bulk'), channels = $('cps-channels'), main = channels.querySelector('.cps-main');
   let layoutFrame = 0;
   function measureChannelPanels() {
-    if (!desktopChannels.matches || channels.hidden || !state.visible || layoutFrame) return;
+    if (channels.hidden || !state.visible || layoutFrame) return;
     layoutFrame = requestAnimationFrame(() => {
       layoutFrame = 0;
       channels.style.setProperty('--cps-bulk-height', bulk.offsetHeight + 'px');
-      channels.style.setProperty('--cps-inspector-start', Math.ceil(main.getBoundingClientRect().top) + 'px');
+      if (desktopChannels.matches)
+        channels.style.setProperty('--cps-inspector-start', Math.ceil(main.getBoundingClientRect().top) + 'px');
     });
   }
   const panels = new ResizeObserver(measureChannelPanels);
   panels.observe(channels);
   panels.observe(bulk);
-  window.addEventListener('scroll', measureChannelPanels, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (desktopChannels.matches) measureChannelPanels();
+  }, { passive: true });
 
   $('cps-add').addEventListener('click', () => {
     const at = Cps.firstFreeSlot(state.cp);
@@ -1134,8 +1149,7 @@ function syncToolbar() {
     $('empty-action').textContent = total ? t("Clear filters") : t("Browse repeaters");
   }
   $('cps-filter').classList.toggle('filtered', state.used !== 'used' || [state.band, state.zone, state.scan].some(k => k !== 'all'));
-  $('cps-count').textContent = slots.length && !desktopChannels.matches
-    ? t("{0} selected", slots.length) : t("{0} shown of {1} used", shown, total);
+  $('cps-count').textContent = t("{0} shown of {1} used", shown, total);
   const shownSelected = rows.filter(r => r.ch && state.sel.has(r.slot)).length;
   $('cps-all').checked = shown > 0 && shownSelected === shown;
   $('cps-all').indeterminate = shownSelected > 0 && shownSelected < shown;
@@ -1149,7 +1163,7 @@ function syncToolbar() {
   $('cps-move').disabled = !slots.length;
   $('cps-undo').disabled = !state.undo.length;
   $('cps-redo').disabled = !state.redo.length;
-  renderBulk();
+  renderBulk(slots.length);
   if (state.cur >= 0 && (desktopChannels.matches || state.editorOpen)) renderEditor();
   else hideEditor();
 }
@@ -1743,21 +1757,26 @@ function zoneSelection(on) {
   paneMsg(t("{0} channel(s) {1} {2}.", slots.length, on ? t("added to") : t("removed from"), zones[z].name), 'good', 'cb-msg');
 }
 
-function renderBulk() {
+function renderBulk(count) {
   const box = $('cps-bulk');
-  if (!box) return;
-  const slots = selectedSlots();
-  if (!slots.length) {
-    box.hidden = true;
-    box.innerHTML = '';
-    delete box.dataset.built;
+  const dialog = $('cps-bulk-dialog'), counter = $('cps-bulk-count');
+  box.hidden = !count;
+  const label = count ? t("{0} selected", number.format(count)) : '';
+  if (counter.textContent !== label) counter.textContent = label;
+  if (!count) {
+    const wasOpen = dialog.open;
+    dialog.close();
+    dialog.replaceChildren();
+    if (wasOpen) $('cps-all').focus({ preventScroll: true });
     return;
   }
-  box.hidden = false;
-  if (!box.dataset.built) {
-    box.dataset.built = '1';
-    box.innerHTML = `
-      <h3 id="cps-bulk-title" class="sub-h">${esc(t("Selected"))}</h3>
+  if (!dialog.firstElementChild) {
+    dialog.innerHTML = `
+      <div class="cps-edit-head">
+        <h3 id="cps-bulk-title">${esc(t("Bulk edit"))}</h3>
+        <button id="cb-close" type="button" autofocus>${esc(t("Close"))}</button>
+      </div>
+      <p id="cb-count" class="small"></p>
       <div class="cps-grid">
         <label class="cps-field"><span>${esc(t("Power"))}</span><select id="cb-power">
           <option value="">${esc(t("Keep"))}</option><option value="0">${esc(t("High"))}</option><option value="1">${esc(t("Low"))}</option></select></label>
@@ -1778,9 +1797,9 @@ function renderBulk() {
         <button id="cb-sortf" type="button">${esc(t("Sort frequency"))}</button>
         <button id="cb-sortn" type="button">${esc(t("Sort name"))}</button>
         <button id="cb-del" type="button">${esc(t("Delete"))}</button>
-        <button id="cb-clear" type="button">${esc(t("Clear"))}</button>
       </div>
       <p id="cb-msg" class="msg" aria-live="polite"></p>`;
+    $('cb-close').addEventListener('click', () => dialog.close());
     for (const sel of ['cb-rt', 'cb-tt', 'cb-step']) $(sel).append(new Option(t("Keep"), ''));
     for (const o of Cps.toneOptions()) { $('cb-rt').append(new Option(t(o.label), o.value)); $('cb-tt').append(new Option(t(o.label), o.value)); }
     Cps.STEPS.forEach((s, i) => $('cb-step').append(new Option((s / 100).toFixed(2) + ' kHz', i)));
@@ -1818,7 +1837,6 @@ function renderBulk() {
     $('cb-zadd').addEventListener('click', () => zoneSelection(true));
     $('cb-zrem').addEventListener('click', () => zoneSelection(false));
     $('cb-del').addEventListener('click', deleteSelected);
-    $('cb-clear').addEventListener('click', () => { state.sel.clear(); render(); });
   }
   const zsel = $('cb-zone');
   if (zsel) {
@@ -1829,7 +1847,7 @@ function renderBulk() {
     if ([...zsel.options].some(o => o.value === keep)) zsel.value = keep;
     $('cb-zadd').disabled = $('cb-zrem').disabled = !zones.length;
   }
-  box.querySelector('h3').textContent = t("{0} selected", slots.length);
+  $('cb-count').textContent = label;
 }
 
 function renderSettings() {
@@ -2063,7 +2081,7 @@ function printList() {
 /* --------------------------------------------------------------------------------------------- the outside */
 
 export function shown(on) {
-  if (!on) { state.visible = false; return; }
+  if (!on) { state.visible = false; $('cps-bulk-dialog')?.close(); return; }
   state.visible = true;
   render();
 }
@@ -2075,7 +2093,8 @@ document.addEventListener('keydown', e => {
   if (!$('p-tools') || $('p-tools').hidden) return;
   const t = e.target;
   const typing = t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
-  if (e.key === 'Escape' && !desktopChannels.matches && state.editorOpen && !typing && !$('cps-move-dialog')?.open) {
+  if (e.key === 'Escape' && !desktopChannels.matches && state.editorOpen && !typing &&
+      !$('cps-move-dialog')?.open && !$('cps-bulk-dialog')?.open) {
     closeEditor();
     return;
   }

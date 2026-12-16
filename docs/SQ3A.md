@@ -167,7 +167,7 @@ Czasy nasłuchu w trybach 1:1, 1:2 i 1:4 oraz zasady budzenia radia opisuje [ins
 
 W edycji kanału **Blokada szumów → Użyj bieżącego VFO** pozostawia próg aktywnej strony A lub B. **0 · Blokada wyłączona** oznacza, że w zwykłym odsłuchu głośnik pozostaje otwarty także bez sygnału. Stare kanały bez własnego SQL i importy z CHIRP pokazują opcję użycia bieżącego VFO. Kanały z zapisanym SQL 0 zachowują tę wartość.
 
-W **Narzędzia → Kanały** na komputerze kliknij wiersz, aby edytować kanał w prawym panelu. Pola wyboru obok numerów kanałów służą do zmian grupowych w panelu **Zaznaczone** przy dolnej krawędzi okna. Na telefonie edytor otwiera się osobno po wybraniu **Edytuj kanał**.
+W **Narzędzia → Kanały** na komputerze kliknij wiersz, aby edytować kanał w prawym panelu. Na telefonie edytor otwiera się osobno po wybraniu **Edytuj kanał**. Gdy zaznaczysz przynajmniej jeden kanał, u dołu pojawi się pływający pasek z licznikiem. **Edycja zbiorcza** otwiera ustawienia zaznaczenia, a **Odznacz** usuwa zaznaczenie wszystkich kanałów.
 
 **Przenieś w górę** i **Przenieś w dół** zmieniają numery o jeden. **Przenieś do numeru** zamienia miejscami pojedynczy kanał z zajętym miejscem docelowym lub wstawia kilka kanałów jako blok od wskazanego numeru. Pozostałe kanały zachowują wzajemną kolejność przy wstawianiu bloku. Ustawienia i przynależność do stref podążają za kanałem, a zmiany możesz cofnąć. Po zmianie numeracji sprawdź indywidualne wybory listy Multiwatch, które radio zapisuje według numerów pamięci w osobnych ustawieniach.
 

@@ -737,6 +737,8 @@ export default {
   "Add shown": "Dodaj widoczne",
   "Remove shown": "Usuń widoczne",
   "Selected": "Zaznaczone",
+  "Bulk edit": "Edycja zbiorcza",
+  "Deselect all": "Odznacz",
   "Apply": "Zastosuj",
   "Add to zone": "Dodaj do strefy",
   "Remove from zone": "Usuń ze strefy",
