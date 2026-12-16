@@ -183,7 +183,21 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 /* Home, release history, installer, apps */
 .sq3a-hero { padding-block: 1.5rem 3rem; }
 .sq3a-hero .intro { max-width: 50ch; }
-.sq3a-radio-shot { background: #12253c; box-shadow: 0 1rem 2rem rgb(16 37 60 / 16%); }
+.sq3a-radio-shot {
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+  background: #12253c;
+  box-shadow: 0 1rem 2rem rgb(16 37 60 / 16%);
+}
+.sq3a-radio-shot .sq3a-radio-photo {
+  width: auto;
+  max-width: 100%;
+  height: clamp(14rem, 43vw, 22rem);
+  object-fit: contain;
+  image-rendering: auto;
+}
+.sq3a-radio-shot figcaption a { color: #e5f1ff; text-decoration: underline; text-underline-offset: .2em; }
 .sq3a-android {
   display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem;
   margin-bottom: 2rem; padding: clamp(1rem, 3vw, 1.65rem);

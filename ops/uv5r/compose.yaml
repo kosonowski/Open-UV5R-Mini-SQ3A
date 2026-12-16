@@ -1,0 +1,31 @@
+name: uv5r-sq3a
+services:
+  web:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    networks:
+      proxy:
+        aliases:
+          - uv5r-web
+    volumes:
+      - ./releases:/srv/releases:ro
+      - ./default.conf:/etc/nginx/conf.d/default.conf:ro
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+networks:
+  proxy:
+    external: true

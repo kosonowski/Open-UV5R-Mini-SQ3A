@@ -790,7 +790,7 @@ function showUpgrade() {
     notice.close();
     if (!compatible) {
       const installer = 'flash.html?lang=' + language;
-      if (androidProgrammer) location.assign(new URL(installer, 'https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/'));
+      if (androidProgrammer) location.assign(new URL(installer, 'https://uv5r.sq3a.pl/'));
       else window.open(installer, '_blank', 'noopener');
       return;
     }

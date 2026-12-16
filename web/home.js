@@ -21,11 +21,10 @@ if (!redirectOldLink()) {
   window.addEventListener('hashchange', redirectOldLink);
   initLocale(page, {
     Pages: 'Strony',
-    'Radio screen showing channels on VFO A and B': 'Ekran radia pokazujący kanały na VFO A i B',
+    'Green Baofeng UV-5R Mini with Multiwatch active': 'Zielony Baofeng UV-5R Mini z aktywnym Multiwatch',
   });
   if (language === 'pl') {
     const screenshot = document.getElementById('radio-screenshot');
     screenshot.href = 'wiki/img/pl/main-names.png';
-    screenshot.querySelector('img').src = screenshot.href;
   }
 }

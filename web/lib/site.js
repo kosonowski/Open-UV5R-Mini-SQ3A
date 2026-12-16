@@ -51,7 +51,7 @@ export function mountSite(language) {
   const items = sections.map(([id, url, pl, en]) => {
     let href = workspace && url.startsWith('remote.html#') ? url.slice('remote.html'.length) : url;
     if (embedded && !href.startsWith('#') && !href.startsWith('https://')) {
-      const publicUrl = new URL(href, 'https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/');
+      const publicUrl = new URL(href, 'https://uv5r.sq3a.pl/');
       if (['android', 'about', 'changes', 'report'].includes(id)) publicUrl.searchParams.set('lang', language);
       href = publicUrl.href;
     }

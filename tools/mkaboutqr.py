@@ -8,7 +8,7 @@ import qrcode
 
 OUT = Path(__file__).resolve().parents[1] / "src/ui/about_qr.inc"
 LINKS = {
-    "ABOUT_QR_WEBSITE": "https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/",
+    "ABOUT_QR_WEBSITE": "https://uv5r.sq3a.pl/",
     "ABOUT_QR_COFFEE": "https://buycoffee.to/kosonowski",
 }
 VERSION = 4

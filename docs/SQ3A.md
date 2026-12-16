@@ -16,11 +16,13 @@ Pierwsze osobne wydanie SQ3A z własnym tagiem to **S.1.26**. Instalator używa 
 
 ## Strona projektu i programator
 
+Oficjalny adres instalatora i programatora to [uv5r.sq3a.pl](https://uv5r.sq3a.pl/). Na nowej domenie ponownie wybierz radio lub port w oknie uprawnień przeglądarki. Dane robocze zapisane lokalnie w starym programatorze możesz przenieść przez eksport i import listy kanałów. Dotychczasowy programator otworzysz przez [adres do odzyskiwania danych lokalnych](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?legacy=1&lang=pl#tools). Kod i wydania są w [publicznym repozytorium](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A).
+
 [O projekcie](../web/about.html) zawiera przegląd funkcji projektu bazowego i SQ3A Edition po polsku i angielsku. Spis treści prowadzi do opisu m.in. skanowania, zasilania, programatora oraz Androida, a odnośniki przy sekcjach otwierają odpowiednie rozdziały wiki.
 
-W [Instalacji](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/flash.html?lang=pl) sekcja **Przed instalacją** wyjaśnia przygotowanie radia. Krok 1 służy do wyboru wariantu i wersji fabrycznej, a w kroku 2 wybiera się wydanie do zainstalowania.
+W [Instalacji](https://uv5r.sq3a.pl/flash.html?lang=pl) sekcja **Przed instalacją** wyjaśnia przygotowanie radia. Krok 1 służy do wyboru wariantu i wersji fabrycznej, a w kroku 2 wybiera się wydanie do zainstalowania.
 
-W [Aktualizacjach](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#updates) zaktualizujesz system i sprawdzisz dostępność nowszych modułów. Do instalowania, aktualizowania i usuwania modułów służą [Dodatki](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/remote.html?lang=pl#apps). Przełączanie widoków zachowuje połączenie z radiem.
+W [Aktualizacjach](https://uv5r.sq3a.pl/remote.html?lang=pl#updates) zaktualizujesz system i sprawdzisz dostępność nowszych modułów. Do instalowania, aktualizowania i usuwania modułów służą [Dodatki](https://uv5r.sq3a.pl/remote.html?lang=pl#apps). Przełączanie widoków zachowuje połączenie z radiem.
 
 Na telefonie przycisk **Aktualizuj system** jest przypięty do dołu zakładki **Aktualizacje**. Pływające okno pod nagłówkiem pokazuje etapy od pobrania kompilatora do sprawdzenia wyniku po restarcie.
 
@@ -28,7 +30,7 @@ Po zatwierdzeniu aktualizacji radio wyłącza odbiornik VHF/UHF i wycisza głoś
 
 [Historia zmian](../web/changelog.html) pokazuje opublikowane wydania na osobnych kartach, po pięć naraz. Narzędzie `web/tools/mksite.py` tworzy `changelog.json` z opisów oznaczonych tagami wydań w [polskiej](../CHANGELOG.md) i [angielskiej](CHANGELOG.en.md) historii zmian. Test `node tests/firmware_notice.mjs` sprawdza porównanie opublikowanych wersji z identyfikatorem podłączonego radia. Podgląd aktualizacji nie wysyła żądania instalacji.
 
-[Formularz zgłoszenia błędu](https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/report.html?lang=pl) wypełnia tytuł i treść na GitHubie. Po zalogowaniu możesz je sprawdzić, opublikować i śledzić odpowiedzi. Zgłoszenie jest publiczne. W [GitHub Issues](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues) właściciel odpowiada komentarzem, oznacza przyjęte zgłoszenie etykietą `status: przyjęte` i zamyka je po opisaniu wyniku jako **Completed** (`status: naprawione`) albo **Not planned** (`status: odrzucone`). W opisie naprawy warto podać wydanie albo odnośnik do poprawki.
+[Formularz zgłoszenia błędu](https://uv5r.sq3a.pl/report.html?lang=pl) wypełnia tytuł i treść na GitHubie. Po zalogowaniu możesz je sprawdzić, opublikować i śledzić odpowiedzi. Zgłoszenie jest publiczne. W [GitHub Issues](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues) właściciel odpowiada komentarzem, oznacza przyjęte zgłoszenie etykietą `status: przyjęte` i zamyka je po opisaniu wyniku jako **Completed** (`status: naprawione`) albo **Not planned** (`status: odrzucone`). W opisie naprawy warto podać wydanie albo odnośnik do poprawki.
 
 [Instrukcja programatora](../wiki/pl/computer.md) opisuje przesunięcie TX względem RX oraz kolejność kanałów. Przeciągnięcie wstawia wiersze we wskazane miejsce w pełnej pamięci, również podczas filtrowania. Wybór konkretnego numeru zachowuje dotychczasową zamianę miejscami dla jednego kanału. Operacje sprawdza `node tests/cps_host.mjs`.
 

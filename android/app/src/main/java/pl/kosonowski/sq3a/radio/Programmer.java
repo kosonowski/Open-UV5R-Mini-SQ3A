@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
 final class Programmer {
     private static final String HOST = "appassets.androidplatform.net";
     private static final Uri ORIGIN = Uri.parse("https://" + HOST);
-    static final String SITE = "https://kosonowski.github.io/Open-UV5R-Mini-SQ3A/";
+    static final String SITE = "https://uv5r.sq3a.pl/";
     private static final Pattern PATH = Pattern.compile("^/[A-Za-z0-9_./-]+$");
     private static final Pattern DATA = Pattern.compile(
             "^/(?:versions/[A-Za-z0-9_.-]+\\.json|(?:market|apps)/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:json|bin)"
