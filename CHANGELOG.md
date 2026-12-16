@@ -1,6 +1,6 @@
 # Open UV-5R Mini · SQ3A Edition
 
-## Niewydane
+## S.1.45 · 16 grudnia 2026
 
 - **Wygląd → Oznaczenie VFO → Tło** wyróżnia wybrany panel kolorem tła i utrzymuje pełną jasność obu VFO.
 - Katalog dodatków odczytuje listę z połączonego radia przy wejściu i przyciskiem **Odśwież z radia**. Ma też widok listy, uzupełnione podglądy i polskie opisy. Dodatek **Motywy** ma krótszy tytuł na stronie.
@@ -14,6 +14,7 @@
 - Domyślna kompilacja zawiera Przemienniki, Baterię, Miernik sygnału, Informacje o Bluetooth i Programowanie przez Bluetooth.
 - Instalator pokazuje układ VFO po uruchomieniu. Przy pierwszej instalacji można ustawić tryb VFO, S-metr i styl dolnej belki ikon. Ekran powitalny ma osobny wybór.
 - Strona główna ma nowe wycięte zdjęcie radia i nakładkę ze zbliżeniem LCD. Grafika udostępniania pokazuje najważniejsze funkcje i dwa podglądy firmware.
+- **Baofeng UV5R 0.2.15** zawiera aktualny programator, widok listy dodatków i odświeżanie ich stanu z radia.
 
 ## S.1.44 · 16 grudnia 2026
 

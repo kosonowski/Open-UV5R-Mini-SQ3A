@@ -158,8 +158,9 @@ def make_versions(out, recent, toolchain='', toolchains=(), installer_head=False
     releases = []
     for tag in git('tag', '--sort=-creatordate', text=True).split():
         row = {'tag': tag, **log('-n', '1', tag + '^{commit}')[0]}
-        if row['sha'] in release_builds:
-            row['buildStamp'] = release_builds[row['sha']]
+        stamp = release_builds.get(row['sha'], release_builds.get(tag))
+        if stamp:
+            row['buildStamp'] = stamp
         releases.append(row)
     branches = {}
     for ref in git('for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes/origin', text=True).split():

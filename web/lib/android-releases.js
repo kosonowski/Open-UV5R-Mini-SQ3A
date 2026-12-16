@@ -1,6 +1,17 @@
 // Android app versions, newest first. These entries are independent of firmware releases.
 export default [
   {
+    version: '0.2.15',
+    pl: { topic: 'Lista dodatków i edycja kanałów', changes: [
+      'Dodatki mają widok listy i pozwalają odświeżyć stan instalacji z radia.',
+      'Programator udostępnia pływający pasek zaznaczenia kanałów i ustawienie Oznaczenie VFO w firmware S.1.45.',
+    ] },
+    en: { topic: 'Add-on list and channel editing', changes: [
+      'Add-ons have a list view and can refresh installed status from the radio.',
+      'The programmer has a floating channel selection bar and supports VFO Highlight in firmware S.1.45.',
+    ] },
+  },
+  {
     version: '0.2.14',
     pl: { topic: 'Wygląd i katalog dodatków', changes: [
       'Programator używa nazwy Wygląd dla sekcji ustawień ekranu.',
