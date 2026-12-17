@@ -4793,6 +4793,21 @@ bool APP_Background(void (*tick)(bool run))
 	return true;
 }
 
+static __attribute__((noinline)) void app_ports_reset(const AppDef_t *a)
+{
+	/* Its contacts are the radio's again whether it has gone or gone to the background: a background app has no
+	 * contacts (app/input.c, and the owner is this app, so only its own end). What it keyed goes on only for one that
+	 * keeps running there (app/apptx.c). */
+#if INPUT_ENABLE
+	INPUT_Reset(a);
+#endif
+	SERIAL_Reset(a);
+	IO_Reset(a);                       /* the pins, the wire and the clock are the radio's again (app/io.c) */
+	LIGHT_Reset(s_light_on);          /* the flashlight and LEDs off, the backlight as it was (app/light.c) */
+	RF_Reset(a);
+	APPDATA_Reset(a);                    /* its bytes stay in the flash, but not open to it any more (app/appdata.c) */
+}
+
 static void app_leave(const AppDef_t *a)
 {
 	repeater_listen(0);
@@ -4803,19 +4818,9 @@ static void app_leave(const AppDef_t *a)
 		if (s_bg == a)
 			bg_swap();
 	}
-	/* Its contacts are the radio's again whether it has gone or gone to the background: a background app has no
-	 * contacts (app/input.c, and the owner is this app, so only its own end). What it keyed goes on only for one that
-	 * keeps running there (app/apptx.c). */
-#if INPUT_ENABLE
-	INPUT_Reset(a);
-#endif
-	SERIAL_Reset(a);
-	IO_Reset(a);                       /* the pins, the wire and the clock are the radio's again (app/io.c) */
-	LIGHT_Reset(s_light_on);          /* the flashlight and LEDs off, the backlight as it was (app/light.c) */
+	app_ports_reset(a);
 	if (s_peek && signal_meter(a) && RADIO_State() == RADIO_RX_OPEN)
-		IO_LedRx(true);                 /* the call continues on B without reapplying the receiver */
-	RF_Reset(a);
-	APPDATA_Reset(a);                    /* its bytes stay in the flash, but not open to it any more (app/appdata.c) */
+		IO_LedRx(true);                   /* the call continues on B without reapplying the receiver */
 	if (a && s_bg != a)
 		APPTX_End();
 	FMGLUE_AppBlocks(2, a && s_bg == a ? 3 : 0);   /* its memory: the background's now, or given back */
@@ -5055,6 +5060,27 @@ const AppDef_t APP_SIGNAL_VIEW = {
 static const char SIGNAL_VIEW_HELP_PL[] =
 	"UP/DN  ZBLI" PL_Z_DOT "ENIE\nMENU  USTAW ODN.\n=  HISTORIA RX/TX\nEXIT  WR" PL_O PL_C;
 
+static __attribute__((noinline)) void app_ports_open(const AppDef_t *a)
+{
+#if INPUT_ENABLE
+	INPUT_Open(a);
+#endif
+	SERIAL_Open(a);
+	IO_Open(a);
+	RF_Open(a);
+	APPDATA_Open(a);
+}
+
+static __attribute__((noinline)) void app_suspend(void)
+{
+	const AppDef_t *a = s_app;
+
+	TEXT_End();
+	a->leave();
+	app_ports_reset(a);
+	s_paused = true;
+}
+
 static void app_open(const AppDef_t *a)
 {
 	ModRow_t r;
@@ -5099,12 +5125,8 @@ static void app_open(const AppDef_t *a)
 	/* An app may claim the PTT contacts: set their pull-ups again (a paddle plugged in at power-on lost them). */
 	GPIO_ConfigInput(PIN_PTT, true);
 	GPIO_ConfigInput(PIN_PTT2, true);
-	INPUT_Open(a);                       /* the contacts are this app's from here (app/input.c) */
 #endif
-	SERIAL_Open(a);                      /* and the cable's session, if it claims it (app/serial.c) */
-	IO_Open(a);                          /* and the pins, the wire and the clock (app/io.c) */
-	RF_Open(a);                          /* and the radio, if it declares APP_RF (app/rf.c) */
-	APPDATA_Open(a);                     /* and its own bytes in the flash, if it is on the shelf (app/appdata.c) */
+	app_ports_open(a);
 	LAUNCH_Opening(a);                   /* a message another app left for it (app/launch.c) */
 	app_text_scope(a);
 	a->enter();
@@ -7835,17 +7857,8 @@ static void sleep_enter(void)
 	s_asleep = true;
 	s_by_signal = false;
 	if (s_screen == SCREEN_APP && s_app && RADIO_Probing() && sleep_rx_free()) {
-		TEXT_End();
-		s_app->leave();
-#if INPUT_ENABLE
-		INPUT_Reset(s_app);              /* asleep is not open: its contacts are the radio's (app/input.c) */
-#endif
-		SERIAL_Reset(s_app);             /* nor is the cable its session (app/serial.c) */
-	IO_Reset(s_app);                       /* the pins, the wire and the clock are the radio's again (app/io.c) */
-	LIGHT_Reset(s_light_on);          /* the lights, and the backlight as it was (app/light.c) */
-		RF_Reset(s_app);
-		APPDATA_Reset(s_app);
-		s_paused = s_sleep_paused = true;
+		app_suspend();
+		s_sleep_paused = true;
 	}
 	s_blink_ms = 0;
 	BATTERY_Slept();
@@ -8158,7 +8171,8 @@ static void bc_tick(void)
  * app is open takes over the app's top bar, and the app stays open (Sean, 2026-11-29; before, the main screen came up).
  * An app that leaves the receiver on gVfo: the squelch opening (RADIO_RX_OPEN, tone included) is enough, and it goes on
  * underneath. An app that has the receiver (spectrum, FM: RADIO_Probe*): once a second and side a few ms there
- * (RADIO_ProbePeek), two hits in a row; FM RADIO, which only has the MCU's receiver: all the time (fm_watch). It is left, so the call is heard, and entered again CALL_MS after it.
+ * (RADIO_ProbePeek), two hits in a row. FM RADIO uses both receivers: the VFO takes over the display and audio
+ * during a call, and the FM app resumes CALL_MS after it.
  * Programming over the cable is never interrupted (a CHIRP session runs inside PROGRAM_Poll); neither is
  * transmitting. */
 #ifndef RX_PRIORITY
@@ -8174,6 +8188,8 @@ static void bc_tick(void)
 /* people's own (USER_APP_RX): an app with busy(), but for FIND HUB, whose it is another thing */
 #define IS_OWN_RX (s_app && s_app->busy && s_app != MODULES_Find(MOD_FINDHUB))
 #define IS_BTCHIRP (s_app && s_app == MODULES_Find(MOD_BTCHIRP))
+/* The callers already have an open app. */
+static __attribute__((noinline)) bool fm_app(void) { return APP_FM_ENABLE && s_app == MODULES_Find(MOD_FMRADIO); }
 
 /* an app with the selected side (APP_RF, SIGNAL METER) or the receiver on its own frequency (APRS, SUB-GHZ, FREQ
  * COPY) or the selected side's modem (TEXT): what it hears is its own business, so it is left open */
@@ -8186,11 +8202,7 @@ static bool sleep_rx_free(void)
 		return false;
 	if (s_screen != SCREEN_APP || !s_app || s_paused)
 		return true;
-	return !(hears() && !IS_METER) && !IS_BTCHIRP && !RADIO_ProbeListening()
-#if APP_FM_ENABLE
-	       && s_app != MODULES_Find(MOD_FMRADIO)
-#endif
-	       ;
+	return !(hears() && !IS_METER) && !IS_BTCHIRP && !RADIO_ProbeListening() && !fm_app();
 }
 
 /* dual watch in the open app: not in one that has the receiver or its own frequency, nor the signal meter (the level
@@ -8218,11 +8230,11 @@ static bool dw_in_app(void)
 #if APP_FM_ENABLE
 /* the BK4819 listens to the selected side while FM RADIO plays; with dual watch to both by turns, staying where a signal is
  * looked at (a tone takes a moment) */
-static bool fm_watch(void)
+static __attribute__((noinline)) bool fm_watch(void)
 {
 	static uint8_t at, ms10;
 	const Vfo_t *o = &s_side[s_active ^ 1u].vfo;
-	bool dw = dual_watch(), hit;
+	bool dw = dual_watch();
 
 	if (!dw)
 		at = 0;
@@ -8232,15 +8244,18 @@ static bool fm_watch(void)
 	}
 	if (bc_mode(at ? o : &gVfo))         /* broadcast FM: not the BK4819's */
 		return false;
-	if (at) {
-		Vfo_t keep = gVfo;
-		side_save();
-		gVfo = *o;
-		hit = RADIO_ProbeWatch();
-		gVfo = keep;
-	} else
-		hit = RADIO_ProbeWatch();
-	return hit;
+	if (!at)
+		return RADIO_ProbeWatch();
+	side_save();
+	gVfo = *o;
+	if (!RADIO_ProbeWatch()) {
+		gVfo = s_side[s_active].vfo;
+		return false;
+	}
+	gVfo.volume = s_side[s_active].vfo.volume;
+	s_peek = s_peek_held = true;
+	DW_HoldOther();
+	return true;
 }
 #endif
 
@@ -8258,7 +8273,7 @@ static bool incoming(void)
 		return false;
 	}
 #if APP_FM_ENABLE
-	if (s_app && s_app == MODULES_Find(MOD_FMRADIO))
+	if (fm_app())
 		return fm_watch();
 #endif
 	if ((ms = (uint16_t)(ms + APP_TICK_MS)) < (dw ? 500u : 1000u))
@@ -8386,13 +8401,9 @@ static void call_tick(bool ptt)
 	s_paused = false;
 	dw_end();
 	BCAST_Stop();
-#if INPUT_ENABLE
-	INPUT_Open(s_app);                   /* back from the call or the sleep: the contacts are its own (app/input.c) */
-#endif
-	SERIAL_Open(s_app);                  /* and it may claim the cable again (app/serial.c) */
-	IO_Open(s_app);                      /* and the pins, the wire and the clock (app/io.c) */
-	RF_Open(s_app);                      /* and the radio, if it declares APP_RF (app/rf.c) */
-	APPDATA_Open(s_app);                 /* and its own bytes again (app/appdata.c) */
+	app_ports_open(s_app);
+	if (fm_app())
+		s_app->key(KEY_FM_RESUME);
 	s_app->enter();
 	s_redraw = true;
 }
@@ -9149,18 +9160,9 @@ void APP_Tick(void)
 	}
 	status_fill();
 	if (s_screen == SCREEN_APP && s_app && RADIO_Probing() && incoming()) {   /* a call: the receiver goes to it */
-		TEXT_End();
-		s_app->leave();
-#if INPUT_ENABLE
-		INPUT_Reset(s_app);              /* the call takes the app away: its claims end with it (app/input.c) */
-#endif
-		SERIAL_Reset(s_app);             /* and the cable is not its session (app/serial.c) */
-	IO_Reset(s_app);                       /* the pins, the wire and the clock are the radio's again (app/io.c) */
-	LIGHT_Reset(s_light_on);          /* the lights, and the backlight as it was (app/light.c) */
-		RF_Reset(s_app);
-		APPDATA_Reset(s_app);
-		s_paused = true;
+		app_suspend();
 		s_pause_ms = 0;
+		s_redraw |= fm_app();
 		if (s_asleep)
 			sleep_tick(true);            /* wake the screen for it */
 		light_wake();
@@ -9196,9 +9198,10 @@ void APP_Tick(void)
 #endif
 	              );
 	bool full = render && s_redraw;
+	bool main_frame = s_screen == SCREEN_MAIN || (s_screen == SCREEN_APP && s_paused && fm_app());
 	if (full)
 		UI_StatusHide();                   /* the screen draws its bar again, or has none */
-	if (s_screen == SCREEN_APP) {          /* asleep too: the FM radio plays on */
+	if (s_screen == SCREEN_APP && !main_frame) {  /* asleep too: the FM radio plays on */
 		if (s_app && app_frozen() && !(full && !s_paused)) {
 			if (full) {                     /* back from the help page or sleep with the app left: a bar and nothing else */
 				ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
@@ -9218,7 +9221,7 @@ void APP_Tick(void)
 	}
 	if (!render)
 		return;
-	if (s_screen == SCREEN_MAIN) {
+	if (main_frame) {
 		if (RF_SessionActive() && !RF_ServiceDue(RF_SERVICE_DISPLAY))
 			return;
 		static uint16_t drawn_ms;        /* while sweeping, the screen only now and then: it takes longer than a look */
@@ -9243,7 +9246,7 @@ void APP_Tick(void)
 	else if (s_screen == SCREEN_MENU && (s_redraw || had_save_icon != (s_saved_ms != 0) ||
 	         (gSq3a.menu_large && s_menu_ms >= 3u * MENU_SCROLL_MS && s_menu_ms % MENU_SCROLL_MS < APP_TICK_MS)))
 		draw_menu();
-	if (s_screen != SCREEN_MAIN)
+	if (!main_frame)
 		UI_StatusRefresh();
 	if (full)
 		ST7735S_Present();

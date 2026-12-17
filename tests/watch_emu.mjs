@@ -13,6 +13,7 @@
 //   node tests/watch_emu.mjs --mw-tags        stable channel tags during Multiwatch scanning
 //   node tests/watch_emu.mjs --mw-a-label     B scan label and status-bar RX timer
 //   node tests/watch_emu.mjs --dw-rx-timer    one receive timer on the top bar in both layouts
+//   node tests/watch_emu.mjs --fm-priority    show VFO-A/B during an FM interruption and return to FM
 //   node tests/watch_emu.mjs --mw-audio       uninterrupted Multiwatch receive and priority after B goes quiet
 //   node tests/watch_emu.mjs --rx-volume      channel volume on manual RX, Dual Watch and Multiwatch
 //   node tests/watch_emu.mjs --mw-meter       signal view follows the heard Multiwatch channel
@@ -118,6 +119,50 @@ class Emu extends LineLink {
 
 
 const freqs = rows => rows.map(x => /freq (\S+)/.exec(x)[1]).filter((f, i, all) => i === 0 || f !== all[i - 1]);
+
+if (process.argv.includes('--fm-priority')) {
+  const file = `build/tmp/watch_fm_priority_${process.pid}.bin`;
+  const flash = Buffer.alloc(0x200000, 0xff);
+  flash.set(encodeChannel(newChannel({ name: 'FMONA', rx: 14552500 })));
+  flash.set(encodeChannel(newChannel({ name: 'FMONB', rx: 43352500 })), 32);
+  writeFileSync(file, flash);
+  const r = new Emu(file, true, true, true);
+  r.displayEvents = [];
+  try {
+    await r.setting('BAT SAVE', 0);
+    await r.setting('BACKLIGHT', 0);
+    await r.setting('LANGUAGE', 0);
+    await r.mode(1);
+    await r.setting('A/B', 0);
+    await r.key('VM');
+    await r.setting('A/B', 1);
+    await r.key('VM');
+    for (const digit of '002') await r.key(digit);
+    await r.setting('A/B', 0);
+    await r.mode(2);
+    for (const [side, frequency] of [['A', 14552500], ['B', 43352500]]) {
+      await r.key('#');
+      await r.key('0');
+      await r.wait(1500);
+      check((await r.state()).includes('app FM_RADIO'), 'FM app opens for VFO-' + side);
+      r.displayEvents.length = 0;
+      await r.control('RX ' + frequency + ' 180');
+      await r.wait(1500);
+      const during = await r.state();
+      check(during.includes('app FM_RADIO') && r.rxOpen && r.speaker, 'VFO-' + side + ' has audio: ' + during);
+      check(r.displayEvents.some(line => line.includes('FMON' + side)), 'the main screen draws the VFO-' + side + ' channel');
+      r.displayEvents.length = 0;
+      await r.control('RX 0');
+      await r.wait(7500);
+      const resumed = await r.state();
+      check(resumed.includes('app FM_RADIO') && !r.rxOpen, 'FM resumes after the VFO-' + side + ' call: ' + resumed);
+      check(r.displayEvents.some(line => line.includes('FM RADIO')), 'the FM screen returns after the VFO-' + side + ' call');
+      await r.key('EXIT');
+      check(!(await r.state()).includes('app FM_RADIO'), 'EXIT closes the resumed FM app');
+    }
+  } finally { r.end(); }
+  process.exit(bad ? 1 : 0);
+}
 
 if (process.argv.includes('--vfo-highlight')) {
   const file = `build/tmp/watch_vfo_highlight_${process.pid}.bin`, saved = file.replace('.bin', '_saved.bin');

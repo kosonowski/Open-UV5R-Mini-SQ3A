@@ -9,7 +9,7 @@
 const char gSysBuild[40] __attribute__((section(".syshead.build"), used)) = FW_BUILD;
 _Static_assert(sizeof(FW_BUILD) <= sizeof(gSysBuild), "FW_BUILD is longer than .syshead.build");
 
-const char *VERSION_Build(void) { return FW_BUILD; }
+const char *VERSION_Build(void) { return gSysBuild; }
 
 /* FW_SHOW is the release number or short commit. Keep the existing update-protocol spelling. */
 #ifndef FW_SHOW

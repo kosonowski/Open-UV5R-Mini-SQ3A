@@ -136,7 +136,7 @@ bool     FMRX_TooFast(void);
 bool     FMRX_Tune(uint32_t khz);       /* true: the library thinks a station is there */
 int      FMRX_Rssi(void);               /* the library's level, as it gives it */
 bool     FMRX_Stereo(void);
-void     FMRX_SetVolume(uint8_t v);     /* 0..15 */
+void     FMRX_SetVolume(uint8_t v);     /* 0..15; 0 also releases the FM speaker amplifier request */
 void     FMRX_Stats(FmrxStats_t *s);
 
 #endif

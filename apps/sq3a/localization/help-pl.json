@@ -288,17 +288,27 @@
   },
   "FM RADIO": {
     "title": "RADIO FM",
-    "helpKey": "0107d4be",
+    "helpKey": "d0add1ea",
     "help": [
-      "UP/DN  STROJENIE",
+      "UP/DN  SZUKAJ / STRÓJ",
       "0-9  CZĘSTOTLIWOŚĆ",
-      "= / MENU  SZUKANIE",
+      "MENU  OPCJE",
+      "=  SZUKAJ / STOP",
       "* F+DN  CISZEJ",
       "F+UP  GŁOŚNIEJ",
       "A/B / V/M  RDS",
-      "EXIT  WYJDŹ"
+      "EXIT  WRÓĆ/WYJDŹ"
     ],
     "legacyHelp": {
+      "0107d4be": [
+        "UP/DN  STROJENIE",
+        "0-9  CZĘSTOTLIWOŚĆ",
+        "=  SZUKANIE WŁ./WYŁ.",
+        "* F+DN  CISZEJ",
+        "F+UP  GŁOŚNIEJ",
+        "A/B  STRONA RDS",
+        "EXIT  WYJDŹ"
+      ],
       "2d6a2dab": [
         "UP/DN  STROJENIE",
         "0-9  CZĘSTOTLIWOŚĆ",

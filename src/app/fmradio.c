@@ -2,9 +2,8 @@
  * speaker (platform/jl_sdk/fmrx.h). Stock has one too (its FM RADIO side-key action); this is ours, on JieLi's FM
  * library from the public SDK.
  *
- * Keys: UP/DOWN 100 kHz; digits type a frequency (4 digits from 100 MHz up, "1015" = 101.5, else 3, "885" = 88.5;
- * MENU accepts early); = or MENU searches; A/B or V/M opens RDS; * and # set volume; EXIT goes back.
- * The BK4819's receiver is held quiet while FM plays (RADIO_Probe*).
+ * UP/DOWN seek in either direction or tune by 100 kHz, as set in MENU. Digits enter a frequency, = starts or
+ * stops seeking, A/B or V/M opens RDS, * and # set volume. The BK4819 watches the VFO while FM plays.
  *
  * FM starts automatically after drawing the screen. MENU retries if the receiver could not be opened.
  * The previous startup trace (fmrx.h) remains visible until the receiver opens successfully.
@@ -27,11 +26,14 @@
 #include "radio/radio.h"
 #include "radio/rds.h"
 #include "ui/screen_apps.h"
+#include "ui/status.h"
 #include "driver/system.h"
+#include "driver/st7735s.h"
 #include "ui/helper.h"
 #include "ui/theme.h"
 
-#define FM_SEEK_DWELL_MS 100u
+#define FM_SEEK_DWELL_MS 20u             /* the SDK also waits for the tuner on each step */
+#define FM_SEEK_DISPLAY_MS 150u
 #define FM_SEEK_STEP 100u                /* kHz */
 #if APP_FMTX_ENABLE
 #define APP_FMTX_HELP "0       TRANSMIT\n"
@@ -50,8 +52,11 @@ static uint32_t s_khz = 100700u;         /* kept while the radio is on */
 static uint8_t  s_vol = 10;
 static uint32_t s_typed_v;
 static uint8_t  s_typed;
-static bool     s_seek;
-static uint16_t s_ms, s_msg_ms, s_seek_ms, s_seek_left;
+static int8_t   s_seek;                  /* -1 down, 0 playing, +1 up */
+static uint16_t s_ms, s_msg_ms, s_seek_ms, s_seek_left, s_seek_display;
+static uint32_t s_seek_from;
+static bool     s_step_tune, s_resume, s_menu;
+static uint8_t  s_menu_row;
 static bool     s_ok, s_started;
 static uint32_t s_mode;
 static uint8_t  s_rt_len, s_rt_off;      /* RDS radio text: its length, where the scrolling window starts */
@@ -106,7 +111,7 @@ static void say(const char *t, bool warn)
 
 static void hint(void)
 {
-	copy(s_f.bottom, UI_AppText(s_seek ? "SEARCHING..." : "= SEEK  A/B RDS"), sizeof s_f.bottom);
+	copy(s_f.bottom, UI_AppText(s_seek ? "SEARCHING..." : "MENU      A/B RDS"), sizeof s_f.bottom);
 	s_f.bottom_warn = false;
 }
 
@@ -281,7 +286,22 @@ static void rds_page(bool full)
 
 static void draw(bool full)
 {
-	if (s_rds_view)
+	if (s_menu) {
+		static const char *const rows[] = { "UP", "DOWN", "UP/DN", "RDS" };
+
+		if (!full)
+			return;
+		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
+		UI_TitleBar("FM RADIO", "MENU");
+		for (unsigned i = 0; i < sizeof rows / sizeof *rows; i++) {
+			uint8_t y = (uint8_t)(20u + i * 18u);
+			uint16_t bg = i == s_menu_row ? COLOR_BAR : COLOR_BG;
+			UI_PrintPadded(UI_AppText(rows[i]), 2, y, COLOR_TEXT, bg, 20);
+			if (i <= 2u)
+				UI_PrintPadded(UI_AppText(i == 2u && s_step_tune ? "TUNE" : "SCAN"), 43, y, COLOR_INFO, bg, 13);
+		}
+		UI_PrintPadded("MENU OK   EXIT", 2, 116, COLOR_DIM, COLOR_BG, 20);
+	} else if (s_rds_view)
 		rds_page(full);
 	else
 		UI_FmDraw(&s_f, full);
@@ -309,9 +329,34 @@ static bool tune(uint32_t khz)
 		return false;
 	}
 #endif
-	bool found = FMRX_Tune(khz);
-	draw(false);
-	return found;
+	return FMRX_Tune(khz);
+}
+
+static void seek_stop(bool found)
+{
+	if (!s_seek)
+		return;
+	s_seek = 0;
+	if (!found)
+		tune(s_seek_from);
+	FMRX_SetVolume(s_vol);
+	hint();
+}
+
+static void seek_start(int8_t dir)
+{
+	if (!s_seek)
+		s_seek_from = s_khz;
+	s_seek = dir;
+	s_seek_left = (FMRX_MAX_KHZ - FMRX_MIN_KHZ) / FM_SEEK_STEP;
+	s_seek_ms = FM_SEEK_DWELL_MS;
+	s_seek_display = FM_SEEK_DISPLAY_MS;
+	s_typed = 0;
+	s_msg_ms = 0;
+	s_rds_view = false;
+	s_f.level = 0;
+	FMRX_SetVolume(0);
+	hint();
 }
 
 /* digits: "1015" -> 101.5 MHz, "885" -> 88.5 MHz */
@@ -342,8 +387,10 @@ static void start(uint32_t mode)
 	s_started = true;
 	copy(s_f.bottom, UI_AppText("STARTING..."), sizeof s_f.bottom);
 	draw(false);
-	FMRX_SetVolume(s_vol);
+	FMRX_SetVolume(s_seek ? 0 : s_vol);
 	s_ok = FMDIAG_Open(s_khz, mode);
+	if (!s_ok)
+		seek_stop(false);
 	if (s_ok)
 		for (unsigned i = 0; i < 3u; i++)
 			s_f.diag[i][0] = 0;       /* stale diagnostics hide the RDS station and radio text */
@@ -472,18 +519,23 @@ static void level(void)
 
 static void enter(void)
 {
-	if (APP_FmKhz() >= FMRX_MIN_KHZ && APP_FmKhz() <= FMRX_MAX_KHZ)
-		s_khz = APP_FmKhz();             /* where it was last (saved with the settings) */
-	if (APP_FmVolume() <= 15u)
-		s_vol = APP_FmVolume();
+	if (!s_resume) {
+		if (APP_FmKhz() >= FMRX_MIN_KHZ && APP_FmKhz() <= FMRX_MAX_KHZ)
+			s_khz = APP_FmKhz();
+		if (APP_FmVolume() <= 15u)
+			s_vol = APP_FmVolume();
+		s_seek = 0;
+		s_menu = s_rds_view = false;
+	}
+	s_resume = false;
 	s_typed = 0;
-	s_seek = false;
 	s_ms = 0;
 	s_msg_ms = 0;
 	s_f = (UiFm_t){ 0 };
 	s_f.vol = s_vol;
 	s_ok = s_started = false;
-	s_rds_view = s_rds_new = false;
+	s_rds_new = false;
+	s_rt_len = s_rt_off = 0;
 	freq_text();
 	last_try();
 	copy(s_f.bottom, UI_AppText("STARTING..."), sizeof s_f.bottom);
@@ -494,7 +546,7 @@ static void enter(void)
 
 static void leave(void)
 {
-	APP_SetFm(s_khz, s_vol);
+	APP_SetFm(s_seek ? s_seek_from : s_khz, s_vol);
 	gSystemIdle = 0;
 	SYSTEM_SetTicksPerSec(0);
 #if APP_FMTX_ENABLE
@@ -512,6 +564,10 @@ static AppsResult_t key(KEY_Code_t k)
 {
 	int d = KEY_Digit(k);
 
+	if (k == KEY_FM_RESUME) {
+		s_resume = true;
+		return APPS_STAY;
+	}
 	if (!s_started) {                    /* the start screen */
 		if (k == KEY_ACT_EXIT)
 			return APPS_EXIT;
@@ -554,7 +610,27 @@ static AppsResult_t key(KEY_Code_t k)
 		start(FMRX_DAC | FMRX_RX | FMRX_FAST);
 		return APPS_STAY;
 	}
+	if (s_menu) {
+		if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
+			s_menu_row = (uint8_t)((s_menu_row + (k == KEY_ACT_UP ? 3u : 1u)) % 4u);
+		else if (k == KEY_ACT_EXIT)
+			s_menu = false;
+		else if (k == KEY_ACT_MENU) {
+			if (s_menu_row == 2u)
+				s_step_tune = !s_step_tune;
+			else {
+				s_menu = false;
+				if (s_menu_row == 3u)
+					s_rds_view = true;
+				else
+					seek_start(s_menu_row == 0u ? 1 : -1);
+			}
+		}
+		draw(true);
+		return APPS_STAY;
+	}
 	if ((k == KEY_ACT_AB || k == KEY_ACT_VM) && s_ok && (s_mode & FMRX_RX)) {
+		seek_stop(false);
 		s_rds_view = !s_rds_view;
 		draw(true);
 		return APPS_STAY;
@@ -567,7 +643,7 @@ static AppsResult_t key(KEY_Code_t k)
 	if (!(s_mode & FMRX_RX) && d >= 0 && !APP_FMTX_ON())
 		d = -1;                          /* tone test: no tuning */
 	if (d >= 0) {
-		s_seek = false;
+		seek_stop(false);
 		s_typed_v = s_typed ? s_typed_v * 10u + (uint32_t)d : (uint32_t)d;
 		s_typed++;
 		/* 4 digits from 100 MHz up ("1015"), 3 below ("885") */
@@ -580,20 +656,36 @@ static AppsResult_t key(KEY_Code_t k)
 	else if (s_typed && k == KEY_ACT_EXIT) {
 		s_typed = 0;
 		hint();
-	} else if (k == KEY_ACT_EXIT)
+	} else if (k == KEY_ACT_EXIT && s_seek)
+		seek_stop(false);
+	else if (k == KEY_ACT_EXIT)
 		return APPS_EXIT;
-	else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN) {
-		s_seek = false;
-		tune(k == KEY_ACT_UP ? s_khz + FM_SEEK_STEP : s_khz - FM_SEEK_STEP);
-		hint();
-	} else if ((k == KEY_EQUALS || k == KEY_ACT_MENU) && s_ok && (s_mode & FMRX_RX)) {
-		s_seek = !s_seek;
-		s_typed = 0;
-		s_seek_left = (FMRX_MAX_KHZ - FMRX_MIN_KHZ) / FM_SEEK_STEP + 1u;
-		s_seek_ms = FM_SEEK_DWELL_MS;
+	else if (k == KEY_ACT_MENU && (s_mode & FMRX_RX)) {
+		seek_stop(false);
 		s_rds_view = false;
-		hint();
+		s_menu = true;
+		s_menu_row = 0;
 		draw(true);
+		return APPS_STAY;
+	} else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN) {
+		s_typed = 0;
+		if (!APP_FMTX_ON() && !s_step_tune && s_ok && (s_mode & FMRX_RX)) {
+			bool full = s_rds_view;
+			seek_start(k == KEY_ACT_UP ? 1 : -1);
+			draw(full);
+			return APPS_STAY;
+		}
+		seek_stop(false);
+		tune(k == KEY_ACT_UP ? s_khz + FM_SEEK_STEP : s_khz - FM_SEEK_STEP);
+		if (s_mode & FMRX_RX)
+			hint();
+	} else if (k == KEY_EQUALS && s_ok && (s_mode & FMRX_RX)) {
+		bool full = s_rds_view;
+		if (s_seek)
+			seek_stop(false);
+		else
+			seek_start(1);
+		draw(full);
 		return APPS_STAY;
 	} else if (k == KEY_STAR || k == KEY_HASH) {
 		if (k == KEY_STAR && s_vol > 0)
@@ -601,7 +693,7 @@ static AppsResult_t key(KEY_Code_t k)
 		else if (k == KEY_HASH && s_vol < 15)
 			s_vol++;
 		s_f.vol = s_vol;
-		FMRX_SetVolume(s_vol);
+		FMRX_SetVolume(s_seek ? 0 : s_vol);
 	}
 	draw(false);
 	return APPS_STAY;
@@ -611,7 +703,7 @@ static AppsResult_t key(KEY_Code_t k)
  * often than every 10 ms decoded far more groups (Sean, 2026-11-27, when the ticks ran 9x fast by mistake). */
 static void idle_rds(void)
 {
-	if (s_ok && (s_mode & FMRX_RX) && RDS_Poll())
+	if (s_ok && !s_seek && (s_mode & FMRX_RX) && RDS_Poll())
 		s_rds_new = true;
 }
 
@@ -648,13 +740,18 @@ static AppsResult_t tick(bool full)
 		FMRX_ToneFill();
 	if (s_seek && (s_seek_ms += APP_TICK_MS) >= FM_SEEK_DWELL_MS) {
 		s_seek_ms = 0;
-		uint32_t f = s_khz + FM_SEEK_STEP > FMRX_MAX_KHZ ? FMRX_MIN_KHZ : s_khz + FM_SEEK_STEP;
-		if (tune(f) || --s_seek_left == 0u) {
-			s_seek = false;
-			hint();
+		bool found = tune(s_seek > 0 ? s_khz + FM_SEEK_STEP : s_khz - FM_SEEK_STEP);
+		if (found || --s_seek_left == 0u) {
+			seek_stop(found);
+			level();
+			draw(false);
+		} else if (s_seek_display >= FM_SEEK_DISPLAY_MS) {
+			s_seek_display = 0;
+			draw(false);
 		}
-		draw(false);
 	}
+	if (s_seek)
+		s_seek_display += APP_TICK_MS;
 	if (s_msg_ms && (s_msg_ms = s_msg_ms > APP_TICK_MS ? (uint16_t)(s_msg_ms - APP_TICK_MS) : 0) == 0) {
 		if (s_ok)
 			hint();
@@ -662,13 +759,13 @@ static AppsResult_t tick(bool full)
 			copy(s_f.bottom, UI_AppText("MENU: RETRY FM"), sizeof s_f.bottom);
 		draw(false);
 	}
-	if (s_ok)
+	if (s_ok && !s_seek)
 		APP_SetFm(s_khz, s_vol);         /* saved once it stays put (app.c) */
 	if (s_ok && (s_mode & FMRX_RX)) {    /* RDS: decode what the FM interrupt gathered; the text scrolls */
-		bool redraw = false;
-		gSystemIdle = idle_rds;
 		BCAST_ClockCheck();             /* the timer's real rate (app/bcast.c) */
-		if (RDS_Poll() || s_rds_new) {
+		gSystemIdle = idle_rds;
+		bool redraw = false;
+		if (!s_seek && (RDS_Poll() || s_rds_new)) {
 			s_rds_new = false;
 			rds_text();
 			redraw = true;
@@ -694,5 +791,5 @@ static AppsResult_t tick(bool full)
 	return APPS_STAY;
 }
 
-const AppDef_t APP_FM = { "FM RADIO", enter, key, tick, leave, false, false, "UP/DN   TUNE\n0-9     FREQUENCY\n= / MENU  SEEK\n" APP_FMTX_HELP "* F+DN  VOLUME -\nF+UP    VOLUME +\nA/B / V/M  RDS\nEXIT    LEAVE", 0 };
+const AppDef_t APP_FM = { "FM RADIO", enter, key, tick, leave, false, false, "UP/DN   SEEK / TUNE\n0-9     FREQUENCY\nMENU    FM OPTIONS\n=       SEEK / STOP\n" APP_FMTX_HELP "* F+DN  VOLUME -\nF+UP    VOLUME +\nA/B / V/M  RDS\nEXIT    BACK / LEAVE", 0 };
 #endif

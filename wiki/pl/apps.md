@@ -18,7 +18,7 @@ W katalogu WWW najpierw są narzędzia krótkofalarskie, dalej pozostałe narzę
 
 | Moduł | Zastosowanie |
 | --- | --- |
-| `FM RADIO` | Radiofonia 64–108 MHz, pamięć stacji, wyszukiwanie i RDS. |
+| `FM RADIO` | Radiofonia 64–108 MHz, pamięć stacji i RDS. Strzałki domyślnie szukają stacji w obu kierunkach z wyciszonym dźwiękiem. W menu można wybrać ręczne strojenie co 100 kHz. Podczas odbioru na VFO radio pokazuje ekran główny, a po przerwie w odbiorze wraca do Radia FM. |
 | `WEATHER` | Kanały pogodowe NOAA i Kanady z wyborem najsilniejszego sygnału. |
 | `HEARD` | Lista ostatnio odebranych sygnałów i przejście na daną częstotliwość. |
 | `SYSTEM INFO` | Bateria, kalibracja, pamięć, kanały, ograniczenia TX, czas pracy i kompilacja. |

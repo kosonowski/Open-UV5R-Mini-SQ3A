@@ -97,7 +97,9 @@ def main():
     prog = read('src', 'app', 'program.c')
     ok(app_c.count('RF_LinkTaken()') == 1 and prog.count('RF_LinkTaken()') == 1,
        'RF_LinkTaken is on both programming paths (app.c monitor, PROGRAM start)')
-    ok('RF_Tick();' in app_c and app_c.count('RF_Reset(') >= 3,
+    power_off = app_c.split('if (POWER_SWITCH_OFF())', 1)[1].split('BOARD_PowerOff();', 1)[0]
+    ok('RF_Tick();' in app_c and app_c.count('RF_Reset(') >= 2 and 'app_ports_reset(a);' in app_c
+       and 'app_leave(a);' in power_off,
        'the tick and the leave/evict/power hooks are wired')
 
     # Mutation 1: the core gate removed must let a busy or low-battery app through and fail the test.

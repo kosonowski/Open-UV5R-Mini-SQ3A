@@ -1110,7 +1110,7 @@ bool FMRX_Open(uint32_t khz, uint32_t mode)
 	crumb(20);
 	if ((mode & FMRX_DAC) && !dac_open())
 		return false;
-	if (mode & FMRX_DAC)
+	if ((mode & FMRX_DAC) && s_vol)
 		IO_Amp(AUDIO_FM, true);
 	s_open = true;
 	if (!(mode & FMRX_RX)) {
@@ -1445,7 +1445,12 @@ bool FMRX_Tune(uint32_t khz)
 
 int FMRX_Rssi(void) { return s_open && (s_mode & FMRX_RX) ? fm_inside_rssi_read() : 0; }
 bool FMRX_Stereo(void) { return s_open && (s_mode & FMRX_RX) && fm_inside_st_read() != 0; }
-void FMRX_SetVolume(uint8_t v) { s_vol = v > 15 ? 15 : v; }
+void FMRX_SetVolume(uint8_t v)
+{
+	s_vol = v > 15 ? 15 : v;
+	if (s_open && (s_mode & FMRX_DAC))
+		IO_Amp(AUDIO_FM, v != 0);
+}
 
 void FMRX_Stats(FmrxStats_t *s)
 {

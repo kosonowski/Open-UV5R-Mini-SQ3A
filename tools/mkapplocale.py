@@ -180,7 +180,7 @@ def generate():
     lines.extend('\t' + quoted(key + b'\0') for key in keys)
     lines[-1] += ';'
     pool, offsets, size = suffix_pool(value.upper() for _, value in ordered)
-    block_size = 8
+    block_size = 64  # Keep the compressed phrase index small enough for both radio variants.
     key_blocks = []
     pos = 0
     for i, key in enumerate(keys):

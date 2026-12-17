@@ -810,3 +810,8 @@ Do wykonania na stanowisku po ustaleniu wariantu fabrycznego i zakresu prób:
 `node tests/watch_emu.mjs --signal-meter-app` sprawdza wybór nowego miernika przy zainstalowanej starszej wersji, wykres po zmianach RSSI, zapis uśredniania i nasłuch w trybach jednego VFO, Dual Watch i Multiwatch. `make check` obejmuje test ponownego startu Radia FM, szukania i odczytu danych RDS z symulowanego odbiornika.
 
 Na fizycznym radiu sprawdź, czy wyszukiwanie zatrzymuje się na silnej stacji FM i czy ekran RDS otwierany przez **A/B** pokazuje nazwę stacji oraz tekst po ich odebraniu.
+
+- [ ] Radio FM 2.3. Sprawdź ciszę podczas szukania w obu kierunkach, powrót dźwięku po znalezieniu stacji i ręczne strojenie co 100 kHz po zmianie trybu strzałek w MENU.
+- [ ] Podczas szukania stacji FM odbierz sygnał na VFO-A i na VFO-B w Dual Watch. Sprawdź, czy pojawia się główny ekran, a po zakończeniu odbioru szukanie wraca w tym samym kierunku.
+
+`node tests/watch_emu.mjs --fm-priority` sprawdza ekran i dźwięk VFO-A oraz VFO-B, powrót do ekranu FM i zamknięcie aplikacji. Test klawiszy w `make check` obejmuje wznowienie szukania, oryginalną głośność i tryb strzałek.

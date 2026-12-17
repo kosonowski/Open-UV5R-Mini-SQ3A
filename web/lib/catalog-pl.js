@@ -132,7 +132,7 @@ export const updates = {
   TIMER: { '1.1': 'Pracuje w tle, a licznik może się pojawić przy baterii.', '1.4': 'Ponowne otwarcie pokazuje już uruchomione liczniki.' },
   WATERFALL: { '1.1': 'Zachowuje widok podczas nadejścia rozmowy.', '1.2': 'Zakres do 1300 MHz.', '1.4': moved },
   ZONES: { '2.0': 'Pokazuje strefy wybranej strony A lub B. MENU przypisuje strefę, V/M pokazuje kanały.' },
-  'FM RADIO': { '2.0': 'Radio FM jest dostępne jako osobna aplikacja.', '2.1': 'Polskie komunikaty radia FM i etykiety RDS.', '2.2': 'Skróty wyszukiwania i widok RDS po uruchomieniu.' },
+  'FM RADIO': { '2.0': 'Radio FM jest dostępne jako osobna aplikacja.', '2.1': 'Polskie komunikaty radia FM i etykiety RDS.', '2.2': 'Skróty wyszukiwania i widok RDS po uruchomieniu.', '2.3': 'Ciche szukanie w obu kierunkach, strojenie ręczne z menu i wznowienie szukania po odbiorze na VFO.' },
   WEATHER: { '1.1': 'Wybór najsilniejszego kanału na podstawie trzech odczytów.',
     '1.2': 'Instalacja w zewnętrznej pamięci flash z zachowaniem skrótów radia.' },
   HEARD: { '1.1': 'Instalacja w zewnętrznej pamięci flash z zachowaniem skrótów radia.' },

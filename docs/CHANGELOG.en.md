@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **FM Radio 2.3** mutes the speaker during seeking and checks frequencies faster. The arrows seek in both directions by default. **MENU** switches them to 100 kHz tuning or opens RDS. A VFO call takes over the screen and audio, then FM Radio resumes playback or continues seeking after the call.
+
 - **View changes** on the update notice expands the offered release notes. The same button under **Updates** opens the notes for the selected firmware version.
 
 - The bottom line confirms activation with **MULTIWATCH**.

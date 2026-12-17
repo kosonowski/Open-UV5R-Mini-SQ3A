@@ -35,8 +35,9 @@ def main():
 
     leave = body('static void app_leave(')
     evicted = body('void APP_Evicted(')
-    i, j = leave.find('INPUT_Reset(a);'), leave.find('RF_Reset(a);')
-    good = 0 <= i < j and 'IO_Reset(a);' in leave[i:j]
+    shutdown = body('void app_ports_reset(')
+    i, j = shutdown.find('INPUT_Reset(a);'), shutdown.find('RF_Reset(a);')
+    good = 0 <= i < j and 'IO_Reset(a);' in shutdown[i:j] and 'app_ports_reset(a);' in leave
     print(('ok  ' if good else 'FAIL') + ' app.c app_leave releases the PTT claim before the radio')
     if not good:
         return 1
@@ -47,11 +48,13 @@ def main():
         return 1
     resets = [m.start() for m in re.finditer(r'RF_Reset\(', app)]
     wrong = [i for i in resets if 'INPUT_Reset' not in app[max(0, i - 600):i]]
-    print(('ok  ' if len(resets) >= 4 and not wrong else 'FAIL')
-          + ' app.c: every RF_Reset path (leave, evict, sleep, a call) follows INPUT_Reset')
-    if len(resets) < 4 or wrong:
-        return 1
     tick = body('void APP_Tick(void)')
+    suspend = body('void app_suspend(')
+    shares_reset = 'app_ports_reset(a);' in suspend and 'app_suspend();' in body('static void sleep_enter(') and 'app_suspend();' in tick
+    print(('ok  ' if len(resets) >= 2 and not wrong and shares_reset else 'FAIL')
+          + ' app.c: every RF_Reset path (leave, evict, sleep, a call) follows INPUT_Reset')
+    if len(resets) < 2 or wrong or not shares_reset:
+        return 1
     good = ('TOT_AppTick(&s_tx_ms, &s_tot_left_s, RADIO_State() == RADIO_TX' in tick
             and 'app/tot.h' in app)
     print(('ok  ' if good else 'FAIL') + ' app.c APP_Tick calls the TOT_AppTick entry point (wiring only; behaviour is host-run)')

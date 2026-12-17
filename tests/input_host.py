@@ -50,7 +50,8 @@ def main():
              'app.c: the contacts are read every tick, after the keys, with a separate handoff level')
     at = app.rindex('static void app_open(')
     ao = app[at:app.index(chr(10) + '}' + chr(10), at)]
-    rc |= ok('INPUT_Open(a);' in ao and ao.index('INPUT_Open(a);') < ao.index('a->enter();'),
+    opens = body(app, 'void app_ports_open(')
+    rc |= ok('INPUT_Open(a);' in opens and ao.index('app_ports_open(a);') < ao.index('a->enter();'),
              'app.c: the feature opens with the app, before its enter() can claim')
     rc |= ok('ptt_a = ptt_a && !INPUT_Taken(INPUT_BIT(INPUT_PTT_A));' in app
              and 'ptt_b = ptt_b && !INPUT_Taken(INPUT_BIT(INPUT_PTT_B));' in app,
@@ -65,9 +66,9 @@ def main():
     rc |= ok('uint32_t shown = INPUT_PttShown(raw, s_ptt_filtered, PTT_PADDLE, s_ptt_armed, PTT_LOCKED);' in poll
              and 'INPUT_Tick(gAppsUptimeMs, s_key_held, shown, raw | s_ptt_filtered);' in poll,
              'app.c: the contacts inside a CW wait use the same startup, lock and paddle gate')
-    leave = body(app, 'static void app_leave(')
     lv = body(app, 'static void app_leave(const AppDef_t *a)')
-    rc |= ok('INPUT_Reset(a);' in lv and lv.index('INPUT_Reset(a);') < lv.index('if (a && s_bg != a)'),
+    resets = body(app, 'void app_ports_reset(')
+    rc |= ok('INPUT_Reset(a);' in resets and lv.index('app_ports_reset(a);') < lv.index('if (a && s_bg != a)'),
              'app.c: an app\'s claims end when it goes, into the background too, and only its own')
     rc |= ok('INPUT_Reset(a);' in body(app, 'void APP_Evicted('),
              'app.c: and when it is evicted, with the evicted app as the owner')

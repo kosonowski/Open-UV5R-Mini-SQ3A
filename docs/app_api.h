@@ -462,7 +462,7 @@ bool     FMRX_TooFast(void);   /* frozen */
 bool     FMRX_Tune(uint32_t khz);       /* true: the library thinks a station is there */   /* frozen */
 int      FMRX_Rssi(void);               /* the library's level, as it gives it */   /* frozen */
 bool     FMRX_Stereo(void);   /* frozen */
-void     FMRX_SetVolume(uint8_t v);     /* 0..15 */   /* frozen */
+void     FMRX_SetVolume(uint8_t v);     /* 0..15; 0 also releases the FM speaker amplifier request */   /* frozen */
 
 /* ==== platform/jl_sdk/fmtx.h ==== */
 bool     FMTX_Open(uint32_t khz, uint8_t power);   /* the FM receiver and key beeps must be closed first */   /* frozen */

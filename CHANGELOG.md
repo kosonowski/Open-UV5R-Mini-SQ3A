@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Radio FM 2.3** wycisza głośnik podczas szukania i szybciej sprawdza kolejne częstotliwości. Strzałki domyślnie szukają w obu kierunkach. W **MENU** można zmienić je na strojenie co 100 kHz lub otworzyć RDS. Na czas transmisji radio pokazuje VFO, a po przerwie w odbiorze wraca do Radia FM i kontynuuje przerwane szukanie.
+
 - **Zobacz zmiany** w powiadomieniu o aktualizacji rozwija listę zmian oferowanego wydania. W zakładce **Aktualizacje** ten przycisk otwiera listę dla wersji wybranej w instalatorze.
 
 - Po włączeniu Multiwatch dolna belka pokazuje krótkie potwierdzenie **MULTIWATCH**.
