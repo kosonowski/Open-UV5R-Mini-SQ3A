@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Menu główne pokazuje dziewięć pozycji, a na górze jest wersja firmware. Podmenu pokazują ścieżkę. Krótkie naciśnięcie latarki w menu otwiera wyszukiwanie i skróty do ustawień menu.
+
 - **Szukaj w menu** wyszukuje pozycje i kategorie po nazwie. Na klawiaturze radia można pisać bez polskich znaków.
 
 - **Multiwatch** ma własną kategorię za **Skanowaniem**. Po ręcznej pauzie skan może wznowić się po ustawionym czasie, a podgląd na VFO-B pokazuje kanały w kolejności numerów pamięci.

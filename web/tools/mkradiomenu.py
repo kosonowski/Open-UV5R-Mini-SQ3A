@@ -48,9 +48,11 @@ def generate():
         extras['BLUETOOTH' if bluetooth == '1' else 'APPS'].append([label, False])
 
     menu = []
-    for _, name, items, bluetooth in re.findall(
+    for section, name, items, bluetooth in re.findall(
         r'\[(SEC_\w+)\]\s*=\s*\{\s*"([^"]+)",\s*(\w+),[^,]+,\s*([01])\s*}', array('SECTIONS')
     ):
+        if section == 'SEC_MENU_OPTIONS':
+            continue  # Keypad-only links to existing settings, not another settings category.
         items = 'SEC_BT' if bluetooth == '1' else items
         rows = []
         if items != '0':

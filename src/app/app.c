@@ -1505,7 +1505,9 @@ static const char *const L_MENU_TEXT[] = { "STANDARD", "LARGE" };
 #define M_SQL_ADV      (M_SQL_TRIM + 1)
 #define M_SQL_RESET    (M_SQL_ADV + 1)
 #define M_MW_AUTO      (M_SQL_RESET + 1)
-#define M_COUNT        (M_MW_AUTO + 1)
+#define M_FIND_MENU    (M_MW_AUTO + 1)
+#define M_HELP_KEYS    (M_FIND_MENU + 1)
+#define M_COUNT        (M_HELP_KEYS + 1)
 
 #define EXTRA_ITEM(id) [id - M_MENU_VERSION]
 static const SetItem_t EXTRA_ITEMS[] = {
@@ -1643,8 +1645,9 @@ typedef struct {
 } Section_t;
 /* The first page ends with ABOUT. The flat list also includes the two nested pages. */
 enum { SEC_APPS, SEC_CHANNELS, SEC_SCANNING, SEC_MW, SEC_TRANSMIT, SEC_RECEIVE, SEC_LOOK, SEC_BLUETOOTH, SEC_SYSTEM,
-       SEC_TOP, SEC_MAP = SEC_TOP, SEC_RX_MORE, SEC_COUNT };
-static const Section_t SECTIONS[SEC_COUNT] = {
+       SEC_TOP, SEC_MAP = SEC_TOP, SEC_RX_MORE, SEC_COUNT, SEC_MENU_OPTIONS = SEC_COUNT };
+static const uint8_t MENU_OPTIONS[] = { M_FIND_MENU, M_MENU_NUMBER, M_MENU_TEXT, M_MENU_VERSION, SI(14), M_HELP_KEYS };
+static const Section_t SECTIONS[] = {
 	[SEC_APPS]      = { "APPS",        0, 0, 0 },
 	[SEC_CHANNELS]  = { "CHANNEL",     SEC_CH,      sizeof SEC_CH, 0 },
 	[SEC_SCANNING]  = { "SCAN",        SEC_SCAN,    sizeof SEC_SCAN, 0 },
@@ -1656,6 +1659,7 @@ static const Section_t SECTIONS[SEC_COUNT] = {
 	[SEC_SYSTEM]    = { "SYSTEM",      SEC_SYS,     sizeof SEC_SYS, 0 },
 	[SEC_MAP]       = { "BUTTON MAP",  SEC_KEYS,    sizeof SEC_KEYS, 0 },
 	[SEC_RX_MORE]   = { "RX ADVANCED", SEC_RX_ADV,  sizeof SEC_RX_ADV, 0 },
+	[SEC_MENU_OPTIONS] = { "OPTIONS", MENU_OPTIONS, sizeof MENU_OPTIONS, 0 },
 };
 
 static int8_t  s_menu_sec = -1;          /* the section open; -1 = the first page */
@@ -1665,6 +1669,11 @@ static struct {
 	uint8_t row, count;
 	bool open;
 } s_menu_find __attribute__((section(".ram2.menufind")));
+static struct {
+	int8_t section;
+	uint8_t item;
+	bool all;
+} s_menu_from __attribute__((section(".ram2.menuoptions")));
 static bool    s_menu_del;               /* an app is about to be deleted: MENU does it (EXIT held on it) */
 static const char *s_menu_say;           /* what came of it, until the next key */
 static uint8_t s_menu_num, s_menu_num_len;   /* an item number being typed */
@@ -1711,7 +1720,7 @@ static int menu_count(void)
 
 static bool menu_global_numbers(void)
 {
-	return s_menu_all || (s_menu_sec >= 0 && !gSq3a.menu_by_section && !s_help.map);
+	return s_menu_all || (s_menu_sec >= 0 && s_menu_sec != SEC_MENU_OPTIONS && !gSq3a.menu_by_section && !s_help.map);
 }
 
 static int menu_number_count(void)
@@ -1774,6 +1783,8 @@ static const char *menu_name(int i)
 #endif
 	case M_SLEEPNOW: return "SLEEP NOW";
 	case M_ABOUT:   return "ABOUT";
+	case M_FIND_MENU: return "SEARCH MENU";
+	case M_HELP_KEYS: return "KEY HELP";
 	case M_TASKS:   return "TASK MANAGER";
 	case M_BATCAL:  return "BATTERY CAL";
 	case M_SQL_ADV: return "RX ADVANCED";
@@ -2366,6 +2377,7 @@ static const char *menu_value(int i, char *b)
 		}
 		return UI_FormatFreq(b, gVfo.freq);
 	case M_ABOUT:   return VERSION_Label();
+	case M_FIND_MENU: case M_HELP_KEYS: return "MENU: OPEN";
 	case M_REGION:  return TXLOCK_RegionName(TXLOCK_Region());
 	case M_TXLOCK:  return TXLOCK_ModeName(TXLOCK_Mode(), TXLOCK_Region());
 	case M_PCINST:  return gUpdAuto >= 2u ? "APPS+SYS" : gUpdAuto ? "APPS" : "ASK";
@@ -2799,14 +2811,16 @@ static __attribute__((noinline)) void draw_menu(void)
 	}
 	UiMenu_t m = { 0 };
 	char b[14];
+	char path[22];
 	char ver[12];
 	char description[MENU_HELP_BUFFER];
 	char section_counts[UI_MENU_ROWS][4]; /* the visible sections' counts */
 	char *p;
 
 	m.edit = s_menu_edit != 0;
-	bool large = gSq3a.menu_large;
-	unsigned rows = large ? UI_MENU_LARGE_ROWS : UI_MENU_ROWS;
+	m.root = s_menu_sec < 0 && !s_menu_all && !s_quick_assign;
+	bool large = gSq3a.menu_large && !m.root;
+	unsigned rows = m.root ? UI_MENU_ROOT_ROWS : large ? UI_MENU_LARGE_ROWS : UI_MENU_ROWS;
 	uint8_t scroll_step = large && s_menu_ms >= 3u * MENU_SCROLL_MS ? (uint8_t)(s_menu_ms / MENU_SCROLL_MS - 2u) : 0;
 	m.saved = !m.edit && !s_menu_say && s_saved_ms;
 	m.note = 0;
@@ -2817,28 +2831,42 @@ static __attribute__((noinline)) void draw_menu(void)
 	m.number_count = (uint8_t)menu_number_count();
 	uint8_t number_base = menu_global_numbers() && !s_menu_all ? (uint8_t)all_before(s_menu_sec) : 0;
 	if (s_menu_sec < 0 && !s_menu_all) { /* the first page: the sections, then ABOUT */
-		m.title = s_quick_assign ? UI_Local("SET SHORTCUT") : "MENU";
+		m.title = m.root ? UI_Local("[-] HELP") : UI_Local("SET SHORTCUT");
 		m.sel = s_menu_page_sel;
 		m.top = m.sel < rows ? 0 : (uint8_t)(m.sel + 1u - rows);
 		for (unsigned r = 0; r < rows && m.top + r < m.count; r++) {
 			int i = m.top + r;
 			m.name[r] = UI_Local(i < SEC_TOP ? SECTIONS[i].name : i == SEC_TOP ? "ABOUT" : "SEARCH MENU");
 			m.num[r] = (uint8_t)(i + 1);
-			if (i < SEC_TOP) {
+			if (!m.root && i < SEC_TOP) {
 				*put_num(section_counts[r], (unsigned)sec_len(i)) = 0;
 				m.right[r] = section_counts[r];
 			}
 		}
 		if (s_menu_say)
 			m.value = UI_Local(s_menu_say);
+		else if (m.root)
+			m.value = "";
 		else if (m.sel != SEC_TOP)
 			m.value = UI_Local("MENU: OPEN");
 		else
 			m.value = VERSION_Label();
-		m.note = UI_Local(s_quick_assign ? "A/B: ALL ITEMS" : "A/B: LIST  * SEARCH");
+		m.note = m.root ? 0 : UI_Local("A/B: ALL ITEMS");
 	} else {
 		int section;
 		m.title = UI_Local(s_menu_all ? "ALL ITEMS" : SECTIONS[s_menu_sec].name);
+		if (!s_menu_all && !s_quick_assign && !s_help.map) {
+			m.path = true;
+			if (s_menu_sec == SEC_MAP)
+				m.title = UI_Local("MENU>SYS>KEY MAP");
+			else if (s_menu_sec == SEC_RX_MORE)
+				m.title = UI_Local("MENU>RX>ADVANCED");
+			else {
+				copy_text(path, "MENU>", sizeof path);
+				copy_text(path + 5, m.title, sizeof path - 5u);
+				m.title = path;
+			}
+		}
 		m.sel = (uint8_t)menu_row();
 		m.top = m.sel < rows ? 0 : (uint8_t)(m.sel + 1u - rows);
 		for (unsigned r = 0; r < rows && m.top + r < m.count; r++) {
@@ -2922,7 +2950,9 @@ static __attribute__((noinline)) void draw_menu(void)
 		UI_FormatDec(m.corner, s_menu_num, s_menu_num_len);
 		m.corner[s_menu_num_len] = '_';
 		m.corner[s_menu_num_len + 1u] = 0;
-	} else if (!s_quick_assign || s_menu_sec >= 0) {
+	} else if (m.root)
+		copy_text(m.corner, VERSION_Label(), sizeof m.corner);
+	else if (!s_quick_assign || s_menu_sec >= 0) {
 		uint8_t digits = UI_MenuDigits(m.number_count);
 		UI_FormatDec(m.corner, m.count ? number_base + m.sel + 1u : 0u, digits);
 		m.corner[digits] = '/';
@@ -5524,6 +5554,8 @@ static void app_close(AppsResult_t r)
 }
 
 static void menu_open(int sec, int id);
+static void menu_find_start(void);
+static void help_open(void);
 static void quick_open(void);
 
 static void battery_cal_confirm(void)
@@ -5625,6 +5657,12 @@ static __attribute__((noinline)) void menu_enter(void)
 		s_redraw = true;
 		return;
 #endif
+	case M_FIND_MENU:
+		menu_find_start();
+		return;
+	case M_HELP_KEYS:
+		help_open();
+		return;
 	case M_ABOUT:
 		go(SCREEN_ABOUT);
 		return;
@@ -6126,6 +6164,21 @@ static void key_help_map(KEY_Code_t key)
 	}
 }
 
+static void menu_options_toggle(void)
+{
+	s_menu_num_len = 0;
+	if (s_menu_sec == SEC_MENU_OPTIONS) {
+		s_menu_all = s_menu_from.all;
+		menu_open(s_menu_from.section, s_menu_from.item);
+	} else {
+		s_menu_from.section = s_menu_sec;
+		s_menu_from.item = s_menu_sel;
+		s_menu_from.all = s_menu_all;
+		s_menu_all = false;
+		menu_open(SEC_MENU_OPTIONS, M_FIND_MENU);
+	}
+}
+
 static void key_menu_find(KEY_Code_t k)
 {
 	int n = s_menu_find.count;
@@ -6164,6 +6217,17 @@ static __attribute__((noinline)) void key_menu(KEY_Code_t k)
 		key_menu_find(KEY_BASE(k));
 		return;
 	}
+	if (k == KEY_ACT_LAMP) {
+		if (!s_menu_edit && !s_menu_del && !s_quick_assign && !s_help.map)
+			menu_options_toggle();
+		return;
+	}
+	if (!s_menu_edit && s_menu_sec == SEC_MENU_OPTIONS && k == KEY_ACT_EXIT) {
+		menu_options_toggle();
+		return;
+	}
+	if (s_menu_sec == SEC_MENU_OPTIONS && k == KEY_ACT_AB)
+		return;
 	if (!s_menu_edit && !s_menu_del && !s_quick_assign && !s_help.map && k == KEY_STAR) {
 		menu_find_start();
 		return;
@@ -6545,7 +6609,9 @@ static const char HELP_MENU[] =
 	"HOLD EXIT  DELETE APP\n"
 	"#  F ON/OFF\n"
 	"HOLD *  KEY LOCK\n"
-	"LAMP  LIGHT\n"
+	"LAMP  MENU OPTIONS\n"
+	"*  SEARCH MENU\n"
+	"A/B  ALL ITEMS\n"
 	"HOLD LAMP  THIS PAGE";
 
 /* added under every app's own */
@@ -6594,7 +6660,9 @@ static const char HELP_MENU_PL[] =
 	"HOLD EXIT  USU" PL_N " APLIK.\n"
 	"#  W" PL_L "./WY" PL_L ". F\n"
 	"HOLD *  BLOK. KLAW.\n"
-	"LAMP  LATARKA\n"
+	"LAMP  OPCJE MENU\n"
+	"*  SZUKAJ W MENU\n"
+	"A/B  CA" PL_L "E MENU\n"
 	"HOLD LAMP  POMOC";
 
 static const char HELP_APP_PL[] =
@@ -9176,8 +9244,11 @@ void APP_Tick(void)
 		/* = is eq_tick's on the main screen; an app gets it as a key */
 		if (!display_key)
 			key_feedback();
-		if (k == KEY_ACT_LAMP) {                 /* tap: the light, on the main screen what BUTTON MAP says */
-			if (s_screen != SCREEN_MAIN)
+		if (k == KEY_ACT_LAMP) {
+			if (s_screen == SCREEN_MENU) {
+				s_fkey = false;
+				key_menu(k);
+			} else if (s_screen != SCREEN_MAIN)
 				lamp_step();
 			else if (!s_entry_len)
 				key_do(K_LAMP);

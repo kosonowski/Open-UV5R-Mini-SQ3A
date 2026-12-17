@@ -16,6 +16,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#define UI_MENU_ROOT_ROWS 9
 #define UI_MENU_ROWS 7
 #define UI_MENU_LARGE_ROWS 6
 
@@ -24,17 +25,18 @@ static inline uint8_t UI_MenuDigits(unsigned count) { return count > 99u ? 3u : 
 
 typedef struct {
 	const char *title;                 /* "MENU", or the section's name */
-	char        corner[8];             /* top right: "05/43", or the number being typed ("1_") */
+	char        corner[12];             /* top right: "05/43", or the number being typed ("1_") */
+	bool        root, path;             /* full-width menu header; root also uses the full height */
 	bool        corner_warn;           /* corner in yellow (a hidden item, or typing) */
 	uint8_t     count;                 /* rows in the list */
 	uint8_t     number_count;          /* total used for numbering, or 0 to use count */
 	uint8_t     sel;                   /* selected row, 0-based */
 	uint8_t     top;                   /* first row on screen */
 	bool        edit;                  /* the value is being changed */
-	const char *name[UI_MENU_ROWS];    /* rows top .. top + UI_MENU_ROWS - 1 */
-	uint8_t     num[UI_MENU_ROWS];     /* the item number at the left; 0 = none */
-	bool        hidden[UI_MENU_ROWS];  /* a hidden item: number in yellow */
-	const char *right[UI_MENU_ROWS];   /* small text at the right, or 0 */
+	const char *name[UI_MENU_ROOT_ROWS];    /* rows top .. top + UI_MENU_ROWS - 1 */
+	uint8_t     num[UI_MENU_ROOT_ROWS];     /* the item number at the left; 0 = none */
+	bool        hidden[UI_MENU_ROOT_ROWS];  /* a hidden item: number in yellow */
+	const char *right[UI_MENU_ROOT_ROWS];   /* small text at the right, or 0 */
 	const char *value;                 /* the selected row's value */
 	const char *note;                  /* small text under it, or 0 */
 	const char *detail_title;          /* open editor's parameter name, or 0 for the list */

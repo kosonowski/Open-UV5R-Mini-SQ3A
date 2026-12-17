@@ -78,6 +78,10 @@ W języku polskim ekran postępu na radiu pokazuje **TRWA AKTUALIZACJA** i **NIE
 
 ## Menu v2 na radiu
 
+Menu główne mieści dziewięć pozycji i pokazuje wersję firmware w nagłówku. Strzałkami przewiniesz listę do kolejnych pozycji. Po wejściu do kategorii u góry widzisz ścieżkę, np. **MENU>WYGLĄD**, a na dole wartość podświetlonej pozycji.
+
+Krótko naciśnij przycisk latarki podczas przeglądania menu, aby otworzyć **Opcje menu**. Znajdziesz tam wyszukiwanie, numerację, rozmiar tekstu, wersję menu, czas automatycznego wyjścia i pomoc klawiszy. **EXIT** wraca do poprzedniego widoku.
+
 Wybierz **MENU → SZUKAJ W MENU** albo naciśnij **\*** podczas przeglądania menu. Wpisz fragment nazwy klawiszami **2–9**, naciskając klawisz kilka razy, aby wybrać kolejną literę. **0** wstawia spację, **\*** usuwa ostatni znak, a **#** przełącza litery i cyfry. Pisz bez polskich znaków, np. **ODBIOR**, **JEZYK** lub **WYGLAD**. Strzałkami wybierz wynik i naciśnij **MENU**, aby przejść do pozycji albo otworzyć kategorię.
 
 Wejdź do sekcji menu, zaznacz ustawienie i naciśnij **MENU**. Na osobnym ekranie zobaczysz nazwę parametru, jego wartość i opis działania. Opis używa języka radia. Na przykład w **Trybie odsłuchu** zmienia się wraz z wyborem Single VFO, Single Watch, Dual Watch lub Multiwatch VFO-B.

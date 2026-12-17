@@ -107,6 +107,29 @@ static void menu_title_bar(const UiMenu_t *m, const char *title)
 	UI_TitleBar(short_title, 0);
 }
 
+static void menu_navigation_bar(const UiMenu_t *m, const char *title)
+{
+	unsigned cells = (LCD_WIDTH - 6u) / 6u;
+	unsigned right = text_len(m->corner);
+	unsigned len = text_len(title);
+	char left[21];
+	if (!m->root && !m->corner_warn && len + right > cells)
+		right = 0;                       /* the path takes priority over an idle counter */
+	unsigned room = cells - right;
+	unsigned n = len < room ? len : room;
+	for (unsigned i = 0; i < n; i++)
+		left[i] = title[i];
+	if (len > room)
+		left[room - 1u] = '.';
+	left[n] = 0;
+	UI_StatusHide();
+	ST7735S_FillRect(0, 0, LCD_WIDTH, UI_BAR_H, COLOR_BAR);
+	UI_PrintString(left, 3, 2, COLOR_TEXT, COLOR_BAR, 1);
+	if (right)
+		UI_PrintString(m->corner, (uint8_t)(LCD_WIDTH - 3u - 6u * right), 2,
+		               m->corner_warn ? COLOR_WARN : COLOR_TEXT, COLOR_BAR, 1);
+}
+
 /* What was drawn last time. The rows of a page are the section's items starting at top, so the list is drawn again when
  * top moves or the highlight moves. The corner and the value line are drawn again when their text or colour changes. */
 static struct {
@@ -116,7 +139,7 @@ static struct {
 	uint8_t  top, sel, flags;
 	int8_t   cursor;
 } s_menu_drawn;
-enum { F_WARN = 1, F_EDIT = 2, F_CORNER_WARN = 4, F_DETAIL = 8, F_CORNER = 16, F_SAVED = 32, F_LARGE = 64 };
+enum { F_WARN = 1, F_EDIT = 2, F_CORNER_WARN = 4, F_DETAIL = 8, F_CORNER = 16, F_SAVED = 32, F_LARGE = 64, F_ROOT = 128 };
 #define F_VALUE (F_WARN | F_EDIT | F_SAVED)
 
 /* 20 six-pixel cells leave a four-pixel gutter on each side. */
@@ -196,7 +219,7 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 	const char *title = m->title ? m->title : "MENU", *value = m->value ? m->value : "", *note = m->note ? m->note : "";
 	uint8_t flags = (uint8_t)((m->warn ? F_WARN : 0u) | (m->edit ? F_EDIT : 0u)
 	                          | (m->corner_warn ? F_CORNER_WARN : 0u) | (m->corner[0] ? F_CORNER : 0u)
-	                          | (m->saved ? F_SAVED : 0u) | (large ? F_LARGE : 0u));
+	                          | (m->saved ? F_SAVED : 0u) | (large ? F_LARGE : 0u) | (m->root ? F_ROOT : 0u));
 	/* The value line is one part of the panel: the value, and the note under it, so both are hashed together. On the
 	 * APPS page every row's value is the word OPEN and the note is that app's version, so the selection can move while
 	 * the value stays the same (2026-12-05). */
@@ -209,15 +232,18 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		detail_draw(m, full, flags);
 		return;
 	}
-	all = full || !s_menu_drawn.ok || (s_menu_drawn.flags & F_DETAIL) || ((flags ^ s_menu_drawn.flags) & F_LARGE);
+	all = full || !s_menu_drawn.ok || (s_menu_drawn.flags & F_DETAIL) || ((flags ^ s_menu_drawn.flags) & (F_LARGE | F_ROOT));
 	value_again = all || vhash != s_menu_drawn.value || (flags & F_VALUE) != (s_menu_drawn.flags & F_VALUE)
 	              || m->cursor != s_menu_drawn.cursor;
 	corner_again = all || chash != s_menu_drawn.corner
 	               || (flags & F_CORNER_WARN) != (s_menu_drawn.flags & F_CORNER_WARN);
 
-	if (all || ((flags ^ s_menu_drawn.flags) & F_CORNER))
+	if (m->root || m->path) {
+		if (corner_again)
+			menu_navigation_bar(m, title);
+	} else if (all || ((flags ^ s_menu_drawn.flags) & F_CORNER))
 		menu_title_bar(m, title);
-	if (all) {
+	if (all && !m->root) {
 		/* The screen is not cleared first: the bar, the seven rows with their gaps, the rule and the value area between
 		 * them cover every row of the panel (0-10 the bar, 11-12 under it, 13-95 the rows and their gaps, 96-97 above
 		 * the rule, 99-127 the value), so a new page is drawn over the old one. Clearing first made the screen flicker
@@ -226,10 +252,10 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		ST7735S_FillRect(0, (uint8_t)(MENU_RULE_Y - 2), 128, 2, COLOR_BG);   /* above the rule */
 		ST7735S_FillRect(0, (uint8_t)MENU_RULE_Y, 128, 1, COLOR_DIM);
 	}
-	if (corner_again)
+	if (corner_again && !m->root && !m->path)
 		UI_TitleRight(m->corner, m->corner_warn ? COLOR_WARN : COLOR_DIM);
 
-	unsigned rows = large ? UI_MENU_LARGE_ROWS : UI_MENU_ROWS;
+	unsigned rows = m->root ? UI_MENU_ROOT_ROWS : large ? UI_MENU_LARGE_ROWS : UI_MENU_ROWS;
 	unsigned step = large ? 14u : 12u;
 	bool list_changed = all || m->top != s_menu_drawn.top;
 	for (unsigned r = 0; r < rows; r++) {
@@ -238,12 +264,12 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 			continue;
 
 		const char *name = m->name[r] ? m->name[r] : "";
-		unsigned x = m->num[r] ? 10u + digits * 6u : 6u;
+		unsigned x = m->root ? 16u : m->num[r] ? 10u + digits * 6u : 6u;
 		unsigned right = m->right[r] ? 125u - 6u * text_len(m->right[r]) : 128u;
 		unsigned len = text_len(name);
 		unsigned max = (right - x) / (large ? MENU_GLYPH_W : 6u);
 		unsigned scroll = 0;
-		bool sel = row == m->sel;
+		bool sel = row == m->sel && row < m->count;
 		if (large && sel && len > max) {
 			unsigned last = len - max;
 			scroll = scroll_step % (last + 4u);
@@ -256,18 +282,20 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		if (sel)
 			s_menu_drawn.scroll = (uint8_t)scroll;
 
-		uint8_t y = (uint8_t)(13u + step * r);
+		uint8_t y = (uint8_t)((m->root ? UI_BAR_H : 13u) + step * r);
 		uint8_t meta_y = (uint8_t)(y + (large ? 4u : 2u));
 		uint16_t bg = sel ? COLOR_ACCENT : COLOR_BG;
 		if (!name_only)
-			ST7735S_FillRect(0, y, 128, (uint8_t)(step - 1u), bg);
-		if (all)
+			ST7735S_FillRect(0, y, 128, (uint8_t)(m->root ? step : step - 1u), bg);
+		if (all && !m->root)
 			ST7735S_FillRect(0, (uint8_t)(y + step - 1u), 128, 1, COLOR_BG);
 		if (row >= m->count)
 			continue;
-		if (!name_only && m->num[r])
-			UI_PrintString(UI_FormatDec(n, m->num[r], digits), 3, meta_y,
-			               sel ? COLOR_TEXT : m->hidden[r] ? COLOR_WARN : COLOR_DIM, bg, 1);
+		if (!name_only && m->num[r]) {
+			unsigned width = m->root ? 1u + (m->num[r] >= 10u) : digits;
+			UI_PrintString(UI_FormatDec(n, m->num[r], width), 3, meta_y,
+			               sel ? COLOR_TEXT : m->hidden[r] ? COLOR_WARN : m->root ? COLOR_INFO : COLOR_DIM, bg, 1);
+		}
 		char text[22];
 		unsigned j = 0;
 		for (; j < max && scroll + j < len; ++j)
@@ -282,7 +310,12 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 	}
 
 	/* The value of the selected row, large if it fits, and the note under it */
-	if (value_again) {
+	if (m->root && value_again) {
+		const uint8_t y = UI_BAR_H + 12u * UI_MENU_ROOT_ROWS;
+		ST7735S_FillRect(0, y, LCD_WIDTH, LCD_HEIGHT - y, COLOR_BG);
+		if (*value)
+			UI_PrintPadded(value, 3, y, COLOR_WARN, COLOR_BG, 20);
+	} else if (value_again) {
 		unsigned len = text_len(value);
 		uint16_t fg = m->warn ? COLOR_TX : m->edit ? COLOR_RX : COLOR_WARN;
 		/* A ten-character value reaches the icon's column. Keep its extra space even when no icon is shown. */

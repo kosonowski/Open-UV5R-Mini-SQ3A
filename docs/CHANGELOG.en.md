@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The main menu shows nine rows and the firmware version. Submenus show their path. Tap the flashlight key in the menu to access search and menu preferences.
+
 - **Search Menu** finds settings and categories by name. Polish labels also match text typed without accents.
 
 - **Multiwatch** has its own category after **Scan**. It can resume after a timed manual pause, and the VFO-B preview follows memory order.
