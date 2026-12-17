@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- APRS diagnostics keep sampling while RX diagnostics are running. The timeline shows the modem mode and the report records why a read failed.
+
 - **System → DTMF RX** is off by default on a fresh install. Updates retain the saved setting.
 
 - In **Large Names**, VFO-B stays steady while Multiwatch scans. The **MW** badge shows its status and **MULTIWATCH ACTIVE** disappears after about two seconds.

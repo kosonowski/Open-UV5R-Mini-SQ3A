@@ -10,9 +10,9 @@ import * as make from './make.js?v=shared-updates';
 import * as sources from './sources.js?v=shared-updates';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
-import { initRemoteLocale, t } from './lib/remote-locale.js?v=diagnostics-layout';
+import { initRemoteLocale, t } from './lib/remote-locale.js?v=aprs-capture';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
-import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=diagnostics-layout';
+import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=aprs-capture';
 import { radioDiagnostics } from './lib/radio-diagnostics.js?v=rxdiag';
 import { rxDiagnostics } from './lib/rx-diagnostics.js?v=diagnostics-layout';
 import { projectViews } from './lib/site.js';
@@ -168,10 +168,8 @@ async function pollBody() {
     await stopStream();
     const l = link;
     const available = () => link === l && !updating() && !transferLocked() && !radioBusy();
-    if (l && available()) {
-      if (rxTrace.running()) await rxTrace.sample();
-      else if (aprs.running()) await aprs.sample(l, available);
-    }
+    if (l && available() && rxTrace.running()) await rxTrace.sample();
+    if (l && available() && aprs.running()) await aprs.sample(l, available);
     return;
   }
   if ($('p-remote').hidden) { await stopStream(); return; }

@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Diagnostyka APRS zbiera próbki także przy włączonej diagnostyce RX. Historia pokazuje tryb modemu, a raport zapisuje przyczynę braku odczytu.
+
 - Po pierwszej instalacji opcja **System → Dekodowanie DTMF** jest domyślnie wyłączona. Aktualizacja zachowuje zapisaną wartość.
 
 - W układzie **Duże nazwy** VFO-B zachowuje nazwę kanału podczas skanowania Multiwatch. Działanie trybu wskazuje symbol **MW**, a napis **MULTIWATCH AKTYWNE** znika po około dwóch sekundach.

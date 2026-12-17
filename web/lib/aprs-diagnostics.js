@@ -1,10 +1,16 @@
 import { downloadFile } from './android-link.js?v=0217';
 import { language } from './locale.js';
-import { t } from './remote-locale.js';
+import { t } from './remote-locale.js?v=aprs-capture';
 import { diagnosticsTimeline } from './radio-diagnostics.js';
 
 const fields = ['syncs', 'words', 'frames', 'bad'];
 const maxEntries = 300;
+const sampleErrors = {
+  unsupported: 'This firmware does not report APRS modem data.',
+  malformed: 'The radio returned an unreadable APRS modem response.',
+  modem: 'No usable response to the APRS modem query.',
+  state: 'No usable response to the radio status query.',
+};
 const number = new Intl.NumberFormat(language);
 const frequency = new Intl.NumberFormat(language, { minimumFractionDigits: 3, maximumFractionDigits: 5 });
 const time = new Intl.DateTimeFormat(language, { timeStyle: 'medium' });
@@ -40,7 +46,7 @@ export function aprsDiagnostics({ getLink, poll }) {
   const timeline = diagnosticsTimeline(view('log'), view('empty'));
   let open = false, ready = false, automatic = true, supported = true;
   let capture = null, entries = [], dropped = 0, previous = null;
-  let totals, next = 0, heard = 0, stateKey = '';
+  let totals, next = 0, heard = 0, stateKey = '', lastError = '';
 
   function status(key, tone = 'idle') {
     if (stateKey !== key) {
@@ -55,7 +61,7 @@ export function aprsDiagnostics({ getLink, poll }) {
     view('start').disabled = !!capture || !ready || !supported;
     view('stop').disabled = !capture;
     view('mark').disabled = !capture;
-    view('save').hidden = view('save').disabled = entries.length === 0;
+    view('save').hidden = view('save').disabled = !entries.some(entry => entry.type === 'sample' || entry.type === 'error');
     view('results').hidden = !entries.length || (entries.length === 1 && entries[0].type === 'start');
   }
 
@@ -84,12 +90,12 @@ export function aprsDiagnostics({ getLink, poll }) {
       resume: () => t('APRS capture resumed'),
       heard: () => t('Heard packet marked'),
       restart: () => t('The radio restarted during the capture'),
-      error: () => t('APRS sample unavailable'),
+      error: () => t(sampleErrors[data.reason]),
       sample: () => {
-        const { radio, active, sinceStart: counts } = data;
+        const { radio, active, mode, sinceStart: counts } = data;
         const freq = radio.frequencyMHz === null ? '—' : frequency.format(radio.frequencyMHz) + ' MHz';
         return t('{0} · {1} · {2} · sync {3} · FIFO {4} · AX.25 {5} · FCS errors {6}',
-          freq, sampleSignal(radio), t(active ? 'Listening' : 'Inactive'),
+          freq + ' · M' + mode, sampleSignal(radio), t(active ? 'Listening' : 'Inactive'),
           ...fields.map(key => number.format(counts[key])));
       },
     };
@@ -100,7 +106,7 @@ export function aprsDiagnostics({ getLink, poll }) {
   function render(sample) {
     const { chip, mode, active, radio } = sample;
     view('chip').textContent = '0x' + chip;
-    view('mode').textContent = ['M0 · 1200/1800 Hz', 'M1 · 1200/2400 Hz'][mode];
+    view('mode').textContent = 'M' + mode;
     view('modem').textContent = t(active ? 'Listening' : 'Inactive');
     view('freq').textContent = radio.frequencyMHz === null ? '—' : frequency.format(radio.frequencyMHz) + ' MHz';
     view('signal').textContent = sampleSignal(radio);
@@ -109,22 +115,33 @@ export function aprsDiagnostics({ getLink, poll }) {
     view('metrics').hidden = false;
   }
 
-  function unsupported() {
-    supported = false;
-    stop('This firmware does not report APRS modem data.', 'warn');
+  function sampleError(reason) {
+    if (lastError !== reason) {
+      lastError = reason;
+      record({ type: 'error', at: new Date().toISOString(), reason });
+    }
+    if (reason === 'unsupported') {
+      supported = false;
+      stop(sampleErrors[reason], 'warn');
+    } else {
+      status(sampleErrors[reason], 'warn');
+    }
   }
 
   async function sample(link, canContinue) {
     const run = capture;
     if (!run || performance.now() < next) return;
     next = performance.now() + 1000;
+    let stage = 'modem';
     try {
       const modem = readModem(await link.cmd('fsk', 1600, false));
       if (capture !== run) return;
-      if (!modem) return unsupported();
+      if (!modem) return sampleError('malformed');
       if (!canContinue()) return;
+      stage = 'state';
       const radio = readState(await link.cmd('state', 1600, false));
       if (capture !== run) return;
+      lastError = '';
       const reset = previous && radio.uptimeMs !== null && previous.radio.uptimeMs !== null
         && radio.uptimeMs < previous.radio.uptimeMs;
       if (previous && !reset) {
@@ -143,9 +160,7 @@ export function aprsDiagnostics({ getLink, poll }) {
       status(hint, modem.active ? 'active' : 'warn');
     } catch (error) {
       if (capture !== run) return;
-      if (error.message.startsWith('err')) return unsupported();
-      record({ type: 'error', at: new Date().toISOString() });
-      status('No new sample. Check the radio connection.', 'warn');
+      sampleError(stage === 'modem' && /^err (?:\?|unsupported)$/i.test(error.message) ? 'unsupported' : stage);
     }
   }
 
@@ -155,6 +170,7 @@ export function aprsDiagnostics({ getLink, poll }) {
     automatic = true;
     capture = {};
     next = 0;
+    lastError = '';
     previous = null;
     if (reset) {
       entries = [];
