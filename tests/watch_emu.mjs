@@ -642,7 +642,7 @@ async function checkScanDisplay() {
   }
   const file = 'build/tmp/watch_scan_view.bin';
   writeFileSync(file, flash);
-  const r = new Emu(file);
+  const r = new Emu(file, false, true);
   const focused = async () => (await r.cmd('screen')).join('\n');
   const topPixel = x => r.last.slice((128 + x) * 4, (129 + x) * 4);
   const scanIcon = () => topPixel(59) !== topPixel(58);
@@ -713,9 +713,11 @@ async function checkScanDisplay() {
     await r.key('AB');
     await r.setting('MW RESUME', 5);
     await r.setting('MW RETURN CH', 0);
+    await r.wait(9000); // Let the notices from setting up both VFOs finish first.
     await r.mode(3);
     await r.shot('mw_badge_scanning');
     check(!scanIcon() && topPixel(13) === '7e5f', 'Multiwatch scans with a blue badge and no magnifier');
+    check((await focused()).includes('MULTIWATCH ACTIVE'), 'starting Multiwatch shows a short status');
     const multiwatch = await observe(/\b(\d{3}) VIS[1-7]\b/, 8300);
     check(multiwatch.hops.includes('145.200') && new Set(multiwatch.hops.filter(f => f !== '145.200')).size === channelCount,
       'Multiwatch keeps cycling through B and checking priority A (' + multiwatch.hops.slice(0, 20).join(', ') + ')');
@@ -723,6 +725,7 @@ async function checkScanDisplay() {
       'the Multiwatch preview also updates roughly every second (' + multiwatch.gaps.join(', ') + ' ms)');
     check(multiwatch.changes.length > channelCount && multiwatch.changes.slice(1).every(([ch], i) => Number(ch) === Number(multiwatch.changes[i][0]) % channelCount + 1),
       'the Multiwatch preview follows memory order (' + multiwatch.changes.map(([ch]) => ch).join(', ') + ')');
+    check(!(await focused()).includes('MULTIWATCH ACTIVE'), 'the active status clears while the classic preview keeps scanning');
     await r.control('RX 14560000 180');
     const started = await r.up();
     let received = false;
@@ -744,6 +747,33 @@ async function checkScanDisplay() {
     await r.key('EXIT');
     await r.shot('mw_badge_paused');
     check(!scanIcon() && topPixel(13) === '2987', 'the MW badge is grey while manually paused');
+
+    check(await r.setting('DUAL VFO LAYOUT', 1) === 'LARGE NAMES', 'Large Names is selected');
+    await r.key('EXIT');
+    check((await focused()).includes('MULTIWATCH ACTIVE'), 'resuming Multiwatch shows the short status again');
+    r.displayEvents = [];
+    const quiet = freqs(await r.samples(3400));
+    const writesToB = r.displayEvents.filter(line => {
+      const y = Number(line.split(' ')[1]);
+      return y >= 63 && y < 116; // lower panel between the separator and the footer
+    });
+    const still = await focused();
+    check(quiet.includes('145.200') && new Set(quiet.filter(f => f !== '145.200')).size === channelCount,
+      'Large Names still scans the same list and checks priority A');
+    check(!writesToB.length && !/>00[1-7]/.test(still),
+      'quiet scanning in Large Names never redraws B or shows a transient candidate (' + writesToB.length + ' text writes)');
+    check(!still.includes('MULTIWATCH ACTIVE'), 'the active status also clears in Large Names');
+    await r.shot('mw_large_scanning');
+    check(!scanIcon() && topPixel(13) === '7e5f', 'the blue MW badge remains after the footer clears');
+
+    await r.control('RX 14550000 180');
+    const largeStarted = await r.up();
+    let largeRx;
+    do {
+      largeRx = await focused();
+    } while (!largeRx.includes('MW: RX ON VFO-B') && await r.up() - largeStarted < 3600);
+    check(largeRx.includes('MW: RX ON VFO-B') && largeRx.replace(/\s/g, '').includes('VIS3'),
+      'a real B reception still updates the large name and footer');
   } finally { r.end(); }
 }
 if (process.argv.includes('--scan-display')) {
@@ -2320,7 +2350,6 @@ check((await a.state()).includes('screen MAIN'), 'MENU closes the list and resum
 const quiet = freqs(await a.samples(1800));
 check(quiet.join(',').includes('145.200,145.350,145.200,145.550,145.200') &&
   quiet.every(f => ['145.200', '145.350', '145.550'].includes(f)), 'A alternates with B1 and B2, respecting both SCAN ADD and B zone');
-check((await a.cmd('screen')).join('\n').includes('MULTIWATCH ACTIVE'), 'the bottom line shows that Multiwatch is active');
 await a.control('PTT b 90');
 await a.wait(900);
 check(a.pttTx.length === 0, 'PTT-B never transmits on a transient scan hop before any B station is received');

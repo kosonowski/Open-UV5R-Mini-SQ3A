@@ -818,8 +818,7 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 	bool redraw = panel || s->state != old->state || s->freq != old->freq || s->channel != old->channel ||
 	    s->rx_only != old->rx_only || s->reverse != old->reverse || s->high_power != old->high_power ||
 	    s->multiwatch != old->multiwatch || s->wfm != old->wfm || entry != old_entry || (entry && differ(v->entry, s_shown.entry)) ||
-	    differ(s->big, old->big) ||
-	    (s->multiwatch && differ(s->label, old->label));
+	    differ(s->big, old->big);
 	if (redraw) {
 		char text[12];
 		ST7735S_FillRect(0, y + 10u, LCD_WIDTH, tags ? 32u : 41u, bg);
@@ -837,10 +836,6 @@ static void large_side(const UiMain_t *v, uint8_t n, bool full)
 		               (tags ? UI_SCALE_Y3 : UI_SCALE_TALL) | (size <= 5u ? 3u : size <= 8u ? 2u : size <= 11u ? 0u : 1u));
 		if (s->rx_only)
 			draw_no_tx(info_y - 2u, bg, true);
-		else if (s->multiwatch && !rx && !tx && s->label[0] >= '0' && s->label[0] <= '9') {
-			char scan[5] = { '>', s->label[0], s->label[1], s->label[2], 0 };
-			UI_PrintString(scan, 101, info_y, COLOR_INFO, bg, 1);
-		}
 	}
 	if (redraw || s->zone != old->zone || (s->zone && differ(s->label, old->label))) {
 		char text[12];

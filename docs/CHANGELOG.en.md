@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In **Large Names**, VFO-B stays steady while Multiwatch scans. The **MW** badge shows its status and **MULTIWATCH ACTIVE** disappears after about two seconds.
+
 - Submenus show just the category name. A shorter value footer leaves room for one more row.
 
 - The main menu shows nine rows and the firmware version. Tap the flashlight key in the menu to access search and menu preferences.

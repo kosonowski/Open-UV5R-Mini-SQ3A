@@ -634,6 +634,7 @@ static int tuned_memory(void);
 #define SCAN_DISPLAY_MS 1000u
 static Side_t   s_scan_display;         /* last displayed memory in the ordinary scan */
 static uint32_t s_scan_display_at;
+static uint16_t s_mw_notice_ms __attribute__((section(".ram2.mwnotice")));
 static int16_t  s_mw_display_ch = -1;
 static uint32_t s_mw_display_at;   /* last preview change, or start of a manual pause */
 
@@ -936,7 +937,9 @@ static void main_view(UiMain_t *v, uint16_t elapsed)
 	const Side_t *o = &s_side[other];
 	RadioState_t st = RADIO_State();
 	bool split_tx = st == RADIO_TX && gVfo.tx_freq && gVfo.tx_freq != gVfo.freq;
-	bool mw = mw_on_a();
+	bool mw = mw_on_a(), dw = dual_watch();
+	v->single = s_vfo_focus || (s_one && !dw);
+	v->vfo_large = gSq3a.vfo_large && !v->single;
 	/* A held B channel is still selected during the priority check and while B settles on return.
 	 * AS_Tick drops held as soon as A takes over. Save the last displayed sample before side_view resets it. */
 	bool keep_b = mw && !s_active && s_asc.running && s_asc.clock.held && st != RADIO_TX &&
@@ -946,9 +949,10 @@ static void main_view(UiMain_t *v, uint16_t elapsed)
 	uint8_t b_state = v->side[1].state;
 	bool mw_a_carrier = mw && !s_active && !s_peek && !s_asc.replying && !keep_b && RADIO_Carrier();
 	bool mw_scanning = mw && s_asc.running && !s_asc.resume_ms && !mw_a_carrier;
-	bool preview_b = !s_active && mw_scanning && !s_asc.replying &&
+	/* Only the classic layout previews the list. Large Names shows the B reply target. */
+	bool preview_b = !v->vfo_large && !s_active && mw_scanning && !s_asc.replying &&
 	                 s_asc.map_ready && s_asc.candidate.ch >= 0;
-	bool scan_waits_for_a = mw_a_carrier && s_asc.running;
+	bool scan_waits_for_a = !v->vfo_large && mw_a_carrier && s_asc.running;
 	/* A owns the receiver. Keep the last visible scan label while the B list waits. */
 	bool show_preview_b = preview_b || (scan_waits_for_a && s_asc.map_ready && s_mw_display_ch >= 0);
 	/* A qualified signal on B takes precedence over the preview cadence. */
@@ -1086,9 +1090,6 @@ static void main_view(UiMain_t *v, uint16_t elapsed)
 		v->entry[i] = 0;
 	}
 
-	bool dw = dual_watch();
-	v->single = s_vfo_focus || (s_one && !dw);
-	v->vfo_large = gSq3a.vfo_large && !v->single;
 	v->dual_watch = s_dw_runs;           /* gone while it is paused (Sean, 2026-11-28) */
 	v->dual_wait_s = dw && st != RADIO_RX_OPEN ? (uint8_t)((DW_ManualRemaining() + 999u) / 1000u) : 0;
 	v->scan = scanning;
@@ -1220,9 +1221,11 @@ static void main_view(UiMain_t *v, uint16_t elapsed)
 		} else if (s_peek && s_asc.carrier_b) {
 			status = "MW: CARRIER VFO-B";
 			v->bottom_color = COLOR_RX;
-		} else {
+		} else if (s_mw_notice_ms) {
 			status = "MULTIWATCH ACTIVE";
 			v->bottom_color = COLOR_ACCENT;
+		} else {
+			status = "";
 		}
 		copy_text(v->bottom, UI_Local(status), sizeof v->bottom);
 		if (wait) {
@@ -2480,7 +2483,8 @@ static unsigned watch_mode(void) { return s_active_scan ? 3u : gStock.raw[SET_DU
 
 static __attribute__((noinline)) void watch_note(void)
 {
-	key_note(s_active_scan ? "MULTIWATCH" : L_WATCH[watch_mode()]);
+	if (!s_active_scan)
+		key_note(L_WATCH[watch_mode()]);
 }
 
 static void watch_set(unsigned mode)
@@ -2492,6 +2496,7 @@ static void watch_set(unsigned mode)
 	gStock.raw[SET_DUAL_WATCH] = mode == 2u;
 	s_one = mode == 0u;
 	s_active_scan = mode == 3u;
+	s_mw_notice_ms = s_active_scan ? KEY_NOTE_MS : 0;
 	s_scan_paused = false;
 	s_asc.resume_ms = 0;
 	s_asc.map_ready = s_asc.running = false;
@@ -3908,6 +3913,7 @@ static void app_open(const AppDef_t *a);
 static void mw_toggle_pause(void)
 {
 	s_scan_paused = !s_scan_paused;
+	s_mw_notice_ms = s_scan_paused ? 0 : KEY_NOTE_MS;
 	dw_end();
 	s_asc.clock = (ActiveScanClock_t){ 0 };
 	s_asc.resume_ms = 0;
@@ -7534,6 +7540,7 @@ void APP_Init(void)
 	RADIO_Init();
 	RADIO_SetDtmfReceive(gSq3a.dtmf_rx);
 	start_from_stock();
+	s_mw_notice_ms = 0;                 /* .ram2 is not cleared at start-up */
 	if (first_install) {
 		bool legacy = ext_ok();
 		if (legacy) {
@@ -9227,6 +9234,8 @@ void APP_Tick(void)
 #endif
 	if (s_note_ms)
 		s_note_ms = s_note_ms > APP_TICK_MS ? s_note_ms - APP_TICK_MS : 0;
+	if (s_mw_notice_ms)
+		s_mw_notice_ms = s_mw_notice_ms > APP_TICK_MS ? (uint16_t)(s_mw_notice_ms - APP_TICK_MS) : 0;
 	lamp_tick();
 	if (k != KEY_INVALID && (k != KEY_EQUALS || s_screen == SCREEN_APP) && !ptt && !s_tx_swapped && !s_asc.replying) {
 		/* = is eq_tick's on the main screen; an app gets it as a key */
