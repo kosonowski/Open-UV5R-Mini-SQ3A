@@ -33,10 +33,13 @@ assert.equal(versionLabel({ tag: 'v1.0.25' }), 'v1.0.25');
 assert.equal(versionLabel({ sha: 'aa5aa5a55', edition: 'SQ3A' }), 'S.aa5aa5a');
 assert.equal(radioVersionLabel('S.10.29', releases[1]), 'S.1.29');
 assert.equal(radioVersionLabel('S.10.29', { tag: 'v10.0.29', edition: 'SQ3A' }), 'S.10.29');
-const renamed = [['v1.2.4', 'v2.1.3'], ['v1.2.3', 'v2.1.2'], ['v1.2.2', 'v2.1.1']]
+const renamed = [['v1.2.4', 'v2.1.3'], ['v1.2.3', 'v2.1.2'], ['v1.2.2', 'v2.1.1'], ['v1.2.1', 'S.1.51']]
   .map(([tag, label], i) => ({ tag, label, sha: String(7 + i).repeat(40), edition: 'SQ3A' }));
 const catalogue = { releases: [...renamed, ...releases], commits: [...renamed, ...commits] };
-assert.deepEqual(renamed.map(versionLabel), ['v2.1.3', 'v2.1.2', 'v2.1.1']);
+assert.deepEqual(renamed.map(versionLabel), ['v2.1.3', 'v2.1.2', 'v2.1.1', 'S.1.51']);
+for (const label of ['S.1.2.1', 'SQ3A-1.2.1', 'S.12.1', 'S.1.51'])
+  assert.equal(radioVersionLabel(label, renamed[3]), 'S.1.51');
+assert.equal(firmwareUpgrade(catalogue, { build: 'v1.2.1', version: 'SQ3A-1.2.1' }).from, renamed[3]);
 for (const label of ['S.1.2.3', 'SQ3A-1.2.3', 'S.12.3', 'v2.1.2'])
   assert.equal(radioVersionLabel(label, renamed[1]), 'v2.1.2');
 assert.equal(radioVersionLabel('SQ3A-1.2.3', renamed[0]), 'S.1.2.3');
@@ -65,6 +68,8 @@ try {
   for (const ref of ['S.1.29', 'S.10.29', 'SQ3A-1.0.29', 'v1.0.29']) assert.equal((await loadVersion('', index, ref)).sha, releases[1].sha);
   for (const ref of ['S.1.2.4', 'S.12.4', 'SQ3A-1.2.4', 'v1.2.4', 'v2.1.3'])
     assert.equal((await loadVersion('', catalogue, ref)).sha, renamed[0].sha);
+  for (const ref of ['S.1.51', 'S.1.2.1', 'S.12.1', 'SQ3A-1.2.1', 'v1.2.1'])
+    assert.equal((await loadVersion('', catalogue, ref)).sha, renamed[3].sha);
   const future = { tag: 'v10.0.29', edition: 'SQ3A', sha: 'b'.repeat(40) };
   const withFuture = { releases: [...releases, future], commits: [...commits, future] };
   assert.equal((await loadVersion('', withFuture, 'S.10.29')).sha, future.sha);

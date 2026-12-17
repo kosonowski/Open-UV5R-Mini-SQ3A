@@ -270,7 +270,7 @@ def make_changelog(out, index):
             continue
         texts = {}
         for lang, notes in localized.items():
-            section = notes.get(release.get('label', tag)[1:]) or notes.get(tag[1:])
+            section = notes.get(tag_number(release.get('label', tag))) or notes.get(tag_number(tag))
             if section is None:
                 sys.exit(f'{tag}: missing {lang} changelog')
             first = re.search(r'^### (.+)$', section, re.MULTILINE)

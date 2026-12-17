@@ -185,7 +185,7 @@ Podczas nadawania poziom mikrofonu pojawia się w miejscu skali S-metru na używ
 
 **Miernik S 2.0** jest dołączony do domyślnej kompilacji. Otworzysz go z menu aplikacji, przytrzymaniem **4** lub domyślnym przytrzymaniem **V/M**. **F → 4** pozostaje skrótem do FREQ COPY, gdy ten dodatek jest zainstalowany.
 
-W wydaniu **S.1.2.1** skrót **V/M** otwiera wbudowany ekran **Siła sygnału**. Jeśli masz **Miernik S 2.0** jako dodatek w tej wersji, otwórz go przytrzymaniem **4** lub z menu aplikacji.
+W wydaniu **S.1.51** (pierwotnie S.1.2.1) skrót **V/M** otwiera wbudowany ekran **Siła sygnału**. Jeśli masz **Miernik S 2.0** jako dodatek w tej wersji, otwórz go przytrzymaniem **4** lub z menu aplikacji.
 
 Miernik pokazuje dBm z krokiem 0,5 dB, wartość S i wykres z ostatnich 60 sekund. Strzałki zmieniają zbliżenie, a **MENU** ustawia punkt odniesienia. Klawisz **=** w nowym firmware przełącza historię RX/TX. Klawisz **\*** otwiera nastawę uśredniania od **100 do 1000 ms** lub tryb **BIEŻĄCE**. W nowym firmware możesz też użyć **#**, a zapis przez **MENU** stosuje tę samą nastawę na ekranie głównym. **EXIT** cofa niezatwierdzoną zmianę.
 

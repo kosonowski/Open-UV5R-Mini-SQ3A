@@ -42,7 +42,7 @@
 - **Miernik S 2.0** jest dołączony do domyślnej kompilacji i dostępny w katalogu dodatków. Pokazuje wyśrodkowane dBm, wartość S i wykres ostatnich 60 sekund. Ustawienie uśredniania otworzysz klawiszem ***** lub **#**.
 - **Radio FM 2.2** szuka stacji klawiszem **=** lub **MENU**, a ekran RDS otwiera przez **A/B** lub **V/M**. Po udanym starcie dane RDS są widoczne od razu po ich odebraniu.
 
-## S.1.2.1 · 16 grudnia 2026
+## S.1.51 · 16 grudnia 2026
 
 - Instalator pokazuje domyślne skróty radia. Przytrzymanie **4** otwiera wbudowany miernik sygnału, jeśli osobny miernik jest niedostępny. **F → 4** uruchamia zainstalowany FREQ COPY.
 - **Kanały pogodowe** i **Ostatnio odebrane** instalują się domyślnie jako dodatki w zewnętrznym flash. Istniejące kopie można przenieść po aktualizacji z karty Dodatki. Skróty zachowują przypisania.

@@ -42,7 +42,7 @@
 - **Signal Meter 2.0** ships in the default build and is available in the add-on catalogue. It shows centered dBm and S readouts and a rolling 60-second graph. Press ***** or **#** to adjust averaging.
 - **FM Radio 2.2** seeks with **=** or **MENU** and opens the RDS screen with **A/B** or **V/M**. Old diagnostics clear on successful start so incoming station information is visible.
 
-## S.1.2.1 · 16 December 2026
+## S.1.51 · 16 December 2026
 
 - The installer lists the radio’s default shortcuts. Holding **4** opens the built-in signal meter when the optional meter is unavailable. **F → 4** opens the installed FREQ COPY app.
 - **Weather channels** and **Last heard** now install as add-ons in external flash by default. Existing copies can be moved through Add-ons after upgrading. Their shortcuts retain the same assignments.

@@ -25,7 +25,7 @@ Transmit tests: into a dummy load or on a band you may use, lowest power.
 
 ## SQ3A installation in flash layout 4
 
-- [ ] Zaktualizować S.1.50 do S.1.2.1 w zakładce Aktualizacje przez Bluetooth. Przenieść istniejące Kanały pogodowe i Ostatnio odebrane z karty Dodatki. Po restarcie sprawdzić, czy skróty uruchamiają obie aplikacje oraz czy historia odbioru jest nadal dostępna na ekranie VFO.
+- [ ] Zaktualizować S.1.50 do S.1.51 w zakładce Aktualizacje przez Bluetooth. Przenieść istniejące Kanały pogodowe i Ostatnio odebrane z karty Dodatki. Po restarcie sprawdzić, czy skróty uruchamiają obie aplikacje oraz czy historia odbioru jest nadal dostępna na ekranie VFO.
 
 ## SQ3A Signal Level in Multiwatch
 
