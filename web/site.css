@@ -985,8 +985,9 @@ body:has(#a-radio-approval[open]) #a-activity { visibility: hidden; }
   .cps-top #cps-tabs { display: grid; grid-template-columns: repeat(24,minmax(0,1fr)); gap: .12rem 0; }
   .cps-top #cps-tabs button { grid-column: span 4; min-height: 2.75rem; padding-inline: 0; font-size: clamp(.72rem, 3.2vw, .88rem); }
   .cps-top #cps-tabs :is(#ct-repeaters, #ct-settings) { grid-column: span 8; }
-  .cps-top #cps-tabs #ct-radio { grid-column: span 10; }
-  .cps-top #cps-tabs :is(#ct-vfo, #ct-file) { grid-column: span 5; }
+  .cps-top #cps-tabs #ct-radio { grid-column: span 8; }
+  .cps-top #cps-tabs #ct-vfo { grid-column: span 4; }
+  .cps-top #cps-tabs #ct-file { grid-column: span 8; line-height: 1.18; }
   .cps-top-actions { justify-content: space-between; }
   .cps-top-actions .working-copy { display: block; margin: 0; font-size: .73rem; }
   .cps-top-actions .working-copy span + span { display: none; }
@@ -1059,6 +1060,9 @@ body:has(#a-radio-approval[open]) #a-activity { visibility: hidden; }
 .cps-file-card .actions { margin: auto 0 0; }
 .cps-draft-settings { display: block; margin-top: .85rem; }
 .cps-draft-settings summary { cursor: pointer; font-weight: 650; }
+.cps-backup-scope { margin-block: .85rem; max-width: 90ch; color: var(--muted); }
+#f-restore-card .ack { display: flex; align-items: center; gap: .55rem; margin-block: .15rem; }
+#f-restore-card .actions { margin-top: .7rem; }
 #cps-radio { border: 0; padding: 0; background: transparent; box-shadow: none; }
 #cps-settings .radio-empty { padding: .2rem 0; }
 #cps-settings .radio-controls {

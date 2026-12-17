@@ -30,6 +30,22 @@ export const AREAS = {
   zones: { addr: 0xC000, len: 0x1000, name: 'Zones' },
 };
 
+// SQ3A records in the programming protocol's DTMF sector (store/sq3a.c, store/name.c and app/app.c).
+// Keep Bluetooth history at AA60-AA9F and unassigned addresses outside the portable backup.
+export const PORTABLE_RECORDS = [
+  { addr: 0xA800, len: 32 },  // name
+  { addr: 0xA900, len: 32 },  // operating mode and key map
+  { addr: 0xA920, len: 32 },  // display, timings and receiver preferences
+  { addr: 0xA940, len: 64 },  // Multiwatch, three chunks
+  { addr: 0xA980, len: 64 },
+  { addr: 0xA9C0, len: 7 },
+  { addr: 0xA9E0, len: 46 },  // quick menu
+  { addr: 0xAA20, len: 32 },  // repeater directory
+  { addr: 0xAA40, len: 1 },   // S-meter style
+  { addr: 0xAAA0, len: 3 },   // star key
+  { addr: 0xAAC0, len: 14 },  // receiver noise gate
+];
+
 // The radio's own limits (src/radio/radio.h): receive 18-1300 MHz, no 660-840 MHz; a record holds 8 BCD digits.
 export const FREQ_MIN = 1800000;
 export const FREQ_MAX = 130000000;
@@ -740,7 +756,7 @@ function writeAllowed(addr, len) {
   for (const area of Object.values(AREAS)) {
     if (addr >= area.addr && addr + len <= area.addr + area.len) return true;
   }
-  return false;
+  return PORTABLE_RECORDS.some(record => addr === record.addr && len === record.len);
 }
 
 function allFF(b, off, n) {

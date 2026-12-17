@@ -4,13 +4,13 @@ import { androidProgrammer, attachAndroidRadio, AndroidRadioLink, androidAction 
 import { Player } from './lib/audio.js';
 // The other workspace modules share this exact URL and its radio session.
 import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js';
-import * as tools from './tools.js?v=tools-menu';
-import * as cps from './cps.js?v=tools-menu';
+import * as tools from './tools.js?v=portable-backup';
+import * as cps from './cps.js?v=portable-backup';
 import * as make from './make.js?v=shared-updates';
 import * as sources from './sources.js?v=shared-updates';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
-import { initRemoteLocale, t } from './lib/remote-locale.js?v=tools-menu';
+import { initRemoteLocale, t } from './lib/remote-locale.js?v=portable-backup';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=0217';
 import { radioDiagnostics } from './lib/radio-diagnostics.js?v=rxdiag';
@@ -167,11 +167,12 @@ let cpsRaw = null, cpsHeard = false, active = null;
 const radioBusy = () => writingPosition || cps.busy() || !!cpsRaw || tools.busy();
 useRadioBusy(radioBusy);
 function preventReload(event) { event.preventDefault(); event.returnValue = ''; }
-async function cpsBorrow() {
+async function pauseCps() {
   if (!link) throw new TransferMessage(t("Connect at the top to read or write the radio."));
   if (cpsRaw) throw new TransferMessage(t("The CPS already has the cable."));
   if (updating() || transferLocked() || tools.busy()) throw new TransferMessage(t("Wait for the app or system update to finish."));
   const l = link;
+  document.body.classList.add('cps-link');
   window.addEventListener('beforeunload', preventReload);
   clearInterval(timer); timer = null;
   await active;                                // a poll that was already on its way
@@ -181,13 +182,39 @@ async function cpsBorrow() {
   cpsHeard = !!player;
   if (cpsHeard) { listenOff(); try { await l.cmd('audio 0'); } catch { /* it stops by itself */ } }
   if (link !== l) throw new TransferMessage(t("the radio went away"));
+  return l;
+}
+async function lendCps(l) {
+  if (l !== link) throw new TransferMessage(t("the radio went away"));
   const raw = l.lend();
   cpsRaw = raw;
-  document.body.classList.add('cps-link');
   await new Promise(r => setTimeout(r, 60));   // what was still on its way from the line protocol
   await raw.read(0);
   return raw;
 }
+async function cpsBorrow() { return lendCps(await pauseCps()); }
+
+async function portableSession(run) {
+  let awake;
+  try {
+    const radio = await pauseCps();
+    try { awake = await navigator.wakeLock?.request('screen'); } catch { /* not available */ }
+    const rawSession = async fn => {
+      const raw = await lendCps(radio);
+      try { return await fn(raw); }
+      finally {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        raw.release();
+        if (cpsRaw === raw) cpsRaw = null;
+      }
+    };
+    return await run(radio, rawSession);
+  } finally {
+    try { await awake?.release(); } catch { /* released by the browser */ }
+    await cpsRelease();
+  }
+}
+
 async function cpsRelease() {
   window.removeEventListener('beforeunload', preventReload);
   if (cpsRaw) { try { cpsRaw.release(); } catch { /* */ } cpsRaw = null; }
@@ -199,7 +226,8 @@ async function cpsRelease() {
 }
 // what cps.js asks of the page; it has no link of its own
 cps.usePort({
-  state: () => (!link ? 'none' : link.ble ? 'bluetooth' : 'cable'), borrow: cpsBorrow, release: cpsRelease,
+  state: () => (!link ? 'none' : link.ble ? 'bluetooth' : 'cable'), borrow: cpsBorrow, release: cpsRelease, portable: portableSession,
+  restart: async radio => { await restarted(radio, false); return link; },
   progress: cpsProgress,
 });
 

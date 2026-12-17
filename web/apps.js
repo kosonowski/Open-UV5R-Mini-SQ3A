@@ -941,7 +941,8 @@ function useInventory(info) {
 }
 
 export async function refreshVisibleAddons() {
-  if (!catalogueVisible || !link || link.lent || busy || restart || connectionSetup || catalogueCheck) return;
+  if (!catalogueVisible || !link || link.lent || document.body.classList.contains('cps-link') ||
+      busy || restart || connectionSetup || catalogueCheck) return;
   const session = link;
   catalogueCheck = session;
   render();

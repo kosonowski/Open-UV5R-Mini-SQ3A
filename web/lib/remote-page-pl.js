@@ -121,7 +121,7 @@ export default {
   "ct-zones": "Strefy",
   "ct-settings": "Ustawienia",
   "ct-radio": "Radiotelefon",
-  "ct-file": "Pliki",
+  "ct-file": "Kopia i przywracanie",
   "cps-read": "Odczytaj z radia",
   "cps-connect-title": "Odczytać dane z radia?",
   "cps-connect-detail": "Wczytaj do edytora kanały, strefy, ustawienia, DTMF i VFO. Zmiany w lokalnej kopii roboczej zostaną zachowane.",

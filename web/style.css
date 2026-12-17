@@ -578,7 +578,7 @@ label.add input { margin: 0; }
 /* while the CPS has the cable, nothing else on the page sends */
 body.cps-link #b-cable, body.cps-link #b-ble, body.cps-link #b-off, body.cps-link #b-listen,
 body.cps-link #keypad button, body.cps-link #cmd-form button, body.cps-link #p-apps button,
-body.cps-link #s-rows, body.cps-link #boot, body.cps-link #fh { opacity: .5; pointer-events: none; }
+body.cps-link #s-rows, body.cps-link #boot, body.cps-link #fonts, body.cps-link #fh { opacity: .5; pointer-events: none; }
 
 #cps-print { display: none; }
 @media print {

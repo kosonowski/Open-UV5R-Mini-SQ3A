@@ -4,14 +4,14 @@ import { crc32 } from './patch.js';
 import { appById, retiredSignalMeter } from './appinfo.js?v=meter-v2';
 import { inSlot } from './updater.js';
 
-export async function loadMarket(base) {
-  const r = await fetch(base + 'market/index.json', { cache: 'no-cache' });
+export async function loadMarket(base, signal) {
+  const r = await fetch(base + 'market/index.json', { cache: 'no-cache', signal });
   if (!r.ok) throw new Error('this copy of the site has no apps');
   return r.json();
 }
 
-export async function fetchApp(base, sha, app) {
-  const r = await fetch(`${base}market/${sha}/${app.id}.bin`);
+export async function fetchApp(base, sha, app, signal) {
+  const r = await fetch(`${base}market/${sha}/${app.id}.bin`, { signal });
   if (!r.ok) throw new Error(`${app.name}: ${r.status}`);
   const data = new Uint8Array(await r.arrayBuffer());
   if (data.length !== app.size || crc32(data) !== app.crc) throw new Error(app.name + ': damaged download, try again');

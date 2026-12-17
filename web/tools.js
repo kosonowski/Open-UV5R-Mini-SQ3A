@@ -16,6 +16,7 @@ import radioMenu from './lib/radio-menu.js';
 import radioLabels from './lib/radio-labels-pl.js';
 
 const $ = id => document.getElementById(id);
+const programmerBusy = () => document.body.classList.contains('cps-link');
 let link = null, conf = null, visible = false, loading = null, pic = null, job = false;
 let backgroundSettings = null;
 let openBeforeSearch = null;
@@ -236,7 +237,7 @@ async function fillOptions(l) {
 }
 
 async function load() {
-  if (!link || link.lent || loading === link || job || !visible) return;
+  if (!link || link.lent || programmerBusy() || loading === link || job || !visible) return;
   if (updating()) return msg(t("Wait for the update."));
   const l = link;
   loading = l;
@@ -305,7 +306,7 @@ async function reread(l, sections) {
 async function put(sec, r, value) {
   const l = link;
   if (!l || !conf) return;
-  if (updating() || job || loading === l) { renderSettings(); return msg(t("Wait for the transfer."), 'bad'); }
+  if (updating() || job || loading === l || programmerBusy()) { renderSettings(); return msg(t("Wait for the transfer."), 'bad'); }
   job = true;
   try {
     const now = await putSetting(l, r.id, value);
@@ -351,7 +352,7 @@ $('bt-file').addEventListener('change', () => choose().catch(() => pmsg(t("That 
 $('bt-fit').addEventListener('change', () => choose().catch(() => {}));
 async function picJob(what, fn) {
   if (!link || job) return;
-  if (updating()) return pmsg(t("Wait for the update."), 'bad');
+  if (updating() || programmerBusy()) return pmsg(t("Wait for the transfer."), 'bad');
   job = true; buttons();
   pmsg(what + '…'); $('bt-bar').hidden = false; $('bt-bar').value = 0;
   try { await fn(link); } catch (e) { pmsg(e.message, 'bad'); }
@@ -450,7 +451,7 @@ $('ft-file').addEventListener('change', async () => {
 
 async function fontJob(what, fn) {
   if (!link || job) return;
-  if (updating()) return fontMsg(t("Wait for the update."), 'bad');
+  if (updating() || programmerBusy()) return fontMsg(t("Wait for the transfer."), 'bad');
   job = true; buttons();
   fontMsg(what + '…'); $('ft-bar').hidden = false; $('ft-bar').value = 0;
   try { await fn(link); } catch (e) { fontMsg(e.message, 'bad'); }
@@ -595,7 +596,7 @@ function fmsg(t, kind = '') { $('fmsg').textContent = t; $('fmsg').className = '
 $('fh-form').addEventListener('submit', async e => {
   e.preventDefault();
   const k = $('fh-key').value.replace(/[\s:]/g, ''), l = link;
-  if (!l || job) return;
+  if (!l || job || programmerBusy()) return;
   if (!/^[0-9a-f]{40}$/i.test(k)) return fmsg(t("A key is 40 digits, 0-9 and A-F (this is {0}).", k.length), 'bad');
   try {
     if (!/\bapp FIND_HUB\b/.test((await l.cmd('state')).join(' '))) return fmsg(t("Open FIND HUB on the radio first."), 'bad');

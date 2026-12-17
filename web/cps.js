@@ -2,8 +2,8 @@
 // its own tools and files. The data and the cable session are lib/cps.js; this file is the page. There is one connection,
 // the page's at the top: remote.js lends the CPS the cable's raw bytes while it reads or writes (usePort below).
 //
-// Writing is guarded (CPS_SPEC.md): only the five areas lib/cps.js knows are written, only 64-byte blocks that differ
-// from a read taken just before, only after the page shows what will change and the user agrees, and every written
+// Writing is guarded: the codeplug and the portable profile use explicit record ranges from lib/cps.js.
+// Only records that differ are sent after the page shows what will change and the user agrees. Every written
 // block is read back and compared. Calibration (0xF000) is never in reach. The zone table at 0xC000 is the one area
 // whose first block empties a whole sector on the radio, so lib/cps.js sends its blocks as a whole and last.
 
@@ -13,8 +13,15 @@ import { cpsWriteConfirmation, t } from './lib/remote-locale.js';
 import { SOURCE_URL, findRepeaters, planRepeaterImport } from './lib/repeaters.js';
 import { language, number } from './lib/locale.js';
 import { transferProblem } from './lib/transfer-locale.js';
+import {
+  PORTABLE_FORMAT, MAX_BACKUP_SIZE, inspectRadio, readExtendedSettings, planExtendedSettings, writeExtendedSettings,
+  readPortableRecords, portableChanges, readBackupMedia, restoreBackupMedia, backupAddons, packRadioBackup,
+  unpackRadioBackup, planBackupAddons, restoreBackupAddons, verifyBackupAddons,
+} from './lib/radio-backup.js';
 
 const $ = id => document.getElementById(id);
+const BACKUP_BASE = new URL('.', import.meta.url).href;
+let portableFile = null;
 const WORK = 'cps.work';
 const EMPTY = Cps.blankCodeplug();
 const PANES = ['channels', 'repeaters', 'zones', 'settings', 'dtmf', 'vfo', 'radio', 'file'];
@@ -1131,11 +1138,11 @@ function updateVfoPreview(side) {
 
 function buildFilePane() {
   $('cps-file').innerHTML = `
-    <h2 class="tools-pane-title">${esc(t("Files and backups"))}</h2>
+    <h2 class="tools-pane-title">${esc(t("Backup and restore"))}</h2>
     <div class="cps-file-grid">
       <section class="cps-file-card">
         <h3>${esc(t("Radio backups"))}</h3>
-        <p class="small" id="f-backup-help">${esc(t("Connect the radio to back up its channels, zones, VFOs, basic settings and DTMF/ANI to a JSON file."))}</p>
+        <p class="small" id="f-backup-help">${esc(t("Save channels, zones, VFOs, settings, the startup picture, fonts and available add-ons in one file."))}</p>
         <div class="actions">
           <button id="f-backup-radio" class="primary" type="button" aria-describedby="f-backup-help" disabled>${esc(t("Back up the radio"))}</button>
           <button id="f-open" type="button">${esc(t("Open backup"))}</button>
@@ -1159,25 +1166,48 @@ function buildFilePane() {
         </div>
       </section>
     </div>
+    <section id="f-restore-card" class="cps-file-card cps-draft-settings" aria-labelledby="f-restore-title" hidden>
+      <h3 id="f-restore-title">${esc(t("Restore to the connected radio"))}</h3>
+      <p class="small" id="f-restore-summary"></p>
+      <p class="small" id="f-restore-missing"></p>
+      <label class="ack"><input type="checkbox" id="f-restore-addons" checked> ${esc(t("Restore supported add-ons"))}</label>
+      <label class="ack"><input type="checkbox" id="f-restore-safety" checked> ${esc(t("Back up the target radio before restoring"))}</label>
+      <div class="actions">
+        <button id="f-restore" type="button" class="primary" disabled>${esc(t("Restore backup"))}</button>
+        <button id="f-close-restore" type="button">${esc(t("Close backup"))}</button>
+      </div>
+    </section>
+    <p class="small cps-backup-scope">${esc(t("The radio keeps its firmware, calibration and pairings. Custom colour palettes and private add-on data require separate export from the add-on if it offers one."))}</p>
     <details class="cps-file-card cps-draft-settings">
       <summary>${esc(t("Basic settings in the working copy"))}</summary>
       <div id="f-draft-settings"></div>
     </details>
     <input id="f-csv-file" type="file" accept=".csv,text/csv" hidden>
-    <input id="f-json-file" type="file" accept=".json,application/json" hidden>
+    <input id="f-json-file" type="file" accept=".json,.uv5r-backup,application/json" hidden>
     <p id="cps-pane-msg-file" class="msg" aria-live="polite"></p>`;
   $('f-backup-radio').addEventListener('click', backupRadio);
+  $('f-restore').addEventListener('click', restoreRadio);
+  $('f-close-restore').addEventListener('click', () => showPortableFile(null));
   $('f-csv-in').addEventListener('click', () => $('f-csv-file').click());
   $('f-json-file').addEventListener('change', async () => {
     const f = $('f-json-file').files[0];
-    if (!f) return;
+    if (!f || state.busy) return;
     try {
-      const text = await f.text();
-      const cp = Cps.fromBackup(JSON.parse(text));
-      openCodeplug(cp, f.name);
-      paneMsg(t("Opened {0}.", f.name), 'good', 'cps-pane-msg-file');
+      if (f.size > MAX_BACKUP_SIZE) throw new Error(t("The backup file is too large."));
+      const data = JSON.parse(await f.text());
+      if (data.format === PORTABLE_FORMAT) {
+        const archive = unpackRadioBackup(data);
+        showPane('file');
+        showPortableFile({ archive, name: f.name });
+        paneMsg(t("Opened {0}.", f.name), 'good', 'cps-pane-msg-file');
+      } else {
+        const cp = Cps.fromBackup(data);
+        openCodeplug(cp, f.name);
+        showPortableFile(null);
+        paneMsg(t("Opened {0}.", f.name), 'good', 'cps-pane-msg-file');
+      }
     } catch (e) {
-      msg(t("That file was not opened: ") + e.message, 'bad');
+      msg(t("That file was not opened: ") + t(e.message), 'bad');
     }
     $('f-json-file').value = '';
   });
@@ -1286,6 +1316,9 @@ function renderBar() {
   $('cps-read').disabled = !cable || state.busy;
   const backup = $('f-backup-radio');
   if (backup) backup.disabled = !cable || state.busy;
+  const restore = $('f-restore');
+  if ($('f-open')) $('f-open').disabled = $('f-close-restore').disabled = state.busy;
+  if (restore) restore.disabled = !cable || state.busy || !portableFile;
   $('cps-write').disabled = !cable || state.busy || !state.cp || !state.ready;
   $('cps-write-options').hidden = !cable;
   if (!cable) $('cps-write-options').open = false;
@@ -2293,38 +2326,147 @@ async function readRadio({ keepDraft = false, onStatus, onProgress } = {}) {
 
 export const readOnConnect = (onStatus, onProgress) => readRadio({ keepDraft: true, onStatus, onProgress });
 
-async function backupRadio() {
-  if (state.busy) return;
-  if (linkState() === 'none') return msg(t("Connect at the top."), 'bad');
+function showPortableFile(file) {
+  portableFile = file;
+  $('f-restore-card').hidden = !file;
+  if (file) {
+    const { archive, name } = file;
+    const available = archive.apps.filter(app => app.data);
+    const missing = archive.apps.filter(app => !app.data);
+    $('f-restore-summary').textContent = t(
+      "{0} · {1} channels · {2} fonts · startup picture {3} · {4}/{5} add-on files",
+      name, number.format(Cps.channelList(archive.cp).length), number.format(archive.fonts?.slots.filter(Boolean).length || 0),
+      t(archive.picture ? "included" : "unavailable"), number.format(available.length), number.format(archive.apps.length));
+    $('f-restore-missing').textContent = missing.length ? t("Add-ons listed without a matching file · {0}", missing.map(app => app.name).join(', ')) : '';
+    $('f-restore-addons').checked = true;
+    $('f-restore-addons').disabled = !available.length;
+  }
+  renderBar();
+}
+
+async function portableAction(operation, action) {
+  if (state.busy || linkState() === 'none') return;
+  let writing = false;
   state.busy = true;
   renderBar();
+  const report = (stage, progress = 0) => {
+    port.progress(operation, 'reading', t(stage), progress);
+    paneMsg(t(stage), '', 'cps-pane-msg-file');
+  };
   paneMsg('', '', 'cps-pane-msg-file');
-  let raw, fresh;
+  report('Preparing the radio backup…');
   try {
-    try {
-      port.progress('read', 'reading');
-      raw = await port.borrow();
-      fresh = await readFresh(raw);
-    } finally {
-      if (raw) { try { await Cps.end(raw); } catch { /* */ } }
-      $('cps-prog').hidden = true;
-      await port.release();
-    }
-    port.progress('read', 'idle');
-    const backup = Cps.toBackup(fresh, 'radio');
-    const filename = `uv5r-mini-backup-${backup.saved.replaceAll(':', '-')}.json`;
-    const contents = JSON.stringify(backup, null, 1);
-    await downloadFile(filename, new Blob([contents], { type: 'application/json' }));
-    msg(t("Radio backup is ready. File {0}.", filename), 'good');
+    const result = await port.portable((link, rawSession) => action(link, rawSession, report, () => { writing = true; }));
+    if (!result) { port.progress(operation, 'idle'); paneMsg('', '', 'cps-pane-msg-file'); return; }
+    port.progress(operation, result.kind === 'warn' ? 'idle' : 'good', result.text);
+    paneMsg(result.text, result.kind || 'good', 'cps-pane-msg-file');
+    msg(result.text, result.kind || 'good');
   } catch (e) {
-    const message = transferProblem(e, fresh ? 'Could not save the file'
-      : 'Could not read the radio data. Check the connection and try again.');
-    msg(message, 'bad');
-    port.progress('read', 'bad', message);
+    const prefix = writing ? "Restore stopped. Some data may already have changed."
+      : operation === 'write' ? "Restore could not start." : "The backup could not be saved.";
+    const text = t(prefix)
+      + ' ' + transferProblem(e, 'Check the radio connection and try again.');
+    port.progress(operation, 'bad', text);
+    paneMsg(text, 'bad', 'cps-pane-msg-file');
+    msg(text, 'bad');
   } finally {
     state.busy = false;
     renderBar();
   }
+}
+
+async function snapshotRadio(link, rawSession, report, { info, conf }) {
+  const { settings } = await readExtendedSettings(link, conf);
+  const memory = await rawSession(async raw => {
+    try {
+      const cp = await Cps.readCodeplug(raw, { progress: p => report('Reading radio data…', p) });
+      return { cp, records: await readPortableRecords(raw) };
+    } finally { await Cps.end(raw); }
+  });
+  const media = await readBackupMedia(link, conf, report);
+  report('Checking add-on files…');
+  const apps = await backupAddons(BACKUP_BASE, info);
+  return { info, ...memory, ...media, settings, apps };
+}
+
+async function savePortable(snapshot, prefix = 'uv5r-mini') {
+  const archive = packRadioBackup(snapshot);
+  unpackRadioBackup(archive);
+  const filename = `${prefix}-${stamp()}.uv5r-backup`;
+  await downloadFile(filename, new Blob([JSON.stringify(archive)], { type: 'application/json' }));
+  return filename;
+}
+
+function backupRadio() {
+  return portableAction('read', async (link, rawSession, report) => {
+    const radio = await inspectRadio(link);
+    const snapshot = await snapshotRadio(link, rawSession, report, radio);
+    const filename = await savePortable(snapshot);
+    const missing = snapshot.apps.filter(app => !app.data);
+    return { text: t("Radio backup is ready. File {0}.", filename) + (missing.length
+      ? ' ' + t("Add-ons listed without a matching file · {0}", missing.map(app => app.name).join(', ')) : '') };
+  });
+}
+
+function restoreRadio() {
+  const source = portableFile?.archive;
+  if (!source) return;
+  const keepBackup = $('f-restore-safety').checked, includeApps = $('f-restore-addons').checked;
+  return portableAction('write', async (link, rawSession, report, beginWrite) => {
+    const target = await inspectRadio(link);
+    if (!target.conf.save) throw new Error(t("This firmware does not save settings."));
+    const appPlan = planBackupAddons(source, target.info, includeApps);
+    const currentSettings = await readExtendedSettings(link, target.conf);
+    const settingPlan = await planExtendedSettings(link, source.settings, currentSettings);
+    const skipped = [...appPlan.skipped, ...settingPlan.skipped];
+    if (source.picture && !target.conf.boot) skipped.push(t("Startup picture"));
+    if (source.fonts && !target.conf.font) skipped.push(t("Fonts"));
+    const question = [
+      t("Replace channels, zones and user settings in the connected radio with this backup?"),
+      t("Target · {0}. Add-ons to install · {1}.", target.info.kind === 1 ? 'NRF' : 'NRFB', number.format(appPlan.mods.length)),
+      skipped.length ? t("Items that cannot be restored · {0}", skipped.join(', ')) : '',
+    ].filter(Boolean).join('\n\n');
+    if (!confirm(question)) return null;
+    const before = keepBackup ? await snapshotRadio(link, rawSession, report, target) : await readBackupMedia(link, target.conf, report);
+    if (keepBackup) await savePortable(before, 'uv5r-mini-before-restore');
+    beginWrite();
+    await writeExtendedSettings(link, settingPlan.put, () => report('Restoring user settings…'));
+    report('Restoring channels and radio preferences…');
+    await rawSession(async raw => {
+      try {
+        const fresh = await Cps.readCodeplug(raw, { progress: p => report('Checking the target radio…', p) });
+        const records = await readPortableRecords(raw);
+        const plan = portableChanges(fresh, source.cp, records, source.records);
+        if (plan.length) await Cps.writeChanges(raw, plan, { progress: p => report('Restoring channels and radio preferences…', p) });
+      } finally { await Cps.end(raw); }
+    });
+    await restoreBackupMedia(link, source, before, report);
+    state.cp = Cps.cloneCodeplug(source.cp);
+    state.base = Cps.cloneCodeplug(state.cp);
+    state.ready = state.fromRadio = true;
+    state.restoredDraft = false;
+    resetSession();
+    state.undo.length = state.redo.length = 0;
+    changed();
+    if (appPlan.mods.length) {
+      const sent = await restoreBackupAddons(link, target.info, appPlan.mods, (step, fraction) => report(step || 'Restoring add-ons…', fraction));
+      if (!sent) skipped.push(...appPlan.mods.map(app => app.name));
+      else {
+        report('Waiting for the radio to restart…');
+        const restored = await port.restart(link);
+        const unverified = await verifyBackupAddons(restored, appPlan.mods);
+        skipped.push(...unverified);
+        if (!unverified.length) return {
+          kind: skipped.length ? 'warn' : 'good',
+          text: skipped.length ? t("Restored data and verified the installed add-ons. Review · {0}", skipped.join(', '))
+            : t("Restored data and verified the installed add-ons."),
+        };
+      }
+    }
+    const result = t("Radio data restored. Restart the radio to load the restored preferences.");
+    return { kind: skipped.length ? 'warn' : 'good',
+      text: result + (skipped.length ? ' ' + t("Items skipped or unverified · {0}", skipped.join(', ')) : '') };
+  });
 }
 
 async function writeRadio() {

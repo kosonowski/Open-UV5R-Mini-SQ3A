@@ -2,7 +2,9 @@
 
 ## Niewydane
 
-- W **Narzędziach** katalog przemienników ma sortowane kolumny, a **Ustawienia** zachowują kolejność i grupy z menu radia. Po połączeniu można edytować parametry zgłoszone przez firmware. **Radiotelefon** zawiera obraz startowy i czcionki, **VFO** pokazuje podgląd RX i TX, a **Pliki** grupują kopie JSON, listy CSV i kopię roboczą.
+- **Kopia i przywracanie** łączy kanały, strefy, VFO, preferencje SQ3A, obraz startowy, czcionki i zgodne pliki dodatków w jednym pliku `.uv5r-backup`. Przed zapisem można pobrać kopię radia docelowego. Starsze kopie JSON i format CSV pozostają dostępne.
+
+- W **Narzędziach** katalog przemienników ma sortowane kolumny, a **Ustawienia** zachowują kolejność i grupy z menu radia. Po połączeniu można edytować parametry zgłoszone przez firmware. **Radiotelefon** zawiera obraz startowy i czcionki, **VFO** pokazuje podgląd RX i TX, a **Kopia i przywracanie** grupuje pliki i kopie robocze.
 
 - **Radio FM 2.3** wycisza głośnik podczas szukania i szybciej sprawdza kolejne częstotliwości. Strzałki domyślnie szukają w obu kierunkach. W **MENU** można zmienić je na strojenie co 100 kHz lub otworzyć RDS. Na czas transmisji radio pokazuje VFO, a po przerwie w odbiorze wraca do Radia FM i kontynuuje przerwane szukanie.
 

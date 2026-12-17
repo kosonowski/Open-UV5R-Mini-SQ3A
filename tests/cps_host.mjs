@@ -10,6 +10,9 @@ import * as Cps from '../web/lib/cps.js';
 import { LineLink } from '../web/lib/remote.js';
 import { findRepeaters, planRepeaterImport, repeatersFromExport } from '../web/lib/repeaters.js';
 import { cpsWriteConfirmation } from '../web/lib/remote-locale.js';
+import { packRadioBackup, unpackRadioBackup, portableChanges, planBackupAddons } from '../web/lib/radio-backup.js';
+import { packFont } from '../web/lib/fontpack.js';
+import { crc32, layoutOf } from '../web/lib/patch.js';
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -37,6 +40,76 @@ test('a channel draft preserves live settings and VFO changes', () => {
   assert.equal(merged.settings[5], 7);
   assert.deepEqual(merged.vfo, fresh.vfo);
   assert.ok(Cps.changedBlocks(fresh, merged).every(block => block.addr !== Cps.AREAS.vfo.addr));
+});
+
+function samplePortableBackup() {
+  const cp = Cps.blankCodeplug(), radio = { kind: 1, layout: 4, build: 'test-build' };
+  const records = Cps.PORTABLE_RECORDS.map(({ len }) => new Uint8Array(len).fill(0xff));
+  new TextEncoder().encodeInto('SQL1', records[2]);
+  records[2][7] = 92;
+  records[2][24] = 28;
+  records[2][25] = 22;
+  records[2][8] = 0x13;
+  records[2][10] = 1;
+  records[3][0] = 17;
+  const picture = new Uint8Array(32768).fill(0x5c);
+  const font = packFont({ name: 'TEST', width: 5, height: 7, glyphs: Array.from({ length: 64 }, () => new Uint8Array(5)) });
+  const image = new Uint8Array(128), view = new DataView(image.buffer), at = layoutOf(4).run;
+  image.set(new TextEncoder().encode('MOD1'));
+  view.setUint16(4, 1, true);
+  view.setUint16(6, 100, true);
+  view.setUint32(8, at + 64, true);
+  view.setUint32(12, image.length, true);
+  view.setUint8(32, 63);
+  view.setUint8(34, 1);
+  view.setUint32(36, 4, true);
+  view.setUint16(40, 0x100, true);
+  view.setUint32(64, at + 76, true);
+  image.set(new TextEncoder().encode('TEST APP'), 76);
+  const app = { ext: true, id: 63, name: 'TEST APP', size: image.length, crc: crc32(image), ver: 0x100, data: image };
+  Cps.setChannel(cp, 21, Cps.newChannel({ name: 'SR3PO', rx: 43920000 }));
+  const settings = [{ name: 'VOLUME', kind: 'list', value: '10' }];
+  const fonts = { channel: 0, menu: 1, slots: [font, null] };
+  return { info: radio, cp, records, settings, picture, fonts, apps: [app] };
+}
+
+test('portable file carries binary media, channel memory, preferences, exact add-on files and legacy codeplug data', () => {
+  const source = samplePortableBackup();
+  const packed = packRadioBackup(source);
+  const opened = unpackRadioBackup(JSON.parse(JSON.stringify(packed)));
+  assert.equal(Cps.getChannel(opened.cp, 21).name, 'SR3PO');
+  assert.deepEqual(opened.picture, source.picture);
+  assert.deepEqual(opened.fonts, source.fonts);
+  assert.deepEqual(opened.apps[0].data, source.apps[0].data);
+  assert.deepEqual(opened.settings, source.settings);
+  assert.equal(opened.records[3][0], 17);
+  for (const byte of [7, 24, 25]) assert.equal(opened.records[2][byte], 0xff);
+  assert.ok(Cps.sameCodeplug(Cps.fromBackup(packed.payload.codeplug), source.cp));
+  packed.payload.prefs[0] = packed.payload.prefs[1].slice(1);
+  assert.throws(() => unpackRadioBackup(packed), /Invalid radio backup/);
+});
+
+test('portable restore writes known records, keeps target calibration and leaves the Bluetooth history sector bytes alone', () => {
+  const data = samplePortableBackup();
+  const source = unpackRadioBackup(packRadioBackup(data));
+  const records = Cps.PORTABLE_RECORDS.map(({ len }) => new Uint8Array(len).fill(0xff));
+  records[2].set(new TextEncoder().encode('SQL1'));
+  for (const [i, value] of [[7, 97], [24, 18], [25, 30]]) records[2][i] = value;
+  const plan = portableChanges(Cps.blankCodeplug(), source.cp, records, source.records);
+  const pref = plan.find(block => block.addr === 0xA920).data;
+  assert.deepEqual([pref[7], pref[24], pref[25]], [97, 18, 30]);
+  assert.equal(pref[8], 3);
+  assert.ok(plan.every(({ addr, data }) => addr + data.length <= 0xAA60 || addr >= 0xAAA0 && addr + data.length <= 0xAAE0));
+});
+
+test('portable app restore only queues compatible exact binaries and keeps unrelated target apps', () => {
+  const backup = unpackRadioBackup(packRadioBackup(samplePortableBackup()));
+  const target = { ...backup.radio, api: 0x100c0, mods: [], ext: [], all: [], shelf: { len: 0x4000, blen: 0xc000, max: 64, free: 190 } };
+  assert.deepEqual(planBackupAddons(backup, target, true).mods.map(app => app.id), [63]);
+  assert.deepEqual(planBackupAddons(backup, { ...target, kind: 2 }, true).skipped, ['TEST APP']);
+  const otherApp = { id: 63, name: 'LOCAL', ext: true, size: 128, crc: 0, sectors: 3 };
+  assert.deepEqual(planBackupAddons(backup, { ...target, all: [otherApp], ext: [otherApp] }, true).skipped, ['TEST APP']);
+  assert.deepEqual(planBackupAddons(backup, target, false).mods, []);
 });
 
 async function atest(name, fn) {
