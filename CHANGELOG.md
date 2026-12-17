@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Krótkie naciśnięcie **V/M** pokazuje na dole wybrany tryb częstotliwości, pamięci lub stref. Nad nazwą kanału radio wyświetla nazwę strefy bez dodanej litery „Z”.
+
 ## v2.1.4 · 16 grudnia 2026
 
 ### Jedno VFO i VFO Focus

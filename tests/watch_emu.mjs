@@ -1777,7 +1777,7 @@ if (process.argv.includes('--zone-freq')) {
   const image = Buffer.alloc(0x200000, 0xFF);
   image.set(encodeChannel(newChannel({ name: 'SR3PO', rx: 43920000, tx: 43160000 })), a * 32);
   image.set(encodeChannel(newChannel({ name: 'SCAN B', rx: 14542500, tx: 14542500 })));
-  image.set(encodeZones([{ name: 'MULTIWATCH', members: [a] }]), 0xC000);
+  image.set(encodeZones([{ name: 'MULTIWATCH-A', members: [a] }]), 0xC000);
   image.set([1, 0, 'Z'.charCodeAt(0)], 0xA900 + 14); // Saved zone for A only.
   const path = `build/tmp/watch_zone_freq_${process.pid}.bin`;
   writeFileSync(path, image);
@@ -1799,8 +1799,8 @@ if (process.argv.includes('--zone-freq')) {
         await r.wait(450);
       }
       check(frames.some(text => text.includes('SR3PO') && text.includes('439.200')) &&
-            frames.some(text => text.includes('SR3PO') && text.includes('ZMULTIWATCH')),
-        `${name} alternates the receive frequency and the zone name while idle`);
+            frames.some(text => text.includes('SR3PO') && text.includes('MULTIWATCH-A') && !text.includes('ZMULTIWATCH-A')),
+        `${name} alternates the receive frequency and the full zone name without a prefix`);
     }
     await r.setting('DUAL VFO LAYOUT', 0);
     await r.control('RX 43920000 174');
@@ -1814,7 +1814,7 @@ if (process.argv.includes('--zone-freq')) {
     check(r.displayEvents.some(line => /^#text (?:14|15) 14 TX 431\.60000/.test(line)) && r.pttTx.join() === '43160000',
       'the A header matches the repeater input used during transmission');
     const restored = await screen();
-    check(!restored.includes('431.600') && (restored.includes('020439.200') || restored.includes('ZMULTIWATCH')),
+    check(!restored.includes('431.600') && (restored.includes('020439.200') || restored.includes('MULTIWATCH-A')),
       'the named A memory restores a receive or zone label after PTT');
   } finally { r.end(); }
   process.exit(bad ? 1 : 0);
@@ -1838,6 +1838,10 @@ if (process.argv.includes('--zone-buttons')) {
     writeFileSync(path, image);
     const r = new Emu(path, true, true);
     const at = async f => (await r.state()).includes(`freq ${f} RX`);
+    const modeNote = expected => check(
+      r.displayEvents.findLast(line => line.startsWith('#text 118 0 '))?.slice(12).trimEnd() === expected,
+      `V/M shows ${expected} on the bottom line`);
+    r.displayEvents = [];
     try {
       await r.setting('LANGUAGE', 0);
       await r.mode(1);
@@ -1846,14 +1850,17 @@ if (process.argv.includes('--zone-buttons')) {
       await r.wait(4400);
       await r.key('VM');
       check(await at('145.200'), 'V/M opens all saved channels from VFO');
+      modeNote('MEMORY MODE');
       await r.key('UP');
       check(await at('145.300'), 'all channels include memories outside zones');
       await r.key('VM');
       if (!zoned) {
         check(await at('146.350'), 'with no zones V/M returns straight to the saved VFO frequency');
+        modeNote('FREQUENCY MODE');
         continue;
       }
       check(await at('145.200'), 'the third V/M position opens the first populated zone');
+      modeNote('ZONE MODE');
       check((await r.row('* PRESS')).value === 'NEXT ZONE', 'star defaults to the next zone');
       await r.key('UP');
       check(await at('145.200'), 'UP stays inside the selected zone');
@@ -1891,7 +1898,15 @@ if (process.argv.includes('--zone-buttons')) {
       await r.key('EXIT');
       await r.key('VM');
       check(await at('146.350'), 'V/M returns from zone mode to the saved VFO frequency');
+      modeNote('FREQUENCY MODE');
 
+      await r.setting('LANGUAGE', 1);
+      await r.key('VM');
+      modeNote('TRYB PAMI\x82CI');
+      await r.key('VM');
+      modeNote('TRYB STREF');
+      await r.key('VM');
+      modeNote('TRYB CZ\x82STOTLIWO\x86CI');
       await r.key('VM');
       await r.key('VM');
       const starOptions = await readOptions(r, await r.row('* PRESS'));

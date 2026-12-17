@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A short press of **V/M** confirms Frequency, Memory or Zone mode at the bottom of the display. The VFO header displays the zone name without an added `Z` prefix.
+
 ## v2.1.4 · December 16, 2026
 
 ### Single VFO and VFO Focus

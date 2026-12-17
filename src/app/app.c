@@ -260,7 +260,7 @@ static uint8_t  s_zones, s_zone[2];
 static unsigned zone_of(unsigned side) { return s_zone[side] <= s_zones ? s_zone[side] : 0u; }
 
 /* Keep zone names out of the flash bus while drawing the main screen. */
-static char s_zone_label[ZONES_MAX][ZONES_NAME_LEN + 3u] __attribute__((section(".ui_bss.main")));
+static char s_zone_name[ZONES_MAX][ZONES_NAME_LEN + 1u] __attribute__((section(".ui_bss.main")));
 
 static int ch_next(int n, int dir)       /* CHANNEL_Next, within the active side's zone */
 {
@@ -697,7 +697,7 @@ static __attribute__((noinline)) void key_note(const char *text)
 static void key_note_latest(const char *text)
 {
 	LATEST_KEY_NOTE.visible_ms = 1u;
-	key_note_text(&LATEST_KEY_NOTE, text);
+	copy_text(LATEST_KEY_NOTE.text, text, sizeof LATEST_KEY_NOTE.text);
 }
 
 /* Broadcast FM in the VFO (release 1.0.0, ROADMAP 3.13): the WFM bandwidth on a frequency the MCU's FM receiver
@@ -761,7 +761,7 @@ static __attribute__((noinline)) void side_view(UiSide_t *u, uint8_t n, const Vf
 				copy_text(u->big, u->label, 7);
 		}
 		if (zone && (gAppsUptimeMs & 2048u) && RADIO_State() == RADIO_RX && !(n && mw_on_a())) {
-			copy_text(u->label, s_zone_label[zone - 1u], sizeof u->label);
+			copy_text(u->label, s_zone_name[zone - 1u], sizeof u->label);
 			u->zone = true;
 		}
 	}
@@ -2322,7 +2322,7 @@ static const char *menu_value(int i, char *b)
 			return "VFO: NONE";
 		if (!zone_of(s_active))
 			return "ALL";
-		return s_zone_label[zone_of(s_active) - 1u] + 2;
+		return s_zone_name[zone_of(s_active) - 1u];
 	case M_CHNAME:
 		if (s_menu_edit)
 			return s_name_buf;
@@ -3984,7 +3984,7 @@ static void lamp_step(void)
 	s_lamp_ms = 0;
 	IO_Lamp(s_lamp_mode != LAMP_OFF);
 	if (s_screen == SCREEN_MAIN)
-		key_note_latest(LAMP_MODES[s_lamp_mode].label);
+		key_note_latest(UI_Local(LAMP_MODES[s_lamp_mode].label));
 }
 
 static void lamp_tick(void)
@@ -4107,7 +4107,7 @@ static bool key_fn(KEY_Code_t k, bool held)
 static __attribute__((noinline)) void key_memory(bool zone_step)
 {
 	if (zone_step && (!s_mr || !s_zones)) {
-		key_note_latest(s_zones ? "VFO: NONE" : "NO ZONES");
+		key_note_latest(UI_Local(s_zones ? "VFO: NONE" : "NO ZONES"));
 		return;
 	}
 	int dir = zone_step && SCAN_Active() ? SCAN_Dir() : 0;
@@ -4122,7 +4122,10 @@ static __attribute__((noinline)) void key_memory(bool zone_step)
 		menu_change(M_MEM, 0);
 	}
 	zone = zone_of(s_active);
-	key_note_latest(!s_mr ? "VFO" : zone ? s_zone_label[zone - 1u] : "ALL CHANNELS");
+	if (zone_step)
+		key_note_latest(zone ? s_zone_name[zone - 1u] : UI_Local("ALL CHANNELS"));
+	else
+		key_note_latest(UI_Local(!s_mr ? "FREQUENCY MODE" : zone ? "ZONE MODE" : "MEMORY MODE"));
 	if (dir)
 		scan_start(dir);
 #if SETTINGS_ENABLE_SAVE
@@ -6823,9 +6826,7 @@ static void start_from_stock(void)
 	s_side[1] = s_side[0];
 	s_zones = s_xf_ok ? (uint8_t)ZONES_Check() : 0u;
 	for (unsigned z = 0; z < s_zones; z++) {
-		char *label = s_zone_label[z];
-		label[0] = 'Z'; label[1] = ' ';
-		ZONES_Name(z, label + 2);
+		ZONES_Name(z, s_zone_name[z]);
 	}
 	bool loaded = s_xf_ok && SETTINGS_Load();
 	if (gSq3a.awake_pulse == SQ3A_PULSE_LEGACY)
