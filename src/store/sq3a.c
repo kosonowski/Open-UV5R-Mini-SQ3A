@@ -46,7 +46,7 @@ _Static_assert(DEFAULT_WATCH_MODE >= 0 && DEFAULT_WATCH_MODE <= 4, "bad default 
 
 Sq3aPrefs_t gSq3a = {
 	.language = DEFAULT_LANGUAGE, .boot_screen = DEFAULT_BOOT_SCREEN,
-	.dtmf_rx = 1, .dw_resume_s = 5, .battery_full = 100, .scan_preview = 1,
+	.dtmf_rx = 0, .dw_resume_s = 5, .battery_full = 100, .scan_preview = 1,
 	.signal_readout = DEFAULT_S_METER, .channel_tags = DEFAULT_VFO_ICONS,
 	.awake_led_period = 4, .mw_resume_s = 5, .menu_details = 1,
 	.awake_pulse = SQ3A_PULSE_LED, .battery_alert = SQ3A_BAT_ALERT_LED,
@@ -103,7 +103,7 @@ bool SQ3A_Load(bool watch_saved)
 		gSq3a.pending_watch = watch_saved ? 0u : DEFAULT_WATCH_MODE;
 		return true;
 	}
-	/* The original language record zero-filled bytes 5 and 6. These defaults also apply to that record. */
+	/* The original language record zero-filled bytes 5 and 6: keep DTMF on and the original DW delay. */
 	gSq3a.language = r[4] == 1;
 	gSq3a.dtmf_rx = r[5] != 1;
 	if (r[6] && r[6] <= SQ3A_DW_RESUME_MAX + 1u)

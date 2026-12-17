@@ -88,13 +88,13 @@ if (process.argv.includes('--sq3a-defaults')) {
   const values = {
     'BACKLIGHT': '30S', 'CHANNEL TAGS': 'OFF', 'S-METER': 'S ONLY', 'SINGLE VFO VIEW': 'HISTORY + GRAPH',
     'AWAKE LED': 'LED', 'LED INTERVAL': '5S', 'BATTERY ALERT': 'LED', 'MENU EXIT': '30S',
-    'S-METER RATE': '500 MS',
+    'S-METER RATE': '500 MS', 'DTMF RX': 'OFF',
   };
   const choices = {
     'BACKLIGHT': [3, '15S'], 'CHANNEL TAGS': [1, 'SUBTLE'], 'S-METER': [1, 'S + DBM'],
     'SINGLE VFO VIEW': [0, 'RX/TX HISTORY'], 'AWAKE LED': [0, 'OFF'], 'LED INTERVAL': [8, '9S'],
     'BATTERY ALERT': [0, 'OFF'], 'MENU EXIT': [1, '10S'],
-    'S-METER RATE': [0, 'LIVE'],
+    'S-METER RATE': [0, 'LIVE'], 'DTMF RX': [1, 'ON'],
   };
   const rows = async radio => {
     const { sections } = await readConf(radio);
@@ -114,12 +114,13 @@ if (process.argv.includes('--sq3a-defaults')) {
       const first = await uptime();
       while (await uptime() - first < ms) await radio.cmd('ping');
     };
-    for (const key of ['MENU', '8']) {
+    for (const key of ['MENU', '9']) {
       await radio.cmd(`key ${key} 70`);
       await wait(250);
     }
     const screen = (await radio.cmd('screen')).join('\n');
-    assert.match(screen, /SYSTEM\s+01\/\d{2}/, 'the System section starts at 01');
+    assert.match(screen, /\bSYSTEM\b/, '9 opens the System section');
+    assert.match(screen, /\b01\s+BEEP\b/, 'the System section starts at 01');
     await wait(28_500);
     assert.match(await state(), /screen MENU/);
     await wait(2_000);
@@ -139,6 +140,7 @@ if (process.argv.includes('--sq3a-defaults')) {
   });
   const result = readFileSync(saved);
   assert.equal(result.toString('ascii', prefsAddr, prefsAddr + 4), 'SQL1');
+  assert.equal(result[prefsAddr + 5], 1, 'first installation saves DTMF RX as off');
   assert.equal(result[prefsAddr + 8] & 2, 2, 'per-section numbering is saved');
   assert.equal(result[0x9010 + 0x60 + 0x21], 5, 'first installation saves the 30-second stock menu timer');
   await boot(saved, 752, async radio => {

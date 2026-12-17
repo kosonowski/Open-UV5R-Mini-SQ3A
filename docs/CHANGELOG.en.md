@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **System → DTMF RX** is off by default on a fresh install. Updates retain the saved setting.
+
 - In **Large Names**, VFO-B stays steady while Multiwatch scans. The **MW** badge shows its status and **MULTIWATCH ACTIVE** disappears after about two seconds.
 
 - Submenus show just the category name. A shorter value footer leaves room for one more row.

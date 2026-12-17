@@ -87,6 +87,7 @@ await r.wait(300);
 check(r.bt.at(-1) === 0 && r.mark === 0, `BLUETOOTH OFF: ${r.bt} ${r.mark}`);
 
 // the calling tone
+await r.set('DTMF RX', 'ON');
 const code = n => { let h = 0; for (const c of n) h = h * 31 + c.charCodeAt(0) & 0xFFFF; return 'D' + String(h % 1000).padStart(3, '0') + 'D'; };
 r.say('RX 1');
 await r.wait(500);

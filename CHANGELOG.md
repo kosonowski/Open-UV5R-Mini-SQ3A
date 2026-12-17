@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Po pierwszej instalacji opcja **System → Dekodowanie DTMF** jest domyślnie wyłączona. Aktualizacja zachowuje zapisaną wartość.
+
 - W układzie **Duże nazwy** VFO-B zachowuje nazwę kanału podczas skanowania Multiwatch. Działanie trybu wskazuje symbol **MW**, a napis **MULTIWATCH AKTYWNE** znika po około dwóch sekundach.
 
 - Podmenu pokazuje samą nazwę kategorii w nagłówku. Niższa stopka z wartością mieści dodatkowy wiersz listy.
