@@ -10,7 +10,7 @@ import * as make from './make.js?v=shared-updates';
 import * as sources from './sources.js?v=shared-updates';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
-import { initRemoteLocale, t } from './lib/remote-locale.js?v=cable-presence';
+import { initRemoteLocale, t } from './lib/remote-locale.js?v=addon-fullscreen';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=0217';
 import { radioDiagnostics } from './lib/radio-diagnostics.js?v=rxdiag';
@@ -385,12 +385,13 @@ async function finishConnection(l, afterUpdate = false) {
   }
 }
 
-async function confirmCableTarget(identity) {
+async function confirmCableTarget(identity, afterUpdate) {
   const different = identity === 'different';
   $('cable-verify-title').textContent = t(different ? "Another radio was detected" : "Confirm the radio on the cable");
   $('cable-verify-text').textContent = t(different
     ? "This radio has a different identifier. Connect to it? Read its data before writing the previous radio’s working copy."
-    : "The firmware does not provide an identifier that can confirm this is the same radio. Connect to the device on the cable?");
+    : afterUpdate ? "Is the cable still connected to the radio that just restarted? Confirm to read the result."
+      : "The firmware does not provide an identifier that can confirm this is the same radio. Connect to the device on the cable?");
   $('cable-verify-cancel').textContent = t("Cancel");
   $('cable-verify-connect').textContent = t("Connect");
   cableDialog.returnValue = '';
@@ -433,10 +434,11 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
       const currentAttempt = () => cableCandidate === l && (!recovery || want === recovery);
       if (reconnect && cableIdentity(expected, found.id) !== 'same') {
         while (currentAttempt()) {
-          confirmed = await confirmCableTarget(cableIdentity(expected, found.id));
+          confirmed = await confirmCableTarget(cableIdentity(expected, found.id), recovery?.afterUpdate);
           if (!currentAttempt()) break;
           if (!confirmed) {
             if (recovery && want === recovery) want = null;
+            if (recovery?.afterUpdate) cancelRestart();
             set('last', '');
             await l.close();
             msg(t("Not connected"));
@@ -453,7 +455,8 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
       }
       if (confirmed) {
         l.changedCableTarget = true;
-        cancelRestart();
+        // A confirmed legacy connection can read back the result. A different radio cannot verify it.
+        if (!recovery?.afterUpdate || cableIdentity(expected, found.id) === 'different') cancelRestart();
         cps.requireTargetRead();
       }
       l.radioId = found.id;

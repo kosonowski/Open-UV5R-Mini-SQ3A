@@ -19,7 +19,7 @@ import { preparationProgress, TransferMessage, transferProblem } from './lib/tra
 import { language, number } from './lib/locale.js';
 import { catalogue, updates, warnings } from './lib/catalog-pl.js?v=meter-v2';
 import './lib/screenshot-preview.js';
-import { transferScreen } from './lib/transfer-screen.js?v=addon-progress';
+import { transferScreen } from './lib/transfer-screen.js?v=addon-fullscreen';
 
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
@@ -513,14 +513,14 @@ function systemLine() {
 }
 
 // --- doing things: one at a time, buttons off, the page's other polling stopped
-async function run(hostId, fn) {
+async function run(hostId, fn, { full = true } = {}) {
   if (actionsLocked() || !link || !have) return;
   const session = link, radio = have;
   feedbackIn(hostId);
   document.dispatchEvent(new Event('radio-update-start'));
   busy = true; render();
   const operation = hostId === 'a-system-feedback' ? 'firmware' : 'add-ons';
-  transfer.start(operation === 'firmware' || hostId === 'a-addon-update-feedback', operation);
+  transfer.start(full, operation);
   $('alog').textContent = '';
   $('a-transfer-details').hidden = true;
   msg('');
@@ -542,7 +542,6 @@ async function run(hostId, fn) {
 
 async function menu(session, system, n, label, notes = []) {
   if (session !== link) throw new TransferMessage(t('the radio went away'));
-  transfer.start();
   stage(t('Preparing the transfer…'));
   await askRadio(session, system, n, label, notes);
   if (session !== link) throw new TransferMessage(t('the radio went away'));
@@ -636,7 +635,7 @@ const ownRun = async fn => {
   if (!link || !have) throw new TransferMessage(t("connect a radio first"));
   if (actionsLocked()) throw new TransferMessage(t("something else is being sent"));
   let failed = null;
-  await run('a-app-feedback', async (session, radio) => { try { await fn(session, radio); } catch (e) { failed = e; throw e; } });
+  await run('a-app-feedback', async (session, radio) => { try { await fn(session, radio); } catch (e) { failed = e; throw e; } }, { full: false });
   if (failed) throw failed;
 };
 export const installOwn = (mods, say, progress) => ownRun(async (session, radio) => {

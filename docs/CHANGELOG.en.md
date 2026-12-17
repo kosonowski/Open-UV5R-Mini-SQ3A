@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Send changes to the radio** in Add-ons uses the full-screen progress view through the post-restart check.
+
 - Add-on actions sit at the bottom right of every card and on the right of each row in the desktop list.
 
 - The cable programmer checks the radio on all tabs. It reconnects automatically to the same radio and asks before using a different or unidentified radio.

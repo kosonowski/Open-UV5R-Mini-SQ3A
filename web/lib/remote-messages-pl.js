@@ -7,6 +7,7 @@ export default {
   "The cable is connected to the computer. Waiting for the radio…": "Przewód jest podłączony do komputera. Czekam na odpowiedź radia…",
   "Another radio was detected": "Wykryto inne radio",
   "Confirm the radio on the cable": "Potwierdź radio podłączone przewodem",
+  "Is the cable still connected to the radio that just restarted? Confirm to read the result.": "Czy przewód nadal jest podłączony do radia, które właśnie się uruchomiło ponownie? Potwierdź, aby odczytać wynik.",
   "This radio has a different identifier. Connect to it? Read its data before writing the previous radio’s working copy.": "To radio ma inny identyfikator. Możesz się połączyć i odczytać jego dane. Dotychczasowa kopia robocza zostanie zachowana.",
   "The firmware does not provide an identifier that can confirm this is the same radio. Connect to the device on the cable?": "Dostępny identyfikator nie pozwala potwierdzić, że to to samo radio. Połączyć się z urządzeniem podłączonym do przewodu?",
   "Radio connected. Read its data before writing from the working copy.": "Radio połączone. Odczytaj jego dane przed zapisem z kopii roboczej.",
