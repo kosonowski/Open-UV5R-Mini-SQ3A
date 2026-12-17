@@ -32,7 +32,7 @@ link.cmd = (c, ms) => cmd0(c, 300000);   // the emulator is slow
 
 const conf = await readConf(link);
 console.log(conf.sections.map(s => s.name).join(', '));
-check(conf.sections.map(s => s.name).join(',') === 'CHANNEL,SCAN,TRANSMIT,APPS,BLUETOOTH,SYSTEM,APPEARANCE,RECEIVE,BUTTON MAP,RX ADVANCED',
+check(conf.sections.map(s => s.name).join(',') === 'CHANNEL,SCAN,TRANSMIT,APPS,BLUETOOTH,SYSTEM,APPEARANCE,RECEIVE,BUTTON MAP,RX ADVANCED,MULTIWATCH',
   'the settings protocol keeps its original section IDs');
 check(conf.save && conf.boot === 32768, 'saving and the picture are there');
 check(conf.sections.some(s => s.name === 'BLUETOOTH'), 'BLUETOOTH has its own setting');
@@ -70,6 +70,12 @@ check(['DUAL VFO LAYOUT', 'BACKLIGHT', 'DAYLIGHT DISPLAY', 'SINGLE VFO VIEW', 'V
   .every((name, i) => display[i] === name && !system.includes(name)), 'Appearance groups VFO options and all S-meter settings');
 const scan = conf.sections.find(s => s.name === 'SCAN').rows.map(r => r.name);
 check(scan.includes('SHOW SCAN CH') && !display.includes('SHOW SCAN CH'), 'scan channel preview belongs to Scanning');
+const multiwatch = conf.sections.find(s => s.name === 'MULTIWATCH').rows.map(r => r.name);
+check(multiwatch.join(',') === 'MW A PRIORITY,MW SMART,MW FAST,MW RESUME,MW AUTO RESUME,MW RETURN CH,MW SKIP TIME'
+  && !scan.some(name => name.startsWith('MW ')), 'specific Multiwatch settings have their own category');
+const autoResume = await readOptions(link, row('MW AUTO RESUME'));
+check(row('MW AUTO RESUME').value === 'OFF' && autoResume[0] === 'OFF' && autoResume[30] === '30S'
+  && autoResume.length === 121 && autoResume.at(-1) === '120S', 'manual pause can stay paused or resume after 1–120 seconds');
 check((await readOptions(link, row('BACKLIGHT'))).join(',') === 'ALWAYS,5S,10S,15S,20S,30S,1 MIN,2 MIN,3 MIN',
   'the live programmer reads the old and extended backlight choices');
 check((await readOptions(link, row('DUAL VFO LAYOUT'))).join(',') === 'CLASSIC,LARGE NAMES',

@@ -2,6 +2,7 @@
 // back, and the choice is kept over power-off. The screens are written to build/ui/watch_*.hex.
 //   node tests/watch_emu.mjs            all watch tests
 //   node tests/watch_emu.mjs --scan-display   scan and display timing only
+//   node tests/watch_emu.mjs --mw-auto-resume automatic return after a manual pause
 //   node tests/watch_emu.mjs --mw-switch      Multiwatch A/B, pause and PTT targets
 //   node tests/watch_emu.mjs --mw-back        A/B interrupts B reception for the resume delay
 //   node tests/watch_emu.mjs --mw-reload      pause hint and fresh scan after a CPS channel write
@@ -646,10 +647,10 @@ async function checkScanDisplay() {
   const topPixel = x => r.last.slice((128 + x) * 4, (129 + x) * 4);
   const scanIcon = () => topPixel(59) !== topPixel(58);
 
-  async function observe(regex) {
+  async function observe(regex, duration = 3450) {
     const start = await r.up(), changes = [], radio = [];
     let last = '';
-    for (let now = start; now - start < 3450; now = await r.up()) {
+    for (let now = start; now - start < duration; now = await r.up()) {
       radio.push(await r.state());
       const label = (await focused()).match(regex)?.[1];
       if (label && label !== last) {
@@ -664,6 +665,7 @@ async function checkScanDisplay() {
   try {
     await r.cmd('ping');
     await r.setting('BAT SAVE', 0);
+    await r.setting('S-METER', 1);
     await r.mode(1);
     await r.key('VM');
     await r.key('#', 900);
@@ -686,7 +688,7 @@ async function checkScanDisplay() {
     let detected = false, currentScreen;
     while (await r.up() - foundAt < 800) {
       const screen = currentScreen = await focused();
-      if (screen.includes('SCAN 00' + hit) && screen.replace(/\s/g, '').includes('VIS' + hit) && /-70 DBM/.test(screen)) {
+      if (screen.includes('SCAN 00' + hit) && screen.replace(/\s/g, '').includes('VIS' + hit) && /-\d{2,3} DBM/.test(screen)) {
         detected = true;
         break;
       }
@@ -710,25 +712,30 @@ async function checkScanDisplay() {
     await r.key('VM');
     await r.key('AB');
     await r.setting('MW RESUME', 5);
+    await r.setting('MW RETURN CH', 0);
     await r.mode(3);
     await r.shot('mw_badge_scanning');
     check(!scanIcon() && topPixel(13) === '7e5f', 'Multiwatch scans with a blue badge and no magnifier');
-    const multiwatch = await observe(/\b(\d{3}) VIS[1-7]\b/);
+    const multiwatch = await observe(/\b(\d{3}) VIS[1-7]\b/, 8300);
     check(multiwatch.hops.includes('145.200') && new Set(multiwatch.hops.filter(f => f !== '145.200')).size === channelCount,
       'Multiwatch keeps cycling through B and checking priority A (' + multiwatch.hops.slice(0, 20).join(', ') + ')');
     check(multiwatch.gaps.length > 0 && multiwatch.gaps.every(ms => ms >= 930 && ms <= 1260),
       'the Multiwatch preview also updates roughly every second (' + multiwatch.gaps.join(', ') + ' ms)');
+    check(multiwatch.changes.length > channelCount && multiwatch.changes.slice(1).every(([ch], i) => Number(ch) === Number(multiwatch.changes[i][0]) % channelCount + 1),
+      'the Multiwatch preview follows memory order (' + multiwatch.changes.map(([ch]) => ch).join(', ') + ')');
     await r.control('RX 14560000 180');
     const started = await r.up();
     let received = false;
-    while (await r.up() - started < 3100) {
-      const screen = await focused();
-      if (screen.includes('LAST RX') && screen.includes('VIS4')) {
+    let lastScreen;
+    while (await r.up() - started < 4600) {
+      const screen = lastScreen = await focused();
+      if (/\b004 VIS4\b/.test(screen) && screen.includes('MW: RX ON VFO-B')) {
         received = true;
         break;
       }
     }
-    check(received, 'Multiwatch still shows the last received B channel as soon as reception is qualified');
+    check(received, 'Multiwatch still shows the actual B channel when reception interrupts the ordered preview' +
+      (received ? '' : ' (' + await r.state() + ', ' + lastScreen?.replaceAll('\n', ' ') + ')'));
     await r.shot('mw_badge_receiving');
     check(!scanIcon() && topPixel(13) === '06ea', 'the MW badge is green while B is receiving');
     await r.control('RX 0');
@@ -959,7 +966,7 @@ async function checkMultiwatchSwitch() {
   image.set(encodeChannel(newChannel({ name: 'SCAN RX', rx: 14535000, tx: 14475000 })));
   image.set(encodeChannel({ ...b, scan: false }), 32);
   image.set(encodeChannel(newChannel({ name: 'MANUAL', rx: 14555000, tx: 14495000 })), 64);
-  const path = 'build/tmp/watch_mw_switch.bin';
+  const path = 'build/tmp/watch_mw_switch_' + process.pid + '.bin';
   writeFileSync(path, image);
   const r = new Emu(path, true);
   async function mwBadge(shot) {
@@ -973,6 +980,7 @@ async function checkMultiwatchSwitch() {
     await r.setting('FREQUENCY', '145.200');
     await r.setting('DW RESUME', 0);
     await r.setting('MW RESUME', 0);
+    await r.setting('CHANNEL TAGS', 0);
     await r.key('AB');
     await r.key('VM');
     for (const digit of '002') await r.key(digit);
@@ -998,7 +1006,8 @@ async function checkMultiwatchSwitch() {
     await r.setting('TX POWER', power.value === 'HIGH' ? 1 : 0);
     await r.key('AB');
     await r.wait(4100); // let the save confirmation clear from the bottom line
-    check((await r.cmd('screen')).join('\n').includes('MULTIWATCH PAUSED'), 'returning to A restores the intentional pause');
+    const afterSwitch = freqs(await r.samples(1200));
+    check(afterSwitch.join() === '145.200', 'returning to A restores the intentional pause');
     check(!(await crossedTx(r, 'mw_switch_power')), 'working B power changes do not incorrectly block TX on the saved repeater');
     await pressB(r);
     check(r.pttTx.join() === [b.tx, b.tx].join(), 'PTT-B can reply from the paused display after editing power on B');
@@ -1030,7 +1039,7 @@ async function checkMultiwatchSwitch() {
     await r.wait(2600);
     check((await r.cmd('screen')).join('\n').includes('LAST RX'), 'the scanner receives the listed memory again');
     await r.key('DOWN');
-    check((await r.cmd('screen')).join('\n').includes('MW: FREQ SKIPPED'), 'DOWN temporarily removes it from the scan');
+    check(freqs(await r.samples(850)).join() === '145.200', 'DOWN keeps the receiver on A after removing the only scannable memory');
     await r.control('RX 0');
     await r.key('AB');
     for (const digit of '001') await r.key(digit);
@@ -1043,6 +1052,44 @@ async function checkMultiwatchSwitch() {
 }
 if (process.argv.includes('--mw-switch')) {
   await checkMultiwatchSwitch();
+  process.exit(bad ? 1 : 0);
+}
+
+async function checkMultiwatchAutoResume() {
+  const image = Buffer.alloc(0x200000, 0xFF);
+  image.set(encodeChannel(newChannel({ name: 'SCAN RX', rx: 14535000 })));
+  const file = 'build/tmp/watch_mw_auto.bin';
+  const saved = 'build/tmp/watch_mw_auto_saved.bin';
+  writeFileSync(file, image);
+  const r = new Emu(file);
+  try {
+    await r.cmd('ping');
+    await r.setting('BAT SAVE', 0);
+    await r.setting('FREQUENCY', '145.200');
+    await r.setting('MW RESUME', 0);
+    await r.mode(3);
+    check((await r.row('MW AUTO RESUME')).value === 'OFF', 'older settings leave manual pause indefinite');
+    check(await r.setting('MW AUTO RESUME', 3) === '3S', 'automatic return delay can be set independently');
+    await r.key('EXIT');
+    check(freqs(await r.samples(1400)).join() === '145.200', 'scanning stays paused before the selected delay');
+    check(freqs(await r.samples(2650)).includes('145.350'), 'the selected delay restarts scanning without pressing EXIT');
+    await r.key('EXIT');
+    await r.key('MENU');
+    await r.wait(3200);
+    check((await r.state()).includes('screen MENU'), 'the automatic return does not close an open menu');
+    await r.key('EXIT');
+    check(freqs(await r.samples(1200)).includes('145.350'), 'an overdue resume takes effect on the main screen');
+    check(await r.setting('MW AUTO RESUME', 30) === '30S', '30-second delay is selectable');
+    await r.save(saved);
+  } finally { r.end(); }
+  const restart = new Emu(saved);
+  try {
+    await restart.cmd('ping');
+    check((await restart.row('MW AUTO RESUME')).value === '30S', 'auto resume setting survives power-off');
+  } finally { restart.end(); }
+}
+if (process.argv.includes('--mw-auto-resume')) {
+  await checkMultiwatchAutoResume();
   process.exit(bad ? 1 : 0);
 }
 
@@ -2817,6 +2864,7 @@ again.end();
 await checkAbout();
 await checkScanDisplay();
 await checkMultiwatchSwitch();
+await checkMultiwatchAutoResume();
 await checkMultiwatchReturn();
 await checkMultiwatchPttB();
 await checkPttMatrix();

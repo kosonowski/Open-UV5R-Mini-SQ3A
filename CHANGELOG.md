@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Multiwatch** ma własną kategorię za **Skanowaniem**. Po ręcznej pauzie skan może wznowić się po ustawionym czasie, a podgląd na VFO-B pokazuje kanały w kolejności numerów pamięci.
+
 - Wartość i krótki opis w stopce menu radia zachowują położenie podczas wyświetlania ikony zapisu.
 
 - **Wygląd VFO** jest pierwszą pozycją w kategorii **Wygląd** na radiu i w programatorze.

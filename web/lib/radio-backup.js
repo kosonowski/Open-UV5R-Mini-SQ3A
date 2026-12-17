@@ -32,7 +32,7 @@ function decode(value, n) {
 const EXT_SETTINGS = new Set([
   'VOLUME', 'AM FIX', 'BATTERY', 'BAT SAVE', 'SLEEP', 'CHG SLEEP', 'LOCK PTT', 'MIC GAIN', 'MIC METER',
   'FM RADIO STATION', 'FM RADIO VOLUME', 'APRS FREQUENCY', 'APRS CALL SIGN', 'APRS SSID', 'APRS ICON',
-  'APRS BEACON', 'APRS POSITION',
+  'APRS BEACON', 'APRS POSITION', 'MW AUTO RESUME',
 ]);
 
 export function validateRadioProfile(info) {
@@ -49,7 +49,7 @@ export async function inspectRadio(link) {
 export async function readExtendedSettings(link, conf) {
   const settings = new Map(), rows = new Map();
   for (const section of conf.sections) {
-    if (!['RECEIVE', 'APPEARANCE', 'SYSTEM', 'APPS', 'TRANSMIT'].includes(section.name)) continue;
+    if (!['RECEIVE', 'APPEARANCE', 'SYSTEM', 'APPS', 'TRANSMIT', 'MULTIWATCH'].includes(section.name)) continue;
     for (const row of await readSection(link, section.id)) {
       if (!EXT_SETTINGS.has(row.name) || !['list', 'text', 'num', 'dec'].includes(row.kind)) continue;
       const value = row.kind === 'num' || row.kind === 'dec' ? row.value.split(/\s/)[0] : row.value;

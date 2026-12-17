@@ -9,11 +9,11 @@ import { fontToGlyphs, drawPreview, drawMenuPreview, CELL_MIN, CELL_MAX, WIDTH_M
 import { updating, hasApp } from './apps.js';
 import { t } from './lib/remote-locale.js';
 import { language, number } from './lib/locale.js';
-import { settingHelp } from './lib/radio-settings-guide.js?v=tools-menu';
+import { settingHelp } from './lib/radio-settings-guide.js?v=multiwatch';
 import { transferProblem } from './lib/transfer-locale.js';
 import { downloadFile } from './lib/android-link.js?v=0217';
-import radioMenu from './lib/radio-menu.js?v=vfo-appearance';
-import radioLabels from './lib/radio-labels-pl.js?v=vfo-appearance';
+import radioMenu from './lib/radio-menu.js?v=multiwatch';
+import radioLabels from './lib/radio-labels-pl.js?v=multiwatch';
 
 const $ = id => document.getElementById(id);
 const programmerBusy = () => document.body.classList.contains('cps-link');

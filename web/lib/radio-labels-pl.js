@@ -71,6 +71,7 @@ export default {
   "S ONLY": "TYLKO S",
   "DBM ONLY": "TYLKO dBm",
   "LED INTERVAL": "ODSTĘP BŁYSKÓW",
+  "MW AUTO RESUME": "Automatyczny powrót",
   "MW RESUME": "POWRÓT MULTIWATCH",
   "MW RETURN CH": "CEL POWROTU MULTIWATCH",
   "MW SKIP TIME": "CZAS POMINIĘCIA MW",

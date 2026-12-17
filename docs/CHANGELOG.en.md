@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Multiwatch** has its own category after **Scan**. It can resume after a timed manual pause, and the VFO-B preview follows memory order.
+
 - The menu save icon keeps the selected value and footer text in place.
 
 - **Dual VFO Layout** is the first setting in **Appearance**, on the radio and in the web programmer.

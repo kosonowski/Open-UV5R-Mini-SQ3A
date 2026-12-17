@@ -279,9 +279,9 @@ Po przełączeniu klawiszem **A/B** na **B** znika ikona Multiwatch, panel pokaz
 
 Podczas odbioru na A mały wiersz skanu na B zachowuje ostatni wyświetlony numer i nazwę kanału. Jeśli skan jeszcze nie pokazał żadnego kanału, wiersz wyświetla **SKAN CZEKA**. Po zwolnieniu odbiornika wiersz znów pokazuje kolejne pozycje. Duży napis nadal wskazuje kanał wybrany jako cel odpowiedzi na B.
 
-Na ekranie głównym **EXIT** wstrzymuje Multiwatch na A. U dołu pojawia się czerwony napis **MW WSTRZYMANE**, a po prawej klawisz wznowienia **EXIT**. Ręczna pauza pozostaje po przejściu na B i z powrotem oraz po zapisie kanałów przez programator. Po zapisie skan korzysta z nowej listy kanałów i stref. **# (F) → EXIT** przełącza na **POJEDYNCZY ODSŁUCH** z widocznymi A i B oraz aktywnym A. **# (F) → 8** w trybie Multiwatch przełącza bezpośrednio na **JEDNO VFO** z aktywnym A. Dalsze użycie skrótu **F → 8** przechodzi przez kolejne tryby odsłuchu.
+Na ekranie głównym **EXIT** wstrzymuje Multiwatch na A. U dołu pojawia się czerwony napis **MW WSTRZYMANE**, a po prawej klawisz wznowienia **EXIT**. Ręczna pauza pozostaje po przejściu na B i z powrotem oraz po zapisie kanałów przez programator. W **MENU → MULTIWATCH → AUTO POWRÓT** można ustawić wznowienie po 1–120 sekundach. Czas biegnie od naciśnięcia pauzy. Radio wznawia skan, gdy może wrócić do pracy na ekranie głównym. Domyślne **WYŁ.** zostawia wznowienie pod klawiszem **EXIT**. Po zapisie skan korzysta z nowej listy kanałów i stref. **# (F) → EXIT** przełącza na **POJEDYNCZY ODSŁUCH** z widocznymi A i B oraz aktywnym A. **# (F) → 8** w trybie Multiwatch przełącza bezpośrednio na **JEDNO VFO** z aktywnym A. Dalsze użycie skrótu **F → 8** przechodzi przez kolejne tryby odsłuchu.
 
-**SKANOWANIE → CEL POWROTU MW** ustala, co panel B pokaże po przejściu z B na A, ręcznym wznowieniu skanu lub ponownym włączeniu trybu. **OSTATNI ODBIÓR** (domyślnie) zachowuje ostatni odebrany kanał, jeśli nadal jest na liście Multiwatch. **DOMYŚLNE VFO-B** przywraca kanał ustawiony na B. Radio wybiera go też przy braku ostatniego odbioru, m.in. po włączeniu radia. Jeśli docelowy kanał należy do listy, zostaje sprawdzony jako pierwszy. Po wykryciu kolejnej rozmowy panel B pokazuje nowy odbiór.
+**MULTIWATCH → CEL POWROTU MW** ustala, co panel B pokaże po przejściu z B na A, ręcznym wznowieniu skanu lub ponownym włączeniu trybu. **OSTATNI ODBIÓR** (domyślnie) zachowuje ostatni odebrany kanał, jeśli nadal jest na liście Multiwatch. **DOMYŚLNE VFO-B** przywraca kanał ustawiony na B. Radio wybiera go też przy braku ostatniego odbioru, m.in. po włączeniu radia. Jeśli docelowy kanał należy do listy, zostaje sprawdzony jako pierwszy. Po wykryciu kolejnej rozmowy panel B pokazuje nowy odbiór.
 
 ### Własna lista stref i kanałów
 
@@ -342,17 +342,17 @@ W **SYSTEM → DEKODOWANIE DTMF** (`DTMF RX`) wybierz **WYŁ.**, aby zatrzymać 
 
 ### Kanał na VFO-B i nadawanie
 
-Ikona obok strony B oznacza Multiwatch podczas pracy na A. Mała linia pokazuje kanały sprawdzane przez skan i odświeża się mniej więcej co sekundę. Duża nazwa B i ikony pod nią wskazują kanał używany przez **PTT-B**. Pusta lista zostawia odbiornik na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
+Ikona obok strony B oznacza Multiwatch podczas pracy na A. Mała linia pokazuje listę skanu w kolejności rosnących numerów pamięci i odświeża się mniej więcej co sekundę. Po wykryciu odbioru od razu pokazuje odebrany kanał. Skanowanie inteligentne może sprawdzać ostatnio słyszane kanały częściej. Duża nazwa B i ikony pod nią wskazują kanał używany przez **PTT-B**. Pusta lista zostawia odbiornik na A. Gdy radio jest aktywne, oszczędzanie baterii ustępuje ciągłemu skanowaniu. Uśpienie wstrzymuje przeszukiwanie listy B.
 
 PTT-A przerywa skan B i korzysta z konfiguracji A, łącznie z przesunięciem przemiennika. Przy wybranym B w zwykłym Dual Watch PTT-A również nadaje na A, a po zwolnieniu przycisku wybór B pozostaje. W pracy Multiwatch odliczanie do wznowienia skanu zaczyna się po ustaniu nośnej na A. Jeśli nośna powróci, odliczanie zaczyna się od nowa po jej zaniku.
 
 ### Powrót Multiwatch i wybór kanału
 
-Jeśli słuchasz stacji znalezionej przez Multiwatch na B, naciśnij **A/B**, aby od razu wrócić do nasłuchu A. Radio zacznie ponownie skanować listę B po czasie ustawionym w **SKANOWANIE → POWRÓT MW**. Gdy w tym czasie pojawi się sygnał na A, radio poczeka do jego zakończenia i odliczy tę samą przerwę ponownie.
+Jeśli słuchasz stacji znalezionej przez Multiwatch na B, naciśnij **A/B**, aby od razu wrócić do nasłuchu A. Radio zacznie ponownie skanować listę B po czasie ustawionym w **MULTIWATCH → POWRÓT MW**. Gdy w tym czasie pojawi się sygnał na A, radio poczeka do jego zakończenia i odliczy tę samą przerwę ponownie.
 
 Gdy Multiwatch zatrzyma się na sygnale B, radio pokazuje ten kanał z oznaczeniem **OST. RX**. Podczas odbioru i odliczania do wznowienia skanu **PTT-B** korzysta z jego ustawień, w tym z częstotliwości wejściowej przemiennika.
 
-Po wznowieniu skanu **SKANOWANIE → CEL POWROTU MW** ustala kanał B widoczny na ekranie i używany przez PTT-B.
+Po wznowieniu skanu **MULTIWATCH → CEL POWROTU MW** ustala kanał B widoczny na ekranie i używany przez PTT-B.
 
 - **OSTATNI ODBIÓR** zachowuje ostatni odebrany kanał, dopóki kwalifikuje się do listy. Jeśli jeszcze nic nie odebrano albo kanał został wykluczony, radio pokazuje kanał przypisany do B.
 - **DOMYŚLNE VFO-B** przywraca kanał pamięci przypisany do B. Kanał spoza listy nadal może być używany przez PTT-B, jeśli pozwalają na to ustawienia TX.
@@ -361,7 +361,7 @@ Cel powrotu działa również po przejściu z B na A i po ręcznym wznowieniu pr
 
 Po zwolnieniu **PTT-B** radio od razu nasłuchuje na częstotliwości odbioru kanału, na którym nadawałeś. Przy przemienniku oznacza to jego wyjście. Wybór VFO pozostaje na A. Odpowiedź na B wstrzymuje odliczanie, które zaczyna się od nowa po zaniku nośnej. **PTT-A** pozwala od razu nadać na A.
 
-Na dole ekranu widać między innymi **MULTIWATCH AKTYWNE**, **MW WSTRZYMANE**, **MW: ODBIÓR NA VFO-A**, **MW: ODBIÓR NA VFO-B** i **MW: POWRÓT ZA 5S**. **SKANOWANIE → POWRÓT MW** ustala pauzę po odbiorze na B i po nadawaniu. Domyślnie trwa 5 sekund. Dostępny zakres to 1–30 sekund i **WYŁ.** Przy **WYŁ.** po nadawaniu pozostaje okno 300 ms ciszy na stronie użytej do nadawania. Po ręcznym wstrzymaniu Multiwatch radio nadal nasłuchuje odpowiedzi na B po PTT-B, a potem wraca na A i pozostaje w pauzie. VOX jest wstrzymany na ekranie głównym podczas Multiwatch.
+Na dole ekranu widać między innymi **MULTIWATCH AKTYWNE**, **MW WSTRZYMANE**, **MW: ODBIÓR NA VFO-A**, **MW: ODBIÓR NA VFO-B** i **MW: POWRÓT ZA 5S**. **MULTIWATCH → POWRÓT MW** ustala pauzę po odbiorze na B i po nadawaniu. Domyślnie trwa 5 sekund. Dostępny zakres to 1–30 sekund i **WYŁ.** Przy **WYŁ.** po nadawaniu pozostaje okno 300 ms ciszy na stronie użytej do nadawania. Po ręcznym wstrzymaniu Multiwatch radio nadal nasłuchuje odpowiedzi na B po PTT-B, a potem wraca na A. Jeśli ustawiono automatyczny powrót, skan może wznowić się po tym nasłuchu. VOX jest wstrzymany na ekranie głównym podczas Multiwatch.
 
 Jeden BK4819 przełącza się między oknami odbioru. Przy braku sygnału okno A trwa 300 ms, a każde B 200 ms. B z nośną i oczekiwanym tonem może dostać do 400 ms na otwarcie. Grupa B bez potwierdzonego odbioru trwa najwyżej sekundę, także gdy radio kolejno czeka na kilka tonów. Po zamknięciu dźwięku B odbiornik może w trakcie odliczania na krótko sprawdzić A. Przy ciszy na A wraca do B po 160 ms plus czas ponownego strojenia i otwarcia blokady szumów. Wykryta nośna zatrzymuje odbiornik na A również podczas oczekiwania na zgodny ton. Po jej zaniku skan czeka około 2 sekund. Krótki sygnał w całości między odsłuchami A może zostać przeoczony.
 

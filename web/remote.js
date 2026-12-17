@@ -4,7 +4,7 @@ import { androidProgrammer, attachAndroidRadio, AndroidRadioLink, androidAction 
 import { Player } from './lib/audio.js';
 // The other workspace modules share this exact URL and its radio session.
 import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js';
-import * as tools from './tools.js?v=vfo-appearance';
+import * as tools from './tools.js?v=multiwatch';
 import * as cps from './cps.js?v=cable-presence';
 import * as make from './make.js?v=shared-updates';
 import * as sources from './sources.js?v=shared-updates';

@@ -10,6 +10,7 @@
 #define SQ3A_STAR_PREFS_ADDR (STORE_LO + 21u * CHANNEL_SIZE) /* short star action and app shortcut */
 #define SQ3A_DW_RESUME_MAX 15u
 #define SQ3A_MW_RESUME_MAX 30u
+#define SQ3A_MW_AUTO_MAX 120u
 #define SQ3A_MW_SKIP_MAX 30u
 #define SQ3A_MW_A_INTERVAL_MAX 5u
 #define SQ3A_AWAKE_LED_MAX 60u
@@ -61,12 +62,13 @@ typedef struct {
 	uint8_t vfo_background;
 	uint8_t vfo_large, mic_compress, rx_level;
 	uint8_t pending_watch;           /* first-install mode + 1, cleared after both settings writes */
+	uint8_t mw_auto_resume_s;       /* after a manual pause, 0 keeps it paused */
 } Sq3aPrefs_t;
 
 extern Sq3aPrefs_t gSq3a;
 bool SQ3A_Load(bool watch_saved);    /* true for a blank preferences record */
 bool SQ3A_Save(void);
-bool SQ3A_SaveSignalStyle(void);
+bool SQ3A_SaveAux(void);
 bool SQ3A_SaveSquelch(void);
 
 #define SQ3A_MW_BYTES ((CHANNEL_COUNT + 7u) / 8u)

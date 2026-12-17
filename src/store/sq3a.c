@@ -8,15 +8,15 @@
 #define MW_PAYLOAD (8u + SQ3A_MW_BYTES)
 #define QUICK_REC (STORE_LO + 15u * CHANNEL_SIZE)
 #define QUICK_PAYLOAD (4u + 4u * SQ3A_QUICK_SLOTS)
-#define SCALE_REC (STORE_LO + 18u * CHANNEL_SIZE)
+#define AUX_REC (STORE_LO + 18u * CHANNEL_SIZE) /* S-meter style, manual Multiwatch resume */
 #define BT_REC (STORE_LO + 19u * CHANNEL_SIZE)
 #define RX_SQL_REC (STORE_LO + 22u * CHANNEL_SIZE)
 typedef struct { uint32_t id, inverted; } BtRecord_t;
 #define SCALE_TAG 0xA0u                 /* low bits carry SQ3A_SCALE_*; erased flash is 0xff */
 _Static_assert(MW_REC + MW_PAYLOAD + 2u <= QUICK_REC, "Multiwatch overlaps quick menu");
 _Static_assert(QUICK_REC + QUICK_PAYLOAD + 2u <= SQ3A_REPEATER_PREFS_ADDR, "quick menu overlaps repeater settings");
-_Static_assert(SQ3A_REPEATER_PREFS_ADDR + CHANNEL_SIZE <= SCALE_REC, "repeater settings overlap S-meter style");
-_Static_assert(SCALE_REC + CHANNEL_SIZE <= BT_REC, "S-meter style overlaps Bluetooth history");
+_Static_assert(SQ3A_REPEATER_PREFS_ADDR + CHANNEL_SIZE <= AUX_REC, "repeater settings overlap auxiliary preferences");
+_Static_assert(AUX_REC + CHANNEL_SIZE <= BT_REC, "auxiliary preferences overlap Bluetooth history");
 _Static_assert(BT_REC + sizeof(BtRecord_t) * SQ3A_BT_SLOTS <= SQ3A_STAR_PREFS_ADDR, "Bluetooth history overlaps star settings");
 _Static_assert(SQ3A_STAR_PREFS_ADDR + 3u <= RX_SQL_REC, "Star settings overlap receive settings");
 _Static_assert(RX_SQL_REC + CHANNEL_SIZE <= STORE_HI, "Receive settings outside settings area");
@@ -88,10 +88,11 @@ bool SQ3A_SaveSquelch(void)
 bool SQ3A_Load(bool watch_saved)
 {
 	load_squelch();
-	uint8_t style;
-	EXTFLASH_Read(SCALE_REC, &style, sizeof style);
-	style -= SCALE_TAG;
+	uint8_t aux[2];
+	EXTFLASH_Read(AUX_REC, aux, sizeof aux);
+	uint8_t style = aux[0] - SCALE_TAG;
 	gSq3a.signal_style = style <= SQ3A_SCALE_THICK ? style : SQ3A_SCALE_AUTO;
+	gSq3a.mw_auto_resume_s = aux[1] <= SQ3A_MW_AUTO_MAX ? aux[1] : 0;
 
 	uint8_t r[32];
 	EXTFLASH_Read(SQ3A_PREFS_ADDR, r, sizeof r);
@@ -180,11 +181,11 @@ bool SQ3A_Save(void)
 #endif
 }
 
-bool SQ3A_SaveSignalStyle(void)
+bool SQ3A_SaveAux(void)
 {
 #if SETTINGS_ENABLE_SAVE
-	const uint8_t style = SCALE_TAG | gSq3a.signal_style;
-	return STORE_PutSettings(SCALE_REC, &style, sizeof style) == 0;
+	const uint8_t aux[] = { SCALE_TAG | gSq3a.signal_style, gSq3a.mw_auto_resume_s };
+	return STORE_PutSettings(AUX_REC, aux, sizeof aux) == 0;
 #else
 	return true;
 #endif

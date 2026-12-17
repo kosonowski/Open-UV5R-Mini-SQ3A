@@ -37,6 +37,7 @@ def generate():
     labels.update(re.findall(r'case (M_\w+):\s*return "([^"]+)";', re.search(
         r'static const char \*menu_name\(int i\)(.*?)\n}', source, re.S)[1]))
     labels['M_STAR_PRESS'] = re.search(r'STAR_PRESS_ITEM\s*=\s*BUTTON\("([^"]+)"', source)[1]
+    labels['M_MW_AUTO'] = re.search(r'MW_AUTO_ITEM\s*=\s*NUMBER\("([^"]+)"', source)[1]
     sql_definitions = source[source.index('#define M_SQL_PROFILE'):source.index('#define M_SQL_ADV')]
     sql_ids = re.findall(r'^#define (M_\w+)', sql_definitions, re.M)
     labels.update(zip(sql_ids, re.findall(r'\w+\("([^"]+)"', array('RX_SQL_ITEMS')), strict=True))

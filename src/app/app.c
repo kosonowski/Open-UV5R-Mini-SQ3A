@@ -635,7 +635,9 @@ static int tuned_memory(void);
 static Side_t   s_scan_display;         /* last displayed memory in the ordinary scan */
 static uint32_t s_scan_display_at;
 static int16_t  s_mw_display_ch = -1;
-static uint32_t s_mw_display_at;
+static uint32_t s_mw_display_at;   /* last preview change, or start of a manual pause */
+
+static int scan_next_memory(int after, Channel_t *ch, bool multiwatch);
 static int8_t   s_meter_kept = -1;       /* the active side's meter while dual watch looks at the other side */
 static int16_t  s_signal_kept = UI_SIGNAL_NONE;
 static UiSignalLevel_t s_signal_level;
@@ -951,7 +953,7 @@ static void main_view(UiMain_t *v, uint16_t elapsed)
 	bool show_preview_b = preview_b || (scan_waits_for_a && s_asc.map_ready && s_mw_display_ch >= 0);
 	/* A qualified signal on B takes precedence over the preview cadence. */
 	bool refresh_b = preview_b && (s_mw_display_ch < 0 || s_asc.clock.held ||
-	                               (s_mw_display_ch != s_asc.candidate.ch && gAppsUptimeMs - s_mw_display_at >= SCAN_DISPLAY_MS));
+	                               gAppsUptimeMs - s_mw_display_at >= SCAN_DISPLAY_MS);
 	bool scanning = SCAN_Active(), scan_holding = SCAN_Holding();
 	bool ordinary = scanning && s_mr && s_ch >= 0;
 	const Side_t *preview = ordinary && !scan_holding && s_scan_display.ch >= 0 ? &s_scan_display : 0;
@@ -993,11 +995,13 @@ static void main_view(UiMain_t *v, uint16_t elapsed)
 			}
 			/* The scan preview owns only the small label. The rest describes the channel shown below it. */
 			if (refresh_b) {
-				s_mw_display_ch = (int16_t)b->ch;
+				Channel_t ch;
+				int next = !s_asc.clock.held ? scan_next_memory(s_mw_display_ch, &ch, true) : -1;
+				s_mw_display_ch = next < 0 ? b->ch : next;
 				s_mw_display_at = gAppsUptimeMs;
-				UI_FormatDec(u->label, (unsigned)b->ch + 1u, 3);
+				UI_FormatDec(u->label, (unsigned)s_mw_display_ch + 1u, 3);
 				u->label[3] = ' ';
-				copy_text(u->label + 4, b->name, sizeof u->label - 4u);
+				copy_text(u->label + 4, next < 0 ? b->name : ch.name, sizeof u->label - 4u);
 			} else if (show_preview_b) {
 				copy_text(u->label, label, sizeof u->label);
 			} else if (scan_waits_for_a) {
@@ -1500,7 +1504,8 @@ static const char *const L_MENU_TEXT[] = { "STANDARD", "LARGE" };
 #define M_SQL_TRIM     (M_SQL_RESTORE + 1)
 #define M_SQL_ADV      (M_SQL_TRIM + 1)
 #define M_SQL_RESET    (M_SQL_ADV + 1)
-#define M_COUNT        (M_SQL_RESET + 1)
+#define M_MW_AUTO      (M_SQL_RESET + 1)
+#define M_COUNT        (M_MW_AUTO + 1)
 
 #define EXTRA_ITEM(id) [id - M_MENU_VERSION]
 static const SetItem_t EXTRA_ITEMS[] = {
@@ -1523,6 +1528,8 @@ static const SetItem_t EXTRA_ITEMS[] = {
 	EXTRA_ITEM(M_SIGNAL_STYLE)  = CHOICES("S-METER STYLE", &gSq3a.signal_style, 3, L_SIGNAL_STYLE),
 };
 static const SetItem_t STAR_PRESS_ITEM = BUTTON("* PRESS", K_STAR);
+static const SetItem_t MW_AUTO_ITEM =
+	NUMBER("MW AUTO RESUME", &gSq3a.mw_auto_resume_s, SQ3A_MW_AUTO_MAX + 1u, 1, 0, "S", SET_NUMBER_OFF);
 static const char *const L_SQL_PROFILE[] = { "STANDARD", "CUSTOM" };
 static const SetItem_t RX_SQL_ITEMS[] = {
 	CHOICES("SQL PROFILE", &gRadioSql.custom, 2, L_SQL_PROFILE),
@@ -1551,6 +1558,8 @@ static const SetItem_t *menu_setting(int id)
 		it = &EXTRA_ITEMS[id - M_MENU_VERSION];
 	else if (id == M_STAR_PRESS)
 		return &STAR_PRESS_ITEM;
+	else if (id == M_MW_AUTO)
+		return &MW_AUTO_ITEM;
 	else if (id >= M_SQL_PROFILE && id < M_SQL_ADV)
 		return &RX_SQL_ITEMS[id - M_SQL_PROFILE];
 	else
@@ -1581,7 +1590,9 @@ static const uint8_t SEC_SCAN[] = {
 	M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_SCANLIST, SI(38),
 	M_TSCAN, M_TSCANSAVE,
 	M_DW, M_DW_RESUME,
-	SI(44), SI(45), M_MW_FAST, SI(42), M_MW_RETURN, M_MW_SKIP,
+};
+static const uint8_t SEC_MWATCH[] = {
+	SI(44), SI(45), M_MW_FAST, SI(42), M_MW_AUTO, M_MW_RETURN, M_MW_SKIP,
 };
 static const uint8_t SEC_TX[] = {
 	SI(2), SI(3),
@@ -1630,12 +1641,13 @@ typedef struct {
 	uint8_t        bt;                   /* the apps under BLUETOOTH */
 } Section_t;
 /* The first page ends with ABOUT. The flat list also includes the two nested pages. */
-enum { SEC_APPS, SEC_CHANNELS, SEC_SCANNING, SEC_TRANSMIT, SEC_RECEIVE, SEC_LOOK, SEC_BLUETOOTH, SEC_SYSTEM,
+enum { SEC_APPS, SEC_CHANNELS, SEC_SCANNING, SEC_MW, SEC_TRANSMIT, SEC_RECEIVE, SEC_LOOK, SEC_BLUETOOTH, SEC_SYSTEM,
        SEC_TOP, SEC_MAP = SEC_TOP, SEC_RX_MORE, SEC_COUNT };
 static const Section_t SECTIONS[SEC_COUNT] = {
 	[SEC_APPS]      = { "APPS",        0, 0, 0 },
 	[SEC_CHANNELS]  = { "CHANNEL",     SEC_CH,      sizeof SEC_CH, 0 },
 	[SEC_SCANNING]  = { "SCAN",        SEC_SCAN,    sizeof SEC_SCAN, 0 },
+	[SEC_MW]        = { "MULTIWATCH",  SEC_MWATCH,  sizeof SEC_MWATCH, 0 },
 	[SEC_TRANSMIT]  = { "TRANSMIT",    SEC_TX,      sizeof SEC_TX, 0 },
 	[SEC_RECEIVE]   = { "RECEIVE",     SEC_RX,      sizeof SEC_RX, 0 },
 	[SEC_LOOK]      = { "APPEARANCE",  SEC_DISPLAY, sizeof SEC_DISPLAY, 0 },
@@ -2037,7 +2049,8 @@ static bool set_setting(const SetItem_t *it, int at)
 	if ((uintptr_t)it->var - (uintptr_t)&gSq3a < sizeof gSq3a) {
 		if (*it->var == was)
 			return true;
-		if (gAppsFlashOk && !(it->var == &gSq3a.signal_style ? SQ3A_SaveSignalStyle() : SQ3A_Save())) {
+		bool aux = it->var == &gSq3a.signal_style || it->var == &gSq3a.mw_auto_resume_s;
+		if (gAppsFlashOk && !(aux ? SQ3A_SaveAux() : SQ3A_Save())) {
 			*it->var = was;
 			return false;
 		}
@@ -3632,7 +3645,7 @@ static void active_scan_reject(KEY_Code_t key)
 	for (unsigned i = 0; i < MW_HOT_MAX; i++)
 		if (s_mw_hot[i].freq == freq)
 			s_mw_hot[i].number = 0;
-	s_asc.hot_turn = false;
+	s_asc.hot_turn = s_asc.map_ready = false;
 	dw_end();
 	key_note(permanent ? "MW: FREQ SKIPPED" : "MW: TIMED SKIP");
 }
@@ -3676,15 +3689,15 @@ static const char *mw_ptt_b_vfo(Vfo_t *vfo)
 	return 0;
 }
 
-/* One order and set of exclusions for both the RF scan and the slower list preview. */
-static int scan_next_memory(int after, Channel_t *ch)
+/* Ordinary scan follows its direction and zone. The Multiwatch preview uses the prepared B list in memory order. */
+static int scan_next_memory(int after, Channel_t *ch, bool multiwatch)
 {
-	unsigned z = zone_of(s_active);
-	int dir = SCAN_Dir();
+	unsigned z = multiwatch ? 0 : zone_of(s_active);
+	int dir = multiwatch ? 1 : SCAN_Dir();
 	int n = after;
 	for (unsigned i = 0; i < CHANNEL_COUNT; i++) {
 		n = (n + (int)CHANNEL_COUNT + dir) % (int)CHANNEL_COUNT;
-		if ((s_scan_map[n >> 3] & (1u << (n & 7u))) && scan_member((unsigned)n, z) && CHANNEL_Load((uint16_t)n, ch))
+		if ((s_scan_map[n >> 3] & (1u << (n & 7u))) && (multiwatch || scan_member((unsigned)n, z)) && CHANNEL_Load((uint16_t)n, ch))
 			return n;
 	}
 	return -1;
@@ -3704,7 +3717,7 @@ static void scan_display_refresh(void)
 		copy_text(s_scan_display.name, s_ch_name, sizeof s_scan_display.name);
 	} else if (gAppsUptimeMs - s_scan_display_at >= SCAN_DISPLAY_MS) {
 		Channel_t ch;
-		int next = scan_next_memory(s_scan_display.ch, &ch);
+		int next = scan_next_memory(s_scan_display.ch, &ch, false);
 		if (next < 0)
 			return;
 		s_scan_display.ch = next;
@@ -3721,7 +3734,7 @@ static bool scan_next(void)
 {
 	if (s_mr) {
 		Channel_t ch;
-		int n = scan_next_memory(s_ch, &ch);
+		int n = scan_next_memory(s_ch, &ch, false);
 		if (n >= 0) {
 			channel_select(n, &ch);
 			return true;
@@ -3815,7 +3828,9 @@ static void mw_toggle_pause(void)
 	s_asc.clock = (ActiveScanClock_t){ 0 };
 	s_asc.resume_ms = 0;
 	s_asc.running = s_asc.map_ready = false;
-	if (!s_scan_paused)
+	if (s_scan_paused)
+		s_mw_display_at = gAppsUptimeMs;
+	else
 		mw_return_target(true);
 }
 
@@ -7070,6 +7085,9 @@ static void active_scan_tick(bool busy)
 	if (s_asc.heard_number && !s_asc.replying && s_asc.heard.rx == a_freq)
 		mw_forget_heard();
 
+	if (s_scan_paused && !busy && !s_asc.reply_listen && gSq3a.mw_auto_resume_s &&
+	    gAppsUptimeMs - s_mw_display_at >= gSq3a.mw_auto_resume_s * 1000u)
+		mw_toggle_pause();
 	s_asc.running = !busy && !s_scan_paused;
 	if (busy || (s_scan_paused && !s_asc.reply_listen)) {
 		dw_end();
@@ -9303,7 +9321,7 @@ static bool is_setting(int id)           /* a menu row that is a value to change
 /* The on-wire section IDs stay in their original order. */
 static const uint8_t SETTINGS_SECTIONS[] = {
 	SEC_CHANNELS, SEC_SCANNING, SEC_TRANSMIT, SEC_APPS, SEC_BLUETOOTH, SEC_SYSTEM, SEC_LOOK, SEC_RECEIVE,
-	SEC_MAP, SEC_RX_MORE,
+	SEC_MAP, SEC_RX_MORE, SEC_MW,
 };
 _Static_assert(sizeof SETTINGS_SECTIONS == SEC_COUNT, "settings section IDs");
 

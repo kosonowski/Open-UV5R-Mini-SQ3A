@@ -118,8 +118,8 @@ $(shell mkdir -p $(BUILD); echo '$(FEATURE_FLAGS)' | cmp -s - $(FLAGS_FILE) || e
 
 # The Bluetooth controller's settings as LLVM bitcode, so link-time optimisation sees their values with JieLi's
 # (bitcode) library and drops the parts they switch off. LTO also keeps the system UI inside its flash slot.
-LTO_OBJ := $(addprefix $(BUILD)/src/,app/app.o bt/gatt.o platform/jl_sdk/bt_glue.o platform/jl_sdk/bt_le.o \
-  store/settings.o store/sq3a.o ui/helper.o ui/lang.o ui/screen_apps.o ui/status.o)
+LTO_OBJ := $(addprefix $(BUILD)/src/,app/app.o app/remset.o app/program.o bt/gatt.o bt/smp.o platform/jl_sdk/bt_glue.o platform/jl_sdk/bt_le.o \
+  store/settings.o store/sq3a.o store/channels.o ui/helper.o ui/lang.o ui/screen_apps.o ui/screen_help.o ui/status.o)
 $(LTO_OBJ): CFLAGS += -flto
 $(LTO_OBJ): Makefile
 $(BUILD)/%.o: %.c $(FLAGS_FILE)

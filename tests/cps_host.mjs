@@ -69,7 +69,7 @@ function samplePortableBackup() {
   image.set(new TextEncoder().encode('TEST APP'), 76);
   const app = { ext: true, id: 63, name: 'TEST APP', size: image.length, crc: crc32(image), ver: 0x100, data: image };
   Cps.setChannel(cp, 21, Cps.newChannel({ name: 'SR3PO', rx: 43920000 }));
-  const settings = [{ name: 'VOLUME', kind: 'list', value: '10' }];
+  const settings = [{ name: 'VOLUME', kind: 'list', value: '10' }, { name: 'MW AUTO RESUME', kind: 'list', value: '30S' }];
   const fonts = { channel: 0, menu: 1, slots: [font, null] };
   return { info: radio, cp, records, settings, picture, fonts, apps: [app] };
 }
