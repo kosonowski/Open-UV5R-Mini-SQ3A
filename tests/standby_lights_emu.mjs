@@ -20,8 +20,8 @@ const screenTest = transferTest || wakeKeys || process.argv.includes('--screen')
 const lampTest = process.argv.includes('--lamp');
 const backlightTest = process.argv.includes('--backlight');
 const fixture = transferTest ? 'transfer' : backlightTest ? 'backlight' : lampTest ? 'lamp' : wakeKeys ? 'wake-keys' : screenTest ? 'screen' : 'lights';
-const file = `build/tmp/standby-${fixture}${transferTest ? '-' + process.pid : ''}.bin`;
-const saved = 'build/tmp/standby-lights-saved.bin';
+const file = `build/tmp/standby-${fixture}-${process.pid}.bin`;
+const saved = `build/tmp/standby-lights-saved-${process.pid}.bin`;
 const image = Buffer.alloc(0x200000, 255);
 const settings = Buffer.alloc(0x60);
 settings[0] = 4;
@@ -428,7 +428,8 @@ let radio = new Radio(file);
 try {
   await radio.settings();
   assert.equal(radio.row('AWAKE LED').value, 'LED', 'migrates the original green-LED setting');
-  assert.equal(radio.row('LOW BATTERY LED').value, 'OFF');
+  assert.equal(radio.row('BATTERY ALERT').value, 'OFF', 'keeps the existing disabled alarm');
+  assert.deepEqual(await readOptions(radio, radio.row('BATTERY ALERT')), ['OFF', 'LED', 'LED+SOUND', 'SOUND']);
   await radio.set('WATCH MODE', 1);
   await radio.set('FREQUENCY', '145.500');
   await radio.set('BAT SAVE', 0);
@@ -450,25 +451,54 @@ try {
 
   await radio.set('BACKLIGHT', 0); // keep ADC load stable during charger detection
   await radio.set('AWAKE LED', 0);
-  assert.equal(await radio.set('LOW BATTERY LED', 1), 'ON');
+  assert.equal(await radio.set('BATTERY ALERT', 1), 'LED');
   await radio.control('BATT 570');
   await radio.wait(7200);
   radio.events.length = 0;
-  await radio.wait(2600);
-  const alert = radio.rises('red');
-  assert(alert.some((edge, i) => i && edge.time - alert[i - 1].time >= 90 && edge.time - alert[i - 1].time <= 270),
-    'two separate red flashes for one alert');
+  await radio.wait(20500);
+  const alert = radio.rises('red').map(edge => edge.time);
+  assert.equal(alert.length, 6, 'LED mode shows two bursts of three red flashes');
+  assert(Math.abs(alert[3] - alert[0] - 10000) < 70, 'red bursts start 10 seconds apart');
+  for (const i of [1, 2, 4, 5])
+    assert(Math.abs(alert[i] - alert[i - 1] - 100) < 70, 'three fast and separate flashes per burst');
+  await radio.control('ELAPSE 60000');
+  await radio.wait(450);
+  assert.equal(radio.rises('speaker').length, 0, 'LED mode is quiet even after a minute');
+
+  assert.equal(await radio.set('BATTERY ALERT', 3), 'SOUND');
+  radio.events.length = 0;
+  await radio.control('ELAPSE 60000');
+  await radio.wait(500);
+  assert.equal(radio.rises('speaker').length, 1, 'sound mode gives one local tone');
+  await radio.control('ELAPSE 57500');
+  await radio.wait(650);
+  assert.equal(radio.rises('speaker').length, 1, 'there is no second tone before the minute');
+  await radio.control('ELAPSE 1500');
+  await radio.wait(500);
+  assert.equal(radio.rises('speaker').length, 2, 'the tone repeats once the minute has elapsed');
+  assert.equal(radio.rises('red').length, 0, 'sound mode leaves the LED alone');
+
+  assert.equal(await radio.set('BATTERY ALERT', 2), 'LED+SOUND');
+  radio.events.length = 0;
+  await radio.control('ELAPSE 8700');
+  await radio.wait(1200);
+  assert(radio.rises('red').length >= 1, 'combined mode still flashes red');
+  await radio.control('ELAPSE 60000');
+  await radio.wait(500);
+  assert.equal(radio.rises('speaker').length, 1, 'combined mode also plays the tone');
 
   // Test charging before PTT, which intentionally suspends voltage-edge detection for 30 s.
   await radio.control('BATT 583'); // simulated charger raises voltage but stays below the low threshold
   await radio.wait(5900);
   radio.events.length = 0;
-  await radio.wait(2400);
-  assert.equal(radio.rises('red').length, 0, 'charging suppresses the warning below the low threshold');
+  await radio.control('ELAPSE 60000');
+  await radio.wait(2600);
+  assert.equal(radio.rises('red').length, 0, 'charging suppresses the red warning below the low threshold');
+  assert.equal(radio.rises('speaker').length, 0, 'charging also suppresses the sound');
   await radio.control('BATT 570');
   await radio.wait(6300);
   radio.events.length = 0;
-  await radio.wait(2100);
+  await radio.wait(10500);
   assert(radio.rises('red').length > 0, 'the low-battery alert resumes after unplugging');
 
   await radio.control('RX 1');
@@ -483,7 +513,7 @@ try {
   await radio.wait(300);
   assert.deepEqual(radio.events.filter(event => event.name === 'red').map(event => event.on), [true, false],
     'one continuous red indication for the entire transmission');
-  console.log('ok: red double flash, continuous TX/RX indicators and no low-battery alert while charging');
+  console.log('ok: all alarm modes, TX/RX indicators and the charging mute');
 
   await radio.set('AWAKE LED', 3);
   await radio.control('EXT ' + saved);
@@ -495,7 +525,7 @@ radio = new Radio(saved);
 try {
   await radio.settings();
   assert.equal(radio.row('AWAKE LED').value, 'LED+BACKLIGHT');
-  assert.equal(radio.row('LOW BATTERY LED').value, 'ON');
+  assert.equal(radio.row('BATTERY ALERT').value, 'LED+SOUND');
   console.log('ok: mode and battery-alert preference survive restart');
 } finally {
   radio.stop();

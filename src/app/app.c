@@ -159,7 +159,7 @@ static bool     s_ptt_armed;             /* both PTTs released since power-on be
 static uint32_t s_ptt_filtered;         /* voice debounce state, also used to keep handoffs muted during CW waits */
 #endif
 static KEY_Code_t s_key_held;           /* the key down now (key_event; defined there) */
-enum { PULSE_GREEN = 1, PULSE_RED = 2, PULSE_LIGHT = 4, PULSE_STARTED = 8, PULSE_ALERT = 16, PULSE_SLEEP_WARN = 32 };
+enum { PULSE_GREEN = 1, PULSE_RED = 2, PULSE_LIGHT = 4, PULSE_STARTED = 8, PULSE_SLEEP_WARN = 32 };
 static uint8_t  s_awake_outputs;
 static uint8_t  s_mic_on = 1;            /* MIC METER: 1 shows the bar and reads the chip for it, 0 neither; saved in bit 7 of EXT_SLEEP (inverted) */
 static uint8_t  s_mic;                   /* the microphone level while transmitting after the gain, in quarter segments (0..48), falling slowly */
@@ -1300,6 +1300,7 @@ static unsigned watch_mode(void);
 static const char *const L_ONOFF[] = { "OFF", "ON" };
 static const char *const L_STANDBY_PULSE[] = { "OFF", "LED", "BACKLIGHT", "LED+BACKLIGHT" };
 static const char *const L_KEY_SOUND[] = { "CLICK", "TONE" };
+static const char *const L_BAT_ALERT[] = { "OFF", "LED", "LED+SOUND", "SOUND" };
 static const char *const L_LANGUAGE[] = { "ENGLISH", "POLSKI" };
 static const char *const L_BOOT_SCREEN[] = { "TEXT", "PICTURE", "PROJECT LOGO", "MAIN SCREEN" };
 static const char *const L_SIGNAL[] = { "OFF", "S + DBM", "S ONLY", "DBM ONLY" };
@@ -1504,7 +1505,7 @@ static const char *const L_MENU_TEXT[] = { "STANDARD", "LARGE" };
 #define EXTRA_ITEM(id) [id - M_MENU_VERSION]
 static const SetItem_t EXTRA_ITEMS[] = {
 	EXTRA_ITEM(M_MENU_VERSION)  = CHOICES("MENU VERSION", &gSq3a.menu_details, 2, L_MENU_VERSION),
-	EXTRA_ITEM(M_LOW_BATT_LED)  = CHOICES("LOW BATTERY LED", &gSq3a.low_battery_led, 2, L_ONOFF),
+	EXTRA_ITEM(M_LOW_BATT_LED)  = CHOICES("BATTERY ALERT", &gSq3a.battery_alert, 4, L_BAT_ALERT),
 	EXTRA_ITEM(M_DAYLIGHT)      = CHOICES("DAYLIGHT DISPLAY", &gSq3a.daylight, 2, L_ONOFF),
 	EXTRA_ITEM(M_MW_RETURN)     = CHOICES("MW RETURN CH", &gSq3a.mw_return, 2, L_MW_RETURN),
 	EXTRA_ITEM(M_MW_SKIP)       = NUMBER("MW SKIP TIME", &gSq3a.mw_skip, SQ3A_MW_SKIP_MAX, 1, 1, "MIN", SET_NUMBER),
@@ -7711,6 +7712,7 @@ void APP_ContactPoll(void)
 static bool     s_asleep;
 static uint32_t s_idle_sleep_ms;        /* how long nothing has happened (sleep_tick) */
 static uint16_t s_blink_ms;
+static uint32_t s_battery_alert_at;
 static uint16_t s_phase_ms;             /* time in this off or listen phase */
 static bool     s_listening;            /* the receiver is awake for a listen window */
 static bool     s_listen_other;         /* this window is on the other side (dual watch) */
@@ -7779,27 +7781,38 @@ static void standby_lights(bool idle)
 {
 	uint8_t next = 0, mode = gSq3a.awake_pulse;
 
-	if (idle && (mode || gSq3a.low_battery_led)) {
+	if (idle && mode) {
 		s_blink_ms = (uint16_t)(s_blink_ms + APP_TICK_MS);
 		if (s_blink_ms >= (gSq3a.awake_led_period + 1u) * 1000u) {
 			s_blink_ms = 0;
-			next |= PULSE_STARTED;
-			if (gSq3a.low_battery_led && BATTERY_Low() && !BATTERY_Charging())
-				next |= PULSE_ALERT;
-		} else if (s_blink_ms < 260u)
-			next |= s_awake_outputs & (PULSE_STARTED | PULSE_ALERT);
+			next = PULSE_STARTED;
+		} else if (s_blink_ms < 80u)
+			next = s_awake_outputs & PULSE_STARTED;
 
 		if (next & PULSE_STARTED) {
-			if (next & PULSE_ALERT) {
-				if (BATTERY_Low() && !BATTERY_Charging() && (s_blink_ms < 80u || s_blink_ms >= 180u))
-					next |= PULSE_RED;
-			} else if ((mode & SQ3A_PULSE_LED) && s_blink_ms < 50u)
+			if ((mode & SQ3A_PULSE_LED) && s_blink_ms < 50u)
 				next |= PULSE_GREEN;
-			if ((mode & SQ3A_PULSE_LIGHT) && !s_light_on && s_blink_ms < 80u)
+			if ((mode & SQ3A_PULSE_LIGHT) && !s_light_on)
 				next |= PULSE_LIGHT;
 		}
 	} else
 		s_blink_ms = 0;
+
+	uint8_t alarm = gSq3a.battery_alert;
+	if (!alarm || BATTERY_Charging() || !BATTERY_Low())
+		s_battery_alert_at = gAppsUptimeMs;
+	else if (idle) {
+		uint32_t elapsed = gAppsUptimeMs - s_battery_alert_at;
+		/* Three 50 ms flashes in the last 300 ms of each 10 s interval. */
+		unsigned phase = elapsed % 10000u;
+		if (alarm != SQ3A_BAT_ALERT_SOUND && phase >= 9700u && phase % 100u < 50u)
+			next = (next & ~PULSE_GREEN) | PULSE_RED;
+		if (elapsed >= 60000u) {
+			s_battery_alert_at = gAppsUptimeMs;
+			if (alarm >= SQ3A_BAT_ALERT_BOTH)
+				RADIO_Beep(500, 300);
+		}
+	}
 
 	uint8_t changed = next ^ s_awake_outputs;
 	if ((changed & PULSE_GREEN) && RADIO_State() != RADIO_RX_OPEN)
@@ -8876,13 +8889,12 @@ void APP_Tick(void)
 		flat_tick();
 	}
 	{
-		/* under 5 %: "BATTERY LOW" and a low beep at once, then every minute (not while transmitting or asleep) */
+		/* Under 5 %: show a warning at once, then every minute. The standby alarm owns the sound. */
 		static uint32_t warn_ms = 60000u;
 		if (BATTERY_Raw() && BATTERY_Percent() < 5 && s_flat_s < FLAT_WARN_S) {
 			if ((warn_ms += APP_TICK_MS) >= 60000u && RADIO_State() != RADIO_TX && !s_asleep) {
 				warn_ms = 0;
 				note("BATTERY LOW", COLOR_TX);
-				RADIO_Beep(500, 300);
 			}
 		} else
 			warn_ms = 60000u;

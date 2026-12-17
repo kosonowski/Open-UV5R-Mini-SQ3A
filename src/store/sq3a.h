@@ -21,6 +21,7 @@
 enum { SQ3A_SIGNAL_OFF, SQ3A_SIGNAL_BOTH, SQ3A_SIGNAL_S, SQ3A_SIGNAL_DBM };
 enum { SQ3A_SCALE_AUTO, SQ3A_SCALE_THIN, SQ3A_SCALE_THICK };
 enum { SQ3A_PULSE_OFF, SQ3A_PULSE_LED, SQ3A_PULSE_LIGHT, SQ3A_PULSE_BOTH, SQ3A_PULSE_LEGACY };
+enum { SQ3A_BAT_ALERT_OFF, SQ3A_BAT_ALERT_LED, SQ3A_BAT_ALERT_BOTH, SQ3A_BAT_ALERT_SOUND };
 enum { SQ3A_MW_RETURN_LAST, SQ3A_MW_RETURN_VFO_B };
 enum { SQ3A_VFO_HISTORY, SQ3A_VFO_CLASSIC, SQ3A_VFO_GRAPH };
 enum { SQ3A_TAGS_CLASSIC, SQ3A_TAGS_SUBTLE, SQ3A_TAGS_OFF };
@@ -42,7 +43,7 @@ typedef struct {
 	uint8_t mw_smart;
 	uint8_t menu_details;
 	uint8_t awake_pulse;              /* SQ3A_PULSE_*, with LED and LIGHT as bits */
-	uint8_t low_battery_led;
+	uint8_t battery_alert;
 	uint8_t signal_window;            /* 0 live, otherwise averaging window in 100 ms units */
 	uint8_t daylight;
 	uint8_t mw_return;

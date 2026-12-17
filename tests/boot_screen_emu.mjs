@@ -87,13 +87,13 @@ let bootSetting;
 if (process.argv.includes('--sq3a-defaults')) {
   const values = {
     'BACKLIGHT': '30S', 'CHANNEL TAGS': 'OFF', 'S-METER': 'S ONLY', 'SINGLE VFO VIEW': 'HISTORY + GRAPH',
-    'AWAKE LED': 'LED', 'LED INTERVAL': '5S', 'LOW BATTERY LED': 'ON', 'MENU EXIT': '30S',
+    'AWAKE LED': 'LED', 'LED INTERVAL': '5S', 'BATTERY ALERT': 'LED', 'MENU EXIT': '30S',
     'S-METER RATE': '500 MS',
   };
   const choices = {
     'BACKLIGHT': [3, '15S'], 'CHANNEL TAGS': [1, 'SUBTLE'], 'S-METER': [1, 'S + DBM'],
     'SINGLE VFO VIEW': [0, 'RX/TX HISTORY'], 'AWAKE LED': [0, 'OFF'], 'LED INTERVAL': [8, '9S'],
-    'LOW BATTERY LED': [0, 'OFF'], 'MENU EXIT': [1, '10S'],
+    'BATTERY ALERT': [0, 'OFF'], 'MENU EXIT': [1, '10S'],
     'S-METER RATE': [0, 'LIVE'],
   };
   const rows = async radio => {

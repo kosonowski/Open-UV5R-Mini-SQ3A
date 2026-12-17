@@ -49,7 +49,7 @@ Sq3aPrefs_t gSq3a = {
 	.dtmf_rx = 1, .dw_resume_s = 5, .battery_full = 100, .scan_preview = 1,
 	.signal_readout = DEFAULT_S_METER, .channel_tags = DEFAULT_VFO_ICONS,
 	.awake_led_period = 4, .mw_resume_s = 5, .menu_details = 1,
-	.awake_pulse = SQ3A_PULSE_LED, .low_battery_led = 1,
+	.awake_pulse = SQ3A_PULSE_LED, .battery_alert = SQ3A_BAT_ALERT_LED,
 	.signal_window = 5, .backlight_extended = SQ3A_BACKLIGHT_EXT_MIN,  /* 500 ms, 30 s */
 	.single_view = SQ3A_VFO_GRAPH, .menu_by_section = 1, .mw_skip = 2, .tot_sound = 1,
 };
@@ -137,7 +137,7 @@ bool SQ3A_Load(bool watch_saved)
 		gSq3a.rx_level = r[18] >> 4 & 1u;
 	}
 	gSq3a.awake_pulse = r[19] && r[19] <= SQ3A_PULSE_LEGACY ? (uint8_t)(r[19] - 1u) : SQ3A_PULSE_LEGACY;
-	gSq3a.low_battery_led = r[20] == 1;
+	gSq3a.battery_alert = r[20] <= SQ3A_BAT_ALERT_SOUND ? r[20] : SQ3A_BAT_ALERT_LED;
 	gSq3a.signal_window = r[21] <= SQ3A_SIGNAL_WINDOW_MAX ? r[21] : 0;
 	gSq3a.daylight = r[22] == 1;
 	gSq3a.mw_return = r[23] == 1 ? SQ3A_MW_RETURN_VFO_B : SQ3A_MW_RETURN_LAST;
@@ -170,7 +170,7 @@ bool SQ3A_Save(void)
 	                                 gSq3a.mw_a_interval, gSq3a.mw_smart,
 	                                 (uint8_t)(gSq3a.menu_details + 1u + 4u * gSq3a.vfo_large +
 	                                           8u * gSq3a.mic_compress + 16u * gSq3a.rx_level),
-	                                 (uint8_t)(gSq3a.awake_pulse + 1u), gSq3a.low_battery_led, gSq3a.signal_window,
+	                                 (uint8_t)(gSq3a.awake_pulse + 1u), gSq3a.battery_alert, gSq3a.signal_window,
 	                                 gSq3a.daylight, gSq3a.mw_return, gSq3a.battery_ref, gSq3a.battery_ref_percent,
 	                                 (uint8_t)(gSq3a.mw_skip + 1u), gSq3a.backlight_extended, gSq3a.channel_tags, gSq3a.ble_compat,
 	                                 gSq3a.single_view, gSq3a.mw_fast };

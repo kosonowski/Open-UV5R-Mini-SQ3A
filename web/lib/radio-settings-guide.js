@@ -122,6 +122,7 @@ const guide = {
     'AWAKE LED': ['Wybiera błysk zielonej diody, podświetlenia albo obu w czuwaniu.', 'Flashes the green LED, the backlight or both in standby.'],
     'LED INTERVAL': ['Odstęp między błyskami w czuwaniu i przypomnieniami o słabej baterii.', 'Sets the interval between standby flashes and low-battery reminders.'],
     'LOW BATTERY LED': ['Przy niskim stanie baterii radio sygnalizuje to dwoma czerwonymi błyskami w czuwaniu.', 'Signals a low battery with two red flashes in standby.'],
+    'BATTERY ALERT': ['Przy niskim stanie baterii dioda daje trzy krótkie czerwone błyski co 10 s, a sygnał dźwiękowy rozbrzmiewa co minutę. Domyślnie działa sama dioda.', 'At low charge the LED flashes red three times every 10 seconds, and the sound plays once a minute. LED only is the default.'],
   },
   keys: {
     'AUTO LOCK': ['Blokuje klawiaturę automatycznie po okresie bezczynności.', 'Locks the keyboard automatically after inactivity.'],

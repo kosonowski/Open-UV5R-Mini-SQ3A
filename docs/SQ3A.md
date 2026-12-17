@@ -128,7 +128,7 @@ W **kroku 2 instalatora → Pierwsze uruchomienie** wybierz język menu oraz **U
 
 Ustawienia trafiają do kompilacji z instalatora i służą do pierwszej konfiguracji radia bez zapisanych preferencji SQ3A. Aktualizacja zachowuje zapisane preferencje i tryb VFO. Styl ikon VFO wybierasz dla widoku jednego i dwóch VFO.
 
-Domyślnie podświetlenie i limit bezczynności menu wynoszą 30 s. Menu numeruje pozycje od 01 w każdym dziale, a **A/B** otwiera listę z numeracją globalną. Belka ikon VFO jest wyłączona. Jeden VFO pokazuje historię RX/TX i wykres. S-metr pokazuje jednostki S z uśrednianiem 500 ms. W czuwaniu dioda pulsuje co 5 s, a niski poziom baterii sygnalizuje dwoma krótkimi czerwonymi błyskami.
+Domyślnie podświetlenie i limit bezczynności menu wynoszą 30 s. Menu numeruje pozycje od 01 w każdym dziale, a **A/B** otwiera listę z numeracją globalną. Belka ikon VFO jest wyłączona. Jeden VFO pokazuje historię RX/TX i wykres. S-metr pokazuje jednostki S z uśrednianiem 500 ms. W czuwaniu dioda pulsuje co 5 s, a przy niskim poziomie baterii daje trzy krótkie czerwone błyski co 10 s.
 
 Wybierz **Nazwa i bateria**, **Logo projektu** albo **Od razu ekran VFO**. Po instalacji możesz zmienić te ustawienia w **MENU → WYŚWIETLANIE → JĘZYK** i **EKRAN STARTOWY**. Własny obraz wgrasz z instalatora po podłączeniu radia.
 
@@ -197,7 +197,7 @@ Po zgaśnięciu podświetlenia sterownik LCD zasypia, jeśli ustawienia czuwania
 
 Po automatycznym wygaszeniu pierwszy klawisz funkcyjny tylko przywraca obraz. Puść go i naciśnij ponownie, aby wywołać funkcję. Przytrzymanie klawisza wybudzającego także nie uruchamia skrótu. PTT-A i PTT-B działają od razu.
 
-**ODSTĘP BŁYSKÓW** ustala wspólny odstęp od 1 do 60 sekund (domyślnie 5). **ALARM BATERII** to osobny przełącznik. Po włączeniu radio daje dwa krótkie czerwone błyski w czuwaniu, gdy fabryczna kalibracja wskazuje niski poziom baterii. Czerwony sygnał ma wtedy pierwszeństwo przed zielonym pulsem. Alarm jest wyciszony podczas wykrytego ładowania, odbioru z otwartą blokadą i nadawania. Po aktualizacji dotychczasowe ustawienie zielonej diody zostaje zachowane. Alarm domyślnie jest wyłączony.
+**ODSTĘP BŁYSKÓW** ustala odstęp pulsu czuwania od 1 do 60 sekund (domyślnie 5). W **ALARMIE BATERII** wybierz **Dioda**, **Dioda + sygnał**, **Sygnał** lub **Wył.**. Domyślnie działa sama dioda. Przy niskim stanie baterii daje trzy szybkie czerwone błyski co 10 s. Sygnał dźwiękowy rozbrzmiewa co minutę. Alarm działa w czuwaniu poza ładowaniem. Wcześniejsze ustawienie **Wł.** odpowiada opcji **Dioda**, a **Wył.** zachowuje wyłączenie alarmu.
 
 Czasy nasłuchu w trybach 1:1, 1:2 i 1:4 oraz zasady budzenia radia opisuje [instrukcja menu](../wiki/pl/menu.md).
 

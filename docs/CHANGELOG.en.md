@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Battery Alert** offers LED, LED with sound, and sound only. The default LED mode gives three fast red flashes every 10 seconds. Sound modes play a tone once a minute.
+
 - A short press of **V/M** confirms Frequency, Memory or Zone mode at the bottom of the display. The VFO header displays the zone name without an added `Z` prefix.
 
 ## v2.1.4 · December 16, 2026

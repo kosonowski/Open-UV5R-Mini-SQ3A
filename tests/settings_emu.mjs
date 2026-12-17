@@ -45,7 +45,7 @@ check(transmit.slice(-2).join(',') === 'MIC GAIN,MIC COMPRESSOR',
   'TRANSMIT groups microphone gain and compression');
 for (const group of [
   ['BEEP', 'KEY SOUND', 'DTMF RX', 'DTMF HOLD', 'TOT SOUND'],
-  ['BAT SAVE', 'SLEEP', 'CHG SLEEP', 'AWAKE LED', 'LED INTERVAL', 'LOW BATTERY LED'],
+  ['BAT SAVE', 'SLEEP', 'CHG SLEEP', 'AWAKE LED', 'LED INTERVAL', 'BATTERY ALERT'],
   ['AUTO LOCK', 'LOCK PTT', 'MENU EXIT'],
 ]) {
   const first = system.indexOf(group[0]);
