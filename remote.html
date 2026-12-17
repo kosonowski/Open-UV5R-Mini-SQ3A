@@ -36,11 +36,6 @@
   .keypad small { display: block; font-size: .62rem; font-weight: 500; line-height: 1.1; letter-spacing: .06em; opacity: .7; }
   #state { font-family: var(--f-mono); font-size: .85rem; word-break: break-word; }
   #rlog { max-height: 18rem; }
-  .aprs-diag-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .5rem; margin-block: .65rem; }
-  .aprs-diag-fields > div { background: var(--surface); border: 1px solid var(--rule); border-radius: .55rem; padding: .35rem .5rem; }
-  .aprs-diag-fields dt { font-size: .82rem; color: var(--muted); line-height: 1.35; }
-  .aprs-diag-fields dd { margin: .2rem 0 0; font-size: .95rem; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .aprs-diag-counters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.25rem), 1fr)); margin-top: .5rem; }
   .cmd-row { display: flex; gap: .5rem; margin-top: .6rem; }
   .cmd-row input { flex: 1; min-width: 0; font-family: var(--f-mono); }
   .install { display: flex; gap: .6rem 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: .9rem 0 0;
@@ -158,7 +153,7 @@
     .remote-page .hint { display: none; }
   }
 </style>
-<link rel="stylesheet" href="site.css?v=workspace-layout">
+<link rel="stylesheet" href="site.css?v=diagnostics-layout">
 <link rel="stylesheet" href="screenshot-preview.css">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="startup.css?v=1">
@@ -181,10 +176,19 @@
   <h2 id="fw-title" data-i18n="fw-title">Firmware update available</h2>
   <p id="fw-summary"><span id="fw-current"></span><br><span id="fw-latest"></span></p>
   <p id="fw-action"></p>
+  <button id="fw-changes-toggle" type="button" aria-expanded="false" aria-controls="fw-notice-notes" data-i18n="view-firmware-changes">View changes</button>
+  <div id="fw-notice-notes" class="release-notes fw-release-notes" role="region" aria-label="Release notes" tabindex="0" hidden></div>
   <div class="actions">
     <button id="fw-later" type="button" autofocus data-i18n="fw-later">Later</button>
-    <button id="fw-review" type="button" class="primary" data-i18n="fw-review">Review update</button>
+    <button id="fw-review" type="button" class="primary">Install update</button>
   </div>
+</dialog>
+<dialog id="a-release-dialog" class="cps-dialog" aria-labelledby="a-release-title">
+  <h2 id="a-release-title"></h2>
+  <div id="a-release-notes" class="release-notes fw-release-notes" role="region" aria-labelledby="a-release-title" tabindex="0"></div>
+  <form method="dialog" class="actions">
+    <button type="submit" autofocus data-i18n="release-notes-close">Close</button>
+  </form>
 </dialog>
 <dialog id="cps-connect-dialog" class="cps-dialog" aria-labelledby="cps-connect-title" aria-describedby="cps-connect-detail">
   <form method="dialog">
@@ -204,6 +208,14 @@
   <form method="dialog" class="actions">
     <button type="submit" value="later" data-i18n="a-after-system-later" autofocus>Later</button>
     <button id="a-after-system-install" type="button" class="primary" data-i18n="a-after-system-install">Update add-ons</button>
+  </form>
+</dialog>
+<dialog id="cable-verify" class="cps-dialog" aria-labelledby="cable-verify-title" aria-describedby="cable-verify-text">
+  <h2 id="cable-verify-title"></h2>
+  <p id="cable-verify-text"></p>
+  <form method="dialog" class="actions">
+    <button id="cable-verify-cancel" type="submit" value="cancel" autofocus></button>
+    <button id="cable-verify-connect" type="submit" class="primary" value="connect"></button>
   </form>
 </dialog>
 <section id="cps-connect-state" class="radio-import" aria-labelledby="cps-import-title" hidden>
@@ -249,11 +261,22 @@
 
   <h1 id="page-h" data-i18n="page-h">Add-ons</h1>
   <section id="p-flash" class="cable-installer" aria-labelledby="cable-installer-title" hidden>
-    <h1 id="cable-installer-title" data-i18n="cable-installer-title">Installation by cable</h1>
-    <p class="cable-installer-intro" data-i18n="cable-installer-intro">Prepare a K1 programming cable and use Chrome or Edge on a computer. The installer will guide you through selecting your radio, building the firmware and installing it.</p>
-    <a id="project-install-link" class="button primary" href="flash.html" target="_blank" rel="noopener"
-      data-i18n="standalone-install">Open the installer in a new tab</a>
-    <p data-i18n="cable-installer-update">Already using this firmware? Visit <a href="#updates" data-i18n="cable-installer-updates-link">Updates</a>.</p>
+    <div class="cable-installer-card">
+      <h1 id="cable-installer-title" data-i18n="cable-installer-title">Installation by cable</h1>
+      <p class="cable-installer-intro" data-i18n="cable-installer-intro">Use a K1 programming cable and Chrome or Edge on a computer. In the installer, select your radio variant, build the firmware and install it.</p>
+      <div class="cable-installer-risk" role="note" aria-labelledby="cable-risk-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.3 4.7 2.5 18a1.8 1.8 0 0 0 1.6 2.7h15.8a1.8 1.8 0 0 0 1.6-2.7L13.7 4.7a2 2 0 0 0-3.4 0zM12 9v4m0 4h.01"/>
+        </svg>
+        <div>
+          <strong id="cable-risk-title" data-i18n="cable-risk-title">Install at your own risk</strong>
+          <p data-i18n="cable-risk-text">Flashing can damage the radio or prevent it from starting. Back up your settings and check your hardware variant first.</p>
+        </div>
+      </div>
+      <a id="project-install-link" class="button primary" href="flash.html" target="_blank" rel="noopener"
+        data-i18n="standalone-install">Open the installer in a new tab</a>
+      <p class="cable-installer-update" data-i18n="cable-installer-update">Already using this firmware? Visit <a href="#updates" data-i18n="cable-installer-updates-link">Updates</a>.</p>
+    </div>
   </section>
   <section id="p-home" role="region" aria-labelledby="n-home" hidden></section>
   <section id="p-project" hidden>
@@ -284,8 +307,11 @@
         </div>
       </div>
       <div id="a-newsbox" class="fw-changes" hidden>
-        <h3 data-i18n="a-newsbox">What will change</h3>
-        <ul id="a-news"></ul>
+        <div class="fw-changes-head">
+          <h3 data-i18n="a-newsbox">Firmware changes</h3>
+          <button id="a-release-open" type="button" aria-haspopup="dialog" data-i18n="view-firmware-changes">View changes</button>
+        </div>
+        <ul id="a-news" hidden></ul>
       </div>
       <div class="fw-actions">
         <button id="a-sys" type="button" class="primary" disabled data-i18n="a-sys">Update firmware</button>
@@ -385,60 +411,71 @@
   </section>
 
   <section id="p-diagnostics" role="region" aria-labelledby="n-diagnostics" hidden>
-<section class="diagnostic-panel" aria-labelledby="rx-diag-title">
-  <h2 id="rx-diag-title" data-i18n="rx-diag-title">RX diagnostics</h2>
-  <p class="small" data-i18n="rx-diag-intro">Listen on the radio and compare when the RX tone disappears, the noise rises and the audio goes quiet.</p>
-  <p id="rx-diag-status" class="msg" role="status"></p>
-  <div class="actions">
-    <button id="rx-diag-start" type="button" class="primary" data-i18n="aprs-diag-start" disabled>Start capture</button>
-    <button id="rx-diag-stop" type="button" data-i18n="aprs-diag-stop" disabled>Stop capture</button>
-  </div>
-  <p id="rx-diag-empty" class="small" data-i18n="rx-diag-empty">Events will appear here when the radio receives a signal.</p>
-  <ol id="rx-diag-log" class="diagnostic-log" aria-labelledby="rx-diag-title" tabindex="0" hidden></ol>
-</section>
-<section class="diagnostic-panel" aria-labelledby="aprs-diag-title">
-  <h2 id="aprs-diag-title" data-i18n="aprs-diag-title">APRS diagnostics</h2>
-  <p class="small" data-i18n="aprs-diag-intro">Open APRS on the radio. The capture starts automatically after connecting. Mark each packet you hear.</p>
-  <p id="aprs-diag-status" class="msg" role="status"></p>
-  <div class="actions aprs-diag-controls">
-    <button id="aprs-diag-start" type="button" class="primary" data-i18n="aprs-diag-start" disabled>Start capture</button>
-    <button id="aprs-diag-stop" type="button" data-i18n="aprs-diag-stop" disabled>Stop capture</button>
-    <button id="aprs-diag-mark" type="button" data-i18n="aprs-diag-mark" disabled>I hear a packet</button>
-  </div>
-  <dl class="aprs-diag-fields">
-    <div><dt data-i18n="aprs-diag-chip">RF chip</dt><dd id="aprs-diag-chip">—</dd></div>
-    <div><dt data-i18n="aprs-diag-modem">Receive modem</dt><dd id="aprs-diag-modem">—</dd></div>
-    <div><dt data-i18n="aprs-diag-mode">Modem mode</dt><dd id="aprs-diag-mode">—</dd></div>
-    <div><dt data-i18n="aprs-diag-freq">Frequency</dt><dd id="aprs-diag-freq">—</dd></div>
-    <div><dt data-i18n="aprs-diag-signal">Signal</dt><dd id="aprs-diag-signal">—</dd></div>
-    <div><dt data-i18n="aprs-diag-time">Last sample</dt><dd id="aprs-diag-time">—</dd></div>
-  </dl>
-  <h3 class="sub-h" data-i18n="aprs-diag-counts">Since the start of this capture</h3>
-  <dl class="aprs-diag-fields aprs-diag-counters">
-    <div><dt data-i18n="aprs-diag-syncs">Synchronizations</dt><dd id="aprs-diag-syncs">—</dd></div>
-    <div><dt data-i18n="aprs-diag-words">FIFO words</dt><dd id="aprs-diag-words">—</dd></div>
-    <div><dt data-i18n="aprs-diag-frames">AX.25 frames</dt><dd id="aprs-diag-frames">—</dd></div>
-    <div><dt data-i18n="aprs-diag-bad">FCS errors</dt><dd id="aprs-diag-bad">—</dd></div>
-    <div><dt data-i18n="aprs-diag-marks">Heard packet marks</dt><dd id="aprs-diag-marks" aria-live="polite">—</dd></div>
-  </dl>
-  <div class="diagnostic-heading">
-    <h3 id="aprs-diag-history-title" class="sub-h" data-i18n="aprs-diag-history-title">Reception timeline</h3>
-    <button id="aprs-diag-save" type="button" data-i18n="aprs-diag-save" disabled>Save report (JSON)</button>
-  </div>
-  <p id="aprs-diag-empty" class="small" data-i18n="aprs-diag-empty">No samples yet.</p>
-  <ol id="aprs-diag-log" class="diagnostic-log" aria-labelledby="aprs-diag-history-title" tabindex="0" hidden></ol>
-</section>
-<section class="diagnostic-panel" aria-labelledby="radio-trace-title">
-  <div class="diagnostic-heading">
-    <h2 id="radio-trace-title" data-i18n="radio-trace-title">Radio communication</h2>
-    <button id="radio-trace-clear" type="button" data-i18n="radio-trace-clear" disabled>Clear log</button>
-  </div>
-  <p class="small" data-i18n="radio-trace-info">The log shows command types, responses, errors and programming traffic. It stays in this browser tab and omits command parameters, settings and packet contents.</p>
-  <p id="radio-trace-transfer" class="small" hidden></p>
-  <p id="radio-trace-empty" class="small" data-i18n="radio-trace-empty">Connect the radio to see communication here.</p>
-  <ol id="radio-trace-log" class="diagnostic-log" aria-labelledby="radio-trace-title" tabindex="0" hidden></ol>
-</section>
-</section>
+    <div class="diagnostic-monitors">
+      <section class="diagnostic-panel diagnostic-monitor" aria-labelledby="rx-diag-title">
+        <h2 id="rx-diag-title" data-i18n="rx-diag-title">RX diagnostics</h2>
+        <p class="diagnostic-intro small" data-i18n="rx-diag-intro">Listen on the radio and compare when the RX tone disappears, the noise rises and the audio goes quiet.</p>
+        <p id="rx-diag-status" class="diagnostic-status" role="status"></p>
+        <p id="rx-diag-empty" class="diagnostic-empty small" data-i18n="rx-diag-empty">Events will appear here when the radio receives a signal.</p>
+        <div class="diagnostic-controls">
+          <button id="rx-diag-start" type="button" class="primary" data-i18n="aprs-diag-start" disabled>Start capture</button>
+          <button id="rx-diag-stop" type="button" data-i18n="aprs-diag-stop" disabled>Stop capture</button>
+        </div>
+      </section>
+      <section class="diagnostic-panel diagnostic-monitor" aria-labelledby="aprs-diag-title">
+        <div class="diagnostic-heading">
+          <h2 id="aprs-diag-title" data-i18n="aprs-diag-title">APRS diagnostics</h2>
+          <button id="aprs-diag-save" type="button" data-i18n="aprs-diag-save" hidden disabled>Save report</button>
+        </div>
+        <p class="diagnostic-intro small" data-i18n="aprs-diag-intro">Open APRS on the radio and mark each packet you hear.</p>
+        <p id="aprs-diag-status" class="diagnostic-status" role="status"></p>
+        <div id="aprs-diag-controls" class="diagnostic-controls">
+          <button id="aprs-diag-start" type="button" class="primary" data-i18n="aprs-diag-start" disabled>Start capture</button>
+          <button id="aprs-diag-stop" type="button" data-i18n="aprs-diag-stop" disabled>Stop capture</button>
+          <button id="aprs-diag-mark" type="button" data-i18n="aprs-diag-mark" disabled>I hear a packet</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="diagnostic-panel diagnostic-rx-events" aria-labelledby="rx-diag-history-title">
+      <h2 id="rx-diag-history-title" data-i18n="rx-diag-history-title">RX events</h2>
+      <ol id="rx-diag-log" class="diagnostic-log" aria-labelledby="rx-diag-history-title" tabindex="0" hidden></ol>
+    </section>
+    <section id="aprs-diag-results" class="diagnostic-panel" aria-labelledby="aprs-diag-results-title" hidden>
+      <h2 id="aprs-diag-results-title" data-i18n="aprs-diag-results-title">APRS readings</h2>
+      <div id="aprs-diag-metrics" hidden>
+        <dl class="aprs-diag-fields">
+          <div><dt data-i18n="aprs-diag-chip">RF chip</dt><dd id="aprs-diag-chip">—</dd></div>
+          <div><dt data-i18n="aprs-diag-modem">Receive modem</dt><dd id="aprs-diag-modem">—</dd></div>
+          <div><dt data-i18n="aprs-diag-mode">Modem mode</dt><dd id="aprs-diag-mode">—</dd></div>
+          <div><dt data-i18n="aprs-diag-freq">Frequency</dt><dd id="aprs-diag-freq">—</dd></div>
+          <div><dt data-i18n="aprs-diag-signal">Signal</dt><dd id="aprs-diag-signal">—</dd></div>
+          <div><dt data-i18n="aprs-diag-time">Last sample</dt><dd id="aprs-diag-time">—</dd></div>
+        </dl>
+        <h3 data-i18n="aprs-diag-counts">Since the start of this capture</h3>
+        <dl class="aprs-diag-fields aprs-diag-counters">
+          <div><dt data-i18n="aprs-diag-syncs">Synchronizations</dt><dd id="aprs-diag-syncs">—</dd></div>
+          <div><dt data-i18n="aprs-diag-words">FIFO words</dt><dd id="aprs-diag-words">—</dd></div>
+          <div><dt data-i18n="aprs-diag-frames">AX.25 frames</dt><dd id="aprs-diag-frames">—</dd></div>
+          <div><dt data-i18n="aprs-diag-bad">FCS errors</dt><dd id="aprs-diag-bad">—</dd></div>
+          <div><dt data-i18n="aprs-diag-marks">Heard packet marks</dt><dd id="aprs-diag-marks" aria-live="polite">—</dd></div>
+        </dl>
+      </div>
+      <h3 id="aprs-diag-history-title" data-i18n="aprs-diag-history-title">Reception timeline</h3>
+      <p id="aprs-diag-empty" class="diagnostic-empty small" data-i18n="aprs-diag-empty">No samples yet.</p>
+      <ol id="aprs-diag-log" class="diagnostic-log" aria-labelledby="aprs-diag-history-title" tabindex="0" hidden></ol>
+    </section>
+    <section class="diagnostic-panel" aria-labelledby="radio-trace-title">
+      <div class="diagnostic-heading">
+        <h2 id="radio-trace-title" data-i18n="radio-trace-title">Radio communication</h2>
+        <button id="radio-trace-clear" type="button" data-i18n="radio-trace-clear" disabled>Clear log</button>
+      </div>
+      <p class="diagnostic-intro small" data-i18n="radio-trace-info">The log records command types, responses, errors and transfer counts. It stays in this browser tab.</p>
+      <p id="radio-trace-transfer" class="diagnostic-status" data-state="active" hidden></p>
+      <p id="radio-trace-empty" class="diagnostic-empty small" data-i18n="radio-trace-empty">Connect the radio to see communication here.</p>
+      <ol id="radio-trace-log" class="diagnostic-log" aria-labelledby="radio-trace-title" tabindex="0" hidden></ol>
+    </section>
+  </section>
   <section id="p-remote" role="region" aria-labelledby="n-remote" hidden>
     <p id="upmsg" class="msg"></p>
     <div class="remote-tools"><details class="small help" id="how"><summary data-i18n="help-2">Help</summary>
@@ -502,7 +539,7 @@
         <button type="button" role="tab" id="ct-dtmf" aria-controls="cps-dtmf" aria-selected="false" tabindex="-1">DTMF</button>
         <button type="button" role="tab" id="ct-vfo" aria-controls="cps-vfo" aria-selected="false" tabindex="-1">VFO</button>
         <button type="button" role="tab" id="ct-radio" aria-controls="cps-radio" aria-selected="false" tabindex="-1" data-i18n="ct-radio">Radio</button>
-        <button type="button" role="tab" id="ct-file" aria-controls="cps-file" aria-selected="false" tabindex="-1" data-i18n="ct-file">File</button>
+        <button type="button" role="tab" id="ct-file" aria-controls="cps-file" aria-selected="false" tabindex="-1" data-i18n="ct-file">Backup and restore</button>
       </nav>
       <div class="cps-top-actions">
         <div class="working-copy"><span id="cps-memory"></span><span data-i18n="work-copy">Working copy</span></div>
@@ -524,23 +561,18 @@
     <div id="cps-channels" class="cps-pane" role="tabpanel" aria-labelledby="ct-channels"></div>
     <div id="cps-repeaters" class="cps-pane" role="tabpanel" aria-labelledby="ct-repeaters" hidden></div>
     <div id="cps-zones" class="cps-pane" role="tabpanel" aria-labelledby="ct-zones" hidden></div>
-    <div id="cps-settings" class="cps-pane" role="tabpanel" aria-labelledby="ct-settings" hidden></div>
-    <div id="cps-dtmf" class="cps-pane" role="tabpanel" aria-labelledby="ct-dtmf" hidden></div>
-    <div id="cps-vfo" class="cps-pane" role="tabpanel" aria-labelledby="ct-vfo" hidden></div>
-    <div id="cps-file" class="cps-pane" role="tabpanel" aria-labelledby="ct-file" hidden></div>
-    <div id="cps-radio" class="cps-pane" role="tabpanel" aria-labelledby="ct-radio" hidden>
+    <div id="cps-settings" class="cps-pane" role="tabpanel" aria-labelledby="ct-settings" hidden>
+      <h2 class="tools-pane-title" data-i18n="radio-settings-title">Radio settings</h2>
       <div id="s-off" class="radio-empty">
-        <h2 data-i18n="radio-settings-title">Radio settings</h2>
         <p data-i18n="s-off">Connect the radio using the button at the top to read its settings.</p>
       </div>
       <p id="s-old" class="note" hidden data-i18n="s-old">This radio's firmware is too old to list its settings. Update the system on the
-        <a href="#apps" data-i18n="apps">Add-ons</a> tab. The power-on picture can be changed by cable on the
+        <a href="#updates" data-i18n="updates">Updates</a> tab. The power-on picture can be changed by cable on the
         <a href="flash.html" target="_blank" rel="noopener" data-i18n="flash-page">flash page</a>.</p>
       <p id="s-nosave" class="note" hidden data-i18n="s-nosave">This build was made without saving, so changes last until the radio is switched
         off.</p>
-      <div class="radio-controls" id="s-controls" hidden>
-        <h2 data-i18n="radio-settings-title">Radio settings</h2>
-        <label id="s-find" for="s-search" class="cps-field" hidden>
+      <div class="radio-controls" id="s-controls">
+        <label id="s-find" for="s-search" class="cps-field">
           <span data-i18n="radio-settings-search">Find a setting</span>
           <input id="s-search" type="search" placeholder="For example Multiwatch or DTMF">
         </label>
@@ -550,18 +582,16 @@
       <p id="smsg" class="msg radio-status" aria-live="polite"></p>
       <p id="s-empty" class="note" hidden data-i18n="radio-settings-empty">The connected radio returned no settings.</p>
       <p id="s-no-match" class="note" hidden data-i18n="radio-settings-no-match">No settings match your search. Try another word.</p>
-      <div id="s-rows">
-        <section class="radio-settings-stack" aria-labelledby="radio-operation-title">
-          <h3 id="radio-operation-title" data-i18n="radio-operation-title">Radio operation</h3>
-          <div class="radio-settings-cards" id="s-operation"></div>
-        </section>
-        <section class="radio-settings-stack" aria-labelledby="radio-device-title">
-          <h3 id="radio-device-title" data-i18n="radio-device-title">Device settings</h3>
-          <div class="radio-settings-cards" id="s-device"></div>
-        </section>
-      </div>
+      <div id="s-rows" class="radio-settings-cards"></div>
+    </div>
+    <div id="cps-dtmf" class="cps-pane" role="tabpanel" aria-labelledby="ct-dtmf" hidden></div>
+    <div id="cps-vfo" class="cps-pane" role="tabpanel" aria-labelledby="ct-vfo" hidden></div>
+    <div id="cps-file" class="cps-pane" role="tabpanel" aria-labelledby="ct-file" hidden></div>
+    <div id="cps-radio" class="cps-pane" role="tabpanel" aria-labelledby="ct-radio" hidden>
+      <p id="radio-peripherals-off" class="note" data-i18n="radio-peripherals-off">Connect the radio to read its picture, fonts and other supported tools.</p>
+      <p id="radio-peripherals-empty" class="note" hidden data-i18n="radio-peripherals-empty">The connected firmware does not expose any of these tools.</p>
       <section class="radio-peripherals" aria-labelledby="radio-peripherals-title">
-        <h3 id="radio-peripherals-title" data-i18n="radio-peripherals-title">Startup screen and extras</h3>
+        <h3 id="radio-peripherals-title" data-i18n="radio-peripherals-title">Startup screen and fonts</h3>
         <details id="boot" class="radio-peripheral" hidden>
           <summary data-i18n="power-on-picture">Power-on picture</summary>
           <div class="radio-peripheral-body">
@@ -718,6 +748,6 @@
 
 <div class="sheet-back" id="sheet-back" hidden></div>
 <button type="button" id="focus-exit" aria-label="Leave full screen">&times;</button>
-<script type="module" src="remote.js?v=workspace-layout"></script>
+<script type="module" src="remote.js?v=verified-restore"></script>
 </body>
 </html>

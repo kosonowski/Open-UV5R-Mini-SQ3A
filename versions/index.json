@@ -1,17 +1,27 @@
 {
  "repo": "kosonowski/Open-UV5R-Mini-SQ3A",
- "head": "9d339de4e5532556197cb7928fb8ddb07a00c82c",
- "built": "v2.1.4",
+ "head": "b8dbaa0c9c349a78527e70956d531b287c248cb2",
+ "built": "v2.1.5",
  "toolchain": "9269a36c",
  "toolchains": [
   "9269a36c"
  ],
  "releases": [
   {
+   "tag": "v2.1.5",
+   "sha": "b8dbaa0c9c349a78527e70956d531b287c248cb2",
+   "date": "2026-12-17",
+   "time": 1797505052,
+   "subject": "Prepare SQ3A v2.1.5 and Android 0.2.19",
+   "buildStamp": "2026-12-17 10:57:32",
+   "edition": "SQ3A",
+   "label": "v2.1.5"
+  },
+  {
    "tag": "v2.1.4",
    "sha": "9d339de4e5532556197cb7928fb8ddb07a00c82c",
    "date": "2026-12-16",
-   "time": 1797457729,
+   "time": 1797457907,
    "subject": "Release v2.1.4 with lower Single VFO channel names",
    "buildStamp": "2026-12-16 21:44:40",
    "edition": "SQ3A",
@@ -463,6 +473,7 @@
   "codex/feature-android-download",
   "codex/firmware-update-view",
   "codex/home-firmware-overview",
+  "codex/idle-status-strip",
   "codex/lcd-standby-sleep",
   "codex/manual-battery-calibration",
   "codex/mini5-hero",
@@ -473,6 +484,7 @@
   "codex/release-s-1-40",
   "codex/release-s-10-36",
   "codex/repeater-app",
+  "codex/rx-tone-menu",
   "codex/rx-tx-antenna-idle-scale",
   "codex/separate-radio-updates",
   "codex/short-version-labels",
@@ -489,10 +501,10 @@
  ],
  "commits": [
   {
-   "sha": "9d339de4e5532556197cb7928fb8ddb07a00c82c",
-   "date": "2026-12-16",
-   "time": 1797457729,
-   "subject": "Release v2.1.4 with lower Single VFO channel names",
+   "sha": "b8dbaa0c9c349a78527e70956d531b287c248cb2",
+   "date": "2026-12-17",
+   "time": 1797505052,
+   "subject": "Prepare SQ3A v2.1.5 and Android 0.2.19",
    "branches": [
     "codex/release-s-1-40"
    ],
@@ -501,24 +513,395 @@
    ],
    "edition": "SQ3A",
    "switches": 33,
-   "fw": "e62b1a5af94b7aae"
+   "fw": "9669f469a7e50317"
   },
   {
-   "sha": "559e4df9c1796b219ad8f00b2fc1254b8129789e",
-   "date": "2026-12-16",
-   "time": 1797457185,
-   "subject": "Honor hidden channel tags in Single VFO",
+   "sha": "53eb3025ed5156f3f1b339ff2f14a5bb80c93884",
+   "date": "2026-12-17",
+   "time": 1797504782,
+   "subject": "ui: enable standby battery status by default",
+   "branches": [
+    "codex/idle-status-strip"
+   ],
+   "tips": [
+    "codex/idle-status-strip"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "def5061e66df8aa0"
+  },
+  {
+   "sha": "26ee4ea1211a43651cb14a1363eb72c43552d233",
+   "date": "2026-12-17",
+   "time": 1797503968,
+   "subject": "Verify DTMF reception with first-install defaults",
+   "same": "2a485b833496ea5d6ba129cf0590eb1a4daaa343",
+   "fw": "9669f469a7e50317",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "40a60ee08dba49c9042533ed49020673be3268e2",
+   "date": "2026-12-17",
+   "time": 1797503854,
+   "subject": "ui: show standby information on the message bar",
+   "branches": [
+    "codex/idle-status-strip"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "219308f420c42215"
+  },
+  {
+   "sha": "d46abb0ecb36047eaa44c7b0667486efcb8d76fe",
+   "date": "2026-12-17",
+   "time": 1797503787,
+   "subject": "Keep APRS diagnostics running alongside RX capture",
+   "same": "2a485b833496ea5d6ba129cf0590eb1a4daaa343",
+   "fw": "9669f469a7e50317",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "2a485b833496ea5d6ba129cf0590eb1a4daaa343",
+   "date": "2026-12-17",
+   "time": 1797503544,
+   "subject": "Disable DTMF receive by default on fresh installs",
    "branches": [
     "codex/release-s-1-40"
    ],
    "edition": "SQ3A",
    "switches": 33,
-   "fw": "71441974203239cb"
+   "fw": "9669f469a7e50317"
   },
   {
-   "sha": "69bf59570ffb8142d5a16bda55563b637aaf864c",
-   "date": "2026-12-16",
-   "time": 1797456595,
+   "sha": "46da3b092ea3a7a432b83cafbf82e68087d1c572",
+   "date": "2026-12-17",
+   "time": 1797503195,
+   "subject": "Keep Large Names steady while Multiwatch scans",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "3ce6945c636d0434"
+  },
+  {
+   "sha": "d60a1929480ea327428579583742e58bbc6cbf9e",
+   "date": "2026-12-17",
+   "time": 1797502739,
+   "subject": "Center submenu value text vertically",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "9c50ccae3976d17d"
+  },
+  {
+   "sha": "c444ca47a7e5c0d416c80c9a7e16f0e485280020",
+   "date": "2026-12-17",
+   "time": 1797502581,
+   "subject": "Fit one more item in radio submenus",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "b44313ff737b4427"
+  },
+  {
+   "sha": "9caeca874f04d490d45c798ef1ea48763238ebe0",
+   "date": "2026-12-17",
+   "time": 1797502248,
+   "subject": "Redesign the radio menu and add flashlight options",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "d78f8e967b04ccc7"
+  },
+  {
+   "sha": "7a0419bf357ad3c6c17a05c8a601abd1933f97c7",
+   "date": "2026-12-17",
+   "time": 1797501511,
+   "subject": "Add accent-insensitive radio menu search",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "be8a815dee521ad6"
+  },
+  {
+   "sha": "048c874967cf83c80e5353fcb53d2c086c3c0db8",
+   "date": "2026-12-17",
+   "time": 1797500903,
+   "subject": "Group Multiwatch settings and resume timed pauses",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "e4540aa05d755e5b"
+  },
+  {
+   "sha": "f16b0a5efcb3a011e42f3a8dfcd0e59a1417d2f7",
+   "date": "2026-12-17",
+   "time": 1797499714,
+   "subject": "menu: keep footer text steady when showing the save icon",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "b5f3fd28b03cfc52"
+  },
+  {
+   "sha": "407482a0eab8f2cf2ba9befdada4bcc83b44a988",
+   "date": "2026-12-17",
+   "time": 1797499402,
+   "subject": "menu: put Wygl\u00c4\u2026d VFO first in Appearance",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "c04934f76f1d433d"
+  },
+  {
+   "sha": "1d74449888c941622364d47d054ccf88cff26eaa",
+   "date": "2026-12-17",
+   "time": 1797499172,
+   "subject": "web: remove the caption below the home page radios",
+   "same": "737cf50764e37162fc963666ca074f7c813dab1a",
+   "fw": "522b651b77641614",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "2b96502cd7f5311807072bbb1501812fc9eddd1a",
+   "date": "2026-12-17",
+   "time": 1797499013,
+   "subject": "web: organize diagnostics around live measurements",
+   "same": "737cf50764e37162fc963666ca074f7c813dab1a",
+   "fw": "522b651b77641614",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "961b84c68b28511b1564e6ddbb762fe047242ea4",
+   "date": "2026-12-17",
+   "time": 1797498572,
+   "subject": "web: show add-on changes in the full-screen transfer view",
+   "same": "737cf50764e37162fc963666ca074f7c813dab1a",
+   "fw": "522b651b77641614",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "a574e9068c04ea517d5b2b0aca218bcef1655873",
+   "date": "2026-12-17",
+   "time": 1797498320,
+   "subject": "Align add-on card actions in a consistent footer",
+   "same": "737cf50764e37162fc963666ca074f7c813dab1a",
+   "fw": "522b651b77641614",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "737cf50764e37162fc963666ca074f7c813dab1a",
+   "date": "2026-12-17",
+   "time": 1797498049,
+   "subject": "Track cable radio presence and identity in the programmer",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "522b651b77641614"
+  },
+  {
+   "sha": "adb6acf422384ab228f2b7ec41f85f7a7e0ea482",
+   "date": "2026-12-17",
+   "time": 1797496740,
+   "subject": "Switch website themes with a header icon",
+   "same": "52fd6718ef902498aa8994d4ba68c3da3c48eda7",
+   "fw": "5d225764c90f79a3",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "4c463778f16c771466073947bc3e347b33702d8e",
+   "date": "2026-12-17",
+   "time": 1797496544,
+   "subject": "Add portable radio backups and restore",
+   "same": "52fd6718ef902498aa8994d4ba68c3da3c48eda7",
+   "fw": "5d225764c90f79a3",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "52fd6718ef902498aa8994d4ba68c3da3c48eda7",
+   "date": "2026-12-17",
+   "time": 1797495487,
+   "subject": "Organize programmer tools around the radio menu",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "5d225764c90f79a3"
+  },
+  {
+   "sha": "f6665cac551705af3e124b0164e7793341e9dc95",
+   "date": "2026-12-17",
+   "time": 1797494662,
+   "subject": "menu: place RX tone next to TX tone",
+   "branches": [
+    "codex/rx-tone-menu"
+   ],
+   "tips": [
+    "codex/rx-tone-menu"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "1f2c81ce6b4ef433"
+  },
+  {
+   "sha": "4737097c781de6ff6f18740f895e112797268dfe",
+   "date": "2026-12-17",
+   "time": 1797494585,
+   "subject": "fm: mute station seeking and resume after VFO calls",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "e9af260a5f354497"
+  },
+  {
+   "sha": "d0d22a453647587783343e629d92922fc08aa503",
+   "date": "2026-12-17",
+   "time": 1797493341,
+   "subject": "web: show release notes before firmware updates",
+   "same": "9c32abfd8d4e837c33728208a5751ffc450bc439",
+   "fw": "5489c509f44b7db4",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "9c32abfd8d4e837c33728208a5751ffc450bc439",
+   "date": "2026-12-17",
+   "time": 1797492917,
+   "subject": "Show a plain Multiwatch activation message",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "5489c509f44b7db4"
+  },
+  {
+   "sha": "d00de412e47e1df613d5a0a2353a126853397aef",
+   "date": "2026-12-17",
+   "time": 1797492690,
+   "subject": "Remove duplicate radio tools from the cable installer",
+   "same": "ff1d19ca0ec0180e5be8f307b80731893a90dff5",
+   "fw": "a480775263f7f0eb",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "6c70b20a1ded5f8db59f669e46f70f2a7bc7819d",
+   "date": "2026-12-17",
+   "time": 1797492467,
+   "subject": "Center the cable installer entry and show its risks",
+   "same": "ff1d19ca0ec0180e5be8f307b80731893a90dff5",
+   "fw": "a480775263f7f0eb",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "ff1d19ca0ec0180e5be8f307b80731893a90dff5",
+   "date": "2026-12-17",
+   "time": 1797492218,
+   "subject": "Organize the radio menu and group related settings",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "a480775263f7f0eb"
+  },
+  {
+   "sha": "3fba6c23ba973d149da0ce60752a2bd2ca33180a",
+   "date": "2026-12-17",
+   "time": 1797491105,
+   "subject": "Start firmware updates directly from the connection notice",
+   "same": "652fd21e881b06d7362382d242809387a820bad2",
+   "fw": "bee1f99ed417d7e0",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "9dcccc08f08944431aea7fe3d0f107e74cca563c",
+   "date": "2026-12-17",
+   "time": 1797490711,
+   "subject": "Offer PWA installation on the home page",
+   "same": "652fd21e881b06d7362382d242809387a820bad2",
+   "fw": "bee1f99ed417d7e0",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "652fd21e881b06d7362382d242809387a820bad2",
+   "date": "2026-12-17",
+   "time": 1797488433,
+   "subject": "Add selectable LED and sound battery alerts",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "bee1f99ed417d7e0"
+  },
+  {
+   "sha": "5a09008710be9c890fa91895e06790f8bed02084",
+   "date": "2026-12-17",
+   "time": 1797488008,
+   "subject": "Show V/M mode confirmations and plain zone names",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "52cdd2230e46bc03"
+  },
+  {
+   "sha": "21027a79ee2014e06a722f2f9465a99d7a2c815a",
+   "date": "2026-12-17",
+   "time": 1797487639,
    "subject": "Update firmware release labels",
    "branches": [
     "gh-pages"
@@ -530,12 +913,52 @@
    "fw": "44136fa355b3678a"
   },
   {
+   "sha": "6424a57bb8c1c75666dd0fea7d2ab6c1b40bc7c0",
+   "date": "2026-12-17",
+   "time": 1797487559,
+   "subject": "Present archived v1.2.1 firmware as S.1.51",
+   "same": "9d339de4e5532556197cb7928fb8ddb07a00c82c",
+   "fw": "e62b1a5af94b7aae",
+   "switches": 33,
+   "edition": "SQ3A"
+  },
+  {
+   "sha": "9d339de4e5532556197cb7928fb8ddb07a00c82c",
+   "date": "2026-12-16",
+   "time": 1797457907,
+   "subject": "Release v2.1.4 with lower Single VFO channel names",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "e62b1a5af94b7aae"
+  },
+  {
+   "sha": "559e4df9c1796b219ad8f00b2fc1254b8129789e",
+   "date": "2026-12-16",
+   "time": 1797457185,
+   "subject": "Honor hidden channel tags in Single VFO",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "71441974203239cb"
+  },
+  {
    "sha": "a9f94ea5f636e627a84c8c7c38790f7c1b1224a9",
    "date": "2026-12-16",
    "time": 1797456545,
    "subject": "Present recent firmware releases as v2.1",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu"
    ],
    "edition": "SQ3A",
    "switches": 33,
@@ -547,7 +970,9 @@
    "time": 1797455028,
    "subject": "release: SQ3A S.1.2.4",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu"
    ],
    "edition": "SQ3A",
    "switches": 33,
@@ -559,11 +984,27 @@
    "time": 1797454631,
    "subject": "Set the SQ3A first-install preference profile",
    "branches": [
-    "codex/release-s-1-40"
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu"
    ],
    "edition": "SQ3A",
    "switches": 33,
    "fw": "e6c9b0a352bdb0b4"
+  },
+  {
+   "sha": "cd65511ee851d745c512691b00b7e79f413995f9",
+   "date": "2026-12-16",
+   "time": 1797454146,
+   "subject": "fix(radio): draw weak signal meter history immediately",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "e4fd898d8ac4dce5"
   },
   {
    "sha": "2c75408e20585fd3c456f59714a31f3b5ad9ed5f",
@@ -586,7 +1027,9 @@
    "time": 1797452819,
    "subject": "release: SQ3A S.1.2.3",
    "branches": [
+    "codex/idle-status-strip",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-web-layout"
    ],
    "edition": "SQ3A",
@@ -594,12 +1037,29 @@
    "fw": "18af8af6a93a4aa1"
   },
   {
+   "sha": "86378ce338a8dabf0a3dd3070607b35afc9f1907",
+   "date": "2026-12-16",
+   "time": 1797452721,
+   "subject": "fix(radio): consume the key that wakes the display",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "ddf695767826088e"
+  },
+  {
    "sha": "8fd6eb82f5f22270dd5a4cab2c8833f8207dd9d0",
    "date": "2026-12-16",
    "time": 1797451898,
    "subject": "docs: name the S.1.2.2 release in both languages",
    "branches": [
+    "codex/idle-status-strip",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-web-layout"
    ],
    "edition": "SQ3A",
@@ -607,12 +1067,74 @@
    "fw": "147cb732bf9b91fe"
   },
   {
+   "sha": "ebf553a80f56fba4d5fdfd5dc57fa52f9578fb8a",
+   "date": "2026-12-16",
+   "time": 1797451434,
+   "subject": "release: SQ3A S.1.2.2 and Android 0.2.18",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "147cb732bf9b91fe"
+  },
+  {
+   "sha": "1ad7564f37d4110c584da9c6df210caa19ab6ce7",
+   "date": "2026-12-16",
+   "time": 1797451264,
+   "subject": "Restore the signal meter graph and repair FM controls",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "576e53e373ab9b43"
+  },
+  {
+   "sha": "0bbc6a06a0bab02642063bbcf051bbf9b552424c",
+   "date": "2026-12-16",
+   "time": 1797449685,
+   "subject": "fix(radio): unify the signal meter and its catalogue entry",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 32,
+   "fw": "3eb9c4f38b4db4be"
+  },
+  {
    "sha": "54e2dd9f0739c74a7979999b164f540c8956f372",
    "date": "2026-12-16",
    "time": 1797447319,
    "subject": "Release SQ3A S.1.2.1",
    "branches": [
+    "codex/idle-status-strip",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "be42d22b9367eedc"
+  },
+  {
+   "sha": "f68dbac85e767b6b76f693f4f751cac8427b3191",
+   "date": "2026-12-16",
+   "time": 1797447021,
+   "subject": "Document first-boot shortcuts and restore the digit 4 meter",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-web-layout"
    ],
    "edition": "SQ3A",
@@ -635,14 +1157,46 @@
    "fw": "58bbb752524b34d4"
   },
   {
+   "sha": "b6d3d7dbf427c846fa9264485f9cfb62893e5fad",
+   "date": "2026-12-16",
+   "time": 1797446520,
+   "subject": "Gate moved radio tools on shelf support",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "87002d66b0dab8b4"
+  },
+  {
+   "sha": "30569bd44a4e7d3f056a0e19984123a6cc27f3f1",
+   "date": "2026-12-16",
+   "time": 1797446326,
+   "subject": "Prepare SQ3A 1.2.1 with external radio add-ons",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "00e2789e37c07d23"
+  },
+  {
    "sha": "2fb0d1fc8d3c2e11a2781e8be6d8f04cfafbb967",
    "date": "2026-12-16",
    "time": 1797446269,
    "subject": "web: show the Baofeng MINI-5 alongside the UV-5R Mini",
    "branches": [
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-web-layout"
    ],
    "tips": [
@@ -683,15 +1237,49 @@
    "fw": "58bbb752524b34d4"
   },
   {
+   "sha": "2d8d455512c985f5139719939a148951cef3c1a4",
+   "date": "2026-12-16",
+   "time": 1797444950,
+   "subject": "radio: align the two VFO panels vertically",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-visit-statistics",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "5db310b1a4975e80"
+  },
+  {
+   "sha": "a933c0cc6d606181011b268cf9a38733e8b3317e",
+   "date": "2026-12-16",
+   "time": 1797444518,
+   "subject": "radio: keep the signal meter on the heard channel",
+   "branches": [
+    "codex/idle-status-strip",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-visit-statistics",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "c39da90a75d4c55b"
+  },
+  {
    "sha": "adeaac6b553d20ecccf9d391a0da99137a8a93bc",
    "date": "2026-12-16",
    "time": 1797443329,
    "subject": "radio: preserve menu positions and verify receive preferences",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -700,15 +1288,93 @@
    "fw": "58bbb752524b34d4"
   },
   {
+   "sha": "0fafff45f2b33898a67c586e7d605a631442d217",
+   "date": "2026-12-16",
+   "time": 1797443096,
+   "subject": "radio: add receive tuning and live squelch diagnostics",
+   "branches": [
+    "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-visit-statistics",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "591e4376c8af6fd7"
+  },
+  {
+   "sha": "6d6836063e14fc12342fb2b4a39bc6fd4f47457f",
+   "date": "2026-12-16",
+   "time": 1797441288,
+   "subject": "Make the short star press configurable",
+   "branches": [
+    "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-visit-statistics",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "3ae25b05c258ed0b"
+  },
+  {
+   "sha": "5a9e1cf5e463df33871d1e929389d3b17c5e4be6",
+   "date": "2026-12-16",
+   "time": 1797440546,
+   "subject": "Make the next channel zone assignable to a shortcut",
+   "branches": [
+    "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-visit-statistics",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "363241f226982d66"
+  },
+  {
+   "sha": "a32673c3d6e4bc48ea93cdbba6ec9a92bb9db86a",
+   "date": "2026-12-16",
+   "time": 1797440099,
+   "subject": "Add channel zone switching and alternating frequency labels",
+   "branches": [
+    "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
+    "codex/mini5-hero",
+    "codex/radio-backup",
+    "codex/release-s-1-40",
+    "codex/rx-tone-menu",
+    "codex/uv5r-visit-statistics",
+    "codex/uv5r-web-layout"
+   ],
+   "edition": "SQ3A",
+   "switches": 33,
+   "fw": "fd5f6b7494b61f39"
+  },
+  {
    "sha": "2417dc78c3e1827f9def37a584a23dd2f3e68840",
    "date": "2026-12-16",
    "time": 1797433548,
    "subject": "release: prepare S.1.49",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -723,9 +1389,11 @@
    "subject": "release: prepare S.1.48",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -740,9 +1408,11 @@
    "subject": "release: prepare S.1.47",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -757,9 +1427,11 @@
    "subject": "Use the shared Android programmer and protect firmware updates",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -774,9 +1446,11 @@
    "subject": "release: prepare S.1.46 and Android 0.2.16",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -791,9 +1465,11 @@
    "subject": "release: prepare S.1.45 and Android 0.2.15",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -808,9 +1484,11 @@
    "subject": "release: add VFO power-on modes and radio previews in S.1.44",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -825,9 +1503,11 @@
    "subject": "web: version installer assets for the S.1.43 rollout",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -842,9 +1522,11 @@
    "subject": "release: group display settings and control the TOT tone in S.1.42",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -859,9 +1541,11 @@
    "subject": "release: prepare S.1.41 and Android 0.2.11",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -876,9 +1560,11 @@
    "subject": "release: finish the Polish APRS notes and repeater smoke test",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -893,10 +1579,12 @@
    "subject": "docs: document tall text scale in the app API",
    "branches": [
     "codex/addon-update-fullscreen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -915,9 +1603,11 @@
    "branches": [
     "codex/addon-update-fullscreen",
     "codex/ble-pairing-screen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -936,10 +1626,12 @@
    "branches": [
     "codex/addon-update-fullscreen",
     "codex/ble-pairing-screen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout"
    ],
@@ -955,10 +1647,12 @@
    "branches": [
     "codex/addon-update-fullscreen",
     "codex/ble-pairing-screen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout",
     "codex/website-bug-report"
@@ -978,10 +1672,12 @@
    "branches": [
     "codex/addon-update-fullscreen",
     "codex/ble-pairing-screen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout",
     "codex/website-bug-report"
@@ -999,10 +1695,12 @@
     "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout",
     "codex/website-bug-report"
@@ -1023,10 +1721,12 @@
     "codex/addon-update-fullscreen",
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout",
@@ -1049,10 +1749,12 @@
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout",
@@ -1075,11 +1777,13 @@
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout",
@@ -1102,12 +1806,14 @@
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
     "codex/mw-return-channel",
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout",
@@ -1130,6 +1836,7 @@
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
     "codex/mw-return-channel",
@@ -1137,6 +1844,7 @@
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/uv5r-visit-statistics",
     "codex/uv5r-web-layout",
@@ -1159,6 +1867,7 @@
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
     "codex/mw-return-channel",
@@ -1166,6 +1875,7 @@
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/uv5r-visit-statistics",
@@ -1189,6 +1899,7 @@
     "codex/android-pixel-launcher",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
     "codex/mw-return-channel",
@@ -1196,6 +1907,7 @@
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
@@ -1221,6 +1933,7 @@
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
     "codex/mw-return-channel",
@@ -1228,6 +1941,7 @@
     "codex/radio-backup",
     "codex/release-s-1-40",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
@@ -1253,6 +1967,7 @@
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
     "codex/mw-return-channel",
@@ -1261,6 +1976,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
@@ -1286,6 +2002,7 @@
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
     "codex/mw-return-channel",
@@ -1294,6 +2011,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
@@ -1320,6 +2038,7 @@
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
     "codex/mw-return-channel",
@@ -1328,6 +2047,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
@@ -1355,6 +2075,7 @@
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
     "codex/multiwatch-ptt-b-receive",
@@ -1364,6 +2085,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
@@ -1391,6 +2113,7 @@
     "codex/ble-pairing-reliability",
     "codex/ble-pairing-screen",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1401,6 +2124,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
@@ -1429,6 +2153,7 @@
     "codex/ble-pairing-screen",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1439,6 +2164,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/sq3a-version-labels",
     "codex/standby-black-panel",
@@ -1467,6 +2193,7 @@
     "codex/ble-pairing-screen",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1477,6 +2204,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/sq3a-version-labels",
@@ -1506,6 +2234,7 @@
     "codex/ble-pairing-screen",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1516,6 +2245,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -1547,6 +2277,7 @@
     "codex/boot-screen-build-info",
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1557,6 +2288,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -1589,6 +2321,7 @@
     "codex/boot-screen-project-url",
     "codex/feature-android-download",
     "codex/firmware-update-view",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1599,6 +2332,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -1632,6 +2366,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1642,6 +2377,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -1676,6 +2412,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1686,6 +2423,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -1720,6 +2458,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1730,6 +2469,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -1761,6 +2501,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1771,6 +2512,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -1802,6 +2544,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1812,6 +2555,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -1843,6 +2587,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1853,6 +2598,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -1884,6 +2630,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1894,6 +2641,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -1925,6 +2673,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1935,6 +2684,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -1966,6 +2716,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -1976,6 +2727,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2007,6 +2759,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -2017,6 +2770,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2048,6 +2802,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -2058,6 +2813,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2089,6 +2845,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -2099,6 +2856,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2148,6 +2906,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -2158,6 +2917,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2190,6 +2950,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -2200,6 +2961,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2232,6 +2994,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -2242,6 +3005,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2274,6 +3038,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -2284,6 +3049,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2316,6 +3082,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -2326,6 +3093,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2358,6 +3126,7 @@
     "codex/feature-android-download",
     "codex/firmware-update-view",
     "codex/home-firmware-overview",
+    "codex/idle-status-strip",
     "codex/lcd-standby-sleep",
     "codex/manual-battery-calibration",
     "codex/mini5-hero",
@@ -2368,6 +3137,7 @@
     "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2407,9 +3177,9 @@
     "codex/mw-return-channel",
     "codex/quick-menu",
     "codex/radio-backup",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2449,9 +3219,9 @@
     "codex/mw-return-channel",
     "codex/quick-menu",
     "codex/radio-backup",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2491,9 +3261,9 @@
     "codex/mw-return-channel",
     "codex/quick-menu",
     "codex/radio-backup",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2533,9 +3303,9 @@
     "codex/mw-return-channel",
     "codex/quick-menu",
     "codex/radio-backup",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2575,9 +3345,9 @@
     "codex/mw-return-channel",
     "codex/quick-menu",
     "codex/radio-backup",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
+    "codex/rx-tone-menu",
     "codex/rx-tx-antenna-idle-scale",
     "codex/separate-radio-updates",
     "codex/short-version-labels",
@@ -2617,7 +3387,6 @@
     "codex/mw-return-channel",
     "codex/quick-menu",
     "codex/radio-backup",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
@@ -2659,7 +3428,6 @@
     "codex/mw-return-channel",
     "codex/quick-menu",
     "codex/radio-backup",
-    "codex/release-s-1-40",
     "codex/release-s-10-36",
     "codex/repeater-app",
     "codex/rx-tx-antenna-idle-scale",
@@ -3123,5 +3891,5 @@
    "fw": "2ce0ffac9b43110c"
   }
  ],
- "installer": "9d339de4e5532556197cb7928fb8ddb07a00c82c"
+ "installer": "b8dbaa0c9c349a78527e70956d531b287c248cb2"
 }

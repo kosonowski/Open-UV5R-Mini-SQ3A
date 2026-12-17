@@ -4,19 +4,20 @@ import { androidProgrammer, attachAndroidRadio, AndroidRadioLink, androidAction 
 import { Player } from './lib/audio.js';
 // The other workspace modules share this exact URL and its radio session.
 import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js';
-import * as tools from './tools.js?v=workspace-layout';
-import * as cps from './cps.js?v=workspace-layout';
+import * as tools from './tools.js?v=multiwatch';
+import * as cps from './cps.js?v=cable-presence';
 import * as make from './make.js?v=shared-updates';
 import * as sources from './sources.js?v=shared-updates';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
-import { initRemoteLocale, t } from './lib/remote-locale.js?v=workspace-layout';
+import { initRemoteLocale, t } from './lib/remote-locale.js?v=aprs-capture';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
-import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=0217';
+import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=aprs-capture';
 import { radioDiagnostics } from './lib/radio-diagnostics.js?v=rxdiag';
-import { rxDiagnostics } from './lib/rx-diagnostics.js';
+import { rxDiagnostics } from './lib/rx-diagnostics.js?v=diagnostics-layout';
 import { projectViews } from './lib/site.js';
 import { readConf, readSection, putSetting } from './lib/settings.js';
+import { probeCable, cableIdentity } from './lib/radio-presence.js';
 
 initRemoteLocale();
 cps.start();
@@ -27,6 +28,13 @@ const set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private w
 const importModeKey = 'cps.connect-import';
 const importMode = $('cps-connect-mode');
 const importDialog = $('cps-connect-dialog');
+const cableDialog = $('cable-verify');
+// Leave a gap longer than the radio's five-second serial activity window.
+const CABLE_PROBE_INTERVAL = 6500;
+let cableProbeAt = 0;
+let cableCandidate = null;
+let lastCable = null;
+
 const importNotice = $('cps-connect-state');
 const importProgress = $('cps-connect-progress');
 const importTitle = $('cps-import-title');
@@ -65,7 +73,9 @@ function connectionChoices(open) {
 
 // the compact top bar: the state of the link and one button, Connect or Disconnect
 function connBar() {
-  $('conn').textContent = link ? t(link.ble ? "Connected via Bluetooth" : "Connected via cable") : t(want || nativeConnecting ? "Reconnecting…" : "Not connected");
+  $('conn').textContent = link ? t(link.ble ? "Connected via Bluetooth" : "Radio connected by cable")
+    : t(cableDialog.open ? "Confirm the radio" : want?.kind === 'cable' ? "No connection to the radio"
+      : want || nativeConnecting ? "Reconnecting…" : "Not connected");
   $('conn').classList.toggle('on', !!link);
   $('b-one').textContent = t(link ? "Disconnect" : want || nativeConnecting ? "Cancel" : "Connect");
   $('a-off').textContent = t(link ? "Waiting for version details…" : "Connect the radio");
@@ -121,16 +131,45 @@ async function poll() {
   active = pollBody().finally(() => { polling = false; active = null; });
   return active;
 }
+async function checkCable(radio) {
+  const current = await probeCable(radio, { retry: true });
+  if (radio.radioId !== current.id) throw new TransferMessage(t("The radio on this cable has changed."));
+}
+
+async function verifyCableTarget(radio) {
+  if (link !== radio) throw new TransferMessage(t("the radio went away"));
+  if (!(radio instanceof SerialRemote)) return;
+  try { await checkCable(radio); }
+  catch (error) {
+    setTimeout(() => cableLost(radio), 0);
+    throw error;
+  }
+  if (link !== radio) throw new TransferMessage(t("the radio went away"));
+}
+
+function cableLost(radio) {
+  if (link !== radio || want || awaitingRestart(radio)) return;
+  void recover('cable', radio.port, t("The cable is connected to the computer. Waiting for the radio…"),
+    { resume: true, expected: radio.radioId });
+}
+
 async function pollBody() {
-  if (document.hidden) { await stopStream(); return; }
+  if (!document.hidden && link instanceof SerialRemote && performance.now() - cableProbeAt >= CABLE_PROBE_INTERVAL) {
+    const radio = link;
+    cableProbeAt = performance.now();
+    try { await checkCable(radio); }
+    catch {
+      cableLost(radio);
+      return;
+    }
+  }
+  if (!link || document.hidden) { await stopStream(); return; }
   if (!$('p-diagnostics').hidden) {
     await stopStream();
     const l = link;
     const available = () => link === l && !updating() && !transferLocked() && !radioBusy();
-    if (l && available()) {
-      if (rxTrace.running()) await rxTrace.sample();
-      else if (aprs.running()) await aprs.sample(l, available);
-    }
+    if (l && available() && rxTrace.running()) await rxTrace.sample();
+    if (l && available() && aprs.running()) await aprs.sample(l, available);
     return;
   }
   if ($('p-remote').hidden) { await stopStream(); return; }
@@ -167,27 +206,64 @@ let cpsRaw = null, cpsHeard = false, active = null;
 const radioBusy = () => writingPosition || cps.busy() || !!cpsRaw || tools.busy();
 useRadioBusy(radioBusy);
 function preventReload(event) { event.preventDefault(); event.returnValue = ''; }
-async function cpsBorrow() {
+async function pauseCps() {
   if (!link) throw new TransferMessage(t("Connect at the top to read or write the radio."));
   if (cpsRaw) throw new TransferMessage(t("The CPS already has the cable."));
   if (updating() || transferLocked() || tools.busy()) throw new TransferMessage(t("Wait for the app or system update to finish."));
   const l = link;
+  document.body.classList.add('cps-link');
   window.addEventListener('beforeunload', preventReload);
   clearInterval(timer); timer = null;
   await active;                                // a poll that was already on its way
   await tools.settingsIdle();                  // the settings catalogue uses several consecutive commands
   await l.busy;                                // and a settings or app command
   await stopStream();
+  await verifyCableTarget(l);
   cpsHeard = !!player;
   if (cpsHeard) { listenOff(); try { await l.cmd('audio 0'); } catch { /* it stops by itself */ } }
   if (link !== l) throw new TransferMessage(t("the radio went away"));
+  return l;
+}
+async function lendCps(l) {
+  if (l !== link) throw new TransferMessage(t("the radio went away"));
   const raw = l.lend();
   cpsRaw = raw;
-  document.body.classList.add('cps-link');
   await new Promise(r => setTimeout(r, 60));   // what was still on its way from the line protocol
   await raw.read(0);
   return raw;
 }
+async function cpsBorrow() { return lendCps(await pauseCps()); }
+
+async function recheckCpsTarget(raw) {
+  const radio = raw.link;
+  if (!(radio instanceof SerialRemote)) return raw;
+  raw.release();
+  cpsRaw = null;
+  await verifyCableTarget(radio);
+  return lendCps(radio);
+}
+
+async function portableSession(run) {
+  let awake;
+  try {
+    const radio = await pauseCps();
+    try { awake = await navigator.wakeLock?.request('screen'); } catch { /* not available */ }
+    const rawSession = async fn => {
+      const raw = await lendCps(radio);
+      try { return await fn(raw); }
+      finally {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        raw.release();
+        if (cpsRaw === raw) cpsRaw = null;
+      }
+    };
+    return await run(radio, rawSession);
+  } finally {
+    try { await awake?.release(); } catch { /* released by the browser */ }
+    await cpsRelease();
+  }
+}
+
 async function cpsRelease() {
   window.removeEventListener('beforeunload', preventReload);
   if (cpsRaw) { try { cpsRaw.release(); } catch { /* */ } cpsRaw = null; }
@@ -199,7 +275,12 @@ async function cpsRelease() {
 }
 // what cps.js asks of the page; it has no link of its own
 cps.usePort({
-  state: () => (!link ? 'none' : link.ble ? 'bluetooth' : 'cable'), borrow: cpsBorrow, release: cpsRelease,
+  state: () => (!link ? 'none' : link.ble ? 'bluetooth' : 'cable'), borrow: cpsBorrow, release: cpsRelease, portable: portableSession,
+  restart: async radio => {
+    await restarted(radio, false);
+    return link?.changedCableTarget && !link.confirmedRestart ? null : link;
+  },
+  verifyTarget: verifyCableTarget, recheckWrite: recheckCpsTarget,
   progress: cpsProgress,
 });
 
@@ -302,12 +383,30 @@ async function finishConnection(l, afterUpdate = false) {
   }
 }
 
+async function confirmCableTarget(identity, afterUpdate) {
+  const different = identity === 'different';
+  $('cable-verify-title').textContent = t(different ? "Another radio was detected" : "Confirm the radio on the cable");
+  $('cable-verify-text').textContent = t(different
+    ? "This radio has a different identifier. Connect to it? Read its data before writing the previous radio’s working copy."
+    : afterUpdate ? "Is the cable still connected to the radio that just restarted? Confirm to read the result."
+      : "The firmware does not provide an identifier that can confirm this is the same radio. Connect to the device on the cable?");
+  $('cable-verify-cancel').textContent = t("Cancel");
+  $('cable-verify-connect').textContent = t("Connect");
+  cableDialog.returnValue = '';
+  const closed = new Promise(resolve => cableDialog.addEventListener('close', resolve, { once: true }));
+  cableDialog.showModal();
+  connBar();
+  await closed;
+  return cableDialog.returnValue === 'connect';
+}
+
 async function connect(kind, port = null, recovery = null) {   // a remembered cable port or Bluetooth device skips the picker
   if (connecting) return false;               // a second click while the first still waits for the radio
   connecting = true;
   $('b-cable').disabled = $('b-ble').disabled = true;
   let l = null;
   let chosen = port;
+  let confirmed = false;
   try {
     if (kind === 'ble' && !navigator.bluetooth) throw new TransferMessage(t("this browser has no Web Bluetooth"));
     if (kind === 'cable' && !navigator.serial) throw new TransferMessage(t("this browser has no Web Serial"));
@@ -321,13 +420,53 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
     if (kind === 'ble') {
       if (!port) msg(t("Connecting to the radio via Bluetooth…"));
       await l.open(chosen, () => { if (!port) msg(t("If Windows or your phone asks for a PIN, enter the code shown on the radio.")); }, !!port);
-    } else await l.open(port);
-    l.onEvent = e => log('# ' + e);
-    l.onPic = gotPic;
-    if (!port) msg(kind === 'ble' ? t("Checking the radio’s response…") : t("Waiting…"));
-    if (kind === 'ble') l.stage = 'radio';
-    const pong = await l.cmd('ping', kind === 'ble' && !port ? 10000 : 3000);
-    if (recovery && (want !== recovery || performance.now() >= recovery.until)) {
+    } else {
+      await l.open(port);
+      cableCandidate = l;
+    }
+    let pong;
+    if (kind === 'cable') {
+      let found = await probeCable(l, { timeout: 1250, retry: true });
+      const reconnect = recovery?.kind === 'cable' || lastCable;
+      const expected = recovery ? recovery.expected : lastCable?.id;
+      const currentAttempt = () => cableCandidate === l && (!recovery || want === recovery);
+      if (reconnect && cableIdentity(expected, found.id) !== 'same') {
+        while (currentAttempt()) {
+          confirmed = await confirmCableTarget(cableIdentity(expected, found.id), recovery?.afterUpdate);
+          if (!currentAttempt()) break;
+          if (!confirmed) {
+            if (recovery && want === recovery) want = null;
+            if (recovery?.afterUpdate) cancelRestart();
+            set('last', '');
+            await l.close();
+            msg(t("Not connected"));
+            return false;
+          }
+          const checked = await probeCable(l, { timeout: 1250, retry: true });
+          if (checked.id === found.id) { found = checked; break; }
+          found = checked;
+        }
+      }
+      if (!currentAttempt() || (recovery && !confirmed && performance.now() >= recovery.until)) {
+        await l.close();
+        return false;
+      }
+      if (confirmed) {
+        l.changedCableTarget = true;
+        // A confirmed legacy connection can read back the result. A different radio cannot verify it.
+        l.confirmedRestart = recovery?.afterUpdate && cableIdentity(expected, found.id) !== 'different';
+        if (!l.confirmedRestart) cancelRestart();
+        cps.requireTargetRead();
+      }
+      l.radioId = found.id;
+      lastCable = { id: found.id };
+      cableProbeAt = performance.now();
+      pong = found.pong;
+    } else {
+      const lines = await l.cmd('ping', port ? 3000 : 10000);
+      pong = lines[0] || 'radio';
+    }
+    if (recovery && (want !== recovery || !confirmed && performance.now() >= recovery.until)) {
       await l.close();
       return false;
     }
@@ -337,16 +476,19 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
       l.onClosed = () => { if (link === l && !awaitingRestart(l)) lost(l.dev); };
       keepAwake();
     }
-    set('last', JSON.stringify(kind === 'ble' ? { kind, id: l.dev.id } : { kind, usb: l.port.getInfo?.() }));
-    msg(t("Connected: ") + (pong[0] || 'radio'), 'good');
-    log('> ping  ' + pong.join(' '));
+    set('last', JSON.stringify(kind === 'ble' ? { kind, id: l.dev.id } : { kind, id: l.radioId, usb: l.port.getInfo?.() }));
+    const status = l.changedCableTarget ? t("Radio connected. Read its data before writing from the working copy.")
+      : recovery?.resume ? t("Reconnected to the same radio.") : t("Connected: ") + pong;
+    msg(status, l.changedCableTarget || recovery?.resume ? 'good' : 'good radio-greeting');
+    log('> ping  ' + pong);
     $('b-off').disabled = false;
     $('b-listen').disabled = false;
     document.body.classList.add('linked');
     document.documentElement.classList.add('linked-app');
     pic = null; noPic = noStream = stream = false; stateAt = 0;
     cps.linkChanged();
-    finishConnection(l, recovery?.afterUpdate).catch(e => {
+    if (kind === 'cable' && !timer) timer = setInterval(poll, 200);
+    finishConnection(l, recovery?.afterUpdate || recovery?.resume || l.changedCableTarget).catch(e => {
       if (link === l) msg(transferProblem(e, 'Could not read the radio data. Check the connection and try again.'), 'bad');
     });
   } catch (e) {
@@ -365,15 +507,16 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
       msg(t("Not connected: ") + problem, 'bad');
     }
   } finally {
+    if (cableCandidate === l) cableCandidate = null;
     connecting = false;
     $('b-cable').disabled = $('b-ble').disabled = false;
   }
   return !!link;
 }
 // Reuse the device the page already opened, then wait for its monitor to respond.
-async function recover(kind, device, why, afterUpdate = false, timeout = Infinity) {
+async function recover(kind, device, why, { afterUpdate = false, resume = false, expected = null, timeout = Infinity } = {}) {
   if (want) return;
-  const recovery = { afterUpdate, until: performance.now() + timeout, wake: null };
+  const recovery = { kind, device, afterUpdate, resume, expected, until: performance.now() + timeout, wake: null };
   want = recovery;
   try {
     await disconnect(true);
@@ -384,7 +527,7 @@ async function recover(kind, device, why, afterUpdate = false, timeout = Infinit
         const timer = setTimeout(() => recovery.wake(), Math.min(wait, recovery.until - performance.now()));
         recovery.wake = () => { clearTimeout(timer); recovery.wake = null; resolve(); };
       });
-      if (want !== recovery || link || performance.now() >= recovery.until) break;
+      if (want !== recovery || link || performance.now() >= recovery.until || kind === 'cable' && device.connected === false) break;
       if (!connecting && await connect(kind, device, recovery)) break;
     }
   } finally {
@@ -396,7 +539,13 @@ async function recover(kind, device, why, afterUpdate = false, timeout = Infinit
   }
 }
 const lost = (device, why = t("The radio is out of reach. Looking for it…")) => recover('ble', device, why);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { want?.wake?.(); keepAwake(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  want?.wake?.();
+  cableProbeAt = -CABLE_PROBE_INTERVAL;
+  keepAwake();
+  void poll();
+});
 
 // the phone's own screen stays on while the remote control is open, if asked for; a lock keeps the page from being put to sleep
 let screenLock = null, held = false;
@@ -439,7 +588,9 @@ async function restarted(old, system) {
     if (link === old) msg(t("No answer. Connect again when it shows its main screen."));
     return;
   }
-  await recover(old.ble ? 'ble' : 'cable', old.ble ? old.dev : old.port, t("The radio is restarting…"), true, system ? 120000 : 40000);
+  await recover(old.ble ? 'ble' : 'cable', old.ble ? old.dev : old.port, t("The radio is restarting…"), {
+    afterUpdate: true, expected: old.radioId, timeout: system ? 120000 : 40000,
+  });
 }
 async function disconnect(gone) {
   if (gone !== true) {
@@ -449,6 +600,7 @@ async function disconnect(gone) {
     cancelRestart();
   }
   clearInterval(timer); timer = null;
+  if (cableDialog.open) cableDialog.close('cancel');
   window.removeEventListener('beforeunload', preventReload);
   if (cpsRaw) { try { cpsRaw.release(); } catch { /* */ } cpsRaw = null; }
   cpsHeard = false;
@@ -737,25 +889,24 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 window.addEventListener('hashchange', leaveFocus);
 // After a refresh: the radio from last time again, without asking, unless Disconnect was pressed. Cables are remembered by every
 // browser that has them; Bluetooth radios only by some.
-async function cableAgain(usb) {
-  const ports = await navigator.serial.getPorts();
-  const same = p => { const i = p.getInfo?.() || {}; return i.usbVendorId === usb?.usbVendorId && i.usbProductId === usb?.usbProductId; };
-  const port = ports.find(same);
-  if (!port) return false;
-  msg(t("Connecting to the last radio…"));
-  for (const wait of [0, 1500, 3000]) {        // the tab before may still be letting go of it
-    await new Promise(r => setTimeout(r, wait));
-    if (link || connecting || await connect('cable', port)) return true;
+async function cableAgain(last) {
+  const ports = (await navigator.serial.getPorts()).filter(port => {
+    const info = port.getInfo?.() || {};
+    return info.usbVendorId === last.usb?.usbVendorId && info.usbProductId === last.usb?.usbProductId;
+  });
+  if (ports.length > 1) {
+    msg(t("Choose the cable. More than one matching USB adapter is available."));
+    return;
   }
-  msg(t("The last radio did not answer. Turn it on and press Connect."));
-  return false;
+  if (!ports.length || link || connecting || want) return;
+  await recover('cable', ports[0], t("Looking for the radio from last time…"), { expected: last.id });
 }
 async function again() {
   let last = null;
   try { last = JSON.parse(get('last') ?? (get('radio') ? JSON.stringify({ kind: 'ble', id: get('radio') }) : 'null')); } catch { /* '' */ }
   if (!last || link || connecting || want) return;
   if (last.kind === 'cable' && navigator.serial) {
-    await cableAgain(last.usb);
+    await cableAgain(last);
   } else if (last.kind === 'ble' && navigator.bluetooth) {
     const d = await BleRemote.known(last.id);
     if (d && !link && !connecting) lost(d, t("Looking for the radio from last time…"));
@@ -818,10 +969,22 @@ attachAndroidRadio({
     finishConnection(l, returned).catch(e => msg(transferProblem(e, 'Could not read the radio data. Check the connection and try again.'), 'bad'));
   },
 });
-navigator.serial?.addEventListener('disconnect', async e => {    // the cable is pulled out of the PC, and put back
-  if (link instanceof SerialRemote && e.target === link.port && !awaitingRestart(link)) {
+navigator.serial?.addEventListener('disconnect', async event => {
+  const port = event.port || event.target;
+  if (port === cableCandidate?.port) {
+    cableCandidate = null;
+    if (cableDialog.open) cableDialog.close('cancel');
+  }
+  if (link instanceof SerialRemote && port === link.port && !awaitingRestart(link)) {
     await disconnect(true);
     msg(t("The cable is gone. Plug it in again."));
   }
 });
-navigator.serial?.addEventListener('connect', () => { if (!link && !connecting && /"cable"/.test(get('last') || '')) again().catch(() => {}); });
+navigator.serial?.addEventListener('connect', () => {
+  if (want?.kind === 'cable' && want.device.connected === false) {
+    const recovery = want;
+    want = null;
+    recovery.wake?.();
+  }
+  if (!link && !connecting && /"cable"/.test(get('last') || '')) again().catch(() => {});
+});

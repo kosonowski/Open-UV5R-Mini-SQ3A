@@ -325,40 +325,6 @@
       <pre id="flash-log" class="log"></pre>
     </div>
   </section>
-
-  <section class="step" aria-labelledby="h-tools">
-    <h2 data-i18n="headingTools" id="h-tools" class="label"><span class="n">5</span> Radio tools</h2>
-    <div class="body">
-      <p data-i18n="toolsIntro">These are for a radio that already runs Open-UV5R-Mini. Switch it on normally (no keys held), leave it on the
-        main screen and plug in the cable. They talk to it the same way CHIRP does, at 115200 baud.</p>
-      <h3 data-i18n="pictureTitle" class="sub-h">Power-on picture</h3>
-      <p data-i18n="pictureInfo" class="small">Upload an image or restore a saved 128 × 128 .bin. In SQ3A Edition,
-        select DISPLAY → BOOT SCREEN → PICTURE on the radio to show it at startup. The default screen displays the radio's
-        name and battery voltage. Uploading requires a build with saving enabled.</p>
-      <div class="pic-row">
-        <canvas id="pic" width="128" height="128" class="pic" aria-label="Picture preview"></canvas>
-        <div>
-          <div class="file-row">
-            <label data-i18n="pictureLabel" for="f-pic">Picture<span class="fname">PNG, JPEG, GIF, WebP, .bin</span></label>
-            <input type="file" id="f-pic" accept="image/*,.bin">
-          </div>
-          <label data-i18n="pictureFit" class="ack"><input type="checkbox" id="pic-fit" autocomplete="off"> Fit the whole picture (black bars)
-            instead of filling the screen</label>
-          <div class="actions">
-            <button data-i18n="pictureUpload" id="b-pic-up" type="button" class="primary" disabled>Upload picture</button>
-            <button data-i18n="pictureRead" id="b-pic-read" type="button">Read from radio</button>
-            <button data-i18n="pictureRemove" id="b-pic-off" type="button">No picture</button>
-            <button data-i18n="pictureDownload" id="b-pic-dl" type="button" disabled>Download .bin</button>
-          </div>
-          <progress id="pic-progress" max="1" value="0"></progress>
-          <p id="pic-msg" class="msg"></p>
-        </div>
-      </div>
-      <h3 data-i18n="toolsRemote" class="sub-h">Apps and remote control</h3>
-      <p data-i18n="toolsRemoteInfo" class="small">Add, update and delete apps in <a data-i18n="toolsAppsLink" href="remote.html#apps">Add-ons</a>, or watch the screen and
-        press the keys with the <a data-i18n="toolsRemoteLink" href="remote.html#remote">remote control</a>, over the cable or Bluetooth.</p>
-    </div>
-  </section>
 </main>
 
 <footer class="wrap">
@@ -368,7 +334,7 @@
     (<a href="sdk/LICENSE.jieli">Apache-2.0</a>). Source:
     <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">github.com/MegaTheLEGEND/Open-UV5R-Mini</a>.</p>
 </footer>
-<script type="module" src="app.js?v=serial-diagnosis"></script>
+<script type="module" src="app.js?v=install-steps"></script>
 <script type="module" src="lib/pwa.js"></script>
 </body>
 </html>

@@ -9,12 +9,14 @@ import { fontToGlyphs, drawPreview, drawMenuPreview, CELL_MIN, CELL_MAX, WIDTH_M
 import { updating, hasApp } from './apps.js';
 import { t } from './lib/remote-locale.js';
 import { language, number } from './lib/locale.js';
-import { radioGroups, radioSetting } from './lib/radio-settings-guide.js?v=rxdiag';
+import { settingHelp } from './lib/radio-settings-guide.js?v=multiwatch';
 import { transferProblem } from './lib/transfer-locale.js';
 import { downloadFile } from './lib/android-link.js?v=0217';
-import radioLabels from './lib/radio-labels-pl.js';
+import radioMenu from './lib/radio-menu.js?v=multiwatch';
+import radioLabels from './lib/radio-labels-pl.js?v=multiwatch';
 
 const $ = id => document.getElementById(id);
+const programmerBusy = () => document.body.classList.contains('cps-link');
 let link = null, conf = null, visible = false, loading = null, pic = null, job = false;
 let backgroundSettings = null;
 let openBeforeSearch = null;
@@ -39,9 +41,8 @@ function pretty(name) {
 }
 
 const searchText = text => text.toLocaleLowerCase(language).normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/ł/g, 'l');
-const optionKey = row => row.name + ':' + row.a;
+const optionKey = row => row.id + ':' + row.name + ':' + row.a;
 const isToggle = row => row.kind === 'list' && row.a === 2 && row.value === (row.b ? 'ON' : 'OFF');
-const local = (pl, en) => language === 'pl' ? pl : en;
 
 function fillSelect(select, r, choices) {
   const entries = choices.map((name, i) => new Option(radioLabel(name), i));
@@ -117,66 +118,104 @@ function rowEl(sec, r, help) {
   return d;
 }
 
+function unavailableSetting(name, reason) {
+  const title = pretty(name);
+  const row = el('div', 'set set-unavailable');
+  const label = el('label', 'set-name', title);
+  const field = el('button', '', reason);
+  field.disabled = true;
+  field.type = 'button';
+  label.append(field);
+  row.append(label);
+  row.dataset.search = searchText(name + ' ' + title);
+  return row;
+}
+
+const menuSections = new Map(radioMenu);
+const nestedSections = new Set(['BUTTON MAP', 'RX ADVANCED']);
+const menuOrder = new Map(radioMenu.flatMap(([section, rows]) => rows.map(([name]) => [name, section])));
+const formerSections = { DISPLAY: 'APPEARANCE', RX: 'RECEIVE', TX: 'TRANSMIT' };
+
 function renderSettings() {
   const panel = $('s-rows');
-  const focus = document.activeElement?.id;
-  const current = new Map([...panel.querySelectorAll('.set-group')].map(card => [card.dataset.group, card]));
-  const rows = new Map(radioGroups.map(([key]) => [key, []]));
-  for (const section of conf.sections) {
+  const focused = document.activeElement?.id;
+  const open = new Set([...panel.querySelectorAll('details[open]')].map(card => card.dataset.group));
+  const rows = new Map(radioMenu.map(([section]) => [section, new Map()]));
+  for (const section of conf?.sections || []) {
     for (const row of section.rows) {
-      const { group, help } = radioSetting(row.name, section.name, language);
-      rows.get(group).push(rowEl(section, row, help));
+      const key = menuOrder.get(row.name) || formerSections[section.name] || section.name;
+      if (!rows.has(key)) rows.set(key, new Map());
+      rows.get(key).set(row.name, { section, row });
     }
   }
-  const hasSettings = [...rows.values()].some(list => list.length);
-  $('s-find').hidden = !hasSettings;
-  $('s-empty').hidden = hasSettings;
-  for (const [key, pl, en, infoPl, infoEn] of radioGroups) {
-    const list = rows.get(key);
-    let card = current.get(key);
-    if (!list.length && !card) continue;
-    if (!card) {
-      card = el('details', 'set-group');
-      card.dataset.group = key;
-      const summary = el('summary', 'set-group-summary');
-      const heading = el('span', 'set-group-label');
-      const title = local(pl, en), info = local(infoPl, infoEn);
-      card.dataset.search = searchText(title);
-      heading.append(el('strong', '', title), el('small', '', info));
-      summary.append(heading, el('span', 'set-group-count'));
-      card.append(summary, el('div', 'set-group-rows'));
-      const column = $('s-' + (['channel', 'receive', 'watch', 'transmit'].includes(key) ? 'operation' : 'device'));
-      const next = radioGroups.slice(radioGroups.findIndex(group => group[0] === key) + 1)
-        .map(([k]) => current.get(k)).find(candidate => candidate?.parentElement === column);
-      column.insertBefore(card, next || null);
+
+  const liveRow = ({ section, row }) => rowEl(section, row, settingHelp(row.name, language));
+  function cardFor(section) {
+    const card = el('details', 'set-group');
+    card.dataset.group = section;
+    card.open = open.has(section);
+    const summary = el('summary', 'set-group-summary');
+    const title = section === 'RECEIVE' ? t("Reception") : pretty(section);
+    card.dataset.search = searchText(section + ' ' + title);
+    summary.append(el('strong', '', title), el('span', 'set-group-count'));
+    const body = el('div', 'set-group-rows');
+    const actual = rows.get(section);
+    if (section === 'APPS') {
+      const linkRow = el('div', 'set');
+      const apps = el('a', 'button', t("Manage add-ons"));
+      apps.href = '#apps';
+      linkRow.dataset.search = searchText(t("Manage add-ons"));
+      linkRow.append(apps);
+      body.append(linkRow);
     }
-    card.lastElementChild.replaceChildren(...list);
+    if (section === 'ABOUT') body.append(unavailableSetting('ABOUT', t("On the radio only")));
+    for (const [name, onRadio] of menuSections.get(section) || []) {
+      if (nestedSections.has(name)) {
+        const child = cardFor(name);
+        child.classList.add('set-nested');
+        body.append(child);
+      } else {
+        const entry = actual.get(name);
+        body.append(entry ? liveRow(entry) : unavailableSetting(name, onRadio ? t("On the radio only")
+          : link ? (conf ? t("Unavailable on this radio") : t("The device has not reported this setting")) : t("Connect the radio")));
+      }
+    }
+    const known = new Set((menuSections.get(section) || []).map(([name]) => name));
+    for (const [name, entry] of actual) if (!known.has(name)) body.append(liveRow(entry));
+    card.append(summary, body);
+    return card;
   }
+  panel.replaceChildren(...[...rows.keys()].filter(section => !nestedSections.has(section)).map(cardFor));
   filterSettings();
-  const previous = focus?.startsWith('set-') ? $(focus) : null;
+  const previous = focused?.startsWith('set-') ? $(focused) : null;
   if (previous?.getClientRects().length) previous.focus({ preventScroll: true });
 }
 
 function filterSettings() {
-  const words = searchText($('s-search').value.trim()).split(/\s+/).filter(Boolean);
-  const cards = [...$('s-rows').querySelectorAll('.set-group')];
+  const words = searchText($('s-search').value.trim()).split(/\\s+/).filter(Boolean);
+  const root = $('s-rows');
   if (words.length && !openBeforeSearch) {
-    openBeforeSearch = new Set(cards.filter(card => card.open).map(card => card.dataset.group));
+    openBeforeSearch = new Set([...root.querySelectorAll('details[open]')].map(card => card.dataset.group));
   }
-  let matches = 0;
-  for (const card of cards) {
+  function filterCard(card, parent = '') {
     let count = 0;
+    const context = parent + ' ' + card.dataset.search;
     for (const row of card.lastElementChild.children) {
-      const text = card.dataset.search + ' ' + row.dataset.search;
-      row.hidden = !words.every(word => text.includes(word));
-      if (!row.hidden) count++;
+      if (row.matches('.set-group')) {
+        count += filterCard(row, context);
+      } else {
+        const text = context + ' ' + row.dataset.search;
+        row.hidden = !words.every(word => text.includes(word));
+        if (!row.hidden) count++;
+      }
     }
     card.hidden = !count;
     if (words.length) card.open = !!count;
     else if (openBeforeSearch) card.open = openBeforeSearch.has(card.dataset.group);
     card.querySelector('.set-group-count').textContent = number.format(count);
-    matches += count;
+    return count;
   }
+  const matches = [...root.children].reduce((count, card) => count + filterCard(card), 0);
   if (!words.length) openBeforeSearch = null;
   $('s-results').textContent = words.length ? t("Matching settings: {0}", number.format(matches)) : '';
   $('s-no-match').hidden = !words.length || !!matches;
@@ -198,12 +237,11 @@ async function fillOptions(l) {
 }
 
 async function load() {
-  if (!link || link.lent || loading === link || !visible) return;
+  if (!link || link.lent || programmerBusy() || loading === link || job || !visible) return;
   if (updating()) return msg(t("Wait for the update."));
   const l = link;
   loading = l;
   $('s-off').hidden = true;
-  $('s-controls').hidden = false;
   $('s-again').disabled = true;
   msg(t("Reading the settings…"));
   try {
@@ -214,11 +252,15 @@ async function load() {
     }
     if (link !== l) return;
     conf = c;
+    $('s-empty').hidden = c.sections.some(section => section.rows.length);
     renderSettings();
     $('s-nosave').hidden = c.save;
     $('boot').hidden = !c.boot;
     $('fonts').hidden = !(c.font > 0);
-    if (c.font > 0) readSlots();
+    $('radio-peripherals-off').hidden = true;
+    $('radio-peripherals-empty').hidden = !!(c.boot || c.font || hasApp(27));
+    if (c.font > 0) await readSlots();
+    if (link !== l) return;
     $('s-old').hidden = true;
     $('s-off').hidden = true;
     await fillOptions(l);
@@ -226,6 +268,9 @@ async function load() {
   } catch (e) {
     if (link === l) {
       $('s-old').hidden = !(e instanceof NoSettings);
+      $('radio-peripherals-off').hidden = true;
+      $('radio-peripherals-empty').hidden = !!(conf?.boot || conf?.font || hasApp(27));
+      if (!conf) renderSettings();
       msg(e instanceof NoSettings ? '' : t("Not read: ") + transferProblem(e, 'The radio settings could not be read.'), 'bad');
     }
   } finally {
@@ -261,18 +306,25 @@ async function reread(l, sections) {
 async function put(sec, r, value) {
   const l = link;
   if (!l || !conf) return;
-  if (updating() || job || loading === l) { renderSettings(); return msg(t("Wait for the transfer."), 'bad'); }
+  if (updating() || job || loading === l || programmerBusy()) { renderSettings(); return msg(t("Wait for the transfer."), 'bad'); }
+  job = true;
   try {
     const now = await putSetting(l, r.id, value);
     if (link !== l || !conf) return;
+    if (!now) throw new Error(t("The radio did not confirm the change."));
     msg([pretty(r.name), radioLabel(now?.value ?? t('changed'))].join(' · '), 'good');
     // A/B and receiver changes can affect other values reported for the selected channel.
     await reread(l, ['CHANNEL', 'SCAN'].includes(sec.name)
-      ? conf.sections.filter(section => ['CHANNEL', 'SCAN'].includes(section.name)) : [sec]);
+      ? conf.sections.filter(section => ['CHANNEL', 'SCAN', 'RECEIVE'].includes(section.name))
+      : sec.name === 'RECEIVE' || sec.name === 'RX ADVANCED'
+        ? conf.sections.filter(section => ['RECEIVE', 'RX ADVANCED'].includes(section.name))
+        : [sec]);
   } catch (e) {
     if (link !== l || !conf) return;
     msg(t("{0} not changed: {1}", pretty(r.name), transferProblem(e, 'Check the radio connection and try again.')), 'bad');
     renderSettings();
+  } finally {
+    job = false;
   }
 }
 
@@ -300,7 +352,7 @@ $('bt-file').addEventListener('change', () => choose().catch(() => pmsg(t("That 
 $('bt-fit').addEventListener('change', () => choose().catch(() => {}));
 async function picJob(what, fn) {
   if (!link || job) return;
-  if (updating()) return pmsg(t("Wait for the update."), 'bad');
+  if (updating() || programmerBusy()) return pmsg(t("Wait for the transfer."), 'bad');
   job = true; buttons();
   pmsg(what + '…'); $('bt-bar').hidden = false; $('bt-bar').value = 0;
   try { await fn(link); } catch (e) { pmsg(e.message, 'bad'); }
@@ -399,7 +451,7 @@ $('ft-file').addEventListener('change', async () => {
 
 async function fontJob(what, fn) {
   if (!link || job) return;
-  if (updating()) return fontMsg(t("Wait for the update."), 'bad');
+  if (updating() || programmerBusy()) return fontMsg(t("Wait for the transfer."), 'bad');
   job = true; buttons();
   fontMsg(what + '…'); $('ft-bar').hidden = false; $('ft-bar').value = 0;
   try { await fn(link); } catch (e) { fontMsg(e.message, 'bad'); }
@@ -544,7 +596,7 @@ function fmsg(t, kind = '') { $('fmsg').textContent = t; $('fmsg').className = '
 $('fh-form').addEventListener('submit', async e => {
   e.preventDefault();
   const k = $('fh-key').value.replace(/[\s:]/g, ''), l = link;
-  if (!l || job) return;
+  if (!l || job || programmerBusy()) return;
   if (!/^[0-9a-f]{40}$/i.test(k)) return fmsg(t("A key is 40 digits, 0-9 and A-F (this is {0}).", k.length), 'bad');
   try {
     if (!/\bapp FIND_HUB\b/.test((await l.cmd('state')).join(' '))) return fmsg(t("Open FIND HUB on the radio first."), 'bad');
@@ -558,14 +610,17 @@ $('s-again').addEventListener('click', scheduleSettings);
 
 // --- remote.js
 export const busy = () => job;
-export function connected(l) { link = l; conf = null; scheduleSettings(); }
+export function connected(l) {
+  link = l;
+  conf = null;
+  if (visible) renderSettings();
+  scheduleSettings();
+}
 export function disconnected() {
   link = conf = null;
   opts.clear();
-  $('s-operation').replaceChildren();
-  $('s-device').replaceChildren();
   $('s-search').value = '';
-  $('s-controls').hidden = $('s-find').hidden = $('s-empty').hidden = $('s-no-match').hidden = true;
+  $('s-empty').hidden = $('s-no-match').hidden = true;
   $('s-results').textContent = '';
   openBeforeSearch = null;
   $('boot').hidden = $('fonts').hidden = $('fh').hidden = $('s-old').hidden = $('s-nosave').hidden = true;
@@ -577,7 +632,9 @@ export function disconnected() {
   $('ft-for').value = 'name';
   $('ft-menu-pic').hidden = true;
   fillLimits();
-  $('s-off').hidden = false;
+  $('s-off').hidden = $('radio-peripherals-off').hidden = false;
+  $('radio-peripherals-empty').hidden = true;
+  if (visible) renderSettings();
   $('s-again').disabled = true;
   msg('');
   fmsg('');
@@ -587,5 +644,6 @@ export function disconnected() {
 export function shown(on) {
   visible = on;
   $('fh').hidden = !link || !hasApp(27);
+  if (on && !conf) renderSettings();
   if (on && link && !conf) scheduleSettings();
 }

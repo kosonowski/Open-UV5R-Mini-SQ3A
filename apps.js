@@ -19,7 +19,7 @@ import { preparationProgress, TransferMessage, transferProblem } from './lib/tra
 import { language, number } from './lib/locale.js';
 import { catalogue, updates, warnings } from './lib/catalog-pl.js?v=meter-v2';
 import './lib/screenshot-preview.js';
-import { transferScreen } from './lib/transfer-screen.js?v=addon-progress';
+import { transferScreen } from './lib/transfer-screen.js?v=addon-fullscreen';
 
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
@@ -193,9 +193,12 @@ const newsLines = (x, locale = language) => {
   const n = appNews(displayApp(x, locale), x.mod?.ver || 0, x.app.ver || 0x100);
   return n.length || !x.move ? n : [textIn(locale, 'goes to the external flash')];
 };
+function systemNewsOf(p, locale = language) {
+  return p.system && p.h && p.then ? systemNews(p.h.time, p.then.time).map(s => textIn(locale, s)) : [];
+}
 function newsOf(p, locale = language) {
   const tr = source => textIn(locale, source);
-  const n = p.system && p.h && p.then ? systemNews(p.h.time, p.then.time).map(s => tr(s)) : [];
+  const n = systemNewsOf(p, locale);
   for (const x of p.ups) for (const line of newsLines(x, locale)) n.push(`${displayApp(x, locale).title}: ${line}`);
   const quiet = p.ups.filter(x => !newsLines(x, locale).length);
   if (quiet.length) n.push(tr(quiet.length === p.ups.length ? 'Apps: ' : 'Also: ') +
@@ -203,11 +206,42 @@ function newsOf(p, locale = language) {
   if (p.system && !n.length) n.push(tr('Fixes and small changes'));
   return n;
 }
-function showNews(n) {
-  $('a-news').textContent = '';
-  $('a-news').append(...n.map(t => el('li', null, t)));
-  $('a-newsbox').hidden = !n.length;
+const selectedRelease = () => own ? null : releaseRef($('a-sysver').value);
+function showNews(target) {
+  const n = systemNewsOf(target);
+  $('a-news').replaceChildren(...n.map(line => el('li', null, line)));
+  $('a-news').hidden = !n.length;
+  $('a-release-open').hidden = !selectedRelease();
+  $('a-newsbox').hidden = $('a-release-open').hidden && !n.length;
 }
+
+async function showReleaseNotes(container, release) {
+  const status = el('p', 'small', t('Loading release notes…'));
+  status.setAttribute('role', 'status');
+  container.replaceChildren(status);
+  container.scrollTop = 0;
+  try {
+    const response = await fetch(BASE + 'changelog.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('changelog: ' + response.status);
+    const releases = await response.json();
+    const notes = releases.find(row => row.tag === release.tag)?.notes?.[language];
+    if (notes?.body?.trim()) {
+      // The site build renders this HTML from the repository's changelog.
+      if (status.parentElement === container) container.innerHTML = notes.body;
+    } else {
+      status.textContent = t('No change list is available for this release.');
+    }
+  } catch {
+    status.textContent = t('Could not load the release notes. Try again.');
+  }
+}
+$('a-release-open').addEventListener('click', () => {
+  const release = selectedRelease();
+  if (!release) return;
+  $('a-release-title').textContent = t('Changes in {0}', versionLabel(release));
+  $('a-release-dialog').showModal();
+  void showReleaseNotes($('a-release-notes'), release);
+});
 const kindOf = () => Object.keys(KINDS).find(k => KINDS[k].kind === have?.kind);
 
 // --- the shelf
@@ -316,7 +350,7 @@ function card(app) {
     }
     c.append(warning);
   }
-  if (acts.childNodes.length) (x.warn || catalogueView === 'list' ? c : b).append(acts);
+  if (acts.childNodes.length) c.append(acts);
   return c;
 }
 
@@ -457,7 +491,7 @@ function render() {
   $('a-every').hidden = !have || free.length < 2;
   $('a-every').disabled = locked;
   $('a-every').textContent = t("Install others ({0})", free.length);
-  showNews(have ? newsOf({ ...target, ups: [] }) : []);
+  showNews(target);
   showAddonUpdates(locked);
   // what waits
   const n = picked.size, adds = [...picked.values()].filter(v => v === 'add').length;
@@ -479,14 +513,14 @@ function systemLine() {
 }
 
 // --- doing things: one at a time, buttons off, the page's other polling stopped
-async function run(hostId, fn) {
+async function run(hostId, fn, { full = true } = {}) {
   if (actionsLocked() || !link || !have) return;
   const session = link, radio = have;
   feedbackIn(hostId);
   document.dispatchEvent(new Event('radio-update-start'));
   busy = true; render();
   const operation = hostId === 'a-system-feedback' ? 'firmware' : 'add-ons';
-  transfer.start(operation === 'firmware' || hostId === 'a-addon-update-feedback', operation);
+  transfer.start(full, operation);
   $('alog').textContent = '';
   $('a-transfer-details').hidden = true;
   msg('');
@@ -508,7 +542,6 @@ async function run(hostId, fn) {
 
 async function menu(session, system, n, label, notes = []) {
   if (session !== link) throw new TransferMessage(t('the radio went away'));
-  transfer.start();
   stage(t('Preparing the transfer…'));
   await askRadio(session, system, n, label, notes);
   if (session !== link) throw new TransferMessage(t('the radio went away'));
@@ -602,7 +635,7 @@ const ownRun = async fn => {
   if (!link || !have) throw new TransferMessage(t("connect a radio first"));
   if (actionsLocked()) throw new TransferMessage(t("something else is being sent"));
   let failed = null;
-  await run('a-app-feedback', async (session, radio) => { try { await fn(session, radio); } catch (e) { failed = e; throw e; } });
+  await run('a-app-feedback', async (session, radio) => { try { await fn(session, radio); } catch (e) { failed = e; throw e; } }, { full: false });
   if (failed) throw failed;
 };
 export const installOwn = (mods, say, progress) => ownRun(async (session, radio) => {
@@ -624,7 +657,7 @@ export const removeOwn = (mod, say) => ownRun(async (session, radio) => {
   say(t("{0} is out. The radio is restarting.", mod.name), 'good');
 });
 
-async function buildSystem(sha = $('a-sysver').value) {
+async function buildSystem(sha) {
   if (own) return own;
   stage(t('Loading firmware sources…'));
   const v = await loadVersion(BASE, index, sha, buildLog);
@@ -705,8 +738,8 @@ async function runningSystem() {
   }
 }
 
-const updateSystem = () => run('a-system-feedback', async (session, radio) => {
-  const image = await buildSystem(), c = compare(radio, image), target = systemTarget();
+const updateSystem = sha => run('a-system-feedback', async (session, radio) => {
+  const image = await buildSystem(sha), c = compare(radio, image), target = systemTarget(sha);
   if (!c.system) { stage(t("The radio has exactly this already."), 'good'); return; }
   if (link !== session) throw new TransferMessage(t('the radio went away'));
   const old = await runningSystem();
@@ -831,8 +864,7 @@ window.addEventListener('pageshow', event => { if (event.persisted) refreshRelea
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshReleases(); });
 window.addEventListener('online', refreshReleases);
 
-// Only show the browser prompt for a known upgrade. Don't open a simultaneous
-// request on the radio or start writing when the user asks to see its details.
+// Offer known upgrades. The update flow asks for confirmation on the radio before writing.
 const notice = $('fw-notice'), addonOffer = $('a-after-system');
 function showAddonOffer() {
   if (!addonOfferSession || addonOfferSession !== link || actionsLocked() || !have) return false;
@@ -858,9 +890,23 @@ function showUpgrade() {
   const compatible = market?.versions.some(v => v.sha === to.sha && split2(v) && v.layout === have.layout);
   $('fw-current').textContent = t('Your firmware version: {0}', versionLabel(from));
   $('fw-latest').textContent = t('Newer release: {0}', versionLabel(to));
-  $('fw-action').textContent = compatible ? t("Review the changes before deciding whether to install.")
-    : t("Use the cable installer for this update.");
-  $('fw-review').onclick = () => {
+  $('fw-action').textContent = compatible ? t('Press MENU on the radio when asked to confirm the update.')
+    : t('Use the cable installer for this update.');
+  const changes = $('fw-changes-toggle'), notes = $('fw-notice-notes');
+  notes.replaceChildren();
+  notes.hidden = true;
+  changes.textContent = t('View changes');
+  changes.setAttribute('aria-expanded', 'false');
+  changes.onclick = () => {
+    notes.hidden = !notes.hidden;
+    changes.textContent = t(notes.hidden ? 'View changes' : 'Hide changes');
+    changes.setAttribute('aria-expanded', !notes.hidden);
+    if (!notes.hidden) void showReleaseNotes(notes, to);
+  };
+  const button = $('fw-review');
+  button.textContent = t(compatible ? 'Install update' : 'Open cable installer');
+  button.onclick = () => {
+    if (compatible && (!link || actionsLocked() || own)) return;
     notice.close();
     if (!compatible) {
       const installer = 'flash.html?lang=' + language;
@@ -869,14 +915,8 @@ function showUpgrade() {
       return;
     }
     renderSystemVersions(to.sha);
-    render();
     location.hash = 'updates';
-    requestAnimationFrame(() => {
-      const area = $('a-system');
-      area.scrollIntoView({ block: 'start' });
-      area.tabIndex = -1;
-      area.focus({ preventScroll: true });
-    });
+    updateSystem(to.sha);
   };
   notice.showModal();
   return true;
@@ -900,7 +940,8 @@ function useInventory(info) {
 }
 
 export async function refreshVisibleAddons() {
-  if (!catalogueVisible || !link || link.lent || busy || restart || connectionSetup || catalogueCheck) return;
+  if (!catalogueVisible || !link || link.lent || document.body.classList.contains('cps-link') ||
+      busy || restart || connectionSetup || catalogueCheck) return;
   const session = link;
   catalogueCheck = session;
   render();
@@ -1038,7 +1079,7 @@ $('a-version').addEventListener('change', e => {
 });
 $('a-read-again').addEventListener('click', refreshVisibleAddons);
 $('a-sysver').addEventListener('change', () => { own = null; $('a-file').value = ''; render(); });
-$('a-sys').addEventListener('click', updateSystem);
+$('a-sys').addEventListener('click', () => updateSystem($('a-sysver').value));
 $('a-file').addEventListener('change', async e => {
   const f = e.target.files[0];
   own = null;

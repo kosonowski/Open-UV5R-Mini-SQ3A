@@ -2,8 +2,8 @@
 // its own tools and files. The data and the cable session are lib/cps.js; this file is the page. There is one connection,
 // the page's at the top: remote.js lends the CPS the cable's raw bytes while it reads or writes (usePort below).
 //
-// Writing is guarded (CPS_SPEC.md): only the five areas lib/cps.js knows are written, only 64-byte blocks that differ
-// from a read taken just before, only after the page shows what will change and the user agrees, and every written
+// Writing is guarded: the codeplug and the portable profile use explicit record ranges from lib/cps.js.
+// Only records that differ are sent after the page shows what will change and the user agrees. Every written
 // block is read back and compared. Calibration (0xF000) is never in reach. The zone table at 0xC000 is the one area
 // whose first block empties a whole sector on the radio, so lib/cps.js sends its blocks as a whole and last.
 
@@ -13,8 +13,16 @@ import { cpsWriteConfirmation, t } from './lib/remote-locale.js';
 import { SOURCE_URL, findRepeaters, planRepeaterImport } from './lib/repeaters.js';
 import { language, number } from './lib/locale.js';
 import { transferProblem } from './lib/transfer-locale.js';
+import {
+  PORTABLE_FORMAT, MAX_BACKUP_SIZE, inspectRadio, readExtendedSettings, planExtendedSettings, writeExtendedSettings,
+  readPortableRecords, portableChanges, readBackupMedia, restoreBackupMedia, backupAddons, packRadioBackup,
+  unpackRadioBackup, planBackupAddons, restoreBackupAddons, verifyBackupAddons,
+} from './lib/radio-backup.js';
 
 const $ = id => document.getElementById(id);
+const BACKUP_BASE = new URL('.', import.meta.url).href;
+let portableFile = null;
+let needsTargetRead = false;
 const WORK = 'cps.work';
 const EMPTY = Cps.blankCodeplug();
 const PANES = ['channels', 'repeaters', 'zones', 'settings', 'dtmf', 'vfo', 'radio', 'file'];
@@ -92,7 +100,8 @@ function saveWork() {
   if (!state.cp) return;
   try {
     localStorage.setItem(WORK, JSON.stringify({ at: now(), draft: dirty(), fromRadio: state.fromRadio,
-      backup: Cps.toBackup(state.cp, 'unsaved') }));
+      backup: Cps.toBackup(state.cp, 'unsaved'), needsTargetRead,
+      baseline: state.fromRadio && state.base && dirty() ? Cps.toBackup(state.base, 'radio') : undefined }));
   } catch { /* a private window, or full */ }
 }
 
@@ -106,7 +115,9 @@ function restoreWork() {
     state.restoredAt = o.at || 0;
     state.restoredDraft = o.draft === true;
     state.fromRadio = o.fromRadio === true;
+    needsTargetRead = o.needsTargetRead === true;
     if (o.draft === false) state.base = Cps.cloneCodeplug(state.cp);
+    else if (state.fromRadio && o.baseline) state.base = Cps.fromBackup(o.baseline);
     // not ready to write: a draft counts once this visit read a radio again or a file was opened (CPS_SPEC.md)
     state.ready = false;
     return true;
@@ -175,10 +186,10 @@ function build() {
   buildChannelsPane();
   buildRepeatersPane();
   buildZonesPane();
-  buildSettingsPane();
   buildDtmfPane();
   buildVfoPane();
   buildFilePane();
+  buildSettingsPane();
   wireBar();
 
   for (const p of PANES) {
@@ -509,7 +520,30 @@ function presetChanged() {
 
 /* --------------------------------------------------------------------------------------- repeater directory */
 
-const repeaters = { rows: null, picked: new Set(), shown: [], loading: false, fromChannels: false };
+const repeaters = { rows: null, picked: new Set(), shown: [], loading: false, fromChannels: false, sort: 'name', direction: 1 };
+const bandNames = { '2m': '2 m', '70cm': '70 cm' };
+const rptShift = row => row.tx ? row.tx - row.rx : null;
+const rptColumns = [
+  ['name', 'Call sign', row => row.name],
+  ['qth', 'Town', row => row.qth || null],
+  ['locator', 'Locator', row => row.locator || null],
+  ['band', 'Band', row => row.band, row => bandNames[row.band]],
+  ['rx', 'RX · MHz', row => row.rx, row => Cps.freqText(row.rx)],
+  ['tx', 'TX · MHz', row => row.tx || null, row => row.tx ? Cps.freqText(row.tx) : '–'],
+  ['shift', 'Shift · MHz', rptShift, row => {
+    const shift = rptShift(row);
+    return shift == null ? '–' : (shift < 0 ? '−' : shift > 0 ? '+' : '') + (shift ? Cps.freqText(Math.abs(shift)) : '0.000');
+  }],
+  ['txTone', 'Transmit tone', row => row.txTone || null, row => row.txTone ? Cps.toneText(row.txTone) : '–'],
+  ['toneBurst', '1750 Hz', row => +row.toneBurst, row => row.toneBurst ? t("Yes") : t("No")],
+  ['status', 'Station status', row => +row.testing, row => t(row.testing ? "Testing" : "Operational")],
+];
+
+function setRepeaterSort(key, direction = key === repeaters.sort ? -repeaters.direction : 1) {
+  repeaters.sort = key;
+  repeaters.direction = direction;
+  renderRepeaterList();
+}
 
 function buildRepeatersPane() {
   $('cps-repeaters').innerHTML = `
@@ -519,6 +553,11 @@ function buildRepeatersPane() {
       </label>
       <label class="cps-field">${esc(t("Band"))}
         <select id="rpt-band"><option value="all">${esc(t("All bands"))}</option><option value="2m">2 m</option><option value="70cm">70 cm</option></select>
+      </label>
+      <label id="rpt-mobile-sort" class="cps-field">${esc(t("Sort by"))}
+        <select id="rpt-sort">${rptColumns.map(([key, label]) => [1, -1].map(direction =>
+          '<option value="' + key + ':' + direction + '">' + esc(t(direction === 1 ? "{0} ↑" : "{0} ↓", t(label))) + '</option>'
+        ).join('')).join('')}</select>
       </label>
       <button id="rpt-cancel" type="button" hidden>${esc(t("Back to channels"))}</button>
     </div>
@@ -531,11 +570,26 @@ function buildRepeatersPane() {
       <button id="rpt-add" class="cps-btn primary" type="button" disabled>${esc(t("Add selected to channels"))}</button>
       <button id="rpt-channels" class="cps-btn" type="button" hidden>${esc(t("Open channels"))}</button>
     </div>
-    <div id="rpt-list" class="cps-rpt-list" role="group" aria-label="${esc(t("Search results"))}"></div>
+    <div class="cps-rpt-list" role="region" aria-label="${esc(t("Search results"))}" tabindex="0">
+      <table id="rpt-table" class="cps-rpt-table" aria-label="${esc(t("Search results"))}" hidden>
+        <thead><tr>
+          <th scope="col" aria-label="${esc(t("Selection"))}"></th>
+          ${rptColumns.map(([key, label]) => '<th scope="col"><button type="button" class="rpt-sort-button" data-sort="' + key
+            + '">' + esc(t(label)) + '<span aria-hidden="true"></span></button></th>').join('')}
+        </tr></thead><tbody id="rpt-list"></tbody>
+      </table>
+    </div>
     <p id="rpt-msg" class="msg" aria-live="polite"></p>`;
   $('rpt-source').href = SOURCE_URL;
   $('rpt-q').addEventListener('input', renderRepeaterList);
   $('rpt-band').addEventListener('change', renderRepeaterList);
+  $('rpt-sort').addEventListener('change', e => {
+    const [key, direction] = e.target.value.split(':');
+    setRepeaterSort(key, +direction);
+  });
+  for (const button of $('rpt-table').querySelectorAll('[data-sort]')) {
+    button.addEventListener('click', () => setRepeaterSort(button.dataset.sort));
+  }
   $('rpt-retry').addEventListener('click', loadRepeaters);
   $('rpt-cancel').addEventListener('click', () => {
     repeaters.picked.clear();
@@ -600,24 +654,39 @@ function showRepeaterSelection() {
 
 function renderRepeaterList() {
   if (!repeaters.rows) return;
-  repeaters.shown = findRepeaters(repeaters.rows, $('rpt-q').value, $('rpt-band').value);
-  const entries = repeaters.shown.map((row, i) => {
-    const label = el('label', 'cps-rpt-row'), check = el('input', 'cps-cb'), name = el('span', 'cps-rpt-name');
+  const collator = new Intl.Collator(language, { numeric: true, sensitivity: 'base' });
+  const [, , sortValue] = rptColumns.find(([key]) => key === repeaters.sort);
+  repeaters.shown = findRepeaters(repeaters.rows, $('rpt-q').value, $('rpt-band').value).sort((a, b) => {
+    const av = sortValue(a), bv = sortValue(b);
+    if (av == null) return bv == null ? 0 : 1;
+    if (bv == null) return -1;
+    return repeaters.direction * (typeof av === 'number' ? av - bv : collator.compare(av, bv));
+  });
+  $('rpt-sort').value = repeaters.sort + ':' + repeaters.direction;
+  $('rpt-table').hidden = !repeaters.shown.length;
+  for (const button of $('rpt-table').querySelectorAll('[data-sort]')) {
+    const heading = button.parentElement;
+    const active = repeaters.sort === button.dataset.sort;
+    if (active) heading.setAttribute('aria-sort', repeaters.direction === 1 ? 'ascending' : 'descending');
+    else heading.removeAttribute('aria-sort');
+    button.lastElementChild.textContent = active ? (repeaters.direction === 1 ? '↑' : '↓') : '↕';
+  }
+  $('rpt-list').replaceChildren(...repeaters.shown.map((row, i) => {
+    const tr = el('tr'), pick = el('td', 'rpt-pick'), check = el('input', 'cps-cb');
     check.type = 'checkbox';
     check.value = i;
     check.checked = repeaters.picked.has(row);
     check.setAttribute('aria-label', [row.name, row.qth, Cps.freqText(row.rx)].filter(Boolean).join(' · '));
-    name.append(el('strong', '', row.name), el('span', 'small', [row.qth, row.locator].filter(Boolean).join(' · ')));
-    const tx = row.tx ? Cps.freqText(row.tx) : '–';
-    const details = [row.txTone ? t("TX tone: {0}", Cps.toneText(row.txTone)) : '', row.toneBurst ? '1750 Hz' : '',
-      row.testing ? t("Testing") : ''].filter(Boolean).join(' · ');
-    const freq = el('span', 'cps-rpt-freq');
-    freq.append(el('span', '', `RX ${Cps.freqText(row.rx)} · TX ${tx}`));
-    if (details) freq.append(el('span', 'small', details));
-    label.append(check, name, freq);
-    return label;
-  });
-  $('rpt-list').replaceChildren(...entries);
+    pick.append(check);
+    tr.append(pick);
+    for (const [key, label, value, display = value] of rptColumns) {
+      const cell = el('td', 'rpt-' + key);
+      cell.append(el('span', 'rpt-field-name', t(label)), el('span', 'rpt-field-value', display(row) ?? '–'));
+      cell.firstElementChild.setAttribute('aria-hidden', 'true');
+      tr.append(cell);
+    }
+    return tr;
+  }));
   showRepeaterSelection();
 }
 
@@ -913,7 +982,7 @@ function commitCell(slot, key, text) {
 }
 
 function buildSettingsPane() {
-  $('cps-settings').innerHTML = `
+  $('f-draft-settings').innerHTML = `
     <p class="small hint">${esc(t("These are the setting bytes this page can confirm from the firmware. Every other byte of the radio's setting block stays exactly as it is."))}</p>
     <form id="cps-set" class="cps-form"></form>
     <p id="cps-pane-msg-set" class="msg" aria-live="polite"></p>`;
@@ -984,25 +1053,39 @@ function buildDtmfPane() {
 }
 
 function buildVfoPane() {
-  const fields = (side) => `
-    <fieldset class="cps-side"><legend>VFO ${side}</legend>
-      <label class="cps-field"><span>${esc(t("Frequency (MHz)"))}</span><input id="vfo-${side}-freq" inputmode="decimal"></label>
-      <label class="cps-field"><span>${esc(t("Shift"))}</span><select id="vfo-${side}-shift">
-        <option value="0">${esc(t("Simplex"))}</option><option value="1">+</option><option value="-1">-</option></select></label>
-      <label class="cps-field"><span>${esc(t("Offset (MHz)"))}</span><input id="vfo-${side}-off" inputmode="decimal"></label>
-      <label class="cps-field"><span>${esc(t("Receive tone"))}</span><select id="vfo-${side}-rt"></select></label>
-      <label class="cps-field"><span>${esc(t("Transmit tone"))}</span><select id="vfo-${side}-tt"></select></label>
-      <label class="cps-field"><span>${esc(t("Power"))}</span><select id="vfo-${side}-power">
-        <option value="0">${esc(t("High"))}</option><option value="1">${esc(t("Low"))}</option></select></label>
-      <label class="cps-field"><span>${esc(t("Bandwidth"))}</span><select id="vfo-${side}-bw">
-        <option value="0">${esc(t("Wide"))}</option><option value="1">${esc(t("Narrow"))}</option></select></label>
-      <label class="cps-field"><span>${esc(t("Step"))}</span><select id="vfo-${side}-step"></select></label>
-      <label class="cps-field"><span>${esc(t("Squelch"))}</span><select id="vfo-${side}-sql"></select></label>
-    </fieldset>`;
+  const group = (title, fields) => '<fieldset class="cps-vfo-group"><legend>' + esc(t(title)) + '</legend>'
+    + '<div class="cps-vfo-fields">' + fields + '</div></fieldset>';
+  const fields = side => `
+    <section class="cps-vfo-card" aria-labelledby="vfo-${side}-title">
+      <header class="cps-vfo-head">
+        <h3 id="vfo-${side}-title">VFO ${side}</h3>
+        <div class="cps-vfo-readouts">
+          <div><span>RX</span><output id="vfo-${side}-rx-preview" for="vfo-${side}-freq"></output></div>
+          <div><span>TX</span><output id="vfo-${side}-tx-preview" for="vfo-${side}-freq vfo-${side}-shift vfo-${side}-off"></output></div>
+        </div>
+      </header>
+      ${group("Reception", `
+        <label class="cps-field"><span>${esc(t("Frequency (MHz)"))}</span><input id="vfo-${side}-freq" inputmode="decimal"></label>
+        <label class="cps-field"><span>${esc(t("Receive tone"))}</span><select id="vfo-${side}-rt"></select></label>
+        <label class="cps-field"><span>${esc(t("Squelch"))}</span><select id="vfo-${side}-sql"></select></label>`)}
+      ${group("Transmission", `
+        <label class="cps-field"><span>${esc(t("Shift"))}</span><select id="vfo-${side}-shift">
+          <option value="0">${esc(t("Simplex"))}</option><option value="1">+</option><option value="-1">−</option></select></label>
+        <label class="cps-field"><span>${esc(t("Offset (MHz)"))}</span><input id="vfo-${side}-off" inputmode="decimal"></label>
+        <label class="cps-field"><span>${esc(t("Transmit tone"))}</span><select id="vfo-${side}-tt"></select></label>
+        <label class="cps-field"><span>${esc(t("Power"))}</span><select id="vfo-${side}-power">
+          <option value="0">${esc(t("High"))}</option><option value="1">${esc(t("Low"))}</option></select></label>`)}
+      ${group("Tuning", `
+        <label class="cps-field"><span>${esc(t("Bandwidth"))}</span><select id="vfo-${side}-bw">
+          <option value="0">${esc(t("Wide"))}</option><option value="1">${esc(t("Narrow"))}</option></select></label>
+        <label class="cps-field"><span>${esc(t("Step"))}</span><select id="vfo-${side}-step"></select></label>`)}
+    </section>`;
   $('cps-vfo').innerHTML = `
-    <p class="small hint">${esc(t("The two VFOs as the radio keeps them at 0x8000. The page writes them in one 64-byte block, and only when one of these changed."))}</p>
-    <form id="cps-vfos" class="cps-sides">${fields('A')}${fields('B')}
-      <div class="actions"><button class="primary" type="submit">${esc(t("Save"))}</button></div>
+    <h2 class="tools-pane-title">${esc(t("VFO settings"))}</h2>
+    <p class="small hint">${esc(t("Save these changes to your working copy. Use Write to radio to send them to the radio."))}</p>
+    <form id="cps-vfos">
+      <div class="cps-vfo-grid">${fields('A')}${fields('B')}</div>
+      <div class="actions"><button class="primary" type="submit">${esc(t("Apply to working copy"))}</button></div>
     </form>
     <p id="cps-pane-msg-vfo" class="msg" aria-live="polite"></p>`;
   for (const side of ['A', 'B']) {
@@ -1011,6 +1094,9 @@ function buildVfoPane() {
     Cps.STEPS.forEach((s, i) => $(`vfo-${side}-step`).append(new Option((s / 100).toFixed(2) + ' kHz', i)));
     for (let i = 0; i <= 9; i++) $(`vfo-${side}-sql`).append(new Option(String(i), i));
     $(`vfo-${side}-sql`).append(new Option(t("Not set"), 0xFF));
+    for (const field of ['freq', 'shift', 'off']) {
+      $(`vfo-${side}-${field}`).addEventListener('input', () => updateVfoPreview(side));
+    }
   }
   $('cps-vfos').addEventListener('submit', e => {
     e.preventDefault();
@@ -1040,34 +1126,90 @@ function buildVfoPane() {
   });
 }
 
+function updateVfoPreview(side) {
+  const receive = Cps.parseFreq($(`vfo-${side}-freq`).value);
+  const direction = +$(`vfo-${side}-shift`).value;
+  const offset = $(`vfo-${side}-off`);
+  const magnitude = Cps.parseFreq(offset.value);
+  const transmit = direction ? receive + direction * magnitude : receive;
+  const display = freq => freq > 0 && !Cps.freqProblem(freq) ? Cps.freqText(freq) + ' MHz' : '–';
+  offset.disabled = !direction;
+  $(`vfo-${side}-rx-preview`).value = display(receive);
+  $(`vfo-${side}-tx-preview`).value = receive > 0 && (!direction || magnitude >= 0) ? display(transmit) : '–';
+}
+
 function buildFilePane() {
   $('cps-file').innerHTML = `
-    <p class="small hint" id="f-backup-help">${esc(t("Connect the radio to back up its channels, zones, VFOs, basic settings and DTMF/ANI to a JSON file."))}</p>
-    <div class="actions">
-      <button id="f-backup-radio" class="primary" type="button" aria-describedby="f-backup-help" disabled>${esc(t("Back up the radio"))}</button>
-      <button id="f-open" type="button">${esc(t("Open backup"))}</button>
-      <button id="f-save" type="button">${esc(t("Save working copy"))}</button>
-      <button id="f-csv-in" type="button">${esc(t("Import CSV"))}</button>
-      <button id="f-csv-out" type="button">${esc(t("Export CSV"))}</button>
-      <button id="f-print" type="button">${esc(t("Print"))}</button>
-      <button id="f-revert" type="button">${esc(t("Discard"))}</button>
+    <h2 class="tools-pane-title">${esc(t("Backup and restore"))}</h2>
+    <div class="cps-file-grid">
+      <section class="cps-file-card">
+        <h3>${esc(t("Radio backups"))}</h3>
+        <p class="small" id="f-backup-help">${esc(t("Save channels, zones, VFOs, settings, the startup picture, fonts and available add-ons in one file."))}</p>
+        <div class="actions">
+          <button id="f-backup-radio" class="primary" type="button" aria-describedby="f-backup-help" disabled>${esc(t("Back up the radio"))}</button>
+          <button id="f-open" type="button">${esc(t("Open backup"))}</button>
+        </div>
+      </section>
+      <section class="cps-file-card">
+        <h3>${esc(t("Channel list"))}</h3>
+        <p class="small">${esc(t("Exchange the channel list as a CSV file or print it."))}</p>
+        <div class="actions">
+          <button id="f-csv-in" type="button">${esc(t("Import CSV"))}</button>
+          <button id="f-csv-out" type="button">${esc(t("Export CSV"))}</button>
+          <button id="f-print" type="button">${esc(t("Print"))}</button>
+        </div>
+      </section>
+      <section class="cps-file-card">
+        <h3>${esc(t("Working copy"))}</h3>
+        <p class="small" id="f-where"></p>
+        <div class="actions">
+          <button id="f-save" type="button">${esc(t("Save working copy"))}</button>
+          <button id="f-revert" type="button">${esc(t("Discard changes"))}</button>
+        </div>
+      </section>
     </div>
+    <section id="f-restore-card" class="cps-file-card cps-draft-settings" aria-labelledby="f-restore-title" hidden>
+      <h3 id="f-restore-title">${esc(t("Restore to the connected radio"))}</h3>
+      <p class="small" id="f-restore-summary"></p>
+      <p class="small" id="f-restore-missing"></p>
+      <label class="ack"><input type="checkbox" id="f-restore-addons" checked> ${esc(t("Restore supported add-ons"))}</label>
+      <label class="ack"><input type="checkbox" id="f-restore-safety" checked> ${esc(t("Back up the target radio before restoring"))}</label>
+      <div class="actions">
+        <button id="f-restore" type="button" class="primary" disabled>${esc(t("Restore backup"))}</button>
+        <button id="f-close-restore" type="button">${esc(t("Close backup"))}</button>
+      </div>
+    </section>
+    <p class="small cps-backup-scope">${esc(t("The radio keeps its firmware, calibration and pairings. Custom colour palettes and private add-on data require separate export from the add-on if it offers one."))}</p>
+    <details class="cps-file-card cps-draft-settings">
+      <summary>${esc(t("Basic settings in the working copy"))}</summary>
+      <div id="f-draft-settings"></div>
+    </details>
     <input id="f-csv-file" type="file" accept=".csv,text/csv" hidden>
-    <input id="f-json-file" type="file" accept=".json,application/json" hidden>
-    <p class="small" id="f-where"></p>
+    <input id="f-json-file" type="file" accept=".json,.uv5r-backup,application/json" hidden>
     <p id="cps-pane-msg-file" class="msg" aria-live="polite"></p>`;
   $('f-backup-radio').addEventListener('click', backupRadio);
+  $('f-restore').addEventListener('click', restoreRadio);
+  $('f-close-restore').addEventListener('click', () => showPortableFile(null));
   $('f-csv-in').addEventListener('click', () => $('f-csv-file').click());
   $('f-json-file').addEventListener('change', async () => {
     const f = $('f-json-file').files[0];
-    if (!f) return;
+    if (!f || state.busy) return;
     try {
-      const text = await f.text();
-      const cp = Cps.fromBackup(JSON.parse(text));
-      openCodeplug(cp, f.name);
-      paneMsg(t("Opened {0}.", f.name), 'good', 'cps-pane-msg-file');
+      if (f.size > MAX_BACKUP_SIZE) throw new Error(t("The backup file is too large."));
+      const data = JSON.parse(await f.text());
+      if (data.format === PORTABLE_FORMAT) {
+        const archive = unpackRadioBackup(data);
+        showPane('file');
+        showPortableFile({ archive, name: f.name });
+        paneMsg(t("Opened {0}.", f.name), 'good', 'cps-pane-msg-file');
+      } else {
+        const cp = Cps.fromBackup(data);
+        openCodeplug(cp, f.name);
+        showPortableFile(null);
+        paneMsg(t("Opened {0}.", f.name), 'good', 'cps-pane-msg-file');
+      }
     } catch (e) {
-      msg(t("That file was not opened: ") + e.message, 'bad');
+      msg(t("That file was not opened: ") + t(e.message), 'bad');
     }
     $('f-json-file').value = '';
   });
@@ -1164,10 +1306,9 @@ function render() {
   if (state.pane === 'channels') renderChannels();
   else if (state.pane === 'repeaters') loadRepeaters();
   else if (state.pane === 'zones') renderZones();
-  else if (state.pane === 'settings') renderSettings();
   else if (state.pane === 'dtmf') renderDtmf();
   else if (state.pane === 'vfo') renderVfo();
-  else if (state.pane === 'file') renderFile();
+  else if (state.pane === 'file') { renderFile(); renderSettings(); }
 }
 
 function renderBar() {
@@ -1177,10 +1318,13 @@ function renderBar() {
   $('cps-read').disabled = !cable || state.busy;
   const backup = $('f-backup-radio');
   if (backup) backup.disabled = !cable || state.busy;
-  $('cps-write').disabled = !cable || state.busy || !state.cp || !state.ready;
+  const restore = $('f-restore');
+  if ($('f-open')) $('f-open').disabled = $('f-close-restore').disabled = state.busy;
+  if (restore) restore.disabled = !cable || state.busy || !portableFile;
+  $('cps-write').disabled = !cable || state.busy || !state.cp || !state.ready || needsTargetRead;
   $('cps-write-options').hidden = !cable;
   if (!cable) $('cps-write-options').open = false;
-  $('cps-write').title = !state.ready ? t("Read the radio or open a file first")
+  $('cps-write').title = needsTargetRead ? t("Read the newly connected radio or open a file to write.") : !state.ready ? t("Read the radio or open a file first")
     : !cable ? t("Connect the cable at the top first") : t("Write to radio");
   const note = $('cps-link');
   if (!note) return;
@@ -2063,6 +2207,7 @@ function renderVfo() {
     $(`vfo-${side}-bw`).value = v && v.narrow ? '1' : '0';
     $(`vfo-${side}-step`).value = String(v ? v.step : 4);
     $(`vfo-${side}-sql`).value = String(v ? v.squelch : 0xFF);
+    updateVfoPreview(side);
   }
 }
 
@@ -2084,6 +2229,13 @@ let port = null;
 
 export function usePort(p) { port = p; renderBar(); }
 export function linkChanged() { renderBar(); }
+export function requireTargetRead() {
+  needsTargetRead = true;
+  txLock = null;
+  try { localStorage.removeItem(LOCK_KEY); } catch { /* private window */ }
+  saveWork();
+  renderBar();
+}
 
 // The radio's TX lock and region, read with the codeplug. The last one read is kept, so that files edited with no
 // radio attached are checked against it too.
@@ -2121,6 +2273,16 @@ function resetSession() {
   hideEditor();
 }
 
+function mergeRadioChanges(fresh) {
+  if (!state.fromRadio || !state.base) return state.cp;
+  return Cps.rebaseDraft(state.base, state.cp, fresh);
+}
+
+function rebaseHistory(fresh) {
+  if (!state.fromRadio || !state.base) return;
+  for (const entry of [...state.undo, ...state.redo]) entry.cp = Cps.rebaseDraft(state.base, entry.cp, fresh);
+}
+
 async function readRadio({ keepDraft = false, onStatus, onProgress } = {}) {
   const report = (text, kind) => {
     msg(text, kind);
@@ -2141,13 +2303,19 @@ async function readRadio({ keepDraft = false, onStatus, onProgress } = {}) {
     const activeFile = state.ready && state.base && !state.fromRadio;
     const keep = keepDraft ? draft || activeFile || state.editorOpen
       : draft && !confirm(t("Replace your local changes with the data from the radio?"));
+    if (needsTargetRead && keep) return report(t("The working copy was kept. Read the new radio or open a file before writing."), 'warn');
+    needsTargetRead = false;
+    if (keep) {
+      const merged = mergeRadioChanges(fresh);
+      rebaseHistory(fresh);
+      state.cp = merged;
+    }
     state.base = Cps.cloneCodeplug(fresh);
     state.ready = true;
-    state.fromRadio = true;
+    state.fromRadio = !keep || !activeFile;
     state.restoredDraft = false;
     if (keep) {
-      saveWork();
-      if (state.pane === 'file') renderFile();
+      changed();
       report(t("Radio data read. Your local working copy was kept."), 'good');
       return;
     }
@@ -2169,42 +2337,154 @@ async function readRadio({ keepDraft = false, onStatus, onProgress } = {}) {
 
 export const readOnConnect = (onStatus, onProgress) => readRadio({ keepDraft: true, onStatus, onProgress });
 
-async function backupRadio() {
-  if (state.busy) return;
-  if (linkState() === 'none') return msg(t("Connect at the top."), 'bad');
+function showPortableFile(file) {
+  portableFile = file;
+  $('f-restore-card').hidden = !file;
+  if (file) {
+    const { archive, name } = file;
+    const available = archive.apps.filter(app => app.data);
+    const missing = archive.apps.filter(app => !app.data);
+    $('f-restore-summary').textContent = t(
+      "{0} · {1} channels · {2} fonts · startup picture {3} · {4}/{5} add-on files",
+      name, number.format(Cps.channelList(archive.cp).length), number.format(archive.fonts?.slots.filter(Boolean).length || 0),
+      t(archive.picture ? "included" : "unavailable"), number.format(available.length), number.format(archive.apps.length));
+    $('f-restore-missing').textContent = missing.length ? t("Add-ons listed without a matching file · {0}", missing.map(app => app.name).join(', ')) : '';
+    $('f-restore-addons').checked = true;
+    $('f-restore-addons').disabled = !available.length;
+  }
+  renderBar();
+}
+
+async function portableAction(operation, action) {
+  if (state.busy || linkState() === 'none') return;
+  let writing = false;
   state.busy = true;
   renderBar();
+  const report = (stage, progress = 0) => {
+    port.progress(operation, 'reading', t(stage), progress);
+    paneMsg(t(stage), '', 'cps-pane-msg-file');
+  };
   paneMsg('', '', 'cps-pane-msg-file');
-  let raw, fresh;
+  report('Preparing the radio backup…');
   try {
-    try {
-      port.progress('read', 'reading');
-      raw = await port.borrow();
-      fresh = await readFresh(raw);
-    } finally {
-      if (raw) { try { await Cps.end(raw); } catch { /* */ } }
-      $('cps-prog').hidden = true;
-      await port.release();
-    }
-    port.progress('read', 'idle');
-    const backup = Cps.toBackup(fresh, 'radio');
-    const filename = `uv5r-mini-backup-${backup.saved.replaceAll(':', '-')}.json`;
-    const contents = JSON.stringify(backup, null, 1);
-    await downloadFile(filename, new Blob([contents], { type: 'application/json' }));
-    msg(t("Radio backup is ready. File {0}.", filename), 'good');
+    const result = await port.portable((link, rawSession) => action(link, rawSession, report, () => { writing = true; }));
+    if (!result) { port.progress(operation, 'idle'); paneMsg('', '', 'cps-pane-msg-file'); return; }
+    port.progress(operation, result.kind === 'warn' ? 'idle' : 'good', result.text);
+    paneMsg(result.text, result.kind || 'good', 'cps-pane-msg-file');
+    msg(result.text, result.kind || 'good');
   } catch (e) {
-    const message = transferProblem(e, fresh ? 'Could not save the file'
-      : 'Could not read the radio data. Check the connection and try again.');
-    msg(message, 'bad');
-    port.progress('read', 'bad', message);
+    const prefix = writing ? "Restore stopped. Some data may already have changed."
+      : operation === 'write' ? "Restore could not start." : "The backup could not be saved.";
+    const text = t(prefix)
+      + ' ' + transferProblem(e, 'Check the radio connection and try again.');
+    port.progress(operation, 'bad', text);
+    paneMsg(text, 'bad', 'cps-pane-msg-file');
+    msg(text, 'bad');
   } finally {
     state.busy = false;
     renderBar();
   }
 }
 
+async function snapshotRadio(link, rawSession, report, { info, conf }) {
+  const { settings } = await readExtendedSettings(link, conf);
+  const memory = await rawSession(async raw => {
+    try {
+      const cp = await Cps.readCodeplug(raw, { progress: p => report('Reading radio data…', p) });
+      return { cp, records: await readPortableRecords(raw) };
+    } finally { await Cps.end(raw); }
+  });
+  const media = await readBackupMedia(link, conf, report);
+  report('Checking add-on files…');
+  const apps = await backupAddons(BACKUP_BASE, info);
+  return { info, ...memory, ...media, settings, apps };
+}
+
+async function savePortable(snapshot, prefix = 'uv5r-mini') {
+  const archive = packRadioBackup(snapshot);
+  unpackRadioBackup(archive);
+  const filename = `${prefix}-${stamp()}.uv5r-backup`;
+  await downloadFile(filename, new Blob([JSON.stringify(archive)], { type: 'application/json' }));
+  return filename;
+}
+
+function backupRadio() {
+  return portableAction('read', async (link, rawSession, report) => {
+    const radio = await inspectRadio(link);
+    const snapshot = await snapshotRadio(link, rawSession, report, radio);
+    const filename = await savePortable(snapshot);
+    const missing = snapshot.apps.filter(app => !app.data);
+    return { text: t("Radio backup is ready. File {0}.", filename) + (missing.length
+      ? ' ' + t("Add-ons listed without a matching file · {0}", missing.map(app => app.name).join(', ')) : '') };
+  });
+}
+
+function restoreRadio() {
+  const source = portableFile?.archive;
+  if (!source) return;
+  const keepBackup = $('f-restore-safety').checked, includeApps = $('f-restore-addons').checked;
+  return portableAction('write', async (link, rawSession, report, beginWrite) => {
+    const target = await inspectRadio(link);
+    if (!target.conf.save) throw new Error(t("This firmware does not save settings."));
+    const appPlan = planBackupAddons(source, target.info, includeApps);
+    const currentSettings = await readExtendedSettings(link, target.conf);
+    const settingPlan = await planExtendedSettings(link, source.settings, currentSettings);
+    const skipped = [...appPlan.skipped, ...settingPlan.skipped];
+    if (source.picture && !target.conf.boot) skipped.push(t("Startup picture"));
+    if (source.fonts && !target.conf.font) skipped.push(t("Fonts"));
+    const question = [
+      t("Replace channels, zones and user settings in the connected radio with this backup?"),
+      t("Target · {0}. Add-ons to install · {1}.", target.info.kind === 1 ? 'NRF' : 'NRFB', number.format(appPlan.mods.length)),
+      skipped.length ? t("Items that cannot be restored · {0}", skipped.join(', ')) : '',
+    ].filter(Boolean).join('\n\n');
+    if (!confirm(question)) return null;
+    const before = keepBackup ? await snapshotRadio(link, rawSession, report, target) : await readBackupMedia(link, target.conf, report);
+    if (keepBackup) await savePortable(before, 'uv5r-mini-before-restore');
+    await port.verifyTarget(link);
+    beginWrite();
+    await writeExtendedSettings(link, settingPlan.put, () => report('Restoring user settings…'));
+    report('Restoring channels and radio preferences…');
+    await rawSession(async raw => {
+      try {
+        const fresh = await Cps.readCodeplug(raw, { progress: p => report('Checking the target radio…', p) });
+        const records = await readPortableRecords(raw);
+        const plan = portableChanges(fresh, source.cp, records, source.records);
+        if (plan.length) await Cps.writeChanges(raw, plan, { progress: p => report('Restoring channels and radio preferences…', p) });
+      } finally { await Cps.end(raw); }
+    });
+    await restoreBackupMedia(link, source, before, report);
+    state.cp = Cps.cloneCodeplug(source.cp);
+    state.base = Cps.cloneCodeplug(state.cp);
+    needsTargetRead = false;
+    state.ready = state.fromRadio = true;
+    state.restoredDraft = false;
+    resetSession();
+    state.undo.length = state.redo.length = 0;
+    changed();
+    if (appPlan.mods.length) {
+      const sent = await restoreBackupAddons(link, target.info, appPlan.mods, (step, fraction) => report(step || 'Restoring add-ons…', fraction));
+      if (!sent) skipped.push(...appPlan.mods.map(app => app.name));
+      else {
+        report('Waiting for the radio to restart…');
+        const restored = await port.restart(link);
+        const unverified = await verifyBackupAddons(restored, appPlan.mods);
+        skipped.push(...unverified);
+        if (!unverified.length) return {
+          kind: skipped.length ? 'warn' : 'good',
+          text: skipped.length ? t("Restored data and verified the installed add-ons. Review · {0}", skipped.join(', '))
+            : t("Restored data and verified the installed add-ons."),
+        };
+      }
+    }
+    const result = t("Radio data restored. Restart the radio to load the restored preferences.");
+    return { kind: skipped.length ? 'warn' : 'good',
+      text: result + (skipped.length ? ' ' + t("Items skipped or unverified · {0}", skipped.join(', ')) : '') };
+  });
+}
+
 async function writeRadio() {
   if (state.busy) return;
+  if (needsTargetRead) return msg(t("Read the newly connected radio or open a file to write."), 'bad');
   if (!state.ready) return msg(t("Read the radio or open a file first."), 'bad');
   if (linkState() === 'none') return msg(t("Connect at the top."), 'bad');
   state.busy = true;
@@ -2215,11 +2495,14 @@ async function writeRadio() {
     raw = await port.borrow();
     // Safety rule 1: a read taken here, then what would change, then the question.
     const fresh = await readFresh(raw, null, 'write');
-    const changes = Cps.changedBlocks(fresh, state.cp);
-    const summary = Cps.changeSummary(fresh, state.cp);
+    const draft = mergeRadioChanges(fresh);
+    const changes = Cps.changedBlocks(fresh, draft);
+    const summary = Cps.changeSummary(fresh, draft);
     await readLock(raw);
+    rebaseHistory(fresh);
+    state.cp = draft;
     state.base = Cps.cloneCodeplug(fresh);
-    render();
+    changed();
     if (!changes.length) {
       flash(t("The radio already has this. Nothing written."), 'good');
       port.progress('write', 'good', t("The radio already has this. Nothing written."));
@@ -2237,6 +2520,10 @@ async function writeRadio() {
     port.progress('write', 'reading', t('Keeping the radio connected during the write…'));
     $('cps-prog').hidden = false;
     await Cps.writeChanges(raw, changes, {
+      beforeWrite: async current => {
+        raw = await port.recheckWrite(current);
+        return raw;
+      },
       progress: p => { $('cps-prog').value = p; port.progress('write', 'reading', '', p); },
       log: t => flash(t),
     });
@@ -2264,6 +2551,7 @@ async function writeRadio() {
 /* ---------------------------------------------------------------------------------------------------- files */
 
 function openCodeplug(cp, name) {
+  needsTargetRead = false;
   state.cp = cp;
   state.base = Cps.cloneCodeplug(cp);
   state.ready = true;
