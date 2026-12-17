@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Przycisk z ikoną w nagłówku przełącza motyw jasny, ciemny OLED i ustawienie systemowe.
+
 - **Kopia i przywracanie** łączy kanały, strefy, VFO, preferencje SQ3A, obraz startowy, czcionki i zgodne pliki dodatków w jednym pliku `.uv5r-backup`. Przed zapisem można pobrać kopię radia docelowego. Starsze kopie JSON i format CSV pozostają dostępne.
 
 - W **Narzędziach** katalog przemienników ma sortowane kolumny, a **Ustawienia** zachowują kolejność i grupy z menu radia. Po połączeniu można edytować parametry zgłoszone przez firmware. **Radiotelefon** zawiera obraz startowy i czcionki, **VFO** pokazuje podgląd RX i TX, a **Kopia i przywracanie** grupuje pliki i kopie robocze.

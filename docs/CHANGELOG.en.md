@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The theme icon in the header cycles through light, dark OLED and follow system.
+
 - **Backup and restore** stores the codeplug, SQ3A preferences, startup picture, fonts and matched add-on binaries in one `.uv5r-backup` file. The target radio can be backed up before restoring. Legacy JSON codeplugs and CSV lists remain supported.
 
 - **Tools** has sortable repeater columns and follows the radio menu under **Settings**. The connected firmware determines which settings can be edited. **Radio** houses the startup picture and fonts, **VFO** previews RX and TX frequencies, and **Files** organizes JSON backups, CSV channel lists and working copies.
