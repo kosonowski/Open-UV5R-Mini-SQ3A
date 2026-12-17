@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Diagnostyka pokazuje karty pomiaru RX i APRS nad dziennikiem komunikacji. Odczyty pojawiają się w osobnych panelach w miarę ich zbierania.
+
 - **Wyślij zmiany do radia** w Dodatkach otwiera pełny ekran od przygotowania po sprawdzenie wyniku po restarcie radia.
 
 - Przyciski dodatków są w prawym dolnym rogu każdej karty. Widok listy na komputerze umieszcza je po prawej stronie wiersza.

@@ -10,11 +10,11 @@ import * as make from './make.js?v=shared-updates';
 import * as sources from './sources.js?v=shared-updates';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
-import { initRemoteLocale, t } from './lib/remote-locale.js?v=addon-fullscreen';
+import { initRemoteLocale, t } from './lib/remote-locale.js?v=diagnostics-layout';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
-import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=0217';
+import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=diagnostics-layout';
 import { radioDiagnostics } from './lib/radio-diagnostics.js?v=rxdiag';
-import { rxDiagnostics } from './lib/rx-diagnostics.js';
+import { rxDiagnostics } from './lib/rx-diagnostics.js?v=diagnostics-layout';
 import { projectViews } from './lib/site.js';
 import { readConf, readSection, putSetting } from './lib/settings.js';
 import { probeCable, cableIdentity } from './lib/radio-presence.js';
@@ -480,7 +480,7 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
     set('last', JSON.stringify(kind === 'ble' ? { kind, id: l.dev.id } : { kind, id: l.radioId, usb: l.port.getInfo?.() }));
     const status = l.changedCableTarget ? t("Radio connected. Read its data before writing from the working copy.")
       : recovery?.resume ? t("Reconnected to the same radio.") : t("Connected: ") + pong;
-    msg(status, 'good');
+    msg(status, l.changedCableTarget || recovery?.resume ? 'good' : 'good radio-greeting');
     log('> ping  ' + pong);
     $('b-off').disabled = false;
     $('b-listen').disabled = false;

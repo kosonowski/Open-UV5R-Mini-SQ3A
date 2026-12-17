@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Diagnostics places the RX and APRS controls above the communication log and opens separate panels as readings arrive.
+
 - **Send changes to the radio** in Add-ons uses the full-screen progress view through the post-restart check.
 
 - Add-on actions sit at the bottom right of every card and on the right of each row in the desktop list.

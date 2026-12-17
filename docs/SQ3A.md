@@ -332,7 +332,7 @@ W **MENU → ODBIÓR** są poziom bramki wybranego kanału lub VFO, ton RX, gło
 
 Wyciszenie dźwięku i zakończenie odbioru mają osobne czasy. Szybkie wyciszenie po tonie wymaga CTCSS ustawionego także po stronie RX. Przy SQL 0 i w trybie Monitor radio prowadzi otwarty odsłuch, więc omija wyciszanie końca odbioru.
 
-W programatorze otwórz **Diagnostyka → Diagnostyka RX → Rozpocznij**. Oś czasu używa znaczników z radia i pokazuje zmiany bramki, tonu, szumu, sygnału i dźwięku. Do porównania na przemienniku zarejestruj kilka zakończeń nadawania na profilu Standard, potem zmień jeden parametr i powtórz próbę.
+W programatorze otwórz **Diagnostyka → Diagnostyka RX → Rozpocznij**. Panel **Zdarzenia RX** pojawia się po pierwszym odczycie. Oś czasu używa znaczników z radia i pokazuje zmiany bramki, tonu, szumu, sygnału i dźwięku. Do porównania na przemienniku zarejestruj kilka zakończeń nadawania na profilu Standard, potem zmień jeden parametr i powtórz próbę.
 
 ### Dekoder DTMF
 
@@ -386,9 +386,9 @@ APRS SQ3A 1.7 to osobny moduł. Źródła, manifest i licencja są w [apps/sq3a/
 
 Jeśli pakiety słychać, a lista stacji jest pusta, najpierw sprawdź samodzielną aplikację APRS. Ustaw **PL/EU 144,800 MHz**, użyj **M1** i zatrzymaj skanowanie. Klawisz `0` zmienia tryb odbioru. M1 wykorzystuje ustawienia Bell 202, a M2 jest trybem eksperymentalnym. W trybie VFO trzeba osobno sprawdzić częstotliwość i modulację APRS.
 
-Połącz radio przez przewód K1 lub Bluetooth i wybierz **Diagnostyka** w bocznym menu programatora. Otwórz APRS na radiu. Odczyty wykonywane mniej więcej raz na sekundę `!fsk` i `!state` pojawiają się w kolejności w **Przebiegu odbioru**, wraz z częstotliwością, nośną, siłą sygnału oraz licznikami modemu i dekodera. Przy słyszalnej transmisji możesz kliknąć **Słyszę pakiet**. Próbkowanie może przegapić krótką nośną. Pomiar rusza automatycznie po połączeniu i zatrzymuje się po zamknięciu widoku lub naciśnięciu **Zatrzymaj**.
+Połącz radio przez przewód K1 lub Bluetooth i wybierz **Diagnostyka** w bocznym menu programatora. Otwórz APRS na radiu. Panel **Odczyty APRS** pokazuje licznik i informacje o modemie po otrzymaniu próbki. Odczyty wykonywane mniej więcej raz na sekundę `!fsk` i `!state` pojawiają się w kolejności w **Przebiegu odbioru**, wraz z częstotliwością, nośną, siłą sygnału oraz licznikami modemu i dekodera. Przy słyszalnej transmisji możesz kliknąć **Słyszę pakiet**. Próbkowanie może przegapić krótką nośną. Pomiar rusza automatycznie po połączeniu i zatrzymuje się po zamknięciu widoku lub naciśnięciu **Zatrzymaj**.
 
-**Komunikacja z radiem** pokazuje polecenia i ich wyniki, czasy udanych odpowiedzi, błędy oraz liczbę bajtów podczas programowania. Dziennik działa także w czasie przełączania widoków i przechowuje ostatnich 300 zdarzeń w pamięci karty. Parametry poleceń, ustawienia kanałów i treści ramek APRS pozostają poza dziennikiem. Opcjonalny **Zapisz raport (JSON)** zapisuje lokalnie ostatnich 300 wpisów pomiaru APRS. W natywnej aplikacji pojedynczy odczyt wykonuje też przycisk **Diagnostyka odbioru APRS**. Surowe liczniki polecenia `!fsk` są kumulacyjne od uruchomienia radia.
+**Komunikacja z radiem** pokazuje polecenia i ich wyniki, czasy udanych odpowiedzi, błędy oraz liczbę bajtów podczas programowania. Dziennik działa także w czasie przełączania widoków i przechowuje ostatnich 300 zdarzeń w pamięci karty. Parametry poleceń, ustawienia kanałów i treści ramek APRS pozostają poza dziennikiem. Przycisk **Zapisz raport** pobiera ostatnich 300 wpisów pomiaru APRS w formacie JSON. W natywnej aplikacji pojedynczy odczyt wykonuje też przycisk **Diagnostyka odbioru APRS**. Surowe liczniki polecenia `!fsk` są kumulacyjne od uruchomienia radia.
 
 | Wynik | Co sprawdzić dalej |
 | --- | --- |

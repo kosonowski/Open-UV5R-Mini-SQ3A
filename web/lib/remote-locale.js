@@ -1,6 +1,6 @@
 import { initLocale, language } from './locale.js';
-import page from './remote-page-pl.js?v=portable-backup';
-import messages from './remote-messages-pl.js?v=addon-fullscreen';
+import page from './remote-page-pl.js?v=diagnostics-layout';
+import messages from './remote-messages-pl.js?v=diagnostics-layout';
 import systemNotes from './system-news-pl.js?v=1.43';
 
 const attributes = {

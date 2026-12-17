@@ -42,23 +42,27 @@ export function aprsDiagnostics({ getLink, poll }) {
   let capture = null, entries = [], dropped = 0, previous = null;
   let totals, next = 0, heard = 0, stateKey = '';
 
-  function status(key) {
-    if (stateKey === key) return;
-    stateKey = key;
-    view('status').textContent = t(key);
+  function status(key, tone = 'idle') {
+    if (stateKey !== key) {
+      stateKey = key;
+      view('status').textContent = t(key);
+    }
+    view('status').dataset.state = tone;
   }
 
   function controls() {
+    view('controls').hidden = !supported && ready;
     view('start').disabled = !!capture || !ready || !supported;
     view('stop').disabled = !capture;
     view('mark').disabled = !capture;
-    view('save').disabled = entries.length === 0;
+    view('save').hidden = view('save').disabled = entries.length === 0;
+    view('results').hidden = !entries.length || (entries.length === 1 && entries[0].type === 'start');
   }
 
-  function stop(reason) {
+  function stop(reason, tone) {
     capture = null;
     controls();
-    status(reason);
+    status(reason, tone);
   }
 
   function sampleSignal(radio) {
@@ -102,11 +106,12 @@ export function aprsDiagnostics({ getLink, poll }) {
     view('signal').textContent = sampleSignal(radio);
     view('time').textContent = time.format(new Date(sample.at));
     for (const key of fields) view(key).textContent = number.format(totals[key]);
+    view('metrics').hidden = false;
   }
 
   function unsupported() {
     supported = false;
-    stop('This firmware does not report APRS modem data.');
+    stop('This firmware does not report APRS modem data.', 'warn');
   }
 
   async function sample(link, canContinue) {
@@ -135,12 +140,12 @@ export function aprsDiagnostics({ getLink, poll }) {
             : totals.words ? 'The modem has supplied data to the AX.25 decoder.'
               : totals.syncs ? 'The modem has detected synchronization.'
                 : 'Waiting for modem synchronization. Mark a packet if you hear one.';
-      status(hint);
+      status(hint, modem.active ? 'active' : 'warn');
     } catch (error) {
       if (capture !== run) return;
       if (error.message.startsWith('err')) return unsupported();
       record({ type: 'error', at: new Date().toISOString() });
-      status('No new sample. Check the radio connection.');
+      status('No new sample. Check the radio connection.', 'warn');
     }
   }
 
@@ -156,11 +161,12 @@ export function aprsDiagnostics({ getLink, poll }) {
       timeline.clear();
       dropped = heard = 0;
       totals = Object.fromEntries(fields.map(key => [key, 0]));
-      for (const key of ['chip', 'mode', 'modem', 'freq', 'signal', 'time', 'marks', ...fields]) view(key).textContent = '—';
+      view('metrics').hidden = true;
+      view('marks').textContent = number.format(heard);
       record({ type: 'start', at: new Date().toISOString(), transport: link.ble ? 'ble' : 'cable' });
     } else record({ type: 'resume', at: new Date().toISOString() });
     controls();
-    status('Reading APRS diagnostics…');
+    status('Reading APRS diagnostics…', 'active');
     poll();
   }
   view('start').onclick = () => start();
@@ -190,6 +196,7 @@ export function aprsDiagnostics({ getLink, poll }) {
     connected: () => {
       ready = supported = true;
       if (open && automatic) start();
+      else status('Ready to start APRS capture.');
       controls();
     },
     disconnected: () => {

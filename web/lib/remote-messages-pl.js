@@ -90,6 +90,8 @@ export default {
   "Tones": "Tony",
   "Write options": "Opcje zapisu",
 
+  "Ready to start RX capture.": "Możesz rozpocząć pomiar RX.",
+  "Ready to start APRS capture.": "Możesz rozpocząć pomiar APRS.",
   "Listening for RX events…": "Oczekiwanie na zdarzenia odbioru…",
   "Starting RX capture…": "Uruchamianie diagnostyki RX…",
   "RX capture stopped.": "Zatrzymano diagnostykę RX.",
