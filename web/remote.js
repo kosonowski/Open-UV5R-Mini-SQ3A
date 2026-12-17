@@ -278,7 +278,7 @@ cps.usePort({
   state: () => (!link ? 'none' : link.ble ? 'bluetooth' : 'cable'), borrow: cpsBorrow, release: cpsRelease, portable: portableSession,
   restart: async radio => {
     await restarted(radio, false);
-    return link?.changedCableTarget ? null : link;
+    return link?.changedCableTarget && !link.confirmedRestart ? null : link;
   },
   verifyTarget: verifyCableTarget, recheckWrite: recheckCpsTarget,
   progress: cpsProgress,
@@ -454,7 +454,8 @@ async function connect(kind, port = null, recovery = null) {   // a remembered c
       if (confirmed) {
         l.changedCableTarget = true;
         // A confirmed legacy connection can read back the result. A different radio cannot verify it.
-        if (!recovery?.afterUpdate || cableIdentity(expected, found.id) === 'different') cancelRestart();
+        l.confirmedRestart = recovery?.afterUpdate && cableIdentity(expected, found.id) !== 'different';
+        if (!l.confirmedRestart) cancelRestart();
         cps.requireTargetRead();
       }
       l.radioId = found.id;
