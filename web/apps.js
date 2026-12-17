@@ -624,7 +624,7 @@ export const removeOwn = (mod, say) => ownRun(async (session, radio) => {
   say(t("{0} is out. The radio is restarting.", mod.name), 'good');
 });
 
-async function buildSystem(sha = $('a-sysver').value) {
+async function buildSystem(sha) {
   if (own) return own;
   stage(t('Loading firmware sources…'));
   const v = await loadVersion(BASE, index, sha, buildLog);
@@ -705,8 +705,8 @@ async function runningSystem() {
   }
 }
 
-const updateSystem = () => run('a-system-feedback', async (session, radio) => {
-  const image = await buildSystem(), c = compare(radio, image), target = systemTarget();
+const updateSystem = sha => run('a-system-feedback', async (session, radio) => {
+  const image = await buildSystem(sha), c = compare(radio, image), target = systemTarget(sha);
   if (!c.system) { stage(t("The radio has exactly this already."), 'good'); return; }
   if (link !== session) throw new TransferMessage(t('the radio went away'));
   const old = await runningSystem();
@@ -831,8 +831,7 @@ window.addEventListener('pageshow', event => { if (event.persisted) refreshRelea
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshReleases(); });
 window.addEventListener('online', refreshReleases);
 
-// Only show the browser prompt for a known upgrade. Don't open a simultaneous
-// request on the radio or start writing when the user asks to see its details.
+// Offer known upgrades. The update flow asks for confirmation on the radio before writing.
 const notice = $('fw-notice'), addonOffer = $('a-after-system');
 function showAddonOffer() {
   if (!addonOfferSession || addonOfferSession !== link || actionsLocked() || !have) return false;
@@ -858,9 +857,12 @@ function showUpgrade() {
   const compatible = market?.versions.some(v => v.sha === to.sha && split2(v) && v.layout === have.layout);
   $('fw-current').textContent = t('Your firmware version: {0}', versionLabel(from));
   $('fw-latest').textContent = t('Newer release: {0}', versionLabel(to));
-  $('fw-action').textContent = compatible ? t("Review the changes before deciding whether to install.")
-    : t("Use the cable installer for this update.");
-  $('fw-review').onclick = () => {
+  $('fw-action').textContent = compatible ? t('Press MENU on the radio when asked to confirm the update.')
+    : t('Use the cable installer for this update.');
+  const button = $('fw-review');
+  button.textContent = t(compatible ? 'Install update' : 'Open cable installer');
+  button.onclick = () => {
+    if (compatible && (!link || actionsLocked() || own)) return;
     notice.close();
     if (!compatible) {
       const installer = 'flash.html?lang=' + language;
@@ -869,14 +871,8 @@ function showUpgrade() {
       return;
     }
     renderSystemVersions(to.sha);
-    render();
     location.hash = 'updates';
-    requestAnimationFrame(() => {
-      const area = $('a-system');
-      area.scrollIntoView({ block: 'start' });
-      area.tabIndex = -1;
-      area.focus({ preventScroll: true });
-    });
+    updateSystem(to.sha);
   };
   notice.showModal();
   return true;
@@ -1038,7 +1034,7 @@ $('a-version').addEventListener('change', e => {
 });
 $('a-read-again').addEventListener('click', refreshVisibleAddons);
 $('a-sysver').addEventListener('change', () => { own = null; $('a-file').value = ''; render(); });
-$('a-sys').addEventListener('click', updateSystem);
+$('a-sys').addEventListener('click', () => updateSystem($('a-sysver').value));
 $('a-file').addEventListener('change', async e => {
   const f = e.target.files[0];
   own = null;

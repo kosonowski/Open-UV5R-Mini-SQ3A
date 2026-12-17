@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Install update** in the connection notice starts the full-screen update flow immediately. Writing still requires MENU confirmation on the radio. Releases that require a cable open the cable installer.
+
 - The home page shows **Install web app** when the browser offers PWA installation.
 
 - **Battery Alert** offers LED, LED with sound, and sound only. The default LED mode gives three fast red flashes every 10 seconds. Sound modes play a tone once a minute.

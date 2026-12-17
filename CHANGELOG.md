@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Zainstaluj aktualizację** w komunikacie po połączeniu uruchamia od razu pełnoekranowy proces aktualizacji. Zapis nadal wymaga potwierdzenia na radiu klawiszem MENU. Wydania wymagające przewodu otwierają instalator przewodowy.
+
 - Strona główna pokazuje przycisk **Zainstaluj aplikację**, gdy przeglądarka udostępnia instalację PWA.
 
 - **Alarm baterii** pozwala wybrać diodę, diodę z sygnałem lub sam sygnał. Domyślnie dioda daje trzy szybkie czerwone błyski co 10 s. W trybach z dźwiękiem sygnał odzywa się co minutę.

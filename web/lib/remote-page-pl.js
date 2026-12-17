@@ -7,7 +7,6 @@ export default {
   "page-h": "Dodatki",
   "fw-title": "Dostępna aktualizacja firmware",
   "fw-later": "Później",
-  "fw-review": "Zobacz aktualizację",
   "apps-intro": "Instaluj, aktualizuj i usuwaj dodatki do radiotelefonu.",
   "updates-intro": "Zaktualizuj oprogramowanie radia i sprawdź, które zainstalowane dodatki mają nowsze wersje.",
   "addon-updates": "Dostępne aktualizacje dodatków",
