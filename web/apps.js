@@ -350,7 +350,7 @@ function card(app) {
     }
     c.append(warning);
   }
-  if (acts.childNodes.length) (x.warn || catalogueView === 'list' ? c : b).append(acts);
+  if (acts.childNodes.length) c.append(acts);
   return c;
 }
 

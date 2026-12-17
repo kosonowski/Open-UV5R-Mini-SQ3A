@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Przyciski dodatków są w prawym dolnym rogu każdej karty. Widok listy na komputerze umieszcza je po prawej stronie wiersza.
+
 - Programator sprawdza odpowiedź radia podłączonego przewodem na wszystkich zakładkach. To samo radio łączy się automatycznie po ponownym wpięciu. Inny lub niepotwierdzony radiotelefon wymaga zgody przed połączeniem.
 
 - Przycisk z ikoną w nagłówku przełącza motyw jasny, ciemny OLED i ustawienie systemowe.

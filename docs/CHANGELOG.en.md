@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add-on actions sit at the bottom right of every card and on the right of each row in the desktop list.
+
 - The cable programmer checks the radio on all tabs. It reconnects automatically to the same radio and asks before using a different or unidentified radio.
 
 - The theme icon in the header cycles through light, dark OLED and follow system.
