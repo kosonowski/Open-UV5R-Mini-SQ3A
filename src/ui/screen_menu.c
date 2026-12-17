@@ -13,10 +13,12 @@
 #define SUBMENU_RULE_Y 110                 /* eight standard or seven large rows */
 
 #define MENU_GLYPH_W    8u            /* seven pixels and one column of spacing */
+#define MENU_GLYPH_H    9u
+#define MENU_GLYPH_ASCENT 3u          /* above the body, used for Polish accents */
 
 static void menu_print_large(const char *text, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg)
 {
-	static const uint8_t glyphs[][9] = {
+	static const uint8_t glyphs[][MENU_GLYPH_H] = {
 #include "ui/menu_glyphs.inc"
 	};
 	_Static_assert(sizeof glyphs / sizeof glyphs[0] == 36u, "expected digits and uppercase letters");
@@ -44,7 +46,7 @@ static void menu_print_large(const char *text, uint8_t x, uint8_t y, uint16_t fg
 #endif
 		uint8_t rows[13] = { 0 };
 		for (unsigned r = 0; r < sizeof glyphs[0]; r++)
-			rows[r + 3u] = glyphs[index][r];
+			rows[r + MENU_GLYPH_ASCENT] = glyphs[index][r];
 		if (accent == 0u || accent == 2u) {         /* Ą, Ę */
 			rows[12] = 0x03u;
 		} else if (accent == 3u) {                  /* Ł */
@@ -327,9 +329,11 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 
 		ST7735S_FillRect(0, footer, LCD_WIDTH, LCD_HEIGHT - footer, COLOR_BG);
 		if (m->submenu) {
-			if (!*note && m->cursor < 0 && len <= 13u)
-				menu_print_large(value, (uint8_t)((LCD_WIDTH - MENU_GLYPH_W * len) / 2u), 113u, fg, COLOR_BG);
-			else {
+			if (!*note && m->cursor < 0 && len <= 13u) {
+				/* Center the letter body, with room for accents above it. */
+				uint8_t y = (uint8_t)(footer + (LCD_HEIGHT - footer - MENU_GLYPH_H) / 2u - MENU_GLYPH_ASCENT);
+				menu_print_large(value, (uint8_t)((LCD_WIDTH - MENU_GLYPH_W * len) / 2u), y, fg, COLOR_BG);
+			} else {
 				/* Keep long values above the save icon. Its appearance never moves the value. */
 				uint8_t x = (uint8_t)(len < 21u ? (LCD_WIDTH - 6u * len) / 2u : 0u);
 				uint8_t y = *note || m->cursor >= 0 || len > 18u ? footer : 115u;

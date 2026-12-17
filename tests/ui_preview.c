@@ -1386,6 +1386,7 @@ int main(int argc, char **argv)
 				return 1;
 			}
 			look.submenu = true;
+			look.value = "KLASYCZNY";
 			look.count = 8;
 			look.sel = 0;
 			look.name[7] = "LAST VISIBLE";
@@ -1407,6 +1408,18 @@ int main(int argc, char **argv)
 						puts("FAIL: the compact menu leaves an old row on screen");
 						return 1;
 					}
+				unsigned first = LCD_HEIGHT, last = 0;
+				for (unsigned y = 111; y < LCD_HEIGHT; y++)
+					for (unsigned x = 0; x < LCD_WIDTH; x++)
+						if (fb[y][x] == COLOR_WARN) {
+							if (first == LCD_HEIGHT)
+								first = y;
+							last = y;
+						}
+				if (first + last != 111u + LCD_HEIGHT - 1u) {
+					puts("FAIL: the compact menu value is not centered vertically");
+					return 1;
+				}
 			}
 			gSq3a.language = 0;
 		}
