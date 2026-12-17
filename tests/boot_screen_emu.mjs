@@ -114,7 +114,7 @@ if (process.argv.includes('--sq3a-defaults')) {
       const first = await uptime();
       while (await uptime() - first < ms) await radio.cmd('ping');
     };
-    for (const key of ['MENU', '7']) {
+    for (const key of ['MENU', '8']) {
       await radio.cmd(`key ${key} 70`);
       await wait(250);
     }

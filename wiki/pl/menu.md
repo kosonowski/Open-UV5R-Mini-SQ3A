@@ -1,28 +1,28 @@
 # Menu radia
 
-Klawisz {{MENU}} otwiera listę kategorii. Domyślnie każda pozycja ma wspólny numer widoczny także wewnątrz działu. W **System → Numeracja menu → Wg działów** każdy dział zaczyna się od `01`. **A/B** przełącza między kategoriami a widokiem **Całe menu**.
+Klawisz {{MENU}} otwiera listę kategorii. Domyślnie każdy dział zaczyna się od `01`. **System → Numeracja menu → Globalna** nadaje każdej pozycji wspólny numer dla całego menu. **A/B** przełącza między kategoriami a widokiem **Całe menu**.
 
 Wpisz numer widoczny przy pozycji, aby ją zaznaczyć, a następnie naciśnij {{MENU}}, aby ją otworzyć. Jeśli krótki numer może być początkiem dłuższego, radio czeka chwilę na kolejną cyfrę. Numer możesz też wpisać z zerem z przodu albo zatwierdzić klawiszem {{MENU}}. Na listach z ponad 99 pozycjami radio pokazuje trzy cyfry. Dłuższe naciśnięcie latarki otwiera [pomoc klawiszy](keys.md#the-key-help-page).
 
-W domyślnym **Menu v2** naciśnij {{MENU}} na ustawieniu, aby wyświetlić osobny ekran z nazwą, wartością i opisem w języku radia. Zmieniaj wartość strzałkami. {{MENU}} zatwierdza lub kończy edycję, a {{EXIT}} wraca do listy. Ustawienia stosowane na bieżąco, np. głośność, zmieniają się od razu. **WYŚWIETLANIE → WERSJA MENU → V1 KLASYCZNE** przywraca edycję na liście.
+W domyślnym **Menu v2** naciśnij {{MENU}} na ustawieniu, aby wyświetlić osobny ekran z nazwą, wartością i opisem w języku radia. Zmieniaj wartość strzałkami. {{MENU}} zatwierdza lub kończy edycję, a {{EXIT}} wraca do listy. Ustawienia stosowane na bieżąco, np. głośność, zmieniają się od razu. **WYGLĄD → WERSJA MENU → V1 KLASYCZNE** przywraca edycję na liście.
 
-## Wyświetlanie {#display}
+## Aplikacje {#apps}
 
-Tu ustawisz podświetlenie, styl ikon VFO, wskazania sygnału, wygląd VFO, język i ekran startowy. Przełącznik **Poziom mikr.** (`MIC METER`) pokazuje poziom mikrofonu podczas nadawania w miejscu S-metru. Kalibracja akumulatora i przełącznik **Dźwięk TOT** są w **Systemie**.
+{{MENU}} otwiera wybrany moduł. Przytrzymanie {{EXIT}} na pozycji może wyświetlić pytanie o usunięcie, które zatwierdza się przez {{MENU}}. [Indeks aplikacji](apps.md) zawiera wersje i opisy.
 
 ## Kanały {#channel}
 
 | Pozycja (`EN`) | Wartości i działanie |
 | --- | --- |
 | `FREQUENCY` | Wpisz częstotliwość lub użyj strzałek. Zatwierdź przez {{MENU}}. |
+| `A/B`, `MEMORY` | Wybór strony oraz VFO lub pamięci kanałów. |
 | `CH NAME` | Nazwa kanału wpisywana klawiaturą. |
-| `RX TONE`, `TX TONE` | Wyłączone, CTCSS lub DCS. Pierwsze otwiera blokadę odbioru, drugie ustala ton nadawany. |
+| `TX TONE` | Wyłączony albo ton CTCSS lub DCS wysyłany w trakcie nadawania. |
 | `SHIFT`, `OFFSET` | Przesunięcie przemiennikowe `+` lub `−`, krok przesunięcia 100 kHz. Kanał tylko odbiorczy pokazuje `RX ONLY`. |
 | `TX POWER` | Podstawowe ustawienia mocy według kalibracji oraz możliwość wyłączenia nadawania. |
 | `BANDWIDTH` | Wąska lub szeroka modulacja, w zakresie radiofonicznym także ustawienie `BROADCAST`. |
 | `MODULATION` | `AUTO`, FM, AM, USB i tryby modułów. `AUTO` wybiera AM w paśmie lotniczym i FM gdzie indziej. USB służy do odbioru. |
 | `STEP` | Krok od 2,5 do 100 kHz. Dla USB od 0,1 do 4 kHz. |
-| `SQUELCH` | Blokada szumów 0–9 ustawiana osobno dla stron. |
 | `ZONE` | Wybiera strefę kanałów niezależnie dla A i B. Numer wpisany ręcznie pozwala wybrać kanał spoza strefy. |
 | `SCAN ADD` | Gdy **SKANUJ KANAŁ** jest wyłączone, zwykły skan pomija kanał, nawet jeśli w strefie nie ma innych kanałów do skanowania. W Multiwatch możesz dodać go ręcznie. |
 | `SAVE CH`, `DEL CH` | Zapis ustawień VFO do pamięci lub usunięcie kanału. |
@@ -35,13 +35,12 @@ Po instalacji modułu APRS wybór jego modulacji uruchamia dekoder na częstotli
 
 Na ekranie głównym krótkie **V/M** przełącza **VFO → wszystkie kanały → strefa → VFO**. Gdy w pamięci nie ma żadnej strefy z kanałami, radio pomija pozycję strefy. Domyślnie w trybie kanałowym naciśnij krótko {{*}}, aby przejść do następnej strefy. Za ostatnią strefą są wszystkie kanały. Podczas skanowania radio od razu kontynuuje skan w nowej strefie. Długie przytrzymanie gwiazdki blokuje lub odblokowuje klawiaturę.
 
-Strzałki i zwykły skan przeglądają kanały w wybranej strefie. Podczas czuwania i skanowania belka przeplata oznaczenie **Z** i nazwę strefy z odczytem częstotliwości. Przy aktywnym odbiorze lub nadawaniu radio pokazuje częstotliwość. Listę źródeł Multiwatch ustawia się osobno.
+Strzałki i zwykły skan przeglądają kanały w wybranej strefie. Podczas czuwania i skanowania belka przeplata nazwę strefy z odczytem częstotliwości. Przy aktywnym odbiorze lub nadawaniu radio pokazuje częstotliwość. Listę źródeł Multiwatch ustawia się osobno.
 
 ## Skanowanie {#scan}
 
 | Pozycja (`EN`) | Wartości i działanie |
 | --- | --- |
-| `A/B`, `MEMORY` | Wybór strony oraz VFO lub pamięci kanałów. |
 | `WATCH MODE` | **JEDNO VFO** rysuje i odbiera wybraną stronę, **POJEDYNCZY ODSŁUCH** pokazuje obie strony i odbiera wybraną, **PODWÓJNY ODSŁUCH** przełącza strony, a **MULTIWATCH VFO-B** na A przegląda listę B. Po wybraniu B działa zwykły podwójny odsłuch. **EXIT** na A wstrzymuje i wznawia Multiwatch. |
 | `MW FAST` | **SZYBKIE MW** skraca sprawdzanie cichych kanałów B. Kanały z możliwym sygnałem i tonem odbiorczym zachowują zwykły czas odsłuchu. Domyślnie wyłączone. |
 | `MW RETURN CH` | **CEL POWROTU MW** wybiera **OSTATNI ODBIÓR** lub **DOMYŚLNE VFO-B** po odliczeniu, ręcznym wznowieniu albo po powrocie na A. **PTT-B** używa kanału pokazanego na B. Przy braku ostatniego odbioru radio pokazuje kanał przypisany do VFO-B. |
@@ -66,6 +65,7 @@ Sam wybór strefy pomija kanały z wyłączonym **SKANUJ KANAŁ**. Po odznaczeni
 | Pozycja (`EN`) | Wartości i działanie |
 | --- | --- |
 | `TX TIMEOUT` | Wyłączony albo limit 15–180 s. Przed końcem widać odliczanie. |
+| **Dźwięk TOT** | Sygnał po przekroczeniu limitu. Ustawienie jest w **Systemie**, przy dźwiękach klawiszy. |
 | `BUSY LOCK` | Blokuje PTT na częstotliwości VFO, na której radio właśnie odbiera. W Dual Watch dotyczy również odbieranego drugiego VFO. |
 | `ROGER` | Sygnał końca nadawania. |
 | `TAIL ELIM`, `RPT TAIL` | Wygaszenie ogona blokady oraz czas podtrzymania po tonie, 0–1000 ms. |
@@ -77,38 +77,37 @@ Sam wybór strefy pomija kanały z wyłączonym **SKANUJ KANAŁ**. Po odznaczeni
 
 [Pomoc](help.md#the-radio-says-it-will-not-transmit) wyjaśnia komunikaty odmowy. [Menu ukryte](hidden.md) opisuje profile blokady.
 
-## Aplikacje {#apps}
+## Odbiór {#receive}
 
-{{MENU}} otwiera wybrany moduł. Przytrzymanie {{EXIT}} na pozycji może wyświetlić pytanie o usunięcie, które zatwierdza się przez {{MENU}}. [Indeks aplikacji](apps.md) zawiera wersje i opisy.
+**Blokada szumów** (0–9, osobno dla każdego VFO) i **Ton RX** (CTCSS lub DCS) określają, kiedy radio otwiera dźwięk. **Profil bramki**, opóźnienie wyciszania po zaniku CTCSS i wyciszanie od szumu FM są obok siebie. W **Zaawansowane RX** znajdziesz czasy otwierania i zamykania bramki, próg zaniku sygnału i moment przywrócenia audio. **Głośność** (0–15), **Wyrównanie RX** dla mowy w FM i korekcja AM są w dolnej części działu.
+
+## Wygląd {#display}
+
+Opcje VFO obejmują układy jednego i dwóch VFO, wyróżnienie aktywnego VFO i styl jego ikon. Kolejne trzy pozycje **S-metr**, **Odświeżanie S-metru** i **Styl S-metru** ustawiają zakres wskazań (S, dBm lub oba), wyświetlanie na bieżąco lub uśrednianie 100–1000 ms oraz grubość skali. **Poziom mikr.** pokazuje poziom mikrofonu podczas nadawania w tym samym miejscu.
+
+W tym dziale ustawisz też podświetlenie, tryb dzienny, sposób pokazywania baterii (ikona, procent lub napięcie), ekran powitalny, nazwę radia i wygląd menu. Podświetlenie może działać stale albo przez 5, 10, 15, 20 lub 30 s albo 1, 2 lub 3 min od ostatniej aktywności. Uśpienie może zgasić ekran wcześniej. Pierwsze naciśnięcie klawisza budzi wygaszony ekran.
 
 ## Bluetooth {#bluetooth}
 
-Pierwsze ustawienie włącza łącze Bluetooth. Dalej są moduły BLE. [Bluetooth i parowanie](bluetooth.md) opisuje kod parowania oraz połączenie z CPS lub sterowaniem.
+Po przełączniku Bluetooth są aktywne połączenia, sparowane urządzenia, parowanie i zgodność BLE. Dalej są moduły Bluetooth. [Bluetooth i parowanie](bluetooth.md) opisuje kod parowania oraz połączenie z CPS lub sterowaniem.
 
 ## System {#system}
 
 | Pozycja (`EN`) | Wartości i działanie |
 | --- | --- |
-| `VOLUME` | Głośność 0–15. |
-| `RX LEVELING` | Ścisza głośną mowę w odbiorze FM. |
 | `BEEP`, `KEY SOUND` | Klawisze mogą wydawać cichy klik lub zwykły ton. Można je wyciszyć. |
-| `AM FIX` | Stabilizacja wzmocnienia odbioru AM. |
 | `DTMF RX` | Przełącza dekodowanie DTMF i wywołania aplikacji odebranym kodem. |
 | `DTMF HOLD` | Czas wyświetlania odebranych cyfr, 3–10 s. |
-| `BACKLIGHT` | **Podświetlenie** ustawisz na **Zawsze**, **5, 10, 15, 20 lub 30 s**, **1, 2 lub 3 min**. Czas liczy się od ostatniej aktywności. Uśpienie radia może zgasić ekran wcześniej. Po upływie limitu LCD zasypia albo pokazuje czarną planszę, jeśli oczekuje na błysk podświetlenia. Pierwszy klawisz przy wygaszonym ekranie może tylko go obudzić. |
-| `SHOW A AS`, `SHOW B AS` | Nazwa, częstotliwość lub numer. |
-| **S-METR**, **ODŚWIEŻANIE S-METRU** | Widok S, dBm, obu wartości lub klasycznych słupków oraz odczyt bieżący albo przedział uśredniania 100–1000 ms. |
-| `BATTERY`, **KALIBR. BATERII** | Ikona, procent lub napięcie. Po ładowaniu wybierz **USTAW OBECNE 100%**. Przy częściowym naładowaniu wybierz **WPISZ PROCENT**, wpisz wartość i zatwierdź przez **MENU**. **PRZYWRÓĆ SKALĘ** usuwa własne punkty. |
+| **KALIBR. BATERII** | Po ładowaniu wybierz **USTAW OBECNE 100%**. Przy częściowym naładowaniu wybierz **WPISZ PROCENT**, wpisz wartość i zatwierdź przez **MENU**. **PRZYWRÓĆ SKALĘ** usuwa własne punkty. |
 | **OSZCZĘDZANIE** (`BAT SAVE`) | Po 10 s bezczynności skraca czas pracy odbiornika w czuwaniu. |
 | **UŚPIENIE**, **SEN PRZY ŁADOW.** | Czas do uśpienia i zachowanie podczas ładowania. |
 | **PULS CZUWANIA**, **ODSTĘP BŁYSKÓW** | Wybierz zieloną diodę, podświetlenie, oba naraz lub wyłączenie. Ustaw odstęp 1–60 s. Podświetlenie błyska po wygaszeniu ekranu, a LCD pozostaje czarny. |
-| **ALARM BATERII** | Dwa czerwone błyski przy słabej baterii. Alarm działa w czuwaniu poza ładowaniem. |
+| **ALARM BATERII** | Dioda, dioda z sygnałem lub sam sygnał. Domyślna dioda daje trzy szybkie czerwone błyski co 10 s. Sygnał dźwiękowy odzywa się co minutę. |
 | **UŚPIJ TERAZ** | Uśpienie po puszczeniu klawisza, gdy radio jest bezczynne. |
 | `AUTO LOCK`, `LOCK PTT` | Samoczynna blokada klawiszy i objęcie nią PTT. |
 | `BUTTON MAP` | Przypisania gestów klawiszy. |
-| `MENU EXIT`, **WERSJA MENU** | Automatyczne wyjście z menu w zakresie 5–60 s i wybór klasycznej listy lub menu z opisem. |
+| `MENU EXIT` | Czas wyjścia z menu po 5–60 s bezczynności. |
 | `LANGUAGE` | Polski lub angielski. |
-| `RADIO NAME`, **EKRAN STARTOWY** | Nazwa urządzenia i wybór tekstu lub obrazu po włączeniu radia. |
 | `TASK MANAGER` | Widok pamięci, zadań i modułów. |
 
 ### Oszczędzanie baterii i uśpienie {#battery-save-and-sleep}

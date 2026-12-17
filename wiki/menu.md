@@ -1,17 +1,19 @@
 # The menu
 
-`MENU` opens the section list. Items have unique global numbers by default, including inside each section. **System → Menu numbering → By section** starts every section at `01`. **A/B** switches between sections and **All items**.
+`MENU` opens the section list. Each section starts at `01` by default. **System → Menu numbering → Global** assigns each item a unique number across the entire menu. **A/B** switches between sections and **All items**.
 
 Type the number shown beside an item to select it, then press `MENU` to open it. If the number could be the start of a longer one, the radio briefly waits for another digit. You can also enter a leading zero or confirm a shorter number with `MENU`. Lists with over 99 items use three digits.
 
 A menu left alone closes after the time set in MENU EXIT. Hold the flashlight key on any page to see what
 the menu's keys do; `EXIT` goes back. [Keys and shortcuts](keys.md) has that page for every screen.
 
-In the default **Menu v2**, press `MENU` on a setting to open a screen with its name, value and help in the radio's language. Use the arrows to change the value, `MENU` to confirm or finish editing and `EXIT` to return to the list. Settings such as volume still take effect as you change them. Choose **DISPLAY → MENU VERSION → V1 CLASSIC** to edit values on the list.
+In the default **Menu v2**, press `MENU` on a setting to open a screen with its name, value and help in the radio's language. Use the arrows to change the value, `MENU` to confirm or finish editing and `EXIT` to return to the list. Settings such as volume still take effect as you change them. Choose **APPEARANCE → MENU VERSION → V1 CLASSIC** to edit values on the list.
 
-## DISPLAY
+## APPS
 
-Here you can set the backlight, VFO icon style, signal readings, language and startup screen. **Mic Meter** shows microphone level in place of the S-meter during transmission. Battery calibration and **TOT Sound** are in **System**.
+One row per app in the radio, the radio's own apps first. `MENU` opens the selected one. `EXIT` held on
+an app that came from the external flash asks whether to delete it, and `MENU` does it. [Apps](apps.md)
+describes them.
 
 ## CHANNEL
 
@@ -24,8 +26,9 @@ SHIFT. This gives 439.200 MHz RX and 431.600 MHz TX. Existing memories need no c
 | Item | Values | What it does |
 | --- | --- | --- |
 | FREQUENCY | a frequency | `UP` and `DOWN` step, or type six digits. `MENU` accepts |
+| A/B | A, B | Which side is selected, and which side the next keys act on |
+| MEMORY | VFO, MEMORY | Switches between the radio's own VFO and its memory channels |
 | CH NAME | text | The channel's name, typed on the keypad. `MENU` saves it to the channel |
-| RX TONE | OFF, a CTCSS or DCS tone | The tone the receiver opens on |
 | TX TONE | OFF, a CTCSS or DCS tone | The tone sent while transmitting |
 | SHIFT | OFF, +, - | Repeater shift. A receive-only channel shows RX ONLY |
 | OFFSET | 0 to 99.9 MHz | The shift amount, 100 kHz a step |
@@ -33,7 +36,6 @@ SHIFT. This gives 439.200 MHz RX and 431.600 MHz TX. Existing memories need no c
 | BANDWIDTH | WIDE, NARROW, BROADCAST | BROADCAST appears between 64 and 108 MHz only |
 | MODULATION | AUTO, FM, AM, USB, and modes from apps | AUTO is AM on airband and FM everywhere else. USB is receive only |
 | STEP | 2.5 to 100 kHz | In USB the steps are a 25th of that, 0.1 to 4 kHz |
-| SQUELCH | 0 to 9 | Each side has its own, kept with that side |
 | ZONE | ALL, or a zone's name | UP, DOWN and the channel scan stay in the zone. Each side has its own |
 | SCAN ADD | on, off | Ordinary scan skips channels marked off, even in an empty scan zone. Multiwatch skips them by default. To include one, press `F`, `MENU`, `*` in Multiwatch, mark the individual channel with `MENU` and save with `#`. |
 | SAVE CH | | Writes the VFO's settings to the channel |
@@ -45,14 +47,12 @@ main screen then shows the stations it hears.
 
 On the main screen, tap **V/M** to cycle through **VFO → all channels → zone → VFO**. The radio skips zone mode when no zone contains a channel. In channel mode, the default short press of `*` moves to the next zone. All channels follow the last zone. An active scan continues in the new zone. Hold the star key to lock or unlock the keypad.
 
-The arrows and ordinary scan stay within the selected zone. While idle or scanning, the display alternates between the frequency and the zone name, marked with **Z**. Active reception or transmission shows the frequency. Multiwatch scan sources are configured separately.
+The arrows and ordinary scan stay within the selected zone. While idle or scanning, the display alternates between the frequency and the zone name. Active reception or transmission shows the frequency. Multiwatch scan sources are configured separately.
 
 ## SCAN
 
 | Item | Values | What it does |
 | --- | --- | --- |
-| A/B | A, B | Which side is selected, and which side the next keys act on |
-| MEMORY | VFO, MEMORY | Switches between the radio's own VFO and its memory channels |
 | WATCH MODE | SINGLE VFO, SINGLE WATCH, DUAL WATCH, MULTIWATCH VFO-B | SINGLE VFO shows only the selected side. DUAL WATCH also checks the other side while the selected one is quiet. MULTIWATCH scans the B list when A is selected and uses ordinary dual watch when B is selected. EXIT on A pauses or resumes the list. |
 | MW FAST | on, off | Skips clearly quiet B channels after a short signal measurement. Possible signals and receive tones keep the usual listening time. Off by default. |
 | MW RETURN CH | LAST HEARD, ASSIGNED VFO-B | Selects the channel shown on B when Multiwatch resumes after the countdown, on returning to A, or on manual resume. PTT-B uses the channel shown on B. The VFO-B assignment is used if there is no eligible last heard channel. |
@@ -74,6 +74,7 @@ The scan range is 400 to 470 MHz until you change it. The scan stays inside 18 t
 | Item | Values | What it does |
 | --- | --- | --- |
 | TX TIMEOUT | OFF, 15 to 180 s | Cuts the transmitter after this long. The last ten seconds say `TX ENDS IN 9S` and the red LED blinks |
+| TOT SOUND | ON, OFF | Beeps when the timer cuts off transmission. This setting is in **System**, with the key sounds. |
 | BUSY LOCK | ON, OFF | Refuses to transmit on a busy VFO frequency |
 | ROGER | ON, OFF | The roger beep at the end of a transmission |
 | TAIL ELIM | ON, OFF | The tone that closes the other radio's squelch |
@@ -90,49 +91,42 @@ Transmit is also guarded by the radio's calibration and by the band lock. When P
 bottom line says why: `NO TX: NOT HAM BAND`, `RX ONLY CHANNEL`, `NO TX IN AM`, `NO TX: BUSY`,
 `TX TIME OUT`, `TX LOCKED`, `NO TX PATH HERE` or `NO TX: NO CALIB`.
 
-## APPS
+## RECEIVE
 
-One row per app in the radio, the radio's own apps first. `MENU` opens the selected one. `EXIT` held on
-an app that came from the external flash asks whether to delete it, and `MENU` does it. [Apps](apps.md)
-describes them.
+**Squelch** (0–9 per VFO) and **RX Tone** (CTCSS or DCS) control when audio opens. **SQL Profile**, **CTCSS Mute**, and **Noise Mute** appear together. **RX Advanced** includes squelch timings, the signal-drop threshold, and the delay before restoring audio. Volume (0–15), receive level balancing for FM speech, and AM gain correction appear later in the section.
+
+## DISPLAY
+
+**Appearance** groups the Single and Dual VFO layouts, active VFO highlight and channel tags. **S-Meter**, **S-Meter Rate**, and **S-Meter Style** appear together. They set the signal readout (S, dBm, or both), its averaging window (live or 100–1000 ms), and the scale thickness. **Mic Meter** shows microphone level in the same space during transmission.
+
+Backlight, daylight mode, battery readout (icon, percent or voltage), startup screen, radio name, and menu appearance are also in this section. The backlight can stay on for 5 seconds to 3 minutes after activity or stay on continuously. Sleep can blank the screen sooner. The first key press wakes a dark screen.
 
 ## BLUETOOTH
 
 BLUETOOTH (ON or OFF) comes first: it keeps a link for paired phones and PCs and brings it up at every
-start. Then the Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
+start. Active links, paired devices, pairing, and BLE compatibility come next, followed by Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
 
 ## SYSTEM
 
 | Item | Values | What it does |
 | --- | --- | --- |
-| VOLUME | 0 to 15 | The receiver's audio level |
-| RX LEVELING | ON, OFF | Attenuates loud FM speech during reception |
 | BEEP | ON, OFF | The key beep |
 | KEY SOUND | TONE, CLICK | The sound used for key presses when BEEP is on |
-| AM FIX | ON, OFF | Holds the gain where AM does not distort, as airband does |
 | DTMF RX | ON, OFF | Decoding of received DTMF tones |
 | DTMF HOLD | 3 to 10 s | How long received digits stay on the screen |
-| BACKLIGHT | ALWAYS, 5S, 10S, 15S, 20S, 30S, 1 MIN, 2 MIN, 3 MIN | Time the screen stays lit after activity. Sleep can blank it sooner. The first key press can wake the screen. |
-| SHOW A AS | NAME, FREQ, NUMBER | What side A shows for a channel |
-| SHOW B AS | NAME, FREQ, NUMBER | The same for side B |
-| S-METER, S-METER RATE | S and/or dBm, live or 100–1000 ms | The signal reading and averaging window |
-| BATTERY | ICON, PERCENT, VOLTS | What the status bar shows |
 | BATTERY CAL | SET CURRENT 100%, ENTER PERCENT, RESET SCALE | Calibrates the battery percentage display. Enter the current charge with the keypad and confirm with MENU. RESET SCALE clears both references. |
 | BAT SAVE | OFF, 1:1, 1:2, 1:4 | After ten seconds idle the receiver listens 100 ms, then rests for n times that |
 | SLEEP | OFF, 1 to 30 min, 1 and 2 hours | Blanks the screen and checks for calls at longer intervals after the chosen idle time |
 | CHG SLEEP | ON, OFF | OFF: the radio does not sleep by itself while it charges |
 | AWAKE LED | OFF, LED, BACKLIGHT, LED+BACKLIGHT | Flashes the green LED, the backlight or both in standby. Backlight flashes begin after the screen times out, with the LCD blank. |
-| LED INTERVAL | 1–60 s | Time between standby flashes and low-battery warnings. Defaults to 5 s. |
-| LOW BATTERY LED | OFF, ON | Flashes red twice per interval when the battery is low and the radio is in standby without detected charging. Defaults to off. |
+| LED INTERVAL | 1–60 s | Time between standby flashes. Defaults to 5 s. |
+| BATTERY ALERT | LED, LED+SOUND, SOUND, OFF | The default LED mode flashes red three times every 10 s. Sound modes play a tone once a minute. |
 | SLEEP NOW | | Sleeps once the keys are let go and the radio is idle |
 | AUTO LOCK | ON, OFF | Locks the keys by itself after a while |
 | LOCK PTT | ON, OFF | The key lock holds PTT too |
 | BUTTON MAP | | Assigns actions to key gestures |
 | MENU EXIT | 5 to 60 s | How long the menu waits for a key |
-| MENU VERSION | V1, V2 | Classic menu or editing with descriptions |
 | LANGUAGE | ENGLISH, POLSKI | The radio's display language |
-| RADIO NAME | text | The name other radios and phones see |
-| BOOT SCREEN | TEXT, PICTURE | Shows the name and battery or a startup picture |
 | TASK MANAGER | | Memory, flash, what is running and the apps |
 
 ### Battery save and sleep {#battery-save-and-sleep}

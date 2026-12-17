@@ -136,9 +136,7 @@ await r.home();
 await r.key('MENU', 900);
 await r.key('9');
 check((await r.screen()).includes('SET SHORTCUT'), 'an empty slot opens the picker');
-await r.key('DOWN');
-await r.key('DOWN');
-await r.key('MENU');                     // TRANSMIT
+await r.key('4');                        // TRANSMIT
 await r.key('MENU');                     // first row, TX TIMEOUT
 await at(r, 'screen QUICK MENU', 'selecting a setting returns to the quick menu');
 check((await r.screen()).includes('9 TX TIMEOUT'), 'the selected setting is on digit 9');
@@ -149,8 +147,7 @@ await r.home();
 await r.key('MENU', 900);
 await r.key('UP');                       // 1 wraps to 0
 await r.key('#');
-for (let i = 0; i < 3; i++) await r.key('DOWN');
-await r.key('MENU');                     // APPS
+await r.key('1');                        // APPS
 await r.key('MENU');                     // first installed app
 const appShortcut = /^\w{2}\|\s*0 (.+?)\s*\|$/m.exec(await r.screen())?.[1];
 check(appShortcut && appShortcut !== 'EMPTY', `installed app on digit 0: ${appShortcut}`);
@@ -175,7 +172,7 @@ check(savedQuick.includes('1 EMPTY') && savedQuick.includes('9 TX TIMEOUT') && s
 await r.key('0');
 await at(r, `app ${appName}`, 'the saved app ID still launches the app');
 await r.home();
-await r.set('LANGUAGE', 'POLSKI', 'APPEARANCE');
+await r.set('LANGUAGE', 'POLSKI', 'SYSTEM');
 await r.set('DAYLIGHT DISPLAY', 'ON', 'APPEARANCE');
 await r.key('MENU', 900);
 const polishQuick = await r.screen();
@@ -184,7 +181,7 @@ await r.key('1');
 check((await r.screen()).includes('PRZYPISZ SKR'), 'the Polish picker title fits the display');
 await r.home();
 await r.set('DAYLIGHT DISPLAY', 'OFF', 'APPEARANCE');
-await r.set('LANGUAGE', 'ENGLISH', 'APPEARANCE');
+await r.set('LANGUAGE', 'ENGLISH', 'SYSTEM');
 await r.set('MENU HOLD', 'NONE');
 await r.set('A/B HOLD', 'NONE');
 await r.set('V/M HOLD', 'NONE');
@@ -271,9 +268,8 @@ check(values(rows) === 'NO SUCH APP, WEATHER, MONITOR, LAMP, WATCH MODE MENU, SI
 
 // the page: MENU, SYSTEM, BUTTON MAP; EXIT goes back to its row
 await r.key('MENU');
-for (let i = 0; i < 5; i++) await r.key('DOWN');
-await r.key('MENU');                     // SYSTEM
-for (let i = 0; i < 17; i++) await r.key('DOWN');   // BUTTON MAP follows AUTO LOCK and LOCK PTT
+await r.key('8');                        // SYSTEM
+for (let i = 0; i < 15; i++) await r.key('DOWN');   // BUTTON MAP follows AUTO LOCK and LOCK PTT
 await r.key('MENU');                     // BUTTON MAP
 for (let i = 0; i < 3; i++) await r.key('DOWN');
 await r.key('MENU');                     // LAMP PRESS: LAMP, one on
@@ -321,7 +317,8 @@ r.end();
 {
   const saved = `${dir}/keys_watch.bin`;
   const modes = ['SINGLE VFO', 'SINGLE WATCH', 'DUAL WATCH', 'MULTIWATCH VFO-B'];
-  const readScan = async (name = 'WATCH MODE') => (await r.rows('SCAN')).find(x => x.name === name).value;
+  const readScan = async (name = 'WATCH MODE') =>
+    (await r.rows(name === 'A/B' ? 'CHANNEL' : 'SCAN')).find(x => x.name === name).value;
   r = new Emu(null, true);
   await r.cmd('ping');
   await r.set('A/B HOLD', 'WATCH MODE MENU');
@@ -347,7 +344,7 @@ r.end();
     await r.key('VM', 900);
     check(await readScan() === mode && (await r.state()).includes('screen MAIN'), `long V/M selects ${mode} directly`);
   }
-  await r.set('LANGUAGE', 'POLSKI', 'APPEARANCE');
+  await r.set('LANGUAGE', 'POLSKI', 'SYSTEM');
   await r.save(saved);
   r.end();
 

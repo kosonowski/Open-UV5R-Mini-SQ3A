@@ -1561,28 +1561,48 @@ static const SetItem_t *menu_setting(int id)
 static bool s_menu_hidden;               /* the hidden items are in the list */
 static bool s_menu_all;                  /* show the visible rows as one numbered list */
 
-/* The first page lists the sections and ABOUT. Each list has its own one-based numbers for keypad navigation.
- * CHANNEL holds what a channel keeps (SAVE CH writes it), and squelch. SYSTEM ends with the hidden items. */
+/* Display order within each section. The item IDs remain stable for shortcuts and the settings protocol. */
 #define SI(n) (M_SET0 + (n))             /* SET_ITEMS row n */
 #define M_SIGNAL_RATE SI(46)
 #define BT_ROW (MON_ENABLE && BT_LE_ENABLE)
-static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
-                                  M_STEP, M_ZONE, M_SCANADD, M_CHSAVE, M_CHDEL };
-static const uint8_t SEC_RX[] = { M_SQL, M_RXTONE, M_VOL, M_RX_LEVEL, SI(28),
-                                 M_SQL_PROFILE, M_SQL_CTCSS, M_SQL_NOISE, M_SQL_ADV };
+static const uint8_t SEC_CH[] = {
+	M_FREQ, M_STEP, M_MOD, M_BW,
+	M_AB, M_MEM, M_ZONE,
+	M_SHIFT, M_OFFSET, M_TXTONE, M_POWER,
+	M_CHNAME, M_SCANADD, M_CHSAVE, M_CHDEL,
+};
+static const uint8_t SEC_RX[] = {
+	M_SQL, M_RXTONE, M_SQL_PROFILE, M_SQL_CTCSS, M_SQL_NOISE, M_SQL_ADV,
+	M_VOL, M_RX_LEVEL, SI(28),
+};
 static const uint8_t SEC_RX_ADV[] = { M_SQL_DIP, M_SQL_DIP_DB, M_SQL_TRIM, M_SQL_OPEN, M_SQL_CLOSE,
                                      M_SQL_TONE_END, M_SQL_RESTORE, M_SQL_RESET };
-static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE,
-	                                  SI(44), SI(45), M_MW_FAST, M_DW_RESUME, SI(42), M_MW_RETURN, M_MW_SKIP, M_SCANLIST };
-static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(31), M_MIC_COMPRESS };
+static const uint8_t SEC_SCAN[] = {
+	M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_SCANLIST, SI(38),
+	M_TSCAN, M_TSCANSAVE,
+	M_DW, M_DW_RESUME,
+	SI(44), SI(45), M_MW_FAST, SI(42), M_MW_RETURN, M_MW_SKIP,
+};
+static const uint8_t SEC_TX[] = {
+	SI(2), SI(3),
+	SI(31), M_MIC_COMPRESS,
+	SI(9), SI(10), SI(11),
+	SI(7), SI(8),
+	SI(4), SI(5), SI(6),
+};
 static const uint8_t SEC_DISPLAY[] = {
-	SI(0), M_DAYLIGHT, SI(15), SI(16), M_CHANNEL_TAGS, M_VFO_HIGHLIGHT, M_VFO_LAYOUT, M_SINGLE_VIEW,
-	SI(40), M_SIGNAL_RATE, SI(32), SI(38), M_BATT, SI(39), M_NAME, SI(34), M_MENU_VERSION, M_MENU_TEXT, M_SIGNAL_STYLE,
+	SI(0), M_DAYLIGHT,
+	M_VFO_LAYOUT, M_SINGLE_VIEW, M_VFO_HIGHLIGHT, SI(15), SI(16), M_CHANNEL_TAGS,
+	SI(40), M_SIGNAL_RATE, M_SIGNAL_STYLE, SI(32),
+	M_BATT, SI(39), M_NAME,
+	M_MENU_VERSION, M_MENU_TEXT,
 };
 static const uint8_t SEC_SYS[] = {
-	SI(1), SI(43), SI(35), SI(12), M_TOT_SOUND,
-	M_BATCAL, M_BSAVE, M_SLEEP, SI(30), SI(33), SI(41), M_LOW_BATT_LED, M_SLEEPNOW,
-	SI(13), M_LOCKPTT, M_BTNMAP, M_QUICK, SI(14), M_MENU_NUMBER,
+	SI(1), SI(43), M_TOT_SOUND,
+	SI(35), SI(12),
+	M_BATCAL, M_LOW_BATT_LED, M_BSAVE, M_SLEEP, SI(30), M_SLEEPNOW, SI(33), SI(41),
+	SI(13), M_LOCKPTT, M_BTNMAP, M_QUICK,
+	SI(34), SI(14), M_MENU_NUMBER,
 	M_TASKS,
 #if KEYTEST_ENABLE
 	M_KEYTEST,
@@ -1591,7 +1611,7 @@ static const uint8_t SEC_SYS[] = {
 };
 #define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27), M_STAR_PRESS };
-static const uint8_t SEC_BT[] = { SI(29), M_BT_PAIR, M_BLE_COMPAT, M_BT_LINK, M_BT_BONDS };
+static const uint8_t SEC_BT[] = { SI(29), M_BT_LINK, M_BT_BONDS, M_BT_PAIR, M_BLE_COMPAT };
 
 /* APPS and BLUETOOTH: one row per app found in flash (module/loader.h); menu ids M_APP0 + n, the radio apps first,
  * then the Bluetooth ones, which have their own top-level section (Sean, 2026-11-27) */
@@ -1609,37 +1629,21 @@ typedef struct {
 	uint8_t        n;
 	uint8_t        bt;                   /* the apps under BLUETOOTH */
 } Section_t;
-static const Section_t SECTIONS[] = {
-	{ "CHANNEL",  SEC_CH,   sizeof SEC_CH, 0 },
-	{ "SCAN",     SEC_SCAN, sizeof SEC_SCAN, 0 },
-	{ "TRANSMIT", SEC_TX,   sizeof SEC_TX, 0 },
-	{ "APPS",      0, 0, 0 },
-	{ "BLUETOOTH", 0, 0, 1 },
-	{ "SYSTEM",   SEC_SYS,  sizeof SEC_SYS, 0 },     /* the hidden items are at its end */
-	{ "APPEARANCE", SEC_DISPLAY, sizeof SEC_DISPLAY, 0 },
-	{ "RECEIVE", SEC_RX, sizeof SEC_RX, 0 },
-	{ "BUTTON MAP", SEC_KEYS, sizeof SEC_KEYS, 0 },  /* a page of SYSTEM's, not on the first one */
-	{ "RX ADVANCED", SEC_RX_ADV, sizeof SEC_RX_ADV, 0 },
+/* The first page ends with ABOUT. The flat list also includes the two nested pages. */
+enum { SEC_APPS, SEC_CHANNELS, SEC_SCANNING, SEC_TRANSMIT, SEC_RECEIVE, SEC_LOOK, SEC_BLUETOOTH, SEC_SYSTEM,
+       SEC_TOP, SEC_MAP = SEC_TOP, SEC_RX_MORE, SEC_COUNT };
+static const Section_t SECTIONS[SEC_COUNT] = {
+	[SEC_APPS]      = { "APPS",        0, 0, 0 },
+	[SEC_CHANNELS]  = { "CHANNEL",     SEC_CH,      sizeof SEC_CH, 0 },
+	[SEC_SCANNING]  = { "SCAN",        SEC_SCAN,    sizeof SEC_SCAN, 0 },
+	[SEC_TRANSMIT]  = { "TRANSMIT",    SEC_TX,      sizeof SEC_TX, 0 },
+	[SEC_RECEIVE]   = { "RECEIVE",     SEC_RX,      sizeof SEC_RX, 0 },
+	[SEC_LOOK]      = { "APPEARANCE",  SEC_DISPLAY, sizeof SEC_DISPLAY, 0 },
+	[SEC_BLUETOOTH] = { "BLUETOOTH",   0, 0, 1 },
+	[SEC_SYSTEM]    = { "SYSTEM",      SEC_SYS,     sizeof SEC_SYS, 0 },
+	[SEC_MAP]       = { "BUTTON MAP",  SEC_KEYS,    sizeof SEC_KEYS, 0 },
+	[SEC_RX_MORE]   = { "RX ADVANCED", SEC_RX_ADV,  sizeof SEC_RX_ADV, 0 },
 };
-#define SEC_COUNT ((int)(sizeof SECTIONS / sizeof SECTIONS[0]))
-#define SEC_RX_MORE (SEC_COUNT - 1)
-#define SEC_MAP     (SEC_COUNT - 2)
-#define SEC_RECEIVE (SEC_COUNT - 3)
-#define SEC_LOOK    (SEC_COUNT - 4)
-#define SEC_SYSTEM  (SEC_COUNT - 5)
-static const uint8_t MENU_CATEGORIES[] = { 0, 1, 2, 3, 4, SEC_LOOK, SEC_SYSTEM, SEC_RECEIVE };
-#define SEC_TOP ((int)sizeof MENU_CATEGORIES)
-static int category_section(int row)
-{
-	return row < SEC_TOP ? MENU_CATEGORIES[row] : SEC_COUNT;
-}
-static uint8_t category_row(int section)
-{
-	for (int row = 0; row < SEC_TOP; row++)
-		if (MENU_CATEGORIES[row] == section)
-			return (uint8_t)row;
-	return SEC_TOP;
-}
 
 static int8_t  s_menu_sec = -1;          /* the section open; -1 = the first page */
 static uint8_t s_menu_page_sel;          /* the first page's selected row (SEC_TOP = ABOUT) */
@@ -2738,11 +2742,10 @@ static __attribute__((noinline)) void draw_menu(void)
 		m.top = m.sel < rows ? 0 : (uint8_t)(m.sel + 1u - rows);
 		for (unsigned r = 0; r < rows && m.top + r < m.count; r++) {
 			int i = m.top + r;
-			int section = category_section(i);
-			m.name[r] = UI_Local(i < SEC_TOP ? SECTIONS[section].name : "ABOUT");
+			m.name[r] = UI_Local(i < SEC_TOP ? SECTIONS[i].name : "ABOUT");
 			m.num[r] = (uint8_t)(i + 1);
 			if (i < SEC_TOP) {
-				*put_num(section_counts[r], (unsigned)sec_len(section)) = 0;
+				*put_num(section_counts[r], (unsigned)sec_len(i)) = 0;
 				m.right[r] = section_counts[r];
 			}
 		}
@@ -5913,7 +5916,6 @@ static void draw_quick(void)
 
 static void menu_select_section(int row)
 {
-	int section = category_section(row);
 	s_menu_page_sel = (uint8_t)row;
 	s_redraw = true;
 	if (row == SEC_TOP) {
@@ -5921,8 +5923,8 @@ static void menu_select_section(int row)
 			quick_assign_item(M_ABOUT);
 		else
 			go(SCREEN_ABOUT);
-	} else if (sec_len(section))
-		menu_open(section, sec_item(section, 0));
+	} else if (sec_len(row))
+		menu_open(row, sec_item(row, 0));
 	else
 		s_menu_say = "NO ITEMS";
 }
@@ -6029,7 +6031,7 @@ static __attribute__((noinline)) void key_menu(KEY_Code_t k)
 		if (!s_menu_all && s_menu_sec < 0)
 			s_menu_page_sel = SEC_TOP;
 		else if (s_menu_all && s_menu_sec < 0)
-			menu_select_row(all_before(s_menu_page_sel == SEC_TOP ? SEC_COUNT : category_section(s_menu_page_sel)), true);
+			menu_select_row(all_before(s_menu_page_sel == SEC_TOP ? SEC_COUNT : s_menu_page_sel), true);
 		s_redraw = true;
 		return;
 	}
@@ -6094,7 +6096,7 @@ static __attribute__((noinline)) void key_menu(KEY_Code_t k)
 		else if (s_menu_sec == SEC_RX_MORE)
 			menu_open(SEC_RECEIVE, M_SQL_ADV);
 		else {
-			s_menu_page_sel = category_row(s_menu_sec);
+			s_menu_page_sel = s_menu_sec < SEC_TOP ? (uint8_t)s_menu_sec : SEC_TOP;
 			s_menu_sec = -1;
 			s_redraw = true;
 		}
@@ -9290,11 +9292,19 @@ static bool is_setting(int id)           /* a menu row that is a value to change
 	}
 }
 
+/* The on-wire section IDs stay in their original order. */
+static const uint8_t SETTINGS_SECTIONS[] = {
+	SEC_CHANNELS, SEC_SCANNING, SEC_TRANSMIT, SEC_APPS, SEC_BLUETOOTH, SEC_SYSTEM, SEC_LOOK, SEC_RECEIVE,
+	SEC_MAP, SEC_RX_MORE,
+};
+_Static_assert(sizeof SETTINGS_SECTIONS == SEC_COUNT, "settings section IDs");
+
 int         SETLIST_Sections(void) { return SEC_COUNT; }
-const char *SETLIST_Section(int sec) { return SECTIONS[sec].name; }
+const char *SETLIST_Section(int sec) { return SECTIONS[SETTINGS_SECTIONS[sec]].name; }
 
 int SETLIST_Row(int sec, int r)
 {
+	sec = SETTINGS_SECTIONS[sec];
 	if (SECTIONS[sec].items) {
 		for (int i = 0; i < sec_len(sec); i++)
 			if (is_setting(sec_item(sec, i)) && r-- == 0)

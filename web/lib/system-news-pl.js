@@ -1,5 +1,6 @@
 // Polish release notes for the upstream entries in news.js.
 export default {
+  'Radio menu reordered and S-meter settings grouped': 'Nowy układ menu i wspólne miejsce ustawień S-metru',
   'Single VFO respects the Channel Tags Off setting': 'Jedno VFO respektuje wyłączenie belki ikon',
   'New radio setup defaults': 'Nowe ustawienia pierwszej instalacji',
   'Signal Meter 2.1: graph starts with the first reading': 'Miernik S 2.1 rysuje wykres od pierwszego pomiaru',

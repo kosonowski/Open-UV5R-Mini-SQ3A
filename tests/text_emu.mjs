@@ -104,10 +104,9 @@ await r.cmd('events 1');
 for (const x of await r.rows()) if (x.name === 'WATCH MODE') await putSetting(r, x.id, 1);
 let me = (await r.row('RADIO NAME')).value;
 check(/^[A-Z]{4} [A-Z]{4} [1-9]\d$/.test(me), 'the radio has a name: ' + me);
-await r.key('MENU');                     // MENU, SYSTEM (the last before ABOUT), RADIO NAME
-await r.key('UP'); await r.key('UP');
 await r.key('MENU');
-for (let i = 0; i < 26; i++) await r.key('DOWN');   // RADIO NAME is between LANGUAGE and BOOT SCREEN
+await r.key('6');                        // Appearance
+for (let i = 0; i < 3; i++) await r.key('UP');      // RADIO NAME precedes MENU VERSION and MENU TEXT
 await r.key('MENU');
 for (let i = 0; i < 12; i++) await r.key('*');
 await r.key('2');

@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-17T07:14:36Z', text: 'Radio menu reordered and S-meter settings grouped' },
   { at: '2026-12-16T21:35:13Z', text: 'Single VFO respects the Channel Tags Off setting' },
   { at: '2026-12-16T21:01:17Z', text: 'New radio setup defaults' },
   { at: '2026-12-16T21:01:17Z', text: 'Signal Meter 2.1: graph starts with the first reading' },

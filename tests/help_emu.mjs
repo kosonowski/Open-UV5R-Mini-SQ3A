@@ -127,8 +127,8 @@ check((await r.state()).includes('screen HELP'), 'app help remains a reference p
 await r.key('EXIT');
 check((await r.state()).includes('app WEATHER'), 'app help returns to the app');
 await r.key('EXIT');
-check(await r.setting('LANGUAGE', 'POLSKI', 'APPEARANCE') === 'POLSKI', 'Polish help selected');
-for (const key of ['MENU', '6', 'UP', 'UP', 'UP', 'MENU']) await r.key(key);
+check(await r.setting('LANGUAGE', 'POLSKI', 'SYSTEM') === 'POLSKI', 'Polish help selected');
+for (const key of ['MENU', '6', 'UP', 'UP', 'MENU']) await r.key(key);
 check((await r.screen()).includes('WERSJA MENU'), 'the selected Appearance row is Menu Version');
 await r.key('DOWN');
 await r.key('MENU');

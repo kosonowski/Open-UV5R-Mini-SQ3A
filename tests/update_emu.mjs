@@ -55,12 +55,11 @@ link.onEvent = e => {
 const idle = async n => { for (let i = 0; i < n; i++) await link.cmd('ping'); };
 const key = async (k, ms = 70) => { await link.cmd(`key ${k} ${ms}`); await idle(ms > 100 ? 160 : 40); };
 await key('MENU');
-await key('MENU');
-for (let i = 0; i < 2; i++) await key('DOWN');
+await key('5');                          // Receive
+await key('DOWN');                       // RX TONE
 check(menu.split('|')[0] !== '' && !/^\d+$/.test(menu.split('|')[0]), 'RX TONE shows its value: ' + menu);
 await key('EXIT');
-for (let i = 0; i < 3; i++) await key('DOWN');
-await key('MENU');
+await key('1');                          // Apps
 check(menu === 'OPEN|V2.0', 'FM RADIO, an app module since 1.0.22: its own version: ' + menu);
 await key('EXIT', 800);
 check(/DELETE/.test(menu), 'EXIT held on it asks first: ' + menu);

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The radio menu starts with **Apps**, followed by **Channels**, **Scan**, **Transmit**, **Receive**, **Appearance**, **Bluetooth**, **System**, and **About**. Related settings appear together, including all three S-meter settings under **Appearance**.
+
 - **Install update** in the connection notice starts the full-screen update flow immediately. Writing still requires MENU confirmation on the radio. Releases that require a cable open the cable installer.
 
 - The home page shows **Install web app** when the browser offers PWA installation.

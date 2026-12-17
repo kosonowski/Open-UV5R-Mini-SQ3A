@@ -1115,9 +1115,7 @@ async function checkMultiwatchReturn() {
     check(!(await reboot.cmd('screen')).join('\n').includes('LAST RX'), 'startup uses the saved B assignment');
     await reboot.setting('LANGUAGE', 1);
     await reboot.key('MENU');
-    await reboot.key('DOWN');
-    await reboot.key('MENU'); // SCAN
-    await reboot.key('UP');   // SCAN LIST
+    await reboot.key('3');    // Scanning
     await reboot.key('UP');   // MW SKIP TIME
     await reboot.key('UP');   // MW RETURN CH
     check((await reboot.cmd('screen')).join('\n').includes('CEL POWROTU MW'), 'the scan menu displays the new setting in Polish');
@@ -1621,9 +1619,8 @@ async function checkMultiwatchFast() {
     check((await reboot.row('MW FAST')).value === 'ON', 'the fast setting survives restart');
     await reboot.setting('LANGUAGE', 1);
     await reboot.key('MENU');
-    await reboot.key('DOWN');
-    await reboot.key('MENU');
-    for (let i = 0; i < 7; i++) await reboot.key('UP');
+    await reboot.key('3');    // Scanning
+    for (let i = 0; i < 4; i++) await reboot.key('UP'); // wrap to MW FAST
     await reboot.key('MENU');
     const help = (await reboot.cmd('screen')).join('\n');
     check(help.includes('SZYBKIE MW') && help.includes('CICHE KANALY'), 'Polish menu shows the fast scan setting and help');
@@ -2029,9 +2026,8 @@ const sweep = await r.samples(600);
 check(new Set(sweep.map(x => /freq (\S+)/.exec(x)[1])).size > 1, 'MENU on the list starts ordinary VFO scanning');
 await r.key('EXIT');
 await r.key('MENU');
-await r.key('DOWN');
-await r.key('MENU');
-await r.key('UP');
+await r.key('3');                        // Scanning
+for (let i = 0; i < 4; i++) await r.key('DOWN');    // Scan List
 await r.key('MENU');
 check((await r.state()).includes('screen SCAN LIST'), 'SCAN menu has a direct Scan List entry');
 await r.key('EXIT');
@@ -2054,8 +2050,8 @@ await r.control('BATT 752');
 await r.wait(9000);
 check(/\b9\d%/.test((await r.cmd('screen')).join('\n')), 'the uncalibrated battery reads below 100%');
 await r.key('MENU');
-await r.key('6'); // SYSTEM
-for (let i = 0; i < 7; i++) await r.key('DOWN'); // BATTERY CAL starts the power controls
+await r.key('8'); // SYSTEM
+for (let i = 0; i < 5; i++) await r.key('DOWN'); // BATTERY CAL starts the power controls
 const batteryMenu = (await r.cmd('screen')).join('\n');
 const batteryNumber = batteryMenu.match(/\b(\d{2,3})\/\d{2,3}\b/)?.[1];
 check(batteryNumber && batteryMenu.includes('BATTERY CAL'), 'the relocated battery calibration shows its item number');
@@ -2085,7 +2081,7 @@ if (systemMenuOnly) {
   }
   async function batteryMenu(radio) {
     await radio.key('MENU');
-    await radio.key('6');              // select SYSTEM before entering the item number
+    await radio.key('8');              // select SYSTEM before entering the item number
     for (const digit of batteryNumber) await radio.key(digit);
     await radio.key('MENU');
   }
@@ -2301,14 +2297,8 @@ check((await reboot.row('LANGUAGE')).value === 'POLSKI', 'Polish kept over power
 check((await reboot.row('DTMF RX')).value === 'OFF' && (await reboot.row('DW RESUME')).value === '7S',
   'DTMF off and the configured delay are kept over power-off');
 await reboot.key('MENU');
-await reboot.key('DOWN');
-await reboot.key('MENU');  // SCAN
-await reboot.key('UP');    // wrap to SCAN LIST
-await reboot.key('UP');    // MW SKIP TIME
-await reboot.key('UP');    // MW RETURN CH
-await reboot.key('UP');    // MW RESUME
-await reboot.key('UP');    // SHOW SCAN CH
-await reboot.key('UP');    // DW RESUME
+await reboot.key('3');     // Scanning
+for (let i = 0; i < 7; i++) await reboot.key('UP'); // wrap from Scan to DW Resume
 check((await reboot.cmd('screen')).join('\n').includes('POWROT DUAL WATCH'), 'the Polish scan menu exposes the delay');
 await reboot.key('MENU');
 await reboot.key('UP');

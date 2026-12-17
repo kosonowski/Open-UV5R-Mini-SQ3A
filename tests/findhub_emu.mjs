@@ -14,7 +14,7 @@ const frame = k => '0201061916aafe41' + k + '00';
 class Emu extends LineLink {
   constructor(ext) {
     super();
-    this.adv = []; this.air = false; this.outside = 0; this.sec = 0;
+    this.adv = []; this.air = false; this.outside = 0;
     this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('#adv ')) { this.adv.push(l.slice(5)); this.air = l !== '#adv off'; }
@@ -34,9 +34,7 @@ class Emu extends LineLink {
   async open(name, sec) {
     await this.home();
     await this.key('MENU');
-    for (let i = 0; i < (sec - this.sec + 7) % 7; i++) await this.key('DOWN');   // the menu remembers its place
-    this.sec = sec;
-    await this.key('MENU');
+    await this.key(String(sec));
     for (let i = 0; i < 24; i++) {
       await this.key('MENU');
       const s = await this.state();
@@ -55,7 +53,7 @@ await r.do('ping');
 await r.wait(15000);
 check(!r.adv.length, 'no key: nothing sent');
 check(await fails(() => r.do('app key ' + KEY)), 'the key only with the app open');
-await r.open('FIND HUB', 4);
+await r.open('FIND HUB', 7);
 check(await fails(() => r.do('app key ' + KEY.slice(1))), 'a short key refused');
 check(await fails(() => r.do('app key ' + KEY.slice(1) + 'g')), 'not hex refused');
 check(await fails(() => r.do('app on')), 'on without a key refused');
@@ -67,10 +65,10 @@ await r.home();
 r.adv = [];
 check(await r.until(() => r.air, 62000), 'again a minute later, on the main screen');
 check(r.adv.at(-1) === '250 ' + frame(KEY), 'the same frame, with the app\'s RAM free for others');
-await r.open('TIMER', 3);
+await r.open('TIMER', 1);
 check(await r.until(() => !r.air, 8000), 'off');
 check(await r.until(() => r.air, 62000), 'with TIMER open');
-await r.open('FIND HUB', 4);
+await r.open('FIND HUB', 7);
 await r.until(() => !r.air, 8000);
 // typed on the radio, replaces it
 for (const d of KEY2.toUpperCase()) { if (d >= 'A') { await r.key('*'); await r.key(String(d.charCodeAt(0) - 64)); } else await r.key(d); }
@@ -82,7 +80,7 @@ await r.home();
 r.adv = [];
 await r.wait(70000);
 check(!r.adv.some(x => x !== 'off'), 'off stays off');
-await r.open('FIND HUB', 4);
+await r.open('FIND HUB', 7);
 await r.key('MENU');
 check(await r.until(() => r.air, 3000), 'MENU: on');
 check(!r.outside, 'no write outside the external flash fence');

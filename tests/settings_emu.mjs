@@ -32,6 +32,8 @@ link.cmd = (c, ms) => cmd0(c, 300000);   // the emulator is slow
 
 const conf = await readConf(link);
 console.log(conf.sections.map(s => s.name).join(', '));
+check(conf.sections.map(s => s.name).join(',') === 'CHANNEL,SCAN,TRANSMIT,APPS,BLUETOOTH,SYSTEM,APPEARANCE,RECEIVE,BUTTON MAP,RX ADVANCED',
+  'the settings protocol keeps its original section IDs');
 check(conf.save && conf.boot === 32768, 'saving and the picture are there');
 check(conf.sections.some(s => s.name === 'BLUETOOTH'), 'BLUETOOTH has its own setting');
 for (const s of conf.sections) s.rows = await readSection(link, s.id);
@@ -41,19 +43,19 @@ check(!row('REGION') && !row('TX LOCK') && !row('PC INSTALL') && !row('SAVE CH')
 check(!row('CH NAME'), 'no channel name while on a VFO');
 const system = conf.sections.find(s => s.name === 'SYSTEM').rows.map(r => r.name);
 const transmit = conf.sections.find(s => s.name === 'TRANSMIT').rows.map(r => r.name);
-check(transmit.slice(-2).join(',') === 'MIC GAIN,MIC COMPRESSOR',
+check(transmit.slice(2, 4).join(',') === 'MIC GAIN,MIC COMPRESSOR',
   'TRANSMIT groups microphone gain and compression');
 for (const group of [
-  ['BEEP', 'KEY SOUND', 'DTMF RX', 'DTMF HOLD', 'TOT SOUND'],
-  ['BAT SAVE', 'SLEEP', 'CHG SLEEP', 'AWAKE LED', 'LED INTERVAL', 'BATTERY ALERT'],
-  ['AUTO LOCK', 'LOCK PTT', 'MENU EXIT'],
+  ['BEEP', 'KEY SOUND', 'TOT SOUND', 'DTMF RX', 'DTMF HOLD'],
+  ['BATTERY ALERT', 'BAT SAVE', 'SLEEP', 'CHG SLEEP', 'AWAKE LED', 'LED INTERVAL'],
+  ['AUTO LOCK', 'LOCK PTT', 'LANGUAGE', 'MENU EXIT'],
 ]) {
   const first = system.indexOf(group[0]);
   check(first >= 0 && group.every((name, i) => system[first + i] === name), `SYSTEM keeps ${group.join(', ')} together`);
 }
 const receive = conf.sections.find(s => s.name === 'RECEIVE');
 const rxAdvanced = conf.sections.find(s => s.name === 'RX ADVANCED');
-check(receive.rows.map(r => r.name).join(',') === 'SQUELCH,RX TONE,VOLUME,RX LEVELING,AM FIX,SQL PROFILE,CTCSS MUTE,NOISE MUTE',
+check(receive.rows.map(r => r.name).join(',') === 'SQUELCH,RX TONE,SQL PROFILE,CTCSS MUTE,NOISE MUTE,VOLUME,RX LEVELING,AM FIX',
   'RECEIVE groups audio, tone and squelch settings');
 check(rxAdvanced.rows.some(r => r.name === 'RX AUDIO RETURN'), 'advanced RX timings are visible');
 check((await readOptions(link, row('CTCSS MUTE'))).join(',') === Array.from({length: 15}, (_, i) => (10 + i * 10) + 'MS').join(','),
@@ -63,9 +65,11 @@ check((await readSection(link, receive.id)).find(r => r.name === 'SQL PROFILE').
   'editing a delay selects the custom profile');
 await putSetting(link, row('SQL PROFILE').id, 0);
 const display = conf.sections.find(s => s.name === 'APPEARANCE').rows.map(r => r.name);
-check(['BACKLIGHT', 'DAYLIGHT DISPLAY', 'SHOW A AS', 'SHOW B AS', 'CHANNEL TAGS', 'VFO HIGHLIGHT', 'DUAL VFO LAYOUT', 'SINGLE VFO VIEW',
-  'S-METER', 'S-METER RATE', 'MIC METER', 'SHOW SCAN CH', 'BATTERY', 'BOOT SCREEN', 'RADIO NAME', 'LANGUAGE']
-  .every((name, i) => display[i] === name && !system.includes(name)), 'display settings are in DISPLAY only');
+check(['BACKLIGHT', 'DAYLIGHT DISPLAY', 'DUAL VFO LAYOUT', 'SINGLE VFO VIEW', 'VFO HIGHLIGHT', 'SHOW A AS', 'SHOW B AS',
+  'CHANNEL TAGS', 'S-METER', 'S-METER RATE', 'S-METER STYLE', 'MIC METER', 'BATTERY', 'BOOT SCREEN', 'RADIO NAME', 'MENU TEXT']
+  .every((name, i) => display[i] === name && !system.includes(name)), 'Appearance groups VFO options and all S-meter settings');
+const scan = conf.sections.find(s => s.name === 'SCAN').rows.map(r => r.name);
+check(scan.includes('SHOW SCAN CH') && !display.includes('SHOW SCAN CH'), 'scan channel preview belongs to Scanning');
 check((await readOptions(link, row('BACKLIGHT'))).join(',') === 'ALWAYS,5S,10S,15S,20S,30S,1 MIN,2 MIN,3 MIN',
   'the live programmer reads the old and extended backlight choices');
 check((await readOptions(link, row('DUAL VFO LAYOUT'))).join(',') === 'CLASSIC,LARGE NAMES',

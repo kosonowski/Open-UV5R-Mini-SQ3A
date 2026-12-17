@@ -45,12 +45,8 @@ await r.state();
 await r.wait(3000);
 for (let i = 0; i < 4 && !(await r.state()).includes('screen MAIN'); i++) await r.key('EXIT');
 await putSetting(r, (await r.row('WATCH MODE')).id, 1);   // else the state shows the side being listened to
-const save = async () => {                  // MENU, CHANNEL, SAVE CH (13th), the first free one, saved
-  await r.key('MENU');
-  await r.key('MENU');
-  for (let i = 0; i < 12; i++) await r.key('DOWN');
-  await r.key('MENU');
-  await r.key('MENU');
+const save = async () => {                  // Channels → Save CH (14), then the first free slot
+  await r.keys('MENU', '2', '1', '4', 'MENU', 'MENU');
   for (let i = 0; i < 4 && !(await r.state()).includes('screen MAIN'); i++) await r.key('EXIT');
 };
 const tune = async f => { for (const c of f) await r.key(c); await r.wait(1700); };
@@ -110,11 +106,11 @@ await mr.cmd('ping');
 await mr.set('WATCH MODE', 1);
 await mr.set('A/B', 0);
 check((await mr.state()).includes('freq 439.200') && (await mr.row('OFFSET')).value === '5.0 MHZ', 'SR3PO starts at -5 MHz');
-await mr.keys('MENU', 'MENU', 'DOWN', 'DOWN', 'DOWN', 'DOWN', 'DOWN', 'MENU', '7', '6', '0', '0');
+await mr.keys('MENU', '2', '0', '9', 'MENU', '7', '6', '0', '0');
 check(tx(await mr.dump(saved)) === oldTx, 'typing digits does not write the channel');
 await mr.keys('EXIT', 'EXIT', 'EXIT');
 check((await mr.row('OFFSET')).value === '5.0 MHZ' && tx(await mr.dump(saved)) === oldTx, 'EXIT cancels the MR edit');
-await mr.keys('MENU', '1', '0', '6', 'MENU', '7', '6', '0', '0', 'MENU', 'EXIT', 'EXIT');
+await mr.keys('MENU', '2', '0', '9', 'MENU', '7', '6', '0', '0', 'MENU', 'EXIT', 'EXIT');
 const flash = await mr.dump(saved);
 check(tx(flash) === 43160000 && sr.tx === 43160000, 'MENU saves the SR3PO input, 431.600 MHz');
 check(img.subarray(0, 4).equals(flash.subarray(0, 4)) && img.subarray(8, 4096).equals(flash.subarray(8, 4096)),
@@ -133,9 +129,9 @@ await boot.set('SHIFT', 2);
 check(tx(await boot.dump(saved)) === oldTx, 'remote SHIFT minus applies the selected offset');
 await boot.set('OFFSET', '7.6');
 check(tx(await boot.dump(saved)) === sr.tx, 'remote OFFSET updates the channel');
-await boot.keys('MENU', '1', '0', '5', 'MENU', 'UP', 'MENU', 'EXIT', 'EXIT');
+await boot.keys('MENU', '2', '0', '8', 'MENU', 'UP', 'MENU', 'EXIT', 'EXIT');
 check(tx(await boot.dump(saved)) === sr.rx, 'keypad SHIFT OFF stores simplex');
-await boot.keys('MENU', '1', '0', '6', 'MENU', '7', '6', '0', '0', 'MENU', 'UP', 'MENU', 'DOWN', 'MENU', 'EXIT', 'EXIT');
+await boot.keys('MENU', '2', '0', '9', 'MENU', '7', '6', '0', '0', 'MENU', 'UP', 'MENU', 'DOWN', 'MENU', 'EXIT', 'EXIT');
 check(tx(await boot.dump(saved)) === sr.tx, 'keypad OFFSET then SHIFT minus restores the programmed input');
 await boot.key('VM');
 check((await boot.state()).includes(' VFO ') && (await boot.row('OFFSET')).value === '0.6 MHZ', 'the VFO kept its separate offset');
@@ -153,7 +149,7 @@ await split.set('WATCH MODE', 1);
 await split.set('A/B', 0);
 check((await split.row('OFFSET')).value === '286.8 MHZ' && tx(await split.dump(saved)) === 43160000,
   'an existing split can still be inspected without rewriting it');
-await split.keys('MENU', '1', '0', '5', 'MENU', 'UP', 'MENU');
+await split.keys('MENU', '2', '0', '8', 'MENU', 'UP', 'MENU');
 check((await split.cmd('screen')).join('\n').includes('SET OFFSET FIRST') && tx(await split.dump(saved)) === 43160000,
   'reversing a split above the editor range asks for a smaller offset and leaves the record intact');
 await split.keys('EXIT', 'EXIT', 'EXIT');
@@ -171,7 +167,7 @@ check((await split.row('SHIFT')).value === 'OFF' && (await split.row('OFFSET')).
   'retuning a simplex memory by 286.8 MHz leaves it simplex');
 await split.key('UP');
 check((await split.row('OFFSET')).value === '286.8 MHZ', 'SR3PO with an incorrect stored TX reports the actual difference');
-await split.keys('MENU', '1', '0', '6', 'MENU', '7', '6', '0', '0', 'MENU', 'EXIT', 'EXIT');
+await split.keys('MENU', '2', '0', '9', 'MENU', '7', '6', '0', '0', 'MENU', 'EXIT', 'EXIT');
 check(decodeChannel((await split.dump(saved)).subarray(96, 128)).tx === sr.tx, 'the keypad can repair an existing -286.8 MHz split');
 await split.key('VM');
 await split.set('SHIFT', 0);
