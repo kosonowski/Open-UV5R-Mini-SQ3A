@@ -107,7 +107,8 @@ if (process.argv.includes('--sq3a-defaults')) {
   const empty = Buffer.from(stock);
   empty.fill(0xFF, prefsAddr, prefsAddr + 32);
   await boot(writeFixture(dir + '/defaults-empty.bin', empty), 752, async radio => {
-    check(await rows(radio), values);
+    const current = await rows(radio);
+    check(current, values);
     const state = async () => (await radio.cmd('state'))[0];
     const uptime = async () => Number(/up_ms (\d+)/.exec(await state())[1]);
     const wait = async ms => {
@@ -125,6 +126,22 @@ if (process.argv.includes('--sq3a-defaults')) {
     assert.match(await state(), /screen MENU/);
     await wait(2_000);
     assert.match(await state(), /screen MAIN/, 'the menu closes after 30 seconds');
+
+    const dtmf = current['DTMF RX'];
+    const heard = async digits => {
+      radio.proc.stdin.write('RX 1 190\n');
+      await wait(350);
+      radio.proc.stdin.write('DTMF ' + digits + '\n');
+      await wait(450);
+      return (await radio.cmd('screen')).join('\n');
+    };
+    assert.doesNotMatch(await heard('12'), /\bDTMF\b/, 'a fresh installation ignores received DTMF');
+    radio.proc.stdin.write('DTMF \nRX 0\n'); // End the injected tone sequence and carrier.
+    await wait(350);
+    assert.equal((await putSetting(radio, dtmf.id, 1)).value, 'ON');
+    assert.match(await heard('34'), /\bDTMF\s+34\b/, 'enabling DTMF displays received digits');
+    assert.equal((await putSetting(radio, dtmf.id, 0)).value, 'OFF');
+    assert.doesNotMatch(await heard('56'), /\bDTMF\b/, 'turning DTMF off clears the display and ignores new tones');
   });
 
   const config = Buffer.alloc(0x60);
