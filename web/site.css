@@ -332,6 +332,7 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 /* Home, release history, installer, apps */
 .sq3a-hero { padding-block: 1.5rem 3rem; }
 .sq3a-hero .intro { max-width: 50ch; }
+.sq3a-hero [data-pwa-install] { min-block-size: max(2.7rem, 44px); }
 .sq3a-radio-shot {
   display: grid;
   justify-items: center;

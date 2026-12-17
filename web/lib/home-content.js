@@ -1,6 +1,7 @@
 import { language, translate } from './locale.js';
 import page from './home-page-pl.js?v=mini5';
 import { initRadioGallery } from './radio-gallery.js?v=2';
+import { mountPwaInstall } from './pwa.js';
 
 export function initHomeContent(root) {
   translate(root, page, {
@@ -19,6 +20,7 @@ export function initHomeContent(root) {
     }
   }
   for (const link of root.querySelectorAll('[data-screenshot-preview]')) link.setAttribute('aria-haspopup', 'dialog');
+  mountPwaInstall(root);
   initRadioGallery(root.querySelector('.radio-gallery'), {
     pause: language === 'pl' ? page['gallery-pause'] : 'Pause',
     play: language === 'pl' ? page['gallery-play'] : 'Resume',

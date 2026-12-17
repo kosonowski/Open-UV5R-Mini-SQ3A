@@ -68,6 +68,7 @@ export default {
   'updates-text': 'Zaktualizuj oprogramowanie radia i sprawdź, dla których zainstalowanych dodatków są dostępne nowsze wersje.',
   intro: 'Otwarte oprogramowanie z polskim menu, Multiwatch na VFO-B i APRS. W przeglądarce przejrzysz aplikacje radia i ułożysz własną listę kanałów oraz przemienników FM.',
   'open-installer': 'Otwórz instalator',
+  'install-web-app': 'Zainstaluj aplikację',
   'edit-channels': 'Edytuj kanały',
   tools: 'Narzędzia radia',
   'apps-text': 'Przeglądaj i instaluj aplikacje radiowe, w tym APRS.',

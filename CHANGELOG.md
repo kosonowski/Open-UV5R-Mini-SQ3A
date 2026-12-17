@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Strona główna pokazuje przycisk **Zainstaluj aplikację**, gdy przeglądarka udostępnia instalację PWA.
+
 - **Alarm baterii** pozwala wybrać diodę, diodę z sygnałem lub sam sygnał. Domyślnie dioda daje trzy szybkie czerwone błyski co 10 s. W trybach z dźwiękiem sygnał odzywa się co minutę.
 
 - Krótkie naciśnięcie **V/M** pokazuje na dole wybrany tryb częstotliwości, pamięci lub stref. Nad nazwą kanału radio wyświetla nazwę strefy bez dodanej litery „Z”.
