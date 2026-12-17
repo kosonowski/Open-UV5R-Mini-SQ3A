@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Zobacz zmiany** w powiadomieniu o aktualizacji rozwija listę zmian oferowanego wydania. W zakładce **Aktualizacje** ten przycisk otwiera listę dla wersji wybranej w instalatorze.
+
 - Po włączeniu Multiwatch dolna belka pokazuje krótkie potwierdzenie **MULTIWATCH**.
 
 - Wyśrodkowana karta **Instalacja przez przewód** pokazuje ostrzeżenie o ryzyku przed otwarciem instalatora.

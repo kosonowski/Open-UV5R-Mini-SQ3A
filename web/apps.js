@@ -193,9 +193,12 @@ const newsLines = (x, locale = language) => {
   const n = appNews(displayApp(x, locale), x.mod?.ver || 0, x.app.ver || 0x100);
   return n.length || !x.move ? n : [textIn(locale, 'goes to the external flash')];
 };
+function systemNewsOf(p, locale = language) {
+  return p.system && p.h && p.then ? systemNews(p.h.time, p.then.time).map(s => textIn(locale, s)) : [];
+}
 function newsOf(p, locale = language) {
   const tr = source => textIn(locale, source);
-  const n = p.system && p.h && p.then ? systemNews(p.h.time, p.then.time).map(s => tr(s)) : [];
+  const n = systemNewsOf(p, locale);
   for (const x of p.ups) for (const line of newsLines(x, locale)) n.push(`${displayApp(x, locale).title}: ${line}`);
   const quiet = p.ups.filter(x => !newsLines(x, locale).length);
   if (quiet.length) n.push(tr(quiet.length === p.ups.length ? 'Apps: ' : 'Also: ') +
@@ -203,11 +206,42 @@ function newsOf(p, locale = language) {
   if (p.system && !n.length) n.push(tr('Fixes and small changes'));
   return n;
 }
-function showNews(n) {
-  $('a-news').textContent = '';
-  $('a-news').append(...n.map(t => el('li', null, t)));
-  $('a-newsbox').hidden = !n.length;
+const selectedRelease = () => own ? null : releaseRef($('a-sysver').value);
+function showNews(target) {
+  const n = systemNewsOf(target);
+  $('a-news').replaceChildren(...n.map(line => el('li', null, line)));
+  $('a-news').hidden = !n.length;
+  $('a-release-open').hidden = !selectedRelease();
+  $('a-newsbox').hidden = $('a-release-open').hidden && !n.length;
 }
+
+async function showReleaseNotes(container, release) {
+  const status = el('p', 'small', t('Loading release notes…'));
+  status.setAttribute('role', 'status');
+  container.replaceChildren(status);
+  container.scrollTop = 0;
+  try {
+    const response = await fetch(BASE + 'changelog.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('changelog: ' + response.status);
+    const releases = await response.json();
+    const notes = releases.find(row => row.tag === release.tag)?.notes?.[language];
+    if (notes?.body?.trim()) {
+      // The site build renders this HTML from the repository's changelog.
+      if (status.parentElement === container) container.innerHTML = notes.body;
+    } else {
+      status.textContent = t('No change list is available for this release.');
+    }
+  } catch {
+    status.textContent = t('Could not load the release notes. Try again.');
+  }
+}
+$('a-release-open').addEventListener('click', () => {
+  const release = selectedRelease();
+  if (!release) return;
+  $('a-release-title').textContent = t('Changes in {0}', versionLabel(release));
+  $('a-release-dialog').showModal();
+  void showReleaseNotes($('a-release-notes'), release);
+});
 const kindOf = () => Object.keys(KINDS).find(k => KINDS[k].kind === have?.kind);
 
 // --- the shelf
@@ -457,7 +491,7 @@ function render() {
   $('a-every').hidden = !have || free.length < 2;
   $('a-every').disabled = locked;
   $('a-every').textContent = t("Install others ({0})", free.length);
-  showNews(have ? newsOf({ ...target, ups: [] }) : []);
+  showNews(target);
   showAddonUpdates(locked);
   // what waits
   const n = picked.size, adds = [...picked.values()].filter(v => v === 'add').length;
@@ -859,6 +893,17 @@ function showUpgrade() {
   $('fw-latest').textContent = t('Newer release: {0}', versionLabel(to));
   $('fw-action').textContent = compatible ? t('Press MENU on the radio when asked to confirm the update.')
     : t('Use the cable installer for this update.');
+  const changes = $('fw-changes-toggle'), notes = $('fw-notice-notes');
+  notes.replaceChildren();
+  notes.hidden = true;
+  changes.textContent = t('View changes');
+  changes.setAttribute('aria-expanded', 'false');
+  changes.onclick = () => {
+    notes.hidden = !notes.hidden;
+    changes.textContent = t(notes.hidden ? 'View changes' : 'Hide changes');
+    changes.setAttribute('aria-expanded', !notes.hidden);
+    if (!notes.hidden) void showReleaseNotes(notes, to);
+  };
   const button = $('fw-review');
   button.textContent = t(compatible ? 'Install update' : 'Open cable installer');
   button.onclick = () => {

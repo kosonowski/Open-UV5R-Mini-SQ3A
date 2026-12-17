@@ -181,10 +181,19 @@
   <h2 id="fw-title" data-i18n="fw-title">Firmware update available</h2>
   <p id="fw-summary"><span id="fw-current"></span><br><span id="fw-latest"></span></p>
   <p id="fw-action"></p>
+  <button id="fw-changes-toggle" type="button" aria-expanded="false" aria-controls="fw-notice-notes" data-i18n="view-firmware-changes">View changes</button>
+  <div id="fw-notice-notes" class="release-notes fw-release-notes" role="region" aria-label="Release notes" tabindex="0" hidden></div>
   <div class="actions">
     <button id="fw-later" type="button" autofocus data-i18n="fw-later">Later</button>
     <button id="fw-review" type="button" class="primary">Install update</button>
   </div>
+</dialog>
+<dialog id="a-release-dialog" class="cps-dialog" aria-labelledby="a-release-title">
+  <h2 id="a-release-title"></h2>
+  <div id="a-release-notes" class="release-notes fw-release-notes" role="region" aria-labelledby="a-release-title" tabindex="0"></div>
+  <form method="dialog" class="actions">
+    <button type="submit" autofocus data-i18n="release-notes-close">Close</button>
+  </form>
 </dialog>
 <dialog id="cps-connect-dialog" class="cps-dialog" aria-labelledby="cps-connect-title" aria-describedby="cps-connect-detail">
   <form method="dialog">
@@ -295,8 +304,11 @@
         </div>
       </div>
       <div id="a-newsbox" class="fw-changes" hidden>
-        <h3 data-i18n="a-newsbox">What will change</h3>
-        <ul id="a-news"></ul>
+        <div class="fw-changes-head">
+          <h3 data-i18n="a-newsbox">Firmware changes</h3>
+          <button id="a-release-open" type="button" aria-haspopup="dialog" data-i18n="view-firmware-changes">View changes</button>
+        </div>
+        <ul id="a-news" hidden></ul>
       </div>
       <div class="fw-actions">
         <button id="a-sys" type="button" class="primary" disabled data-i18n="a-sys">Update firmware</button>

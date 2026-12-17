@@ -6,6 +6,7 @@ import systemNotes from './system-news-pl.js?v=1.43';
 const attributes = {
   'Write options': 'Opcje zapisu',
   'Radio and file operations': 'Operacje na plikach i radiu',
+  'Release notes': 'Lista zmian',
   'For example Multiwatch or DTMF': 'Np. Multiwatch lub DTMF',
   Pages: 'Strony',
   'Search apps': 'Szukaj aplikacji',

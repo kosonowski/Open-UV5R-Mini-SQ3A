@@ -694,8 +694,14 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #a-sysver { width: 100%; }
 #a-sysline { margin-block: .4rem 0; }
 .fw-changes { padding: .75rem .85rem; border: 1px solid var(--rule); border-radius: .55rem; background: var(--paper); }
+.fw-changes-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .75rem; }
 .fw-changes h3 { margin: 0; font-size: 1rem; }
 .fw-changes ul { margin-block: .35rem 0; padding-inline-start: 1.1rem; }
+.fw-release-notes { --release-inset: 0; border-top: 0; padding: 0 .25rem .25rem 0; overflow: auto; overscroll-behavior: contain; }
+#fw-notice-notes { max-height: min(36dvh, 18rem); margin-block-start: .65rem; }
+#a-release-dialog { width: min(calc(100% - 2rem), 42rem); max-height: calc(100dvh - 2rem); }
+#a-release-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .8rem; }
+#a-release-dialog .actions { margin: 0; }
 .fw-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem .5rem; }
 .fw-actions button { min-height: 2.75rem; }
 #a-stage { overflow-wrap: anywhere; }

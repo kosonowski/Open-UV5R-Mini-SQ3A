@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **View changes** on the update notice expands the offered release notes. The same button under **Updates** opens the notes for the selected firmware version.
+
 - The bottom line confirms activation with **MULTIWATCH**.
 
 - The centered **Installation by cable** card shows the risks before users open the installer.

@@ -42,7 +42,9 @@ Na telefonie przycisk **Aktualizuj system** jest przypięty do dołu zakładki *
 
 Po zatwierdzeniu aktualizacji radio wyłącza odbiornik VHF/UHF i wycisza głośnik. Przewód i Bluetooth nadal przesyłają dane. Odbiór wraca po zakończeniu instalacji, w tym po ewentualnym restarcie, po anulowaniu lub po upływie czasu bez danych. Odczyt danych z radia pozostawia odbiór aktywny.
 
-[Historia zmian](../web/changelog.html) pokazuje opublikowane wydania na osobnych kartach, po pięć naraz. Narzędzie `web/tools/mksite.py` tworzy `changelog.json` z opisów oznaczonych tagami wydań w [polskiej](../CHANGELOG.md) i [angielskiej](CHANGELOG.en.md) historii zmian. Test `node tests/firmware_notice.mjs` sprawdza porównanie opublikowanych wersji z identyfikatorem podłączonego radia. Podgląd aktualizacji nie wysyła żądania instalacji.
+W powiadomieniu o aktualizacji przycisk **Zobacz zmiany** rozwija opis oferowanego wydania. W zakładce **Aktualizacje** otwiera okno z listą zmian wybranej wersji.
+
+[Historia zmian](../web/changelog.html) pokazuje opublikowane wydania na osobnych kartach, po pięć naraz. Narzędzie `web/tools/mksite.py` tworzy `changelog.json` z opisów oznaczonych tagami wydań w [polskiej](../CHANGELOG.md) i [angielskiej](CHANGELOG.en.md) historii zmian. Programator pobiera ten plik do wyświetlenia listy zmian. Test `node tests/firmware_notice.mjs` sprawdza porównanie opublikowanych wersji z identyfikatorem podłączonego radia.
 
 [Formularz zgłoszenia błędu](https://uv5r.sq3a.pl/report.html?lang=pl) wypełnia tytuł i treść na GitHubie. Po zalogowaniu możesz je sprawdzić, opublikować i śledzić odpowiedzi. Zgłoszenie jest publiczne. W [GitHub Issues](https://github.com/kosonowski/Open-UV5R-Mini-SQ3A/issues) właściciel odpowiada komentarzem, oznacza przyjęte zgłoszenie etykietą `status: przyjęte` i zamyka je po opisaniu wyniku jako **Completed** (`status: naprawione`) albo **Not planned** (`status: odrzucone`). W opisie naprawy warto podać wydanie albo odnośnik do poprawki.
 
