@@ -253,6 +253,7 @@ flashimg: ufw
 
 # Host syntax check with any GCC/Clang (no pi32v2 toolchain needed).
 check:
+	$(PYTHON) web/tools/mkradiomenu.py --check
 	$(PYTHON) web/tools/repeater_catalog.py --check
 	$(PYTHON) tools/mkassets.py --check
 	$(PYTHON) tools/mkapplocale.py --check

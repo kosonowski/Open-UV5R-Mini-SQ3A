@@ -36,6 +36,8 @@ W [Aktualizacjach](https://uv5r.sq3a.pl/remote.html?lang=pl#updates) możesz zak
 
 W menu **Połącz** wybierz, czy programator ma po połączeniu zapytać o odczyt, odczytać dane automatycznie, czy czekać na ręczne polecenie. W **Narzędzia → Pliki → Utwórz kopię radia** pobierzesz lokalny plik JSON z kanałami, strefami, VFO, podstawowymi ustawieniami i DTMF/ANI. Format obejmuje obszary danych obsługiwane przez programator.
 
+**Narzędzia → Ustawienia** pokazują parametry w kolejności z menu radia. Po połączeniu edytowalne są pozycje udostępnione przez firmware. Zmiany w tej zakładce trafiają od razu do radia. W **VFO** i **Pliki → Ustawienia podstawowe w kopii roboczej** zmiany trafiają do kopii roboczej. Wyślesz je później przyciskiem **Zapisz w radiu**. Obraz startowy i czcionki znajdziesz w zakładce **Radiotelefon**.
+
 Po wejściu do **Dodatków** programator odczytuje z połączonego radia, które moduły są zainstalowane. Możesz ponowić odczyt przyciskiem **Odśwież z radia**. Przełącznik **Kafelki / Lista** zapamiętuje wybrany widok w przeglądarce. Kliknij miniaturę, aby powiększyć podgląd ekranu radia.
 
 Na telefonie przycisk **Aktualizuj system** jest przypięty do dołu zakładki **Aktualizacje**. Pełnoekranowe okno pokazuje postęp aktualizacji systemu i aktualizacji dodatków uruchomionych z tej zakładki.
@@ -134,7 +136,7 @@ Domyślnie podświetlenie i limit bezczynności menu wynoszą 30 s. Menu numeruj
 
 Wybierz **Nazwa i bateria**, **Logo projektu** albo **Od razu ekran VFO**. Po instalacji możesz zmienić te ustawienia w **MENU → WYŚWIETLANIE → JĘZYK** i **EKRAN STARTOWY**. Własny obraz wgrasz z instalatora po podłączeniu radia.
 
-W trybie **Nazwa i bateria** na czarnym tle pojawia się zielona nazwa urządzenia. Pod nią mniejszą czcionką widać procent naładowania i napięcie baterii, np. **93% / 8,17 V**. Procent uwzględnia kalibrację wskaźnika baterii. Nazwę można ustawić w **MENU → WYŚWIETLANIE → NAZWA RADIA** lub w **Remote → Tools → RADIO NAME**. Mieści do 12 znaków i jest też używana w Bluetooth. Dłuższy napis dzieli się na dwie linie.
+W trybie **Nazwa i bateria** na czarnym tle pojawia się zielona nazwa urządzenia. Pod nią mniejszą czcionką widać procent naładowania i napięcie baterii, np. **93% / 8,17 V**. Procent uwzględnia kalibrację wskaźnika baterii. Nazwę można ustawić w **MENU → WYŚWIETLANIE → NAZWA RADIA** lub w **Narzędzia → Ustawienia → Wygląd → Nazwa radia**. Mieści do 12 znaków i jest też używana w Bluetooth. Dłuższy napis dzieli się na dwie linie.
 
 Na dole tekstowego ekranu startowego widać szarym drukiem wersję SQ3A Edition, datę i godzinę kompilacji w UTC oraz adres **SQ3A.PL**. Pełny identyfikator kompilacji odczytasz w menu **O RADIU**.
 
@@ -167,7 +169,7 @@ Gdy Multiwatch odtwarza kanał na B, przytrzymaj **V/M**, aby mierzyć ten kana�
 
 Wartość S pojawia się po prawej w wierszu kanału. Pod tym wierszem jest pozioma skala, a po włączeniu dBm także przybliżony poziom sygnału, np. **−83 dBm** pod **S9+10**. Odczyt pojawia się przy odbierającej stronie A albo B, także w trybach Dual Watch i Multiwatch VFO-B. Powyżej S9 wartość S jest podawana co 10 dB, jak w aplikacji SIGNAL METER. Na VHF/UHF **S9 odpowiada −93 dBm**. [IARU Region 1, zalecenie R.1](https://www.iaru-r1.org/wp-content/uploads/2024/11/VHF_Handbook_V10_02.pdf#page=107)
 
-W **MENU → WYGLĄD → S-METR** wybierz **S + dBm** (domyślnie) lub **TYLKO S** z pełną skalą. W układzie **Duże nazwy** opcja **TYLKO dBm** pokazuje sam wynik, a **WYŁ.** ukrywa odczyt. W klasycznym układzie **TYLKO dBm** pokazuje wynik obok krótszej skali, a **WYŁ.** przywraca klasyczne słupki. Opcja jest też dostępna w aplikacji Android i **Remote → Tools → Display → S-METER**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
+W **MENU → WYGLĄD → S-METR** wybierz **S + dBm** (domyślnie) lub **TYLKO S** z pełną skalą. W układzie **Duże nazwy** opcja **TYLKO dBm** pokazuje sam wynik, a **WYŁ.** ukrywa odczyt. W klasycznym układzie **TYLKO dBm** pokazuje wynik obok krótszej skali, a **WYŁ.** przywraca klasyczne słupki. Opcja jest też dostępna w aplikacji Android i **Narzędzia → Ustawienia → Wygląd → S-metr**. W kompilacjach z zapisem wybór obowiązuje także po ponownym włączeniu radia.
 
 W **MENU → WYGLĄD → STYL S-METRU** wybierz **Cienki**, z liczbami pod paskiem, lub **Gruby**, z liczbami w częściowo wypełnianych segmentach. Oba style działają w układzie jednego i dwóch VFO. **Automatyczny** wybiera grubą skalę w układzie **Duże nazwy**, a cienką w pozostałych.
 
@@ -213,7 +215,7 @@ Zmiany w edytorze trafiają automatycznie do kopii roboczej. Nazwa aktualizuje s
 
 **Przenieś w górę** i **Przenieś w dół** zmieniają numery o jeden. **Przenieś do numeru** zamienia miejscami pojedynczy kanał z zajętym miejscem docelowym lub wstawia kilka kanałów jako blok od wskazanego numeru. Pozostałe kanały zachowują wzajemną kolejność przy wstawianiu bloku. Ustawienia i przynależność do stref podążają za kanałem, a zmiany możesz cofnąć. Po zmianie numeracji sprawdź indywidualne wybory listy Multiwatch, które radio zapisuje według numerów pamięci w osobnych ustawieniach.
 
-W **Narzędzia → Kanały** przycisk **Dodaj przemiennik** otwiera katalog analogowych przemienników FM z pasm 2 m i 70 cm. Wpisz znak, miejscowość, lokator lub częstotliwość. Zaznacz jedną lub kilka pozycji i wybierz **Dodaj zaznaczone do kanałów**. Programator używa wolnych miejsc, pomija istniejące odpowiedniki i wraca do listy z zaznaczonymi nowymi kanałami. Opcja **Tylko odbiór** przygotowuje kanały bez częstotliwości nadawania. Katalog można też otworzyć bezpośrednio w **Narzędzia → Przemienniki**.
+W **Narzędzia → Kanały** przycisk **Dodaj przemiennik** otwiera katalog analogowych przemienników FM z pasm 2 m i 70 cm. Wpisz znak, miejscowość, lokator lub częstotliwość. Zaznacz jedną lub kilka pozycji i wybierz **Dodaj zaznaczone do kanałów**. Programator używa wolnych miejsc, pomija istniejące odpowiedniki i wraca do listy z zaznaczonymi nowymi kanałami. Opcja **Tylko odbiór** przygotowuje kanały bez częstotliwości nadawania. Katalog można też otworzyć bezpośrednio w **Narzędzia → Przemienniki**. Kliknij nagłówek kolumny, żeby sortować, a kolejnym kliknięciem odwróć kolejność. Na telefonie służy do tego pole **Sortuj według**.
 
 Na stronie jest widoczna data danych z [Przemienniki.eu](https://przemienniki.eu/eksport-danych/). Plik katalogu odświeża się poleceniem `node web/tools/mkrepeaters.mjs YYYY-MM-DD`, podając datę pobrania. Przeglądarka pobiera mały katalog z GitHub Pages.
 

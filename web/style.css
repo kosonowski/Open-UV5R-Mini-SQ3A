@@ -455,19 +455,6 @@ label.add input { margin: 0; }
 .cps-dialog h3 { margin: 0; }
 .cps-dialog::backdrop { background: rgb(0 0 0 / .5); }
 .cps-rpt-search { flex: 1 1 14rem; }
-.cps-rpt-list { max-height: 34rem; overflow: auto; border-radius: 4px; }
-.cps-rpt-list:empty { display: none; }
-.cps-rpt-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .15rem .65rem;
-  padding: .5rem .65rem; border: 1px solid var(--rule); border-bottom: 0; background: var(--surface); cursor: pointer; }
-.cps-rpt-row:last-child { border-bottom: 1px solid var(--rule); }
-.cps-rpt-row:has(input:checked) { background: var(--wash); }
-.cps-rpt-row > input { grid-row: span 2; }
-.cps-rpt-name, .cps-rpt-freq { display: grid; min-width: 0; }
-.cps-rpt-freq > span:first-child { font: .8rem var(--f-mono); }
-@media (min-width: 38rem) {
-  .cps-rpt-row { grid-template-columns: auto minmax(0, 1fr) minmax(15rem, 1fr); }
-  .cps-rpt-row > input { grid-row: auto; }
-}
 .cps-menu { position: relative; margin-left: auto; }
 .cps-menu > summary { list-style: none; cursor: pointer; padding: .32rem .6rem; font: 600 .8rem/1.2 var(--f-body);
   border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
@@ -543,11 +530,7 @@ label.add input { margin: 0; }
 @media (min-width: 75rem) { #cps-backdrop { display: none !important; } }
 
 .cps-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; margin: .65rem 0; }
-.cps-form > .actions, .cps-sides > .actions { grid-column: 1 / -1; margin: .3rem 0 0; }
-.cps-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .85rem; }
-.cps-side { min-width: 0; border: 1px solid var(--rule); border-radius: .65rem; padding: .45rem .75rem .75rem;
-  margin: 0; display: grid; gap: .65rem; }
-.cps-side legend { font: 600 .82rem var(--f-label); letter-spacing: .06em; text-transform: uppercase; }
+.cps-form > .actions { grid-column: 1 / -1; margin: .3rem 0 0; }
 #cps-prog { margin: .2rem 0 .4rem; }
 .cps-pane { min-width: 0; }
 

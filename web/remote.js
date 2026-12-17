@@ -4,13 +4,13 @@ import { androidProgrammer, attachAndroidRadio, AndroidRadioLink, androidAction 
 import { Player } from './lib/audio.js';
 // The other workspace modules share this exact URL and its radio session.
 import { addonsShown, awaitingRestart, cancelRestart, connected, disconnected, refreshVisibleAddons, transferLocked, updating, useRadioBusy } from './apps.js';
-import * as tools from './tools.js?v=workspace-layout';
-import * as cps from './cps.js?v=workspace-layout';
+import * as tools from './tools.js?v=tools-menu';
+import * as cps from './cps.js?v=tools-menu';
 import * as make from './make.js?v=shared-updates';
 import * as sources from './sources.js?v=shared-updates';
 import { asApp, phone } from './lib/pwa.js';
 import { language } from './lib/locale.js';
-import { initRemoteLocale, t } from './lib/remote-locale.js?v=workspace-layout';
+import { initRemoteLocale, t } from './lib/remote-locale.js?v=tools-menu';
 import { TransferMessage, transferProblem } from './lib/transfer-locale.js';
 import { aprsDiagnostics } from './lib/aprs-diagnostics.js?v=0217';
 import { radioDiagnostics } from './lib/radio-diagnostics.js?v=rxdiag';

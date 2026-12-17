@@ -1,19 +1,4 @@
-// The keys are names sent by the monitor protocol. Do not use translated labels
-// to choose a group or to identify the setting when writing to the radio.
-export const radioGroups = [
-  ['channel', 'Kanał', 'Channel', 'Częstotliwość, modulacja i parametry kanału.', 'Frequency, modulation and channel parameters.'],
-  ['receive', 'Odbiór', 'Receive', 'Bramka szumów, ton RX, wyrównanie głośności i wyciszanie końca odbioru.', 'Squelch, receive tone, audio leveling and end-of-reception muting.'],
-  ['watch', 'Skanowanie i nasłuch', 'Scan and watch', 'Dual Watch, Multiwatch, zakres i wznawianie skanu.', 'Dual Watch, Multiwatch, scan range and resume.'],
-  ['transmit', 'Nadawanie i VOX', 'Transmit and VOX', 'Moc, przesunięcie TX, mikrofon i ograniczenia.', 'Power, TX offset, microphone and limits.'],
-  ['audio', 'Dźwięk i DTMF', 'Audio and DTMF', 'Dźwięk klawiszy i dekodowanie DTMF.', 'Key sounds and DTMF decoding.'],
-  ['display', 'Ekran i język', 'Display and language', 'Podświetlenie, wskazania sygnału i ekran startowy.', 'Backlight, signal readings and startup screen.'],
-  ['power', 'Bateria i czuwanie', 'Battery and standby', 'Uśpienie, oszczędzanie energii i błyski diod.', 'Sleep, power saving and LED flashes.'],
-  ['keys', 'Klawisze i skróty', 'Keys and shortcuts', 'Blokada klawiatury oraz akcje przypisane do klawiszy.', 'Keyboard lock and assigned key actions.'],
-  ['connection', 'Łączność', 'Connectivity', 'Połączenia z telefonem i komputerem.', 'Connections to phones and computers.'],
-  ['apps', 'Ustawienia aplikacji', 'App settings', 'Ustawienia dostępne dla zainstalowanych aplikacji.', 'Settings exposed by installed apps.'],
-  ['other', 'Pozostałe ustawienia', 'Other settings', 'Opcje zależne od wersji oprogramowania radia.', 'Options that depend on the radio firmware.'],
-];
-
+// Help texts keyed by the setting identifiers sent by the monitor protocol.
 const guide = {
   channel: {
     'A/B': ['Wybiera aktywną stronę A lub B. Ustawienia kanału poniżej dotyczą tej strony.', 'Selects side A or B. Channel settings below apply to the selected side.'],
@@ -153,14 +138,8 @@ const guide = {
   },
 };
 
-const byName = new Map(Object.entries(guide).flatMap(([group, entries]) =>
-  Object.entries(entries).map(([name, text]) => [name, { group, text }])));
-const fallbackGroup = { CHANNEL: 'channel', SCAN: 'watch', TRANSMIT: 'transmit', RECEIVE: 'receive', 'RX ADVANCED': 'receive', 'BUTTON MAP': 'keys', BLUETOOTH: 'connection', APPS: 'apps' };
+const byName = new Map(Object.values(guide).flatMap(Object.entries));
 
-export function radioSetting(name, section, locale) {
-  const known = byName.get(name);
-  return {
-    group: known?.group || (Object.hasOwn(fallbackGroup, section) ? fallbackGroup[section] : 'other'),
-    help: known ? known.text[locale === 'pl' ? 0 : 1] : '',
-  };
+export function settingHelp(name, locale) {
+  return byName.get(name)?.[locale === 'pl' ? 0 : 1] || '';
 }

@@ -719,6 +719,21 @@ export function sameCodeplug(a, b) {
   return Object.keys(AREAS).every(k => a[k].length === b[k].length && a[k].every((v, i) => v === b[k][i]));
 }
 
+// Keep untouched records from the radio when applying an edited copy. A channel or VFO
+// record and its packed fields have to move together. Zones and DTMF are structured tables.
+export function rebaseDraft(base, draft, fresh) {
+  const merged = cloneCodeplug(fresh);
+  const sizes = { channels: CHANNEL_SIZE, vfo: 32, settings: 1, dtmf: AREAS.dtmf.len, zones: AREAS.zones.len };
+  for (const [area, size] of Object.entries(sizes)) {
+    const original = base[area], edited = draft[area], target = merged[area];
+    for (let start = 0; start < target.length; start += size) {
+      const record = edited.subarray(start, start + size);
+      if (record.some((value, i) => value !== original[start + i])) target.set(record, start);
+    }
+  }
+  return merged;
+}
+
 /* ---------------------------------------------------------------------------------------------- changes */
 
 function writeAllowed(addr, len) {

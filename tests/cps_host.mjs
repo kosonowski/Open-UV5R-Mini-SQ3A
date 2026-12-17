@@ -23,6 +23,22 @@ function test(name, fn) {
     console.log('  FAIL ' + name + ': ' + e.message);
   }
 }
+test('a channel draft preserves live settings and VFO changes', () => {
+  const base = Cps.blankCodeplug(), draft = Cps.cloneCodeplug(base), fresh = Cps.cloneCodeplug(base);
+  Cps.setChannel(draft, 0, Cps.newChannel({ name: 'DRAFT', rx: 14555000 }));
+  Cps.setChannel(fresh, 1, Cps.newChannel({ name: 'RADIO', rx: 43920000 }));
+  draft.settings[2] = 4;
+  fresh.settings[5] = 7;
+  fresh.vfo[0] = 3;
+  const merged = Cps.rebaseDraft(base, draft, fresh);
+  assert.equal(Cps.getChannel(merged, 0).name, 'DRAFT');
+  assert.equal(Cps.getChannel(merged, 1).name, 'RADIO');
+  assert.equal(merged.settings[2], 4);
+  assert.equal(merged.settings[5], 7);
+  assert.deepEqual(merged.vfo, fresh.vfo);
+  assert.ok(Cps.changedBlocks(fresh, merged).every(block => block.addr !== Cps.AREAS.vfo.addr));
+});
+
 async function atest(name, fn) {
   try { await fn(); passed++; console.log('  ok   ' + name); }
   catch (e) { failed++; console.log('  FAIL ' + name + ': ' + e.message); }
