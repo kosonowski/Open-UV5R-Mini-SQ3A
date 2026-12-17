@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Wyśrodkowana karta **Instalacja przez przewód** pokazuje ostrzeżenie o ryzyku przed otwarciem instalatora.
+
 - Menu radia zaczyna się od **Aplikacji**, a dalej pokazuje **Kanały**, **Skanowanie**, **Nadawanie**, **Odbiór**, **Wygląd**, **Bluetooth**, **System** i **O radiu**. Powiązane ustawienia są obok siebie, w tym trzy opcje S-metru w **Wyglądzie**.
 
 - **Zainstaluj aktualizację** w komunikacie po połączeniu uruchamia od razu pełnoekranowy proces aktualizacji. Zapis nadal wymaga potwierdzenia na radiu klawiszem MENU. Wydania wymagające przewodu otwierają instalator przewodowy.

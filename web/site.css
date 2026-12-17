@@ -123,20 +123,53 @@ h1, #page-h, .page-title h1 { font-size: clamp(1.65rem,2.2vw,2rem); margin: 0; l
 #android-actions[hidden] { display: none; }
 .workspace-frame body { padding-inline-start: 0; }
 .workspace-frame :is(.site-nav, header[data-site]) { display: none; }
-.cable-installer {
-  margin-inline: auto;
-  max-inline-size: 45rem;
-  padding: clamp(1rem, 3vw, 2rem);
-  margin-block-end: 1.25rem;
-  border: 1px solid var(--rule);
-  border-radius: .9rem;
-  background: var(--surface);
+.remote-page:has(.cable-installer:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
 }
-.cable-installer h1 { margin-block-start: 0; }
-.cable-installer p:last-child { margin-block-end: 0; }
-.cable-installer .button { justify-content: center; min-block-size: 3.5rem; padding: .75rem 1.25rem; margin-block: .4rem; font-size: 1rem; text-align: center; }
+.remote-page main.wrap:has(.cable-installer:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-block: clamp(1.25rem, 3vw, 2rem);
+}
+.remote-page main.wrap:has(.cable-installer:not([hidden])) #rmsg { text-align: center; }
+.cable-installer:not([hidden]) { display: grid; place-items: center; flex: 1 0 auto; }
+.cable-installer-card {
+  inline-size: min(100%, 42rem);
+  padding: clamp(1.15rem, 4vw, 2.4rem);
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 .75rem 2rem rgb(0 0 0 / .08);
+  text-align: center;
+}
+.cable-installer-card h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; text-wrap: balance; }
+.cable-installer-intro { max-inline-size: 54ch; margin: .8rem auto 1.35rem; color: var(--muted); text-wrap: pretty; }
+.cable-installer-risk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .65rem;
+  align-items: start;
+  margin-block-end: 1.5rem;
+  padding: .9rem;
+  border: 1px solid color-mix(in srgb, var(--warn) 52%, var(--warn-bg));
+  border-radius: .75rem;
+  background: var(--warn-bg);
+  text-align: start;
+}
+.cable-installer-risk svg { inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: .1rem; }
+.cable-installer-risk :is(svg, strong) { color: var(--warn); }
+.cable-installer-risk p { margin: .25rem 0 0; font-size: .92rem; }
+.cable-installer .button { justify-content: center; min-block-size: 3.25rem; padding: .7rem 1.25rem; font-size: 1rem; }
+.cable-installer-update { margin: 1.4rem 0 0; padding-block-start: 1rem; border-block-start: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
 @media (max-width: 36rem) {
+  .cable-installer-card { padding: 1rem; }
+  .cable-installer-intro { margin-block: .65rem 1rem; }
+  .cable-installer-risk { margin-block-end: 1rem; padding: .75rem; }
   .cable-installer .button { inline-size: 100%; }
+  .cable-installer-update { margin-block-start: 1rem; padding-block-start: .75rem; }
 }
 #project-frame { display: block; border: 0; width: 100%; height: max(28rem, calc(100dvh - var(--head) - 5rem)); }
 .transfer-screen[open] {
@@ -848,8 +881,7 @@ body:has(#a-radio-approval[open]) #a-activity { visibility: hidden; }
 }
 @media print { body { padding: 0; } }
 
-/* Cable installation and the radio workspace. */
-.cable-installer .cable-installer-intro { max-width: 62ch; }
+/* The radio workspace. */
 
 .remote-page.choosing #link-row { width: min(24rem, calc(100vw - 1rem)); }
 #cps-connect-setting {

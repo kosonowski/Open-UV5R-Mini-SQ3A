@@ -249,11 +249,22 @@
 
   <h1 id="page-h" data-i18n="page-h">Add-ons</h1>
   <section id="p-flash" class="cable-installer" aria-labelledby="cable-installer-title" hidden>
-    <h1 id="cable-installer-title" data-i18n="cable-installer-title">Installation by cable</h1>
-    <p class="cable-installer-intro" data-i18n="cable-installer-intro">Prepare a K1 programming cable and use Chrome or Edge on a computer. The installer will guide you through selecting your radio, building the firmware and installing it.</p>
-    <a id="project-install-link" class="button primary" href="flash.html" target="_blank" rel="noopener"
-      data-i18n="standalone-install">Open the installer in a new tab</a>
-    <p data-i18n="cable-installer-update">Already using this firmware? Visit <a href="#updates" data-i18n="cable-installer-updates-link">Updates</a>.</p>
+    <div class="cable-installer-card">
+      <h1 id="cable-installer-title" data-i18n="cable-installer-title">Installation by cable</h1>
+      <p class="cable-installer-intro" data-i18n="cable-installer-intro">Use a K1 programming cable and Chrome or Edge on a computer. In the installer, select your radio variant, build the firmware and install it.</p>
+      <div class="cable-installer-risk" role="note" aria-labelledby="cable-risk-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.3 4.7 2.5 18a1.8 1.8 0 0 0 1.6 2.7h15.8a1.8 1.8 0 0 0 1.6-2.7L13.7 4.7a2 2 0 0 0-3.4 0zM12 9v4m0 4h.01"/>
+        </svg>
+        <div>
+          <strong id="cable-risk-title" data-i18n="cable-risk-title">Install at your own risk</strong>
+          <p data-i18n="cable-risk-text">Flashing can damage the radio or prevent it from starting. Back up your settings and check your hardware variant first.</p>
+        </div>
+      </div>
+      <a id="project-install-link" class="button primary" href="flash.html" target="_blank" rel="noopener"
+        data-i18n="standalone-install">Open the installer in a new tab</a>
+      <p class="cable-installer-update" data-i18n="cable-installer-update">Already using this firmware? Visit <a href="#updates" data-i18n="cable-installer-updates-link">Updates</a>.</p>
+    </div>
   </section>
   <section id="p-home" role="region" aria-labelledby="n-home" hidden></section>
   <section id="p-project" hidden>
