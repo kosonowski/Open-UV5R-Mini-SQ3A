@@ -1,6 +1,5 @@
 // The page: pick the radio and files, the switches, build, check, flash. See docs/WEB-FLASHER.md.
 import { KINDS, sha256, prepareImage, needsRescueWarning, RESCUE_WARNING, ufwcheck, applyPatch, checkImage } from './lib/ufw.js';
-import { PROG_BAUD, PIC_BYTES, writePicture, readPicture, pictureFrom, drawRgb565, BLANK_PICTURE } from './lib/radio.js';
 import { buildFirmware } from './lib/build.js?v=1.43';
 import { fetchStock, fetchPatch, SOURCES } from './lib/fetchstock.js';
 import { loadIndex, loadVersion, latestSq3a, buildName, versionLabel, isSq3aRelease, recentVersionOptions, releaseOption, formatBuildStamp } from './lib/versions.js';
@@ -16,7 +15,7 @@ import { transferScreen } from './lib/transfer-screen.js?v=0217';
 initFlashLocale();
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
-const state = { pictureBusy: false, variant: null, stock: null, patch: null, bin: null, img: null, checks: null, building: false,
+const state = { variant: null, stock: null, patch: null, bin: null, img: null, checks: null, building: false,
   flashing: false, trace: [], source: 'build', own: null, ownName: '', appCheck: null, imageError: '' };
 let meta, index, version = null, feats = [];   // feats: this version's switches (features.mk)
 const transfer = transferScreen(language);
@@ -626,74 +625,8 @@ $('b-flash').addEventListener('click', async () => {
 });
 $('b-dl-trace').addEventListener('click', () => download(state.trace.join('\n') + '\n', 'flash-log.txt', 'text/plain'));
 
-// --- 5. radio tools: the power-on picture (lib/radio.js, program.c "P"/"Q")
-let pic = null;
-let picPreview = 0;
-async function withProgLink(job) {
-  if (!('serial' in navigator)) throw new TransferMessage(tr('noSerialTool', 'This browser has no Web Serial (use Chrome or Edge on a computer).'));
-  const port = await navigator.serial.requestPort();
-  const link = new WebSerialLink(port);
-  await link.open(PROG_BAUD);
-  try { return await job(link); } finally { await link.close(); }
-}
-async function showPic() {
-  const preview = ++picPreview;
-  const f = $('f-pic').files[0];
-  const fit = $('pic-fit').checked;
-  pic = null;
-  $('b-pic-up').disabled = $('b-pic-dl').disabled = true;
-  const canvas = $('pic');
-  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-  msg($('pic-msg'), '');
-  if (!f) return;
-  try {
-    const raw = /\.bin$/i.test(f.name);
-    if (raw && f.size !== PIC_BYTES)
-      throw new TransferMessage(tr('picRawSize', 'A boot picture .bin must contain exactly 32,768 bytes.'));
-    const next = raw ? new Uint8Array(await f.arrayBuffer()) : await pictureFrom(f, fit ? 'contain' : 'cover');
-    if (preview !== picPreview) return;
-    pic = next;
-    drawRgb565(canvas, pic);
-    $('b-pic-up').disabled = $('b-pic-dl').disabled = false;
-  } catch (e) {
-    if (preview === picPreview)
-      msg($('pic-msg'), tr('notPicture', 'Not a picture: ') + transferProblem(e, 'Could not read the file. Check its format and try again.'), 'bad');
-  }
-}
-$('f-pic').addEventListener('change', showPic);
-$('pic-fit').addEventListener('change', showPic);
-async function picJob(what, job) {
-  ++picPreview;
-  state.pictureBusy = true; refresh();
-  const controls = ['f-pic', 'pic-fit', 'b-pic-up', 'b-pic-read', 'b-pic-off'];
-  for (const id of controls) $(id).disabled = true;
-  msg($('pic-msg'), what + '...');
-  try { await withProgLink(job); }
-  catch (e) { msg($('pic-msg'), transferProblem(e, 'The radio did not respond. Check its power and connection.'), 'bad'); }
-  state.pictureBusy = false; refresh();
-  for (const id of controls) $(id).disabled = false;
-  $('b-pic-up').disabled = !pic;
-}
-const picProgress = p => { $('pic-progress').value = p; };
-$('b-pic-up').addEventListener('click', () => picJob(tr('uploading', 'Uploading'), async link => {
-  await writePicture(link, pic, { progress: picProgress });
-  msg($('pic-msg'), tr('picDone', 'The picture was saved and verified.'), 'good');
-}));
-$('b-pic-off').addEventListener('click', () => picJob(tr('removingPic', 'Removing the picture'), async link => {
-  if (!confirm(tr('confirmRemove', 'Remove the power-on picture from the radio? Its own boot picture is gone after this unless you have a copy (Read from radio first).'))) return;
-  await writePicture(link, BLANK_PICTURE(), { progress: picProgress });
-  msg($('pic-msg'), tr('picRemoved', 'The stored picture was removed.'), 'good');
-}));
-$('b-pic-read').addEventListener('click', () => picJob(tr('picReading', 'Reading'), async link => {
-  pic = await readPicture(link, { progress: picProgress });
-  drawRgb565($('pic'), pic);
-  $('b-pic-dl').disabled = false;
-  msg($('pic-msg'), pic.every(x => x === 0xFF) ? tr('picNone', 'The radio has no picture.') : tr('picRead', 'Read the picture from the radio.'), 'good');
-}));
-$('b-pic-dl').addEventListener('click', () => download(pic, 'power-on-picture-128x128-rgb565.bin'));
-
 function refresh() {
-  $('flash-locale').disabled = state.building || state.flashing || state.pictureBusy;
+  $('flash-locale').disabled = state.building || state.flashing;
   if (!meta) return;
   featureHints();
   $('b-build').disabled = state.building || !version || !state.variant;

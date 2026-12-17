@@ -121,10 +121,9 @@ browser error and whether it happened while opening the port or during the trans
 - **What to flash** (step 4): the page's build, **your own file** (a `.ufw`, or a `firmware.bin` that the page puts
   into your stock file), or **stock** V0.27 (your stock file with the update loader added, to go back to Baofeng's).
   Each gets the same checks against your stock file, so a file of the other kind or a changed stock area is refused.
-- **Power-on picture** (step 5): load an image for a 128 × 128 crop or restore a saved RGB565 `.bin` of 32,768 bytes.
-  The page sends it to the radio in normal mode over the cable at 115200 using the `P`/`Q` commands alongside CHIRP.
-  Read and download the stored picture to keep a copy. In SQ3A Edition select **SYSTEM → BOOT SCREEN → PICTURE**
-  to display it at startup.
+- **Power-on picture** (Tools → Radio): load an image for a 128 × 128 crop or restore a saved RGB565 `.bin` of 32,768 bytes.
+  Connect the radio in normal mode. Read and download the stored picture to keep a copy. In SQ3A Edition select
+  **Appearance → Boot Screen → Picture** on the radio to display it at startup.
 - **Phones** (under 44rem wide): the page links are a bar at the bottom, the remote's
   screen and keys fit one view. Flashing needs a computer; Apps and Remote work over Bluetooth in Chrome on Android.
 - **As an app on a phone** (`app.webmanifest`, `sw.js`, `lib/pwa.js`): the page offers to install itself (Android's own question; on

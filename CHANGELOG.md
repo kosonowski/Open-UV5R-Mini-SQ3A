@@ -3,6 +3,7 @@
 ## Niewydane
 
 - Wyśrodkowana karta **Instalacja przez przewód** pokazuje ostrzeżenie o ryzyku przed otwarciem instalatora.
+- Instalator kończy się na kroku instalacji. Obraz startowy można edytować w **Narzędzia → Radiotelefon**.
 
 - Menu radia zaczyna się od **Aplikacji**, a dalej pokazuje **Kanały**, **Skanowanie**, **Nadawanie**, **Odbiór**, **Wygląd**, **Bluetooth**, **System** i **O radiu**. Powiązane ustawienia są obok siebie, w tym trzy opcje S-metru w **Wyglądzie**.
 
