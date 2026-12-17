@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v2.1.5 · December 17, 2026
+
+### Radio menu, Multiwatch and programmer
+
 - APRS diagnostics keep sampling while RX diagnostics are running. The timeline shows the modem mode and the report records why a read failed.
 
 - **System → DTMF RX** is off by default on a fresh install. Updates retain the saved setting.

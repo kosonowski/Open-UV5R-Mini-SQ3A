@@ -2,6 +2,10 @@
 
 ## Niewydane
 
+## v2.1.5 · 17 grudnia 2026
+
+### Menu radia, Multiwatch i programator
+
 - Diagnostyka APRS zbiera próbki także przy włączonej diagnostyce RX. Historia pokazuje tryb modemu, a raport zapisuje przyczynę braku odczytu.
 
 - Po pierwszej instalacji opcja **System → Dekodowanie DTMF** jest domyślnie wyłączona. Aktualizacja zachowuje zapisaną wartość.
@@ -14,7 +18,7 @@
 
 - **Szukaj w menu** wyszukuje pozycje i kategorie po nazwie. Na klawiaturze radia można pisać bez polskich znaków.
 
-- **Multiwatch** ma własną kategorię za **Skanowaniem**. Po ręcznej pauzie skan może wznowić się po ustawionym czasie, a podgląd na VFO-B pokazuje kanały w kolejności numerów pamięci.
+- **Multiwatch** ma własną kategorię za **Skanowaniem**. Po ręcznej pauzie skan może wznowić się po ustawionym czasie, a w klasycznym układzie podgląd na VFO-B pokazuje kanały w kolejności numerów pamięci.
 
 - Wartość i krótki opis w stopce menu radia zachowują położenie podczas wyświetlania ikony zapisu.
 
@@ -40,12 +44,10 @@
 
 - **Zobacz zmiany** w powiadomieniu o aktualizacji rozwija listę zmian oferowanego wydania. W zakładce **Aktualizacje** ten przycisk otwiera listę dla wersji wybranej w instalatorze.
 
-- Po włączeniu Multiwatch dolna belka pokazuje krótkie potwierdzenie **MULTIWATCH**.
-
 - Wyśrodkowana karta **Instalacja przez przewód** pokazuje ostrzeżenie o ryzyku przed otwarciem instalatora.
 - Instalator kończy się na kroku instalacji. Obraz startowy można edytować w **Narzędzia → Radiotelefon**.
 
-- Menu radia zaczyna się od **Aplikacji**, a dalej pokazuje **Kanały**, **Skanowanie**, **Nadawanie**, **Odbiór**, **Wygląd**, **Bluetooth**, **System** i **O radiu**. Powiązane ustawienia są obok siebie, w tym trzy opcje S-metru w **Wyglądzie**.
+- Menu radia zaczyna się od **Aplikacji**, a dalej pokazuje **Kanały**, **Skanowanie**, **Multiwatch**, **Nadawanie**, **Odbiór**, **Wygląd**, **Bluetooth**, **System** i **O radiu**. Powiązane ustawienia są obok siebie, w tym trzy opcje S-metru w **Wyglądzie**.
 
 - **Zainstaluj aktualizację** w komunikacie po połączeniu uruchamia od razu pełnoekranowy proces aktualizacji. Zapis nadal wymaga potwierdzenia na radiu klawiszem MENU. Wydania wymagające przewodu otwierają instalator przewodowy.
 

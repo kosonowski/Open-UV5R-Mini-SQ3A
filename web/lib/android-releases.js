@@ -1,6 +1,17 @@
 // Android app versions, newest first. These entries are independent of firmware releases.
 export default [
   {
+    version: '0.2.19',
+    pl: { topic: 'Programator offline z v2.1.5', changes: [
+      'Pakiet zawiera aktualny katalog dodatków i firmware v2.1.5.',
+      'Diagnostyka APRS działa podczas pomiaru RX, a narzędzia obejmują kopię i przywracanie danych radia.',
+    ] },
+    en: { topic: 'Offline programmer with v2.1.5', changes: [
+      'The bundle includes the current add-on catalog and firmware v2.1.5.',
+      'APRS diagnostics can run during RX capture, and Tools includes radio backup and restore.',
+    ] },
+  },
+  {
     version: '0.2.18',
     pl: { topic: 'Aktualizacja programatora offline', changes: [
       'Pakiet offline zawiera firmware S.1.2.2 i Miernik S 2.0 z wykresem.',
