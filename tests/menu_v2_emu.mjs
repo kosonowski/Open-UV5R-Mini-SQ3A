@@ -117,17 +117,18 @@ if (process.argv.includes('--layout')) {
     assert.notEqual(pixel(0, 60), pixel(0, 48), 'the selected row has a different background');
 
     await radio.keys('7');
-    await radio.screen('MENU>WYGLAD', 'WYGLAD VFO', 'KLASYCZNY');
+    const standard = await radio.screen('WYGLAD', 'WYGLAD VFO', '08 STYL IKON VFO', 'KLASYCZNY');
+    assert(!standard.includes('MENU>'), 'a submenu header shows just its own name');
     await capture('appearance');
     await radio.keys('LAMP');
-    await radio.screen('MENU>OPCJE', 'SZUKAJ W MENU', 'NUMERACJA MENU', 'ROZMIAR TEKSTU', 'POMOC KLAWISZY');
+    await radio.screen('OPCJE', 'SZUKAJ W MENU', 'NUMERACJA MENU', 'ROZMIAR TEKSTU', 'POMOC KLAWISZY');
     await capture('options');
     await radio.keys('MENU');
     await radio.screen('SZUKAJ', 'WPISZ NAZWE');
     await radio.keys('EXIT', '6', 'MENU');
     assert.match((await radio.cmd('state'))[0], /screen HELP/);
     await radio.keys('EXIT', 'LAMP');
-    await radio.screen('MENU>WYGLAD', 'KLASYCZNY');
+    await radio.screen('WYGLAD', 'KLASYCZNY');
 
     await radio.keys('AB', 'LAMP', '3', 'MENU', 'UP', 'MENU');
     const { sections } = await readConf(radio);
@@ -136,13 +137,16 @@ if (process.argv.includes('--layout')) {
     assert.equal(textSize.value, 'LARGE', 'menu options edit the actual menu preference');
     await radio.keys('EXIT');
     await radio.screen('CALE M.');
-    await radio.keys('AB', 'EXIT', '9', '1', '6', 'MENU');
-    await radio.screen('MENU>SYS>MAPA KLAW.', 'KROTKO');
+    await radio.keys('AB', 'EXIT', '7');
+    await radio.screen('WYGLAD', 'WIDOK B', 'KLASYCZNY');
+    await capture('larger');
+    await radio.keys('EXIT', '9', '1', '6', 'MENU');
+    await radio.screen('MAPA KLAWISZY', 'KROTKO', 'MENU PRZYTRZY');
     await radio.configure({ 'DAYLIGHT DISPLAY': 1 });
     await radio.keys('EXIT', 'EXIT');
     await radio.screen('[-] POMOC', '9 SYSTEM');
     assert.equal(await radio.background(), 0xffff, 'the same root layout respects the daylight theme');
-    console.log('ok: nine-row root in both themes, firmware version, submenu footer and path, flashlight settings, search and help');
+    console.log('ok: nine-row root in both themes, firmware version, compact submenu footer and title, flashlight settings, search and help');
   } finally { radio.stop(); }
   process.exit(0);
 }
@@ -249,9 +253,9 @@ if (numbering) {
     await radio.keys('UP');
     await radio.screen('8 BLUETOOTH', '9 SYSTEM', '10 O RADIU', '11 SZUKAJ W MENU');
     await radio.keys('4');
-    await radio.screen('MENU>MULTIWATCH', 'AUTO POWR');
+    await radio.screen('MULTIWATCH', 'AUTO POWR');
     await radio.keys('EXIT', '3');
-    const scanStart = (await radio.screen('MENU>SKANOWANIE')).match(/(\d{2,3})SKAN/)[1];
+    const scanStart = (await radio.screen('SKANOWANIE')).match(/(\d{2,3})SKAN/)[1];
     await radio.keys('EXIT', '2');
     await radio.screen('STOTLIWO');
     await radio.keys(...scanStart);
@@ -309,7 +313,7 @@ if (process.argv.includes('--receive')) {
     await radio.keys('MENU', '6');
     await radio.screen('ODBIOR', 'BLOKADA SZUM', 'ZAAWANSOWANE RX', 'GLOSNOSC');
     await radio.keys('6', 'MENU');
-    await radio.screen('MENU>RX>ZAAWANSOWANE', 'RSSI');
+    await radio.screen('ZAAWANSOWANE RX', 'RSSI');
     await radio.keys('EXIT');
     await radio.screen('ODBIOR', 'ZAAWANSOWANE RX');
     await radio.keys('EXIT', 'EXIT');
@@ -548,7 +552,7 @@ try {
   await radio.keys('0', '0');
   await radio.screen('03/' + systemTotal, 'DZWIEK TOT');
   await radio.keys('1', '6', 'MENU');
-  await radio.screen('MENU>SYS>MAPA KLAW.', '= KR');
+  await radio.screen('MAPA KLAWISZY', '= KR');
   await radio.keys('EXIT');
   await radio.screen('16/' + systemTotal, 'MAPA KLAW');
   await radio.keys('EXIT', '3');

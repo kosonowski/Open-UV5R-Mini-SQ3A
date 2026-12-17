@@ -78,7 +78,7 @@ W języku polskim ekran postępu na radiu pokazuje **TRWA AKTUALIZACJA** i **NIE
 
 ## Menu v2 na radiu
 
-Menu główne mieści dziewięć pozycji i pokazuje wersję firmware w nagłówku. Strzałkami przewiniesz listę do kolejnych pozycji. Po wejściu do kategorii u góry widzisz ścieżkę, np. **MENU>WYGLĄD**, a na dole wartość podświetlonej pozycji.
+Menu główne mieści dziewięć pozycji i pokazuje wersję firmware w nagłówku. Strzałkami przewiniesz listę do kolejnych pozycji. W podmenu u góry widzisz nazwę kategorii, np. **WYGLĄD**, a na dole wartość podświetlonej pozycji. Niższa stopka pozwala pokazać osiem wierszy tekstu standardowego lub siedem wierszy większego tekstu.
 
 Krótko naciśnij przycisk latarki podczas przeglądania menu, aby otworzyć **Opcje menu**. Znajdziesz tam wyszukiwanie, numerację, rozmiar tekstu, wersję menu, czas automatycznego wyjścia i pomoc klawiszy. **EXIT** wraca do poprzedniego widoku.
 

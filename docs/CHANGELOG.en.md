@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- The main menu shows nine rows and the firmware version. Submenus show their path. Tap the flashlight key in the menu to access search and menu preferences.
+- Submenus show just the category name. A shorter value footer leaves room for one more row.
+
+- The main menu shows nine rows and the firmware version. Tap the flashlight key in the menu to access search and menu preferences.
 
 - **Search Menu** finds settings and categories by name. Polish labels also match text typed without accents.
 

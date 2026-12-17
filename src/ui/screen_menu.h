@@ -8,6 +8,8 @@
  *   y 100-127 the selected item's value, large if it fits (green while it is being changed), with a cursor under one
  *             character while a name is edited
  *
+ * Submenus start just after the header and add one row, with a shallower value footer.
+ *
  * The app fills a UiMenu_t and calls UI_MenuDraw; nothing here reads the radio, so the screen can be drawn on the
  * PC (tests/ui_preview.py). */
 #ifndef UI_SCREEN_MENU_H
@@ -26,14 +28,14 @@ static inline uint8_t UI_MenuDigits(unsigned count) { return count > 99u ? 3u : 
 typedef struct {
 	const char *title;                 /* "MENU", or the section's name */
 	char        corner[12];             /* top right: "05/43", or the number being typed ("1_") */
-	bool        root, path;             /* full-width menu header; root also uses the full height */
+	bool        root, submenu;          /* full-width header and more visible rows */
 	bool        corner_warn;           /* corner in yellow (a hidden item, or typing) */
 	uint8_t     count;                 /* rows in the list */
 	uint8_t     number_count;          /* total used for numbering, or 0 to use count */
 	uint8_t     sel;                   /* selected row, 0-based */
 	uint8_t     top;                   /* first row on screen */
 	bool        edit;                  /* the value is being changed */
-	const char *name[UI_MENU_ROOT_ROWS];    /* rows top .. top + UI_MENU_ROWS - 1 */
+	const char *name[UI_MENU_ROOT_ROWS];    /* visible rows starting at top */
 	uint8_t     num[UI_MENU_ROOT_ROWS];     /* the item number at the left; 0 = none */
 	bool        hidden[UI_MENU_ROOT_ROWS];  /* a hidden item: number in yellow */
 	const char *right[UI_MENU_ROOT_ROWS];   /* small text at the right, or 0 */
@@ -46,6 +48,11 @@ typedef struct {
 	bool        saved;                 /* a successful flash write */
 	int8_t      cursor;                /* the value's character with a cursor under it; -1 = none */
 } UiMenu_t;
+
+static inline unsigned UI_MenuRows(const UiMenu_t *m, bool large)
+{
+	return m->root ? UI_MENU_ROOT_ROWS : (large ? UI_MENU_LARGE_ROWS : UI_MENU_ROWS) + m->submenu;
+}
 
 /* The first row to show so that sel is on screen. */
 uint8_t UI_MenuTop(uint8_t sel);

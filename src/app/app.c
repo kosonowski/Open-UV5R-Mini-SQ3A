@@ -2811,7 +2811,6 @@ static __attribute__((noinline)) void draw_menu(void)
 	}
 	UiMenu_t m = { 0 };
 	char b[14];
-	char path[22];
 	char ver[12];
 	char description[MENU_HELP_BUFFER];
 	char section_counts[UI_MENU_ROWS][4]; /* the visible sections' counts */
@@ -2819,8 +2818,9 @@ static __attribute__((noinline)) void draw_menu(void)
 
 	m.edit = s_menu_edit != 0;
 	m.root = s_menu_sec < 0 && !s_menu_all && !s_quick_assign;
+	m.submenu = s_menu_sec >= 0 && !s_menu_all && !s_quick_assign && !s_help.map;
 	bool large = gSq3a.menu_large && !m.root;
-	unsigned rows = m.root ? UI_MENU_ROOT_ROWS : large ? UI_MENU_LARGE_ROWS : UI_MENU_ROWS;
+	unsigned rows = UI_MenuRows(&m, large);
 	uint8_t scroll_step = large && s_menu_ms >= 3u * MENU_SCROLL_MS ? (uint8_t)(s_menu_ms / MENU_SCROLL_MS - 2u) : 0;
 	m.saved = !m.edit && !s_menu_say && s_saved_ms;
 	m.note = 0;
@@ -2855,18 +2855,6 @@ static __attribute__((noinline)) void draw_menu(void)
 	} else {
 		int section;
 		m.title = UI_Local(s_menu_all ? "ALL ITEMS" : SECTIONS[s_menu_sec].name);
-		if (!s_menu_all && !s_quick_assign && !s_help.map) {
-			m.path = true;
-			if (s_menu_sec == SEC_MAP)
-				m.title = UI_Local("MENU>SYS>KEY MAP");
-			else if (s_menu_sec == SEC_RX_MORE)
-				m.title = UI_Local("MENU>RX>ADVANCED");
-			else {
-				copy_text(path, "MENU>", sizeof path);
-				copy_text(path + 5, m.title, sizeof path - 5u);
-				m.title = path;
-			}
-		}
 		m.sel = (uint8_t)menu_row();
 		m.top = m.sel < rows ? 0 : (uint8_t)(m.sel + 1u - rows);
 		for (unsigned r = 0; r < rows && m.top + r < m.count; r++) {

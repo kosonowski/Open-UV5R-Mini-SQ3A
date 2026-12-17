@@ -10,12 +10,11 @@
  * The screen is not cleared before it is drawn, so between them these parts have to cover every row of the panel.
  * tests/ui_preview.c checks that. */
 #define MENU_RULE_Y    98                  /* the line under the list */
-#define MENU_VALUE_Y   99                  /* the value, with the note's line under it */
-#define MENU_VALUE_H   29                  /* down to the bottom of the panel */
+#define SUBMENU_RULE_Y 110                 /* eight standard or seven large rows */
 
 #define MENU_GLYPH_W    8u            /* seven pixels and one column of spacing */
 
-static void menu_print_large(const char *text, uint8_t x, uint8_t y, uint16_t bg)
+static void menu_print_large(const char *text, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg)
 {
 	static const uint8_t glyphs[][9] = {
 #include "ui/menu_glyphs.inc"
@@ -37,7 +36,7 @@ static void menu_print_large(const char *text, uint8_t x, uint8_t y, uint16_t bg
 		else {
 			char punctuation[2] = { (char)c, 0 };
 			ST7735S_FillRect(x, y, MENU_GLYPH_W, 13, bg);
-			UI_PrintString(punctuation, x + 1u, y + 5u, COLOR_TEXT, bg, 1);
+			UI_PrintString(punctuation, x + 1u, y + 5u, fg, bg, 1);
 			continue;
 		}
 #if MON_ENABLE
@@ -61,7 +60,7 @@ static void menu_print_large(const char *text, uint8_t x, uint8_t y, uint16_t bg
 		ST7735S_SetWindow(x, y, MENU_GLYPH_W, sizeof rows);
 		for (unsigned r = 0; r < sizeof rows; r++) {
 			for (unsigned bit = 0x40u; bit; bit >>= 1)
-				ST7735S_PushPixel(rows[r] & bit ? COLOR_TEXT : bg);
+				ST7735S_PushPixel(rows[r] & bit ? fg : bg);
 			ST7735S_PushPixel(bg);
 		}
 		ST7735S_End();
@@ -114,7 +113,7 @@ static void menu_navigation_bar(const UiMenu_t *m, const char *title)
 	unsigned len = text_len(title);
 	char left[21];
 	if (!m->root && !m->corner_warn && len + right > cells)
-		right = 0;                       /* the path takes priority over an idle counter */
+		right = 0;                       /* the title takes priority over an idle counter */
 	unsigned room = cells - right;
 	unsigned n = len < room ? len : room;
 	for (unsigned i = 0; i < n; i++)
@@ -134,6 +133,7 @@ static void menu_navigation_bar(const UiMenu_t *m, const char *title)
  * top moves or the highlight moves. The corner and the value line are drawn again when their text or colour changes. */
 static struct {
 	bool     ok;                           /* something has been drawn, so there is something to compare with */
+	bool     submenu;
 	uint8_t  scroll;
 	uint32_t value, corner;                /* hash of the value line (the value and its note), hash of the corner */
 	uint8_t  top, sel, flags;
@@ -232,31 +232,33 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		detail_draw(m, full, flags);
 		return;
 	}
-	all = full || !s_menu_drawn.ok || (s_menu_drawn.flags & F_DETAIL) || ((flags ^ s_menu_drawn.flags) & (F_LARGE | F_ROOT));
+	all = full || !s_menu_drawn.ok || (s_menu_drawn.flags & F_DETAIL) || m->submenu != s_menu_drawn.submenu ||
+	      ((flags ^ s_menu_drawn.flags) & (F_LARGE | F_ROOT));
 	value_again = all || vhash != s_menu_drawn.value || (flags & F_VALUE) != (s_menu_drawn.flags & F_VALUE)
 	              || m->cursor != s_menu_drawn.cursor;
 	corner_again = all || chash != s_menu_drawn.corner
 	               || (flags & F_CORNER_WARN) != (s_menu_drawn.flags & F_CORNER_WARN);
 
-	if (m->root || m->path) {
+	if (m->root || m->submenu) {
 		if (corner_again)
 			menu_navigation_bar(m, title);
 	} else if (all || ((flags ^ s_menu_drawn.flags) & F_CORNER))
 		menu_title_bar(m, title);
+	unsigned rows = UI_MenuRows(m, large);
+	unsigned step = large ? 14u : 12u;
+	uint8_t list_y = m->root || m->submenu ? UI_BAR_H : 13u;
+	uint8_t rule_y = m->submenu ? SUBMENU_RULE_Y : MENU_RULE_Y;
 	if (all && !m->root) {
-		/* The screen is not cleared first: the bar, the seven rows with their gaps, the rule and the value area between
-		 * them cover every row of the panel (0-10 the bar, 11-12 under it, 13-95 the rows and their gaps, 96-97 above
-		 * the rule, 99-127 the value), so a new page is drawn over the old one. Clearing first made the screen flicker
-		 * (2026-12-05). */
-		ST7735S_FillRect(0, (uint8_t)UI_BAR_H, 128, 2, COLOR_BG);            /* under the bar */
-		ST7735S_FillRect(0, (uint8_t)(MENU_RULE_Y - 2), 128, 2, COLOR_BG);   /* above the rule */
-		ST7735S_FillRect(0, (uint8_t)MENU_RULE_Y, 128, 1, COLOR_DIM);
+		/* Paint only the gaps around the list. Clearing the whole display made page changes flicker. */
+		uint8_t end = (uint8_t)(list_y + rows * step);
+		if (list_y > UI_BAR_H)
+			ST7735S_FillRect(0, UI_BAR_H, LCD_WIDTH, list_y - UI_BAR_H, COLOR_BG);
+		ST7735S_FillRect(0, end, LCD_WIDTH, rule_y - end, COLOR_BG);
+		ST7735S_FillRect(0, rule_y, LCD_WIDTH, 1, COLOR_DIM);
 	}
-	if (corner_again && !m->root && !m->path)
+	if (corner_again && !m->root && !m->submenu)
 		UI_TitleRight(m->corner, m->corner_warn ? COLOR_WARN : COLOR_DIM);
 
-	unsigned rows = m->root ? UI_MENU_ROOT_ROWS : large ? UI_MENU_LARGE_ROWS : UI_MENU_ROWS;
-	unsigned step = large ? 14u : 12u;
 	bool list_changed = all || m->top != s_menu_drawn.top;
 	for (unsigned r = 0; r < rows; r++) {
 		unsigned row = m->top + r;
@@ -282,7 +284,7 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		if (sel)
 			s_menu_drawn.scroll = (uint8_t)scroll;
 
-		uint8_t y = (uint8_t)((m->root ? UI_BAR_H : 13u) + step * r);
+		uint8_t y = (uint8_t)(list_y + step * r);
 		uint8_t meta_y = (uint8_t)(y + (large ? 4u : 2u));
 		uint16_t bg = sel ? COLOR_ACCENT : COLOR_BG;
 		if (!name_only)
@@ -302,7 +304,7 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 			text[j] = name[scroll + j];
 		text[j] = 0;
 		if (large)
-			menu_print_large(text, (uint8_t)x, y, bg);
+			menu_print_large(text, (uint8_t)x, y, COLOR_TEXT, bg);
 		else
 			UI_PrintString(text, (uint8_t)x, meta_y, COLOR_TEXT, bg, 1);
 		if (!name_only && m->right[r])
@@ -320,9 +322,22 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		uint16_t fg = m->warn ? COLOR_TX : m->edit ? COLOR_RX : COLOR_WARN;
 		/* A ten-character value reaches the icon's column. Keep its extra space even when no icon is shown. */
 		uint8_t up = (*note || len == 10u) ? 5u : 0u;
+		uint8_t footer = (uint8_t)(rule_y + 1u);
+		uint8_t note_y = m->submenu ? 120u : 119u;
 
-		ST7735S_FillRect(0, (uint8_t)MENU_VALUE_Y, 128, MENU_VALUE_H, COLOR_BG);   /* everything below the rule */
-		if (len <= 10) {
+		ST7735S_FillRect(0, footer, LCD_WIDTH, LCD_HEIGHT - footer, COLOR_BG);
+		if (m->submenu) {
+			if (!*note && m->cursor < 0 && len <= 13u)
+				menu_print_large(value, (uint8_t)((LCD_WIDTH - MENU_GLYPH_W * len) / 2u), 113u, fg, COLOR_BG);
+			else {
+				/* Keep long values above the save icon. Its appearance never moves the value. */
+				uint8_t x = (uint8_t)(len < 21u ? (LCD_WIDTH - 6u * len) / 2u : 0u);
+				uint8_t y = *note || m->cursor >= 0 || len > 18u ? footer : 115u;
+				UI_PrintString(value, x, y, fg, COLOR_BG, 1);
+				if (m->cursor >= 0)
+					ST7735S_FillRect((uint8_t)(x + 6u * m->cursor), 119u, 5u, 1u, COLOR_TEXT);
+			}
+		} else if (len <= 10) {
 			uint8_t x = (uint8_t)((128 - 12 * len) / 2);
 			UI_PrintString(value, x, (uint8_t)(107 - up), fg, COLOR_BG, 2);
 			if (m->cursor >= 0)
@@ -335,11 +350,11 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		}
 		if (*note) {
 			len = text_len(note);
-			if (m->saved && len > 19u)
-				UI_PrintPadded(note, 0, 119, COLOR_DIM, COLOR_BG, 19);
+			if ((m->submenu || m->saved) && len > 19u)
+				UI_PrintPadded(note, 0, note_y, COLOR_DIM, COLOR_BG, 19);
 			else {
 				uint8_t x = len == 19u ? 2u : (uint8_t)(len < 21u ? (128u - 6u * len) / 2u : 0u);
-				UI_PrintString(note, x, 119, COLOR_DIM, COLOR_BG, 1);
+				UI_PrintString(note, x, note_y, COLOR_DIM, COLOR_BG, 1);
 			}
 		}
 		if (m->saved)
@@ -347,6 +362,7 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 	}
 
 	s_menu_drawn.ok = true;
+	s_menu_drawn.submenu = m->submenu;
 	s_menu_drawn.value = vhash;
 	s_menu_drawn.corner = chash;
 	s_menu_drawn.top = m->top;

@@ -2,7 +2,9 @@
 
 ## Niewydane
 
-- Menu główne pokazuje dziewięć pozycji, a na górze jest wersja firmware. Podmenu pokazują ścieżkę. Krótkie naciśnięcie latarki w menu otwiera wyszukiwanie i skróty do ustawień menu.
+- Podmenu pokazuje samą nazwę kategorii w nagłówku. Niższa stopka z wartością mieści dodatkowy wiersz listy.
+
+- Menu główne pokazuje dziewięć pozycji, a na górze jest wersja firmware. Krótkie naciśnięcie latarki w menu otwiera wyszukiwanie i skróty do ustawień menu.
 
 - **Szukaj w menu** wyszukuje pozycje i kategorie po nazwie. Na klawiaturze radia można pisać bez polskich znaków.
 

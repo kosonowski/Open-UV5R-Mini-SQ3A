@@ -2,7 +2,8 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
-  { at: '2026-12-17T10:02:44Z', text: 'Nine-row menu, submenu paths and flashlight key options' },
+  { at: '2026-12-17T10:13:08Z', text: 'Submenus show their name and one more row' },
+  { at: '2026-12-17T10:02:44Z', text: 'Nine-row main menu and flashlight key options' },
   { at: '2026-12-17T09:52:40Z', text: 'Search the radio menu by name using the keypad' },
   { at: '2026-12-17T09:43:03Z', text: 'Multiwatch menu, timed resume and ordered B preview' },
   { at: '2026-12-17T07:14:36Z', text: 'Radio menu reordered and S-meter settings grouped' },

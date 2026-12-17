@@ -1385,6 +1385,29 @@ int main(int argc, char **argv)
 				puts("FAIL: the menu font must draw Polish ogoneks, stroke, acute and dot");
 				return 1;
 			}
+			look.submenu = true;
+			look.count = 8;
+			look.sel = 0;
+			look.name[7] = "LAST VISIBLE";
+			look.num[7] = 108;
+			for (unsigned large = 0; large <= 1; large++) {
+				memset(fb, 0xAA, sizeof fb);
+				UI_MenuDrawText(&look, false, large, 0);
+				unsigned seventh_or_eighth = 11u + (large ? 6u * 14u : 7u * 12u);
+				bool ink = false;
+				for (unsigned y = seventh_or_eighth; y < seventh_or_eighth + (large ? 13u : 9u); y++)
+					for (unsigned x = 28; x < LCD_WIDTH; x++)
+						ink |= fb[y][x] == COLOR_TEXT;
+				if (!ink || fb[109][0] != COLOR_BG || fb[110][0] != COLOR_DIM) {
+					puts("FAIL: the submenu must show an extra row above its compact footer");
+					return 1;
+				}
+				for (unsigned y = 11; y < LCD_HEIGHT; y++)
+					if (fb[y][0] == 0xAAAA) {
+						puts("FAIL: the compact menu leaves an old row on screen");
+						return 1;
+					}
+			}
 			gSq3a.language = 0;
 		}
 
@@ -1408,32 +1431,35 @@ int main(int argc, char **argv)
 				{ "ON", 0 }, { "123456789M", 0 }, { "1234567890MS", 0 },
 				{ "OPEN", "V1.0" }, { "DELETE?", "MENU TAK   EXIT NIE" },
 			};
-			for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; i++) {
-				UiMenu_t save = m;
-				save.value = cases[i].value;
-				save.note = cases[i].note;
-				UI_MenuDraw(&save, true);
-				memcpy(before, fb, sizeof before);
-				save.saved = true;
-				UI_MenuDraw(&save, false);
-				if (fb[119][118] != COLOR_ACCENT) {
-					puts("FAIL: the menu does not show the save icon");
-					return 1;
-				}
-				for (unsigned y = 99; y < LCD_HEIGHT; y++) {
-					for (unsigned x = 0; x < LCD_WIDTH; x++) {
-						bool icon = x >= 118 && x < 126 && y >= 119 && y < 127;
-						if ((icon && before[y][x] != COLOR_BG) || (!icon && fb[y][x] != before[y][x])) {
-							printf("FAIL: saving moves or covers menu text in case %u\n", i);
-							return 1;
+			for (unsigned submenu = 0; submenu <= 1; submenu++) {
+				for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+					UiMenu_t save = m;
+					save.submenu = submenu != 0;
+					save.value = cases[i].value;
+					save.note = cases[i].note;
+					UI_MenuDraw(&save, true);
+					memcpy(before, fb, sizeof before);
+					save.saved = true;
+					UI_MenuDraw(&save, false);
+					if (fb[119][118] != COLOR_ACCENT) {
+						puts("FAIL: the menu does not show the save icon");
+						return 1;
+					}
+					for (unsigned y = 99; y < LCD_HEIGHT; y++) {
+						for (unsigned x = 0; x < LCD_WIDTH; x++) {
+							bool icon = x >= 118 && x < 126 && y >= 119 && y < 127;
+							if ((icon && before[y][x] != COLOR_BG) || (!icon && fb[y][x] != before[y][x])) {
+								printf("FAIL: saving moves or covers menu text in case %u\n", i);
+								return 1;
+							}
 						}
 					}
-				}
-				save.saved = false;
-				UI_MenuDraw(&save, false);
-				if (memcmp(before, fb, sizeof before)) {
-					puts("FAIL: hiding the save icon changes the menu");
-					return 1;
+					save.saved = false;
+					UI_MenuDraw(&save, false);
+					if (memcmp(before, fb, sizeof before)) {
+						puts("FAIL: hiding the save icon changes the menu");
+						return 1;
+					}
 				}
 			}
 			UI_MenuDraw(&m, true);
