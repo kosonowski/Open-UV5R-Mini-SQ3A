@@ -393,6 +393,18 @@ if (process.argv.includes('--key-notes')) {
     check(afterLamp.lastIndexOf('REVERSE') > lamp, 'the earlier Reverse message returns when the flashlight message expires');
     check(afterLamp.slice(tx).filter(text => text.startsWith('FLASHLIGHT')).every(text => text === 'FLASHLIGHT OFF'),
       'no old flashlight mode appears after the interruption');
+
+    await r.setting('LANGUAGE', 1);
+    await r.mode(2);
+    await shortcut('8');
+    check(notices().at(-1) === 'MULTIWATCH', 'the watch shortcut shows only MULTIWATCH at the bottom');
+    await r.wait(2500);
+    await r.mode(2);
+    await r.key('AB', 900);
+    await r.key('DOWN');
+    await r.key('MENU');
+    check(notices().at(-1) === 'MULTIWATCH', 'the watch picker shows only MULTIWATCH at the bottom');
+    check((await r.row()).value === 'MULTIWATCH VFO-B', 'the watch mode keeps its full name in settings');
   } finally { r.end(); }
   process.exit(bad ? 1 : 0);
 }
@@ -1827,7 +1839,7 @@ if (process.argv.includes('--zone-buttons')) {
     fixtures.forEach((ch, i) => image.set(encodeChannel(newChannel(ch)), i * 32));
     if (zoned) {
       image.set(encodeZones([{ name: 'ALFA', members: [0] }, { name: 'EMPTY', members: [] },
-        { name: 'BRAVO', members: [2, 3] }]), 0xC000);
+        { name: 'MULTIWATCH', members: [2, 3] }]), 0xC000);
       // Older codeplugs can have a zero-filled area with no star assignment marker.
       image.fill(0, 0xAAA0, 0xAAA3);
     }
@@ -1868,6 +1880,8 @@ if (process.argv.includes('--zone-buttons')) {
       await r.setting('V/M HOLD', other.indexOf('REVERSE'));
       await r.key('AB', 700);
       check(await at('145.400'), 'the assigned long press skips an empty zone and selects the next populated one');
+      check(r.displayEvents.findLast(line => line.startsWith('#text 118 0 '))?.slice(12).trimEnd() === 'MULTIWATCH',
+        'the zone confirmation shows the bare name MULTIWATCH at the bottom');
       await r.key('UP');
       check(await at('145.500'), 'UP can select the other channel in the current zone');
       await r.control('RX 14540000 180');

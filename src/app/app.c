@@ -2448,6 +2448,11 @@ static int first_free_channel(void)
 
 static unsigned watch_mode(void) { return s_active_scan ? 3u : gStock.raw[SET_DUAL_WATCH] ? 2u : s_one ? 0u : 1u; }
 
+static __attribute__((noinline)) void watch_note(void)
+{
+	key_note(s_active_scan ? "MULTIWATCH" : L_WATCH[watch_mode()]);
+}
+
 static void watch_set(unsigned mode)
 {
 	bool to_a = mode == 3u || (s_active_scan && mode < 2u);
@@ -4101,7 +4106,7 @@ static bool key_fn(KEY_Code_t k, bool held)
 	case KEY_ACT_EXIT:
 		if (!held && s_active_scan) {
 			watch_set(1u);                /* F then EXIT: two ordinary VFOs, listening on A */
-			key_note(L_WATCH[watch_mode()]);
+			watch_note();
 		}
 		return true;
 	default: return false;
@@ -5734,7 +5739,7 @@ static void key_watch_picker(KEY_Code_t k)
 		if (k == KEY_ACT_MENU && s_menu_sel != watch_mode()) {
 			watch_set(s_menu_sel);
 			RADIO_Apply();
-			key_note(L_WATCH[watch_mode()]);
+			watch_note();
 		}
 		go(SCREEN_MAIN);
 	}
@@ -7494,7 +7499,7 @@ static void key_action(uint8_t a)
 		break;
 	case KA_DW:
 		menu_change(M_DW, 0);
-		key_note(L_WATCH[watch_mode()]);
+		watch_note();
 		break;
 	case KA_LOCK:
 		gStock.raw[SET_KEY_LOCK] = 1;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The bottom line confirms activation with **MULTIWATCH**.
+
 - The centered **Installation by cable** card shows the risks before users open the installer.
 - The installer ends at the installation step. Manage the startup picture under **Tools → Radio**.
 

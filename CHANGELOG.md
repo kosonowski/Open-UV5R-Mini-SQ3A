@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Po włączeniu Multiwatch dolna belka pokazuje krótkie potwierdzenie **MULTIWATCH**.
+
 - Wyśrodkowana karta **Instalacja przez przewód** pokazuje ostrzeżenie o ryzyku przed otwarciem instalatora.
 - Instalator kończy się na kroku instalacji. Obraz startowy można edytować w **Narzędzia → Radiotelefon**.
 
