@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Dual VFO Layout** is the first setting in **Appearance**, on the radio and in the web programmer.
+
 - Removed the caption below the radios on the home page. Click the screen preview to enlarge it.
 
 - Diagnostics places the RX and APRS controls above the communication log and opens separate panels as readings arrive.

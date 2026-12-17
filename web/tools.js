@@ -12,8 +12,8 @@ import { language, number } from './lib/locale.js';
 import { settingHelp } from './lib/radio-settings-guide.js?v=tools-menu';
 import { transferProblem } from './lib/transfer-locale.js';
 import { downloadFile } from './lib/android-link.js?v=0217';
-import radioMenu from './lib/radio-menu.js';
-import radioLabels from './lib/radio-labels-pl.js';
+import radioMenu from './lib/radio-menu.js?v=vfo-appearance';
+import radioLabels from './lib/radio-labels-pl.js?v=vfo-appearance';
 
 const $ = id => document.getElementById(id);
 const programmerBusy = () => document.body.classList.contains('cps-link');

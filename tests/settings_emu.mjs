@@ -65,7 +65,7 @@ check((await readSection(link, receive.id)).find(r => r.name === 'SQL PROFILE').
   'editing a delay selects the custom profile');
 await putSetting(link, row('SQL PROFILE').id, 0);
 const display = conf.sections.find(s => s.name === 'APPEARANCE').rows.map(r => r.name);
-check(['BACKLIGHT', 'DAYLIGHT DISPLAY', 'DUAL VFO LAYOUT', 'SINGLE VFO VIEW', 'VFO HIGHLIGHT', 'SHOW A AS', 'SHOW B AS',
+check(['DUAL VFO LAYOUT', 'BACKLIGHT', 'DAYLIGHT DISPLAY', 'SINGLE VFO VIEW', 'VFO HIGHLIGHT', 'SHOW A AS', 'SHOW B AS',
   'CHANNEL TAGS', 'S-METER', 'S-METER RATE', 'S-METER STYLE', 'MIC METER', 'BATTERY', 'BOOT SCREEN', 'RADIO NAME', 'MENU TEXT']
   .every((name, i) => display[i] === name && !system.includes(name)), 'Appearance groups VFO options and all S-meter settings');
 const scan = conf.sections.find(s => s.name === 'SCAN').rows.map(r => r.name);

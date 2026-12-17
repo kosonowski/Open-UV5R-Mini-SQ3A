@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Wygląd VFO** jest pierwszą pozycją w kategorii **Wygląd** na radiu i w programatorze.
+
 - Na stronie głównej usunięto podpis pod zdjęciami radiotelefonów. Kliknięcie podglądu nadal powiększa ekran.
 
 - Diagnostyka pokazuje karty pomiaru RX i APRS nad dziennikiem komunikacji. Odczyty pojawiają się w osobnych panelach w miarę ich zbierania.

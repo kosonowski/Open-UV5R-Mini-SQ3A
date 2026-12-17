@@ -169,7 +169,7 @@ Historia powstaje także przy zamkniętym dodatku i zaczyna się od nowa po uruc
 
 ## Siła sygnału
 
-W **MENU → WYGLĄD → UKŁAD DWÓCH VFO → DUŻE NAZWY** oba VFO dostają pełną skalę z numerami 1, 3, 5, 7, 9 oraz +20, +40 i +60 dB. Pasek wypełnia fragmenty segmentów zgodnie z poziomem sygnału. Odbierana nazwa zmienia kolor na zielony, nadawana na czerwony, a tło wyróżnia wybrane VFO. Podczas nadawania ekran pokazuje częstotliwość TX, czas do końca TOT i poziom mikrofonu, jeśli miernik mikrofonu jest włączony.
+W **MENU → WYGLĄD → WYGLĄD VFO → DUŻE NAZWY** oba VFO dostają pełną skalę z numerami 1, 3, 5, 7, 9 oraz +20, +40 i +60 dB. Pasek wypełnia fragmenty segmentów zgodnie z poziomem sygnału. Odbierana nazwa zmienia kolor na zielony, nadawana na czerwony, a tło wyróżnia wybrane VFO. Podczas nadawania ekran pokazuje częstotliwość TX, czas do końca TOT i poziom mikrofonu, jeśli miernik mikrofonu jest włączony.
 
 Gdy Multiwatch odtwarza kanał na B, przytrzymaj **V/M**, aby mierzyć ten kanał. Widok pokazuje jego częstotliwość i zachowuje nasłuch także między transmisjami. **EXIT** wznawia pracę Multiwatch z dotychczasowym wyborem A/B. **PTT-B** odpowiada na mierzonym kanale zgodnie z regułami Multiwatch.
 
