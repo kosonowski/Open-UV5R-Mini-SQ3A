@@ -54,7 +54,8 @@
    "time": 1797447319,
    "subject": "Release SQ3A S.1.2.1",
    "buildStamp": "2026-12-16 18:54:49",
-   "edition": "SQ3A"
+   "edition": "SQ3A",
+   "label": "S.1.51"
   },
   {
    "tag": "v1.0.50",
