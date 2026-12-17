@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The menu save icon keeps the selected value and footer text in place.
+
 - **Dual VFO Layout** is the first setting in **Appearance**, on the radio and in the web programmer.
 
 - Removed the caption below the radios on the home page. Click the screen preview to enlarge it.

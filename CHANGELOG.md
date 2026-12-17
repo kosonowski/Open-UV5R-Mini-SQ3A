@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Wartość i krótki opis w stopce menu radia zachowują położenie podczas wyświetlania ikony zapisu.
+
 - **Wygląd VFO** jest pierwszą pozycją w kategorii **Wygląd** na radiu i w programatorze.
 
 - Na stronie głównej usunięto podpis pod zdjęciami radiotelefonów. Kliknięcie podglądu nadal powiększa ekran.

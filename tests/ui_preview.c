@@ -1402,17 +1402,41 @@ int main(int argc, char **argv)
 		UI_MenuDraw(&m, true);
 		snprintf(path, sizeof path, "%s/menu_apps.ppm", dir);
 		dump(path);
-		m.saved = true;
-		UI_MenuDraw(&m, false);
-		if (fb[119][118] != COLOR_ACCENT) {
-			puts("FAIL: the menu does not show the save icon");
-			return 1;
-		}
-		m.saved = false;
-		UI_MenuDraw(&m, false);
-		if (fb[119][118] != COLOR_BG) {
-			puts("FAIL: the save icon stayed on the menu");
-			return 1;
+		{
+			static uint16_t before[LCD_HEIGHT][LCD_WIDTH];
+			static const struct { const char *value, *note; } cases[] = {
+				{ "ON", 0 }, { "123456789M", 0 }, { "1234567890MS", 0 },
+				{ "OPEN", "V1.0" }, { "DELETE?", "MENU TAK   EXIT NIE" },
+			};
+			for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+				UiMenu_t save = m;
+				save.value = cases[i].value;
+				save.note = cases[i].note;
+				UI_MenuDraw(&save, true);
+				memcpy(before, fb, sizeof before);
+				save.saved = true;
+				UI_MenuDraw(&save, false);
+				if (fb[119][118] != COLOR_ACCENT) {
+					puts("FAIL: the menu does not show the save icon");
+					return 1;
+				}
+				for (unsigned y = 99; y < LCD_HEIGHT; y++) {
+					for (unsigned x = 0; x < LCD_WIDTH; x++) {
+						bool icon = x >= 118 && x < 126 && y >= 119 && y < 127;
+						if ((icon && before[y][x] != COLOR_BG) || (!icon && fb[y][x] != before[y][x])) {
+							printf("FAIL: saving moves or covers menu text in case %u\n", i);
+							return 1;
+						}
+					}
+				}
+				save.saved = false;
+				UI_MenuDraw(&save, false);
+				if (memcmp(before, fb, sizeof before)) {
+					puts("FAIL: hiding the save icon changes the menu");
+					return 1;
+				}
+			}
+			UI_MenuDraw(&m, true);
 		}
 		{                                           /* DOWN moves to the next app: the value is the same word, OPEN, but the
 		                                             * version under it is another, so the value line must be drawn again

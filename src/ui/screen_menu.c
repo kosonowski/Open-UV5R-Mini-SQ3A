@@ -285,7 +285,8 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 	if (value_again) {
 		unsigned len = text_len(value);
 		uint16_t fg = m->warn ? COLOR_TX : m->edit ? COLOR_RX : COLOR_WARN;
-		uint8_t up = (*note || m->saved) ? 5 : 0;
+		/* A ten-character value reaches the icon's column. Keep its extra space even when no icon is shown. */
+		uint8_t up = (*note || len == 10u) ? 5u : 0u;
 
 		ST7735S_FillRect(0, (uint8_t)MENU_VALUE_Y, 128, MENU_VALUE_H, COLOR_BG);   /* everything below the rule */
 		if (len <= 10) {
@@ -301,10 +302,12 @@ void UI_MenuDrawText(const UiMenu_t *m, bool full, bool large, uint8_t scroll_st
 		}
 		if (*note) {
 			len = text_len(note);
-			if (m->saved)
+			if (m->saved && len > 19u)
 				UI_PrintPadded(note, 0, 119, COLOR_DIM, COLOR_BG, 19);
-			else
-				UI_PrintString(note, (uint8_t)(len < 21 ? (128 - 6 * len) / 2 : 0), 119, COLOR_DIM, COLOR_BG, 1);
+			else {
+				uint8_t x = len == 19u ? 2u : (uint8_t)(len < 21u ? (128u - 6u * len) / 2u : 0u);
+				UI_PrintString(note, x, 119, COLOR_DIM, COLOR_BG, 1);
+			}
 		}
 		if (m->saved)
 			UI_DrawIcon(&ICON_STATUS_SAVE, 118, 119, COLOR_ACCENT, COLOR_BG);

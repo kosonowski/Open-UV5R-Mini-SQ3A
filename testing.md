@@ -626,6 +626,8 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - \[x\] NRFB (samuelson's radio, 2026-12-05, as reported in the pull request)
 - [ ] Both kinds, a long menu: hold DOWN at the last row and at the first, and MENU on a page: nothing on the panel is left from the page before
 
+- [ ] Save an Appearance setting. Check that the selected value stays in place as the disk icon appears and expires.
+
 ## 9. Flasher, either kind
 
 - [ ] `python tools/uv5r_flasher.py --radio nrf` and `--radio nrfb` on a radio of each kind: the kind is named before anything is sent, and a file of the other kind is refused
