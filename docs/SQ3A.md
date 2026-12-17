@@ -78,6 +78,8 @@ W języku polskim ekran postępu na radiu pokazuje **TRWA AKTUALIZACJA** i **NIE
 
 ## Menu v2 na radiu
 
+Wybierz **MENU → SZUKAJ W MENU** albo naciśnij **\*** podczas przeglądania menu. Wpisz fragment nazwy klawiszami **2–9**, naciskając klawisz kilka razy, aby wybrać kolejną literę. **0** wstawia spację, **\*** usuwa ostatni znak, a **#** przełącza litery i cyfry. Pisz bez polskich znaków, np. **ODBIOR**, **JEZYK** lub **WYGLAD**. Strzałkami wybierz wynik i naciśnij **MENU**, aby przejść do pozycji albo otworzyć kategorię.
+
 Wejdź do sekcji menu, zaznacz ustawienie i naciśnij **MENU**. Na osobnym ekranie zobaczysz nazwę parametru, jego wartość i opis działania. Opis używa języka radia. Na przykład w **Trybie odsłuchu** zmienia się wraz z wyborem Single VFO, Single Watch, Dual Watch lub Multiwatch VFO-B.
 
 Strzałki zmieniają wartość, **MENU** zatwierdza lub kończy edycję, a **EXIT** wraca do listy. Ustawienia stosowane na bieżąco, takie jak głośność, nadal reagują od razu. Przy **Skanuj kanał** w Menu v2 zatwierdź zmianę drugim naciśnięciem **MENU**. Skróty i pozycje uruchamiające aplikacje lub skanowanie otwierają je bezpośrednio.

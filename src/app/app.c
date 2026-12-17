@@ -1569,6 +1569,7 @@ static const SetItem_t *menu_setting(int id)
 
 static bool s_menu_hidden;               /* the hidden items are in the list */
 static bool s_menu_all;                  /* show the visible rows as one numbered list */
+static bool s_quick_assign;
 
 /* Display order within each section. The item IDs remain stable for shortcuts and the settings protocol. */
 #define SI(n) (M_SET0 + (n))             /* SET_ITEMS row n */
@@ -1658,13 +1659,17 @@ static const Section_t SECTIONS[SEC_COUNT] = {
 };
 
 static int8_t  s_menu_sec = -1;          /* the section open; -1 = the first page */
-static uint8_t s_menu_page_sel;          /* the first page's selected row (SEC_TOP = ABOUT) */
+static uint8_t s_menu_page_sel;          /* the first page's selected row */
+static struct {
+	int16_t target;                    /* flat row, or section index minus SEC_TOP */
+	uint8_t row, count;
+	bool open;
+} s_menu_find __attribute__((section(".ram2.menufind")));
 static bool    s_menu_del;               /* an app is about to be deleted: MENU does it (EXIT held on it) */
 static const char *s_menu_say;           /* what came of it, until the next key */
 static uint8_t s_menu_num, s_menu_num_len;   /* an item number being typed */
 static uint16_t s_menu_num_at __attribute__((section(".ram2.menunumber")));
 static uint8_t s_quick_slot;
-static bool s_quick_assign;
 enum { HELP_MAP_CLOSED, HELP_MAP_LIST, HELP_MAP_DIRECT };
 static struct {
 	uint16_t top, rows, map_top;
@@ -1701,7 +1706,7 @@ static int all_before(int sec)
 
 static int menu_count(void)
 {
-	return s_menu_all ? all_before(SEC_COUNT) + 1 : s_menu_sec < 0 ? SEC_TOP + 1 : sec_len(s_menu_sec);
+	return s_menu_all ? all_before(SEC_COUNT) + 1 : s_menu_sec < 0 ? SEC_TOP + 1 + !s_quick_assign : sec_len(s_menu_sec);
 }
 
 static bool menu_global_numbers(void)
@@ -2733,8 +2738,65 @@ static const char *menu_description(unsigned id, char *description)
 
 #define MENU_SCROLL_MS 250u
 
+static const char *menu_label(int id)
+{
+	return id >= M_APP0 && menu_app(id) != &APP_SIGNAL_VIEW ? UI_AppName(menu_name(id)) : UI_Local(menu_name(id));
+}
+
+static bool menu_match(const char *label, const char *query)
+{
+	for (; *label; label++) {
+		const unsigned char *p = (const unsigned char *)label;
+		const char *q = query;
+		for (; *q && *p; p++, q++) {
+			unsigned c = *p;
+			/* The LCD's Polish glyphs are stored in the order defined in ui/lang.h. */
+			if (c >= 0x80 && c <= 0x88)
+				c = (unsigned char)"ACELNOSZZ"[c - 0x80];
+			else if (c >= 'a' && c <= 'z')
+				c -= 'a' - 'A';
+			if (c != (unsigned char)*q)
+				break;
+		}
+		if (!*q)
+			return true;
+	}
+	return false;
+}
+
+static void draw_menu_find(void)
+{
+	char query[13];
+	TEXT_Line(&s_name_te, query, sizeof query - 1);
+	UiMenu_t m = { .title = UI_Local("FIND"), .value = query, .cursor = -1,
+	               .sel = s_menu_find.row, .top = UI_MenuTop(s_menu_find.row) };
+	copy_text(m.corner, TEXT_ModeName(&s_name_te), sizeof m.corner);
+	if (s_name_te.len) {
+		int end = all_before(SEC_COUNT);
+		for (int r = -SEC_TOP; r <= end; r++) {
+			int sec;
+			const char *name = r < 0 ? UI_Local(SECTIONS[SEC_TOP + r].name)
+			                        : menu_label(menu_item_at(r, &sec, true));
+			if (!menu_match(name, s_name_buf))
+				continue;
+			if (m.count == m.sel)
+				s_menu_find.target = (int16_t)r;
+			if (m.count >= m.top && m.count - m.top < UI_MENU_ROWS)
+				m.name[m.count - m.top] = name;
+			m.count++;
+		}
+	}
+	s_menu_find.count = m.count;
+	m.note = UI_Local(m.count ? "MENU: OPEN" : s_name_te.len ? "NO MATCHES" : "TYPE A NAME");
+	UI_MenuDraw(&m, s_redraw);
+}
+
 static __attribute__((noinline)) void draw_menu(void)
 {
+	if (s_menu_find.open) {
+		draw_menu_find();
+		return;
+	}
 	UiMenu_t m = { 0 };
 	char b[14];
 	char ver[12];
@@ -2760,7 +2822,7 @@ static __attribute__((noinline)) void draw_menu(void)
 		m.top = m.sel < rows ? 0 : (uint8_t)(m.sel + 1u - rows);
 		for (unsigned r = 0; r < rows && m.top + r < m.count; r++) {
 			int i = m.top + r;
-			m.name[r] = UI_Local(i < SEC_TOP ? SECTIONS[i].name : "ABOUT");
+			m.name[r] = UI_Local(i < SEC_TOP ? SECTIONS[i].name : i == SEC_TOP ? "ABOUT" : "SEARCH MENU");
 			m.num[r] = (uint8_t)(i + 1);
 			if (i < SEC_TOP) {
 				*put_num(section_counts[r], (unsigned)sec_len(i)) = 0;
@@ -2769,11 +2831,11 @@ static __attribute__((noinline)) void draw_menu(void)
 		}
 		if (s_menu_say)
 			m.value = UI_Local(s_menu_say);
-		else if (m.sel < SEC_TOP)
+		else if (m.sel != SEC_TOP)
 			m.value = UI_Local("MENU: OPEN");
 		else
 			m.value = VERSION_Label();
-		m.note = UI_Local("A/B: ALL ITEMS");
+		m.note = UI_Local(s_quick_assign ? "A/B: ALL ITEMS" : "A/B: LIST  * SEARCH");
 	} else {
 		int section;
 		m.title = UI_Local(s_menu_all ? "ALL ITEMS" : SECTIONS[s_menu_sec].name);
@@ -2781,7 +2843,7 @@ static __attribute__((noinline)) void draw_menu(void)
 		m.top = m.sel < rows ? 0 : (uint8_t)(m.sel + 1u - rows);
 		for (unsigned r = 0; r < rows && m.top + r < m.count; r++) {
 			int id = menu_item_at(m.top + r, &section, s_menu_all);
-			m.name[r] = id >= M_APP0 && menu_app(id) != &APP_SIGNAL_VIEW ? UI_AppName(menu_name(id)) : UI_Local(menu_name(id));
+			m.name[r] = menu_label(id);
 			m.num[r] = (uint8_t)(number_base + m.top + r + 1);
 			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST;
 		}
@@ -2891,6 +2953,10 @@ static void go(Screen_t s)
 	if (mw_on_a() && s != SCREEN_MAIN && !(s == SCREEN_APP && signal_holds_other())) {
 		dw_end();
 		s_asc.running = s_asc.map_ready = false;
+	}
+	if (s_menu_find.open && s != SCREEN_MENU) {
+		s_menu_find.open = false;
+		TEXT_End();
 	}
 	if (s == SCREEN_MAIN) {
 		if (naming())
@@ -5956,11 +6022,22 @@ static void draw_quick(void)
 	about_line(UI_Local(s_menu_say ? s_menu_say : "# EDIT * CLEAR EXIT"), 117, COLOR_DIM);
 }
 
+static void menu_find_start(void)
+{
+	s_menu_find.open = true;
+	s_menu_find.count = s_menu_find.row = s_menu_num_len = 0;
+	s_name_buf[0] = 0;
+	TEXT_Start(&s_name_te, s_name_buf, 12, TEXT_NAME);
+	s_redraw = true;
+}
+
 static void menu_select_section(int row)
 {
 	s_menu_page_sel = (uint8_t)row;
 	s_redraw = true;
-	if (row == SEC_TOP) {
+	if (row > SEC_TOP)
+		menu_find_start();
+	else if (row == SEC_TOP) {
 		if (s_quick_assign)
 			quick_assign_item(M_ABOUT);
 		else
@@ -6049,11 +6126,48 @@ static void key_help_map(KEY_Code_t key)
 	}
 }
 
+static void key_menu_find(KEY_Code_t k)
+{
+	int n = s_menu_find.count;
+	if (k == KEY_ACT_UP || k == KEY_ACT_DOWN) {
+		if (n)
+			s_menu_find.row = (uint8_t)((s_menu_find.row + n + (k == KEY_ACT_UP ? -1 : 1)) % n);
+	} else if (k == KEY_ACT_EXIT || (k == KEY_ACT_MENU && n)) {
+		TEXT_End();
+		s_menu_find.open = false;
+		if (k == KEY_ACT_MENU) {
+			int target = s_menu_find.target, sec;
+			s_menu_all = false;
+			if (target < 0)
+				menu_select_section(SEC_TOP + target);
+			else {
+				int id = menu_item_at(target, &sec, true);
+				if (sec < 0)
+					menu_select_section(SEC_TOP);
+				else
+					menu_open(sec, id);
+			}
+		}
+	} else if (k == KEY_STAR || k == KEY_HASH || KEY_Digit(k) >= 0) {
+		TEXT_Key(&s_name_te, k, SYSTEM_Ms());
+		s_menu_find.row = 0;
+	}
+	s_redraw = true;
+}
+
 static __attribute__((noinline)) void key_menu(KEY_Code_t k)
 {
 	int d = KEY_Digit(k);
 
 	s_menu_say = 0;
+	if (s_menu_find.open) {
+		key_menu_find(KEY_BASE(k));
+		return;
+	}
+	if (!s_menu_edit && !s_menu_del && !s_quick_assign && !s_help.map && k == KEY_STAR) {
+		menu_find_start();
+		return;
+	}
 	if (s_menu_del) {
 		s_menu_del = false;
 		if (k == KEY_ACT_MENU)
@@ -6073,7 +6187,7 @@ static __attribute__((noinline)) void key_menu(KEY_Code_t k)
 		if (!s_menu_all && s_menu_sec < 0)
 			s_menu_page_sel = SEC_TOP;
 		else if (s_menu_all && s_menu_sec < 0)
-			menu_select_row(all_before(s_menu_page_sel == SEC_TOP ? SEC_COUNT : s_menu_page_sel), true);
+			menu_select_row(all_before(s_menu_page_sel >= SEC_TOP ? SEC_COUNT : s_menu_page_sel), true);
 		s_redraw = true;
 		return;
 	}
@@ -6116,8 +6230,7 @@ static __attribute__((noinline)) void key_menu(KEY_Code_t k)
 		else if (k == KEY_ACT_MENU)
 			menu_select_section(s_menu_page_sel);
 		else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
-			s_menu_page_sel = (uint8_t)((s_menu_page_sel + SEC_TOP + 1 + (k == KEY_ACT_UP ? -1 : 1))
-			                            % (SEC_TOP + 1));
+			s_menu_page_sel = (uint8_t)((s_menu_page_sel + menu_count() + (k == KEY_ACT_UP ? -1 : 1)) % menu_count());
 		if (s_screen == SCREEN_MENU)
 			menu_show();
 		return;
@@ -9014,7 +9127,7 @@ void APP_Tick(void)
 	}
 	/* menu time-out (stock setting 0x21: 5-50 s in 5 s steps, then 60 s), not while a value is being edited */
 	if (k != KEY_INVALID || s_screen == SCREEN_MAIN || s_screen == SCREEN_APP || s_screen == SCREEN_HELP || s_screen == SCREEN_BT_PAIR
-	    || s_menu_edit || s_menu_hidden)
+	    || s_menu_edit || s_menu_find.open || s_menu_hidden)
 		s_menu_ms = 0;
 	else if ((s_menu_ms += APP_TICK_MS) >= (gStock.raw[SET_MENU_EXIT] < 10 ? 5000u * (gStock.raw[SET_MENU_EXIT] + 1u) : 60000u)) {
 		s_menu_ms = 0;

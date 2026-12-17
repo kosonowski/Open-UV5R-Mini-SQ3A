@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Szukaj w menu** wyszukuje pozycje i kategorie po nazwie. Na klawiaturze radia można pisać bez polskich znaków.
+
 - **Multiwatch** ma własną kategorię za **Skanowaniem**. Po ręcznej pauzie skan może wznowić się po ustawionym czasie, a podgląd na VFO-B pokazuje kanały w kolejności numerów pamięci.
 
 - Wartość i krótki opis w stopce menu radia zachowują położenie podczas wyświetlania ikony zapisu.

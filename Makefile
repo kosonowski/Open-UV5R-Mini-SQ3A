@@ -117,8 +117,9 @@ FLAGS_FILE := $(BUILD)/flags.txt
 $(shell mkdir -p $(BUILD); echo '$(FEATURE_FLAGS)' | cmp -s - $(FLAGS_FILE) || echo '$(FEATURE_FLAGS)' > $(FLAGS_FILE))
 
 # The Bluetooth controller's settings as LLVM bitcode, so link-time optimisation sees their values with JieLi's
-# (bitcode) library and drops the parts they switch off. LTO also keeps the system UI inside its flash slot.
-LTO_OBJ := $(addprefix $(BUILD)/src/,app/app.o app/remset.o app/program.o bt/gatt.o bt/smp.o platform/jl_sdk/bt_glue.o platform/jl_sdk/bt_le.o \
+# (bitcode) library and drops the parts they switch off. The FM glue also exposes the no-op SDK logging hooks
+# to LTO, so the linker can drop the calls and their arguments. LTO keeps the system UI inside its flash slot.
+LTO_OBJ := $(addprefix $(BUILD)/src/,app/app.o app/remset.o app/program.o bt/gatt.o bt/smp.o platform/jl_sdk/bt_glue.o platform/jl_sdk/bt_le.o platform/jl_sdk/fm_glue.o \
   store/settings.o store/sq3a.o store/channels.o ui/helper.o ui/lang.o ui/screen_apps.o ui/screen_help.o ui/status.o)
 $(LTO_OBJ): CFLAGS += -flto
 $(LTO_OBJ): Makefile

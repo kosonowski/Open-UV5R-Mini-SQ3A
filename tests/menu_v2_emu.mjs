@@ -94,6 +94,40 @@ const englishImage = Buffer.from(image);
 englishImage[sq3aOffset + 4] = 0;
 writeFileSync(english, englishImage);
 
+if (process.argv.includes('--search')) {
+  const radio = new Radio(legacy);
+  try {
+    await radio.keys('MENU', '1', '1');
+    await radio.screen('SZUKAJ', 'ABC', 'WPISZ NAZWE');
+    await radio.keys('#', '2');
+    await radio.screen('123', '2_');
+    await radio.keys('*', '#');
+    await radio.screen('ABC', 'WPISZ NAZWE');
+    await radio.keys('6', '6', '6', '3', '2', '2', '4', '4', '4', '6', '6', '6', '7', '7', '7');
+    await radio.screen('ODBIOR_', 'ODBIOR');
+    await radio.keys('DOWN', 'UP', 'MENU');
+    await radio.screen('ODBIOR', 'BLOKADA SZUM');
+    await radio.keys('*', '5', '3', '3', '9', '9', '9', '9');
+    await radio.wait(1050);
+    await radio.keys('9', '9', '9', '5', '5');
+    await radio.screen('JEZYK_', 'JEZYK');
+    await radio.keys('MENU');
+    await radio.screen('SYSTEM', 'JEZYK');
+    await radio.keys('MENU');
+    await radio.screen('JEZYK', 'POLSKI');
+    await radio.keys('EXIT', '*', '9', '9', '9', '9', '8', '8', '8', '9', '9', '9', '9');
+    await radio.screen('ZVZ_', 'BRAK WYNIKOW');
+    await radio.keys('MENU');
+    await radio.screen('SZUKAJ', 'BRAK WYNIKOW');
+    await radio.keys('*');
+    await radio.screen('ZV_');
+    await radio.keys('EXIT');
+    await radio.screen('SYSTEM', 'JEZYK');
+    console.log('ok: menu search from the first page and a subsection folds Polish letters, opens the result and handles no matches');
+  } finally { radio.stop(); }
+  process.exit(0);
+}
+
 if (process.argv.includes('--large-text')) {
   const saved = dir + '/large-text.bin';
   let radio = new Radio(legacy);
@@ -449,7 +483,7 @@ console.log('ok: Daylight Display changes the LCD palette, persists and toggles 
 radio = new Radio(legacy);
 try {
   await radio.keys('MENU');
-  await radio.screen('01/10', '07 WYGLAD');
+  await radio.screen('01/11', '07 WYGLAD');
   await radio.keys('9');
   const system = await radio.screen('01/', 'DZWIEK KLAW');
   const systemTotal = Number(/01\/(\d{2})/.exec(system)[1]);

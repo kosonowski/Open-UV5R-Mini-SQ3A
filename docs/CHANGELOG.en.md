@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Search Menu** finds settings and categories by name. Polish labels also match text typed without accents.
+
 - **Multiwatch** has its own category after **Scan**. It can resume after a timed manual pause, and the VFO-B preview follows memory order.
 
 - The menu save icon keeps the selected value and footer text in place.
