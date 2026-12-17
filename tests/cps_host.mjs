@@ -10,6 +10,7 @@ import * as Cps from '../web/lib/cps.js';
 import { LineLink } from '../web/lib/remote.js';
 import { findRepeaters, planRepeaterImport, repeatersFromExport } from '../web/lib/repeaters.js';
 import { cpsWriteConfirmation } from '../web/lib/remote-locale.js';
+import { probeCable, cableIdentity } from '../web/lib/radio-presence.js';
 import { packRadioBackup, unpackRadioBackup, portableChanges, planBackupAddons } from '../web/lib/radio-backup.js';
 import { packFont } from '../web/lib/fontpack.js';
 import { crc32, layoutOf } from '../web/lib/patch.js';
@@ -116,6 +117,25 @@ async function atest(name, fn) {
   try { await fn(); passed++; console.log('  ok   ' + name); }
   catch (e) { failed++; console.log('  FAIL ' + name + ': ' + e.message); }
 }
+
+await atest('a cable reply must contain a pong and a usable factory identifier confirms the same radio', async () => {
+  const cmd = (...lines) => ({ cmd: async (name, timeout, retry) => {
+    assert.equal(name, 'ping');
+    assert.equal(timeout, 1200);
+    assert.equal(retry, false);
+    return lines;
+  } });
+  const a = await probeCable(cmd('pong build-1', 'rid aabbccddaabbccdd'));
+  const b = await probeCable(cmd('pong build-2', 'rid AABBCCDDAABBCCDD'));
+  const other = await probeCable(cmd('pong build-1', 'rid 9ABBCCDDAABBCCDD'));
+  assert.equal(cableIdentity(a.id, b.id), 'same');
+  assert.equal(cableIdentity(a.id, other.id), 'different');
+  for (const id of ['', 'rid 3FB3C61A3FB3C61A', 'rid ECBB4B55ECBB4B55', 'rid garbage']) {
+    assert.equal(cableIdentity(a.id, (await probeCable(cmd('pong build-1', id))).id), 'unverified');
+  }
+  await assert.rejects(probeCable(cmd('rid AABBCCDDAABBCCDD')), /no reply/);
+});
+
 
 const KEY = [0x43, 0x4F, 0x20, 0x37];
 function crypt(bytes) {
@@ -958,6 +978,19 @@ await atest('only the block that changed is written, and read back', async () =>
   assert.equal(radio.writes.length, 1);
   assert.equal(radio.writes[0].addr, changes[0].addr);
   assert.equal(Cps.getChannel({ channels: radio.mem.subarray(0, 0x7D00) }, 1).name, 'NEW');
+});
+
+await atest('a target change after confirmation stops the write before opening the next session', async () => {
+  const radio = new FakeRadio();
+  await Cps.hello(radio);
+  await assert.rejects(Cps.writeChanges(radio, [{ addr: 0, data: new Uint8Array(64) }], {
+    beforeWrite: async old => {
+      assert.equal(old, radio);
+      assert.equal(radio.ended, true);
+      throw new Error('target changed');
+    },
+  }), /target changed/);
+  assert.equal(radio.writes.length, 0);
 });
 
 await atest('a settings byte writes the whole 0x9000 block, once', async () => {

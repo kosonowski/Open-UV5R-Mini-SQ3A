@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The cable programmer checks the radio on all tabs. It reconnects automatically to the same radio and asks before using a different or unidentified radio.
+
 - The theme icon in the header cycles through light, dark OLED and follow system.
 
 - **Backup and restore** stores the codeplug, SQ3A preferences, startup picture, fonts and matched add-on binaries in one `.uv5r-backup` file. The target radio can be backed up before restoring. Legacy JSON codeplugs and CSV lists remain supported.

@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- Programator sprawdza odpowiedź radia podłączonego przewodem na wszystkich zakładkach. To samo radio łączy się automatycznie po ponownym wpięciu. Inny lub niepotwierdzony radiotelefon wymaga zgody przed połączeniem.
+
 - Przycisk z ikoną w nagłówku przełącza motyw jasny, ciemny OLED i ustawienie systemowe.
 
 - **Kopia i przywracanie** łączy kanały, strefy, VFO, preferencje SQ3A, obraz startowy, czcionki i zgodne pliki dodatków w jednym pliku `.uv5r-backup`. Przed zapisem można pobrać kopię radia docelowego. Starsze kopie JSON i format CSV pozostają dostępne.

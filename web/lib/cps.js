@@ -964,14 +964,16 @@ export async function readCodeplug(link, { progress = () => {}, log = () => {} }
 // Write what changed, then read every written block back and compare (the page's safety rule 3).
 // A session ends by itself after 3 s of quiet (program.c), which a confirm box easily takes, and what the radio holds in
 // its sector buffer reaches the flash only when the session ends. So: a new session to write, and another to read back.
-async function reopen(link, log) {
+async function reopen(link, log, beforeWrite) {
   await end(link);
   await new Promise(r => setTimeout(r, 400));
+  if (beforeWrite) link = await beforeWrite(link);
   await hello(link, log);
+  return link;
 }
 
-export async function writeChanges(link, changes, { progress = () => {}, readBack = true, log = () => {} } = {}) {
-  await reopen(link, log);
+export async function writeChanges(link, changes, { progress = () => {}, readBack = true, log = () => {}, beforeWrite } = {}) {
+  link = await reopen(link, log, beforeWrite);
   for (let i = 0; i < changes.length; i++) {
     const c = changes[i];
     await writeBlock(link, c.addr, c.data);

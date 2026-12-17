@@ -199,6 +199,8 @@ above).
 
 ## The commands
 
+Over the cable, `!ping` can include a second reply, `@rid` followed by 16 hex digits. These are two checksums of the factory record at the end of PRCT. The raw record stays on the radio. Older firmware and unreadable factory records may omit this field.
+
 On the remote's link (`src/app/monitor.c`), in builds with `ENABLE_REMOTE`. Every command ends with `@ok` or `@err`;
 `@up ...` before it says why. Numbers are hex.
 

@@ -8,6 +8,9 @@
 #include "app/remset.h"
 #include "bt/bt.h"
 #include "driver/bk4819.h"
+#include "driver/flash.h"
+#include "patch/patch.h"
+#include "variant.h"
 #include "driver/uart.h"
 #include "platform/jl_sdk/bt_le.h"
 #include "radio/ax25.h"
@@ -276,6 +279,15 @@ static bool run(const char *s)
 	if (is(s, "ping")) {
 		put(put(b, "@pong "), VERSION_Build());
 		MON_Line(b);
+		if (!s_on_bt) {
+			/* Two checksums of the calibration-independent factory record at the end of PRCT. */
+			uint8_t factory[32] __attribute__((aligned(4)));
+			if (FLASH_Read(gVariant.vm_addr - sizeof factory, factory, sizeof factory) == FLASH_OK) {
+				o = phex(put(b, "@rid "), PATCH_Crc32(0, factory, 16u), 8);
+				phex(o, PATCH_Crc32(0, factory + 16, 16u), 8);
+				MON_Line(b);
+			}
+		}
 		return true;
 	}
 #if BT_LE_ENABLE
@@ -494,8 +506,7 @@ static void feed(Link_t *k, bool bt, const uint8_t *in, int got)
 					put(put(b, "@err "), s_why);
 					MON_Line(b);
 				} else
-					MON_Line(ok ? "@ok" : DEBUGGING ? "@err ? (ping state screen pic r w rb bk bkdump key app events up set boot)"
-				                                : "@err ? (ping state screen pic bk bkdump key app events up set boot)");
+					MON_Line(ok ? "@ok" : "@err ?");
 				s_on_bt = false;
 			}
 			k->n = 0;

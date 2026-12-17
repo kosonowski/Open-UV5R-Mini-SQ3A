@@ -215,6 +215,14 @@
     <button id="a-after-system-install" type="button" class="primary" data-i18n="a-after-system-install">Update add-ons</button>
   </form>
 </dialog>
+<dialog id="cable-verify" class="cps-dialog" aria-labelledby="cable-verify-title" aria-describedby="cable-verify-text">
+  <h2 id="cable-verify-title"></h2>
+  <p id="cable-verify-text"></p>
+  <form method="dialog" class="actions">
+    <button id="cable-verify-cancel" type="submit" value="cancel" autofocus></button>
+    <button id="cable-verify-connect" type="submit" class="primary" value="connect"></button>
+  </form>
+</dialog>
 <section id="cps-connect-state" class="radio-import" aria-labelledby="cps-import-title" hidden>
   <div class="radio-import-head">
     <h2 id="cps-import-title"></h2>
@@ -734,6 +742,6 @@
 
 <div class="sheet-back" id="sheet-back" hidden></div>
 <button type="button" id="focus-exit" aria-label="Leave full screen">&times;</button>
-<script type="module" src="remote.js?v=portable-backup"></script>
+<script type="module" src="remote.js?v=cable-presence"></script>
 </body>
 </html>

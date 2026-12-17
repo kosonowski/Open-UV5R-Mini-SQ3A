@@ -22,6 +22,7 @@ import {
 const $ = id => document.getElementById(id);
 const BACKUP_BASE = new URL('.', import.meta.url).href;
 let portableFile = null;
+let needsTargetRead = false;
 const WORK = 'cps.work';
 const EMPTY = Cps.blankCodeplug();
 const PANES = ['channels', 'repeaters', 'zones', 'settings', 'dtmf', 'vfo', 'radio', 'file'];
@@ -99,7 +100,7 @@ function saveWork() {
   if (!state.cp) return;
   try {
     localStorage.setItem(WORK, JSON.stringify({ at: now(), draft: dirty(), fromRadio: state.fromRadio,
-      backup: Cps.toBackup(state.cp, 'unsaved'),
+      backup: Cps.toBackup(state.cp, 'unsaved'), needsTargetRead,
       baseline: state.fromRadio && state.base && dirty() ? Cps.toBackup(state.base, 'radio') : undefined }));
   } catch { /* a private window, or full */ }
 }
@@ -114,6 +115,7 @@ function restoreWork() {
     state.restoredAt = o.at || 0;
     state.restoredDraft = o.draft === true;
     state.fromRadio = o.fromRadio === true;
+    needsTargetRead = o.needsTargetRead === true;
     if (o.draft === false) state.base = Cps.cloneCodeplug(state.cp);
     else if (state.fromRadio && o.baseline) state.base = Cps.fromBackup(o.baseline);
     // not ready to write: a draft counts once this visit read a radio again or a file was opened (CPS_SPEC.md)
@@ -1319,10 +1321,10 @@ function renderBar() {
   const restore = $('f-restore');
   if ($('f-open')) $('f-open').disabled = $('f-close-restore').disabled = state.busy;
   if (restore) restore.disabled = !cable || state.busy || !portableFile;
-  $('cps-write').disabled = !cable || state.busy || !state.cp || !state.ready;
+  $('cps-write').disabled = !cable || state.busy || !state.cp || !state.ready || needsTargetRead;
   $('cps-write-options').hidden = !cable;
   if (!cable) $('cps-write-options').open = false;
-  $('cps-write').title = !state.ready ? t("Read the radio or open a file first")
+  $('cps-write').title = needsTargetRead ? t("Read the newly connected radio or open a file to write.") : !state.ready ? t("Read the radio or open a file first")
     : !cable ? t("Connect the cable at the top first") : t("Write to radio");
   const note = $('cps-link');
   if (!note) return;
@@ -2227,6 +2229,13 @@ let port = null;
 
 export function usePort(p) { port = p; renderBar(); }
 export function linkChanged() { renderBar(); }
+export function requireTargetRead() {
+  needsTargetRead = true;
+  txLock = null;
+  try { localStorage.removeItem(LOCK_KEY); } catch { /* private window */ }
+  saveWork();
+  renderBar();
+}
 
 // The radio's TX lock and region, read with the codeplug. The last one read is kept, so that files edited with no
 // radio attached are checked against it too.
@@ -2294,6 +2303,8 @@ async function readRadio({ keepDraft = false, onStatus, onProgress } = {}) {
     const activeFile = state.ready && state.base && !state.fromRadio;
     const keep = keepDraft ? draft || activeFile || state.editorOpen
       : draft && !confirm(t("Replace your local changes with the data from the radio?"));
+    if (needsTargetRead && keep) return report(t("The working copy was kept. Read the new radio or open a file before writing."), 'warn');
+    needsTargetRead = false;
     if (keep) {
       const merged = mergeRadioChanges(fresh);
       rebaseHistory(fresh);
@@ -2429,6 +2440,7 @@ function restoreRadio() {
     if (!confirm(question)) return null;
     const before = keepBackup ? await snapshotRadio(link, rawSession, report, target) : await readBackupMedia(link, target.conf, report);
     if (keepBackup) await savePortable(before, 'uv5r-mini-before-restore');
+    await port.verifyTarget(link);
     beginWrite();
     await writeExtendedSettings(link, settingPlan.put, () => report('Restoring user settings…'));
     report('Restoring channels and radio preferences…');
@@ -2443,6 +2455,7 @@ function restoreRadio() {
     await restoreBackupMedia(link, source, before, report);
     state.cp = Cps.cloneCodeplug(source.cp);
     state.base = Cps.cloneCodeplug(state.cp);
+    needsTargetRead = false;
     state.ready = state.fromRadio = true;
     state.restoredDraft = false;
     resetSession();
@@ -2471,6 +2484,7 @@ function restoreRadio() {
 
 async function writeRadio() {
   if (state.busy) return;
+  if (needsTargetRead) return msg(t("Read the newly connected radio or open a file to write."), 'bad');
   if (!state.ready) return msg(t("Read the radio or open a file first."), 'bad');
   if (linkState() === 'none') return msg(t("Connect at the top."), 'bad');
   state.busy = true;
@@ -2506,6 +2520,10 @@ async function writeRadio() {
     port.progress('write', 'reading', t('Keeping the radio connected during the write…'));
     $('cps-prog').hidden = false;
     await Cps.writeChanges(raw, changes, {
+      beforeWrite: async current => {
+        raw = await port.recheckWrite(current);
+        return raw;
+      },
       progress: p => { $('cps-prog').value = p; port.progress('write', 'reading', '', p); },
       log: t => flash(t),
     });
@@ -2533,6 +2551,7 @@ async function writeRadio() {
 /* ---------------------------------------------------------------------------------------------------- files */
 
 function openCodeplug(cp, name) {
+  needsTargetRead = false;
   state.cp = cp;
   state.base = Cps.cloneCodeplug(cp);
   state.ready = true;
