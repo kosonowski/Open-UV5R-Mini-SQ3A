@@ -6,6 +6,7 @@ import { mountPwaInstall } from './pwa.js';
 export function initHomeContent(root) {
   translate(root, page, {
     Pages: 'Strony',
+    'Enlarge radio screen': 'Powiększ ekran radia',
     'Green Baofeng UV-5R Mini': 'Zielony Baofeng UV-5R Mini',
     'Dark Baofeng MINI-5 showing the SQ3A Edition display': 'Ciemny Baofeng MINI-5 z podglądem ekranu SQ3A Edition',
     'Radio screen with Multiwatch, SR3PO and SR3XX': 'Ekran radia z Multiwatch i kanałami SR3PO oraz SR3XX',

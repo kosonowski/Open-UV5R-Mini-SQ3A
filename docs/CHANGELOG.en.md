@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removed the caption below the radios on the home page. Click the screen preview to enlarge it.
+
 - Diagnostics places the RX and APRS controls above the communication log and opens separate panels as readings arrive.
 
 - **Send changes to the radio** in Add-ons uses the full-screen progress view through the post-restart check.
